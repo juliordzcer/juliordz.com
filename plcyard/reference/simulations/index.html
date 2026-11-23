@@ -91,6 +91,8 @@
               <ul class="current">
                   <li class="toctree-l1"><a class="reference internal" href="../instructions/">Instructions</a>
                   </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../examples/">Instruction examples</a>
+                  </li>
                   <li class="toctree-l1"><a class="reference internal" href="../function-blocks/">Function blocks</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../st-functions/">Structured text functions</a>
@@ -128,6 +130,30 @@
     <li class="toctree-l2"><a class="reference internal" href="#washing-machine">Washing machine</a>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#three-phase-motor">Three-phase motor</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#conveyor-a-to-b">Conveyor A to B</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#queue-of-boxes">Queue of boxes</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#separating-station">Separating station</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#sorting-by-weight">Sorting by weight</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#converge-station">Converge station</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#buffer-station">Buffer station</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#sorting-station">Sorting station</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#assembler">Assembler</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#pick-and-place-xyz">Pick and place XYZ</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#palletizer">Palletizer</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#automated-warehouse">Automated warehouse</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#production-line">Production line</a>
     </li>
     </ul>
                   </li>
@@ -244,8 +270,8 @@ Analog: AI0 temperature, 0-10 V = 0-100 °C.</p>
 mixed at least 5 s and at 50-60 °C before it is drained. Every drained batch is graded.</p>
 <h2 id="elevator">Elevator<a class="headerlink" href="#elevator" title="Permanent link">&para;</a></h2>
 <p>Menu key <code>elevator</code>.</p>
-<p>Elevator for three floors: hall and car buttons, floor sensors, a door with limits and a safety
-edge, overtravel limits at both ends of the shaft.</p>
+<p>Elevator for three floors (four with "Fourth floor" on): hall and car buttons, floor sensors, a
+door with limits and a safety edge, overtravel limits at both ends of the shaft.</p>
 <p>Digital (slot words):
   %I0.0-%I0.2 Hall call floors 1-3   %I0.3-%I0.5 Car buttons floors 1-3
   %I0.6 %I0.7 %I1.0 Car at floor 1, 2, 3   %I1.1 Door open limit   %I1.2 Door closed limit
@@ -253,6 +279,8 @@ edge, overtravel limits at both ends of the shaft.</p>
   %I1.4 Top overtravel OK   %I1.5 Bottom overtravel OK (TRUE unless the car passed the end)
   %Q0.0 Motor up   %Q0.1 Motor down   %Q0.2 Door open   %Q0.3 Door close
   %Q0.4-%Q0.6 Position lamps floors 1-3
+Fourth floor (slot 3): %I2.0 Hall call floor 4   %I2.1 Car button floor 4   %I2.2 Car at floor 4
+  %Q0.7 Position lamp floor 4. With it on, the top overtravel limit moves above floor 4.
 The car travels a floor in 3 s, the door opens or closes in 2 s. A call is served when the door
 opens at its floor.</p>
 <h2 id="bottle-line">Bottle line<a class="headerlink" href="#bottle-line" title="Permanent link">&para;</a></h2>
@@ -290,13 +318,17 @@ Each cylinder takes 1 s from end to end. Moving sideways while the arm is down k
 <h2 id="parking-garage">Parking garage<a class="headerlink" href="#parking-garage" title="Permanent link">&para;</a></h2>
 <p>Menu key <code>parking</code>.</p>
 <p>Parking garage: entry and exit barriers with car detectors, a car counter and a FULL sign.
-Ten spaces.</p>
+Ten spaces; with "Second floor open", ten more upstairs, reached by a ramp.</p>
 <p>Digital (slot words):
   %I0.0 Car waiting at the entry   %I0.1 Car passed the entry barrier (beam)
   %I0.2 Car waiting at the exit   %I0.3 Car passed the exit barrier (beam)
   %I0.4 Entry barrier up   %I0.5 Exit barrier up
   %Q0.0 Raise entry barrier   %Q0.1 Raise exit barrier   %Q0.2 FULL sign
   %QW4 Free spaces on the display (BCD)
+Second floor: %I0.6 Car going up the ramp   %I0.7 Car coming down the ramp
+  %Q0.3 "Floor 1 full, go up" sign   %Q0.4 Floor 2 FULL sign
+A car that comes in goes up the ramp when the go-up sign is on (or floor 1 has no space left);
+every other car that leaves comes down from floor 2. A ramp sensor is on while a car is on it (2 s).
 Cars arrive from the "Car arrives" and "Car leaves" buttons, or every few seconds with "Traffic".
 A barrier rises in 1 s and stays up while its output is on.</p>
 <h2 id="pump-station">Pump station<a class="headerlink" href="#pump-station" title="Permanent link">&para;</a></h2>
@@ -313,13 +345,16 @@ Analog: AI0 level, 0-10 V = 0-100 %.</p>
 <h2 id="room-climate">Room climate<a class="headerlink" href="#room-climate" title="Permanent link">&para;</a></h2>
 <p>Menu key <code>hvac</code>.</p>
 <p>Room climate: temperature with a heater and a cooler (analog), a fan they need, an outside
-temperature and a window that can be opened.</p>
+temperature and a window that can be opened; humidity with a humidifier and a dehumidifier.</p>
 <p>Digital (slot words):
   %I0.0 System on (NO)   %I0.1 System off (NC)   %I0.2 Window open   %I0.3 Airflow (fan running)
-  %Q0.0 Fan   %Q0.1 Heating lamp   %Q0.2 Cooling lamp
+  %Q0.0 Fan   %Q0.1 Heating lamp   %Q0.2 Cooling lamp   %Q0.3 Humidifier   %Q0.4 Dehumidifier
 Analog: AI0 room temperature 0-10 V = 0-50 °C, AI1 setpoint knob 0-10 V = 0-50 °C,
+  AI2 relative humidity 0-10 V = 0-100 %RH, AI3 humidity setpoint knob 0-10 V = 0-100 %RH,
   AO0 heater 0-10 V = 0-100 %, AO1 cooler 0-10 V = 0-100 %.
-Heating or cooling without the fan overheats the coil; heating and cooling together wastes energy.</p>
+Heating or cooling without the fan overheats the coil; heating and cooling together wastes energy.
+People in the room ("People in the room") add moisture, an open window brings the outside air's
+humidity, the cooler dries the air a little; the humidifier and the dehumidifier need the fan.</p>
 <h2 id="washing-machine">Washing machine<a class="headerlink" href="#washing-machine" title="Permanent link">&para;</a></h2>
 <p>Menu key <code>washer</code>.</p>
 <p>Washing machine: lock the door, fill, wash turning left and right, drain, spin, unlock.</p>
@@ -345,6 +380,146 @@ The motor turns with one line contactor and one of star or delta. In star it tak
 current and torque, so start in star and switch to delta near full speed. Forward and reverse
 together, or star and delta together, is a short circuit. A tripped overload relay opens the
 contactor coils by its own wiring; it can be reset once it has cooled to 60 %.</p>
+<h2 id="conveyor-a-to-b">Conveyor A to B<a class="headerlink" href="#conveyor-a-to-b" title="Permanent link">&para;</a></h2>
+<p>Menu key <code>conveyor</code>.</p>
+<p>Conveyor from A to B: one belt and two photo-eyes. A box is put down at A; the belt carries it to
+B, where it is taken away. The first machine for set and reset (latch and unlatch).</p>
+<p>Digital (slot words):
+  %I0.0 Start (NO)   %I0.1 Stop (NC)   %I0.2 Box at A   %I0.3 Box at B
+  %Q0.0 Conveyor   %Q0.1 Run lamp
+A box carried past B falls off the end of the belt. With "Feed and take boxes" on, a new box is put
+at A when the belt is empty and a box that waits at B for 2 s is taken away.</p>
+<h2 id="queue-of-boxes">Queue of boxes<a class="headerlink" href="#queue-of-boxes" title="Permanent link">&para;</a></h2>
+<p>Menu key <code>queue</code>.</p>
+<p>Queue of boxes: an entry conveyor brings boxes onto a buffer conveyor that ends at a stop, where
+the boxes wait in a queue until they are taken away. Count them in and out to keep the queue short.</p>
+<p>Digital (slot words):
+  %I0.0 Start (NO)   %I0.1 Stop (NC)   %I0.2 Entry sensor (a box enters the buffer)
+  %I0.3 Exit sensor (a box waits at the end stop)
+  %Q0.0 Entry conveyor   %Q0.1 Buffer conveyor   %Q0.2 Queue full lamp   %Q0.3 Run lamp
+The buffer belt slips under waiting boxes, so they stand nose to tail. Boxes come in as long as the
+entry conveyor runs; the box at the end stop is taken away with "Take a box", or every 3 s with
+"Take boxes automatically". The buffer holds nine boxes; more back up onto the entry conveyor.</p>
+<h2 id="separating-station">Separating station<a class="headerlink" href="#separating-station" title="Permanent link">&para;</a></h2>
+<p>Menu key <code>separator</code>.</p>
+<p>Separating station: two lanes side by side carry blue and green boxes mixed. A camera over each
+lane reads the colour of the box at the transfer point as a number; two pushers face each other
+across the lanes there. Blue boxes must leave on lane 1, green ones on lane 2.</p>
+<p>Digital (slot words):
+  %I0.0 Start (NO)   %I0.1 Stop (NC)   %I0.2 Box at the transfer, lane 1   %I0.3 Box at the transfer, lane 2
+  %I0.4 Pusher 1 back   %I0.5 Pusher 1 out   %I0.6 Pusher 2 back   %I0.7 Pusher 2 out
+  %Q0.0 Lane 1 conveyor   %Q0.1 Lane 2 conveyor   %Q0.2 Pusher 1 (lane 1 → lane 2)
+  %Q0.3 Pusher 2 (lane 2 → lane 1)   %Q0.4 Run lamp
+Integers (slot 3): %IB2 colour code on lane 1, %IB3 on lane 2: 0 no box, 1 blue, 2 green.
+A pusher takes 0.6 s each way and moves the box in front of it onto the other lane. It cannot if
+the other lane has a box there, and the two pushers hit each other if both go out. The lanes are
+fed half a box gap apart, so run them together and a box at the transfer never meets another.</p>
+<h2 id="sorting-by-weight">Sorting by weight<a class="headerlink" href="#sorting-by-weight" title="Permanent link">&para;</a></h2>
+<p>Menu key <code>weigher</code>.</p>
+<p>Sorting by weight: boxes stop on a belt scale, are weighed, and leave by one of three exits: two
+pushers for light and medium boxes, the end of the belt for heavy ones.</p>
+<p>Digital (slot words):
+  %I0.0 Start (NO)   %I0.1 Stop (NC)   %I0.2 Box on the scale   %I0.3 Box at exit 1   %I0.4 Box at exit 2
+  %Q0.0 Conveyor   %Q0.1 Pusher, exit 1 (light)   %Q0.2 Pusher, exit 2 (medium)   %Q0.3 Run lamp
+Analog: AI0 weight 0-10 V = 0-50 kg. The reading settles in about half a second with the box still;
+while the belt moves the box rocks and the reading swings. Light is under 15 kg, medium 15-30 kg,
+heavy over 30 kg. Boxes come far enough apart that only one is ever between the scale and exit 2.</p>
+<h2 id="converge-station">Converge station<a class="headerlink" href="#converge-station" title="Permanent link">&para;</a></h2>
+<p>Menu key <code>converge</code>.</p>
+<p>Converge station: two lanes become one. Lane 2 ends at a stop beside lane 1; a transfer pushes
+the box waiting there sideways onto lane 1, into a gap between the boxes that lane 1 brings.</p>
+<p>Digital (slot words):
+  %I0.0 Start (NO)   %I0.1 Stop (NC)   %I0.2 Box waiting at the end of lane 2
+  %I0.3 Lane 1 busy at the merge (a box in the zone just before and at the merge point)
+  %I0.4 Transfer back   %I0.5 Transfer out
+  %Q0.0 Lane 1 conveyor   %Q0.1 Lane 2 conveyor   %Q0.2 Transfer   %Q0.3 Run lamp
+Lane 1 boxes come with uneven gaps. The transfer takes 0.5 s each way; a box pushed across while a
+lane 1 box is at the merge point hits it. Lane 2 boxes wait nose to tail against its end stop.</p>
+<h2 id="buffer-station">Buffer station<a class="headerlink" href="#buffer-station" title="Permanent link">&para;</a></h2>
+<p>Menu key <code>buffer</code>.</p>
+<p>Buffer station: a stop blade across the conveyor holds boxes back so they can be let go in
+batches of five. A feeder at the start puts boxes on the belt.</p>
+<p>Digital (slot words):
+  %I0.0 Start (NO)   %I0.1 Stop (NC)   %I0.2 Entry sensor   %I0.3 Box at the stop   %I0.4 Exit sensor
+  %Q0.0 Conveyor   %Q0.1 Lower the stop (let boxes through)   %Q0.2 Feeder   %Q0.3 Run lamp
+The belt slips under boxes held by the stop, so they wait nose to tail. Raising the stop while a
+box is passing over it jams that box.</p>
+<h2 id="sorting-station">Sorting station<a class="headerlink" href="#sorting-station" title="Permanent link">&para;</a></h2>
+<p>Menu key <code>vision_sorter</code>.</p>
+<p>Sorting station with a camera: a camera at the start of the belt reads each box's colour as a
+number; two swinging diverter arms further on steer blue boxes into exit 1 and green ones into
+exit 2; metal boxes ride on to the end (exit 3).</p>
+<p>Digital (slot words):
+  %I0.0 Start (NO)   %I0.1 Stop (NC)   %I0.2 Box at the camera   %I0.3 Diverter 1 across
+  %I0.4 Diverter 2 across   %I0.5 Box in exit 1   %I0.6 Box in exit 2   %I0.7 Box at the end (exit 3)
+  %Q0.0 Conveyor   %Q0.1 Diverter 1   %Q0.2 Diverter 2   %Q0.3 Run lamp
+Integer (slot 3): %IB2 colour code at the camera: 0 no box, 1 blue, 2 green, 3 metal.
+A diverter takes 0.4 s to swing across; a box that meets a diverter half way across is knocked into
+its exit anyway. Boxes come far enough apart that only one is ever between the camera and diverter 2.</p>
+<h2 id="assembler">Assembler<a class="headerlink" href="#assembler" title="Permanent link">&para;</a></h2>
+<p>Menu key <code>assembler</code>.</p>
+<p>Assembler: bases come along a conveyor; a pneumatic arm beside it takes a lid from a magazine
+and puts it on the base waiting at the station.</p>
+<p>Digital (slot words):
+  %I0.0 Start (NO)   %I0.1 Stop (NC)   %I0.2 Base at the station   %I0.3 Lid ready in the magazine
+  %I0.4 Arm at the magazine   %I0.5 Arm over the base   %I0.6 Arm up   %I0.7 Arm down   %I1.0 Lid held
+  %Q0.0 Conveyor   %Q0.1 Arm to the base (else back to the magazine)   %Q0.2 Arm down   %Q0.3 Gripper
+  %Q0.4 Run lamp
+The arm takes 1 s to cross and 0.5 s to go down or up; a new lid is ready 1 s after one is taken.
+A lid let go anywhere but on a base without a lid falls; a base that leaves without a lid counts
+as a reject.</p>
+<h2 id="pick-and-place-xyz">Pick and place XYZ<a class="headerlink" href="#pick-and-place-xyz" title="Permanent link">&para;</a></h2>
+<p>Menu key <code>gantry</code>.</p>
+<p>Pick and place XYZ, seen from above: a gantry moves to the X and Y position the PLC sends as
+analog setpoints, lowers its gripper, and carries parts from the end of a feed conveyor onto a
+pallet with four places. A full pallet is swapped for an empty one.</p>
+<p>Digital (slot words):
+  %I0.0 Start (NO)   %I0.1 Stop (NC)   %I0.2 Part at the pick point   %I0.3 Gripper up   %I0.4 Gripper down
+  %I0.5 Part held   %I0.6 Gantry in position (both axes at their setpoint)   %I0.7 Empty pallet ready
+  %Q0.0 Gripper down   %Q0.1 Vacuum   %Q0.2 Run lamp
+Analog: AO0 X setpoint, AO1 Y setpoint (0-10 V = 0-100 % of the travel);
+        AI0 X position, AI1 Y position (0-10 V = 0-100 %).
+The pick point is at X 10 %, Y 50 %; the pallet places at X 60/85 %, Y 25/75 %. Each axis moves at
+40 %/s; the gripper takes 0.5 s down or up. A part let go off a free place falls.</p>
+<h2 id="palletizer">Palletizer<a class="headerlink" href="#palletizer" title="Permanent link">&para;</a></h2>
+<p>Menu key <code>palletizer</code>.</p>
+<p>Palletizer, simplified: boxes come along a conveyor to an end stop; a pusher pushes each one onto
+a layer plate; three boxes make a layer, and opening the plate's doors drops the layer onto the
+pallet below. Two layers make a full pallet, which the pallet conveyor carries away while an empty
+one comes in.</p>
+<p>Digital (slot words):
+  %I0.0 Start (NO)   %I0.1 Stop (NC)   %I0.2 Box at the end stop   %I0.3 Pusher back   %I0.4 Pusher out
+  %I0.5 Doors open   %I0.6 Doors closed   %I0.7 Pallet in place
+  %Q0.0 Box conveyor   %Q0.1 Pusher   %Q0.2 Open the doors   %Q0.3 Pallet conveyor   %Q0.4 Run lamp
+The pusher takes 0.6 s each way, the doors 1 s; the pallet conveyor takes 2 s to carry a pallet out
+and 2 s to bring the next one in. A fourth box pushed onto the plate, a layer dropped without a
+pallet, or a pallet sent away with less or more than two layers is a fault.</p>
+<h2 id="automated-warehouse">Automated warehouse<a class="headerlink" href="#automated-warehouse" title="Permanent link">&para;</a></h2>
+<p>Menu key <code>warehouse</code>.</p>
+<p>Automated warehouse, seen from the side: a stacker crane takes boxes from the input station and
+stores them in a rack of three columns by three rows.</p>
+<p>Digital (slot words):
+  %I0.0 Start (NO)   %I0.1 Stop (NC)   %I0.2 Box at the input station   %I0.3 Crane at the input
+  %I0.4 %I0.5 %I0.6 Crane at column 1, 2, 3   %I0.7 %I1.0 %I1.1 Crane at row 1, 2, 3 (1 at the bottom)
+  %I1.2 Fork back   %I1.3 Fork out   %I1.4 Box on the fork
+  %Q0.0 Crane left   %Q0.1 Crane right   %Q0.2 Crane up   %Q0.3 Crane down   %Q0.4 Fork out
+  %Q0.5 Lift (raise the fork)   %Q0.6 Run lamp
+The input station sits left of column 1, at row 1. The crane moves half a column (or row) a second,
+the fork takes 0.8 s. With the fork out under a box, Lift picks it up; with the fork out over an
+empty cell, letting Lift go sets the box down. A new box comes to the input station 2 s after one
+is taken.</p>
+<h2 id="production-line">Production line<a class="headerlink" href="#production-line" title="Permanent link">&para;</a></h2>
+<p>Menu key <code>production</code>.</p>
+<p>Production line: raw parts ride a conveyor into a machining centre, are machined, and leave on
+a second conveyor past an inspection pusher that throws out the bad ones.</p>
+<p>Digital (slot words):
+  %I0.0 Start (NO)   %I0.1 Stop (NC)   %I0.2 Part in the machine   %I0.3 Machine busy   %I0.4 Machine done
+  %I0.5 Part good (with Machine done)   %I0.6 Part at the reject pusher
+  %Q0.0 Infeed conveyor (also carries the part out of the machine)   %Q0.1 Machine start
+  %Q0.2 Outfeed conveyor   %Q0.3 Reject pusher   %Q0.4 Run lamp
+A cycle takes 3 s and clamps the part; every fourth part comes out bad. Starting the machine
+empty, running the infeed while the machine works, or a raw part carried past the machine are
+faults; so are good parts rejected and bad parts shipped.</p>
               
             </div>
           </div><footer>

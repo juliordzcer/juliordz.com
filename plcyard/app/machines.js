@@ -1,4 +1,4 @@
-// The twelve newer machines of the web version: controls and device lists built from webmachines.py's
+// The twenty-four newer machines of the web version: controls and device lists built from webmachines.py's
 // description, and a small SVG drawing per machine redrawn every frame. Input goes through Sims.wire.
 "use strict";
 
@@ -77,9 +77,9 @@ const Machines = (() => {
       return svg(400, 300, "Batch mixer", s);
     },
     elevator(d) {
-      const x = 150, w = 90, top = 20, fh = 80, bottom = top + 3 * fh, carY = bottom - fh - d.position / d.floor * fh;
-      let s = `<rect class="road" x="${x}" y="${top}" width="${w}" height="${3 * fh}"/>`;
-      for (let k = 0; k < 3; k++) {
+      const n = d.floors || 3, fh = n === 4 ? 62 : 80, x = 150, w = 90, top = 20, bottom = top + n * fh, carY = bottom - fh - d.position / d.floor * fh;
+      let s = `<rect class="road" x="${x}" y="${top}" width="${w}" height="${n * fh}"/>`;
+      for (let k = 0; k < n; k++) {
         const y = bottom - k * fh;
         s += `<line class="steel" x1="${x - 140}" y1="${y}" x2="${x}" y2="${y}"/>${cap(x - 138, y - 8, `Floor ${k + 1}`)}`;
         s += lamp(x + w + 20, y - fh / 2, d.outs[4 + k], "amber");
@@ -156,9 +156,17 @@ const Machines = (() => {
       for (let k = 0; k < Math.min(d.exit_queue, 4); k++) s += `<rect class="car b" x="${270 + k * 50}" y="136" width="44" height="24" rx="6"/>`;
       s += `<rect class="head" x="300" y="10" width="90" height="56" rx="6"/><text class="seg7" x="345" y="42" text-anchor="middle">${d.display >= 0 ? String(d.display).padStart(2, "0") : "--"}</text>`;
       s += `<text class="${d.full ? "fullsign on" : "fullsign"}" x="345" y="60" text-anchor="middle">FULL</text>`;
-      for (let k = 0; k < d.capacity; k++) s += `<rect class="${k < d.parked ? "car a" : "box"}" x="${10 + k * 28}" y="200" width="22" height="36" rx="4"/>`;
-      s += cap(10, 262, `Parked ${d.parked}/${d.capacity} · in ${d.entered} · out ${d.left}`);
-      return svg(400, 270, "Parking garage", s);
+      const p1 = d.parked - (d.parked2 || 0) - (d.up || 0);
+      for (let k = 0; k < 10; k++) s += `<rect class="${k < p1 ? "car a" : "box"}" x="${10 + k * 28}" y="200" width="22" height="36" rx="4"/>`;
+      s += cap(296, 222, "floor 1");
+      if (d.floor2) {
+        for (let k = 0; k < 10; k++) s += `<rect class="${k < d.parked2 ? "car a" : "box"}" x="${10 + k * 28}" y="250" width="22" height="36" rx="4"/>`;
+        s += cap(296, 272, "floor 2") + cap(10, 190, `ramp ↑ ${d.up} ↓ ${d.down}`);
+        s += `<text class="${d.go_up ? "fullsign on" : "fullsign"}" x="200" y="30" text-anchor="middle">GO UP</text>`;
+        s += `<text class="${d.full2 ? "fullsign on" : "fullsign"}" x="200" y="56" text-anchor="middle">2: FULL</text>`;
+      }
+      s += cap(10, 312, `Parked ${d.parked}/${d.capacity} · in ${d.entered} · out ${d.left}`);
+      return svg(400, 320, "Parking garage", s);
     },
     pumps(d) {
       const x = 140, y = 30, w = 140, h = 200;
@@ -184,7 +192,9 @@ const Machines = (() => {
       s += `<text class="big" x="150" y="100" text-anchor="middle">${f1(d.temperature)} °C</text>${cap(110, 124, `setpoint ${f1(d.setpoint)} °C`)}`;
       s += cap(330, 40, `outside`) + cap(330, 56, `${f1(d.outside)} °C`);
       s += lamp(340, 150, d.lamps[0], "red", "heat") + lamp(340, 174, d.lamps[1], "green", "cool");
-      return svg(400, 225, "Room climate", s) +
+      s += `<text class="big" x="150" y="148" text-anchor="middle">${f0(d.humidity)} %RH</text>${cap(10, 246, `humidity setpoint ${f0(d.rh_sp)} %RH · outside ${f0(d.outside_rh)} %RH`)}`;
+      s += lamp(340, 198, d.hum[0], "green", "RH+") + lamp(340, 222, d.hum[1], "amber", "RH−") + (d.people ? cap(250, 135, "people") : "");
+      return svg(400, 252, "Room climate", s) +
         trend(d.trend, [[1, "t-sp", "setpoint"], [2, "t-pv", "room"], [3, "t-cv", "heater"]], "Trend of the room temperature (0-100 = 0-50 °C)");
     },
     washer(d) {
@@ -222,6 +232,198 @@ const Machines = (() => {
       s += lamp(300, 200, o[4], "green", "run") + lamp(300, 226, o[5], "red", "fault");
       s += cap(10, 262, `Load ${f0(d.load)} % · starts ${d.starts} · peak ${f0(d.peak)} A · trips ${d.trips}`);
       return svg(400, 270, "Three-phase motor", s);
+    },
+    conveyor(d) {
+      const y = 150, o = d.outs, X = (v) => 10 + v * 360 / d.length;
+      let s = belt(y, o[0]);
+      d.eyes.forEach((x, k) => {
+        s += `<line class="lane beam" x1="${X(x)}" y1="${y - 6}" x2="${X(x)}" y2="${y - 70}"/>${sensor(X(x), y - 76, d.seen[k])}${cap(X(x), y - 88, k ? "B" : "A", "middle")}`;
+      });
+      for (const b of d.boxes) s += `<rect class="box" x="${X(b) - 16}" y="${y - 32}" width="32" height="32"/>`;
+      s += lamp(20, 30, o[1], "green", "run");
+      s += cap(10, 200, `Delivered ${d.delivered} · fell off ${d.fallen}`);
+      return svg(400, 210, "Conveyor A to B", s);
+    },
+    queue(d) {
+      const y = 150, o = d.outs, X = (v) => 10 + v * 370 / d.end, bw = d.box * 370 / d.end - 3;
+      let s = `<rect class="belt" x="10" y="${y}" width="${X(d.entry) - 12}" height="10" rx="5"/>` +
+        `<rect class="belt" x="${X(d.entry)}" y="${y}" width="${X(d.end) - X(d.entry)}" height="10" rx="5"/>` +
+        `<line class="steel" x1="${X(d.end) + 2}" y1="${y - 40}" x2="${X(d.end) + 2}" y2="${y + 10}"/>`;
+      s += `<circle class="${cls("motor", o[0])}" cx="40" cy="${y + 26}" r="8"/>${cap(52, y + 30, "entry")}`;
+      s += `<circle class="${cls("motor", o[1])}" cx="${X(d.entry) + 30}" cy="${y + 26}" r="8"/>${cap(X(d.entry) + 42, y + 30, "buffer")}`;
+      d.eyes.forEach((x, k) => {
+        s += `<line class="lane beam" x1="${X(x)}" y1="${y - 6}" x2="${X(x)}" y2="${y - 60}"/>${sensor(X(x), y - 66, d.seen[k])}${cap(X(x), y - 78, k ? "exit" : "entry", "middle")}`;
+      });
+      for (const b of d.boxes) s += `<rect class="box" x="${X(b) - bw / 2}" y="${y - 26}" width="${bw}" height="26"/>`;
+      s += lamp(20, 30, o[3], "green", "run") + lamp(90, 30, o[2], "amber", "full");
+      s += cap(10, 200, `In the buffer ${d.in_buffer} · most ${d.most} · taken ${d.taken}`);
+      return svg(400, 210, "Queue of boxes", s);
+    },
+    separator(d) {
+      const o = d.outs, X = (v) => 10 + v * 370 / d.length, ly = { 1: 100, 2: 160 }, gap = 60, tx = X(d.t);
+      let s = "";
+      for (const k of [1, 2]) {
+        s += `<rect class="belt" x="10" y="${ly[k]}" width="370" height="10" rx="5"/>`;
+        s += `<circle class="${cls("motor", o[k - 1])}" cx="392" cy="${ly[k] + 5}" r="7"/>${cap(10, ly[k] - 14, `lane ${k} · code ${d.codes[k - 1]}`)}`;
+      }
+      d.stroke.forEach((v, k) => {
+        const face = k === 0 ? ly[1] - 10 + gap * v : ly[2] + 20 - gap * v;
+        s += `<rect class="${cls("valve", o[2 + k])}" x="${tx - 14}" y="${k === 0 ? face - 5 : face}" width="28" height="5"/>`;
+        s += `<line class="steel" x1="${tx}" y1="${k === 0 ? 30 : 230}" x2="${tx}" y2="${k === 0 ? face - 5 : face + 5}"/>`;
+        s += cap(tx + 20, k === 0 ? 44 : 222, `pusher ${k + 1}`);
+      });
+      for (const b of d.boxes) {
+        const bx = X(b.x), by = ly[b.lane] - 7 + gap * b.push * (b.lane === 1 ? 1 : -1);
+        if (bx < -20 || bx > 382) continue;
+        s += `<rect class="box c${b.color}" x="${bx - 11}" y="${by}" width="22" height="22"/>${cap(bx, by + 15, b.color === 1 ? "B" : "G", "middle")}`;
+      }
+      s += lamp(20, 30, o[4], "green", "run");
+      s += cap(10, 250, `Blue on lane 1, green on lane 2 · right ${d.good} · wrong ${d.wrong}`);
+      return svg(400, 260, "Separating station", s);
+    },
+    weigher(d) {
+      const y = 170, o = d.outs, X = (v) => 10 + v * 360 / d.length, sx = X(d.scale);
+      let s = belt(y, o[0]);
+      s += `<rect class="valve2" x="${sx - 16}" y="${y + 12}" width="32" height="8"/>${cap(sx, y + 34, `${f1(d.reading)} kg`, "middle")}`;
+      d.exits.forEach((x, k) => {
+        const px = X(x);
+        s += `<rect class="${cls("valve", o[k + 1])}" x="${px - 14}" y="${o[k + 1] ? y + 14 : y + 30}" width="28" height="14"/>`;
+      });
+      [...d.exits, d.length - 30].forEach((x, k) => {
+        const px = X(x);
+        s += `<rect class="tank" x="${px - 22}" y="24" width="44" height="50"/>${cap(px, 94, d.counts[k], "middle")}${cap(px, 18, ["< 15", "15-30", "> 30"][k] + " kg", "middle")}`;
+      });
+      for (const b of d.boxes) {
+        const bx = X(b.x), h = 14 + b.kg * 0.5;
+        if (bx < -20 || bx > 372) continue;
+        s += `<rect class="box" x="${bx - 14}" y="${y - h}" width="28" height="${h}"/>${cap(bx, y - h / 2 + 4, f0(b.kg), "middle")}`;
+      }
+      s += lamp(20, 30, o[3], "green", "run");
+      s += cap(10, 232, `Wrong exit ${d.wrong}`);
+      return svg(400, 240, "Sorting by weight", s);
+    },
+    converge(d) {
+      const o = d.outs, X = (v) => 10 + v * 370 / d.length, y1 = 90, y2 = 150, tx = X(d.t);
+      let s = `<rect class="belt" x="10" y="${y1}" width="370" height="10" rx="5"/><rect class="belt" x="10" y="${y2}" width="${tx + 12 - 10}" height="10" rx="5"/>`;
+      s += `<circle class="${cls("motor", o[0])}" cx="392" cy="${y1 + 5}" r="7"/><circle class="${cls("motor", o[1])}" cx="20" cy="${y2 + 22}" r="7"/>`;
+      s += `<rect class="${d.busy ? "zone on" : "zone"}" x="${X(d.zone[0])}" y="${y1 - 14}" width="${X(d.zone[1]) - X(d.zone[0])}" height="34"/>`;
+      for (const b of d.boxes) {
+        const by = (b.lane === 1 ? y1 : y2) - 7 - (y2 - y1) * b.push;
+        s += `<rect class="box" x="${X(b.x) - 11}" y="${by}" width="22" height="22"/>`;
+      }
+      const face = y2 + 20 - (y2 - y1) * d.stroke;
+      s += `<rect class="${cls("valve", o[2])}" x="${tx - 14}" y="${face}" width="28" height="5"/><line class="steel" x1="${tx}" y1="${face + 5}" x2="${tx}" y2="215"/>`;
+      s += cap(10, y1 - 20, "lane 1") + cap(10, y2 - 12, "lane 2") + cap(tx + 18, 205, "transfer");
+      s += lamp(20, 30, o[3], "green", "run");
+      s += cap(10, 238, `Merged ${d.merged} · from lane 2 ${d.from2} · collisions ${d.hits}`);
+      return svg(400, 245, "Converge station", s);
+    },
+    buffer(d) {
+      const y = 150, o = d.outs, X = (v) => 10 + v * 370 / d.length, bw = 40 * 370 / d.length - 3;
+      let s = `<rect class="belt" x="10" y="${y}" width="370" height="10" rx="5"/><circle class="${cls("motor", o[0])}" cx="392" cy="${y + 5}" r="7"/>`;
+      s += `<rect class="${cls("valve", o[2])}" x="4" y="${y - 30}" width="14" height="26"/>${cap(4, y + 28, "feeder")}`;
+      s += o[1] ? `<line class="steel" x1="${X(d.stop)}" y1="${y + 2}" x2="${X(d.stop)}" y2="${y + 8}"/>` : `<line class="stop" x1="${X(d.stop)}" y1="${y - 30}" x2="${X(d.stop)}" y2="${y + 8}"/>`;
+      d.eyes.forEach((x, k) => { s += `<line class="lane beam" x1="${X(x)}" y1="${y - 6}" x2="${X(x)}" y2="${y - 60}"/>${sensor(X(x), y - 66, d.seen[k])}${cap(X(x), y - 78, ["entry", "stop", "exit"][k], "middle")}`; });
+      for (const b of d.boxes) s += `<rect class="box" x="${X(b) - bw / 2}" y="${y - 26}" width="${bw}" height="26"/>`;
+      s += lamp(20, 30, o[3], "green", "run");
+      s += cap(10, 200, `Held ${d.held} · shipped ${d.shipped} · batches ${d.batches.join(" ")} · jams ${d.jams}`);
+      return svg(400, 210, "Buffer station", s);
+    },
+    vision_sorter(d) {
+      const y = 170, o = d.outs, X = (v) => 10 + v * 360 / d.length, cx = X(d.camera);
+      let s = belt(y, o[0]);
+      s += `<rect class="valve2" x="${cx - 10}" y="${y - 70}" width="20" height="12"/>${cap(cx, y - 78, `camera ${d.code}`, "middle")}`;
+      d.diverters.forEach((x, k) => {
+        const px = X(x) + 18, a = -Math.PI / 3 * d.arm[k];
+        s += `<line class="${o[1 + k] ? "arm on" : "arm"}" x1="${px}" y1="${y + 16}" x2="${px - 44 * Math.cos(a)}" y2="${y + 16 + 44 * Math.sin(a)}"/><circle class="motor" cx="${px}" cy="${y + 16}" r="4"/>`;
+        s += `<rect class="tank" x="${X(x) - 22}" y="24" width="44" height="50"/>${cap(X(x), 94, d.counts[k], "middle")}${cap(X(x), 18, ["blue", "green"][k], "middle")}`;
+      });
+      s += `<rect class="tank" x="${X(d.length) - 44}" y="24" width="44" height="50"/>${cap(X(d.length) - 22, 94, d.counts[2], "middle")}${cap(X(d.length) - 22, 18, "metal", "middle")}`;
+      for (const b of d.boxes) {
+        const bx = X(b.x);
+        if (bx < -20 || bx > 372) continue;
+        s += `<rect class="box c${b.color}" x="${bx - 12}" y="${y - 24}" width="24" height="24"/>${cap(bx, y - 8, "BGM"[b.color - 1], "middle")}`;
+      }
+      s += lamp(20, 30, o[3], "green", "run");
+      s += cap(10, 232, `Wrong exit ${d.wrong}`);
+      return svg(400, 240, "Sorting station", s);
+    },
+    assembler(d) {
+      const y = 190, o = d.outs, X = (v) => 10 + v * 360 / d.length, sx = X(d.station), mx = sx - 120;
+      let s = belt(y, o[0]);
+      for (const b of d.bases) {
+        const bx = X(b.x);
+        if (bx < -20 || bx > 372) continue;
+        s += `<rect class="box" x="${bx - 16}" y="${y - 18}" width="32" height="18"/>` + (b.lid ? `<rect class="lid" x="${bx - 19}" y="${y - 24}" width="38" height="6"/>` : "");
+      }
+      s += `<rect class="tank" x="${mx - 22}" y="110" width="44" height="60"/>` + (d.ready ? `<rect class="lid" x="${mx - 19}" y="104" width="38" height="6"/>` : "");
+      const ax = mx + (sx - mx) * d.x, reach = 96 + (y - 30 - 96) * d.x, rod = 50 + (reach - 50) * d.z;
+      s += `<line class="steel" x1="${mx - 30}" y1="40" x2="${sx + 30}" y2="40"/><line class="steel" x1="${ax}" y1="40" x2="${ax}" y2="${rod}"/>`;
+      s += `<rect class="${cls("valve", o[3])}" x="${ax - 14}" y="${rod}" width="28" height="6"/>` + (d.held ? `<rect class="lid" x="${ax - 19}" y="${rod + 6}" width="38" height="6"/>` : "");
+      s += lamp(20, 30, o[4], "green", "run");
+      s += cap(10, 232, `Assembled ${d.assembled} · without a lid ${d.rejects} · lids dropped ${d.dropped}`);
+      return svg(400, 240, "Assembler", s);
+    },
+    gantry(d) {
+      const P = (v) => 30 + v * 2.6, o = d.outs;
+      let s = `<rect class="tank" x="30" y="20" width="260" height="260"/>`;
+      s += `<rect class="belt" x="4" y="${P(d.pick[1]) - 10}" width="${P(d.pick[0]) + 6}" height="20"/>` + (d.waiting ? `<rect class="box" x="${P(d.pick[0]) - 9}" y="${P(d.pick[1]) - 9}" width="18" height="18"/>` : "");
+      s += `<rect class="${d.swapping ? "tray moving" : "tray"}" x="${P(48)}" y="${P(10)}" width="${P(97) - P(48)}" height="${P(90) - P(10)}"/>`;
+      d.places.forEach(([x, y], k) => { s += d.pallet[k] ? `<rect class="box" x="${P(x) - 9}" y="${P(y) - 9}" width="18" height="18"/>` : `<rect class="slot" x="${P(x) - 9}" y="${P(y) - 9}" width="18" height="18"/>`; });
+      s += `<line class="steel" x1="${P(d.pos[0])}" y1="20" x2="${P(d.pos[0])}" y2="280"/>`;
+      s += `<circle class="target" cx="${P(d.sp[0])}" cy="${P(d.sp[1])}" r="5"/>`;
+      s += `<circle class="${cls("motor", o[1])}" cx="${P(d.pos[0])}" cy="${P(d.pos[1])}" r="${13 - 5 * d.z}"/>` + (d.held ? `<rect class="box" x="${P(d.pos[0]) - 7}" y="${P(d.pos[1]) - 7}" width="14" height="14"/>` : "");
+      s += lamp(310, 30, o[2], "green", "run");
+      s += cap(305, 70, `X ${f0(d.pos[0])} %`) + cap(305, 88, `Y ${f0(d.pos[1])} %`) + cap(305, 106, o[0] ? "down" : "");
+      s += cap(305, 140, `Placed ${d.placed}`) + cap(305, 158, `Pallets ${d.pallets}`) + cap(305, 176, `Dropped ${d.dropped}`);
+      return svg(400, 290, "Pick and place XYZ", s);
+    },
+    palletizer(d) {
+      const y = 100, o = d.outs, X = (v) => 10 + v * 220 / d.end;
+      let s = `<rect class="belt" x="10" y="${y}" width="220" height="10" rx="5"/><circle class="${cls("motor", o[0])}" cx="20" cy="${y + 24}" r="7"/>`;
+      for (const b of d.boxes) s += `<rect class="box" x="${X(b) - 11}" y="${y - 22}" width="22" height="22"/>`;
+      const pl = 250, w = 54 * (1 - d.doors);
+      s += `<rect class="${cls("valve", o[1])}" x="${222 + 30 * d.pusher}" y="${y - 22}" width="6" height="20"/>`;
+      s += `<rect class="valve2" x="${pl}" y="${y + 2}" width="${w}" height="6"/><rect class="valve2" x="${pl + 108 - w}" y="${y + 2}" width="${w}" height="6"/>`;
+      for (let k = 0; k < d.plate; k++) s += `<rect class="box" x="${pl + 4 + 35 * k}" y="${y - 22}" width="30" height="22"/>`;
+      const px = pl + (d.pallet >= 0 ? d.pallet * 160 : d.pallet * 160), by = 220;
+      s += `<rect class="belt" x="200" y="${by + 8}" width="200" height="8" rx="4"/><circle class="${cls("motor", o[3])}" cx="390" cy="${by + 30}" r="7"/>`;
+      s += `<rect class="pallet" x="${px}" y="${by}" width="108" height="8"/>`;
+      for (let l = 0; l < d.layers; l++) for (let k = 0; k < 3; k++) s += `<rect class="box" x="${px + 4 + 35 * k}" y="${by - 22 - 22 * l}" width="30" height="22"/>`;
+      s += lamp(20, 30, o[4], "green", "run");
+      s += cap(10, 262, `Full pallets ${d.full} · boxes lost ${d.lost}`);
+      return svg(400, 270, "Palletizer", s);
+    },
+    warehouse(d) {
+      const cx = (c) => 40 + 90 * c, ry = (r) => 240 - 70 * r, o = d.outs;
+      let s = "";
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        s += `<rect class="slot" x="${cx(c + 1) - 36}" y="${ry(r) - 56}" width="72" height="62"/>`;
+        if (d.cells[r][c]) s += `<rect class="box" x="${cx(c + 1) - 20}" y="${ry(r) - 30}" width="40" height="34"/>`;
+      }
+      s += `<rect class="valve2" x="${cx(0) - 30}" y="${ry(0) + 6}" width="60" height="6"/>` + (d.box_in ? `<rect class="box" x="${cx(0) - 20}" y="${ry(0) - 28}" width="40" height="34"/>` : "");
+      const x = cx(d.x), y = ry(d.y), lift = o[5] ? -6 : 0;
+      s += `<line class="steel" x1="${x - 36}" y1="20" x2="${x - 36}" y2="270"/>`;
+      s += `<rect class="${cls("valve", o[4])}" x="${x - 36}" y="${y + lift}" width="${20 + 40 * d.fork}" height="5"/>` + (d.loaded ? `<rect class="box" x="${x - 36 + 40 * d.fork - 6}" y="${y + lift - 34}" width="40" height="34"/>` : "");
+      s += lamp(20, 30, o[6], "green", "run");
+      s += cap(10, 290, `Stored ${d.stored} · faults ${d.faults}`);
+      return svg(400, 300, "Automated warehouse", s);
+    },
+    production(d) {
+      const y = 160, o = d.outs, X = (v) => 10 + v * 370 / d.length;
+      let s = `<rect class="belt" x="10" y="${y}" width="${X(d.handover) - 12}" height="10" rx="5"/><rect class="belt" x="${X(d.handover)}" y="${y}" width="${X(d.length) - X(d.handover)}" height="10" rx="5"/>`;
+      s += `<circle class="${cls("motor", o[0])}" cx="30" cy="${y + 26}" r="7"/><circle class="${cls("motor", o[2])}" cx="${X(d.handover) + 20}" cy="${y + 26}" r="7"/>`;
+      const mx = X(d.machine);
+      s += `<rect class="${d.busy > 0 ? "machine on" : "machine"}" x="${mx - 26}" y="${y - 60}" width="52" height="48"/>${cap(mx, y - 30, d.busy > 0 ? `${f1(d.busy)} s` : d.done ? "done" : "", "middle")}`;
+      s += `<rect class="${cls("valve", o[3])}" x="${X(d.reject) - 12}" y="${o[3] ? y + 12 : y + 26}" width="24" height="10"/>`;
+      for (const q of d.parts) {
+        const qx = X(q.x);
+        if (qx < -20 || qx > 382) continue;
+        s += `<rect class="${q.machined ? (q.good ? "box c2" : "box bad") : "box"}" x="${qx - 9}" y="${y - 18}" width="18" height="18"/>`;
+      }
+      s += lamp(20, 30, o[4], "green", "run") + lamp(90, 30, o[1], "amber", "start");
+      s += cap(10, 222, `Shipped good ${d.good} · bad ${d.bad} · rejected ${d.rejected} · good rejected ${d.rejected_good}`);
+      return svg(400, 230, "Production line", s);
     },
   };
 

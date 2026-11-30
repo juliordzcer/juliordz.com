@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP-Drone Wiki — Julio Rodriguez</title>
+<meta name="description" content="Project wiki: ESP-DRONE-S3-PRO custom flight controller board (EasyEDA Pro) and a rewritten ESP-Drone firmware for multi-UAV bearing-only research.">
+<link rel="icon" type="image/png" href="../Julio rodriguez.png">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #1f2328;
+    --muted: #57606a;
+    --border: #d0d7de;
+    --link: #0a66c2;
+    --code-bg: #f6f8fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --fg: #e6edf3;
+      --muted: #9198a1;
+      --border: #30363d;
+      --link: #4aa3ff;
+      --code-bg: #161b22;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 2.5rem 1.25rem 4rem;
+  }
+  a { color: var(--link); }
+  .layout {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 2.5rem;
+  }
+  nav.toc {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    font-size: 0.9rem;
+  }
+  nav.toc .back { display: block; margin-bottom: 1rem; }
+  nav.toc ul { list-style: none; padding: 0; margin: 0; }
+  nav.toc li { margin: 0.2rem 0; }
+  nav.toc ul ul { padding-left: 0.9rem; }
+  nav.toc a { text-decoration: none; color: var(--muted); }
+  nav.toc a:hover { color: var(--link); }
+  main { min-width: 0; max-width: 720px; }
+  h1 { font-size: 1.6rem; margin: 0 0 0.25rem; }
+  .tagline { color: var(--muted); margin-top: 0; }
+  h2 {
+    font-size: 1.2rem;
+    margin: 2.5rem 0 0.75rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    margin: 0.75rem 0;
+    display: block;
+    overflow-x: auto;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { background: var(--code-bg); }
+  code {
+    background: var(--code-bg);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    font-size: 0.88em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.9rem 1rem;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.1em 0.55em;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    vertical-align: middle;
+  }
+  .badge.done { color: #1a7f37; border-color: #1a7f37; }
+  .badge.wip { color: #9a6700; border-color: #9a6700; }
+  ul.status { list-style: none; padding-left: 0; }
+  ul.status li { margin: 0.3rem 0; }
+  .note { color: var(--muted); font-size: 0.9rem; }
+  footer { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; gap: 1rem; }
+    nav.toc { position: static; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc">
+  <a class="back" href="../">&larr; juliordz.com</a>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#hardware">Hardware: ESP-DRONE-S3-PRO</a>
+      <ul>
+        <li><a href="#hw-goals">Design goals</a></li>
+        <li><a href="#hw-blocks">Main blocks</a></li>
+        <li><a href="#hw-pcb">PCB</a></li>
+        <li><a href="#hw-status">Status</a></li>
+      </ul>
+    </li>
+    <li><a href="#firmware">Firmware</a>
+      <ul>
+        <li><a href="#fw-why">Why a rewrite</a></li>
+        <li><a href="#fw-arch">Architecture</a></li>
+        <li><a href="#fw-est">State estimation</a></li>
+        <li><a href="#fw-ctrl">Controllers</a></li>
+        <li><a href="#fw-comm">Communication</a></li>
+        <li><a href="#fw-swarm">Multi-drone / bearing</a></li>
+        <li><a href="#fw-safety">Safety &amp; OTA</a></li>
+      </ul>
+    </li>
+    <li><a href="#tooling">Ground tooling</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+</nav>
+
+<main>
+  <h1>ESP-Drone Project Wiki</h1>
+  <p class="tagline">A custom 1S micro-quadrotor &mdash; flight-controller board designed in EasyEDA Pro and a fully rewritten ESP32 flight firmware &mdash; built as the experimental platform for my bearing-only multi-UAV research.</p>
+
+  <h2 id="overview">Overview</h2>
+  <p>The project has two halves that evolve together:</p>
+  <ul>
+    <li><strong>ESP-DRONE-S3-PRO</strong> &mdash; a new 2-layer flight-controller PCB around the ESP32-S3, inspired by the Crazyflie&nbsp;2.1 and Espressif's ESP32-S2-Drone&nbsp;V1.2.</li>
+    <li><strong>ESP-Drone firmware</strong> &mdash; started from Espressif's ESP-Drone (itself a Crazyflie port) and rewritten end-to-end for ESP-IDF&nbsp;6.0: new drivers, estimators, a family of nonlinear controllers, new radio links, OTA updates and on-board bearing-only formation control. It currently flies on the ESP32-S2-Drone&nbsp;V1.2 hardware while the S3 board is being finished.</li>
+  </ul>
+  <p>The goal is a cheap, open, repairable platform where formation controllers developed in MATLAB/ROS&nbsp;2 can be flown on several real vehicles at once.</p>
+
+  <h2 id="hardware">Hardware: ESP-DRONE-S3-PRO</h2>
+
+  <h3 id="hw-goals">Design goals</h3>
+  <ul>
+    <li>Single-cell (1S LiPo) brushed micro-quadrotor, ~45&nbsp;&times;&nbsp;45&nbsp;mm central body with four arms.</li>
+    <li>No USB-UART bridge: programming and console through the ESP32-S3 native USB.</li>
+    <li>Charge the battery from USB-C even when the drone is switched off.</li>
+    <li>Crazyflie-grade IMU and power path, while reusing my existing optical-flow and ToF modules.</li>
+    <li>Assemblable by JLCPCB with mostly basic parts.</li>
+  </ul>
+
+  <h3 id="hw-blocks">Main blocks</h3>
+  <table>
+    <tr><th>Block</th><th>Choice</th><th>Why</th></tr>
+    <tr><td>MCU</td><td>ESP32-S3-WROOM-1 (16&nbsp;MB flash, 8&nbsp;MB PSRAM)</td><td>Dual core, native USB, Wi-Fi + ESP-NOW</td></tr>
+    <tr><td>IMU</td><td>Bosch BMI088 over SPI</td><td>Same as Crazyflie 2.1; robust to motor vibration</td></tr>
+    <tr><td>Charger / power path</td><td>TI BQ24075</td><td>Crazyflie-style power path; charges while off</td></tr>
+    <tr><td>3.3&nbsp;V rail</td><td>1&nbsp;A LDO with power switch on its enable</td><td>VSYS reaches 5.6&nbsp;V on USB, above a buck-boost's input limit</td></tr>
+    <tr><td>Motor drivers</td><td>4&times; N-MOSFET + Schottky flyback</td><td>Simple, proven brushed-motor stage</td></tr>
+    <tr><td>Altitude / velocity</td><td>VL53L1X ToF + PMW3901 optical flow (bottom side)</td><td>Indoor flight without barometer or GPS</td></tr>
+    <tr><td>USB-C</td><td>ESD protection + CC pull-downs</td><td>Per ST and Espressif guidelines</td></tr>
+    <tr><td>Extras</td><td>Battery ADC, status LEDs, buzzer, expansion header</td><td>Diagnostics and future decks</td></tr>
+  </table>
+
+  <h3 id="hw-pcb">PCB</h3>
+  <ul>
+    <li>2 layers, outline derived from my previous base board; motor pads soldered directly on the arms; detachable legs.</li>
+    <li>Antenna overhangs the board edge with a copper keep-out on both layers.</li>
+    <li>Wider net classes for battery, motor and VSYS paths; GND pours top and bottom.</li>
+    <li>Schematic: ~77 components, 59 nets, schematic DRC clean.</li>
+  </ul>
+  <p class="note">Design files are kept private while the board is in review.</p>
+
+  <h3 id="hw-status">Status</h3>
+  <ul class="status">
+    <li><span class="badge done">done</span> Schematic (V1 &rarr; V3)</li>
+    <li><span class="badge done">done</span> Placement and routing, all signal nets connected</li>
+    <li><span class="badge wip">in progress</span> PCB DRC, GND island check, manual review of USB pair and power paths</li>
+    <li><span class="badge">next</span> Fabrication &amp; assembly (JLCPCB), bring-up, firmware port to ESP32-S3 + BMI088</li>
+  </ul>
+
+  <h2 id="firmware">Firmware</h2>
+
+  <h3 id="fw-why">Why a rewrite</h3>
+  <p>The upstream ESP-Drone targets old ESP-IDF releases and carries the Crazyflie code base largely unchanged. I needed a recent toolchain, deterministic timing, more radio options and a place to run research controllers on-board, so the firmware was rewritten module by module (300+ commits so far) on <strong>ESP-IDF&nbsp;6.0</strong> and FreeRTOS.</p>
+  <ul>
+    <li>New I&sup2;C master API, rewritten drivers (MPU-6050, VL53L1X, PMW3901, motors, ADC, LEDs).</li>
+    <li>Crazyflie CRTP adapted into <strong>EDTP</strong> (ESP-Drone Transport Protocol), kept compatible with the client tools.</li>
+    <li>Parameters persisted in NVS (controller type, estimator, gains), IMU calibration stored across reboots, crash reason logged.</li>
+  </ul>
+
+  <h3 id="fw-arch">Architecture</h3>
+<pre>IMU (1 kHz) &rarr; sensors &rarr; state estimator &rarr; supervisor
+                                     &darr;
+          setpoint (commander) &rarr; controller &rarr; X-frame mixer &rarr; motors (PWM)
+                       500 Hz stabilizer loop</pre>
+  <p>Firmware is split into ESP-IDF components: <code>bsp</code> (drivers and links), <code>decks</code> (flow and ToF), <code>flight</code> (stabilizer, estimators, controllers, supervisor, OTA) and <code>modules</code> (EDTP, params, logging).</p>
+
+  <h3 id="fw-est">State estimation</h3>
+  <table>
+    <tr><th>Estimator</th><th>Description</th></tr>
+    <tr><td>Complementary</td><td>Mahony attitude at 500&nbsp;Hz + complementary Z filter + XY from optical flow</td></tr>
+    <tr><td>Extended Kalman</td><td>EKF with gravity, ToF and flow updates</td></tr>
+    <tr><td>Hybrid <span class="badge">default</span></td><td>Mahony attitude + 6-state Kalman for position/velocity</td></tr>
+  </table>
+  <p>The estimator can be switched at runtime; external pose (motion capture) can also be fed in.</p>
+
+  <h3 id="fw-ctrl">Controllers</h3>
+  <p>All controllers share one interface and can be <strong>hot-swapped at runtime without rebooting</strong>, which makes side-by-side experiments easy:</p>
+  <table>
+    <tr><th>Controller</th><th>Family</th></tr>
+    <tr><td>PID / PID with rate derivative</td><td>Linear cascade (position &rarr; velocity &rarr; attitude)</td></tr>
+    <tr><td>Backstepping (BC)</td><td>Nonlinear</td></tr>
+    <tr><td>SMC, Twisting (TC), Super-Twisting (STSMC), Non-singular Terminal SMC (NTSMC)</td><td>Sliding modes</td></tr>
+  </table>
+  <p>A system-identification mode is included for model fitting.</p>
+
+  <h3 id="fw-comm">Communication</h3>
+  <ul>
+    <li><strong>Wi-Fi UDP</strong> &mdash; direct link to the drone.</li>
+    <li><strong>UART bridge</strong> &mdash; Wi-Fi offloaded to an ESP32-S3 XIAO camera module (also streams video), freeing RAM and keeping RF off the control MCU.</li>
+    <li><strong>ESP-NOW</strong> &mdash; connectionless link through a PC-side gateway, with automatic discovery; lower latency for multi-drone flights.</li>
+  </ul>
+
+  <h3 id="fw-swarm">Multi-drone / bearing-only</h3>
+  <p>The bearing-only formation law can run <strong>on-board</strong>. Neighbour states are exchanged drone-to-drone over ESP-NOW broadcasts at 50&nbsp;Hz instead of round-tripping through the ground station, cutting the neighbour-information delay from ~0.35&nbsp;s to a single radio hop. The law is normalized by the number of active edges so the same gains work from line/square formations up to pyramids.</p>
+
+  <h3 id="fw-safety">Safety &amp; OTA</h3>
+  <ul>
+    <li>Supervisor state machine: arming, tumble detection, commander watchdog (thrust cut after 2&nbsp;s without setpoints), hardware task watchdog.</li>
+    <li>Pre-flight health checks.</li>
+    <li>Over-the-air firmware update over EDTP, relayed transparently through the Wi-Fi bridge.</li>
+  </ul>
+
+  <h2 id="tooling">Ground tooling</h2>
+  <ul>
+    <li><strong>edclient</strong> &mdash; desktop client (fork of cfclient) for connection, parameters, logging and OTA.</li>
+    <li><strong>Python library</strong> &mdash; scripting and diagnostics (fork of cflib) with UDP and ESP-NOW drivers.</li>
+    <li><strong>ROS&nbsp;2 workspace</strong> &mdash; multi-agent driver and formation experiments, plus a Gazebo simulation for HIL validation.</li>
+  </ul>
+
+  <h2 id="roadmap">Roadmap</h2>
+  <ul class="status">
+    <li><span class="badge done">done</span> Rewritten firmware flying on ESP32-S2-Drone V1.2</li>
+    <li><span class="badge done">done</span> Nonlinear controller family, hybrid estimator, ESP-NOW link, OTA</li>
+    <li><span class="badge done">done</span> On-board bearing-only law with drone-to-drone neighbour exchange</li>
+    <li><span class="badge wip">in progress</span> ESP-DRONE-S3-PRO PCB review and first order</li>
+    <li><span class="badge">next</span> BMI088 driver and ESP32-S3 board support</li>
+    <li><span class="badge">next</span> Multi-vehicle flights on the new board</li>
+  </ul>
+
+  <footer>Last updated October 2026 &middot; <a href="../">Julio C. Rodriguez</a></footer>
+</main>
+</div>
+</body>
+</html>

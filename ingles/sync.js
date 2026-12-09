@@ -20,6 +20,13 @@
       diag,
       results: uniq([...(a.results || []), ...(b.results || [])], keyR).sort((x, y) => x.date.localeCompare(y.date)),
       streakDays: [...new Set([...(a.streakDays || []), ...(b.streakDays || [])])].sort(),
+      xp: Math.max(a.xp || 0, b.xp || 0),
+      daily: [a.daily, b.daily].filter(Boolean).sort((x, y) => y.date.localeCompare(x.date) || y.xp - x.xp)[0] || null,
+      lessons: Object.fromEntries([...new Set([...Object.keys(a.lessons || {}), ...Object.keys(b.lessons || {})])].map(k => {
+        const x = (a.lessons || {})[k], y = (b.lessons || {})[k];
+        return [k, !x ? y : !y ? x : { best: Math.max(x.best, y.best), times: Math.max(x.times, y.times), date: x.date > y.date ? x.date : y.date }];
+      })),
+      mistakes: [...new Set([...(a.mistakes || []), ...(b.mistakes || [])])],
       writings: uniq([...(a.writings || []), ...(b.writings || [])], keyW).sort((x, y) => String(x.date).localeCompare(String(y.date)))
     };
   }

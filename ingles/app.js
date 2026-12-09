@@ -45,7 +45,7 @@ const onLeave = f => cleanups.push(f);
 const empty = () => h('p', { class: 'muted' }, 'No hay contenido disponible.');
 const micNote = () => h('p', { class: 'muted' }, 'La transcripción automática funciona mejor en Chrome.');
 const mount = (...n) => { $app.replaceChildren(...n); window.scrollTo(0, 0); };
-const page = (t, ...n) => mount(h('a', { class: 'back', href: '#/' }, '← Inicio'), h('h1', {}, t), ...n);
+const page = (t, ...n) => mount(h('a', { class: 'back', href: '#/exam' }, '← Modo examen'), h('h1', {}, t), ...n);
 const pick = (a, n) => { if (a.length <= n) return a; const o = (doy() * n) % a.length; return a.concat(a).slice(o, o + n); };
 function hash(s) { let x = 2166136261; for (const c of String(s)) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; }
 function shuffle(a, seed) {
@@ -565,7 +565,7 @@ function route() {
   (ROUTES[p] || home)();
 }
 window.addEventListener('hashchange', () => route());
-fetch('content.json')
-  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(j => { C = j; route(); })
+const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' HTTP ' + r.status); return r.json(); });
+Promise.all([getJSON('content.json'), getJSON('lessons.json')])
+  .then(([j, k]) => { C = j; L = k; route(); })
   .catch(e => mount(h('p', { class: 'err' }, 'No se pudo cargar content.json: ' + e.message)));

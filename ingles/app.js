@@ -3,10 +3,11 @@ const KEY = 'toefl_v1', $app = document.getElementById('app');
 const SEC = {
   'diag': 'Diagnóstico', 'listen-choose': 'Listening · Elige', 'listen-conv': 'Listening · Conversaciones',
   'listen-talk': 'Listening · Charlas', 'speak-repeat': 'Speaking · Repetir', 'speak-interview': 'Speaking · Entrevista',
-  'write-build': 'Writing · Construir', 'write-email': 'Writing · Email', 'write-discussion': 'Writing · Discusión'
+  'write-build': 'Writing · Construir', 'write-email': 'Writing · Email', 'write-discussion': 'Writing · Discusión', 'mock': 'Simulacro (banda 1-6)'
 };
 const NAV = {
-  'listen/choose': ['Listening · Elige la respuesta', '12 audios cortos con opciones'],
+  'mock': ['🏁 Simulacro completo', 'Listening, Writing y Speaking con banda 1-6'],
+  'listen/choose': ['Listening · Elige la respuesta', '12 audios cortos al azar'],
   'listen/conv': ['Listening · Conversaciones', 'Diálogos con preguntas'],
   'listen/talk': ['Listening · Charlas', 'Charlas académicas con preguntas'],
   'speak/repeat': ['Speaking · Escucha y repite', 'Graba y compara tu pronunciación'],
@@ -510,24 +511,71 @@ function writer(o) {
     const upd = () => { const k = boxes.filter(b => b.checked).length; r0.score = k; save(); sc.textContent = `${k}/${boxes.length}`; };
     boxes.forEach(b => b.addEventListener('change', upd));
     upd();
+    const use = o.onDone ? h('button', { class: 'btn', onclick: () => { use.disabled = true; o.onDone(boxes.filter(b => b.checked).length / boxes.length); } }, 'Usar mi autoevaluación') : '';
     out.replaceChildren(
-      h('div', { class: 'card' }, h('h2', {}, 'Autoevaluación'), o.checks.map((c, i) => h('label', { class: 'row' }, boxes[i], c.t)), h('p', {}, 'Puntaje: ', sc)),
-      text ? claudeBox(o.sec, o.id, o.prompt(text)) : '',
+      h('div', { class: 'card' }, h('h2', {}, 'Autoevaluación'), o.checks.map((c, i) => h('label', { class: 'row' }, boxes[i], c.t)), h('p', {}, 'Puntaje: ', sc), use),
+      text ? claudeBox(o.sec, o.id, o.prompt(text), o.onDone && (v => o.onDone(v / 5))) : '',
       h('details', { class: 'card' }, h('summary', {}, 'Respuesta modelo'), h('pre', { class: 't' }, o.model)),
       h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/progress' }, 'Ver progreso')));
   }
   return h('div', {}, ...o.top, h('div', { class: 'row' }, '⏱', tm, wc), ta, h('div', { class: 'row' }, fin), out);
 }
+const emailOpts = (it, onDone) => {
+  const tasks = it.tasks || [];
+  return {
+    sec: 'write-email', id: it.id, minutes: it.minutes || 7, target: '~100+ palabras', onDone,
+    top: [h('div', { class: 'card' }, h('p', {}, it.situation), h('p', {}, h('b', {}, 'To: '), it.to), h('ul', {}, tasks.map(x => h('li', {}, x))))],
+    checks: [...tasks.map(x => ({ t: 'Cubrí: ' + x })), { t: 'Incluí saludo y cierre apropiados' }, { t: 'Usé un registro cortés y adecuado' }],
+    model: it.model,
+    prompt: txt => raterPrompt('Writing · Write an Email (7 min)', `Situation: ${it.situation}\nRecipient: ${it.to}\nTasks: ${tasks.join('; ')}`, txt)
+  };
+};
+const CEFR = b => ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'][Math.min(5, Math.max(0, Math.round(b) - 1))];
+const toBand = f => Math.round((1 + 5 * Math.min(1, Math.max(0, f))) * 2) / 2;
+function mock() {
+  const seed = Date.now(), any = (a, n) => shuffle(a || [], seed + n).slice(0, n);
+  const set = any(C.speaking.interview, 1)[0];
+  const items = [
+    ...any(C.listening.choose, 6).map(d => ({ s: 'Listening', k: 'lc', d })),
+    ...any(C.listening.conversations, 1).map(d => ({ s: 'Listening', k: 'conv', d })),
+    ...any(C.writing.build, 5).map(d => ({ s: 'Writing', k: 'build', d })),
+    ...any(C.writing.email, 1).map(d => ({ s: 'Writing', k: 'email', d })),
+    ...any(C.speaking.repeat, 5).map(d => ({ s: 'Speaking', k: 'rep', d })),
+    ...(set ? set.questions.slice(0, 4) : []).map(d => ({ s: 'Speaking', k: 'iv', d }))
+  ];
+  const render = (it, ans) => {
+    const d = it.d, tag = h('p', { class: 'muted' }, h('b', {}, it.s));
+    if (it.k === 'lc') return h('div', {}, tag, h('div', { class: 'card' }, audioBtn(d.id, 2), mcq(d.options, d.answer, ok => ans(ok ? 1 : 0))));
+    if (it.k === 'build') return h('div', {}, tag, buildUI(d, ok => ans(ok ? 1 : 0)));
+    if (it.k === 'rep') return h('div', {}, tag, recItem(d, ans));
+    if (it.k === 'iv') return h('div', {}, tag, interviewQ(d, ans));
+    if (it.k === 'email') return h('div', {}, tag, writer(emailOpts(d, ans)));
+    const qs = d.questions || [], qBox = h('div', { hidden: true });
+    let n = 0, ok = 0;
+    qs.forEach((q, i) => qBox.append(h('div', { class: 'card' }, h('b', {}, `${i + 1}. ${q.q}`), mcq(q.options, q.answer, r => { ok += r ? 1 : 0; if (++n === qs.length) ans(ok / qs.length); }))));
+    const show = () => { qBox.hidden = false; };
+    return h('div', {}, tag, h('p', {}, d.title), player(d.id, show), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: show }, 'Ya escuché')), qBox);
+  };
+  page('Simulacro TOEFL (~35 min)',
+    h('p', { class: 'muted' }, 'Listening → Writing → Speaking. Banda estimada 1-6 (escala TOEFL 2026). No incluye Reading.'),
+    micNote(),
+    seq(items, render, (_, rec) => {
+      const by = {};
+      rec.forEach(r => { const b = by[r.it.s] = by[r.it.s] || [0, 0]; b[0] += r.pts; b[1]++; });
+      const bands = Object.fromEntries(Object.entries(by).map(([k, [a, n]]) => [k, toBand(a / n)]));
+      const vals = Object.values(bands), all = Math.round(vals.reduce((a, b) => a + b, 0) / (vals.length || 1) * 2) / 2;
+      addResult('mock', 'mock', all, 6);
+      const hist = S.results.filter(r => r.sec === 'mock').slice(-6);
+      return [
+        h('div', { class: 'card' }, h('div', { class: 'big' }, `Banda ${all} · ${CEFR(all)}`), h('p', { class: 'muted' }, 'Meta B2 = banda 4')),
+        h('div', { class: 'card' }, h('h2', {}, 'Por sección'), Object.entries(bands).map(([k, b]) => h('p', {}, `${k}: ${b} (${CEFR(b)})`))),
+        h('div', { class: 'card' }, h('h2', {}, 'Tus simulacros'), h('p', {}, hist.map(r => `${String(r.date).slice(5, 10)}: ${r.score}`).join(' · '))),
+        endBtns()];
+    }));
+}
 function writeEmail() {
   chooser('Writing · Email', (C.writing && C.writing.email) || [], it => `${it.id} · ${(it.situation || '').slice(0, 90)}`, it => {
-    const tasks = it.tasks || [];
-    page('Email · ' + it.id, writer({
-      sec: 'write-email', id: it.id, minutes: it.minutes || 7, target: '~100+ palabras',
-      top: [h('div', { class: 'card' }, h('p', {}, it.situation), h('p', {}, h('b', {}, 'To: '), it.to), h('ul', {}, tasks.map(x => h('li', {}, x))))],
-      checks: [...tasks.map(x => ({ t: 'Cubrí: ' + x })), { t: 'Incluí saludo y cierre apropiados' }, { t: 'Usé un registro cortés y adecuado' }],
-      model: it.model,
-      prompt: txt => raterPrompt('Writing · Write an Email (7 min)', `Situation: ${it.situation}\nRecipient: ${it.to}\nTasks: ${tasks.join('; ')}`, txt)
-    }));
+    page('Email · ' + it.id, writer(emailOpts(it)));
   });
 }
 function writeDiscussion() {
@@ -585,7 +633,7 @@ const ROUTES = {
   'listen/conv': () => listenList('conversations', 'Listening · Conversaciones', 'listen-conv'),
   'listen/talk': () => listenList('talks', 'Listening · Charlas', 'listen-talk'),
   'speak/repeat': speakRepeat, 'speak/interview': interview,
-  'write/build': writeBuild, 'write/email': writeEmail, 'write/discussion': writeDiscussion, 'progress': progress
+  'write/build': writeBuild, 'write/email': writeEmail, 'write/discussion': writeDiscussion, 'mock': mock, 'progress': progress
 };
 function route() {
   cleanups.forEach(f => { try { f(); } catch { } });

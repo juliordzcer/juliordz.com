@@ -27,6 +27,12 @@
         return [k, !x ? y : !y ? x : { best: Math.max(x.best, y.best), times: Math.max(x.times, y.times), date: x.date > y.date ? x.date : y.date }];
       })),
       mistakes: [...new Set([...(a.mistakes || []), ...(b.mistakes || [])])],
+      srs: Object.fromEntries([...new Set([...Object.keys(a.srs || {}), ...Object.keys(b.srs || {})])].map(k => {
+        const x = (a.srs || {})[k], y = (b.srs || {})[k];
+        return [k, !x ? y : !y ? x : (x.t || 0) >= (y.t || 0) ? x : y];
+      })),
+      used: Object.fromEntries([...new Set([...Object.keys(a.used || {}), ...Object.keys(b.used || {})])].map(k => [k, [...new Set([...((a.used || {})[k] || []), ...((b.used || {})[k] || [])])]])),
+      cards: uniq([...(a.cards || []), ...(b.cards || [])], c => c.id),
       writings: uniq([...(a.writings || []), ...(b.writings || [])], keyW).sort((x, y) => String(x.date).localeCompare(String(y.date)))
     };
   }

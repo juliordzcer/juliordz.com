@@ -6,7 +6,7 @@ const SEC = {
   'write-build': 'Writing · Construir', 'write-email': 'Writing · Email', 'write-discussion': 'Writing · Discusión', 'mock': 'Simulacro (banda 1-6)'
 };
 const NAV = {
-  'mock': ['🏁 Simulacro completo', 'Listening, Writing y Speaking con banda 1-6'],
+  'mock': ['🏁 Simulacro completo', 'Las 4 secciones con banda 1-6'],
   'listen/choose': ['Listening · Elige la respuesta', '12 audios cortos al azar'],
   'listen/conv': ['Listening · Conversaciones', 'Diálogos con preguntas'],
   'listen/talk': ['Listening · Charlas', 'Charlas académicas con preguntas'],
@@ -47,7 +47,8 @@ const empty = () => h('p', { class: 'muted' }, 'No hay contenido disponible.');
 const micNote = () => h('p', { class: 'muted' }, 'La transcripción automática funciona mejor en Chrome.');
 const mount = (...n) => { $app.replaceChildren(...n); window.scrollTo(0, 0); };
 const page = (t, ...n) => mount(h('a', { class: 'back', href: '#/exam' }, '← Modo examen'), h('h1', {}, t), ...n);
-const pick = (a, n) => { if (a.length <= n) return a; const o = (doy() * n) % a.length; return a.concat(a).slice(o, o + n); };
+const rnd = () => (Math.random() * 4294967296) >>> 0;
+const pick = (a, n) => shuffle(a, rnd()).slice(0, n);
 function hash(s) { let x = 2166136261; for (const c of String(s)) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; }
 function shuffle(a, seed) {
   let t = hash(seed);
@@ -229,7 +230,7 @@ function claudeBox(sec, id, prompt, onSave) {
   }, 'Guardar banda');
   return h('div', { class: 'card' }, h('h2', {}, 'Calificación con IA'),
     h('p', { class: 'muted' }, 'Se abre claude.ai con tu respuesta y la rúbrica (también queda copiado). Anota aquí la BANDA FINAL.'),
-    h('div', { class: 'row' }, go), h('label', { class: 'row' }, 'Banda de Claude: ', band, sv));
+    h('div', { class: 'row' }, go), h('label', { class: 'row' }, 'Banda de Claude: ', band, sv), cardsBox());
 }
 
 /* ---------- generic widgets ---------- */
@@ -254,8 +255,9 @@ function seq(items, render, finish) {
   step();
   return box;
 }
-function mcq(opts, answer, onPick) {
-  const ai = ansIdx(opts, answer);
+function mcq(opts0, answer, onPick) {
+  const ord = shuffle(opts0.map((_, i) => i), rnd()), opts = ord.map(i => opts0[i]);
+  const ai = ord.indexOf(ansIdx(opts0, answer));
   const bs = opts.map((o, i) => h('button', {
     class: 'opt', onclick: () => {
       bs.forEach((b, j) => { b.disabled = true; if (j === ai) b.classList.add('ok'); else if (j === i) b.classList.add('bad'); });
@@ -265,7 +267,7 @@ function mcq(opts, answer, onPick) {
   return h('div', { class: 'opts' }, bs);
 }
 function buildUI(it, ans) {
-  const pool = shuffle(it.words, it.id), picked = [];
+  const pool = shuffle(it.words, rnd()), picked = [];
   let locked = false;
   const line = h('div', { class: 'line' }), bank = h('div', { class: 'bank' }), fb = h('div');
   const draw = () => {
@@ -533,31 +535,62 @@ const emailOpts = (it, onDone) => {
 const CEFR = b => ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'][Math.min(5, Math.max(0, Math.round(b) - 1))];
 const toBand = f => Math.round((1 + 5 * Math.min(1, Math.max(0, f))) * 2) / 2;
 function mock() {
-  const seed = Date.now(), any = (a, n) => shuffle(a || [], seed + n).slice(0, n);
-  const set = any(C.speaking.interview, 1)[0];
+  S.used = S.used || {};
+  const R = C.reading || {};
+  const left = Math.min(...[['ra', R.academic, 1], ['wd', C.writing.discussion, 1], ['we', C.writing.email, 1], ['iv', C.speaking.interview, 1]]
+    .map(([k, a, n]) => Math.floor(((a || []).length - (S.used[k] || []).length) / n)));
+  page('Simulacro TOEFL (~75 min)',
+    h('div', { class: 'card' },
+      h('p', {}, 'Reading (1 completar palabras, 2 textos cortos, 1 pasaje) → Listening (8 respuestas, conversación, anuncio, charla) → Writing (6 oraciones, correo, discusión) → Speaking (6 repetir, entrevista).'),
+      h('p', {}, h('b', {}, `Preguntas nuevas en cada simulacro: te quedan ${left} sin repetir.`), ' Después se reinicia el banco.'),
+      h('p', { class: 'muted' }, 'Necesitas micrófono y ~75 min sin interrupciones. Banda estimada 1-6 (escala TOEFL 2026).'),
+      h('button', { class: 'btn primary', onclick: runMock }, 'Empezar simulacro')),
+    mockChart());
+}
+function runMock() {
+  S.used = S.used || {};
+  const fresh = (a, key, n) => {
+    a = a || [];
+    let u = new Set(S.used[key] || []), avail = a.filter(x => !u.has(x.id));
+    if (avail.length < n) { u = new Set(); avail = a.slice(); }
+    const got = shuffle(avail, rnd()).slice(0, n);
+    got.forEach(x => u.add(x.id)); S.used[key] = [...u];
+    return got;
+  };
+  const R = C.reading || {}, Ls = C.listening, set = fresh(C.speaking.interview, 'iv', 1)[0];
   const items = [
-    ...any(C.listening.choose, 6).map(d => ({ s: 'Listening', k: 'lc', d })),
-    ...any(C.listening.conversations, 1).map(d => ({ s: 'Listening', k: 'conv', d })),
-    ...any(C.writing.build, 5).map(d => ({ s: 'Writing', k: 'build', d })),
-    ...any(C.writing.email, 1).map(d => ({ s: 'Writing', k: 'email', d })),
-    ...any(C.speaking.repeat, 5).map(d => ({ s: 'Speaking', k: 'rep', d })),
+    ...fresh(R.complete, 'rc', 1).map(d => ({ s: 'Reading', k: 'rc', d })),
+    ...fresh(R.daily, 'rd', 2).map(d => ({ s: 'Reading', k: 'rd', d })),
+    ...fresh(R.academic, 'ra', 1).map(d => ({ s: 'Reading', k: 'rd', d })),
+    ...fresh(Ls.choose, 'lc', 8).map(d => ({ s: 'Listening', k: 'lc', d })),
+    ...fresh(Ls.conversations, 'lv', 1).map(d => ({ s: 'Listening', k: 'conv', d })),
+    ...fresh(Ls.announcements, 'la', 1).map(d => ({ s: 'Listening', k: 'conv', d })),
+    ...fresh(Ls.talks, 'lt', 1).map(d => ({ s: 'Listening', k: 'conv', d })),
+    ...fresh(C.writing.build, 'wb', 6).map(d => ({ s: 'Writing', k: 'build', d })),
+    ...fresh(C.writing.email, 'we', 1).map(d => ({ s: 'Writing', k: 'email', d })),
+    ...fresh(C.writing.discussion, 'wd', 1).map(d => ({ s: 'Writing', k: 'disc', d })),
+    ...fresh(C.speaking.repeat, 'sr', 6).map(d => ({ s: 'Speaking', k: 'rep', d })),
     ...(set ? set.questions.slice(0, 4) : []).map(d => ({ s: 'Speaking', k: 'iv', d }))
   ];
+  save();
   const render = (it, ans) => {
     const d = it.d, tag = h('p', { class: 'muted' }, h('b', {}, it.s));
+    if (it.k === 'rc') return h('div', {}, tag, completeUI(d, (s, m) => ans(s / m)));
+    if (it.k === 'rd') return h('div', {}, tag, readUI(d, (s, m) => ans(s / m)));
     if (it.k === 'lc') return h('div', {}, tag, h('div', { class: 'card' }, audioBtn(d.id, 2), mcq(d.options, d.answer, ok => ans(ok ? 1 : 0))));
     if (it.k === 'build') return h('div', {}, tag, buildUI(d, ok => ans(ok ? 1 : 0)));
     if (it.k === 'rep') return h('div', {}, tag, recItem(d, ans));
     if (it.k === 'iv') return h('div', {}, tag, interviewQ(d, ans));
     if (it.k === 'email') return h('div', {}, tag, writer(emailOpts(d, ans)));
+    if (it.k === 'disc') return h('div', {}, tag, writer(discOpts(d, ans)));
     const qs = d.questions || [], qBox = h('div', { hidden: true });
     let n = 0, ok = 0;
     qs.forEach((q, i) => qBox.append(h('div', { class: 'card' }, h('b', {}, `${i + 1}. ${q.q}`), mcq(q.options, q.answer, r => { ok += r ? 1 : 0; if (++n === qs.length) ans(ok / qs.length); }))));
     const show = () => { qBox.hidden = false; };
     return h('div', {}, tag, h('p', {}, d.title), player(d.id, show), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: show }, 'Ya escuché')), qBox);
   };
-  page('Simulacro TOEFL (~35 min)',
-    h('p', { class: 'muted' }, 'Listening → Writing → Speaking. Banda estimada 1-6 (escala TOEFL 2026). No incluye Reading.'),
+  page('Simulacro TOEFL (~75 min)',
+    h('p', { class: 'muted' }, 'Reading → Listening → Writing → Speaking'),
     micNote(),
     seq(items, render, (_, rec) => {
       const by = {};
@@ -578,17 +611,20 @@ function writeEmail() {
     page('Email · ' + it.id, writer(emailOpts(it)));
   });
 }
+const discOpts = (it, onDone) => {
+  const st = it.students || [];
+  return {
+    sec: 'write-discussion', id: it.id, minutes: it.minutes || 10, target: '100+ palabras', onDone,
+    top: [h('div', { class: 'card forum' }, h('b', {}, 'Professor'), h('p', {}, it.professor)),
+      ...st.map(([n, x]) => h('div', { class: 'card forum' }, h('b', {}, n), h('p', {}, x)))],
+    checks: [{ t: 'Expreso mi opinión con claridad' }, { t: 'Doy una razón y un ejemplo' }, { t: 'Menciono la idea de un compañero' }, { t: 'Escribí 100 palabras o más', auto: (x, n) => n >= 100 }],
+    model: it.model,
+    prompt: txt => raterPrompt('Writing · Academic Discussion (10 min, 100+ words)', `Professor: ${it.professor}\n${st.map(([n, x]) => `${n}: ${x}`).join('\n')}`, txt)
+  };
+};
 function writeDiscussion() {
   chooser('Writing · Discusión académica', (C.writing && C.writing.discussion) || [], it => `${it.id} · ${(it.professor || '').slice(0, 90)}`, it => {
-    const st = it.students || [];
-    page('Discusión · ' + it.id, writer({
-      sec: 'write-discussion', id: it.id, minutes: it.minutes || 10, target: '100+ palabras',
-      top: [h('div', { class: 'card forum' }, h('b', {}, 'Professor'), h('p', {}, it.professor)),
-        ...st.map(([n, x]) => h('div', { class: 'card forum' }, h('b', {}, n), h('p', {}, x)))],
-      checks: [{ t: 'Expreso mi opinión con claridad' }, { t: 'Doy una razón y un ejemplo' }, { t: 'Menciono la idea de un compañero' }, { t: 'Escribí 100 palabras o más', auto: (x, n) => n >= 100 }],
-      model: it.model,
-      prompt: txt => raterPrompt('Writing · Academic Discussion (10 min, 100+ words)', `Professor: ${it.professor}\n${st.map(([n, x]) => `${n}: ${x}`).join('\n')}`, txt)
-    }));
+    page('Discusión · ' + it.id, writer(discOpts(it)));
   });
 }
 
@@ -616,6 +652,7 @@ function progress() {
   }, 'Borrar progreso');
   page('Mi progreso',
     h('div', { class: 'card' }, h('div', { class: 'big' }, `🔥 Racha: ${streak()} día(s)`), S.diag ? h('p', {}, `Nivel estimado: ${S.diag.level} (${S.diag.score}%)`) : h('p', { class: 'muted' }, 'Aún sin diagnóstico.')),
+    mockChart(),
     h('div', { class: 'card' }, h('h2', {}, 'Promedio por sección'),
       Object.keys(agg).length ? h('table', {}, h('tr', {}, h('th', {}, 'Sección'), h('th', {}, 'Promedio'), h('th', {}, 'Intentos')),
         Object.entries(SEC).filter(([k]) => agg[k]).map(([k, l]) => h('tr', {}, h('td', {}, l), h('td', {}, Math.round(agg[k].p / agg[k].n * 100) + '%'), h('td', {}, agg[k].n)))) : h('p', { class: 'muted' }, 'Sin resultados todavía.')),
@@ -624,6 +661,7 @@ function progress() {
         S.results.slice(-20).reverse().map(r => h('tr', {}, h('td', {}, String(r.date).slice(0, 10)), h('td', {}, SEC[r.sec] || r.sec), h('td', {}, r.id), h('td', {}, `${fix(r.score)}/${r.max}`)))) : h('p', { class: 'muted' }, '—')),
     h('div', { class: 'card' }, h('h2', {}, 'Mis escritos y transcripciones'),
       S.writings.length ? S.writings.slice().reverse().map(w => h('details', {}, h('summary', {}, `${String(w.date).slice(0, 10)} · ${w.id} · ${w.words} palabras`), h('pre', { class: 't' }, w.text))) : h('p', { class: 'muted' }, 'Aún no hay escritos.')),
+    offlineBtn(),
     h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: exp }, 'Exportar JSON'), rb));
 }
 

@@ -101,7 +101,8 @@ function path() {
     h('div', { class: 'stats' },
       h('span', {}, `🔥 ${streak()}`), h('span', {}, `⚡ ${XP()} XP`),
       h('div', { class: 'goal' }, h('div', { class: 'muted' }, `Meta diaria: ${todayXP()}/${GOAL} XP`), h('div', { class: 'bar' }, h('i', { style: `width:${goalPct}%` })))),
-    review ? h('a', { class: 'btn primary', href: '#/lesson/review' }, `🔁 Repasar errores (${review})`) : h('span'),
+    h('div', { class: 'row' }, review ? h('a', { class: 'btn primary', href: '#/lesson/review' }, `🔁 Repasar errores (${review})`) : '',
+      h('a', { class: 'btn', href: '#/vocab' }, `🗂 Vocabulario${dueCount() ? ` (${dueCount()} por repasar)` : ''}`), h('a', { class: 'btn', href: '#/mock' }, '🏁 Simulacro')),
     ...units,
     h('div', { class: 'card' }, h('b', {}, '🎯 Modo examen TOEFL'), h('p', { class: 'muted' }, 'Entrevista, emails, discusión académica, listening largo y diagnóstico.'),
       h('a', { class: 'btn', href: '#/exam' }, 'Abrir modo examen'), h('a', { class: 'btn', href: '#/progress' }, 'Mi progreso')));
@@ -140,7 +141,7 @@ function exType(e, id, title, answers, extra) {
   };
 }
 function exOrder(e) {
-  const words = shuffle(e.answer.split(' ').concat(e.extra || []), hash(e.answer));
+  const words = shuffle(e.answer.split(' ').concat(e.extra || []), rnd());
   const line = h('div', { class: 'chips answerline' }), bank = h('div', { class: 'chips' });
   let upd = () => { };
   const chips = words.map(w => {
@@ -155,7 +156,7 @@ function exOrder(e) {
   };
 }
 function exMatch(e, done) {
-  const L1 = shuffle(e.pairs.map(p => p[0]), hash('l' + e.pairs[0][0])), R1 = shuffle(e.pairs.map(p => p[1]), hash('r' + e.pairs[0][1]));
+  const L1 = shuffle(e.pairs.map(p => p[0]), rnd()), R1 = shuffle(e.pairs.map(p => p[1]), rnd());
   const map = new Map(e.pairs); let left = null, right = null, matched = 0, errors = 0;
   const mk = (txt, side) => {
     const b = h('button', { class: 'opt' }, txt);
@@ -219,6 +220,7 @@ function exWrite(e) {
   };
 }
 function makeEx(e, id, ctl) {
+  if (e.options && typeof e.answer === 'number') { const ord = shuffle(e.options.map((_, i) => i), rnd()); e = { ...e, options: ord.map(i => e.options[i]), answer: ord.indexOf(e.answer) }; }
   switch (e.t) {
     case 'listen': return exListen(e, id);
     case 'gap': return exMC(e, 'Completa la oración');
@@ -243,7 +245,8 @@ function lesson(lid) {
   } else {
     const l = allLessons().find(x => x.id === lid);
     if (!l) { location.hash = '#/'; return; }
-    items = l.ex.map((e, i) => ({ e, id: exId(l.id, i) }));
+    const all = l.ex.map((e, i) => ({ e, id: exId(l.id, i) }));
+    items = [...shuffle(all.filter(x => x.e.t !== 'write'), rnd()), ...all.filter(x => x.e.t === 'write')];
   }
   const total = items.length, queue = items.map((x, i) => i), tries = {};
   let done = 0, firstOk = 0, noSpeak = false, skipped = 0;
@@ -282,7 +285,7 @@ function lesson(lid) {
       btn.onclick = () => { if (!ex.ready()) return; btn.disabled = true; const r = ex.check(); r.mark && r.mark(); resolve(r.ok, r); };
       foot.replaceChildren(btn);
     }
-    mount(head, h('div', { class: 'lesson' }, ex.node), foot);
+    mount(head, h('div', { class: 'lesson', 'data-ex': it.id }, ex.node), foot);
     ex.focus && setTimeout(ex.focus, 100);
   };
 

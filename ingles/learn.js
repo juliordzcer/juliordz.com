@@ -211,7 +211,7 @@ function exWrite(e) {
     ready: () => words() >= Math.min(3, e.min), onChange: f => { upd = f; },
     check: () => {
       ta.disabled = true;
-      const miss = (e.must || []).filter(w => !canon(ta.value).split(' ').includes(canon(w)));
+      const miss = (e.must || []).filter(w => !` ${canon(ta.value)} `.includes(` ${canon(w)} `));
       S.writings.push({ id: 'lesson-write', text: ta.value, words: words(), date: new Date().toISOString() });
       const ok = words() >= e.min && !miss.length;
       return { ok, correct: ok ? '' : (miss.length ? 'Te faltó usar: ' + miss.join(', ') : `Escribe al menos ${e.min} palabras.`), note: true };

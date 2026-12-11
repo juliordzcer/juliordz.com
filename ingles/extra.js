@@ -2,14 +2,18 @@
 /* Reading, anuncios, vocabulario con repaso espaciado, tarjetas de errores, gráfica y modo sin conexión. */
 Object.assign(SEC, {
   'read-complete': 'Reading · Completa las palabras', 'read-daily': 'Reading · Vida diaria',
-  'read-academic': 'Reading · Pasaje académico', 'listen-ann': 'Listening · Anuncios'
+  'read-academic': 'Reading · Pasaje académico', 'listen-ann': 'Listening · Anuncios',
+  'read-news': 'Reading · Noticias', 'read-lit': 'Reading · Literatura', 'video': 'Video · Comprensión'
 });
 Object.assign(NAV, {
   'vocab': ['🗂 Vocabulario y repaso', 'Tarjetas con repaso espaciado (incluye tus errores)'],
   'read/complete': ['Reading · Completa las palabras', 'Escribe las letras que faltan'],
   'read/daily': ['Reading · Vida diaria', 'Correos, avisos y anuncios cortos'],
   'read/academic': ['Reading · Pasaje académico', 'Textos de ~250 palabras con 5 preguntas'],
-  'listen/ann': ['Listening · Anuncios', 'Avisos del campus con preguntas']
+  'listen/ann': ['Listening · Anuncios', 'Avisos del campus con preguntas'],
+  'video': ['🎬 Videos con preguntas', 'Clases de TED-Ed de 3-6 min con comprensión y vocabulario'],
+  'read/news': ['📰 Noticias reales', 'Artículos de VOA Learning English con preguntas tipo TOEFL'],
+  'read/lit': ['📚 Literatura clásica', 'Fragmentos de obras en dominio público con preguntas']
 });
 
 /* ---------- Reading ---------- */
@@ -45,12 +49,10 @@ function completeUI(it, done) {
 }
 const QT = { main_idea: 'Idea principal', detail: 'Detalle', vocabulary: 'Vocabulario', inference: 'Inferencia', purpose: 'Propósito', negative_detail: 'EXCEPTO' };
 function readUI(it, done) {
-  const qs = it.questions || [];
-  let n = 0, ok = 0;
   return h('div', {},
-    h('div', { class: 'card rtext' }, it.kind ? h('p', { class: 'muted' }, it.kind) : '', h('h2', {}, it.title), String(it.text).split(/\n\n+/).map(p => h('p', {}, p))),
-    qs.map((q, i) => h('div', { class: 'card' }, h('b', {}, `${i + 1}. ${q.q}`), q.type ? h('span', { class: 'muted' }, ` · ${QT[q.type] || q.type}`) : '',
-      mcq(q.options, q.answer, r => { if (r) ok++; if (++n === qs.length) done(ok, qs.length); }))));
+    h('div', { class: 'card rtext' }, it.kind ? h('p', { class: 'muted' }, it.kind) : '', h('h2', {}, it.title), String(it.text).split(/\n\n+/).map(p => h('p', {}, p)),
+      it.source ? h('p', { class: 'muted' }, 'Fuente: ', it.url ? h('a', { href: it.url, target: '_blank', rel: 'noopener' }, it.source) : it.source) : ''),
+    readQs(it, done));
 }
 function readList(kind, title, sec, ui) {
   const L = (C.reading && C.reading[kind]) || [];
@@ -63,6 +65,38 @@ function readList(kind, title, sec, ui) {
         addResult(sec, it.id, s, m);
         sum.replaceChildren(scoreCard(s, m), h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => open(L[(L.indexOf(it) + 1) % L.length]) }, 'Siguiente texto →')));
       }), sum);
+  };
+  view();
+}
+
+/* ---------- Videos de YouTube con comprensión ---------- */
+function videoUI(it, done) {
+  const src = cc => `https://www.youtube-nocookie.com/embed/${it.yt}?rel=0&modestbranding=1&hl=es${cc ? '&cc_load_policy=1&cc_lang_pref=en' : ''}`;
+  const fr = h('iframe', { src: src(false), title: it.title, allow: 'encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, loading: 'lazy', style: 'width:100%;aspect-ratio:16/9;border:0;border-radius:8px' });
+  let cc = false;
+  const ccb = h('button', { class: 'btn', onclick: () => { cc = !cc; fr.src = src(cc); ccb.textContent = cc ? 'Quitar subtítulos' : 'Activar subtítulos en inglés'; } }, 'Activar subtítulos en inglés');
+  const qs = h('div', { hidden: true }, readQs(it, done));
+  const voc = (it.vocab || []).length ? h('details', { class: 'card' }, h('summary', {}, 'Vocabulario clave (antes de ver)'), h('ul', {}, it.vocab.map(v => h('li', {}, h('b', {}, v.w), ' — ', v.es, ' ', h('button', { class: 'btn', onclick: () => speakWord(v.w) }, '🔊'))))) : '';
+  return h('div', {},
+    h('p', { class: 'muted' }, `${Math.round(it.dur / 60)} min · ${it.source || ''} · Primero sin subtítulos; si no entiendes, vuelve a verlo con ellos.`),
+    fr, h('div', { class: 'row' }, ccb, h('button', { class: 'btn primary', onclick: e => { qs.hidden = false; e.target.disabled = true; } }, 'Ya lo vi: responder')),
+    voc, qs, it.summary_es ? h('details', { class: 'card' }, h('summary', {}, 'Resumen en español'), h('p', {}, it.summary_es)) : '');
+}
+function readQs(it, done) {
+  const qs = it.questions || [];
+  let n = 0, ok = 0;
+  return qs.map((q, i) => h('div', { class: 'card' }, h('b', {}, `${i + 1}. ${q.q}`), q.type ? h('span', { class: 'muted' }, ` · ${QT[q.type] || q.type}`) : '',
+    mcq(q.options, q.answer, r => { if (r) ok++; if (++n === qs.length) done(ok, qs.length); })));
+}
+function videos() {
+  const L = C.videos || [], seen = id => S.results.some(r => r.sec === 'video' && r.id === id);
+  const view = () => page('Videos con preguntas', h('p', { class: 'muted' }, 'Requiere internet.'), h('div', { class: 'opts' }, L.map(it => h('button', { class: 'opt', onclick: () => open(it) }, (seen(it.id) ? '✓ ' : '') + it.title))));
+  const open = it => {
+    const sum = h('div');
+    page(it.title, h('button', { class: 'btn', onclick: view }, '← Lista'), videoUI(it, (s, m) => {
+      addResult('video', it.id, s, m);
+      sum.replaceChildren(scoreCard(s, m), h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => open(L[(L.indexOf(it) + 1) % L.length]) }, 'Siguiente video →')));
+    }), sum);
   };
   view();
 }
@@ -186,5 +220,8 @@ Object.assign(ROUTES, {
   'read/daily': () => readList('daily', 'Reading · Vida diaria', 'read-daily', readUI),
   'read/academic': () => readList('academic', 'Reading · Pasaje académico', 'read-academic', readUI),
   'listen/ann': () => listenList('announcements', 'Listening · Anuncios', 'listen-ann'),
+  'read/news': () => readList('news', 'Reading · Noticias reales', 'read-news', readUI),
+  'read/lit': () => readList('literature', 'Reading · Literatura clásica', 'read-lit', readUI),
+  'video': videos,
   'vocab': vocab
 });

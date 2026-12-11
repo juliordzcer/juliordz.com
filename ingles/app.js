@@ -202,7 +202,7 @@ async function copy(text, btn) {
   btn.textContent = ok ? '✔ Copiado' : 'No se pudo copiar';
   setTimeout(() => { btn.textContent = old; }, 2000);
 }
-const raterPrompt = (task, ctx, answer) => `You are a strict TOEFL iBT rater (2026 format). Task: ${task}.
+const raterPrompt = (task, ctx, answer) => Object.assign(new String(`You are a strict TOEFL iBT rater (2026 format). Task: ${task}.
 ${ctx}
 
 My answer:
@@ -214,10 +214,10 @@ Reply in Spanish (keep every English example in English):
 3. Errores, uno por línea: ❌ original → ✅ corrección — explicación breve.
 4. Una versión mejorada nivel B2-C1 que conserve mis ideas.
 5. 3 frases útiles para memorizar.
-Termina con la línea: BANDA FINAL: x/5`;
+Termina con la línea: BANDA FINAL: x/5`), { task, ctx, answer });
 function claudeBox(sec, id, prompt, onSave) {
   const go = h('button', {
-    class: 'btn primary', onclick: () => { copy(prompt, go); window.open('https://claude.ai/new?q=' + encodeURIComponent(prompt), '_blank', 'noopener'); }
+    class: 'btn', onclick: () => { copy(String(prompt), go); window.open('https://claude.ai/new?q=' + encodeURIComponent(String(prompt)), '_blank', 'noopener'); }
   }, '✨ Calificar con Claude');
   const band = h('input', { type: 'number', min: 0, max: 5, step: 0.5, placeholder: '0-5', style: 'width:5em' });
   const sv = h('button', {
@@ -229,6 +229,7 @@ function claudeBox(sec, id, prompt, onSave) {
     }
   }, 'Guardar banda');
   return h('div', { class: 'card' }, h('h2', {}, 'Calificación con IA'),
+    prompt.task ? autoBox(sec, id, prompt, onSave) : '',
     h('p', { class: 'muted' }, 'Se abre claude.ai con tu respuesta y la rúbrica (también queda copiado). Anota aquí la BANDA FINAL.'),
     h('div', { class: 'row' }, go), h('label', { class: 'row' }, 'Banda de Claude: ', band, sv), cardsBox());
 }

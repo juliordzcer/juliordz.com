@@ -1,5 +1,5 @@
-const V = 'ingles-v1', AUDIO = 'ingles-audio';
-const CORE = ['./', 'index.html', 'app.js', 'extra.js', 'learn.js', 'sync.js', 'content.json', 'lessons.json',
+const V = 'ingles-v2', AUDIO = 'ingles-audio';
+const CORE = ['./', 'index.html', 'app.js', 'extra.js', 'ai.js', 'learn.js', 'sync.js', 'content.json', 'lessons.json',
   'vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js', 'vendor/firebase-firestore-compat.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 4 · Racionales, exponenciales y logaritmos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+td.c,th.c{text-align:center}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+pre.code{background:#0f1118;border:2px solid #2a2e3d;border-radius:14px;padding:18px 22px;margin:0;font:19px/1.45 "JetBrains Mono",Consolas,monospace;color:#e9ebf2;white-space:pre}
+pre.code .cm{color:#9aa0b4} pre.code .kw{color:#B392F0} pre.code .nu{color:#FFD166}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 4">
+<div id="stage">
+
+<!-- tiempo: 10 min · Bloque 1: inicio y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 4 · Unidad 1</div>
+  <h1>Saturar, decaer<br>y <span class="ind">medir en logaritmos</span></h1>
+  <div class="line"></div>
+  <h3>Recíproca, racionales y radicales · Exponenciales · Logaritmos · Vida media y pH</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Recíproca y racionales: asíntotas</li><li>Michaelis-Menten</li><li>Radicales</li><li>Exponenciales y vida media</li><li>Logaritmos y pH</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N4</b> Vida media</li><li>Gráfica semilog de $C(t)$ en Colab</li><li>Calcular $k$ y $t_{1/2}$</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C04</b> Racionales, exp y log</li><li>Kahoot de exp/log</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Respuesta pendiente desde la semana 1</div>
+  <h2>Café a las 8:00. ¿Cuánta cafeína queda a las 23:00?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Vida media de 5 h: cada 5 h queda <b>la mitad</b>.</li>
+        <li class="frag">8:00 → 13:00 → 18:00 → 23:00: <b>tres</b> vidas medias.</li>
+        <li class="frag">$100\to50\to25\to$ <span class="dep">12.5 mg</span></li>
+        <li class="frag">En fórmula: $Q(t)=100\left(\tfrac12\right)^{t/5}$, una <span class="ind">exponencial</span>.</li>
+        <li class="frag soft">¿Y cuándo quedan 10 mg? Para eso sirve el logaritmo.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-hook" width="620" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- 4 Repaso -->
+<section class="slide">
+  <h2>Repaso de la semana 3 <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol class="ex">
+    <li>Si $f(x)=\sqrt x$ y $g(x)=x+7$, ¿$f(g(2))$? <span class="reveal" data-a="3">ver</span></li>
+    <li>Inversa de $f(x)=4x-2$. <span class="reveal" data-a="(x + 2)/4">ver</span></li>
+    <li>Vértice de $x^2-4x+1$. <span class="reveal" data-a="(2, −3)">ver</span></li>
+    <li>¿$C(t-2)$ adelanta o atrasa la curva? <span class="reveal" data-a="La atrasa 2 h (se mueve a la derecha)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 40 min · Bloque 2: recíproca, racionales y radicales (1.5) -->
+<!-- 5 Recíproca -->
+<section class="slide">
+  <div class="kicker">1.5 Función recíproca</div>
+  <h2>$f(x)=\dfrac1x$: cerca del cero explota, lejos se apaga</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Dominio y rango: todo menos el 0.</li>
+        <li class="frag">$x\to0^+$: $f$ crece sin límite. Asíntota <span class="acc">vertical</span> $x=0$.</li>
+        <li class="frag">$x$ muy grande: $f$ se acerca a 0. Asíntota <span class="ind">horizontal</span> $y=0$.</li>
+        <li class="frag">Asíntota: recta a la que la curva se pega <b>sin tocarla</b>.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-rec" width="560" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- 6 Racionales -->
+<section class="slide">
+  <div class="kicker">1.5 Funciones racionales</div>
+  <h2>Cociente de polinomios: busca dónde se anula abajo</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$R(x)=\dfrac{p(x)}{q(x)}$</p>
+      <ul class="mini"><li><span class="acc">Vertical</span>: donde $q(x)=0$ (y $p\ne0$).</li>
+        <li><span class="ind">Horizontal</span> (para $x$ muy grande):</li>
+        <li>grado arriba &lt; abajo → $y=0$</li>
+        <li>grados iguales → $y=$ cociente de coeficientes principales</li>
+        <li>grado arriba &gt; abajo → no hay</li></ul>
+    </div>
+    <div class="col card">
+      <p>$R(x)=\dfrac{2x+1}{x-3}$</p>
+      <p class="frag mini">Vertical: $x=3$.</p>
+      <p class="frag mini">Horizontal: grados iguales → $y=\frac21=2$.</p>
+      <p class="frag mini">Prueba: $R(1000)=\frac{2001}{997}\approx2.007$ ✓</p>
+    </div>
+  </div>
+  <p class="frag soft mini">En la semana 6 esto se escribe con límites: $\lim_{x\to\infty}R(x)=2$.</p>
+</section>
+
+<!-- 7 Michaelis-Menten -->
+<section class="slide">
+  <div class="kicker">1.5 Modelo racional en bioquímica</div>
+  <h2>Michaelis-Menten: la enzima se satura</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="big">$$v(S)=\frac{V_{max}\,S}{K_m+S}$$</p>
+      <ul class="mini"><li class="frag">$S$ pequeño: $v\approx\frac{V_{max}}{K_m}S$, casi lineal.</li>
+        <li class="frag">$S$ grande: $v\to V_{max}$, asíntota horizontal.</li>
+        <li class="frag">$S=K_m$: $v=\frac{V_{max}}2$. Así se define $K_m$.</li></ul>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Más sustrato no siempre da más velocidad.</li>
+        <li class="frag">$K_m$ pequeño: la enzima es «ávida» (alta afinidad).</li>
+        <li class="frag soft">La cafeína se metaboliza en el hígado por una enzima (CYP1A2) que sigue este modelo.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Demo MM -->
+<section class="slide" id="s-mm">
+  <div class="kicker">Demo · saturación y asíntota</div>
+  <h2>Mueve $V_{max}$ y $K_m$; luego mira la gráfica de dobles recíprocos</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-mm" width="860" height="540"></canvas></div>
+    <div class="col card" style="gap:16px">
+      <div class="ctrl">$V_{max}$ <input id="mm-v" type="range" min="2" max="20" value="10"><b id="mm-vv"></b></div>
+      <div class="ctrl">$K_m$ <input id="mm-k" type="range" min="5" max="150" value="50"><b id="mm-kv"></b></div>
+      <div class="ctrl">$S$ <input id="mm-s" type="range" min="0" max="500" value="200"><b id="mm-sv"></b></div>
+      <div class="btns"><button id="mm-lb">Dobles recíprocos</button></div>
+      <p class="mini" id="mm-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Ejemplo resuelto MM -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Una enzima con $V_{max}=10$ µmol/min y $K_m=5$ mM</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag">1. $v(2)=\dfrac{10\cdot2}{5+2}=$ <span class="dep">2.86 µmol/min</span></p>
+      <p class="frag">2. $v(20)=\dfrac{10\cdot20}{5+20}=$ <span class="dep">8.0 µmol/min</span></p>
+      <p class="frag">3. ¿Qué $S$ da $v=5$? Es $V_{max}/2$ → <span class="dep">$S=K_m=5$ mM</span></p>
+      <p class="frag">4. Asíntotas: horizontal $v=10$; vertical en $S=-5$ (fuera del dominio real $S\ge0$).</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Multiplicar $S$ por 10 (de 2 a 20) no multiplica $v$ por 10: solo ×2.8.</li>
+        <li class="frag soft">Dobles recíprocos: $\frac1v=\frac{K_m}{V_{max}}\cdot\frac1S+\frac1{V_{max}}$ es una <b>recta</b>.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Radicales -->
+<section class="slide">
+  <div class="kicker">1.5 Funciones radicales</div>
+  <h2>La raíz crece cada vez más despacio</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$\sqrt[n]{x}=x^{1/n}$</p>
+      <ul class="mini"><li>$n$ par ($\sqrt x$): dominio $x\ge0$.</li>
+        <li>$n$ impar ($\sqrt[3]x$): dominio $\mathbb R$.</li>
+        <li class="frag">Es la inversa de la potencia: $\sqrt{x}$ deshace $x^2$ (con $x\ge0$).</li></ul>
+    </div>
+    <div class="col card">
+      <h3>Superficie corporal (Mosteller)</h3>
+      <p class="mini">$\text{SC}=\sqrt{\dfrac{h\,m}{3600}}$ (m²; $h$ en cm, $m$ en kg)</p>
+      <p class="mini frag">Adulto, 170 cm y 70 kg: $\sqrt{11900/3600}=$ <span class="dep">1.82 m²</span></p>
+      <p class="mini frag soft">Las quimioterapias se dosifican en mg por m² de superficie corporal.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Tu turno -->
+<section class="slide">
+  <h2>Tu turno: racionales y radicales</h2>
+  <ol class="ex">
+    <li>Asíntotas de $R(x)=\dfrac{3x}{x+2}$. <span class="reveal" data-a="Vertical x = −2; horizontal y = 3">ver</span></li>
+    <li>Asíntota horizontal de $\dfrac{5}{x^2+1}$. <span class="reveal" data-a="y = 0 (grado arriba menor)">ver</span></li>
+    <li>MM con $V_{max}=8$, $K_m=2$: $v(6)$. <span class="reveal" data-a="v = 48/8 = 6 µmol/min">ver</span></li>
+    <li>Superficie corporal de un niño de 120 cm y 25 kg. <span class="reveal" data-a="√(3000/3600) ≈ 0.91 m²">ver</span></li>
+  </ol>
+</section>
+
+<!-- 12 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C04</div>
+  <h2>Problemas 1 a 4: racionales y radicales</h2>
+  <ul>
+    <li>Asíntotas verticales y horizontales de tres racionales.</li>
+    <li>Michaelis-Menten: evaluar, hallar $K_m$ con un dato, interpretar la asíntota.</li>
+    <li>Dominio de radicales de índice par e impar.</li>
+    <li>Superficie corporal y dosis por m².</li>
+  </ul>
+</section>
+
+<!-- tiempo: 35 min · Bloque 3: exponenciales (1.6) -->
+<!-- 13 Exponencial -->
+<section class="slide">
+  <div class="kicker">1.6 Funciones exponenciales</div>
+  <h2>La variable está en el exponente: cambio por <span class="dep">multiplicación</span></h2>
+  <div class="row">
+    <div class="col card">
+      <p>$f(x)=a\cdot b^{x}$, con $b>0$, $b\ne1$</p>
+      <ul class="mini"><li>$b>1$: crecimiento (bacterias).</li><li>$0\lt b\lt 1$: decaimiento (fármacos, radiactividad).</li>
+        <li>Dominio $\mathbb R$; rango $(0,\infty)$; asíntota $y=0$.</li></ul>
+    </div>
+    <div class="col card">
+      <table class="mini">
+        <tr><th>$t$ (h)</th><th>Lineal $+50$</th><th>Exponencial $\times2$</th></tr>
+        <tr><td>0</td><td>100</td><td>100</td></tr><tr><td>1</td><td>150</td><td>200</td></tr><tr><td>2</td><td>200</td><td>400</td></tr><tr><td>5</td><td>350</td><td class="dep">3 200</td></tr><tr><td>10</td><td>600</td><td class="dep">102 400</td></tr>
+      </table></div>
+  </div>
+</section>
+
+<!-- 14 El número e -->
+<section class="slide">
+  <div class="kicker">1.6 La base natural</div>
+  <h2>El número $e\approx2.718$ es la base de la naturaleza</h2>
+  <div class="row">
+    <div class="col card">
+      <p>Cualquier exponencial se puede escribir con $e$:</p>
+      <p class="big">$$C(t)=C_0\,e^{-kt}$$</p>
+      <ul class="mini"><li>$k>0$: constante de eliminación (h⁻¹).</li><li>$C_0$: concentración en $t=0$.</li></ul>
+    </div>
+    <div class="col">
+      <ul><li class="frag">$e$ aparece cuando la velocidad de cambio es proporcional a la cantidad.</li>
+        <li class="frag">Lo demostraremos con derivadas (S10) y ecuaciones diferenciales (S17).</li>
+        <li class="frag">En la calculadora: tecla <b>eˣ</b>.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Vida media -->
+<section class="slide">
+  <div class="kicker">1.6 Vida media</div>
+  <h2>Cada $t_{1/2}$ horas queda la mitad, sin importar cuánto había</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$C(t)=C_0\left(\tfrac12\right)^{t/t_{1/2}}=C_0\,e^{-kt}$</p>
+      <p class="big frag">$$t_{1/2}=\frac{\ln 2}{k}\approx\frac{0.693}{k}$$</p>
+      <p class="mini frag">Cafeína: $t_{1/2}=5$ h → $k=0.693/5=$ <span class="dep">0.139 h⁻¹</span></p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Tras 5 vidas medias queda ~3 %: se considera eliminado.</li>
+        <li class="frag">Embarazo: $t_{1/2}$ de cafeína ≈ 10–15 h.</li>
+        <li class="frag">Fumadores: ≈ 3 h (el tabaco acelera la enzima).</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Demo vida media -->
+<section class="slide" id="s-hl">
+  <div class="kicker">Demo · vidas medias</div>
+  <h2>Cambia la vida media y mira cómo cae la escalera</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-hl" width="860" height="540"></canvas></div>
+    <div class="col card" style="gap:16px">
+      <div class="ctrl">$t_{1/2}$ <input id="hl-h" type="range" min="2" max="15" value="5"><b id="hl-hv"></b></div>
+      <div class="ctrl">$t$ <input id="hl-t" type="range" min="0" max="300" value="150"><b id="hl-tv"></b></div>
+      <div class="btns"><button id="hl-log">Eje y logarítmico</button></div>
+      <p class="mini" id="hl-out"></p>
+      <p class="mini soft">Dosis de 100 mg ya absorbida.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Ejemplo resuelto crecimiento -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Crecimiento bacteriano: tiempo de duplicación</h2>
+  <div class="row">
+    <div class="col card">
+      <p><i>E. coli</i> se duplica cada 20 min. Inicio: 1 000 UFC/mL.</p>
+      <p class="frag">1. Modelo: $N(t)=1000\cdot2^{t/20}$ ($t$ en min)</p>
+      <p class="frag">2. A las 2 h ($t=120$): $2^{6}=64$ → <span class="dep">64 000 UFC/mL</span></p>
+      <p class="frag">3. A las 5 h ($t=300$): $2^{15}$ → <span class="dep">32.8 millones UFC/mL</span></p>
+      <p class="frag">4. Con base $e$: $k=\ln2/20=0.0347$ min⁻¹, $N=1000\,e^{0.0347t}$</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag acc">Por eso una muestra clínica se refrigera: frena la duplicación.</li>
+        <li class="frag soft">El crecimiento real se frena al acabarse el nutriente (modelo logístico, S18).</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 18 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C04</div>
+  <h2>Problemas 5 a 7: exponenciales</h2>
+  <ul>
+    <li>Tabla lineal contra exponencial; reconocer cuál es cuál.</li>
+    <li>Vida media: cantidad restante tras $n$ vidas medias.</li>
+    <li>Crecimiento bacteriano con tiempo de duplicación.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 40 min · Bloque 4: logaritmos (1.6) -->
+<!-- 19 Logaritmo -->
+<section class="slide">
+  <div class="kicker">1.6 Funciones logarítmicas</div>
+  <h2>El logaritmo responde «¿a qué exponente?»</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="big">$$\log_b y=x\iff b^x=y$$</p>
+      <ul class="mini"><li>$\log_{10}1000=3$ porque $10^3=1000$.</li><li>$\ln$ = logaritmo base $e$: $\ln e^2=2$.</li>
+        <li class="frag">Es la <b>inversa</b> de la exponencial: espejo en $y=x$.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-log" width="560" height="420"></canvas></div>
+  </div>
+</section>
+
+<!-- 20 Propiedades -->
+<section class="slide">
+  <div class="kicker">1.6 Propiedades</div>
+  <h2>Cuatro reglas que convierten productos en sumas</h2>
+  <table>
+    <tr><th>Regla</th><th>Ejemplo</th></tr>
+    <tr class="frag"><td>$\ln(ab)=\ln a+\ln b$</td><td>$\ln(2\cdot5)=0.693+1.609=2.303$</td></tr>
+    <tr class="frag"><td>$\ln(a/b)=\ln a-\ln b$</td><td>$\ln(1.39/0.61)=0.824$</td></tr>
+    <tr class="frag"><td>$\ln(a^n)=n\ln a$</td><td>$\ln(2^{6})=6\ln2=4.159$</td></tr>
+    <tr class="frag"><td>$\ln(e^{x})=x$ y $e^{\ln x}=x$</td><td>$\ln(e^{-kt})=-kt$</td></tr>
+  </table>
+  <p class="frag">Dominio de $\ln x$: <span class="acc">$x>0$</span>. No hay logaritmo de cero ni de negativos.</p>
+</section>
+
+<!-- 21 Ejemplo resuelto: despejar t -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿Cuándo quedan 10 mg de cafeína?</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$Q(t)=100\,e^{-0.1386\,t}$, con $Q$ en mg y $t$ en h.</p>
+      <p class="frag">1. $10=100\,e^{-0.1386t}\Rightarrow e^{-0.1386t}=0.1$</p>
+      <p class="frag">2. Aplica $\ln$: $-0.1386\,t=\ln0.1=-2.303$</p>
+      <p class="frag">3. $t=\dfrac{2.303}{0.1386}=$ <span class="dep">16.6 h</span></p>
+      <p class="frag">Café a las 8:00 → 10 mg hasta las <span class="dep">00:36</span>.</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Receta: aísla la exponencial, aplica $\ln$, despeja.</li>
+        <li class="frag">Comprueba: $100\,e^{-0.1386(16.6)}\approx10.0$ ✓</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Ejemplo resuelto: k con dos puntos -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Calcular $k$ y la vida media con dos datos</h2>
+  <div class="row">
+    <div class="col card">
+      <p>De la tabla: $C(4)=1.39$ y $C(10)=0.61$ mg/L.</p>
+      <p class="frag">1. $\dfrac{C(10)}{C(4)}=e^{-k(10-4)}\Rightarrow \dfrac{0.61}{1.39}=e^{-6k}$</p>
+      <p class="frag">2. $\ln\dfrac{1.39}{0.61}=6k\Rightarrow k=\dfrac{0.824}{6}=$ <span class="dep">0.137 h⁻¹</span></p>
+      <p class="frag">3. $t_{1/2}=\dfrac{0.693}{0.137}=$ <span class="dep">5.05 h</span> ✓</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Usa puntos de la fase de <b>eliminación</b> (después del pico).</li>
+        <li class="frag">Con todos los puntos y una recta en escala log es más confiable: el taller de hoy.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 23 pH -->
+<section class="slide">
+  <div class="kicker">1.6 Logaritmos en química</div>
+  <h2>pH: una escala logarítmica de acidez</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="big">$$\text{pH}=-\log_{10}[\text{H}^+]$$</p>
+      <ul class="mini"><li class="frag">Sangre: $[\text{H}^+]=4.0\times10^{-8}$ M → pH = <span class="dep">7.40</span></li>
+        <li class="frag">Jugo gástrico: $10^{-2}$ M → pH = <span class="dep">2</span></li>
+        <li class="frag">Bajar 1 unidad de pH = <b>10 veces</b> más H⁺.</li></ul>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Inversa: $[\text{H}^+]=10^{-\text{pH}}$.</li>
+        <li class="frag acc">Acidosis: pH de 7.40 a 7.10 → H⁺ sube al doble ($10^{0.3}\approx2$).</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 24 Demo pH -->
+<section class="slide" id="s-ph">
+  <div class="kicker">Demo · escala de pH</div>
+  <h2>Cada paso a la izquierda multiplica la acidez por 10</h2>
+  <canvas id="cv-ph" width="1420" height="300"></canvas>
+  <div class="row" style="flex:0 0 auto;align-items:center">
+    <div class="col" style="flex:2"><div class="ctrl">$[\text{H}^+]=10^{x}$ M, $x$: <input id="ph-x" type="range" min="-1400" max="0" value="-740"><b id="ph-xv"></b></div></div>
+    <div class="col"><p class="mini" id="ph-out"></p></div>
+  </div>
+</section>
+
+<!-- 25 Kahoot -->
+<section class="slide">
+  <div class="kicker">Gamificación · Kahoot exp/log · 10 min</div>
+  <h2>Ronda rápida: responde en 20 s</h2>
+  <ol class="ex" style="font-size:28px">
+    <li>$\log_2 32$ <span class="reveal" data-a="5">ver</span></li>
+    <li>$\ln 1$ <span class="reveal" data-a="0">ver</span></li>
+    <li>Tras 4 vidas medias, ¿qué fracción queda? <span class="reveal" data-a="1/16 ≈ 6 %">ver</span></li>
+    <li>pH de $[\text{H}^+]=10^{-5}$ M <span class="reveal" data-a="5">ver</span></li>
+    <li>Resuelve $e^{x}=20$ <span class="reveal" data-a="x = ln 20 ≈ 3.00">ver</span></li>
+    <li>¿$\ln(-2)$ existe? <span class="reveal" data-a="No: el dominio de ln es x > 0">ver</span></li>
+  </ol>
+</section>
+
+<!-- 26 Tu turno -->
+<section class="slide">
+  <h2>Tu turno: exponenciales y logaritmos</h2>
+  <ol class="ex">
+    <li>Un fármaco con $t_{1/2}=4$ h: ¿$k$? <span class="reveal" data-a="k = 0.693/4 ≈ 0.173 h⁻¹">ver</span></li>
+    <li>Resuelve $50=200\,e^{-0.2t}$. <span class="reveal" data-a="t = ln 4 / 0.2 ≈ 6.93">ver</span></li>
+    <li>pH de una orina con $[\text{H}^+]=3.2\times10^{-6}$ M. <span class="reveal" data-a="pH ≈ 5.49">ver</span></li>
+    <li>¿Cuántas veces más H⁺ hay a pH 4 que a pH 6? <span class="reveal" data-a="100 veces">ver</span></li>
+  </ol>
+</section>
+
+<!-- 27 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C04</div>
+  <h2>Problemas 8 a 12: logaritmos</h2>
+  <ul>
+    <li>Pasar de forma exponencial a logarítmica y al revés.</li>
+    <li>Despejar $t$ en modelos $C_0e^{-kt}$ y $N_0\,2^{t/t_d}$.</li>
+    <li>$k$ y vida media con dos mediciones.</li>
+    <li>pH y concentración de H⁺; acidosis y alcalosis.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 50 min · Bloque 5: taller N4 -->
+<!-- 28 Taller N4 -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h</div>
+  <h2>N4 · Vida media de la cafeína con una gráfica semilog</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> convertir la curva de eliminación en una recta con $\ln C$ y obtener de su pendiente $k$ y $t_{1/2}$.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Concepto (10 min)</b>: por qué $\ln C$ contra $t$ es recta.</li>
+        <li><b>Colab (10 min)</b>: abrir el notebook y ejecutar celdas.</li>
+        <li><b>Ajuste (15 min)</b>: elegir puntos, obtener $k$, $t_{1/2}$, $R^2$.</li>
+        <li><b>Interpretar (10 min)</b>: responder preguntas.</li>
+        <li><b>Entrega (5 min)</b>.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">Cuenta de Google · notebook <b>N4_vida_media.ipynb</b> (enlace del docente) · tabla de cafeína</p>
+      <p class="mini soft">Entrega: captura de las dos gráficas + $k$, $t_{1/2}$, $R^2$ + respuestas.</p></div>
+  </div>
+</section>
+
+<!-- 29 Concepto semilog -->
+<section class="slide">
+  <div class="kicker">Taller N4 · concepto</div>
+  <h2>El logaritmo endereza la exponencial</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$C=C_0\,e^{-kt}$</p>
+      <p class="frag">Aplica $\ln$ a ambos lados:</p>
+      <p class="frag big">$$\ln C=\ln C_0-k\,t$$</p>
+      <p class="frag mini">Es una recta $y=mx+b$ con $y=\ln C$, $x=t$, pendiente <span class="dep">$m=-k$</span> y ordenada $b=\ln C_0$.</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Gráfica <b>semilog</b>: eje $y$ en escala logarítmica.</li>
+        <li class="frag">Si los puntos quedan en línea recta, el modelo exponencial es correcto.</li>
+        <li class="frag acc">Los primeros puntos (absorción) no caen en la recta: se excluyen.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 30 Demo semilog -->
+<section class="slide" id="s-sl">
+  <div class="kicker">Taller N4 · demo</div>
+  <h2>Elige desde qué hora ajustar y mira cómo cambia $k$</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-sl" width="860" height="560"></canvas></div>
+    <div class="col card" style="gap:16px">
+      <div class="ctrl">desde <input id="sl-i" type="range" min="1" max="7" value="4"><b id="sl-iv"></b></div>
+      <div class="btns"><button id="sl-ax" class="sel">Escala ln C</button></div>
+      <p class="mini" id="sl-out"></p>
+      <p class="mini soft"><span class="dep">●</span> usados · <span class="soft">○</span> excluidos</p>
+    </div>
+  </div>
+</section>
+
+<!-- 31 Código base -->
+<section class="slide">
+  <div class="kicker">Taller N4 · el notebook</div>
+  <h2>Solo ejecutas celdas y cambias un número</h2>
+  <div class="row">
+    <div class="col" style="flex:2.4"><pre class="code"><span class="kw">import</span> numpy <span class="kw">as</span> np, matplotlib.pyplot <span class="kw">as</span> plt
+t = np.array([<span class="nu">0.5,1,2,3,4,6,8,10,12,24</span>])
+C = np.array([<span class="nu">1.79,2.03,1.84,1.62,1.39,1.09,0.86,0.61,0.46,0.09</span>])
+desde = <span class="nu">3</span>                      <span class="cm"># ← cambia aquí (horas)</span>
+u = t >= desde
+m, b = np.polyfit(t[u], np.log(C[u]), <span class="nu">1</span>)
+k = -m;  t12 = np.log(<span class="nu">2</span>)/k
+print(<span class="nu">"k ="</span>, k, <span class="nu">"t1/2 ="</span>, t12, <span class="nu">"C0 ="</span>, np.exp(b))
+plt.semilogy(t, C, <span class="nu">"o"</span>); plt.semilogy(t, np.exp(b+m*t))</pre></div>
+    <div class="col">
+      <ul class="mini"><li>Celda 1: datos (no los cambies).</li><li>Celda 2: <code>desde</code> elige la fase de eliminación.</li><li><code>polyfit</code> = mínimos cuadrados de la semana 2.</li><li><code>semilogy</code> = eje $y$ logarítmico.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 32 Pasos -->
+<section class="slide">
+  <div class="kicker">Taller N4 · paso a paso</div>
+  <h2>Cinco pasos en Colab</h2>
+  <ol class="ex" style="font-size:27px;line-height:1.6">
+    <li>Abre el enlace → <b>Archivo → Guardar una copia en Drive</b>.</li>
+    <li>Ejecuta cada celda con <b>Shift + Enter</b>, en orden.</li>
+    <li>Mira la gráfica lineal: curva que cae. Mira la semilog: ¿recta?</li>
+    <li>Prueba <code>desde = 0.5</code>, <code>1</code>, <code>3</code>: anota $k$ y $t_{1/2}$ en una tabla.</li>
+    <li>Quédate con el valor que excluye la absorción y responde las preguntas.</li>
+  </ol>
+</section>
+
+<!-- 33 Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Taller N4 · resultados esperados</div>
+  <h2>Con <code>desde = 3</code> (siete puntos)</h2>
+  <div class="row">
+    <div class="col card">
+      <table>
+        <tr><td>Pendiente $m$</td><td class="dep">−0.138 h⁻¹</td></tr>
+        <tr><td>$k$</td><td class="dep">0.138 h⁻¹</td></tr>
+        <tr><td>$t_{1/2}=\ln2/k$</td><td class="dep">5.02 h</td></tr>
+        <tr><td>$C_0=e^{b}$ (extrapolada)</td><td class="dep">2.46 mg/L</td></tr>
+        <tr><td>$R^2$</td><td class="ok">0.9993</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Con <code>desde = 0.5</code> la recta empeora: incluye la subida.</li>
+        <li class="frag">El valor publicado (≈ 5 h) se recupera.</li>
+        <li class="frag">Con el modelo: $C<0.5$ mg/L a partir de <span class="dep">11.6 h</span>.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 34 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Taller N4 · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>Incluir $t=0$: $\ln 0$ no existe.</li><li>Usar $\log_{10}$ y llamar $k$ a la pendiente (es $k/2.303$).</li><li>Ejecutar celdas en desorden.</li></ul></div>
+    <div class="col card vio"><h3>Reto</h3>
+      <p class="mini">Con tu modelo, ¿qué concentración hay a las 23:00 (15 h)? <span class="reveal" data-a="2.46 e^(−0.138·15) ≈ 0.31 mg/L">ver</span></p>
+      <p class="mini">Si la persona fuma ($t_{1/2}=3$ h), ¿$k$? <span class="reveal" data-a="k = 0.231 h⁻¹">ver</span></p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Gráfica lineal y semilog.</li><li>Tabla de $k$ y $t_{1/2}$ según <code>desde</code>.</li><li>Respuestas del reto.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<!-- 35 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Racionales: asíntota vertical donde se anula abajo; horizontal por grados.</li>
+    <li class="frag">Michaelis-Menten se satura en $V_{max}$; $K_m$ da la mitad.</li>
+    <li class="frag">Exponencial = cambio por multiplicación; $t_{1/2}=\ln2/k$.</li>
+    <li class="frag">Logaritmo = exponente; despeja $t$ y define el pH.</li>
+    <li class="frag">En semilog, una exponencial es una recta de pendiente $-k$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> funciones trigonométricas (ritmo circadiano) y modelos de química, biología y farmacia.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+// --- utilidades de graficado (canvas)
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,56];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.iX=px=>o.x0+(px-m[0])/(W-m[0]-m[1])*(o.x1-o.x0);
+  P.iY=py=>o.y0+(H-m[3]-py)/(H-m[2]-m[3])*(o.y1-o.y0);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]-10);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);g.textAlign='left';
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.dot=(x,y,col,r=7,hollow)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);if(hollow){g.fillStyle=o.bg||C.bg;g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();}else{g.fillStyle=col;g.fill();}};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  P.ptxt=(s,px,py,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,px,py);g.textAlign='left';};
+  P.band=(x1,x2,y1,y2,col)=>{g.fillStyle=col;g.fillRect(P.X(x1),P.Y(y2),P.X(x2)-P.X(x1),P.Y(y1)-P.Y(y2));};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const DT=[[0.5,1.79],[1,2.03],[2,1.84],[3,1.62],[4,1.39],[6,1.09],[8,0.86],[10,0.61],[12,0.46],[24,0.09]];
+
+// --- Gancho: escalera de vidas medias
+(function(){
+  const P=Plot($('cv-hook'),{x0:0,x1:24,y0:0,y1:130,dx:5,dy:25,xl:'t (h)',yl:'Q (mg)'});
+  P.clear();P.axes();P.fn(t=>100*0.5**(t/5),C.ind,4);
+  [[0,100,'8:00'],[5,50,'13:00'],[10,25,'18:00'],[15,12.5,'23:00']].forEach(([t,q,s])=>{P.dot(t,q,C.dep,8);P.txt(s+' · '+q+' mg',t+0.6,q+6,C.dep,19);});
+})();
+
+// --- Recíproca
+(function(){
+  const P=Plot($('cv-rec'),{x0:-5,x1:5,y0:-5,y1:5,dx:1,dy:1,xl:'x',yl:'y'});
+  P.clear();P.axes();P.seg(0,-5,0,5,C.acc,2,[8,6]);P.fn(x=>1/x,C.ok,4);P.txt('y = 1/x',1.2,2.6,C.ok,22);
+})();
+
+// --- Michaelis-Menten
+(function(){
+  const P=Plot($('cv-mm'),{x0:0,x1:500,y0:0,y1:22,dx:50,dy:2,xl:'S (µM)',yl:'v (µmol/min)'});let lb=false;
+  $('mm-lb').onclick=()=>{lb=!lb;$('mm-lb').classList.toggle('sel',lb);$('mm-lb').textContent=lb?'Volver a v contra S':'Dobles recíprocos';draw();};
+  function draw(){
+    const V=+$('mm-v').value,K=+$('mm-k').value,S=+$('mm-s').value,v=V*S/(K+S);
+    $('mm-vv').textContent=V;$('mm-kv').textContent=K+' µM';$('mm-sv').textContent=S+' µM';
+    if(!lb){
+      P.o.x0=0;P.o.x1=500;P.o.y0=0;P.o.y1=22;P.o.dx=50;P.o.dy=2;P.o.xl='S (µM)';P.o.yl='v (µmol/min)';
+      P.clear();P.axes();P.seg(0,V,500,V,C.acc,2,[10,8]);P.txt('Vmax = '+V,380,V+0.6,C.acc,20);
+      P.seg(K,0,K,V/2,C.vio,2,[6,6]);P.seg(0,V/2,K,V/2,C.vio,2,[6,6]);P.txt('Km',K+5,0.7,C.vio,20);
+      P.fn(s=>V*s/(K+s),C.ok,4,0,500);P.dot(S,v,C.dep,9);
+      $('mm-out').innerHTML='v = <b class="dep">'+v.toFixed(2)+'</b> µmol/min<br>'+(v/V*100).toFixed(0)+' % de Vmax';
+    }else{
+      const ix=0.25,iy=1.5;P.o.x0=-0.05;P.o.x1=ix;P.o.y0=0;P.o.y1=iy;P.o.dx=0.05;P.o.dy=0.25;P.o.xl='1/S';P.o.yl='1/v';
+      P.clear();P.axes();P.fn(x=>K/V*x+1/V,C.ok,4,-1/K,ix);
+      [10,20,40,80,160,320].forEach(s=>P.dot(1/s,(K+s)/(V*s),C.dep,7));
+      P.dot(0,1/V,C.acc,8);P.dot(-1/K,0,C.vio,8);
+      $('mm-out').innerHTML='Recta: pendiente K<sub>m</sub>/V<sub>max</sub> = <b>'+(K/V).toFixed(2)+'</b><br><span class="acc">corte y: 1/Vmax</span> · <span class="vio">corte x: −1/Km</span>';
+    }
+  }
+  on(['mm-v','mm-k','mm-s'],draw);
+})();
+
+// --- Vida media
+(function(){
+  const P=Plot($('cv-hl'),{x0:0,x1:30,y0:0,y1:110,dx:5,dy:10,xl:'t (h)',yl:'Q (mg)'});let lg=false;
+  $('hl-log').onclick=()=>{lg=!lg;$('hl-log').classList.toggle('sel',lg);draw();};
+  function draw(){
+    const h=+$('hl-h').value,t=$('hl-t').value/10,Q=t=>100*0.5**(t/h);$('hl-hv').textContent=h+' h';$('hl-tv').textContent=t.toFixed(1)+' h';
+    const k=Math.log(2)/h;
+    if(lg){P.o.y0=0;P.o.y1=Math.log10(110)-Math.log10(1)+0;}
+    const Y=lg?(q=>Math.log10(q)):(q=>q);
+    P.o.y0=lg?0:0;P.o.y1=lg?Math.log10(150):125;P.o.dy=lg?1:10;P.o.yl=lg?'log₁₀ Q':'Q (mg)';
+    P.clear();P.axes();
+    for(let n=0;n*h<=30;n++){const q=100*0.5**n;P.seg(n*h,Y(q),Math.min(30,(n+1)*h),Y(q),C.soft,1,[4,6]);P.dot(n*h,Y(q),C.dep,7);if(n<5)P.txt(fmt(q,1),n*h+0.3,Y(q)+(lg?0.06:3),C.dep,18);}
+    P.fn(x=>Y(Q(x)),C.ind,4);P.dot(t,Y(Q(t)),C.txt,9);
+    $('hl-out').innerHTML='k = ln2/t½ = <b>'+k.toFixed(3)+'</b> h⁻¹<br>Q('+t.toFixed(1)+') = <b class="dep">'+Q(t).toFixed(1)+' mg</b><br>'+(t/h).toFixed(2)+' vidas medias'+(lg?'<br><span class="ok">En escala log: ¡una recta!</span>':'');
+  }
+  on(['hl-h','hl-t'],draw);
+})();
+
+// --- exp y ln espejo
+(function(){
+  const P=Plot($('cv-log'),{x0:-3,x1:5,y0:-3,y1:5,dx:1,dy:1,xl:'x',yl:'y'});
+  P.clear();P.axes();P.seg(-3,-3,5,5,C.soft,2,[8,8]);P.fn(Math.exp,C.dep,4);P.fn(x=>x>0?Math.log(x):NaN,C.vio,4);
+  P.txt('eˣ',1.3,4.3,C.dep,24);P.txt('ln x',3.6,1.6,C.vio,24);P.dot(0,1,C.dep,7);P.dot(1,0,C.vio,7);
+})();
+
+// --- pH
+(function(){
+  const cv=$('cv-ph'),g=cv.getContext('2d'),W=cv.width,H=cv.height,L=60,R=W-60;
+  const X=p=>L+p/14*(R-L);
+  const sub=[[1.5,'jugo gástrico'],[2.5,'limón'],[4.2,'café'],[6,'orina'],[7.4,'sangre'],[8.1,'agua de mar'],[11.5,'amoniaco'],[13,'sosa']];
+  function draw(){
+    const x=$('ph-x').value/100,pH=-x;$('ph-xv').textContent=x.toFixed(2);
+    g.fillStyle='#1c1f2b';g.fillRect(0,0,W,H);
+    for(let p=0;p<14;p+=0.05){const r=p<7?239:Math.round(239-(p-7)/7*163),gg=p<7?Math.round(71+p/7*138):Math.round(209-(p-7)/7*8),b=p<7?Math.round(111-p/7*5):Math.round(102+(p-7)/7*138);g.fillStyle=`rgb(${r},${gg},${b})`;g.fillRect(X(p),110,X(0.05)-X(0)+1,50);}
+    g.font='20px Inter,sans-serif';g.textAlign='center';g.fillStyle='#9aa0b4';
+    for(let p=0;p<=14;p++){g.fillText(p,X(p),190);}
+    sub.forEach(([p,s],i)=>{g.fillStyle='#e9ebf2';g.beginPath();g.moveTo(X(p),105);g.lineTo(X(p)-7,92);g.lineTo(X(p)+7,92);g.fill();g.fillStyle='#9aa0b4';g.fillText(s,X(p),i%2?50:78);});
+    g.fillStyle='#FFD166';g.beginPath();g.arc(X(pH),135,14,0,7);g.fill();g.strokeStyle='#14161f';g.lineWidth=3;g.stroke();
+    g.fillStyle='#FFD166';g.font='bold 28px Inter,sans-serif';g.fillText('pH '+pH.toFixed(2),X(pH),245);
+    g.fillStyle='#9aa0b4';g.font='20px Inter,sans-serif';g.fillText('ácido',X(0.6),280);g.fillText('básico',X(13.4),280);g.textAlign='left';
+    const H1=10**x;$('ph-out').innerHTML='[H⁺] = <b class="dep">'+H1.toExponential(2)+'</b> M<br>vs sangre (pH 7.4): <b>'+(H1/10**-7.4).toPrecision(3)+'×</b>';
+  }
+  on(['ph-x'],draw);
+})();
+
+// --- Semilog con datos
+(function(){
+  const P=Plot($('cv-sl'),{x0:0,x1:26,y0:-2.9,y1:1.3,dx:2,dy:0.5,xl:'t (h)',yl:'ln C'});let lnax=true;
+  $('sl-ax').onclick=()=>{lnax=!lnax;$('sl-ax').classList.toggle('sel',lnax);$('sl-ax').textContent=lnax?'Escala ln C':'Escala lineal';draw();};
+  const starts=[0.5,1,2,3,4,6,8];
+  function draw(){
+    const d=starts[$('sl-i').value-1];$('sl-iv').textContent=d+' h';
+    const u=DT.filter(p=>p[0]>=d),n=u.length,xs=u.map(p=>p[0]),ys=u.map(p=>Math.log(p[1]));
+    const sx=xs.reduce((a,b)=>a+b),sy=ys.reduce((a,b)=>a+b),sxx=xs.reduce((a,b)=>a+b*b,0),sxy=xs.reduce((a,b,i)=>a+b*ys[i],0);
+    const m=(n*sxy-sx*sy)/(n*sxx-sx*sx),b=(sy-m*sx)/n,my=sy/n;
+    const ssr=ys.reduce((a,y,i)=>a+(y-(m*xs[i]+b))**2,0),sst=ys.reduce((a,y)=>a+(y-my)**2,0),R2=1-ssr/sst;
+    if(lnax){P.o.y0=-2.9;P.o.y1=1.3;P.o.dy=0.5;P.o.yl='ln C';}else{P.o.y0=0;P.o.y1=2.6;P.o.dy=0.5;P.o.yl='C (mg/L)';}
+    const Y=lnax?(c=>Math.log(c)):(c=>c);
+    P.clear();P.axes();P.fn(t=>lnax?m*t+b:Math.exp(m*t+b),C.ok,3);
+    DT.forEach(([t,c])=>P.dot(t,Y(c),t>=d?C.dep:C.soft,7,t<d));
+    $('sl-out').innerHTML='Puntos: '+n+'<br>pendiente = <b>'+m.toFixed(4)+'</b><br>k = <b class="dep">'+(-m).toFixed(3)+'</b> h⁻¹<br>t½ = <b class="dep">'+(Math.log(2)/-m).toFixed(2)+' h</b><br>C₀ = '+Math.exp(b).toFixed(2)+' mg/L<br>R² = <b class="ok">'+R2.toFixed(4)+'</b>';
+  }
+  on(['sl-i'],draw);
+})();
+</script>
+</body>
+</html>

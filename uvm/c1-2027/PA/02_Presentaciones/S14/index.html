@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 14 · Proyectos con estructura, primera ventana de Tkinter y Arduino en Tinkercad</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 14">
+<div id="stage">
+<!-- ===================== CLASE 1 h ===================== -->
+<!-- tiempo: 10 min · Apertura -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 14 · Unidad 5</div>
+  <h1>Del juego al<br><span class="ind">monitor</span> biomédico</h1>
+  <div class="line"></div>
+  <h3>Plantillas · Estructura de proyectos · venv · Tkinter · Arduino en Tinkercad · N4</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>5.1 Proyectos a partir de plantillas</li><li>5.2 Estructura de los proyectos</li><li><code>venv</code>, <code>requirements.txt</code>, pruebas</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li>Primera ventana de Tkinter</li><li>Arduino en Tinkercad: entradas, salidas, <code>Serial</code></li><li><b>N4</b> Estructura de un proyecto</li><li>Entregable: repositorio plantilla</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Árbol de un proyecto</li><li>Versiones en <code>requirements.txt</code></li><li>Del ADC a grados Celsius</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso del segundo parcial</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>¿Qué hace <code>if __name__ == "__main__":</code>? <span class="reveal" data-a="corre ese código solo si el archivo se ejecuta, no si se importa">ver</span></li>
+    <li>¿Dónde busca Python un <code>import</code>? <span class="reveal" data-a="en la lista sys.path, en orden">ver</span></li>
+    <li>Una clase hija que define <code>__init__</code> debe llamar… <span class="reveal" data-a="super().__init__(...)">ver</span></li>
+    <li>¿Qué falta si la tabla de SQLite queda vacía tras el <code>INSERT</code>? <span class="reveal" data-a="con.commit()">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Caso</div>
+  <h2>«En mi máquina sí funciona»</h2>
+  <div class="row">
+    <div class="col"><pre class="sh sm">
+$ git clone https://github.com/equipo3/monitor
+$ cd monitor
+$ python main.py
+Traceback (most recent call last):
+  File "main.py", line 2, in &lt;module&gt;
+    import serial
+ModuleNotFoundError: No module named 'serial'</pre>
+      <p class="mini frag acc">Nadie anotó qué paquetes (ni qué versiones) usa el proyecto.</p></div>
+    <div class="col card ok"><h3>Lo que evita una buena estructura</h3><ul class="mini">
+      <li class="frag">Dependencias anotadas: <code>requirements.txt</code>.</li>
+      <li class="frag">Un entorno por proyecto: <code>venv</code>.</li>
+      <li class="frag">Lugar fijo para código, pruebas y firmware.</li>
+      <li class="frag">Una sola forma de arrancar: <code>python -m monitor</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Hilo del tercer parcial</div>
+  <h2>El monitor biomédico crece cada semana</h2>
+  <svg viewBox="0 0 1440 520" width="1440" height="520">
+    <g font-size="22" text-anchor="middle" fill="#e9ebf2" stroke-width="3">
+      <g class="frag"><rect x="20" y="60" width="250" height="150" rx="16" fill="#1c1f2b" stroke="#EF476F"/><text x="145" y="110" fill="#EF476F">Sensor</text><text x="145" y="145" font-size="19" fill="#9aa0b4">TMP36 · LM35</text><text x="145" y="175" font-size="19" fill="#9aa0b4">potenciómetro</text></g>
+      <g class="frag"><path d="M270 135 H320" stroke="#9aa0b4"/><rect x="320" y="60" width="250" height="150" rx="16" fill="#1c1f2b" stroke="#FFD166"/><text x="445" y="110" fill="#FFD166">Placa</text><text x="445" y="145" font-size="19" fill="#9aa0b4">Arduino (S14)</text><text x="445" y="175" font-size="19" fill="#9aa0b4">ESP32 (S15–S18)</text></g>
+      <g class="frag"><path d="M570 135 H620" stroke="#9aa0b4"/><rect x="620" y="60" width="250" height="150" rx="16" fill="#1c1f2b" stroke="#B392F0"/><text x="745" y="110" fill="#B392F0">Serial USB</text><text x="745" y="145" font-size="19" fill="#9aa0b4">"T,36.8\n"</text><text x="745" y="175" font-size="19" fill="#9aa0b4">pyserial (S17)</text></g>
+      <g class="frag"><path d="M870 135 H920" stroke="#9aa0b4"/><rect x="920" y="60" width="250" height="150" rx="16" fill="#1c1f2b" stroke="#4CC9F0"/><text x="1045" y="110" fill="#4CC9F0">Ventana</text><text x="1045" y="145" font-size="19" fill="#9aa0b4">Tkinter (S14–S16)</text><text x="1045" y="175" font-size="19" fill="#9aa0b4">gráfica en vivo</text></g>
+      <g class="frag"><path d="M1170 135 H1200" stroke="#9aa0b4"/><rect x="1200" y="60" width="220" height="150" rx="16" fill="#1c1f2b" stroke="#06D6A0"/><text x="1310" y="110" fill="#06D6A0">SQLite</text><text x="1310" y="145" font-size="19" fill="#9aa0b4">pacientes</text><text x="1310" y="175" font-size="19" fill="#9aa0b4">lecturas (S15)</text></g>
+      <g class="frag"><rect x="420" y="300" width="600" height="130" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-dasharray="8 6"/><text x="720" y="350" fill="#FFD166">monitor.exe (S18)</text><text x="720" y="390" font-size="19" fill="#9aa0b4">doble clic, sin instalar Python · presentación en S19</text>
+        <path d="M1045 210 V250 H720 V300" stroke="#9aa0b4" fill="none"/></g>
+    </g>
+  </svg>
+  <p class="mini soft">Hoy: el esqueleto del proyecto, la primera ventana y el sensor simulado en Tinkercad.</p>
+</section>
+
+<!-- tiempo: 50 min · 5.1 Plantillas y 5.2 Estructura de los proyectos -->
+<section class="slide">
+  <div class="kicker">5.1 Proyectos a partir de plantillas</div>
+  <h2>Una plantilla es un proyecto vacío que ya está bien armado</h2>
+  <div class="row">
+    <div class="col"><ul class="mini">
+      <li>Trae carpetas, archivos de configuración y un ejemplo que corre.</li>
+      <li class="frag">Todos los equipos arrancan con la <b>misma forma</b>.</li>
+      <li class="frag">Nadie olvida <code>.gitignore</code>, licencia ni pruebas.</li>
+      <li class="frag">Se llena el contenido, no se reinventa el esqueleto.</li></ul></div>
+    <div class="col card ind"><h3>Tres formas de usar una</h3><ul class="mini">
+      <li><b>GitHub</b>: repositorio marcado como <i>template</i> → «Use this template».</li>
+      <li class="frag"><b>cookiecutter</b>: pregunta el nombre y genera las carpetas.</li>
+      <li class="frag"><b>IDE</b>: «Nuevo proyecto» en VS Code, PyCharm o Arduino IDE.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.1 Plantillas en GitHub</div>
+  <h2>Plantilla, <i>fork</i> y clon no son lo mismo</h2>
+  <table style="font-size:24px">
+    <tr><th></th><th>Clonar</th><th><i>Fork</i></th><th>Usar plantilla</th></tr>
+    <tr class="frag"><td>Qué obtienes</td><td>copia local</td><td>copia en tu cuenta</td><td>repositorio nuevo en tu cuenta</td></tr>
+    <tr class="frag"><td>Historia de commits</td><td>completa</td><td>completa</td><td class="ok">empieza en cero</td></tr>
+    <tr class="frag"><td>Liga con el original</td><td>remoto <code>origin</code></td><td class="dep">sí (para <i>pull requests</i>)</td><td class="ok">ninguna</td></tr>
+    <tr class="frag"><td>Úsalo para</td><td>trabajar en el tuyo</td><td>proponer cambios a otro</td><td>arrancar un proyecto propio</td></tr>
+  </table>
+  <p class="frag mini">Para marcarlo: <b>Settings → General → Template repository</b>.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.2 Estructura de los proyectos</div>
+  <h2>El esqueleto del monitor</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><pre class="out sm">
+monitor-biomedico/
+├── README.md
+├── LICENSE
+├── requirements.txt
+├── .gitignore
+├── monitor/
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── app.py
+│   ├── alertas.py
+│   └── sensor.py
+├── firmware/
+│   └── monitor_esp32/monitor_esp32.ino
+└── tests/
+    └── test_alertas.py</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>monitor/</code>: el paquete de Python (S10).</li>
+      <li class="frag"><code>firmware/</code>: el C++ de la placa, en el mismo repositorio.</li>
+      <li class="frag"><code>tests/</code>: pruebas separadas del código.</li>
+      <li class="frag">En la raíz: lo que lee una persona o una herramienta.</li>
+      <li class="frag">Nombres en minúsculas, sin espacios ni acentos.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-arbol">
+  <h2>Tócalo: qué es cada archivo y qué sube a GitHub</h2>
+  <div class="row">
+    <div class="col card" style="flex:.9;gap:6px">
+      <div id="ar-list" style="display:flex;flex-direction:column;gap:3px"></div>
+      <label class="ctrl" style="margin-top:8px"><input type="checkbox" id="ar-gi" checked> aplicar <code>.gitignore</code></label>
+    </div>
+    <div class="col" style="flex:1.3;gap:10px">
+      <p class="mini" id="ar-desc" style="min-height:96px"></p>
+      <pre class="py xs" id="ar-cont" style="min-height:300px;white-space:pre-wrap"></pre>
+      <p class="mini" id="ar-git"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.2 Entornos virtuales</div>
+  <h2>Un entorno por proyecto: <code>venv</code></h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="sh xs">
+# una sola vez, en la raíz del proyecto
+python -m venv .venv
+
+# activar (cada vez que abras la terminal)
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # Linux y macOS
+
+(.venv) pip install pyserial matplotlib pytest
+(.venv) pip freeze > requirements.txt
+(.venv) deactivate</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>.venv/</code> tiene su propio <code>python</code> y su propio <code>pip</code>.</li>
+      <li class="frag">Lo que instalas ahí no toca a otros proyectos.</li>
+      <li class="frag">El prefijo <code>(.venv)</code> avisa que está activo.</li>
+      <li class="frag acc">No se sube a GitHub: ≈ 6 000 archivos y 200 MB.</li>
+      <li class="frag">VS Code: «Python: Select Interpreter» → <code>.venv</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.2 Dependencias</div>
+  <h2><code>requirements.txt</code>: la lista para reconstruir el entorno</h2>
+  <div class="row">
+    <div class="col"><pre class="out sm">
+matplotlib==3.11.2
+pyserial==3.5
+pytest==9.2.0</pre>
+      <pre class="sh xs frag">
+(.venv) pip install -r requirements.txt</pre>
+      <p class="mini frag">Tu compañero obtiene <b>las mismas versiones</b> que tú.</p></div>
+    <div class="col"><table style="font-size:23px">
+      <tr><th>Escribes</th><th>Acepta</th></tr>
+      <tr class="frag"><td><code>pyserial==3.5</code></td><td>solo 3.5</td></tr>
+      <tr class="frag"><td><code>matplotlib&gt;=3.9</code></td><td>3.9 o cualquiera mayor</td></tr>
+      <tr class="frag"><td><code>matplotlib~=3.11.0</code></td><td class="dep">≥ 3.11.0 y &lt; 3.12</td></tr>
+      <tr class="frag"><td><code>matplotlib</code></td><td class="acc">la que haya hoy</td></tr></table>
+      <p class="mini frag"><code>pip freeze</code> anota también las dependencias de tus dependencias (numpy, pillow…).</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.2 Archivos de la raíz</div>
+  <h2>Tres archivos que lee la gente antes que tu código</h2>
+  <div class="row">
+    <div class="col card ind"><h3>README.md</h3><ul class="mini"><li>Qué hace y para quién</li><li>Cómo instalar y correr</li><li>Equipo y captura</li></ul></div>
+    <div class="col card ok"><h3>LICENSE</h3><ul class="mini"><li>Qué pueden hacer otros (S3)</li><li>MIT: corta y permisiva</li><li>Sin licencia: nadie puede reusarlo</li></ul></div>
+    <div class="col card acc"><h3>.gitignore</h3><pre class="out xs">
+.venv/
+__pycache__/
+*.db
+build/
+dist/</pre></div>
+  </div>
+  <p class="frag mini">La base <code>*.db</code> tiene datos de pacientes: <b>nunca</b> se sube a un repositorio público.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.2 Paquete y punto de entrada</div>
+  <h2>Una sola forma de arrancar: <code>python -m monitor</code></h2>
+  <div class="row">
+    <div class="col"><p class="lbl">monitor/__main__.py</p><pre class="py sm">
+from monitor.app import App
+
+if __name__ == "__main__":
+    App().mainloop()</pre>
+      <ul class="mini" style="margin-top:14px"><li class="frag"><code>-m monitor</code> corre el <code>__main__.py</code> del paquete.</li>
+      <li class="frag">Desde la raíz: los <code>import monitor...</code> siempre funcionan.</li></ul></div>
+    <div class="col"><svg viewBox="0 0 560 400" width="560" height="400">
+      <g font-size="21" text-anchor="middle" fill="#e9ebf2" stroke-width="3">
+        <rect x="140" y="20" width="280" height="70" rx="12" fill="#1c1f2b" stroke="#4CC9F0"/><text x="280" y="63">app.py · ventana</text>
+        <path d="M230 90 V150 M330 90 V150" stroke="#9aa0b4"/>
+        <rect x="20" y="150" width="250" height="70" rx="12" fill="#1c1f2b" stroke="#06D6A0"/><text x="145" y="193">alertas.py · reglas</text>
+        <rect x="290" y="150" width="250" height="70" rx="12" fill="#1c1f2b" stroke="#FFD166"/><text x="415" y="193">sensor.py · datos</text>
+        <rect x="20" y="300" width="250" height="70" rx="12" fill="#1c1f2b" stroke="#06D6A0" stroke-dasharray="6 5"/><text x="145" y="343">test_alertas.py</text>
+        <path d="M145 300 V220" stroke="#06D6A0" stroke-dasharray="6 5"/>
+        <text x="415" y="320" font-size="18" fill="#9aa0b4">la ventana usa la lógica;</text><text x="415" y="346" font-size="18" fill="#9aa0b4">la lógica no sabe de ventanas</text>
+      </g></svg></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.2 Pruebas</div>
+  <h2>La lógica sin ventana se prueba sola</h2>
+  <div class="row">
+    <div class="col"><p class="lbl">monitor/alertas.py</p><pre class="py xs">
+def clasificar_temp(t):
+    if t &lt; 35.0:
+        return "hipotermia"
+    if t &lt; 37.5:
+        return "normal"
+    if t &lt; 38.0:
+        return "febrícula"
+    return "fiebre"</pre></div>
+    <div class="col"><p class="lbl">tests/test_alertas.py</p><pre class="py xs">
+from monitor.alertas import clasificar_temp
+
+def test_normal():
+    assert clasificar_temp(36.5) == "normal"
+
+def test_limites():
+    assert clasificar_temp(37.5) == "febrícula"
+    assert clasificar_temp(38.0) == "fiebre"</pre>
+      <pre class="sh xs frag">
+(.venv) python -m pytest -q
+...                                  [100%]
+3 passed in 0.00s</pre></div>
+  </div>
+  <p class="frag mini"><code>pytest</code> busca archivos <code>test_*.py</code> y corre cada función <code>test_*</code>; un <code>assert</code> falso la marca como <span class="acc">FAILED</span>.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>De la carpeta suelta del juego al esqueleto del monitor</h2>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+    <li class="frag">En GitHub: «Use this template» sobre la plantilla del curso → <code>monitor-biomedico</code>.</li>
+    <li class="frag"><code>git clone</code> y, en la raíz, <code>python -m venv .venv</code> y activar.</li>
+    <li class="frag"><code>pip install -r requirements.txt</code> → instala 16 paquetes (3 pedidos + 13 dependencias).</li>
+    <li class="frag"><code>python -m pytest -q</code> → <span class="ok">3 passed</span>; <code>python -m monitor</code> → abre la ventana.</li>
+    <li class="frag"><code>git status</code> no muestra <code>.venv/</code>: el <code>.gitignore</code> funciona. Commit y push.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · plantillas y estructura</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li>¿Qué archivo corre <code>python -m monitor</code>? <span class="reveal" data-a="monitor/__main__.py">ver</span></li>
+    <li>¿<code>matplotlib~=3.11.0</code> acepta la versión 3.12.1? <span class="reveal" data-a="no: solo ≥ 3.11.0 y < 3.12">ver</span></li>
+    <li>¿Cuáles van en <code>.gitignore</code>: <code>.venv/</code>, <code>app.py</code>, <code>pacientes.db</code>, <code>README.md</code>? <span class="reveal" data-a=".venv/ y pacientes.db">ver</span></li>
+    <li>Quieres un proyecto propio con la forma de otro, sin su historia. ¿Clonar, <i>fork</i> o plantilla? <span class="reveal" data-a="usar plantilla">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás de la clase</h2>
+  <ul>
+    <li>Dibujar el árbol de un proyecto a partir de su descripción.</li>
+    <li>Decidir qué entra al repositorio y qué al <code>.gitignore</code>.</li>
+    <li>Leer especificadores de versión (<code>==</code>, <code>&gt;=</code>, <code>~=</code>).</li>
+    <li>Escribir pruebas <code>pytest</code> para una regla clínica.</li>
+  </ul>
+</section>
+
+<!-- ===================== TALLER 3 h ===================== -->
+<!-- tiempo: 40 min · Tkinter y Arduino en Tinkercad -->
+<section class="slide">
+  <div class="kicker">Taller · Tkinter</div>
+  <h2>La primera ventana: cinco líneas y un ciclo</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="py sm">
+import tkinter as tk
+
+ventana = tk.Tk()
+ventana.title("Monitor biomédico")
+ventana.geometry("360x200")
+tk.Label(ventana, text="-- °C",
+         font=("Arial", 32)).pack(pady=10)
+tk.Button(ventana, text="Leer").pack()
+ventana.mainloop()</pre></div>
+    <div class="col"><svg viewBox="0 0 380 260" width="380" height="260">
+      <rect x="5" y="5" width="370" height="250" rx="8" fill="#e9ebf2" stroke="#9aa0b4" stroke-width="2"/>
+      <rect x="5" y="5" width="370" height="36" rx="8" fill="#2a2e3d"/><text x="20" y="30" fill="#e9ebf2" font-size="17" font-family="sans-serif">Monitor biomédico</text>
+      <text x="190" y="120" fill="#14161f" font-size="40" font-family="Arial" text-anchor="middle">-- °C</text>
+      <rect x="150" y="160" width="80" height="34" rx="4" fill="#d6d8de" stroke="#9aa0b4"/><text x="190" y="183" fill="#14161f" font-size="17" text-anchor="middle" font-family="sans-serif">Leer</text></svg>
+      <ul class="mini"><li class="frag">Viene con Python: nada que instalar.</li><li class="frag"><code>pack()</code> acomoda de arriba hacia abajo.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Tkinter</div>
+  <h2>El ciclo de eventos ya no lo escribes tú</h2>
+  <div class="row">
+    <div class="col card"><h3>Pygame (S8)</h3><pre class="py xs">
+while corriendo:
+    for e in pygame.event.get():
+        ...           # tú lees eventos
+    actualizar()
+    dibujar()</pre></div>
+    <div class="col card ind"><h3>Tkinter</h3><pre class="py xs">
+def leer():           # «callback»
+    ...
+tk.Button(v, text="Leer", command=leer)
+v.mainloop()          # el ciclo está aquí dentro</pre></div>
+  </div>
+  <ul class="mini" style="margin-top:16px">
+    <li class="frag"><code>command=leer</code> pasa la función, <b>sin paréntesis</b>.</li>
+    <li class="frag">Un <i>callback</i> lento congela la ventana: nadie atiende la cola.</li>
+  </ul>
+</section>
+
+<section class="slide" id="s-cola">
+  <h2>Tócalo: la cola de eventos de <code>mainloop()</code></h2>
+  <div class="row">
+    <div class="col card" style="gap:12px;flex:.9">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="cq-leer">Clic en «Leer»</button>
+        <button class="btn acc" id="cq-lento">Clic en «Leer lento»</button>
+        <button class="btn" id="cq-mover">Mover la ventana</button>
+        <button class="btn dep" id="cq-teclas">Teclear «36.5»</button></div>
+      <p class="lbl">callback de «Leer lento»: <code>time.sleep(3)</code></p>
+      <svg id="cq-win" viewBox="0 0 420 200" width="420" height="200"></svg>
+    </div>
+    <div class="col" style="flex:1.1;gap:10px">
+      <p class="lbl">Cola de eventos (se atiende uno a la vez)</p>
+      <div id="cq-q" style="min-height:150px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start"></div>
+      <p class="lbl">Bitácora de <code>mainloop()</code></p>
+      <pre class="out xs" id="cq-log" style="min-height:230px;white-space:pre-wrap"></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Tkinter con POO</div>
+  <h2>La ventana es una clase (S8–S9)</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><pre class="py xs" style="font-size:18px">
+import tkinter as tk
+from monitor import alertas, sensor
+
+class App(tk.Tk):                  # hereda de la ventana
+    def __init__(self):
+        super().__init__()
+        self.title("Monitor biomédico")
+        self.geometry("360x200")
+        self.lbl = tk.Label(self, text="-- °C",
+                            font=("Arial", 32))
+        self.lbl.pack(pady=10)
+        self.estado = tk.Label(self, text="sin lectura")
+        self.estado.pack()
+        tk.Button(self, text="Leer",
+                  command=self.leer).pack(pady=10)
+
+    def leer(self):
+        t = sensor.leer_simulado()
+        self.lbl.config(text=f"{t:.1f} °C")
+        self.estado.config(text=alertas.clasificar_temp(t))</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>self.lbl</code>: atributo para cambiarla después.</li>
+      <li class="frag"><code>.config(text=...)</code> cambia lo que muestra.</li>
+      <li class="frag">Con <code>random.seed(1)</code>, tres clics: <span class="dep">37.6 febrícula · 37.7 febrícula · 36.8 normal</span>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Arduino en Tinkercad</div>
+  <h2>Seis funciones mueven casi todo un Arduino</h2>
+  <table style="font-size:23px">
+    <tr><th>Función</th><th>Qué hace</th><th>Valores</th></tr>
+    <tr><td><code>pinMode(p, OUTPUT)</code></td><td>declara el pin como salida o entrada</td><td><code>INPUT</code>, <code>INPUT_PULLUP</code></td></tr>
+    <tr class="frag"><td><code>digitalWrite(p, HIGH)</code></td><td>enciende o apaga</td><td>5 V / 0 V</td></tr>
+    <tr class="frag"><td><code>digitalRead(p)</code></td><td>lee un botón</td><td><code>HIGH</code> / <code>LOW</code></td></tr>
+    <tr class="frag"><td><code>analogRead(A0)</code></td><td>mide un voltaje (ADC de 10 bits)</td><td class="dep">0 … 1023</td></tr>
+    <tr class="frag"><td><code>analogWrite(9, v)</code></td><td>PWM en pines con <b>~</b></td><td class="dep">0 … 255</td></tr>
+    <tr class="frag"><td><code>Serial.println(x)</code></td><td>manda texto a la PC</td><td>tras <code>Serial.begin(9600)</code></td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Arduino en Tinkercad</div>
+  <h2>Termómetro con TMP36: del voltaje a grados</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py cpp xs">
+const int PIN_T = A0;
+const int LED_FIEBRE = 12;
+
+void setup() {
+  pinMode(LED_FIEBRE, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int adc = analogRead(PIN_T);         // 0..1023
+  float v = adc * 5.0 / 1023.0;        // volts
+  float t = (v - 0.5) * 100.0;         // TMP36
+  digitalWrite(LED_FIEBRE, t >= 38.0 ? HIGH : LOW);
+  Serial.print("T,");
+  Serial.println(t, 1);                // "T,36.5"
+  delay(500);
+}</pre></div>
+    <div class="col"><p style="font-size:26px">$$V = \frac{\text{adc}\cdot 5}{1023},\qquad T = (V-0.5)\cdot 100$$</p><ul class="mini">
+      <li>TMP36: 10 mV por °C y 0.5 V a 0 °C.</li>
+      <li class="frag">Un paso del ADC: $5/1023 = 4.89$ mV → <span class="dep">0.49 °C</span>.</li>
+      <li class="frag">El formato <code>T,36.5</code> es el que leerá Python en la S17.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-adc">
+  <h2>Tócalo: del sensor al monitor serie</h2>
+  <div class="row">
+    <div class="col card" style="gap:12px;flex:.95">
+      <label class="ctrl">placa <select id="ad-pl" class="inp" style="width:420px"><option value="uno">Arduino UNO · 10 bits · 5 V</option><option value="esp">ESP32 · 12 bits · 3.3 V</option></select></label>
+      <label class="ctrl">T real <input type="range" id="ad-t" min="30" max="42" step="0.1" value="36.5"><b id="ad-tv"></b></label>
+      <table class="mem" style="font-size:21px" id="ad-tab"></table>
+      <p class="mini" id="ad-msg" style="min-height:64px"></p>
+    </div>
+    <div class="col" style="gap:10px">
+      <svg viewBox="0 0 520 120" width="640" height="148" id="ad-svg"></svg>
+      <p class="lbl">Monitor serie (cada 500 ms)</p>
+      <pre class="out xs" id="ad-ser" style="min-height:300px"></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>A 38.0 °C reales, ¿enciende el LED de fiebre?</h2>
+  <div class="row">
+    <div class="col"><ol class="steps" style="padding-left:34px;display:flex;flex-direction:column;gap:12px">
+      <li class="frag">Voltaje del TMP36: $0.5 + 38/100 = 0.880$ V.</li>
+      <li class="frag">ADC: $0.880 \cdot 1023/5 = 180.05$ → <span class="dep">180</span>.</li>
+      <li class="frag">El Arduino calcula $V = 180\cdot 5/1023 = 0.8798$ V.</li>
+      <li class="frag">$T = (0.8798-0.5)\cdot 100 = $ <span class="dep">37.98 °C</span> &lt; 38 → <span class="acc">LED apagado</span>.</li>
+      <li class="frag">El primer ADC que enciende es 181 → <span class="dep">38.47 °C</span>.</li></ol></div>
+    <div class="col card acc frag"><h3>Lección</h3><ul class="mini"><li>Un umbral más fino que la resolución no se cumple exacto.</li><li>Con 10 bits a 5 V, el termómetro «salta» de 0.49 en 0.49 °C.</li><li>La ESP32 (12 bits, 3.3 V) da pasos de 0.08 °C.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Circuitos de referencia</div>
+  <h2>Circuitos del docente en Tinkercad para practicar</h2>
+  <table style="font-size:21px">
+    <tr><th>Circuito</th><th>Qué practicas</th></tr>
+    <tr><td><a href="https://www.tinkercad.com/things/ll5ZxtCbnmb/editel">RGB con Pot</a></td><td><code>analogRead</code> de un potenciómetro y <code>if</code> por tercios</td></tr>
+    <tr><td><a href="https://www.tinkercad.com/things/4UF6NdgKE5C/editel">Buzzer</a></td><td>tres botones y <code>tone</code></td></tr>
+    <tr><td><a href="https://www.tinkercad.com/things/4fIsc6EEI2A/editel">SEMAFORO</a></td><td>salidas digitales y funciones con parámetros</td></tr>
+    <tr><td><a href="https://www.tinkercad.com/things/inE9nci3dzg/editel">SENSOR ESTACIONAMIENTO</a></td><td>HC-SR04, <code>pulseIn</code> y <code>Serial</code></td></tr>
+    <tr><td><a href="https://www.tinkercad.com/things/ie2tRQU3p3i/editel">LCD</a></td><td>texto en una pantalla 16×2 I²C</td></tr>
+    <tr><td><a href="https://www.tinkercad.com/things/55MGpsnQPn4/editel">P06 Casa Inteligente</a></td><td>TMP36, humedad y PIR con umbrales: base del monitor</td></tr>
+    <tr><td><a href="https://www.tinkercad.com/things/bbcjRMpILOt/editel">P05 Atrapa la Luz</a></td><td>reto: arreglos, <code>millis()</code> sin <code>delay</code>, funciones</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · Tkinter y Arduino</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li><code>tk.Button(v, text="Leer", command=leer())</code>: ¿qué falla? <span class="reveal" data-a="llama a leer una vez al crear el botón y pasa None como command">ver</span></li>
+    <li>ADC que da el TMP36 a 25 °C en el UNO <span class="reveal" data-a="153 (0.75 V)">ver</span></li>
+    <li><code>analogWrite(9, 128)</code>: ciclo útil <span class="reveal" data-a="50.2 %">ver</span></li>
+    <li><code>map(512, 0, 1023, 0, 255)</code> en Arduino <span class="reveal" data-a="127 (división entera)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 125 min · Práctica N4 -->
+<section class="slide">
+  <div class="kicker">Práctica N4 · taller</div>
+  <h2>N4 · Estructura de un proyecto: el repositorio plantilla</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3><p class="mini">Armar el esqueleto del monitor con entorno virtual, dependencias, pruebas y una ventana que corre; simular en Tinkercad el sensor que lo alimentará.</p></div>
+    <div class="col card"><h3>Material</h3><p class="mini">PC con Python 3.12, VS Code y Git · cuenta de GitHub y de Tinkercad · equipo de 3 (el del proyecto final)</p></div>
+    <div class="col card dep"><h3>Entregable</h3><p class="mini">Repositorio <code>monitor-biomedico</code> marcado como plantilla, enlace al circuito de Tinkercad, captura de las pruebas y reporte</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N4 · Pasos y tiempos</div>
+  <h2>El plan de la práctica</h2>
+  <table>
+    <tr><th>Min</th><th>Paso</th><th>Evidencia</th></tr>
+    <tr><td class="dep">15</td><td>1. Repositorio con README, LICENSE MIT y <code>.gitignore</code> de Python</td><td>enlace</td></tr>
+    <tr><td class="dep">15</td><td>2. <code>venv</code>, instalar y <code>pip freeze &gt; requirements.txt</code></td><td>archivo</td></tr>
+    <tr><td class="dep">20</td><td>3. Paquete <code>monitor/</code>, <code>alertas.py</code> y sus pruebas</td><td>«3 passed»</td></tr>
+    <tr><td class="dep">20</td><td>4. <code>app.py</code> con la clase <code>App</code>; <code>python -m monitor</code></td><td>captura</td></tr>
+    <tr><td class="dep">35</td><td>5. Tinkercad: TMP36 + LED + <code>Serial</code>; tabla de lecturas</td><td>enlace + tabla</td></tr>
+    <tr><td class="dep">20</td><td>6. Copiar el <code>.ino</code> a <code>firmware/</code>, marcar como plantilla, reporte</td><td>commit</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">N4 · Concepto nuevo</div>
+  <h2>Montaje del TMP36 en Tinkercad</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 660 440" width="660" height="440">
+      <g font-size="19" fill="#e9ebf2" text-anchor="middle" stroke-width="4">
+        <rect x="20" y="40" width="280" height="380" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="160" y="80" font-size="23">Arduino UNO</text>
+        <circle cx="290" cy="120" r="8" fill="#EF476F"/><text x="245" y="126">5V</text>
+        <circle cx="290" cy="190" r="8" fill="#FFD166"/><text x="245" y="196">A0</text>
+        <circle cx="290" cy="260" r="8" fill="#06D6A0"/><text x="245" y="266">12</text>
+        <circle cx="290" cy="380" r="8" fill="#9aa0b4"/><text x="240" y="386">GND</text>
+        <path d="M298 120 H430" stroke="#EF476F" fill="none"/><path d="M298 190 H430" stroke="#FFD166" fill="none"/>
+        <rect x="430" y="90" width="130" height="130" rx="10" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="500" y="160" font-size="21">TMP36</text>
+        <text x="462" y="126" font-size="15" fill="#EF476F">+Vs</text><text x="465" y="196" font-size="15" fill="#FFD166">Vout</text><text x="540" y="212" font-size="15" fill="#9aa0b4">GND</text>
+        <path d="M540 220 V380" stroke="#9aa0b4" fill="none"/>
+        <path d="M298 260 H340" stroke="#06D6A0" fill="none"/><rect x="340" y="245" width="80" height="30" rx="6" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="380" y="238" font-size="16">220 Ω</text>
+        <path d="M420 260 H450" stroke="#06D6A0" fill="none"/><polygon points="450,242 450,278 480,260" fill="#EF476F"/><line x1="483" y1="240" x2="483" y2="280" stroke="#EF476F"/>
+        <path d="M483 260 V380" stroke="#9aa0b4" fill="none"/><text x="420" y="320" font-size="16">LED fiebre</text>
+        <path d="M298 380 H600" stroke="#9aa0b4" fill="none"/><text x="610" y="370" font-size="16" fill="#9aa0b4">GND</text>
+      </g></svg></div>
+    <div class="col"><ol class="steps mini" style="padding-left:34px;display:flex;flex-direction:column;gap:10px">
+      <li>Pasa el mouse por cada pata: Tinkercad dice <b>Power</b>, <b>Vout</b>, <b>GND</b>.</li>
+      <li>Vout a A0; LED con 220 Ω en el pin 12.</li>
+      <li>Código → Texto → pega el termómetro.</li>
+      <li>Iniciar simulación → clic en el sensor: aparece un deslizador de temperatura.</li>
+      <li>Abre el <b>Monitor en serie</b> (abajo del código).</li></ol></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N4 · Código base</div>
+  <h2>Los archivos que el equipo escribe en la práctica</h2>
+  <div class="row">
+    <div class="col"><p class="lbl">monitor/sensor.py</p><pre class="py xs">
+import random
+
+def leer_simulado():
+    return round(random.gauss(36.8, 0.6), 1)</pre>
+      <p class="lbl" style="margin-top:12px">tests/test_alertas.py (añade)</p><pre class="py xs">
+def test_hipotermia():
+    assert clasificar_temp(34.9) == "hipotermia"</pre></div>
+    <div class="col"><p class="lbl">README.md (mínimo)</p><pre class="out xs" style="white-space:pre-wrap">
+# Monitor biomédico · Equipo 3
+Lee temperatura de una ESP32 y la muestra en una ventana.
+
+## Instalar
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+
+## Correr
+python -m monitor
+python -m pytest -q</pre></div>
+  </div>
+  <p class="mini frag"><code>sensor.py</code> simula hoy; en la S17 cambia por la lectura del puerto serie sin tocar <code>app.py</code>.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">N4 · Qué medir</div>
+  <h2>Resultados esperados</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:22px">
+      <tr><th>T en Tinkercad</th><th>V (V)</th><th>ADC</th><th>Monitor serie</th><th>LED</th></tr>
+      <tr><td>20.0 °C</td><td>0.700</td><td class="dep">143</td><td>T,19.9</td><td>apagado</td></tr>
+      <tr><td>25.0 °C</td><td>0.750</td><td class="dep">153</td><td>T,24.8</td><td>apagado</td></tr>
+      <tr><td>36.5 °C</td><td>0.865</td><td class="dep">177</td><td>T,36.5</td><td>apagado</td></tr>
+      <tr><td>38.0 °C</td><td>0.880</td><td class="dep">180</td><td>T,38.0</td><td class="acc">apagado</td></tr>
+      <tr><td>40.0 °C</td><td>0.900</td><td class="dep">184</td><td>T,39.9</td><td class="ok">encendido</td></tr></table>
+      <p class="mini">±1 cuenta según el redondeo del simulador. A 38 °C se imprime «38.0» aunque $T = 37.98$.</p></div>
+    <div class="col card ok"><h3>En la PC</h3><ul class="mini">
+      <li><code>pip freeze</code>: 16 líneas</li>
+      <li><code>python -m pytest -q</code>: <b>3 passed</b></li>
+      <li><code>git ls-files</code>: sin <code>.venv/</code> ni <code>*.db</code></li>
+      <li>La ventana alterna normal / febrícula / fiebre</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N4 · Errores comunes</div>
+  <h2>Lo que más falla en esta práctica</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores</h3><ul class="mini">
+      <li>PowerShell no deja activar: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></li>
+      <li>Subir <code>.venv/</code> por crear el <code>.gitignore</code> después</li>
+      <li><code>ModuleNotFoundError: monitor</code>: corriste desde otra carpeta</li>
+      <li>TMP36 al revés: lee −50 °C o se calienta</li>
+      <li>Monitor serie vacío: falta <code>Serial.begin</code></li></ul></div>
+    <div class="col card dep"><h3>Cómo probar</h3><ul class="mini">
+      <li><code>where python</code> (Windows) o <code>which python</code>: debe salir <code>.venv</code></li>
+      <li>Clona tu repositorio en otra carpeta y sigue el README</li>
+      <li>Mueve el deslizador del TMP36 y compara con la tabla</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N4 · Reto final</div>
+  <h2>Reto (elige uno)</h2>
+  <ul>
+    <li>Botón en Tinkercad que congela la lectura («retener»), con <code>INPUT_PULLUP</code>.</li>
+    <li>Segunda etiqueta en la ventana con el color de la alerta (<code>fg="red"</code>).</li>
+    <li>Prueba con <code>pytest.mark.parametrize</code> para 6 temperaturas.</li>
+    <li>Reproduce <b>P05 Atrapa la Luz</b> y explica cómo evita <code>delay</code> con <code>millis()</code>.</li>
+  </ul>
+  <div class="card ok frag"><p class="mini"><b>Reporte:</b> árbol del repositorio, contenido de <code>requirements.txt</code> y <code>.gitignore</code>, salida de pytest, tabla de Tinkercad y reflexión: ¿qué separa <code>alertas.py</code> de <code>app.py</code>?</p></div>
+</section>
+
+<!-- tiempo: 15 min · Cierre -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás del taller</h2>
+  <ul>
+    <li>Predecir qué muestra una ventana de Tkinter tras varios clics.</li>
+    <li>Convertir ADC ↔ voltaje ↔ °C para el UNO y la ESP32.</li>
+    <li>Encontrar el error en un <code>command=</code>.</li>
+    <li>Rastrear el monitor serie de un programa de Arduino.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Plantilla: arrancar con la forma correcta; <code>venv</code> + <code>requirements.txt</code>: el mismo entorno en todas las PC.</li>
+    <li class="frag">Lógica en módulos sin ventana, probada con <code>pytest</code>.</li>
+    <li class="frag">Tkinter: widgets + <i>callbacks</i>; <code>mainloop()</code> atiende la cola.</li>
+    <li class="frag">ADC → V → °C; la resolución limita el umbral.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> formulario de paciente con SQLite y primer programa en la ESP32. Trae la ESP32 DevKit V1 y un cable USB <b>de datos</b>; instala Arduino IDE.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// --- Árbol del proyecto y .gitignore (conteo de .venv medido: 6 068 archivos, 198 MB, Linux, Python 3.12)
+(function(){
+  const F=[
+    ['README.md',0,'Portada del proyecto: qué hace, cómo instalar y correr, equipo.','# Monitor biomédico · Equipo 3\nLee temperatura de una ESP32 y la muestra en una ventana.\n\n## Correr\npython -m monitor',0,1],
+    ['LICENSE',0,'Permiso de uso. MIT: cualquiera puede usarlo si conserva el aviso.','MIT License\n\nCopyright (c) 2027 Equipo 3\nPermission is hereby granted, free of charge, ...',0,1],
+    ['requirements.txt',0,'Dependencias con versión: pip install -r requirements.txt las reconstruye.','matplotlib==3.11.2\npyserial==3.5\npytest==9.2.0',0,1],
+    ['.gitignore',0,'Lo que git no debe seguir: entorno, cachés, bases de datos y compilados.','.venv/\n__pycache__/\n*.db\nbuild/\ndist/',0,1],
+    ['.venv/',0,'Entorno virtual: su propio python y pip. Se reconstruye con requirements.txt.','(6 068 archivos · 198 MB)\nbin/python  lib/python3.12/site-packages/...',1,6068],
+    ['monitor/',0,'El paquete de Python: todo el código de la aplicación.','',0,0],
+    ['__init__.py',1,'Marca la carpeta como paquete. Puede estar vacío.','',0,1],
+    ['__main__.py',1,'Punto de entrada: lo corre python -m monitor.','from monitor.app import App\n\nif __name__ == "__main__":\n    App().mainloop()',0,1],
+    ['app.py',1,'La ventana de Tkinter. Usa alertas y sensor; no contiene reglas clínicas.','class App(tk.Tk):\n    def __init__(self):\n        super().__init__()\n        ...\n    def leer(self):\n        t = sensor.leer_simulado()',0,1],
+    ['alertas.py',1,'Reglas clínicas puras: sin Tkinter ni serial. Lo más fácil de probar.','def clasificar_temp(t):\n    if t < 35.0:\n        return "hipotermia"\n    ...',0,1],
+    ['sensor.py',1,'De dónde vienen los datos. Hoy simulado; en la S17, el puerto serie.','def leer_simulado():\n    return round(random.gauss(36.8, 0.6), 1)',0,1],
+    ['__pycache__/',1,'Bytecode .pyc que Python genera solo al importar. Se regenera.','app.cpython-312.pyc\nalertas.cpython-312.pyc\nsensor.cpython-312.pyc',1,3],
+    ['firmware/monitor_esp32/',0,'El programa de la placa (C++ de Arduino). Arduino IDE exige que la carpeta y el .ino se llamen igual.','monitor_esp32.ino',0,1],
+    ['tests/test_alertas.py',0,'Pruebas automáticas: python -m pytest -q.','def test_normal():\n    assert clasificar_temp(36.5) == "normal"',0,1],
+    ['pacientes.db',0,'Base de datos con datos clínicos. Nunca al repositorio.','(binario de SQLite)',1,1]];
+  let cur=7;
+  $('ar-list').innerHTML=F.map((f,i)=>`<button class="btn" data-i="${i}" style="font-family:monospace;font-size:18px;text-align:left;padding:3px 12px;margin-left:${f[1]*34}px">${esc(f[0])}</button>`).join('');
+  function draw(){const gi=$('ar-gi').checked,f=F[cur];
+    $('ar-desc').innerHTML=`<b class="dep">${esc(f[0])}</b> · ${esc(f[2])}`+(f[4]?(gi?' <span class="ok">(ignorado)</span>':' <span class="acc">(¡se subiría!)</span>'):'');
+    $('ar-cont').innerHTML=f[3]?hlPy(f[3]):'<span class="c"># carpeta</span>';
+    let n=0,ig=0;F.forEach(x=>{if(x[4]&&gi)ig+=x[5];else n+=x[5];});
+    $('ar-git').innerHTML=gi?`git add . → <b class="ok">${n} archivos</b> en el commit; ignorados ${ig.toLocaleString('es-MX')}`:`git add . → <b class="acc">${n.toLocaleString('es-MX')} archivos</b>, con el entorno y los datos de pacientes`;
+    document.querySelectorAll('#ar-list .btn').forEach(b=>{const x=F[+b.dataset.i];b.style.background=+b.dataset.i===cur?'#2a3350':'';
+      b.style.textDecoration=x[4]&&gi?'line-through':'';b.style.color=x[4]?(gi?C.soft:C.acc):'';});}
+  document.querySelectorAll('#ar-list .btn').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw();});
+  $('ar-gi').addEventListener('change',draw);draw();
+})();
+
+// --- Cola de eventos de mainloop(): un callback lento congela la ventana
+(function(){
+  const q=[],log=[];let busy=0,lect='-- °C',txt='',moved=0,frozen=false,timer=null;
+  const T=[37.6,37.7,36.8,36.2,38.3];let k=0;
+  const ev={leer:['clic Leer',C.ind],lento:['clic Leer lento',C.acc],mover:['mover/redibujar',C.soft],tecla:['tecla',C.dep]};
+  function add(t,extra){q.push([t,extra]);draw();if(!timer)timer=setInterval(tick,450);}
+  function L(s){log.push(s);if(log.length>8)log.shift();}
+  function tick(){
+    if(busy>0){busy--;frozen=true;if(busy===0){frozen=false;lect=T[k++%T.length].toFixed(1)+' °C';L('  ...sleep terminó → etiqueta = '+lect);}draw();return;}
+    if(!q.length){clearInterval(timer);timer=null;draw();return;}
+    const [t,x]=q.shift();
+    if(t==='leer'){lect=T[k++%T.length].toFixed(1)+' °C';L('leer() → etiqueta = '+lect);}
+    else if(t==='lento'){busy=6;frozen=true;L('leer_lento(): time.sleep(3) ...');}
+    else if(t==='mover'){moved=(moved+1)%3;L('<Configure> → redibuja');}
+    else if(t==='tecla'){txt+=x;L(`<Key> "${x}" → Entry = "${txt}"`);}
+    draw();}
+  function draw(){
+    $('cq-q').innerHTML=q.length?q.map(([t,x])=>`<span class="tag" style="border-color:${ev[t][1]};color:${ev[t][1]};font-size:18px">${ev[t][0]}${x?' '+esc(x):''}</span>`).join(''):'<span class="lbl">(vacía)</span>';
+    $('cq-log').textContent=log.join('\n')||'mainloop() esperando eventos…';
+    const dx=moved*30,f=frozen;
+    $('cq-win').innerHTML=`<g transform="translate(${10+dx},10)"><rect width="340" height="175" rx="8" fill="${f?'#b9bcc6':'#e9ebf2'}" stroke="#9aa0b4" stroke-width="2"/>
+      <rect width="340" height="32" rx="8" fill="#2a2e3d"/><text x="14" y="22" fill="#e9ebf2" font-size="16" font-family="sans-serif">Monitor biomédico${f?' (No responde)':''}</text>
+      <text x="170" y="85" fill="#14161f" font-size="34" font-family="Arial" text-anchor="middle">${lect}</text>
+      <rect x="40" y="118" width="150" height="32" rx="4" fill="#fff" stroke="#9aa0b4"/><text x="50" y="140" fill="#14161f" font-size="17" font-family="monospace">${esc(txt.slice(-12))}</text>
+      <rect x="210" y="118" width="90" height="32" rx="4" fill="#d6d8de" stroke="#9aa0b4"/><text x="255" y="140" fill="#14161f" font-size="16" text-anchor="middle" font-family="sans-serif">Leer</text>
+      ${f?'<circle cx="300" cy="80" r="16" fill="none" stroke="#4CC9F0" stroke-width="4" stroke-dasharray="20 12"/>':''}</g>`;}
+  $('cq-leer').onclick=()=>add('leer');$('cq-lento').onclick=()=>add('lento');$('cq-mover').onclick=()=>add('mover');
+  $('cq-teclas').onclick=()=>['3','6','.','5'].forEach(c=>add('tecla',c));
+  draw();
+})();
+
+// --- ADC → °C con TMP36 (UNO: 10 bits, 5 V; ESP32: 12 bits, 3.3 V); valores verificados con Python
+(function(){
+  const ser=[];let last=0;
+  function calc(){const esp=$('ad-pl').value==='esp',Tr=+$('ad-t').value,Vr=esp?3.3:5,N=esp?4095:1023;
+    const V=0.5+Tr/100,adc=Math.min(N,Math.round(V*N/Vr)),v=adc*Vr/N,t=(v-0.5)*100;return {esp,Tr,Vr,N,V,adc,v,t,paso:Vr/N*100};}
+  function draw(){const r=calc();$('ad-tv').textContent=r.Tr.toFixed(1)+' °C';
+    $('ad-tab').innerHTML=`<tr><th>paso</th><th>valor</th></tr><tr><td>V del sensor</td><td>${(r.V).toFixed(3)} V</td></tr><tr><td>analogRead</td><td class="dep">${r.adc}</td></tr><tr><td>V calculado</td><td>${r.v.toFixed(4)} V</td></tr><tr><td>T calculada</td><td class="dep">${r.t.toFixed(2)} °C</td></tr><tr><td>resolución</td><td>${r.paso.toFixed(2)} °C</td></tr>`;
+    const on=r.t>=38;
+    $('ad-msg').innerHTML=on?'<span class="acc">t ≥ 38.0 → LED de fiebre encendido</span>':(r.Tr>=38?'<span class="dep">La temperatura real pasa de 38, pero la calculada no: efecto de la resolución.</span>':'<span class="ok">t &lt; 38.0 → LED apagado</span>');
+    $('ad-svg').innerHTML=`<g font-family="sans-serif" font-size="18" fill="#e9ebf2" text-anchor="middle">
+      <rect x="10" y="20" width="110" height="80" rx="10" fill="#1c1f2b" stroke="#9aa0b4" stroke-width="2"/><text x="65" y="55">TMP36</text><text x="65" y="82" fill="#FFD166">${r.V.toFixed(3)} V</text>
+      <path d="M120 60 H180" stroke="#FFD166" stroke-width="3"/><rect x="180" y="20" width="170" height="80" rx="10" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="2"/><text x="265" y="55">${r.esp?'ESP32':'Arduino UNO'}</text><text x="265" y="82" fill="#4CC9F0">ADC ${r.adc}/${r.N}</text>
+      <path d="M350 60 H410" stroke="#06D6A0" stroke-width="3"/><circle cx="450" cy="60" r="30" fill="${on?'#EF476F':'#3a1d27'}"/>${on?'<circle cx="450" cy="60" r="44" fill="#EF476F33"/>':''}<text x="450" y="115" font-size="15" fill="#9aa0b4">LED fiebre</text></g>`;
+    return r;}
+  function push(){const r=draw();ser.push('T,'+r.t.toFixed(1));if(ser.length>11)ser.shift();$('ad-ser').textContent=ser.join('\n');}
+  ['ad-t','ad-pl'].forEach(i=>$(i).addEventListener(i==='ad-t'?'input':'change',push));
+  setInterval(()=>{if($('s-adc').classList.contains('on'))push();},500);push();
+})();
+
+</script>
+</body>
+</html>

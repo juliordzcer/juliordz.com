@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 10 · Regla de la cadena, exp, log y trig</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+ol.ex li{padding:6px 0}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+table.nm td{font-variant-numeric:tabular-nums}
+.rule{font-size:34px;text-align:center}
+pre.code{font:500 19px/1.5 "JetBrains Mono",monospace;background:#14161f;border:2px solid #2a2e3d;border-radius:14px;padding:16px 20px;margin:0;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}pre.code .n{color:#FFD166}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 10">
+<div id="stage">
+
+<!-- tiempo: 10 min · Bloque 1: inicio y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 10 · Unidad 2</div>
+  <h1>La regla de la <span class="vio">cadena</span><br>y la cafeína que se va</h1>
+  <div class="line"></div>
+  <h3>Regla de la cadena · Exponenciales y logaritmos · Trigonométricas · Velocidad de eliminación</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Regla de la cadena</li><li>Derivada de $e^x$, $a^x$ y $\ln x$</li><li>Derivada de seno, coseno y tangente</li><li>Post-it de derivadas trig</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N8</b> Velocidad de eliminación</li><li>$C'(t)$ analítica contra numérica</li><li>Notebook de Colab</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C09</b> Cadena, exp, log y trig</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Repaso -->
+<section class="slide">
+  <h2>Repaso de la semana 9 <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol class="ex">
+    <li>$\dfrac{d}{dx}\big(4x^3-\sqrt x\big)$ <span class="reveal" data-a="12x² − 1/(2√x)">ver</span></li>
+    <li>$\dfrac{d}{dx}\big[x^2(x+1)\big]$ <span class="reveal" data-a="3x² + 2x">ver</span></li>
+    <li>$\dfrac{d}{dx}\dfrac{1}{x^2}$ <span class="reveal" data-a="−2/x³">ver</span></li>
+    <li>Si $f=g(h(x))$, ¿cuál es la función de «afuera»? <span class="reveal" data-a="g (semana 3)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 4 Gancho -->
+<section class="slide">
+  <div class="kicker">Pregunta de hoy</div>
+  <h2>¿Cómo se deriva $C(t)=C_0\,e^{-kt}$?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Casi todos los modelos del curso tienen esta forma.</li>
+        <li class="frag">Ninguna regla de la semana 9 sirve: el exponente es <b>variable</b>.</li>
+        <li class="frag">Además $e^{-kt}$ es una <b>composición</b>: $e^u$ con $u=-kt$.</li>
+        <li class="frag dep">Hoy: la regla de la cadena + la derivada de $e^x$.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-hook" width="620" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · Bloque 2: regla de la cadena (2.3) -->
+<!-- 5 Composición -->
+<section class="slide">
+  <div class="kicker">2.3 Funciones compuestas</div>
+  <h2>Primero identifica la función de adentro y la de afuera</h2>
+  <table>
+    <tr><th>Función</th><th>Adentro $u=g(x)$</th><th>Afuera $f(u)$</th></tr>
+    <tr class="frag"><td>$(3x^2+1)^5$</td><td class="ind">$3x^2+1$</td><td class="dep">$u^5$</td></tr>
+    <tr class="frag"><td>$\sqrt{2x+1}$</td><td class="ind">$2x+1$</td><td class="dep">$\sqrt u$</td></tr>
+    <tr class="frag"><td>$e^{-0.139t}$</td><td class="ind">$-0.139t$</td><td class="dep">$e^u$</td></tr>
+    <tr class="frag"><td>$\sin(\pi t/12)$</td><td class="ind">$\pi t/12$</td><td class="dep">$\sin u$</td></tr>
+  </table>
+  <p class="frag mini soft">Es el ejercicio de «descomponer» de la semana 3.</p>
+</section>
+
+<!-- 6 Regla de la cadena -->
+<section class="slide">
+  <div class="kicker">2.3 Regla de la cadena</div>
+  <h2>Derivada de afuera (con lo de adentro intacto) × derivada de adentro</h2>
+  <div class="row">
+    <div class="col card vio" style="justify-content:center">
+      <p class="rule" style="font-size:42px">$\big[f(g(x))\big]'=f'\big(g(x)\big)\cdot g'(x)$</p>
+      <p class="rule frag" style="font-size:38px">$\dfrac{dy}{dx}=\dfrac{dy}{du}\cdot\dfrac{du}{dx}$</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Si $u$ cambia 3 veces más rápido que $x$…</li>
+        <li class="frag">…y $y$ cambia 2 veces más rápido que $u$…</li>
+        <li class="frag">…entonces $y$ cambia <span class="dep">$2\times3=6$</span> veces más rápido que $x$.</li>
+        <li class="frag soft">Las razones de cambio en cadena se multiplican.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Demo engranes -->
+<section class="slide" id="s-gear">
+  <div class="kicker">Demo · engranes en cadena</div>
+  <h2>Las razones de cambio se multiplican como engranes</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><svg id="sv-gear" viewBox="0 0 860 520" width="860" height="520"></svg></div>
+    <div class="col card" style="gap:16px;justify-content:center">
+      <div class="ctrl">$du/dx$ <input id="gr-a" type="range" min="1" max="6" value="3"><b id="gr-av"></b></div>
+      <div class="ctrl">$dy/du$ <input id="gr-b" type="range" min="1" max="6" value="2"><b id="gr-bv"></b></div>
+      <p class="big" id="gr-out" style="text-align:center"></p>
+      <p class="mini soft">Cuenta las vueltas: por cada vuelta de $x$, ¿cuántas da $y$?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Ejemplo 1 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · potencia de una función</div>
+  <h2>$(3x^2+1)^5$ sin desarrollar el binomio</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag">1. Adentro: $u=3x^2+1$, $\;u'=6x$</p>
+      <p class="frag">2. Afuera: $u^5\to5u^4$</p>
+      <p class="frag">3. $y'=5(3x^2+1)^4\cdot6x=$ <span class="dep">$30x(3x^2+1)^4$</span></p>
+    </div>
+    <div class="col card">
+      <p>Regla general de la potencia:</p>
+      <p class="rule">$\big[g^n\big]'=n\,g^{n-1}\,g'$</p>
+      <p class="mini frag acc">Error típico: $5(3x^2+1)^4$ sin el $6x$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Ejemplo 2 y 3 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · raíz y recíproco</div>
+  <h2>Reescribe como potencia y aplica la cadena</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$y=\sqrt{2x+1}=(2x+1)^{1/2}$</p>
+      <p class="frag">$y'=\tfrac12(2x+1)^{-1/2}\cdot2=$ <span class="dep">$\dfrac{1}{\sqrt{2x+1}}$</span></p>
+      <p class="mini frag soft">Con cuatro pasos (semana 8) tomaba media página.</p>
+    </div>
+    <div class="col card">
+      <p>$y=\dfrac{1}{x^2+4}=(x^2+4)^{-1}$</p>
+      <p class="frag">$y'=-1(x^2+4)^{-2}\cdot2x=$ <span class="dep">$\dfrac{-2x}{(x^2+4)^2}$</span></p>
+      <p class="mini frag soft">Mismo resultado que con la regla del cociente, más rápido.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo contexto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · cadena con tiempo</div>
+  <h2>Una célula crece: ¿qué tan rápido gana volumen?</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Radio: $r(t)=10+0.5t$ µm ($t$ en h). Volumen: $V=\tfrac43\pi r^3$.</p>
+      <p class="frag">$\dfrac{dV}{dt}=\dfrac{dV}{dr}\cdot\dfrac{dr}{dt}=4\pi r^2\cdot0.5$</p>
+      <p class="frag">En $t=0$ ($r=10$): <span class="dep">628 µm³/h</span></p>
+      <p class="frag">En $t=10$ ($r=15$): <span class="dep">1414 µm³/h</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">El radio crece a ritmo constante; el volumen, cada vez más rápido.</li>
+        <li class="frag">Leibniz deja ver la cadena: los $dr$ «se cancelan».</li>
+        <li class="frag soft">Es una ayuda para recordar, no una división real.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Tu turno cadena -->
+<section class="slide">
+  <h2>Tu turno: regla de la cadena</h2>
+  <ol class="ex">
+    <li>$\dfrac{d}{dx}(x^3-2)^4$ <span class="reveal" data-a="12x²(x³ − 2)³">ver</span></li>
+    <li>$\dfrac{d}{dx}\sqrt{5-x^2}$ <span class="reveal" data-a="−x/√(5 − x²)">ver</span></li>
+    <li>$\dfrac{d}{dx}\dfrac{3}{(2x+1)^2}$ <span class="reveal" data-a="−12/(2x + 1)³">ver</span></li>
+    <li>$\dfrac{d}{dx}(x^2+1)^{3/2}$ <span class="reveal" data-a="3x√(x² + 1)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 12 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C09</div>
+  <h2>Problemas 1 a 4: regla de la cadena</h2>
+  <ul>
+    <li>Identificar adentro y afuera, y derivar.</li>
+    <li>Potencias, raíces y recíprocos de funciones.</li>
+    <li>Razones en cadena con Leibniz: volumen, área, temperatura.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 35 min · Bloque 3: exponenciales y logarítmicas (2.2.5) -->
+<!-- 13 e^x -->
+<section class="slide">
+  <div class="kicker">2.2.5 Exponencial natural</div>
+  <h2>$e^x$ es la única función que es su propia derivada</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Cuatro pasos: $\dfrac{e^{x+h}-e^x}{h}=e^x\cdot\dfrac{e^h-1}{h}$</p>
+      <p class="mini frag">Semana 6, taller N6: $\displaystyle\lim_{h\to0}\frac{e^h-1}{h}=1$</p>
+      <p class="rule frag" style="font-size:44px">$\dfrac{d}{dx}\,e^x=e^x$</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">En cada punto: <b>pendiente = altura</b>.</li>
+        <li class="frag">Por eso $e$ es «natural»: con otra base aparece un factor extra.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Demo base -->
+<section class="slide" id="s-base">
+  <div class="kicker">Demo · ¿por qué la base e?</div>
+  <h2>Cambia la base: solo con $e$ la pendiente iguala la altura</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-base" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">base $a$ <input id="bs-a" type="range" min="150" max="400" value="200"><b id="bs-av"></b></div>
+      <div class="ctrl">$x$ <input id="bs-x" type="range" min="-200" max="150" value="50"><b id="bs-xv"></b></div>
+      <p class="mini" id="bs-out"></p>
+      <div class="btns"><button id="bs-e">Usar a = e</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Reglas exp -->
+<section class="slide">
+  <div class="kicker">2.2.5 Reglas de exponenciales</div>
+  <h2>Con la cadena, el exponente «sale» multiplicando</h2>
+  <table>
+    <tr><th>Función</th><th>Derivada</th><th>Por qué</th></tr>
+    <tr class="frag"><td>$e^x$</td><td class="dep">$e^x$</td><td>definición de $e$</td></tr>
+    <tr class="frag"><td>$e^{kx}$</td><td class="dep">$k\,e^{kx}$</td><td>cadena: $u=kx$, $u'=k$</td></tr>
+    <tr class="frag"><td>$e^{g(x)}$</td><td class="dep">$e^{g(x)}\,g'(x)$</td><td>cadena general</td></tr>
+    <tr class="frag"><td>$a^x$</td><td class="dep">$a^x\ln a$</td><td>$a^x=e^{x\ln a}$</td></tr>
+  </table>
+  <p class="frag mini acc">$e^{x^2}$ no se deriva como $x^2e^{x^2-1}$: la potencia es para base variable.</p>
+</section>
+
+<!-- 16 Ejemplo cafeína -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · eliminación de primer orden</div>
+  <h2>La cafeína se elimina a un ritmo proporcional a lo que queda</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$C(t)=2.5\,e^{-0.139t}$ mg/L</p>
+      <p class="frag">1. Cadena: $C'(t)=2.5\,e^{-0.139t}\cdot(-0.139)$</p>
+      <p class="frag">2. $C'(t)=$ <span class="dep">$-0.139\,C(t)$</span></p>
+      <p class="frag">3. A las 5 h: $C(5)\approx1.25$ → $C'(5)\approx$ <span class="dep">−0.173 mg/L por h</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Mucha cafeína → se elimina rápido; poca → lento.</li>
+        <li class="frag">$\dfrac{dC}{dt}=-kC$ es una <b>ecuación diferencial</b> (semana 17).</li>
+        <li class="frag soft">Cinética de primer orden: medicamentos, radiactividad, reacciones.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Ejemplo bacterias -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · base distinta de e</div>
+  <h2>Un cultivo que se duplica cada 20 min</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$N(t)=1000\cdot2^{t/20}$ UFC/mL</p>
+      <p class="frag">$N'(t)=1000\cdot2^{t/20}\cdot\ln2\cdot\tfrac1{20}=\dfrac{\ln2}{20}\,N(t)$</p>
+      <p class="frag">A los 60 min: $N=8000$ → $N'(60)\approx$ <span class="dep">277 UFC/mL por min</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Otra vez: ritmo proporcional a la cantidad.</li>
+        <li class="frag">$\ln2/20\approx0.0347$ min⁻¹ es la tasa de crecimiento (semana 4).</li>
+        <li class="frag acc">Sin el $\ln2$ el resultado sale 44 % más grande.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Logaritmo -->
+<section class="slide">
+  <div class="kicker">2.2.5 Logaritmos</div>
+  <h2>La derivada de $\ln x$ es $1/x$: el logaritmo crece cada vez más lento</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="rule">$\dfrac{d}{dx}\ln x=\dfrac1x$</p>
+      <p class="rule frag">$\dfrac{d}{dx}\ln g(x)=\dfrac{g'(x)}{g(x)}$</p>
+      <p class="rule frag">$\dfrac{d}{dx}\log_a x=\dfrac{1}{x\ln a}$</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Sale de la inversa de $e^x$ (lo probaremos en la semana 11).</li>
+        <li class="frag">Dominio: $x>0$. La derivada también lo hereda.</li>
+        <li class="frag">Truco: usa las propiedades del logaritmo <b>antes</b> de derivar.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Ejemplos log -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · logaritmos</div>
+  <h2>Simplificar con propiedades ahorra reglas</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$y=\ln(4x)=\ln4+\ln x$</p>
+      <p class="frag">$y'=0+\dfrac1x=$ <span class="dep">$\dfrac1x$</span></p>
+      <p class="mini frag soft">El 4 no importa: es una constante sumada.</p>
+    </div>
+    <div class="col card">
+      <p>$y=\ln(x^2+1)$</p>
+      <p class="frag">$y'=\dfrac{2x}{x^2+1}$</p>
+      <p>$y=\ln\big(x^3\sqrt{x+1}\big)=3\ln x+\tfrac12\ln(x+1)$</p>
+      <p class="frag">$y'=$ <span class="dep">$\dfrac3x+\dfrac{1}{2(x+1)}$</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Ejemplo Bateman -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · modelo oral de Bateman</div>
+  <h2>Al inicio la cafeína entra a 7.1 mg/L por hora</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">$C(t)=A\left(e^{-k_et}-e^{-k_at}\right)$, $A=\dfrac{D\,k_a}{V(k_a-k_e)}$</p>
+      <p class="frag">$C'(t)=A\left(-k_e\,e^{-k_et}+k_a\,e^{-k_at}\right)$</p>
+      <p class="frag mini">$t=0$: $C'(0)=A(k_a-k_e)=\dfrac{D\,k_a}{V}=\dfrac{100\cdot3}{42}=$ <span class="dep">7.14 mg/L/h</span></p>
+      <p class="frag mini">$t=4$: $C'(4)=$ <span class="dep">−0.199 mg/L/h</span> ✓ semana 6</p>
+    </div>
+    <div class="col card"><canvas id="cv-bat" width="560" height="420"></canvas></div>
+  </div>
+</section>
+
+<!-- 21 Tu turno exp log -->
+<section class="slide">
+  <h2>Tu turno: exponenciales y logaritmos</h2>
+  <ol class="ex">
+    <li>$\dfrac{d}{dx}\,e^{3x}$ <span class="reveal" data-a="3e^(3x)">ver</span></li>
+    <li>$\dfrac{d}{dt}\,5e^{-0.2t}$ <span class="reveal" data-a="−e^(−0.2t)">ver</span></li>
+    <li>$\dfrac{d}{dx}\ln(x^2+1)$ <span class="reveal" data-a="2x/(x² + 1)">ver</span></li>
+    <li>$\dfrac{d}{dx}\,x\,e^{x}$ (producto) <span class="reveal" data-a="(1 + x)eˣ">ver</span></li>
+  </ol>
+</section>
+
+<!-- 22 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C09</div>
+  <h2>Problemas 5 a 8: exponenciales y logaritmos</h2>
+  <ul>
+    <li>Eliminación de primer orden: $C'=-kC$ y su valor en un tiempo.</li>
+    <li>Crecimiento con base 2 o 10: no olvidar $\ln a$.</li>
+    <li>Logaritmos simplificados con propiedades.</li>
+    <li>Bateman: $C'(t)$ y su valor en $t=0$.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 35 min · Bloque 4: trigonométricas (2.2.7) y post-it -->
+<!-- 23 Seno y coseno -->
+<section class="slide">
+  <div class="kicker">2.2.7 Seno y coseno</div>
+  <h2>La pendiente del seno es el coseno</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="rule">$(\sin x)'=\cos x$</p>
+      <p class="rule frag">$(\cos x)'=-\sin x$</p>
+      <p class="mini frag">Sale de $\displaystyle\lim_{h\to0}\frac{\sin h}{h}=1$ (semana 6).</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Solo en <b class="acc">radianes</b>. En grados aparece un factor $\pi/180$.</li>
+        <li class="frag">Donde el seno tiene un pico, el coseno vale 0.</li>
+        <li class="frag">El signo «−» del coseno: tras su pico, baja.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 24 Demo seno -->
+<section class="slide" id="s-sin">
+  <div class="kicker">Demo · seno, coseno y frecuencia</div>
+  <h2>Sube $\omega$: la derivada crece $\omega$ veces</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-sin" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$\omega$ <input id="sn-w" type="range" min="5" max="30" value="10"><b id="sn-wv"></b></div>
+      <div class="ctrl">$x$ <input id="sn-x" type="range" min="0" max="628" value="100"><b id="sn-xv"></b></div>
+      <p class="mini" id="sn-out"></p>
+      <p class="mini soft">Verde: $\sin(\omega x)$ · violeta: $\omega\cos(\omega x)$</p>
+    </div>
+  </div>
+</section>
+
+<!-- 25 Tabla trig -->
+<section class="slide">
+  <div class="kicker">2.2.7 Las demás</div>
+  <h2>Tangente y cadena completan la tabla</h2>
+  <table>
+    <tr><th>Función</th><th>Derivada</th><th>Con cadena</th></tr>
+    <tr class="frag"><td>$\sin x$</td><td>$\cos x$</td><td class="dep">$\big[\sin g\big]'=\cos g\cdot g'$</td></tr>
+    <tr class="frag"><td>$\cos x$</td><td>$-\sin x$</td><td class="dep">$\big[\cos g\big]'=-\sin g\cdot g'$</td></tr>
+    <tr class="frag"><td>$\tan x$</td><td>$\sec^2x=\dfrac{1}{\cos^2x}$</td><td class="dep">$\big[\tan g\big]'=\sec^2 g\cdot g'$</td></tr>
+  </table>
+  <p class="frag mini">$\tan x=\dfrac{\sin x}{\cos x}$: con la regla del cociente, $\dfrac{\cos^2x+\sin^2x}{\cos^2x}=\sec^2x$.</p>
+</section>
+
+<!-- 26 Ejemplo circadiano -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · ritmo circadiano</div>
+  <h2>¿A qué hora sube más rápido la temperatura corporal?</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">$T(t)=36.8+0.4\cos\!\left(\dfrac{\pi(t-17)}{12}\right)$ °C (semana 5)</p>
+      <p class="frag mini">$T'(t)=-0.4\cdot\dfrac{\pi}{12}\sin\!\left(\dfrac{\pi(t-17)}{12}\right)$</p>
+      <p class="frag mini">Máxima rapidez: $0.4\pi/12\approx$ <span class="dep">0.105 °C/h</span>, cuando $\sin=\mp1$.</p>
+      <p class="frag mini">Sube más rápido a las <span class="dep">11:00</span>; baja más rápido a las 23:00.</p>
+    </div>
+    <div class="col card"><canvas id="cv-circ" width="560" height="420"></canvas></div>
+  </div>
+</section>
+
+<!-- 27 Ejemplos mixtos -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · reglas combinadas</div>
+  <h2>Producto, cadena y trig en una sola derivada</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$y=x\sin x$ <span class="soft mini">(producto)</span></p>
+      <p class="frag">$y'=$ <span class="dep">$\sin x+x\cos x$</span></p>
+      <p>$y=\cos(x^2)$ <span class="soft mini">(cadena)</span></p>
+      <p class="frag">$y'=$ <span class="dep">$-2x\sin(x^2)$</span></p>
+    </div>
+    <div class="col card">
+      <p>Oscilación amortiguada: $y=e^{-t}\sin t$</p>
+      <p class="frag">$y'=-e^{-t}\sin t+e^{-t}\cos t$</p>
+      <p class="frag">$y'=$ <span class="dep">$e^{-t}(\cos t-\sin t)$</span></p>
+      <p class="mini frag soft">Reaparece en la semana 18 con el oscilador.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 28 Post-it -->
+<section class="slide">
+  <div class="kicker">Actividad · Post-it collection · 10 min</div>
+  <h2>Un tablero de derivadas trigonométricas hecho por el grupo</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="ex" style="font-size:26px;line-height:1.5">
+        <li>Cada equipo recibe 6 post-its y una función: $\sin(3x)$, $\cos(x^2)$, $\tan(2x)$, $x\cos x$, $e^{x}\sin x$, $\sin^2x$.</li>
+        <li>Escriben la derivada y la regla que usaron.</li>
+        <li>Pegan en el pizarrón por columnas: <b>cadena · producto · ambas</b>.</li>
+        <li>Otro equipo revisa y marca ✓ o ✗.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.6"><h3>Respuestas</h3>
+      <p class="mini"><span class="reveal" data-a="3cos 3x · −2x sin x² · 2sec² 2x · cos x − x sin x · eˣ(sin x + cos x) · 2 sin x cos x">ver</span></p></div>
+  </div>
+</section>
+
+<!-- 29 Tu turno trig -->
+<section class="slide">
+  <h2>Tu turno: trigonométricas</h2>
+  <ol class="ex">
+    <li>$\dfrac{d}{dx}\sin(5x)$ <span class="reveal" data-a="5cos(5x)">ver</span></li>
+    <li>$\dfrac{d}{dt}\,3\cos(2t)$ <span class="reveal" data-a="−6 sin(2t)">ver</span></li>
+    <li>$\dfrac{d}{dx}\tan(x^2)$ <span class="reveal" data-a="2x sec²(x²)">ver</span></li>
+    <li>Con el modelo circadiano, $T'(20)$ <span class="reveal" data-a="≈ −0.074 °C/h: ya va bajando">ver</span></li>
+  </ol>
+</section>
+
+<!-- 30 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C09</div>
+  <h2>Problemas 9 a 12: trigonométricas y combinadas</h2>
+  <ul>
+    <li>Seno y coseno con cadena ($\omega t$, $x^2$).</li>
+    <li>Rapidez máxima de un ritmo biológico.</li>
+    <li>Combinar producto, cadena, exp y trig.</li>
+    <li>Reto: tasa de eliminación relativa $-C'/C$.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 60 min · Bloque 5: taller N8 -->
+<!-- 31 Taller N8 -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h</div>
+  <h2>N8 · Velocidad de eliminación de la cafeína</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> calcular $C'(t)$ con la fórmula y con los datos, compararlas y obtener $k_e$ de la fase de eliminación.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Concepto (10 min)</b>: $C'\approx-k_eC$ y derivada numérica.</li>
+        <li><b>Colab (15 min)</b>: ejecutar y leer las tablas.</li>
+        <li><b>Comparar (15 min)</b>: analítica contra datos.</li>
+        <li><b>Estimar $k_e$ (10 min)</b>: con $-C'/C$.</li>
+        <li><b>Entrega (10 min)</b>.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">Cuenta de Google · notebook <b>N8_velocidad.ipynb</b> (enlace del docente) · tabla de cafeína</p>
+      <p class="mini soft">Entrega: dos gráficas, tabla de $-C'/C$ y respuestas.</p></div>
+  </div>
+</section>
+
+<!-- 32 Concepto -->
+<section class="slide">
+  <div class="kicker">Taller N8 · concepto nuevo</div>
+  <h2>Pasado el pico, $C'(t)\approx-k_e\,C(t)$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">En Bateman, $k_a=3$ h⁻¹ hace que $e^{-k_at}$ se apague pronto: a las 2 h ya vale 0.0025.</p>
+      <p class="mini frag">Queda $C\approx Ae^{-k_et}$ y entonces $C'\approx-k_eC$.</p>
+      <p class="mini frag">Despejando: $\boxed{k_e\approx-\dfrac{C'(t)}{C(t)}}$, ¡con puros datos!</p>
+    </div>
+    <div class="col card">
+      <h3>Derivada numérica: <code>np.gradient</code></h3>
+      <p class="mini">Calcula la secante centrada en cada dato (semana 8), aun con pasos desiguales.</p>
+      <p class="mini acc frag">En los extremos solo puede usar un lado: ahí es poco confiable.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 33 Código -->
+<section class="slide">
+  <div class="kicker">Taller N8 · el notebook</div>
+  <h2>Solo ejecutas celdas y cambias un número</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6">
+<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np, matplotlib.pyplot <span class="k">as</span> plt
+t = np.array([0,0.5,1,2,3,4,6,8,10,12,24])
+C = np.array([0,1.79,2.03,1.84,1.62,1.39,1.09,0.86,0.61,0.46,0.09])
+ka, ke, A = <span class="n">3, 0.1386, 2.496</span>        <span class="c"># ← cambia aquí</span>
+dC_num = np.gradient(C, t)          <span class="c"># con datos</span>
+dC_an  = A*(-ke*np.exp(-ke*t) + ka*np.exp(-ka*t))
+print(np.round(dC_num, 3)); print(np.round(dC_an, 3))
+plt.plot(t, dC_num, <span class="n">'o'</span>, t, dC_an, <span class="n">'-'</span>)
+k_est = -dC_num[4:10] / C[4:10]     <span class="c"># de 3 a 12 h</span>
+print(np.round(k_est, 3), k_est.mean())</pre>
+    </div>
+    <div class="col">
+      <ul class="mini"><li>Celda 1: datos y parámetros.</li>
+        <li>Celda 2: dos derivadas y su gráfica.</li>
+        <li>Celda 3: $k_e$ estimada con datos.</li>
+        <li class="acc">No edites la tabla: es la del expediente.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 34 Demo taller -->
+<section class="slide" id="s-n8">
+  <div class="kicker">Taller N8 · demo</div>
+  <h2>Datos contra fórmula: la velocidad y la tasa relativa</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-n8" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="btns" id="n8-b"><button class="sel">C′(t)</button><button>−C′/C</button></div>
+      <div class="ctrl">$k_e$ <input id="n8-k" type="range" min="80" max="200" value="139"><b id="n8-kv"></b></div>
+      <p class="mini" id="n8-out"></p>
+      <p class="mini soft">Puntos: <code>np.gradient</code> de los datos · línea: fórmula.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 35 Pasos Colab -->
+<section class="slide">
+  <div class="kicker">Taller N8 · paso a paso</div>
+  <h2>Cinco pasos en Colab</h2>
+  <ol class="ex" style="font-size:27px;line-height:1.6">
+    <li>Abre el enlace → <b>Archivo → Guardar una copia en Drive</b>.</li>
+    <li>Ejecuta la celda 1 y luego la 2 (<b>Shift + Enter</b>).</li>
+    <li>Copia las dos filas de derivadas a la tabla del cuadernillo.</li>
+    <li>Ejecuta la celda 3: anota cada $-C'/C$ y el promedio.</li>
+    <li>Cambia <code>ke</code> a 0.12 y a 0.16: ¿qué curva se aleja de los puntos?</li>
+  </ol>
+</section>
+
+<!-- 36 Resultados -->
+<section class="slide">
+  <div class="kicker">Taller N8 · resultados esperados</div>
+  <h2>Los datos dan $k_e\approx0.143$ h⁻¹: vida media ≈ 4.8 h</h2>
+  <table class="mini nm">
+    <tr><th>$t$ (h)</th><th>2</th><th>3</th><th>4</th><th>6</th><th>8</th><th>10</th><th>12</th></tr>
+    <tr><td>$C'$ datos</td><td>−0.205</td><td>−0.225</td><td>−0.203</td><td>−0.133</td><td>−0.120</td><td>−0.100</td><td>−0.069</td></tr>
+    <tr><td>$C'$ fórmula</td><td>−0.244</td><td>−0.227</td><td>−0.199</td><td>−0.151</td><td>−0.114</td><td>−0.087</td><td>−0.066</td></tr>
+    <tr><td>$-C'/C$ datos</td><td>0.111</td><td>0.139</td><td>0.146</td><td>0.122</td><td>0.140</td><td>0.164</td><td>0.149</td></tr>
+  </table>
+  <ul class="mini">
+    <li class="frag">Promedio de 3 a 12 h: <span class="dep">0.143 h⁻¹</span> (modelo: 0.139) → $t_{1/2}=\ln2/0.143\approx4.8$ h.</li>
+    <li class="frag">A las 2 h aún hay absorción: $-C'/C$ sale bajo. A las 24 h, extremo: no confiable.</li>
+  </ul>
+</section>
+
+<!-- 37 Cierre del taller -->
+<section class="slide">
+  <div class="kicker">Taller N8 · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>Olvidar el $-k$ de la cadena.</li><li>Promediar incluyendo 0 h o 24 h.</li><li>Ejecutar la celda 2 antes de la 1.</li></ul></div>
+    <div class="col card vio"><h3>Reto</h3>
+      <p class="mini">¿Qué valor tiene $-C'/C$ en el pico? <span class="reveal" data-a="0: en el pico C′ = 0">ver</span></p>
+      <p class="mini">¿Cuándo $C'(t)$ es más negativa en el modelo? <span class="reveal" data-a="≈ 2.1 h (lo calcularemos en S12)">ver</span></p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Gráfica de $C'$: datos y fórmula.</li><li>Tabla de $-C'/C$ y promedio.</li><li>$t_{1/2}$ estimada y comparación.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<!-- 38 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Cadena: $[f(g)]'=f'(g)\,g'$; las razones se multiplican.</li>
+    <li class="frag">$(e^{kx})'=ke^{kx}$; $(a^x)'=a^x\ln a$; $(\ln g)'=g'/g$.</li>
+    <li class="frag">$(\sin)'=\cos$, $(\cos)'=-\sin$, $(\tan)'=\sec^2$, en radianes.</li>
+    <li class="frag">Eliminación de primer orden: $C'=-kC$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> derivación implícita, derivada de la inversa y la diferencial: estimar errores de medición.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,56];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]-10);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.line=(x0,y0,mm,col,lw=2,dash)=>P.seg(o.x0,y0+mm*(o.x0-x0),o.x1,y0+mm*(o.x1-x0),col,lw,dash);
+  P.dot=(x,y,col,r=7,hollow)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);if(hollow){g.fillStyle=o.bg||C.bg;g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();}else{g.fillStyle=col;g.fill();}};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const KA=3,KE=Math.log(2)/5,AC=100*KA/(42*(KA-KE));
+const Cf=t=>t<0?0:AC*(Math.exp(-KE*t)-Math.exp(-KA*t));
+const dCf=t=>AC*(-KE*Math.exp(-KE*t)+KA*Math.exp(-KA*t));
+const DT=[[0,0],[0.5,1.79],[1,2.03],[2,1.84],[3,1.62],[4,1.39],[6,1.09],[8,0.86],[10,0.61],[12,0.46],[24,0.09]];
+// derivada numérica tipo np.gradient (pasos desiguales)
+const GR=(()=>{const t=DT.map(d=>d[0]),c=DT.map(d=>d[1]),n=t.length,g=[];
+  g[0]=(c[1]-c[0])/(t[1]-t[0]);g[n-1]=(c[n-1]-c[n-2])/(t[n-1]-t[n-2]);
+  for(let i=1;i<n-1;i++){const h1=t[i]-t[i-1],h2=t[i+1]-t[i];g[i]=(h1*h1*c[i+1]+(h2*h2-h1*h1)*c[i]-h2*h2*c[i-1])/(h1*h2*(h1+h2));}
+  return g;})();
+
+// --- Gancho
+(function(){
+  const P=Plot($('cv-hook'),{x0:0,x1:24,y0:0,y1:2.8,dx:4,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  P.clear();P.axes();const f=t=>2.5*Math.exp(-0.139*t);P.fn(f,C.acc,4);
+  [3,8,15].forEach(t=>{P.seg(t-2.5,f(t)+2.5*0.139*f(t),t+2.5,f(t)-2.5*0.139*f(t),C.dep,3,[6,5]);P.dot(t,f(t),C.txt,7);});
+  P.txt('C(t) = 2.5 e^(−0.139 t)',9,2.3,C.acc,20);P.txt('¿pendiente?',12,1.2,C.dep,20);
+})();
+
+// --- Engranes
+(function(){
+  const sv=$('sv-gear');let ang=0;
+  function gear(cx,cy,r,col,lab,sub){let t='';const n=Math.max(6,Math.round(r/9));
+    for(let k=0;k<n;k++){const a=k*2*Math.PI/n;t+=`<rect x="${cx-7}" y="${cy-r-12}" width="14" height="16" rx="3" fill="${col}" transform="rotate(${a*180/Math.PI} ${cx} ${cy})"/>`;}
+    return `<g class="gr" data-cx="${cx}" data-cy="${cy}">${t}<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1c1f2b" stroke="${col}" stroke-width="4"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-r+8}" stroke="${col}" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="${col}"/></g>
+      <text x="${cx}" y="${cy+r+44}" fill="${col}" font-size="26" text-anchor="middle">${lab}</text><text x="${cx}" y="${cy+r+72}" fill="#9aa0b4" font-size="19" text-anchor="middle">${sub}</text>`;}
+  let a=3,b=2;
+  function build(){
+    a=+$('gr-a').value;b=+$('gr-b').value;$('gr-av').textContent=a;$('gr-bv').textContent=b;
+    const y=200,R=95,xs=[130,430,730];
+    sv.innerHTML=gear(xs[0],y,R,'#4CC9F0','x','1 vuelta')+gear(xs[1],y,R,'#B392F0','u',a+(a>1?' vueltas':' vuelta'))+gear(xs[2],y,R,'#FFD166','y',(a*b)+(a*b>1?' vueltas':' vuelta'))+
+      `<g font-size="26" text-anchor="middle"><path d="M240 200 H310" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ga)"/><text x="280" y="180" fill="#B392F0">×${a}</text>
+       <path d="M540 200 H610" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ga)"/><text x="580" y="180" fill="#FFD166">×${b}</text></g>
+       <defs><marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>`;
+    $('gr-out').innerHTML='<span class="dep">dy/dx</span> = '+b+' × '+a+' = <b class="dep">'+(a*b)+'</b>';
+  }
+  on(['gr-a','gr-b'],build);
+  (function loop(){ang+=0.6;const gs=sv.querySelectorAll('.gr');const sp=[1,-a,a*b];gs.forEach((g,k)=>g.setAttribute('transform',`rotate(${ang*sp[k]} ${g.dataset.cx} ${g.dataset.cy})`));requestAnimationFrame(loop);})();
+})();
+
+// --- Base de la exponencial
+(function(){
+  const P=Plot($('cv-base'),{x0:-2,x1:1.6,y0:-0.5,y1:6,dx:0.5,dy:1,xl:'x',yl:'y'});
+  function draw(){
+    const a=$('bs-a').value/100,x=$('bs-x').value/100;$('bs-av').textContent=a.toFixed(2);$('bs-xv').textContent=x.toFixed(2);
+    const f=s=>Math.pow(a,s),m=f(x)*Math.log(a);
+    P.clear();P.axes();P.fn(s=>Math.exp(s),C.soft+'66',2);P.fn(f,C.ok,4);P.line(x,f(x),m,C.dep,3,[8,6]);P.dot(x,f(x),C.txt,8);
+    P.seg(x,0,x,f(x),C.ind,3);P.txt('altura',x+0.05,f(x)/2,C.ind,19);
+    const r=m/f(x);$('bs-out').innerHTML='altura = <b class="ind">'+f(x).toFixed(3)+'</b><br>pendiente = <b class="dep">'+m.toFixed(3)+'</b><br>pendiente ÷ altura = <b class="'+(Math.abs(r-1)<0.01?'ok':'vio')+'">'+r.toFixed(3)+'</b> = ln '+a.toFixed(2)+(Math.abs(r-1)<0.01?'<br><b class="ok">¡a = e: pendiente = altura!</b>':'');
+  }
+  $('bs-e').onclick=()=>{$('bs-a').value=271.83;draw();};
+  on(['bs-a','bs-x'],draw);
+})();
+
+// --- Bateman y su derivada
+(function(){
+  const P=Plot($('cv-bat'),{x0:0,x1:12,y0:-0.5,y1:2.5,dx:2,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  P.clear();P.axes();P.fn(Cf,C.acc,4);P.line(0,0,dCf(0),C.dep,3,[8,6]);P.line(4,Cf(4),dCf(4),C.ind,3,[8,6]);
+  P.dot(0,0,C.dep,7);P.dot(4,Cf(4),C.ind,7);P.txt('C′(0) = 7.14',0.5,2.2,C.dep,19);P.txt('C′(4) = −0.199',5,1.6,C.ind,19);
+})();
+
+// --- Seno con frecuencia
+(function(){
+  const P=Plot($('cv-sin'),{x0:0,x1:6.3,y0:-3.2,y1:3.2,dx:1,dy:1,xl:'x (rad)',yl:'y'});
+  function draw(){
+    const w=$('sn-w').value/10,x=$('sn-x').value/100;$('sn-wv').textContent=w.toFixed(1);$('sn-xv').textContent=x.toFixed(2);
+    const f=s=>Math.sin(w*s),d=s=>w*Math.cos(w*s);
+    P.clear();P.axes();P.fn(d,C.vio,3);P.fn(f,C.ok,4);P.line(x,f(x),d(x),C.dep,2,[8,6]);P.dot(x,f(x),C.txt,8);P.dot(x,d(x),C.vio,7);
+    $('sn-out').innerHTML='pendiente de sin(ωx) = <b class="dep">'+d(x).toFixed(3)+'</b><br>altura de ω·cos(ωx) = <b class="vio">'+d(x).toFixed(3)+'</b><br>amplitud de la derivada: <b>'+w.toFixed(1)+'</b>';
+  }
+  on(['sn-w','sn-x'],draw);
+})();
+
+// --- Circadiano
+(function(){
+  const T=t=>36.8+0.4*Math.cos(Math.PI*(t-17)/12),dT=t=>-0.4*Math.PI/12*Math.sin(Math.PI*(t-17)/12);
+  const P=Plot($('cv-circ'),{x0:0,x1:24,y0:36.2,y1:37.4,dx:4,dy:0.2,xl:'hora',yl:'T (°C)'});
+  P.clear();P.axes();P.fn(T,C.acc,4);P.line(11,T(11),dT(11),C.ok,3,[8,6]);P.line(23,T(23),dT(23),C.vio,3,[8,6]);
+  P.dot(11,T(11),C.ok,7);P.dot(23,T(23),C.vio,7);P.dot(17,T(17),C.dep,7);P.txt('11 h: +0.105',3.2,37.25,C.ok,19);P.txt('pico 17 h',15,36.33,C.dep,19);
+})();
+
+// --- Taller N8
+(function(){
+  let mode=0;const bs=[...$('n8-b').children];bs.forEach((b,k)=>b.onclick=()=>{mode=k;bs.forEach((x,j)=>x.classList.toggle('sel',j===k));draw();});
+  const cv=$('cv-n8');
+  function draw(){
+    const ke=$('n8-k').value/1000;$('n8-kv').textContent=ke.toFixed(3)+' h⁻¹';
+    const A=100*KA/(42*(KA-ke)),Cm=t=>A*(Math.exp(-ke*t)-Math.exp(-KA*t)),dm=t=>A*(-ke*Math.exp(-ke*t)+KA*Math.exp(-KA*t));
+    if(mode===0){
+      const P=Plot(cv,{x0:0,x1:14,y0:-0.4,y1:0.3,dx:2,dy:0.1,xl:'t (h)',yl:'C′ (mg/L/h)'});P.clear();P.axes();
+      P.fn(dm,C.dep,4,0.6,14);DT.forEach(([t,c],i)=>{if(t>=1&&t<=12)P.dot(t,GR[i],C.ind,7);});
+      $('n8-out').innerHTML='fórmula C′(4) = <b class="dep">'+dm(4).toFixed(3)+'</b><br>datos C′(4) = <b class="ind">'+GR[5].toFixed(3)+'</b>';
+    }else{
+      const P=Plot(cv,{x0:0,x1:14,y0:0,y1:0.3,dx:2,dy:0.05,xl:'t (h)',yl:'−C′/C (h⁻¹)'});P.clear();P.axes();
+      P.fn(t=>-dm(t)/Cm(t),C.dep,4,1.2,14);P.seg(0,ke,14,ke,C.ok,2,[8,6]);
+      let s=0,n=0;DT.forEach(([t,c],i)=>{if(t>=2&&t<=12){P.dot(t,-GR[i]/c,C.ind,7);if(t>=3){s+=-GR[i]/c;n++;}}});
+      P.txt('k_e = '+ke.toFixed(3),9.5,ke+0.015,C.ok,19);
+      $('n8-out').innerHTML='promedio datos (3–12 h) = <b class="ind">'+(s/n).toFixed(3)+'</b> h⁻¹<br>t½ = ln2/k = <b class="dep">'+(Math.log(2)/(s/n)).toFixed(2)+' h</b>';
+    }
+  }
+  on(['n8-k'],draw);
+})();
+</script>
+</body>
+</html>

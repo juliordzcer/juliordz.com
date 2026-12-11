@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 6 · El BJT como interruptor y amplificador</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.led{display:inline-block;width:54px;height:54px;border-radius:50%;background:#2a2e3d;vertical-align:middle;transition:.1s}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 6">
+<div id="stage">
+
+<!-- tiempo: 8 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 6 · Unidad 2</div>
+  <h1>El mismo transistor:<br><span class="ind">llave</span> o <span class="ok">amplificador</span></h1>
+  <div class="line"></div>
+  <h3>Curvas del transistor · Recta de carga y punto Q · Interruptor · Emisor común</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Recta de carga y punto Q</li><li>Polarización por divisor</li><li>Interruptor: saturar con margen</li><li>Emisor común: ganancia y recorte</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li><b>N6</b> Interruptor y amplificador EC</li><li>LED y relevador con diodo</li><li>Ganancia y desfase de 180°</li><li>Driver del zumbador (hilo)</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Jigsaw de tipos de transistor</li><li>Problemas de recta de carga</li><li>Repaso para el examen 1</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>Un monitor necesita los dos trabajos</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Amplificar</span>
+      <p>El ECG llega con ≈ 1 mV. Para verlo o digitalizarlo hay que hacerlo <b>cientos de veces</b> más grande, sin deformarlo.</p>
+      <p class="soft" style="font-size:24px">El transistor trabaja en la región <b>activa</b>.</p></div>
+    <div class="col card ind"><span class="tag ind">Conmutar</span>
+      <p>La alarma solo debe estar <b>encendida o apagada</b>: zumbador, LED o relevador.</p>
+      <p class="soft" style="font-size:24px">El transistor salta entre <b>corte</b> y <b>saturación</b>.</p></div>
+  </div>
+  <p class="frag big">La <span class="dep">recta de carga</span> muestra ambos trabajos en una sola gráfica.</p>
+</section>
+
+<!-- tiempo: 35 min · 2.7 curvas, recta de carga y punto Q -->
+<!-- 4 Familia de curvas -->
+<section class="slide">
+  <div class="kicker">2.7 Curvas características del transistor</div>
+  <h2>Una curva $I_C$–$V_{CE}$ por cada valor de $I_B$</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><canvas id="cv-fam" width="760" height="520"></canvas></div>
+    <div class="col">
+      <ul style="font-size:27px">
+        <li class="frag">Casi horizontales: en activa, $I_C$ la decide $I_B$, no $V_{CE}$.</li>
+        <li class="frag">Separación entre curvas = β.</li>
+        <li class="frag">Cerca de $V_{CE}=0.2$ V se juntan: <span class="dep">saturación</span>.</li>
+        <li class="frag">Con $I_B=0$: <span class="acc">corte</span>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Recta de carga -->
+<section class="slide">
+  <div class="kicker">2.7 Recta de carga</div>
+  <h2>El circuito externo obliga a vivir sobre una recta</h2>
+  <div class="row">
+    <div class="col">
+      <p>Kirchhoff en la malla de colector:</p>
+      <p class="big">$$V_{CE}=V_{CC}-I_C R_C$$</p>
+      <p class="frag">Corte ($I_C=0$): $V_{CE}=V_{CC}$</p>
+      <p class="frag">Saturación ($V_{CE}\approx0$): $I_C=V_{CC}/R_C$</p>
+      <p class="frag">El <span class="dep">punto Q</span> es donde la recta cruza la curva de tu $I_B$.</p>
+    </div>
+    <div class="col card dep frag" style="flex:.85;justify-content:center">
+      <h3>Ejemplo · 12 V y 2.2 kΩ</h3>
+      <p>Extremos: 12 V y $12/2.2\text{ k}=$ <b class="dep">5.45 mA</b></p>
+      <p>Con $I_B=15$ µA, β = 200: $I_C=$ <b class="dep">3 mA</b></p>
+      <p>$V_{CE}=12-3(2.2)=$ <b class="dep">5.4 V</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Demo recta de carga -->
+<section class="slide">
+  <h2>Muévelo: el punto Q oscila con la señal… y se recorta</h2>
+  <div class="row">
+    <div class="col" style="flex:1"><canvas id="cv-lq" width="620" height="540"></canvas></div>
+    <div class="col" style="flex:1.1;gap:12px">
+      <canvas id="cv-lo" width="700" height="360"></canvas>
+      <div class="ctrl">$I_B$ en Q <input id="lq-b" type="range" min="2" max="26" value="14"><b id="lq-bv"></b></div>
+      <div class="ctrl">Señal $i_b$ <input id="lq-a" type="range" min="0" max="20" value="6"><b id="lq-av"></b></div>
+      <p style="font-size:22px" id="lq-msg" class="soft"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Dónde poner Q -->
+<section class="slide">
+  <div class="kicker">2.7 Dónde poner el punto Q</div>
+  <h2>Para amplificar, Q a la mitad; para conmutar, en los extremos</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Amplificador</span><p>Q cerca de $V_{CE}\approx V_{CC}/2$: la señal tiene espacio para subir y bajar.</p></div>
+    <div class="col card acc"><span class="tag acc">Q cerca del corte</span><p>Se recorta la parte de la salida que va hacia $V_{CC}$.</p></div>
+    <div class="col card dep"><span class="tag dep">Q cerca de saturación</span><p>Se recorta la parte que va hacia 0 V.</p></div>
+  </div>
+  <p class="frag big">Interruptor: Q salta entre <span class="acc">corte</span> y <span class="dep">saturación</span>; nunca se queda en medio (se calentaría).</p>
+</section>
+
+<!-- 8 Divisor -->
+<section class="slide">
+  <div class="kicker">2.7 Polarización por divisor de voltaje</div>
+  <h2>Con $R_E$ y un divisor, Q casi no depende de β</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>El divisor fija $V_B$; $V_E=V_B-0.7$.</li>
+        <li class="frag">$I_E\approx V_E/R_E$: ¡β no aparece!</li>
+        <li class="frag">Thévenin: $V_{BB}=V_{CC}\frac{R_2}{R_1+R_2}$, $R_{BB}=R_1\parallel R_2$.</li>
+        <li class="frag">Exacto: $I_B=\dfrac{V_{BB}-0.7}{R_{BB}+(\beta+1)R_E}$.</li>
+      </ul>
+    </div>
+    <div class="col"><svg viewBox="0 0 560 480" width="560" height="480">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M120 40 H400"/><path d="M120 40 V90 M120 170 V200 V230 M120 310 V440 H400"/><path d="M120 200 H250"/><path d="M400 40 V80 M400 160 V185 L340 205 M340 245 L400 265 V300 M400 380 V440"/></g>
+      <rect x="102" y="90" width="36" height="80" rx="6" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="40" y="138" fill="#e9ebf2" font-size="22">R1 10k</text>
+      <rect x="102" y="230" width="36" height="80" rx="6" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="30" y="278" fill="#e9ebf2" font-size="22">R2 3.9k</text>
+      <rect x="382" y="80" width="36" height="80" rx="6" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="430" y="128" fill="#06D6A0" font-size="22">RC 1k</text>
+      <rect x="382" y="300" width="36" height="80" rx="6" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="430" y="348" fill="#B392F0" font-size="22">RE 490</text>
+      <line x1="340" y1="175" x2="340" y2="275" stroke="#e9ebf2" stroke-width="6"/><line x1="250" y1="200" x2="250" y2="225" stroke="#9aa0b4" stroke-width="4"/><path d="M250 225 H340" stroke="#9aa0b4" stroke-width="4"/>
+      <text x="240" y="30" fill="#EF476F" font-size="22">+12 V</text><text x="215" y="470" fill="#9aa0b4" font-size="20">GND</text>
+    </svg></div>
+  </div>
+</section>
+
+<!-- 9 Ejemplo divisor -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · el amplificador de N6</div>
+  <h2>12 V, 10 k / 3.9 k, $R_C=1$ k, $R_E=100+390$ Ω, β = 150</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $V_{BB}=12\cdot3.9/13.9=$ <b>3.37 V</b>; $R_{BB}=$ <b>2.81 kΩ</b></p>
+      <p class="frag">2. $I_B=\frac{3.37-0.7}{2.81\text{k}+151(490)}=$ <b class="vio">34.7 µA</b></p>
+      <p class="frag">3. $I_C=$ <b class="ok">5.21 mA</b>; $V_E=$ <b>2.57 V</b>; $V_C=$ <b>6.79 V</b></p>
+      <p class="frag">4. $V_{CE}=6.79-2.57=$ <b class="dep">4.22 V</b> → activa ✓</p>
+    </div>
+    <div class="col card ok frag" style="flex:.8;justify-content:center">
+      <h3>¿Y si β cambia?</h3>
+      <table style="font-size:24px"><tr><th>β</th><th>$I_C$</th><th>$V_{CE}$</th></tr>
+        <tr><td>100</td><td>5.10 mA</td><td>4.38 V</td></tr><tr><td>150</td><td>5.21 mA</td><td>4.22 V</td></tr><tr><td>300</td><td>5.32 mA</td><td>4.06 V</td></tr></table>
+      <p style="font-size:24px">β se triplica; $I_C$ cambia 4 %.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9b Base fija vs divisor -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · ¿por qué el divisor?</div>
+  <h2>Cambia el transistor: base fija vs divisor</h2>
+  <table>
+    <tr><th>Circuito</th><th>β = 100</th><th>β = 300</th><th>Veredicto</th></tr>
+    <tr class="frag"><td>Base fija (S5): 5 V, 100 kΩ, 1 kΩ, 10 V</td><td>$V_{CE}=5.70$ V</td><td>saturado (0.2 V)</td><td class="acc">inservible</td></tr>
+    <tr class="frag"><td>Divisor + $R_E$ (N6)</td><td>$V_{CE}=4.38$ V</td><td>$V_{CE}=4.06$ V</td><td class="ok">estable</td></tr>
+  </table>
+  <p class="frag">La $R_E$ «se defiende»: si $I_C$ quiere subir, sube $V_E$, baja $V_{BE}$ y frena a $I_B$. Es <b>realimentación negativa</b> (la verás en S8).</p>
+</section>
+
+<!-- 10 Cuadernillo 2.7 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 2.7</div>
+  <h2>Lo que vas a resolver de recta de carga</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Trazar la recta de carga con sus dos extremos</li>
+      <li>Encontrar Q sobre una familia de curvas</li>
+      <li>Polarización por divisor: Q con 3 valores de β</li>
+      <li>¿Dónde se recorta primero la señal?</li></ul></div>
+    <div class="col card"><h3>Jigsaw</h3>
+      <p style="font-size:26px">Cada equipo explica un tipo (NPN, PNP, Darlington, MOSFET) a los demás con su curva y un uso.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · 2.8 interruptor -->
+<!-- 11 Interruptor -->
+<section class="slide">
+  <div class="kicker">2.8 El BJT como interruptor</div>
+  <h2>Satura con margen: usa una β «forzada» de 10</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>Entrada en 0 V → <span class="acc">corte</span>: carga apagada.</li>
+        <li class="frag">Entrada en 5 V → <span class="dep">saturación</span>: carga encendida, $V_{CE}\approx0.2$ V.</li>
+        <li class="frag">Para saturar con <b>cualquier</b> β: $I_B=I_C/10$.</li>
+        <li class="frag">$R_B=\dfrac{V_{in}-0.7}{I_B}$, y se elige el E12 <b>menor</b>.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.85;justify-content:center">
+      <h3>Ejemplo · LED con 12 V y $R_C=1$ kΩ</h3>
+      <p>$I_C=(12-1.9-0.2)/1\text{ k}=$ <b class="dep">9.9 mA</b></p>
+      <p>$I_B=0.99$ mA; $R_B=4.3/0.99\text{ m}=$ <b class="dep">4.3 kΩ</b></p>
+      <p>E12 menor: <b class="dep">3.9 kΩ</b> ($I_B=1.10$ mA)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Demo interruptor -->
+<section class="slide">
+  <h2>Muévelo: interruptor con relevador y diodo de rueda libre</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-sw" width="900" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$R_B$ <input id="sw-r" type="range" min="0" max="6" value="2"><b id="sw-rv"></b></div>
+      <div class="ctrl">β <input id="sw-b" type="range" min="30" max="300" value="100"><b id="sw-bv"></b></div>
+      <div class="bar3"><button class="btn sel" id="sw-d">Con diodo</button><span>Relevador</span><span class="led" id="sw-l"></span></div>
+      <p style="font-size:22px" id="sw-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Rueda libre -->
+<section class="slide">
+  <div class="kicker">2.8 Cargas inductivas</div>
+  <h2>La bobina no deja que su corriente cambie de golpe</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>Al apagar, la corriente cae en µs: $v=L\,\dfrac{di}{dt}$ es enorme.</li>
+        <li class="frag">Ese pico (cientos de volts) aparece en el colector y <span class="acc">destruye</span> el transistor.</li>
+        <li class="frag">El 1N4007 en inversa sobre la bobina da un camino a esa corriente: se llama <b>rueda libre</b>.</li>
+      </ul>
+    </div>
+    <div class="col card acc frag" style="flex:.8;justify-content:center">
+      <h3>Estimación</h3>
+      <p>Bobina de 0.1 H con 30 mA que se corta en 10 µs:</p>
+      <p>$v\approx0.1\cdot0.03/10^{-5}=$ <b class="acc">300 V</b></p>
+      <p class="soft" style="font-size:24px">El 2N3904 aguanta 40 V.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Ejemplo zumbador -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · el driver del monitor</div>
+  <h2>Zumbador de 5 V y 30 mA desde un comparador</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $I_C=30$ mA (lo dice la hoja de datos del zumbador)</p>
+      <p class="frag">2. β forzada 10 → $I_B=$ <b class="vio">3 mA</b></p>
+      <p class="frag">3. $R_B=(5-0.7)/3\text{ m}=$ <b class="dep">1.43 kΩ</b> → E12 menor: <b class="dep">1.2 kΩ</b></p>
+      <p class="frag">4. Comprueba la fuente: ¿el comparador da 3.6 mA? Si no, usa un Darlington o un MOSFET.</p>
+      <p class="frag">5. Zumbador magnético = bobina → <b>diodo de rueda libre</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14b Darlington y MOSFET -->
+<section class="slide">
+  <div class="kicker">2.8 Cuando la carga es grande</div>
+  <h2>Darlington y MOSFET piden casi nada a la entrada</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Darlington (TIP120)</span>
+      <p>Dos BJT en cascada: $\beta\approx\beta_1\beta_2\approx1000$.</p>
+      <p class="frag">Zumbador de 30 mA: $I_B$ forzada = $30/100=$ <b class="vio">0.3 mA</b></p>
+      <p class="frag soft" style="font-size:24px">Precio: $V_{BE}\approx1.4$ V y $V_{CE(sat)}\approx0.8$ V.</p></div>
+    <div class="col card ok"><span class="tag ok">MOSFET lógico (IRLZ44N)</span>
+      <p>La compuerta no consume corriente en CD.</p>
+      <p class="frag">Con 5 V en la compuerta conduce varios amperes.</p>
+      <p class="frag soft" style="font-size:24px">Resistencia de 100 Ω en serie y 100 kΩ a tierra en la compuerta.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 32 min · 2.8 amplificador emisor común -->
+<!-- 15 Emisor común -->
+<section class="slide">
+  <div class="kicker">2.8 El BJT como amplificador</div>
+  <h2>Emisor común: la señal entra por la base y sale invertida del colector</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 480" width="640" height="480">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M140 40 H420"/><path d="M140 40 V90 M140 170 V230 M140 310 V450 H420"/><path d="M60 200 H95 M115 200 H260 V215"/><path d="M420 40 V80 M420 160 V185 L360 205 M360 245 L420 265 V285 M420 320 V340 M420 400 V450"/><path d="M420 172 H470 M490 172 H580"/><path d="M420 330 H520 V355 M520 375 V450"/></g>
+      <line x1="100" y1="180" x2="100" y2="220" stroke="#e9ebf2" stroke-width="4"/><line x1="110" y1="180" x2="110" y2="220" stroke="#e9ebf2" stroke-width="4"/>
+      <line x1="475" y1="152" x2="475" y2="192" stroke="#e9ebf2" stroke-width="4"/><line x1="485" y1="152" x2="485" y2="192" stroke="#e9ebf2" stroke-width="4"/>
+      <line x1="500" y1="355" x2="540" y2="355" stroke="#FFD166" stroke-width="4"/><line x1="500" y1="375" x2="540" y2="375" stroke="#FFD166" stroke-width="4"/>
+      <rect x="122" y="90" width="36" height="80" rx="6" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><rect x="122" y="230" width="36" height="80" rx="6" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/>
+      <rect x="402" y="80" width="36" height="80" rx="6" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><rect x="402" y="285" width="36" height="35" rx="6" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><rect x="402" y="340" width="36" height="60" rx="6" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/>
+      <line x1="360" y1="175" x2="360" y2="275" stroke="#e9ebf2" stroke-width="6"/><path d="M260 215 V225 H360" stroke="#9aa0b4" stroke-width="4"/>
+      <text x="10" y="190" fill="#4CC9F0" font-size="22">v_in</text><text x="80" y="250" fill="#9aa0b4" font-size="18">10 µ</text>
+      <text x="590" y="180" fill="#FFD166" font-size="22">v_out</text><text x="460" y="140" fill="#9aa0b4" font-size="18">10 µ</text>
+      <text x="445" y="310" fill="#B392F0" font-size="18">100 Ω</text><text x="445" y="380" fill="#B392F0" font-size="18">390 Ω</text><text x="550" y="370" fill="#FFD166" font-size="18">C_E 100 µ</text>
+      <text x="445" y="125" fill="#06D6A0" font-size="18">1 k</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>Los capacitores de 10 µF dejan pasar la señal y bloquean la CD.</li>
+        <li class="frag">$C_E$ pone a tierra los 390 Ω <b>solo para la señal</b>.</li>
+        <li class="frag">Resistencia interna del emisor: $r_e\approx\dfrac{26\text{ mV}}{I_E}$</li>
+        <li class="frag">$$A_v=-\frac{R_C}{r_e+R_{E1}}$$</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Ejemplo ganancia -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · ganancia del EC</div>
+  <h2>Con el Q de antes ($I_E=5.25$ mA)</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $r_e=26/5.25=$ <b>4.96 Ω</b></p>
+      <p class="frag">2. Con $C_E$: $A_v=-1000/(4.96+100)=$ <b class="dep">−9.5</b></p>
+      <p class="frag">3. Con carga de 2.2 kΩ: $-(1\text{k}\parallel2.2\text{k})/104.96=$ <b class="dep">−6.5</b></p>
+      <p class="frag">4. Sin $C_E$: $-1000/(4.96+490)=$ <b class="dep">−2.0</b></p>
+      <p class="frag">5. 20 mV<sub>p</sub> de entrada → <b class="ok">190 mV<sub>p</sub></b> de salida, invertida</p>
+    </div>
+    <div class="col card ind frag" style="flex:.7;justify-content:center">
+      <h3>¿Por qué el signo −?</h3>
+      <p style="font-size:26px">Si sube $v_{in}$, sube $I_C$, cae más voltaje en $R_C$ y <b>baja</b> $V_C$: desfase de 180°.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Recorte -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · ¿cuánto cabe?</div>
+  <h2>La salida puede bajar 4 V antes de saturar</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$V_C$ en Q = 6.79 V; saturación cuando $V_C\approx V_E+0.2=2.77$ V</p>
+      <p class="frag">Margen hacia abajo: $6.79-2.77=$ <b class="dep">4.0 V</b></p>
+      <p class="frag">Hacia arriba (corte): $12-6.79=$ <b>5.2 V</b></p>
+      <p class="frag">Entrada máxima con $|A_v|=9.5$: $4.0/9.5\approx$ <b class="acc">0.42 V<sub>p</sub></b></p>
+      <p class="frag">Sin $C_E$ ($|A_v|=2$): ≈ <b>2 V<sub>p</sub></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>$V_{CC}=9$ V, $R_C=1$ kΩ. ¿Extremos de la recta de carga? <span class="reveal" data-a="9 mA y 9 V">ver</span></li>
+    <li>LED a 5 V con 330 Ω en el colector. ¿$I_C$ y $R_B$ (β forzada 10, entrada 5 V)? <span class="reveal" data-a="8.8 mA; 4.9 kΩ → 4.7 kΩ">ver</span></li>
+    <li>$I_E=2$ mA, $R_C=4.7$ kΩ, $R_{E1}=0$, con $C_E$. ¿$A_v$? <span class="reveal" data-a="r_e = 13 Ω → −362 (en la práctica menos)">ver</span></li>
+    <li>¿Por qué se pone $R_{E1}=100$ Ω sin puentear? <span class="reveal" data-a="La ganancia deja de depender de r_e (y de la temperatura)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 20 min · segunda ronda, repaso y cierre -->
+<!-- 19 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Relevador de 12 V y 400 Ω. ¿$I_C$ y $R_B$ desde 5 V? <span class="reveal" data-a="30 mA; 1.43 kΩ → 1.2 kΩ">ver</span></li>
+    <li>Ganancia de −9.5 en dB. <span class="reveal" data-a="19.6 dB">ver</span></li>
+    <li>Q con $V_{CE}=1$ V y $V_{CC}=12$ V. ¿Qué se recorta primero? <span class="reveal" data-a="La bajada: se satura">ver</span></li>
+    <li>Quitas $C_E$ y la salida baja de 190 a 40 mV. ¿Coincide? <span class="reveal" data-a="Sí: 20 mV × 2.0 = 40 mV">ver</span></li>
+  </ol>
+</section>
+
+<!-- 20 Cuadernillo 2.8 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 2.8</div>
+  <h2>Problemas de interruptor y amplificador</h2>
+  <ul>
+    <li>Diseñar $R_B$ para LED, zumbador y relevador.</li>
+    <li>¿Por qué el diodo de rueda libre? Estimar el pico.</li>
+    <li>Q, $r_e$ y $A_v$ de un emisor común con y sin $C_E$.</li>
+    <li>Amplitud máxima de entrada sin recorte.</li>
+  </ul>
+</section>
+
+<!-- 21 Rumbo al examen -->
+<section class="slide">
+  <div class="kicker">Rumbo al examen 1 (semana 7)</div>
+  <h2>Lo que entra: unidades 1 y 2</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Unidad 1</h3><ul style="font-size:24px"><li>Analógico vs digital, $2^n$, resolución</li><li>Ventajas, margen de ruido</li><li>Combinacional, secuencial, programable</li><li>$V_p$, $V_{rms}$, osciloscopio</li></ul></div>
+    <div class="col card ok"><h3>Diodos</h3><ul style="font-size:24px"><li>N y P, unión PN</li><li>Aproximaciones, LED, Zener</li><li>Rectificadores y rizado</li></ul></div>
+    <div class="col card dep"><h3>Transistores</h3><ul style="font-size:24px"><li>β, regiones</li><li>Recta de carga, Q</li><li>Interruptor y EC</li></ul></div>
+  </div>
+  <p class="frag soft">Práctica: falla sembrada en un rectificador o en un BJT. Trae calculadora.</p>
+</section>
+
+<!-- 22 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Recta de carga: de $V_{CC}$ a $V_{CC}/R_C$; Q es el cruce con tu $I_B$.</li>
+    <li class="frag">Divisor + $R_E$: Q estable aunque cambie β.</li>
+    <li class="frag">Interruptor: β forzada 10 y diodo de rueda libre en bobinas.</li>
+    <li class="frag">Emisor común: $A_v=-R_C/(r_e+R_{E1})$, invierte la señal.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> examen 1 (U1–U2) y prueba de desempeño en el laboratorio.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N6 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N6 (sub. P6)</div>
+  <h2>N6 · El BJT como interruptor y como amplificador EC</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Diseñar y probar un interruptor saturado con LED y relevador, y medir Q, ganancia y desfase de un amplificador en emisor común con y sin $C_E$.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz</td></tr>
+        <tr><td>0:15–0:40</td><td>Interruptor: LED y relevador</td></tr>
+        <tr><td>0:40–1:15</td><td>EC: punto Q y $A_v$</td></tr>
+        <tr><td>1:15–1:45</td><td>Barrido de frecuencia o driver del zumbador</td></tr>
+        <tr><td>1:45–2:00</td><td>Cierre y repaso para el examen</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Montaje interruptor -->
+<section class="slide">
+  <div class="kicker">Montaje 1 · 0:15–0:40</div>
+  <h2>Interruptor: la base nunca va directo a la señal</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:26px;line-height:1.6;padding-left:34px">
+        <li>12 V → LED → 1 kΩ → colector; emisor a tierra.</li>
+        <li>Generador: cuadrada 0–5 V, 1 Hz → $R_B=3.9$ kΩ → base.</li>
+        <li>Mide $V_{CE}$ encendido y apagado, $V_{BE}$ e $I_B$.</li>
+        <li>Cambia el LED por el relevador con el 1N4007 en inversa sobre su bobina.</li>
+        <li>CH2 en el colector: compara el pico con y sin diodo (¡breve!).</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.7;justify-content:center">
+      <h3>Esperado</h3>
+      <table style="font-size:24px"><tr><td>$I_C$ encendido</td><td>9.9 mA</td></tr><tr><td>$I_B$</td><td>1.10 mA</td></tr><tr><td>$V_{CE}$ on / off</td><td>≈ 0.1–0.2 V / 12 V</td></tr><tr><td>β forzada</td><td>≈ 9</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montaje EC -->
+<section class="slide">
+  <div class="kicker">Montaje 2 · 0:40–1:15</div>
+  <h2>Emisor común: primero la CD, después la señal</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:26px;line-height:1.6;padding-left:34px">
+        <li>Arma sin generador. Mide $V_B$, $V_E$, $V_C$.</li>
+        <li>Si Q está bien, conecta 1 kHz, 20 mV<sub>p</sub> por el capacitor de entrada.</li>
+        <li>CH1 = $v_{in}$, CH2 = $v_{out}$: mide $A_v$ y el desfase.</li>
+        <li>Con $R_L=2.2$ kΩ y luego sin $C_E$ (entrada 100 mV<sub>p</sub>).</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.8;justify-content:center">
+      <h3>Esperado (β ≈ 150)</h3>
+      <table style="font-size:23px">
+        <tr><td>$V_B$ / $V_E$ / $V_C$</td><td>3.27 / 2.57 / 6.79 V</td></tr>
+        <tr><td>$I_C$ / $V_{CE}$</td><td>5.21 mA / 4.22 V</td></tr>
+        <tr><td>$A_v$ con $C_E$</td><td>−9.5</td></tr>
+        <tr><td>con $R_L$ 2.2 k</td><td>−6.5</td></tr>
+        <tr><td>sin $C_E$</td><td>−2.0</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Demo osciloscopio EC -->
+<section class="slide">
+  <h2>Muévelo: lo que verás en el osciloscopio</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-ec" width="960" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$v_{in}$ <input id="ec-a" type="range" min="5" max="1000" value="20"><b id="ec-av"></b></div>
+      <div class="bar3"><button class="btn sel" id="ec-ce">Con C_E</button><button class="btn" id="ec-rl">Sin R_L</button></div>
+      <p style="font-size:23px">$A_v$ teórica: <b id="ec-g" class="dep"></b><br>$v_{out}$: <b id="ec-o" class="ok"></b></p>
+      <p style="font-size:22px" id="ec-msg" class="soft"></p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Barrido de frecuencia -->
+<section class="slide">
+  <div class="kicker">Hora extendida · respuesta en frecuencia</div>
+  <h2>Abajo de 50 Hz los capacitores ya no son cortos</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:25px">
+        <tr><th>$f$</th><th>$|A_v|$ esperada (con $R_L$ 2.2 k)</th></tr>
+        <tr><td>10 Hz</td><td>2.4</td></tr><tr><td>20 Hz</td><td>4.4</td></tr><tr><td>50 Hz</td><td>6.0</td></tr><tr><td>100 Hz</td><td>6.4</td></tr><tr><td>1 kHz – 10 kHz</td><td>6.55</td></tr>
+      </table>
+    </div>
+    <div class="col card ind" style="justify-content:center">
+      <p style="font-size:25px">Corte inferior: $f_L\approx$ <b class="ind">22 Hz</b> (lo domina $C_E$).</p>
+      <p style="font-size:25px">Compara con el Bode de LTspice (opcional) o con Falstad barriendo la frecuencia.</p>
+      <p class="soft" style="font-size:23px">El corte superior (cientos de kHz) queda fuera de este modelo simple.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, simulación, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:22px">
+      <li>Relevador sin diodo: transistor muerto</li><li>$C_E$ al revés (su − va a tierra)</li><li>Entrada de 1 V al EC: sale recortada</li><li>Medir $v_{out}$ en CD a 5 V/div</li></ul></div>
+    <div class="col card ind"><h3>Simulación</h3><ul style="font-size:22px">
+      <li>Falstad: EC con la recta de carga; sube la amplitud hasta el recorte</li><li>Tinkercad: <a style="color:#4CC9F0" href="https://www.tinkercad.com/things/c1rjTqjyw3H/editel" target="_blank">interruptor</a> · <a style="color:#4CC9F0" href="https://www.tinkercad.com/things/lfLaWFarFfY/editel" target="_blank">emisor común</a></li><li>LTspice (opcional): Bode del EC</li></ul></div>
+    <div class="col card dep"><h3>Reto y entrega</h3><ul style="font-size:22px">
+      <li>Reto: amplifica ≈ 10 veces 20 mV sin recorte; arma el driver del zumbador</li>
+      <li>Entrega: tabla Q y $A_v$ calculada/simulada/medida, Bode, enlace Falstad</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const icurve=(icx,v)=>icx*(1+v/80)*(1-Math.exp(-v/0.12));
+
+// --- Familia de curvas (estática)
+(function(){
+  const cv=$('cv-fam'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=70,b=200;
+  const X=v=>m+v/12*(W-m-30),Y=i=>H-50-i/0.0065*(H-90);
+  g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+  g.fillStyle=C.dep+'22';g.fillRect(X(0),Y(0.0065),X(0.35)-X(0),Y(0)-Y(0.0065));
+  g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(12),Y(0));g.moveTo(X(0),Y(0));g.lineTo(X(0),20);g.stroke();
+  g.fillStyle=C.soft;g.font='18px Inter,sans-serif';[0,4,8,12].forEach(v=>g.fillText(v,X(v)-5,Y(0)+24));[2,4,6].forEach(i=>g.fillText(i+' mA',X(0)-58,Y(i/1000)+6));
+  g.fillText('V_CE (V)',X(12)-80,Y(0)-8);g.fillText('I_C',X(0)+8,30);
+  [0,5,10,15,20,25].forEach(ua=>{const icx=b*ua*1e-6;g.strokeStyle=ua?C.ind:C.acc;g.lineWidth=3;g.beginPath();
+    for(let p=0;p<=300;p++){const v=p/300*12,i=icurve(icx,v);p?g.lineTo(X(v),Y(i)):g.moveTo(X(v),Y(i));}g.stroke();
+    g.fillStyle=ua?C.ind:C.acc;g.fillText(ua+' µA',X(12)-70,Y(icurve(icx,12))-8);});
+  g.fillStyle=C.dep;g.fillText('saturación',X(0.4),40);
+})();
+
+// --- Recta de carga con señal
+(function(){
+  const a=$('cv-lq'),g=a.getContext('2d'),W=a.width,H=a.height,o=$('cv-lo'),h=o.getContext('2d'),W2=o.width,H2=o.height;
+  const VCC=12,RC=2200,b=200;let t=0;
+  const X=v=>60+v/12.5*(W-80),Y=i=>H-50-i/0.006*(H-90);
+  function vce(ib){const ic=Math.min(b*Math.max(0,ib),(VCC-0.2)/RC);return VCC-ic*RC;}
+  function frame(){
+    const IBq=$('lq-b').value*1e-6,A=$('lq-a').value*1e-6;t+=0.02;
+    $('lq-bv').textContent=(IBq*1e6).toFixed(0)+' µA';$('lq-av').textContent='± '+(A*1e6).toFixed(0)+' µA';
+    const vq=vce(IBq),hi=vce(IBq-A),lo=vce(IBq+A);
+    const clipS=b*(IBq+A)>(VCC-0.2)/RC,clipC=IBq-A<0;
+    $('lq-msg').innerHTML=`Q: V<sub>CE</sub> = ${vq.toFixed(2)} V · `+(clipS&&clipC?'<span class="acc">recorta por ambos lados</span>':clipS?'<span class="dep">recorta en saturación</span>':clipC?'<span class="acc">recorta en corte</span>':'<span class="ok">sin recorte</span>');
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(12.5),Y(0));g.moveTo(X(0),Y(0));g.lineTo(X(0),20);g.stroke();
+    g.fillStyle=C.soft;g.font='17px Inter,sans-serif';[0,4,8,12].forEach(v=>g.fillText(v,X(v)-5,Y(0)+22));g.fillText('V_CE',X(12.5)-44,Y(0)-8);g.fillText('I_C',X(0)+8,30);
+    [5,10,15,20,25].forEach(ua=>{g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();for(let p=0;p<=200;p++){const v=p/200*12.5,i=icurve(b*ua*1e-6,v);p?g.lineTo(X(v),Y(i)):g.moveTo(X(v),Y(i));}g.stroke();});
+    g.strokeStyle=C.ind;g.lineWidth=3;g.beginPath();g.moveTo(X(0),Y(VCC/RC));g.lineTo(X(VCC),Y(0));g.stroke();
+    g.strokeStyle=C.ok;g.lineWidth=8;g.globalAlpha=.5;g.beginPath();g.moveTo(X(lo),Y((VCC-lo)/RC));g.lineTo(X(hi),Y((VCC-hi)/RC));g.stroke();g.globalAlpha=1;
+    const vi=vce(IBq+A*Math.sin(t));g.fillStyle=C.dep;g.beginPath();g.arc(X(vi),Y((VCC-vi)/RC),10,0,7);g.fill();
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(vq),Y((VCC-vq)/RC),5,0,7);g.fill();g.fillText('Q',X(vq)+8,Y((VCC-vq)/RC)-10);
+    h.fillStyle=C.panel;h.fillRect(0,0,W2,H2);
+    const Yo=v=>H2-30-v/12.5*(H2-50);h.strokeStyle=C.line;h.lineWidth=1;[0,6,12].forEach(v=>{h.beginPath();h.moveTo(40,Yo(v));h.lineTo(W2-10,Yo(v));h.stroke();});
+    h.fillStyle=C.soft;h.font='17px Inter,sans-serif';[0,6,12].forEach(v=>h.fillText(v+' V',2,Yo(v)+6));
+    h.strokeStyle=C.ind;h.lineWidth=2;h.beginPath();for(let p=0;p<=300;p++){const s=t-6+p/300*6,y=6+3*A/20e-6*Math.sin(s);p?h.lineTo(40+p/300*(W2-50),Yo(y)):h.moveTo(40,Yo(y));}h.stroke();
+    h.strokeStyle=C.dep;h.lineWidth=3;h.beginPath();for(let p=0;p<=300;p++){const s=t-6+p/300*6,y=vce(IBq+A*Math.sin(s));p?h.lineTo(40+p/300*(W2-50),Yo(y)):h.moveTo(40,Yo(y));}h.stroke();
+    h.fillStyle=C.ind;h.fillText('i_b (escala libre)',50,22);h.fillStyle=C.dep;h.fillText('v_CE: invertida',240,22);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// --- Interruptor con relevador
+(function(){
+  const cv=$('cv-sw'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const RB=[470,1000,1500,2200,4700,10000,47000],VCC=12,RL=400,L=0.1;let diode=true,t=0;
+  $('sw-d').onclick=()=>{diode=!diode;$('sw-d').classList.toggle('sel',diode);$('sw-d').textContent=diode?'Con diodo':'Sin diodo';};
+  function frame(){
+    t+=1/60;const rb=RB[$('sw-r').value],b=+$('sw-b').value;$('sw-rv').textContent=rb>=1000?rb/1000+' kΩ':rb+' Ω';$('sw-bv').textContent=b;
+    const ib=(5-0.7)/rb,icsat=(VCC-0.2)/RL,icon=Math.min(b*ib,icsat),vceon=VCC-icon*RL,sat=b*ib>=icsat;
+    const relay=icon>0.02;$('sw-l').style.background=relay?C.ok:'#2a2e3d';$('sw-l').style.boxShadow=relay?'0 0 20px '+C.ok:'none';
+    $('sw-msg').innerHTML=`Encendido: I<sub>C</sub> = ${(icon*1e3).toFixed(1)} mA, V<sub>CE</sub> = ${Math.max(0.2,vceon).toFixed(2)} V<br>`+(sat?'<span class="ok">saturado ✓</span>':'<span class="acc">no satura: el transistor se calienta</span>')+` · β forzada = ${(icsat/ib).toFixed(1)}`;
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const m=60,T=2,X=s=>m+s/T*(W-m-20),Y1=v=>130-v/5*90,Y2=v=>H-40-v/40*(H-240);
+    g.strokeStyle=C.line;g.lineWidth=1;[0,12,24,36].forEach(v=>{g.beginPath();g.moveTo(m,Y2(v));g.lineTo(W-20,Y2(v));g.stroke();});
+    g.fillStyle=C.soft;g.font='17px Inter,sans-serif';[0,12,24,36].forEach(v=>g.fillText(v+' V',4,Y2(v)+6));g.fillText('entrada 0–5 V, 1 Hz',m,24);g.fillText('V_CE',4,200);
+    g.fillStyle=C.acc;g.fillText('40 V: máximo del 2N3904',W-260,Y2(40)+18);g.strokeStyle=C.acc;g.setLineDash([6,6]);g.beginPath();g.moveTo(m,Y2(40));g.lineTo(W-20,Y2(40));g.stroke();g.setLineDash([]);
+    const ph=t%T;
+    g.strokeStyle=C.ind;g.lineWidth=3;g.beginPath();for(let p=0;p<=400;p++){const s=p/400*T,v=((s+ph)%1)<0.5?5:0;p?g.lineTo(X(s),Y1(v)):g.moveTo(X(s),Y1(v));}g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();
+    for(let p=0;p<=800;p++){const s=p/800*T,u=(s+ph)%1;let v;
+      if(u<0.5)v=Math.max(0.2,vceon);else{const dt=u-0.5;v=diode?VCC+0.7*Math.exp(-dt/0.01)*(dt<0.03?1:0):VCC+(dt<0.004?Math.min(300,icon*L/1e-5)*Math.exp(-dt/0.0008):0);}
+      const yy=Math.max(10,Y2(Math.min(v,44)));p?g.lineTo(X(s),yy):g.moveTo(X(s),yy);}
+    g.stroke();
+    if(!diode){g.fillStyle=C.acc;g.font='bold 22px Inter,sans-serif';g.fillText('pico ≈ '+Math.round(Math.min(300,icon*L/1e-5))+' V (fuera de escala)',X(0.6),Y2(42));}
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// --- Osciloscopio del EC
+(function(){
+  const cv=$('cv-ec'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let ce=true,rl=false,t=0;
+  $('ec-ce').onclick=()=>{ce=!ce;$('ec-ce').classList.toggle('sel',ce);$('ec-ce').textContent=ce?'Con C_E':'Sin C_E';};
+  $('ec-rl').onclick=()=>{rl=!rl;$('ec-rl').classList.toggle('sel',rl);$('ec-rl').textContent=rl?'Con R_L 2.2 k':'Sin R_L';};
+  const re=4.96,VC=6.79,VE=2.57;
+  function frame(){
+    t+=0.01;const a=$('ec-a').value/1000,Rc=rl?1000*2200/3200:1000,Av=-Rc/(re+(ce?100:490));
+    $('ec-av').textContent=(a*1000).toFixed(0)+' mVp';$('ec-g').textContent=Av.toFixed(2);
+    const out=v=>{let y=Av*v;const dn=VC-(VE+0.2),up=rl?Rc*5.21e-3:12-VC;return Math.max(-dn,Math.min(up,y));};
+    const vo=Math.abs(out(a))+Math.abs(out(-a));$('ec-o').textContent=(vo/2*1000).toFixed(0)+' mVp';
+    const clip=Math.abs(Av*a)>Math.min(VC-VE-0.2,rl?Rc*5.21e-3:12-VC);
+    $('ec-msg').innerHTML=clip?'<span class="acc">Recorte: baja la amplitud</span>':'Desfase de 180°: cuando CH1 sube, CH2 baja.';
+    g.fillStyle='#0d1a14';g.fillRect(0,0,W,H);
+    const mx=30,my=20,gw=W-60,gh=H-70;g.strokeStyle='#1f3b2e';g.lineWidth=1;
+    for(let k=0;k<=10;k++){g.beginPath();g.moveTo(mx+k*gw/10,my);g.lineTo(mx+k*gw/10,my+gh);g.stroke();}
+    for(let k=0;k<=8;k++){g.beginPath();g.moveTo(mx,my+k*gh/8);g.lineTo(mx+gw,my+k*gh/8);g.stroke();}
+    const scl=x=>{const s=[0.01,0.02,0.05,0.1,0.2,0.5,1,2];return s.find(q=>x/q<=3.5)||5;};
+    const s1=scl(a),s2=scl(Math.max(Math.abs(out(a)),Math.abs(out(-a))));
+    const draw=(f,s,c,yc)=>{g.strokeStyle=c;g.lineWidth=3;g.beginPath();for(let p=0;p<=600;p++){const ph=p/600*4*Math.PI,y=f(a*Math.sin(ph));const yy=yc-y/s*gh/8;p?g.lineTo(mx+p/600*gw,yy):g.moveTo(mx,yy);}g.stroke();};
+    draw(v=>v,s1,'#FFE066',my+gh/4);draw(out,s2,'#4CC9F0',my+3*gh/4);
+    g.font='18px Inter,sans-serif';g.fillStyle='#FFE066';g.fillText('CH1 v_in '+(s1*1000)+' mV/div',mx+6,my+gh+28);g.fillStyle='#4CC9F0';g.fillText('CH2 v_out '+(s2>=1?s2+' V':(s2*1000)+' mV')+'/div (CA)',mx+330,my+gh+28);g.fillStyle='#7CFFB2';g.fillText('0.2 ms/div · 1 kHz',mx+gw-170,my+gh+28);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>

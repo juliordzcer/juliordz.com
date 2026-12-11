@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CYD · Semana 6 · Armaduras</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.sm li,.sm p{font-size:26px}
+.steps p{font-size:28px}
+select.sel{font:inherit;font-size:22px;background:#14161f;color:#e9ebf2;border:2px solid #2a2e3d;border-radius:10px;padding:6px 10px;flex:1}
+</style>
+</head>
+<body data-chip="Cinética y dinámica · Semana 6">
+<div id="stage">
+
+<!-- tiempo: 8 min · apertura y repaso -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 6 · Unidad 2</div>
+  <h1>Triángulos que<br><span class="ind">cargan</span> personas</h1>
+  <div class="line"></div>
+  <h3>2.3 Análisis estructural · 2.3.1 Armaduras simples: método de nodos · Método de secciones (vistazo)</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul class="sm"><li>Estructuras: armaduras, marcos, máquinas</li><li>Miembros de dos fuerzas</li><li>Método de nodos</li><li>Miembros de fuerza cero</li><li>Secciones (vistazo)</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul class="sm"><li><b>N2</b> Armadura de abatelenguas</li><li>Armar, cargar, observar</li><li>Comparar con nodos y simulador</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo C06</span>
+      <ul class="sm"><li>Armaduras por nodos</li><li>Caso: grúa para pacientes</li><li>Mapa mental de la unidad 2</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 5 <span class="soft" style="font-size:30px">· 3 min</span></h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>¿Cuántas reacciones da un pasador? ¿Y un rodillo? <span class="reveal" data-a="Pasador 2, rodillo 1">ver</span></li>
+    <li>Viga de 6 m con 900 N en el centro. Reacciones. <span class="reveal" data-a="450 N cada una">ver</span></li>
+    <li>¿Cuántas ecuaciones de equilibrio tiene un nodo (partícula) en el plano? <span class="reveal" data-a="Dos: ΣFx = 0 y ΣFy = 0">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 6 min · gancho -->
+<section class="slide">
+  <div class="kicker">Caso biomédico · grúa para pacientes</div>
+  <h2>¿Qué barra de la grúa trabaja más?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Una grúa levanta a un paciente de 800 N desde la cama.</li>
+        <li class="frag">El brazo y el puntal forman un <b>triángulo</b> con el poste.</li>
+        <li class="frag">Una barra se estira (tensión), la otra se aprieta (compresión).</li>
+        <li class="frag">Ambas cargan <span class="dep">el doble</span> del peso del paciente. ¿Por qué?</li></ul>
+    </div>
+    <div class="col card" style="align-items:center;justify-content:center">
+      <svg viewBox="0 0 520 380" width="520" height="380">
+        <rect x="60" y="40" width="22" height="300" fill="#9aa0b4"/>
+        <line x1="70" y1="60" x2="400" y2="60" stroke="#4CC9F0" stroke-width="10"/>
+        <line x1="70" y1="225" x2="400" y2="60" stroke="#EF476F" stroke-width="10"/>
+        <line x1="400" y1="60" x2="400" y2="200" stroke="#e9ebf2" stroke-width="3"/>
+        <rect x="350" y="200" width="100" height="40" rx="18" fill="#FFD166"/><text x="400" y="227" fill="#14161f" font-size="20" text-anchor="middle" font-weight="700">800 N</text>
+        <rect x="20" y="340" width="420" height="14" fill="#2a2e3d"/>
+        <text x="230" y="45" fill="#4CC9F0" font-size="22" text-anchor="middle">brazo</text><text x="190" y="190" fill="#EF476F" font-size="22">puntal</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 14 min · 2.3 análisis estructural -->
+<section class="slide">
+  <div class="kicker">2.3 Análisis estructural</div>
+  <h2>Tres tipos de estructuras</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Armaduras</span><p style="font-size:26px">Barras rectas unidas por pasadores en sus extremos; cargas solo en los nodos.</p><p class="soft" style="font-size:22px">Puentes, torres, grúas, techos.</p></div>
+    <div class="col card vio" style="border-color:var(--vio)"><span class="tag vio">Marcos</span><p style="font-size:26px">Algún miembro recibe fuerzas en medio o en más de 2 puntos.</p><p class="soft" style="font-size:22px">Camas de hospital, sillas, andaderas.</p></div>
+    <div class="col card dep"><span class="tag dep">Máquinas</span><p style="font-size:26px">Tienen partes móviles; transforman fuerzas.</p><p class="soft" style="font-size:22px">Pinzas, tijeras quirúrgicas, gatos.</p></div>
+  </div>
+  <p class="frag">En este curso: <b>armaduras simples</b> (2.3.1). Marcos y máquinas solo como mención.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.3.1 Armaduras simples</div>
+  <h2>Cada barra es un miembro de dos fuerzas</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Hipótesis: nodos articulados, cargas en los nodos, peso de las barras despreciable.</li>
+        <li class="frag">Una barra con fuerza solo en sus 2 extremos: las fuerzas son <b>iguales, opuestas y a lo largo de la barra</b>.</li>
+        <li class="frag">Solo hay dos posibilidades: <span class="ind">tensión</span> (la estiran) o <span class="acc">compresión</span> (la aprietan).</li></ul>
+    </div>
+    <div class="col card" style="flex:.85;align-items:center;justify-content:center">
+      <svg viewBox="0 0 420 300" width="420" height="300">
+        <defs><marker id="t1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#4CC9F0"/></marker><marker id="t2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#EF476F"/></marker></defs>
+        <line x1="110" y1="80" x2="310" y2="80" stroke="#9aa0b4" stroke-width="14"/>
+        <line x1="100" y1="80" x2="30" y2="80" stroke="#4CC9F0" stroke-width="5" marker-end="url(#t1)"/><line x1="320" y1="80" x2="390" y2="80" stroke="#4CC9F0" stroke-width="5" marker-end="url(#t1)"/>
+        <text x="210" y="130" fill="#4CC9F0" font-size="24" text-anchor="middle">tensión (+)</text>
+        <line x1="110" y1="210" x2="310" y2="210" stroke="#9aa0b4" stroke-width="14"/>
+        <line x1="30" y1="210" x2="100" y2="210" stroke="#EF476F" stroke-width="5" marker-end="url(#t2)"/><line x1="390" y1="210" x2="320" y2="210" stroke="#EF476F" stroke-width="5" marker-end="url(#t2)"/>
+        <text x="210" y="260" fill="#EF476F" font-size="24" text-anchor="middle">compresión (−)</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.3.1 Armaduras simples</div>
+  <h2>El triángulo es la forma que no se deforma</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Un cuadrado con pasadores se aplasta; un triángulo no.</li>
+        <li class="frag"><b>Armadura simple</b>: un triángulo inicial + 2 barras y 1 nodo cada vez.</li>
+        <li class="frag">Conteo: $m=2n-3$ ($m$ barras, $n$ nodos).</li>
+        <li class="frag">Si $m+r=2n$ ($r$ reacciones), la estática basta para resolverla.</li></ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center"><p>Ejemplo: 5 nodos → $m=7$ barras.</p><p>Con pasador + rodillo, $r=3$: $7+3=10=2(5)$ <span class="ok">✓</span></p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C06</div>
+  <h2>Antes de calcular, clasifica</h2>
+  <ul><li>¿Armadura, marco o máquina? (cama, andadera, pinzas, puente).</li><li>¿Es armadura simple? Cuenta $m$ y $n$.</li><li>¿Cuántas reacciones y de qué tipo?</li></ul>
+</section>
+
+<!-- tiempo: 42 min · método de nodos -->
+<section class="slide">
+  <div class="kicker">2.3.1 Método de nodos</div>
+  <h2>Cada nodo es una partícula en equilibrio</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:28px;line-height:1.55;padding-left:36px">
+        <li class="frag">Reacciones con la armadura completa ($\sum M$, $\sum F$).</li>
+        <li class="frag">Empieza en un nodo con <b>2 incógnitas</b> como máximo.</li>
+        <li class="frag">Supón todas las barras en <span class="ind">tensión</span> (flechas saliendo del nodo).</li>
+        <li class="frag">$\sum F_x=0$, $\sum F_y=0$; si sale negativo, es <span class="acc">compresión</span>.</li>
+        <li class="frag">Pasa al siguiente nodo con los valores ya conocidos.</li></ol>
+    </div>
+    <div class="col card ind frag" style="flex:.7;justify-content:center"><p>Es la semana 3 repetida en cada nodo.</p><p class="soft" style="font-size:24px">Con $n$ nodos hay $2n$ ecuaciones: alcanzan para $m+r$ incógnitas.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · armadura de 3 barras</div>
+  <h2>Un triángulo de 4 m de base con 600 N arriba</h2>
+  <div class="row">
+    <div class="col card" style="flex:.8;align-items:center;justify-content:center">
+      <svg viewBox="0 0 440 300" width="440" height="300">
+        <line x1="40" y1="230" x2="400" y2="230" stroke="#4CC9F0" stroke-width="8"/>
+        <line x1="40" y1="230" x2="220" y2="95" stroke="#EF476F" stroke-width="8"/><line x1="400" y1="230" x2="220" y2="95" stroke="#EF476F" stroke-width="8"/>
+        <circle cx="40" cy="230" r="9" fill="#e9ebf2"/><circle cx="400" cy="230" r="9" fill="#e9ebf2"/><circle cx="220" cy="95" r="9" fill="#e9ebf2"/>
+        <line x1="220" y1="20" x2="220" y2="80" stroke="#FFD166" stroke-width="5"/><path d="M220 90 L210 72 L230 72z" fill="#FFD166"/>
+        <text x="235" y="40" fill="#FFD166" font-size="22">600 N</text>
+        <text x="20" y="265" fill="#e9ebf2" font-size="22">A</text><text x="405" y="265" fill="#e9ebf2" font-size="22">B</text><text x="235" y="110" fill="#e9ebf2" font-size="22">C</text>
+        <text x="220" y="260" fill="#9aa0b4" font-size="20" text-anchor="middle">4 m</text><text x="110" y="150" fill="#9aa0b4" font-size="20">2.5 m</text>
+      </svg>
+    </div>
+    <div class="col steps" style="justify-content:center">
+      <p class="frag">1. Simetría: $A_y=B_y=300$ N; $\sin\theta=0.6$, $\cos\theta=0.8$</p>
+      <p class="frag">2. Nodo A, $\sum F_y$: $300+0.6F_{AC}=0$ → $F_{AC}=$ <span class="acc">−500 N (C)</span></p>
+      <p class="frag">3. Nodo A, $\sum F_x$: $F_{AB}+0.8F_{AC}=0$ → $F_{AB}=$ <span class="ind">400 N (T)</span></p>
+      <p class="frag">4. Por simetría $F_{BC}=$ <span class="acc">500 N (C)</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · armadura Warren</div>
+  <h2>Cinco nodos, siete barras, 1200 N en B</h2>
+  <div class="row">
+    <div class="col card" style="flex:.9;align-items:center;justify-content:center">
+      <svg viewBox="0 0 520 300" width="520" height="300">
+        <g stroke="#9aa0b4" stroke-width="6"><line x1="40" y1="230" x2="260" y2="230"/><line x1="260" y1="230" x2="480" y2="230"/><line x1="40" y1="230" x2="150" y2="83"/><line x1="150" y1="83" x2="260" y2="230"/><line x1="150" y1="83" x2="370" y2="83"/><line x1="260" y1="230" x2="370" y2="83"/><line x1="370" y1="83" x2="480" y2="230"/></g>
+        <g fill="#e9ebf2" font-size="22"><circle cx="40" cy="230" r="8"/><circle cx="260" cy="230" r="8"/><circle cx="480" cy="230" r="8"/><circle cx="150" cy="83" r="8"/><circle cx="370" cy="83" r="8"/>
+          <text x="20" y="265">A</text><text x="255" y="265">B</text><text x="485" y="265">C</text><text x="135" y="65">D</text><text x="375" y="65">E</text></g>
+        <line x1="260" y1="240" x2="260" y2="282" stroke="#FFD166" stroke-width="5"/><path d="M260 292 L250 274 L270 274z" fill="#FFD166"/><text x="275" y="290" fill="#FFD166" font-size="20">1200 N</text>
+        <text x="140" y="290" fill="#9aa0b4" font-size="18" text-anchor="middle">3 m</text><text x="70" y="140" fill="#9aa0b4" font-size="18">2 m alto</text>
+      </svg>
+    </div>
+    <div class="col steps" style="justify-content:center">
+      <p class="frag">Reacciones: $A_y=C_y=600$ N. Diagonales: $\sin=0.8$, $\cos=0.6$</p>
+      <p class="frag">Nodo A: $F_{AD}=-750$ N (C), $F_{AB}=450$ N (T)</p>
+      <p class="frag">Nodo D, $\sum F_y$: $-0.8F_{AD}-0.8F_{DB}=0$ → $F_{DB}=750$ N (T)</p>
+      <p class="frag">Nodo D, $\sum F_x$: $-0.6F_{AD}+0.6F_{DB}+F_{DE}=0$ → $F_{DE}=$ <span class="acc">−900 N (C)</span></p>
+      <p class="frag soft" style="font-size:24px">Lo demás por simetría. Compruébalo en la demo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Caso aplicado · carga fuera del centro</div>
+  <h2>Warren con 1200 N en el nodo superior D</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:24px"><tr><th>Barra</th><th>Fuerza</th><th>Barra</th><th>Fuerza</th></tr>
+        <tr><td>AB</td><td class="frag ind">675 N (T)</td><td>DE</td><td class="frag acc">450 N (C)</td></tr>
+        <tr><td>BC</td><td class="frag ind">225 N (T)</td><td>BE</td><td class="frag ind">375 N (T)</td></tr>
+        <tr><td>AD</td><td class="frag acc">1125 N (C)</td><td>EC</td><td class="frag acc">375 N (C)</td></tr>
+        <tr><td>DB</td><td class="frag acc">375 N (C)</td><td>Reacciones</td><td class="frag">900 N · 300 N</td></tr></table>
+    </div>
+    <div class="col card dep" style="flex:.7;justify-content:center">
+      <p class="frag">Orden: reacciones → nodo C (2 incógnitas) → E → B → D.</p>
+      <p class="frag">La barra más cargada es la cercana a la carga y al apoyo que más recibe.</p>
+      <p class="frag soft" style="font-size:24px">Compruébalo: en la demo haz clic en D.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s-tr">
+  <h2>Haz clic en un nodo: la carga se mueve y la armadura responde</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-tr" width="940" height="560" style="cursor:pointer"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px;padding:22px 24px">
+      <div class="ctrl"><select id="tr-k" class="sel"></select></div>
+      <div class="ctrl">$P$ <input id="tr-p" type="range" min="0" max="2000" step="100" value="1200"><b id="tr-pv"></b></div>
+      <label style="font-size:22px;display:flex;gap:10px;align-items:center"><input type="checkbox" id="tr-h" style="width:22px;height:22px"> Ocultar fuerzas (predice primero)</label>
+      <p style="font-size:22px"><span class="ind">■</span> tensión · <span class="acc">■</span> compresión · <span class="soft">■</span> cero</p>
+      <p style="font-size:22px" id="tr-r"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.3.1 Miembros de fuerza cero</div>
+  <h2>Dos reglas para encontrar barras que no trabajan</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Regla 1</h3><p style="font-size:26px">Nodo con <b>2 barras no colineales</b> y sin carga: ambas son cero.</p></div>
+    <div class="col card vio" style="border-color:var(--vio)"><h3>Regla 2</h3><p style="font-size:26px">Nodo con <b>3 barras, 2 colineales</b> y sin carga: la tercera es cero.</p></div>
+  </div>
+  <p class="frag">Ejemplo: en la armadura Pratt de la demo, el nodo B cumple la regla 2 → <span class="soft">BE = 0</span>.</p>
+  <p class="frag soft">¿Para qué sirven? Rigidizan y evitan pandeo; con otra carga sí trabajan.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · Pratt</div>
+  <h2>Armadura Pratt con 900 N en C</h2>
+  <div class="row">
+    <div class="col card" style="flex:.9;align-items:center;justify-content:center">
+      <svg viewBox="0 0 520 280" width="520" height="280">
+        <g stroke="#9aa0b4" stroke-width="6"><line x1="40" y1="220" x2="480" y2="220"/><line x1="40" y1="220" x2="187" y2="73"/><line x1="187" y1="73" x2="333" y2="73"/><line x1="333" y1="73" x2="480" y2="220"/><line x1="187" y1="73" x2="187" y2="220"/><line x1="333" y1="73" x2="333" y2="220"/><line x1="187" y1="73" x2="333" y2="220"/></g>
+        <g fill="#e9ebf2" font-size="22"><circle cx="40" cy="220" r="8"/><circle cx="187" cy="220" r="8"/><circle cx="333" cy="220" r="8"/><circle cx="480" cy="220" r="8"/><circle cx="187" cy="73" r="8"/><circle cx="333" cy="73" r="8"/>
+        <text x="20" y="255">A</text><text x="180" y="255">B</text><text x="345" y="255">C</text><text x="485" y="255">D</text><text x="170" y="55">E</text><text x="338" y="55">F</text></g>
+        <line x1="333" y1="230" x2="333" y2="262" stroke="#FFD166" stroke-width="5"/><path d="M333 272 L323 254 L343 254z" fill="#FFD166"/><text x="348" y="275" fill="#FFD166" font-size="20">900 N</text>
+      </svg>
+      <p class="soft" style="font-size:22px">Paneles de 2 m, altura 2 m.</p>
+    </div>
+    <div class="col steps" style="justify-content:center">
+      <p class="frag">$\sum M_A$: $6D_y=900(4)$ → $D_y=600$, $A_y=300$ N</p>
+      <p class="frag">Nodo B (regla 2): $F_{BE}=0$</p>
+      <p class="frag">Nodo A: $F_{AE}=-424.3$ (C), $F_{AB}=300$ (T)</p>
+      <p class="frag">Nodo D: $F_{FD}=-848.5$ (C), $F_{CD}=600$ (T)</p>
+      <p class="frag">Nodo C: $F_{CF}=600$ (T), $F_{EC}=424.3$ (T)</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C06</div>
+  <h2>Armaduras que vas a resolver</h2>
+  <ul><li>Triangulares y Warren de 5 nodos.</li><li>Pratt y Howe: identifica primero los miembros de fuerza cero.</li><li>Tabla final: fuerza, T o C, para cada barra.</li><li>Comprueba tu tabla con la demo.</li></ul>
+</section>
+
+<!-- tiempo: 16 min · caso grúa -->
+<section class="slide" id="s-gr">
+  <h2>Muévelo: la grúa para pacientes</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-gr" width="900" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$W$ <input id="gr-w" type="range" min="200" max="1500" step="50" value="800"><b id="gr-wv"></b></div>
+      <div class="ctrl">$L$ <input id="gr-l" type="range" min="60" max="150" step="5" value="120"><b id="gr-lv"></b></div>
+      <div class="ctrl">$h$ <input id="gr-h" type="range" min="20" max="120" step="5" value="60"><b id="gr-hv"></b></div>
+      <p>Brazo: <b id="gr-b" class="ind"></b></p>
+      <p>Puntal: <b id="gr-s" class="acc"></b></p>
+    </div>
+  </div>
+  <p class="soft frag">¿Qué pasa si el puntal se fija muy cerca del brazo ($h$ pequeño)?</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · el gancho</div>
+  <h2>Grúa: nodo de la punta</h2>
+  <div class="row steps">
+    <div class="col card">
+      <p>Brazo horizontal de 1.2 m; puntal desde 0.6 m abajo en el poste hasta la punta. Paciente de 800 N.</p>
+      <p class="frag">Puntal: $\sin\alpha=\dfrac{0.6}{1.342}=0.447$</p>
+      <p class="frag">$\sum F_y$: $F_p(0.447)=800$ → $F_p=$ <span class="acc">1788.9 N (C)</span></p>
+      <p class="frag">$\sum F_x$: $F_b=F_p\cos\alpha=$ <span class="ind">1600 N (T)</span></p>
+    </div>
+    <div class="col card dep" style="flex:.8">
+      <p class="frag">En general: $F_b=W\dfrac{L}{h}$, $F_p=W\dfrac{\sqrt{L^2+h^2}}{h}$</p>
+      <p class="frag">Con $h=1.2$ m: 800 N y 1131 N.</p>
+      <p class="frag soft">Un puntal más largo baja las fuerzas, pero estorba más.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 14 min · método de secciones -->
+<section class="slide">
+  <div class="kicker">Vistazo · método de secciones</div>
+  <h2>Para una sola barra: corta y toma momentos</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Corta la armadura por <b>3 barras</b> como máximo.</li>
+        <li class="frag">Una de las dos partes está en equilibrio: 3 ecuaciones.</li>
+        <li class="frag">Toma $\sum M$ en el punto donde se cruzan dos de las barras cortadas.</li>
+        <li class="frag">Sale directo la tercera, sin recorrer nodos.</li></ul>
+    </div>
+    <div class="col card dep steps" style="justify-content:center">
+      <p>Warren, $F_{DE}$: corte entre D y E (corta DE, DB, AB).</p>
+      <p class="frag">$\sum M_B$ de la parte izquierda:</p>
+      <p class="frag">$-600(3)-F_{DE}(2)=0$</p>
+      <p class="frag">$F_{DE}=$ <span class="acc">−900 N (C)</span> <span class="ok">✓</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Patrones que conviene recordar</div>
+  <h2>En un puente con carga hacia abajo…</h2>
+  <div class="row">
+    <div class="col card acc"><p>La cuerda <b>superior</b> trabaja a <span class="acc">compresión</span>.</p><p class="soft" style="font-size:24px">Ahí se rompen primero los abatelenguas: pandeo.</p></div>
+    <div class="col card ind"><p>La cuerda <b>inferior</b> trabaja a <span class="ind">tensión</span>.</p><p class="soft" style="font-size:24px">Ahí fallan los pegamentos: se despegan.</p></div>
+    <div class="col card ok"><p>Las fuerzas más grandes están cerca del <b>centro</b> del claro.</p><p class="soft" style="font-size:24px">Como el momento en una viga.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 16 min · tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.65;padding-left:40px">
+    <li>Triángulo del ejemplo con 1000 N en C. $F_{AC}$, $F_{AB}$. <span class="reveal" data-a="AC = 833.3 N (C), AB = 666.7 N (T)">ver</span></li>
+    <li>¿Es simple una armadura de 6 nodos y 9 barras? <span class="reveal" data-a="Sí: 9 = 2(6) − 3">ver</span></li>
+    <li>Warren del ejemplo con 1200 N en D. Reacciones. <span class="reveal" data-a="Ay = 900 N, Cy = 300 N">ver</span></li>
+    <li>Grúa con $W=600$ N, $L=1.0$ m, $h=0.5$ m. Brazo y puntal. <span class="reveal" data-a="Brazo 1200 N (T), puntal 1341.6 N (C)">ver</span></li>
+    <li>Nodo con 2 barras no colineales y sin carga: ¿cuánto valen? <span class="reveal" data-a="Cero las dos">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>Mapa mental de la unidad 2</h2>
+  <svg viewBox="0 0 1420 520" width="1420" height="520">
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <rect x="560" y="220" width="300" height="80" rx="20" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="710" y="268">Cuerpo rígido</text>
+      <g class="frag"><line x1="560" y1="250" x2="360" y2="110" stroke="#2a2e3d" stroke-width="3"/><rect x="120" y="60" width="300" height="80" rx="20" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="270" y="108">Momento y par (S4)</text></g>
+      <g class="frag"><line x1="560" y1="270" x2="360" y2="410" stroke="#2a2e3d" stroke-width="3"/><rect x="120" y="380" width="300" height="80" rx="20" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="270" y="428">Fuerza–par (2.2)</text></g>
+      <g class="frag"><line x1="860" y1="250" x2="1060" y2="110" stroke="#2a2e3d" stroke-width="3"/><rect x="1000" y="60" width="320" height="80" rx="20" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1160" y="108">Equilibrio y apoyos (2.1)</text></g>
+      <g class="frag"><line x1="860" y1="270" x2="1060" y2="410" stroke="#2a2e3d" stroke-width="3"/><rect x="1000" y="380" width="320" height="80" rx="20" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="1160" y="428">Armaduras (2.3)</text></g>
+      <g class="frag"><text x="710" y="360" fill="#9aa0b4" font-size="22">columna · antebrazo · grúa · camilla</text></g>
+    </g>
+  </svg>
+</section>
+
+<!-- laboratorio (bloque aparte, 2 h de taller) · N2 -->
+<section class="slide">
+  <div class="kicker">Taller · N2 · 2 h</div>
+  <h2>N2 · Armadura de abatelenguas</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Construir una armadura Warren de 45 cm, cargarla en el nodo central y comparar qué barras fallan con las fuerzas calculadas por nodos.</p></div>
+    <div class="col card"><h3>Material por equipo</h3>
+      <p style="font-size:24px">20 abatelenguas (15 cm), pistola y barras de silicón, cúter, regla, plumón, 2 mesas o bancos como apoyos, cubeta pequeña con cuerda, agua o pesas, báscula.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-n2">
+  <div class="kicker">Taller · Montaje y simulación</div>
+  <h2>Puente de 3 triángulos por lado (claro de 45 cm)</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-n2" width="940" height="520" style="cursor:pointer"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px;padding:22px 24px">
+      <div class="ctrl">$P$ <input id="n2-p" type="range" min="0" max="100" step="5" value="10"><b id="n2-pv"></b></div>
+      <label style="font-size:22px;display:flex;gap:10px;align-items:center"><input type="checkbox" id="n2-h" style="width:22px;height:22px"> Ocultar fuerzas</label>
+      <p style="font-size:22px">Haz clic en un nodo para mover la carga.</p>
+      <p style="font-size:22px" id="n2-r"></p>
+      <p class="soft" style="font-size:21px">Dos caras iguales unidas por travesaños: cada cara lleva la mitad.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Concepto nuevo</div>
+  <h2>Por qué falla primero la barra a compresión</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="sm"><li>Una barra delgada a compresión se dobla de lado: <span class="acc">pandeo</span>.</li>
+        <li class="frag">Soporta mucho menos a compresión que a tensión.</li>
+        <li class="frag">Más larga o más delgada → pandea antes.</li>
+        <li class="frag">Truco: pega dos abatelenguas en «L» o en «T» en la cuerda superior.</li>
+        <li class="frag">A tensión falla la unión de silicón, no la madera.</li></ul>
+    </div>
+    <div class="col card" style="flex:.7;align-items:center;justify-content:center">
+      <svg viewBox="0 0 300 320" width="300" height="320">
+        <line x1="80" y1="40" x2="80" y2="280" stroke="#9aa0b4" stroke-width="10"/>
+        <path d="M220 40 Q270 160 220 280" fill="none" stroke="#EF476F" stroke-width="10"/>
+        <path d="M220 10 L210 30 L230 30z" fill="#EF476F"/><path d="M220 310 L210 290 L230 290z" fill="#EF476F"/>
+        <text x="80" y="310" fill="#9aa0b4" font-size="20" text-anchor="middle">recta</text><text x="150" y="170" fill="#EF476F" font-size="20">pandeo</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Procedimiento</div>
+  <h2>Pasos con tiempos</h2>
+  <ol style="font-size:25px;line-height:1.45;padding-left:40px">
+    <li><b>Briefing (10 min)</b>: nodos, T y C, pandeo; seguridad con el silicón.</li>
+    <li><b>Predicción (10 min)</b>: en la demo, marca qué barras irán a compresión y la más cargada.</li>
+    <li><b>Armado (45 min)</b>: 2 caras Warren de 3 triángulos (lado 15 cm) y 3 travesaños.</li>
+    <li><b>Carga (30 min)</b>: apoyos en los extremos; cubeta en el nodo central; agrega agua de 0.5 en 0.5 L hasta la falla.</li>
+    <li><b>Análisis (15 min)</b>: masa de falla, barra que falló, comparación con la tabla.</li>
+    <li><b>Debriefing (10 min)</b>: eficiencia = carga de falla / masa del puente.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Resultados esperados</div>
+  <h2>Fuerzas por cara con 10 N en el nodo superior central</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:23px"><tr><th>Barra</th><th>Fuerza (N)</th><th>Tipo</th></tr>
+        <tr><td>Inferior central BC</td><td>8.66</td><td class="ind">T</td></tr>
+        <tr><td>Inferiores AB, CD</td><td>2.89</td><td class="ind">T</td></tr>
+        <tr><td>Superiores EF, FG</td><td>5.77</td><td class="acc">C</td></tr>
+        <tr><td>Diagonales AE, BF, FC, GD</td><td>5.77</td><td class="acc">C</td></tr>
+        <tr><td>Diagonales EB, CG</td><td>5.77</td><td class="ind">T</td></tr></table>
+    </div>
+    <div class="col card dep" style="justify-content:center">
+      <ul class="sm"><li>Reacciones: 5 N en cada apoyo.</li><li>Todo es proporcional: con 100 N, multiplica por 10.</li><li>Cada cara recibe la mitad de la carga total.</li><li>Falla esperada: una barra a compresión cerca del centro.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Antes de entregar</div>
+  <h2>Errores comunes y seguridad</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="sm"><li>Barras que no llegan al nodo: la carga pasa por el silicón.</li><li>Caras distintas: una carga más que la otra.</li><li>Carga fuera del nodo: aparece flexión en una barra.</li><li>Cargar antes de que enfríe el silicón (5 min).</li></ul></div>
+    <div class="col card ok"><h3>Seguridad</h3>
+      <ul class="sm"><li>Silicón caliente: quema; no tocar la punta.</li><li>Cúter siempre hacia afuera del cuerpo.</li><li>Cubeta a poca altura del piso: puede caer.</li><li>Lentes al llevar a la falla: saltan astillas.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Reto y entregable</div>
+  <h2>Reto y reporte de N2</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Reto</h3>
+      <p style="font-size:25px">Concurso de eficiencia: carga de falla / masa del puente.</p>
+      <p class="frag" style="font-size:25px">Antes de cargar, predice la barra que fallará y justifícalo con la tabla.</p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="sm"><li>Diagrama con nodos y barras numeradas.</li><li>Tabla por nodos (a mano) y comparación con el simulador.</li><li>Carga de falla, barra que falló, foto.</li><li>¿Coincidió la predicción? ¿Por qué?</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Armadura: barras de dos fuerzas, solo <span class="ind">T</span> o <span class="acc">C</span>.</li>
+    <li class="frag">Simple: $m=2n-3$; se resuelve por nodos (2 ecuaciones cada uno).</li>
+    <li class="frag">Supón tensión; negativo = compresión.</li>
+    <li class="frag">Fuerza cero: reglas de 2 barras y de 3 barras con 2 colineales.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:16px"><p><b>Próxima semana:</b> repaso y <b>examen del primer parcial</b> (unidades 1 y 2). Examen práctico: equilibrio con dinamómetros.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function arrow(g,x1,y1,x2,y2,col,w){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w||4;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<4)return;const h=Math.min(18,L*.4);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));g.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));g.fill();}
+// Resolver armadura: N {nombre:[x,y]}, M [[a,b]], S [[nodo,'x'|'y']], L {nodo:[fx,fy]}
+function solveTruss(N,M,S,L){
+  const names=Object.keys(N),id={};names.forEach((n,i)=>id[n]=i);const nu=M.length+S.length,ne=2*names.length;
+  const A=Array.from({length:ne},()=>Array(nu+1).fill(0));
+  M.forEach(([p,q],j)=>{const [x1,y1]=N[p],[x2,y2]=N[q],l=Math.hypot(x2-x1,y2-y1),c=(x2-x1)/l,s=(y2-y1)/l;A[2*id[p]][j]+=c;A[2*id[p]+1][j]+=s;A[2*id[q]][j]-=c;A[2*id[q]+1][j]-=s;});
+  S.forEach(([n,d],k)=>{A[2*id[n]+(d==='x'?0:1)][M.length+k]=1;});
+  Object.entries(L).forEach(([n,[fx,fy]])=>{A[2*id[n]][nu]-=fx;A[2*id[n]+1][nu]-=fy;});
+  for(let c=0;c<nu;c++){let p=c;for(let r=c+1;r<ne;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];
+    for(let r=0;r<ne;r++){if(r===c)continue;const f=A[r][c]/A[c][c];if(f)for(let k=c;k<=nu;k++)A[r][k]-=f*A[c][k];}}
+  const x=[];for(let c=0;c<nu;c++)x.push(A[c][nu]/A[c][c]);return {F:x.slice(0,M.length),R:x.slice(M.length)};
+}
+function trussDemo(cv,getT,getP,hidden,out,unit,dec){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height;let ln=null;
+  function geo(){const T=getT();const xs=Object.values(T.N).map(p=>p[0]),ys=Object.values(T.N).map(p=>p[1]);
+    const mx=Math.max(...xs)-Math.min(...xs),my=Math.max(...ys)-Math.min(...ys),k=Math.min((W-160)/mx,(H-200)/(my||1));
+    return {T,k,X:x=>80+(x-Math.min(...xs))*k,Y:y=>H-110-(y-Math.min(...ys))*k};}
+  function draw(){
+    const {T,k,X,Y}=geo();if(!ln||!(ln in T.N))ln=T.def;const P=getP();
+    const r=solveTruss(T.N,T.M,T.S,{[ln]:[0,-P]});const mxF=Math.max(1e-9,...r.F.map(Math.abs));
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    T.M.forEach(([p,q],j)=>{const f=r.F[j],z=Math.abs(f)<1e-6*Math.max(1,P);const col=hidden()?C.soft:z?'#3a3f52':f>0?C.ind:C.acc;
+      g.strokeStyle=col;g.lineWidth=hidden()?6:z?4:4+8*Math.abs(f)/mxF;g.beginPath();g.moveTo(X(T.N[p][0]),Y(T.N[p][1]));g.lineTo(X(T.N[q][0]),Y(T.N[q][1]));g.stroke();});
+    if(!hidden())T.M.forEach(([p,q],j)=>{const f=r.F[j],mx=(X(T.N[p][0])+X(T.N[q][0]))/2,my=(Y(T.N[p][1])+Y(T.N[q][1]))/2;const z=Math.abs(f)<1e-6*Math.max(1,P);
+      const t=z?'0':Math.abs(f).toFixed(dec)+(f>0?' T':' C');g.font='bold 19px Inter,sans-serif';const w=g.measureText(t).width+12;g.fillStyle=C.bg;g.fillRect(mx-w/2,my-14,w,26);g.fillStyle=z?C.soft:f>0?C.ind:C.acc;g.textAlign='center';g.fillText(t,mx,my+6);g.textAlign='left';});
+    Object.entries(T.N).forEach(([n,[x,y]])=>{g.fillStyle=n===ln?C.dep:C.txt;g.beginPath();g.arc(X(x),Y(y),10,0,7);g.fill();g.font='20px Inter,sans-serif';g.fillStyle=C.soft;g.fillText(n,X(x)-24,Y(y)-14);});
+    T.S.forEach(([n,d])=>{if(d!=='y')return;const x=X(T.N[n][0]),y=Y(T.N[n][1]);g.fillStyle=n===T.S[0][0]?C.ind:C.vio;g.beginPath();g.moveTo(x,y+10);g.lineTo(x-18,y+40);g.lineTo(x+18,y+40);g.fill();});
+    if(P>0){const x=X(T.N[ln][0]),y=Y(T.N[ln][1]);arrow(g,x,y-90,x,y-14,C.dep,5);g.fillStyle=C.dep;g.font='20px Inter,sans-serif';g.fillText(P+' '+unit,x+10,y-70);}
+    const ry=r.R.filter((_,k)=>T.S[k][1]==='y');out.innerHTML='Reacciones: '+T.S.filter(s=>s[1]==='y').map((s,k)=>s[0]+'<sub>y</sub> = '+ry[k].toFixed(dec)+' '+unit).join(' · ');
+  }
+  cv.addEventListener('pointerdown',e=>{const {T,X,Y}=geo();const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)*W/b.width,py=(e.clientY-b.top)*H/b.height;
+    let best=null,bd=40;Object.entries(T.N).forEach(([n,[x,y]])=>{const d=Math.hypot(X(x)-px,Y(y)-py);if(d<bd){bd=d;best=n;}});if(best){ln=best;draw();}});
+  return draw;
+}
+const TR={
+  'Warren (ejemplo, m)':{N:{A:[0,0],B:[3,0],C:[6,0],D:[1.5,2],E:[4.5,2]},M:[['A','B'],['B','C'],['A','D'],['D','B'],['D','E'],['B','E'],['E','C']],S:[['A','x'],['A','y'],['C','y']],def:'B'},
+  'Pratt (ejemplo, m)':{N:{A:[0,0],B:[2,0],C:[4,0],D:[6,0],E:[2,2],F:[4,2]},M:[['A','B'],['B','C'],['C','D'],['A','E'],['E','F'],['F','D'],['B','E'],['C','F'],['E','C']],S:[['A','x'],['A','y'],['D','y']],def:'C'},
+  'Triángulo (ejemplo, m)':{N:{A:[0,0],B:[4,0],C:[2,1.5]},M:[['A','B'],['A','C'],['B','C']],S:[['A','x'],['A','y'],['B','y']],def:'C'}};
+(function(){
+  const sel=$('tr-k');Object.keys(TR).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;sel.appendChild(o);});
+  const draw=trussDemo($('cv-tr'),()=>TR[sel.value],()=>+$('tr-p').value,()=>$('tr-h').checked,$('tr-r'),'N',0);
+  const upd=()=>{$('tr-pv').textContent=$('tr-p').value+' N';draw();};
+  ['tr-p','tr-h'].forEach(i=>$(i).addEventListener('input',upd));sel.addEventListener('change',upd);upd();
+})();
+(function(){
+  const h=15*Math.sqrt(3)/2;const B={N:{A:[0,0],B:[15,0],C:[30,0],D:[45,0],E:[7.5,h],F:[22.5,h],G:[37.5,h]},M:[['A','B'],['B','C'],['C','D'],['E','F'],['F','G'],['A','E'],['E','B'],['B','F'],['F','C'],['C','G'],['G','D']],S:[['A','x'],['A','y'],['D','y']],def:'F'};
+  const draw=trussDemo($('cv-n2'),()=>B,()=>+$('n2-p').value,()=>$('n2-h').checked,$('n2-r'),'N',2);
+  const upd=()=>{$('n2-pv').textContent=$('n2-p').value+' N';draw();};['n2-p','n2-h'].forEach(i=>$(i).addEventListener('input',upd));upd();
+})();
+
+// --- Grúa
+(function(){
+  const cv=$('cv-gr'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function draw(){
+    const w=+$('gr-w').value,L=+$('gr-l').value/100,h=+$('gr-h').value/100,Fb=w*L/h,Fp=w*Math.hypot(L,h)/h;
+    $('gr-wv').textContent=w+' N';$('gr-lv').textContent=L.toFixed(2)+' m';$('gr-hv').textContent=h.toFixed(2)+' m';$('gr-b').textContent=Fb.toFixed(0)+' N (T)';$('gr-s').textContent=Fp.toFixed(0)+' N (C)';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const k=330,mx=120,top=80;
+    g.fillStyle=C.soft;g.fillRect(mx-14,top-20,28,460);g.fillRect(40,480,560,16);
+    const tx=mx+L*k,ty=top,sy=top+h*k;const lw=f=>Math.min(22,4+f/150);
+    g.strokeStyle=C.ind;g.lineWidth=lw(Fb);g.beginPath();g.moveTo(mx,ty);g.lineTo(tx,ty);g.stroke();
+    g.strokeStyle=C.acc;g.lineWidth=lw(Fp);g.beginPath();g.moveTo(mx,sy);g.lineTo(tx,ty);g.stroke();
+    g.fillStyle=C.txt;[[mx,ty],[mx,sy],[tx,ty]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,9,0,7);g.fill();});
+    g.strokeStyle=C.txt;g.lineWidth=3;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx,ty+140);g.stroke();
+    g.fillStyle=C.dep;g.fillRect(tx-55,ty+140,110,46);g.fillStyle=C.bg;g.font='bold 22px Inter,sans-serif';g.textAlign='center';g.fillText(w+' N',tx,ty+171);
+    g.font='22px Inter,sans-serif';g.fillStyle=C.ind;g.fillText('brazo '+Fb.toFixed(0)+' N',(mx+tx)/2,ty-18);g.fillStyle=C.acc;g.fillText('puntal '+Fp.toFixed(0)+' N',(mx+tx)/2+40,(sy+ty)/2+40);g.textAlign='left';
+    g.fillStyle=C.soft;g.fillText('h',mx-40,(ty+sy)/2);
+  }
+  ['gr-w','gr-l','gr-h'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+</script>
+</body>
+</html>

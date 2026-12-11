@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 6 · Operadores, control de flujo y un juego en consola</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 6">
+<div id="stage">
+<!-- ===================== CLASE 1 h ===================== -->
+<!-- tiempo: 10 min · Apertura -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 6 · Unidad 2</div>
+  <h1>Todo junto:<br>un <span class="ind">juego</span> en consola</h1>
+  <div class="line"></div>
+  <h3>Operadores · Precedencia · Estructuras de control · Batalla naval o ahorcado</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>2.5 Operadores y precedencia</li><li>Lógica booleana y cortocircuito</li><li>Estructuras de control (repaso)</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li>Matrices: listas de listas</li><li>Módulo <code>random</code></li><li><b>N2</b> Juego en consola</li><li>Entregable: juego en GitHub</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Evaluar expresiones paso a paso</li><li>Tablas de verdad</li><li>Infografía de estructuras de control</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 5</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>¿Qué tipo es <code>(19.4, -99.1)</code>? <span class="reveal" data-a="tuple">ver</span></li>
+    <li><code>{"a": 1}.get("b", 0)</code> <span class="reveal" data-a="0">ver</span></li>
+    <li>¿Qué modo de <code>open</code> borra el archivo? <span class="reveal" data-a='"w"'>ver</span></li>
+    <li>¿Qué tipo trae <code>csv.DictReader</code> en cada campo? <span class="reveal" data-a="str: hay que convertir">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 50 min · 2.5 Operadores -->
+<section class="slide">
+  <div class="kicker">Caso</div>
+  <h2>Una alarma mal escrita no suena</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+# Sonar si hay taquicardia o
+# hipoxemia, salvo en reposo
+alarma = (fc > 120 or spo2 &lt; 90
+          and not reposo)</pre>
+      <p class="frag mini">Con <code>fc = 130</code> y <code>reposo = True</code>: <span class="acc">suena</span>, aunque esté en reposo.</p></div>
+    <div class="col card acc"><h3>¿Por qué?</h3><p class="mini frag"><code>and</code> se evalúa antes que <code>or</code>.</p>
+      <p class="mini frag">Python lee: <code>fc > 120 or (spo2 &lt; 90 and not reposo)</code>.</p>
+      <p class="mini frag ok">Correcto: <code>(fc > 120 or spo2 &lt; 90) and not reposo</code></p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.5 Operadores</div>
+  <h2>Seis familias de operadores</h2>
+  <table>
+    <tr><th>Familia</th><th>Operadores</th><th>Ejemplo → resultado</th></tr>
+    <tr class="frag"><td class="dep">Aritméticos</td><td><code>+ - * / // % **</code></td><td><code>17 % 5 * 2 + 1</code> → 5</td></tr>
+    <tr class="frag"><td class="ind">Comparación</td><td><code>== != &lt; &lt;= > >=</code></td><td><code>3 &lt; 5 &lt; 4</code> → False</td></tr>
+    <tr class="frag"><td class="vio">Lógicos</td><td><code>and or not</code></td><td><code>not (3 &lt; 5) or 0 == 0.0</code> → True</td></tr>
+    <tr class="frag"><td class="ok">Asignación</td><td><code>= += -= *= /=</code></td><td><code>x += 1</code></td></tr>
+    <tr class="frag"><td>Pertenencia</td><td><code>in, not in</code></td><td><code>"a" in "paracetamol"</code> → True</td></tr>
+    <tr class="frag"><td>Identidad</td><td><code>is, is not</code></td><td><code>x is None</code></td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.5 Operadores</div>
+  <h2>Asignación compuesta, pertenencia e identidad</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+x = 5
+x *= 3      # 15
+x -= 4      # 11
+x //= 2     # 5
+fc = [82, 130, 95]
+print(130 in fc, 100 not in fc)   # True True
+print(10 == 10.0)                 # True
+dato = None
+print(dato is None)               # True</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>x op= y</code> equivale a <code>x = x op y</code>.</li>
+      <li class="frag"><code>in</code> funciona con listas, cadenas, conjuntos y claves de diccionarios.</li>
+      <li class="frag"><code>==</code> compara valores; <code>is</code>, si es <b>el mismo objeto</b>.</li>
+      <li class="frag">Usa <code>is</code> solo con <code>None</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.5 Precedencia</div>
+  <h2>De arriba hacia abajo: quién va primero</h2>
+  <div class="row">
+    <div class="col"><table>
+      <tr><th>#</th><th>Operador</th></tr>
+      <tr><td>1</td><td><code>( )</code></td></tr>
+      <tr><td>2</td><td><code>**</code> (por la derecha)</td></tr>
+      <tr><td>3</td><td><code>-x</code> (signo)</td></tr>
+      <tr><td>4</td><td><code>* / // %</code></td></tr>
+      <tr><td>5</td><td><code>+ -</code></td></tr>
+      <tr><td>6</td><td>comparaciones, <code>in</code>, <code>is</code></td></tr>
+      <tr><td>7</td><td><code>not</code> → <code>and</code> → <code>or</code></td></tr></table></div>
+    <div class="col"><ul class="mini">
+      <li>Mismo nivel: de izquierda a derecha (salvo <code>**</code>).</li>
+      <li class="frag"><code>-3 ** 2</code> = <span class="dep">−9</span>: primero la potencia.</li>
+      <li class="frag"><code>7 // 2 ** 2</code> = <span class="dep">1</span>.</li>
+      <li class="frag">En duda, <b>usa paréntesis</b>: se lee mejor.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-ev">
+  <h2>Paso a paso: evalúa como Python</h2>
+  <div style="display:flex;gap:12px;flex-wrap:wrap" id="ev-sel"></div>
+  <div class="card" style="flex:1;justify-content:center;display:flex;flex-direction:column;gap:18px">
+    <div id="ev-expr" style="font-family:monospace;font-size:40px;text-align:center;min-height:60px"></div>
+    <p class="mini soft" id="ev-ctx" style="text-align:center"></p>
+    <div id="ev-hist" style="font-family:monospace;font-size:24px;color:var(--soft);text-align:center"></div>
+  </div>
+  <div style="display:flex;gap:14px;justify-content:center"><button class="btn ok" id="ev-next">Siguiente operación ▶</button><button class="btn" id="ev-reset">Reiniciar</button></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.5 Lógica</div>
+  <h2>Tablas de verdad de <code>and</code>, <code>or</code>, <code>not</code></h2>
+  <div class="row">
+    <div class="col"><table>
+      <tr><th>A</th><th>B</th><th>A and B</th><th>A or B</th><th>not A</th></tr>
+      <tr><td>F</td><td>F</td><td class="acc">F</td><td class="acc">F</td><td class="ok">V</td></tr>
+      <tr><td>F</td><td>V</td><td class="acc">F</td><td class="ok">V</td><td class="ok">V</td></tr>
+      <tr><td>V</td><td>F</td><td class="acc">F</td><td class="ok">V</td><td class="acc">F</td></tr>
+      <tr><td>V</td><td>V</td><td class="ok">V</td><td class="ok">V</td><td class="acc">F</td></tr></table></div>
+    <div class="col"><ul class="mini">
+      <li><code>and</code>: verdadero solo si <b>ambas</b> lo son.</li>
+      <li class="frag"><code>or</code>: verdadero si <b>al menos una</b> lo es.</li>
+      <li class="frag"><b>Cortocircuito</b>: si ya se sabe el resultado, no evalúa el resto.</li>
+      <li class="frag"><code>x != 0 and 10 / x > 2</code> con <code>x = 0</code> → False, sin dividir entre cero.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-tt">
+  <h2>Tócalo: la alarma con paréntesis o sin ellos</h2>
+  <div class="row">
+    <div class="col card" style="gap:16px;justify-content:center">
+      <label class="ctrl"><input type="checkbox" id="tt-a"> <code>fc > 120</code></label>
+      <label class="ctrl"><input type="checkbox" id="tt-b"> <code>spo2 &lt; 90</code></label>
+      <label class="ctrl"><input type="checkbox" id="tt-c"> <code>reposo</code></label>
+      <p class="mini">Sin paréntesis: <b id="tt-r1"></b></p>
+      <p class="mini">Con paréntesis: <b id="tt-r2"></b></p>
+    </div>
+    <div class="col" style="flex:1.5"><table id="tt-t" class="mem"></table></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.5 Estructuras de control</div>
+  <h2>Tres estructuras bastan para cualquier programa</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Secuencia</h3><p class="mini">Una instrucción tras otra.</p><pre class="py xs">
+x = leer()
+y = x * 2
+print(y)</pre></div>
+    <div class="col card dep"><h3>Selección</h3><p class="mini"><code>if/elif/else</code>, <code>match</code>.</p><pre class="py xs">
+if fc > 100:
+    alerta()
+else:
+    ok()</pre></div>
+    <div class="col card ok"><h3>Repetición</h3><p class="mini"><code>while</code>, <code>for</code>.</p><pre class="py xs">
+for f in lecturas:
+    if f > 100:
+        break</pre></div>
+  </div>
+  <p class="frag">Teorema de la programación estructurada: con estas tres se escribe cualquier algoritmo.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.5 Selección múltiple</div>
+  <h2><code>match</code>: elegir entre muchos casos</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+op = input("Opción: ")
+match op:
+    case "1":
+        print("Agregar")
+    case "2" | "3":
+        print("Consultar")
+    case _:
+        print("Opción inválida")</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Desde Python 3.10.</li>
+      <li class="frag"><code>|</code> junta varios casos.</li>
+      <li class="frag"><code>_</code> atrapa todo lo demás (como <code>else</code>).</li>
+      <li class="frag">Útil para menús como la agenda de la S5.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Evalúa <code>not 5 > 3 and 2 == 2 or 7 % 2 == 0</code></h2>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:10px">
+    <li class="frag">Aritmética: <code>7 % 2</code> → <span class="dep">1</span></li>
+    <li class="frag">Comparaciones: <code>5 > 3</code> → True · <code>2 == 2</code> → True · <code>1 == 0</code> → False</li>
+    <li class="frag"><code>not True</code> → False</li>
+    <li class="frag"><code>False and True</code> → False</li>
+    <li class="frag"><code>False or False</code> → <span class="dep">False</span></li>
+  </ol>
+  <p class="frag soft">Compruébalo en Python antes de confiar en tu cabeza.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Escribe la condición de una alerta geriátrica</h2>
+  <p>Alerta si el paciente tiene <b>65 años o más</b> y además <b>SpO₂ &lt; 92</b> o <b>FC &gt; 110</b>.</p>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+    <li class="frag">Traduce cada parte: <code>edad >= 65</code>, <code>spo2 &lt; 92</code>, <code>fc > 110</code>.</li>
+    <li class="frag">«O» agrupa a los signos: <code>(spo2 &lt; 92 or fc > 110)</code>.</li>
+    <li class="frag">«Y además»: <code>edad >= 65 and (spo2 &lt; 92 or fc > 110)</code>.</li>
+    <li class="frag">Prueba: edad 70, SpO₂ 88, FC 80 → <code>True and (True or False)</code> → <span class="dep">True</span>.</li>
+    <li class="frag">Sin paréntesis: edad 40, FC 120 → daría True por error.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · operadores</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li><code>2 + 3 * 4 ** 2 // 5</code> <span class="reveal" data-a="11">ver</span></li>
+    <li><code>10 - 2 ** 3 // 3</code> <span class="reveal" data-a="8">ver</span></li>
+    <li><code>-3 ** 2 + 10 % 4 * 2</code> <span class="reveal" data-a="−5">ver</span></li>
+    <li>Con <code>fc=90, spo2=92, fiebre=True</code>: <code>fc > 100 or spo2 &lt; 94 and not fiebre</code> <span class="reveal" data-a="False">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás de la clase</h2>
+  <ul>
+    <li>Evaluar 8 expresiones paso a paso.</li>
+    <li>Tablas de verdad de 3 alarmas clínicas.</li>
+    <li>Corregir condiciones con paréntesis.</li>
+    <li>Infografía: secuencia, selección y repetición.</li>
+  </ul>
+</section>
+
+<!-- ===================== TALLER 3 h ===================== -->
+<!-- tiempo: 40 min · Herramientas del juego -->
+<section class="slide">
+  <div class="kicker">Taller · Diseño</div>
+  <h2>Todo juego es un ciclo</h2>
+  <svg viewBox="0 0 1420 420" width="1420" height="420">
+    <defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="26" text-anchor="middle" fill="#e9ebf2" stroke-width="3">
+      <rect x="40" y="160" width="230" height="100" rx="16" fill="#1c1f2b" stroke="#9aa0b4"/><text x="155" y="205">Preparar</text><text x="155" y="238" font-size="19" fill="#9aa0b4">tablero, barcos</text>
+      <line x1="275" y1="210" x2="345" y2="210" stroke="#9aa0b4" marker-end="url(#ar6)"/>
+      <rect x="350" y="40" width="230" height="100" rx="16" fill="#1c1f2b" stroke="#4CC9F0"/><text x="465" y="85">Mostrar</text><text x="465" y="118" font-size="19" fill="#9aa0b4">imprimir tablero</text>
+      <rect x="700" y="40" width="230" height="100" rx="16" fill="#1c1f2b" stroke="#FFD166"/><text x="815" y="85">Leer entrada</text><text x="815" y="118" font-size="19" fill="#9aa0b4">input + validar</text>
+      <rect x="700" y="280" width="230" height="100" rx="16" fill="#1c1f2b" stroke="#B392F0"/><text x="815" y="325">Actualizar</text><text x="815" y="358" font-size="19" fill="#9aa0b4">impacto o agua</text>
+      <polygon points="465,270 580,330 465,390 350,330" fill="#1c1f2b" stroke="#EF476F"/><text x="465" y="338">¿Fin?</text>
+      <line x1="585" y1="90" x2="695" y2="90" stroke="#9aa0b4" marker-end="url(#ar6)"/>
+      <line x1="815" y1="145" x2="815" y2="275" stroke="#9aa0b4" marker-end="url(#ar6)"/>
+      <line x1="695" y1="330" x2="585" y2="330" stroke="#9aa0b4" marker-end="url(#ar6)"/>
+      <line x1="465" y1="265" x2="465" y2="145" stroke="#9aa0b4" marker-end="url(#ar6)"/><text x="430" y="215" font-size="20" fill="#EF476F">no</text>
+      <line x1="350" y1="330" x2="275" y2="330" stroke="#9aa0b4"/><text x="315" y="315" font-size="20" fill="#06D6A0">sí</text>
+      <rect x="1040" y="160" width="330" height="100" rx="50" fill="#1c1f2b" stroke="#06D6A0"/><text x="1205" y="205">Ganar o perder</text><text x="1205" y="238" font-size="19" fill="#9aa0b4">mensaje final</text>
+      <path d="M275 330 H230 V400 H1205 V265" fill="none" stroke="#9aa0b4" marker-end="url(#ar6)"/>
+    </g>
+  </svg>
+  <p class="frag">El mismo esqueleto tendrá el juego de Pygame del 2º parcial.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Matrices</div>
+  <h2>Un tablero es una lista de listas</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+TAM = 4
+t = [["~"] * TAM for _ in range(TAM)]
+t[1][2] = "X"            # fila 1, columna 2
+for fila in t:
+    print(" ".join(fila))</pre>
+      <pre class="out sm frag">
+~ ~ ~ ~
+~ ~ X ~
+~ ~ ~ ~
+~ ~ ~ ~</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>t[f][c]</code>: primero la fila, luego la columna.</li>
+      <li class="frag"><span class="acc">Trampa</span>: <code>[["~"] * 4] * 4</code> repite la <b>misma</b> fila 4 veces (alias, S5).</li>
+      <li class="frag"><code>" ".join(fila)</code> une con espacios.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Azar</div>
+  <h2>El módulo <code>random</code></h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+import random
+random.seed(7)               # mismo azar cada vez
+print(random.randint(0, 5))  # entero de 0 a 5
+print(random.choice(["a", "b", "c"]))
+lista = [1, 2, 3, 4]
+random.shuffle(lista)</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>randint(a, b)</code> <b>incluye</b> a <code>b</code> (distinto de <code>range</code>).</li>
+      <li class="frag"><code>seed</code> sirve para probar: mismos barcos siempre.</li>
+      <li class="frag">Quita el <code>seed</code> en la versión final.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>De «C4» a fila y columna</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+def leer_tiro(texto, tam=6):
+    texto = texto.strip().upper()
+    if len(texto) != 2 or not texto[1].isdigit():
+        return None
+    f = ord(texto[0]) - ord("A")
+    c = int(texto[1]) - 1
+    if 0 &lt;= f &lt; tam and 0 &lt;= c &lt; tam:
+        return f, c
+    return None</pre></div>
+    <div class="col"><ol class="steps" style="padding-left:34px;display:flex;flex-direction:column;gap:10px">
+      <li class="frag"><code>"c4 "</code> → <code>"C4"</code></li>
+      <li class="frag"><code>ord("C") - ord("A")</code> = 67 − 65 = <span class="dep">2</span></li>
+      <li class="frag"><code>int("4") - 1</code> = <span class="dep">3</span></li>
+      <li class="frag">Devuelve <code>(2, 3)</code>; <code>"Z9"</code> → <code>None</code></li></ol></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Matrices</div>
+  <h2>Recorrer una matriz con dos <code>for</code></h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+t = [["~", "X", "o"],
+     ["o", "~", "X"],
+     ["~", "~", "~"]]
+impactos = 0
+for f in range(len(t)):
+    for c in range(len(t[f])):
+        if t[f][c] == "X":
+            impactos += 1
+            print("Impacto en", f, c)
+print(impactos)</pre>
+      <pre class="out sm frag">
+Impacto en 0 1
+Impacto en 1 2
+2</pre></div>
+    <div class="col"><ul class="mini">
+      <li>El <code>for</code> de afuera recorre filas; el de adentro, columnas.</li>
+      <li class="frag">Atajo: <code>sum(r.count("X") for r in t)</code> → 2.</li>
+      <li class="frag">Casillas sin disparo: <code>sum(r.count("~") for r in t)</code> → 5.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · matrices</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li><code>m = [[1, 2, 3], [4, 5, 6]]</code>: ¿<code>m[1][0]</code>? <span class="reveal" data-a="4">ver</span></li>
+    <li>Suma de todos los elementos de <code>m</code> <span class="reveal" data-a="21">ver</span></li>
+    <li>¿Qué coordenada es <code>leer_tiro("F6")</code>? <span class="reveal" data-a="(5, 5)">ver</span></li>
+    <li>¿Por qué <code>random.randint(0, 6)</code> falla con <code>TAM = 6</code>? <span class="reveal" data-a="randint incluye el 6 y el índice máximo es 5: IndexError">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide" id="s-bs">
+  <h2>Juégalo: batalla naval y su matriz</h2>
+  <div class="row">
+    <div class="col" style="align-items:center"><div id="bs-grid" style="display:grid;grid-template-columns:repeat(7,72px);gap:6px"></div></div>
+    <div class="col card" style="gap:12px">
+      <p class="mini" id="bs-st"></p>
+      <pre class="out xs" id="bs-mat"></pre>
+      <div style="display:flex;gap:12px"><button class="btn" id="bs-new">Nuevo juego</button><button class="btn dep" id="bs-show">Ver barcos</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 125 min · Práctica N2 -->
+<section class="slide">
+  <div class="kicker">Práctica N2 · taller</div>
+  <h2>N2 · Juego en consola</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3><p class="mini">Integrar variables, operadores, condicionales, ciclos, funciones y colecciones en un juego completo.</p></div>
+    <div class="col card"><h3>Material</h3><p class="mini">PC con Python 3.12 y VS Code · repositorio del portafolio · equipo de 2</p></div>
+    <div class="col card dep"><h3>Entregable</h3><p class="mini">Repo con <code>S06/batalla.py</code> (o <code>ahorcado.py</code>), README con instrucciones y captura</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N2 · Pasos y tiempos</div>
+  <h2>El plan de la práctica</h2>
+  <table>
+    <tr><th>Min</th><th>Paso</th><th>Evidencia</th></tr>
+    <tr><td class="dep">10</td><td>1. Elegir juego y escribir el ciclo en pseudocódigo</td><td>diagrama</td></tr>
+    <tr><td class="dep">20</td><td>2. Tablero: <code>crear_tablero</code> y <code>mostrar</code></td><td>tablero impreso</td></tr>
+    <tr><td class="dep">20</td><td>3. Barcos al azar y <code>leer_tiro</code> con validación</td><td>pruebas con <code>assert</code></td></tr>
+    <tr><td class="dep">30</td><td>4. Ciclo de juego: impacto, agua, repetido, fin</td><td>partida con <code>seed(7)</code></td></tr>
+    <tr><td class="dep">30</td><td>5. Reto: mejora libre</td><td>commit</td></tr>
+    <tr><td class="dep">15</td><td>6. README, captura y prueba entre equipos</td><td>repo en GitHub</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">N2 · Código base (1/2)</div>
+  <h2>Funciones del tablero</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="py xs">
+import random
+
+TAM = 6
+BARCOS = 4
+TIROS = 12
+
+def crear_tablero():
+    return [["~"] * TAM for _ in range(TAM)]
+
+def mostrar(tablero):
+    print("  " + " ".join(str(c + 1) for c in range(TAM)))
+    for f in range(TAM):
+        print(chr(ord("A") + f) + " " + " ".join(tablero[f]))
+
+def colocar_barcos():
+    barcos = set()
+    while len(barcos) &lt; BARCOS:
+        barcos.add((random.randint(0, TAM - 1),
+                    random.randint(0, TAM - 1)))
+    return barcos</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Constantes en MAYÚSCULAS: se cambian en un solo lugar.</li>
+      <li class="frag"><code>chr(65)</code> = <code>"A"</code>: letras de las filas.</li>
+      <li class="frag">Un <code>set</code> de tuplas evita barcos repetidos.</li>
+      <li class="frag">Más <code>leer_tiro</code> del ejemplo resuelto.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N2 · Código base (2/2)</div>
+  <h2>El ciclo del juego</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="py xs" style="font-size:17px">
+random.seed(7)            # quitar al final
+tablero = crear_tablero()
+barcos = colocar_barcos()
+hundidos = 0
+for tiro in range(1, TIROS + 1):
+    mostrar(tablero)
+    pos = leer_tiro(input(f"Tiro {tiro}/{TIROS} (ej. B3): "))
+    while pos is None:
+        pos = leer_tiro(input("Coordenada inválida. Otra vez: "))
+    f, c = pos
+    if tablero[f][c] != "~":
+        print("Ya disparaste ahí")
+    elif pos in barcos:
+        tablero[f][c] = "X"
+        hundidos += 1
+        print("¡Impacto!")
+    else:
+        tablero[f][c] = "o"
+        print("Agua")
+    if hundidos == BARCOS:
+        print(f"¡Ganaste en {tiro} tiros!")
+        break
+else:
+    print("Sin tiros. Barcos en:", sorted(barcos))</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>for … else</code>: el <code>else</code> corre si no hubo <code>break</code>.</li>
+      <li class="frag"><code>pos in barcos</code>: búsqueda en un conjunto.</li>
+      <li class="frag"><code>is None</code>: identidad, no igualdad.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N2 · Salida esperada</div>
+  <h2>Partida de prueba con <code>random.seed(7)</code></h2>
+  <div class="row">
+    <div class="col"><p class="mini">Barcos: A1, C2, D6, E1. Entradas: <code>z9</code>, <code>A1</code>, <code>A1</code>, <code>b2</code>, <code>C2</code>, <code>D6</code>, <code>E1</code>.</p>
+      <table><tr><th>Entrada</th><th>Mensaje</th></tr>
+        <tr><td><code>z9</code></td><td>Coordenada inválida</td></tr><tr><td><code>A1</code></td><td class="ok">¡Impacto!</td></tr>
+        <tr><td><code>A1</code></td><td class="dep">Ya disparaste ahí</td></tr><tr><td><code>b2</code></td><td>Agua</td></tr>
+        <tr><td><code>C2</code>, <code>D6</code>, <code>E1</code></td><td class="ok">¡Impacto! ×3</td></tr></table></div>
+    <div class="col"><pre class="out sm">
+  1 2 3 4 5 6
+A X ~ ~ ~ ~ ~
+B ~ o ~ ~ ~ ~
+C ~ X ~ ~ ~ ~
+D ~ ~ ~ ~ ~ X
+E ~ ~ ~ ~ ~ ~
+F ~ ~ ~ ~ ~ ~
+Tiro 6/12 (ej. B3): ¡Impacto!
+¡Ganaste en 6 tiros!</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N2 · Alternativa</div>
+  <h2>Ahorcado con palabras del área de la salud</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="py xs">
+import random
+PALABRAS = ["estetoscopio", "oximetro", "marcapasos", "jeringa"]
+palabra = random.choice(PALABRAS)
+usadas = set()
+vidas = 6
+while vidas > 0:
+    vista = " ".join(l if l in usadas else "_" for l in palabra)
+    print(vista, "| vidas:", vidas)
+    if "_" not in vista:
+        print("¡Ganaste!")
+        break
+    letra = input("Letra: ").lower()
+    if len(letra) != 1 or not letra.isalpha() or letra in usadas:
+        print("Letra inválida o repetida")
+        continue
+    usadas.add(letra)
+    if letra not in palabra:
+        vidas -= 1
+else:
+    print("Perdiste. Era:", palabra)</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Un <code>set</code> guarda letras usadas.</li>
+      <li class="frag"><code>while … else</code>: pierde si se acaban las vidas.</li>
+      <li class="frag">Mismos requisitos de entrega que batalla naval.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N2 · Errores comunes</div>
+  <h2>Lo que más falla en esta práctica</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores</h3><ul class="mini">
+      <li><code>[["~"]*6]*6</code>: un disparo marca toda la columna</li><li>Confundir fila y columna: <code>t[c][f]</code></li><li><code>randint(0, TAM)</code>: se sale del tablero</li><li>Contar dos veces el mismo impacto</li></ul></div>
+    <div class="col card dep"><h3>Cómo probar</h3><ul class="mini">
+      <li>Usa <code>seed(7)</code> y la partida de la tabla</li><li><code>assert leer_tiro("C4") == (2, 3)</code></li><li><code>assert leer_tiro("Z9") is None</code></li><li>Juega una partida perdida completa</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N2 · Reto final</div>
+  <h2>Mejora tu juego (elige dos)</h2>
+  <ul>
+    <li>Barcos de 2 casillas, horizontales o verticales, sin encimarse.</li>
+    <li>Pista: «el barco más cercano está a <i>d</i> casillas».</li>
+    <li>Dos jugadores por turnos con tableros separados.</li>
+    <li>Guardar en <code>puntajes.csv</code> nombre y tiros usados (S5).</li>
+  </ul>
+  <div class="card ok frag"><p class="mini"><b>README:</b> cómo jugar, cómo correrlo, qué mejoras hiciste y una captura de una partida.</p></div>
+</section>
+
+<!-- tiempo: 15 min · Cierre y preparación del examen -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás del taller</h2>
+  <ul>
+    <li>Recorrer e imprimir matrices con <code>for</code> anidados.</li>
+    <li>Convertir coordenadas texto ↔ índices.</li>
+    <li>Pruebas <code>assert</code> para funciones del juego.</li>
+    <li>Diagrama de flujo de tu propio juego.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">Semana 7</div>
+  <h2>El examen 1 cubre las semanas 1 a 6</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Teórico</h3><ul class="mini"><li>Redes, nube, lenguajes, licencias</li><li>Compilador e intérprete</li><li>Tipos, operadores, precedencia</li></ul></div>
+    <div class="col card ok"><h3>Práctico</h3><ul class="mini"><li>Programa en consola con funciones</li><li>Listas, diccionarios y CSV</li><li>Condicionales y ciclos</li></ul></div>
+  </div>
+  <p class="frag">Repasa los cuadernillos S1–S6 y tus programas del portafolio.</p>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Precedencia: <code>**</code> → <code>* / // %</code> → <code>+ -</code> → comparaciones → <code>not</code> → <code>and</code> → <code>or</code>.</li>
+    <li class="frag">Cortocircuito: <code>and</code>/<code>or</code> paran en cuanto saben.</li>
+    <li class="frag">Secuencia, selección y repetición bastan para todo.</li>
+    <li class="frag">Un juego = preparar + ciclo (mostrar, leer, actualizar, ¿fin?).</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> examen 1, teórico y práctico. Trae tu laptop o usa la del laboratorio.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// --- Evaluación paso a paso (pasos verificados en Python)
+(function(){
+  const P=[
+    {e:'2 + 3 * 4 ** 2 // 5',ctx:'',s:[['4 ** 2','16','** va primero'],['3 * 16','48','* y // mismo nivel: izquierda a derecha'],['48 // 5','9','división entera'],['2 + 9','11','al final la suma']]},
+    {e:'-3 ** 2 + 10 % 4 * 2',ctx:'',s:[['3 ** 2','9','** antes que el signo'],['-9','-9','se aplica el signo'],['10 % 4','2','residuo'],['2 * 2','4','multiplicación'],['-9 + 4','-5','suma']]},
+    {e:'not 5 > 3 and 2 == 2 or 7 % 2 == 0',ctx:'',s:[['7 % 2','1','aritmética primero'],['5 > 3','True','comparaciones'],['2 == 2','True','comparaciones'],['1 == 0','False','comparaciones'],['not True','False','not antes que and'],['False and True','False','and antes que or'],['False or False','False','resultado']]},
+    {e:'fc > 100 or spo2 < 94 and not fiebre',ctx:'fc = 90 · spo2 = 92 · fiebre = True',s:[['fc > 100','False','90 > 100'],['spo2 < 94','True','92 < 94'],['not fiebre','False','not True'],['True and False','False','and antes que or'],['False or False','False','resultado']]}];
+  let p=0,k=0;
+  $('ev-sel').innerHTML=P.map((x,i)=>`<button class="btn" data-i="${i}" style="font-family:monospace;font-size:20px">${esc(x.e)}</button>`).join('');
+  function cur(){let e=P[p].e;for(let j=0;j<k;j++){const [a,b]=P[p].s[j];e=e.replace(a,b);}return e;}
+  function draw(){
+    const e=cur(),nx=P[p].s[k];
+    $('ev-expr').innerHTML=nx?esc(e).replace(esc(nx[0]),`<span style="background:${C.dep}33;border-bottom:4px solid ${C.dep};color:${C.dep}">${esc(nx[0])}</span>`):`<span class="ok">${esc(e)}</span>`;
+    $('ev-ctx').textContent=(P[p].ctx?P[p].ctx+' · ':'')+(nx?'Siguiente: '+nx[2]:'Resultado final');
+    $('ev-hist').innerHTML=P[p].s.slice(0,k).map(([a,b])=>`${esc(a)} → ${esc(b)}`).join(' &nbsp;·&nbsp; ');
+    document.querySelectorAll('#ev-sel .btn').forEach(b=>b.style.background=+b.dataset.i===p?'#2a3350':'');
+  }
+  document.querySelectorAll('#ev-sel .btn').forEach(b=>b.onclick=()=>{p=+b.dataset.i;k=0;draw();});
+  $('ev-next').onclick=()=>{if(k<P[p].s.length){k++;draw();}};$('ev-reset').onclick=()=>{k=0;draw();};draw();
+})();
+
+// --- Tabla de verdad de la alarma
+(function(){
+  const f1=(a,b,c)=>a||(b&&!c),f2=(a,b,c)=>(a||b)&&!c,B=x=>x?'True':'False';
+  function upd(){
+    const a=$('tt-a').checked,b=$('tt-b').checked,c=$('tt-c').checked;
+    const r1=f1(a,b,c),r2=f2(a,b,c);
+    $('tt-r1').textContent=B(r1);$('tt-r1').className=r1?'acc':'ok';$('tt-r2').textContent=B(r2);$('tt-r2').className=r2?'acc':'ok';
+    let s='<tr><th>fc>120</th><th>spo2<90</th><th>reposo</th><th>sin ( )</th><th>con ( )</th></tr>';
+    for(let i=0;i<8;i++){const x=!!(i&4),y=!!(i&2),z=!!(i&1),u=f1(x,y,z),v=f2(x,y,z),on=x===a&&y===b&&z===c;
+      s+=`<tr style="${on?'background:#2a3350;':''}"><td>${x?'V':'F'}</td><td>${y?'V':'F'}</td><td>${z?'V':'F'}</td><td class="${u?'acc':''}">${u?'suena':'—'}</td><td class="${v?'acc':''}">${v?'suena':'—'}${u!==v?' ⚠':''}</td></tr>`;}
+    $('tt-t').innerHTML=s;
+  }
+  ['tt-a','tt-b','tt-c'].forEach(i=>$(i).addEventListener('change',upd));$('tt-a').checked=true;$('tt-c').checked=true;upd();
+})();
+
+// --- Batalla naval jugable
+(function(){
+  const T=6,NB=4,TIR=12;let t,barcos,tiros,hund,fin,ver=false;
+  function nuevo(){t=Array.from({length:T},()=>Array(T).fill('~'));barcos=new Set();while(barcos.size<NB)barcos.add(Math.floor(Math.random()*T)*10+Math.floor(Math.random()*T));tiros=0;hund=0;fin='';ver=false;draw();}
+  function tiro(f,c){if(fin||t[f][c]!=='~')return;tiros++;if(barcos.has(f*10+c)){t[f][c]='X';hund++;}else t[f][c]='o';
+    if(hund===NB)fin=`¡Ganaste en ${tiros} tiros!`;else if(tiros===TIR)fin='Sin tiros: perdiste.';draw();}
+  function draw(){
+    const g=$('bs-grid');let s='<div></div>';for(let c=0;c<T;c++)s+=`<div style="text-align:center;color:${C.soft};font-size:22px">${c+1}</div>`;
+    for(let f=0;f<T;f++){s+=`<div style="color:${C.soft};font-size:22px;line-height:72px;text-align:center">${String.fromCharCode(65+f)}</div>`;
+      for(let c=0;c<T;c++){const v=t[f][c],b=barcos.has(f*10+c);const bg=v==='X'?C.acc:v==='o'?'#2a3350':(ver&&b?C.dep+'55':'#1c1f2b');
+        s+=`<div data-f="${f}" data-c="${c}" style="width:72px;height:72px;border-radius:10px;border:2px solid ${C.line};background:${bg};cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800">${v==='X'?'✕':v==='o'?'·':''}</div>`;}}
+    g.innerHTML=s;g.querySelectorAll('[data-f]').forEach(d=>d.onclick=()=>tiro(+d.dataset.f,+d.dataset.c));
+    $('bs-st').innerHTML=fin?`<b class="dep">${fin}</b>`:`Tiro ${tiros}/${TIR} · impactos <b class="ok">${hund}</b>/${NB}`;
+    $('bs-mat').textContent='tablero =\n'+t.map(r=>' ['+r.map(x=>`"${x}"`).join(', ')+'],').join('\n')+'\nbarcos = {'+[...barcos].sort((a,b)=>a-b).map(x=>`(${Math.floor(x/10)}, ${x%10})`).join(', ')+'}';
+  }
+  $('bs-new').onclick=nuevo;$('bs-show').onclick=()=>{ver=!ver;draw();};nuevo();
+})();
+
+</script>
+</body>
+</html>

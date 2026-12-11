@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 11 · Seguidor y fuentes controladas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lnk{display:block;font-size:23px;padding:10px 16px;border:2px solid #2a2e3d;border-radius:12px;background:#1c1f2b;text-decoration:none;margin-bottom:10px}
+.lnk b{color:#e9ebf2}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 11">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 11 · Unidad 4</div>
+  <h1>Copiar un voltaje,<br><span class="ok">fijar</span> una corriente</h1>
+  <div class="line"></div>
+  <h3>Seguidor de voltaje (amplificador de acoplamiento) · Fuentes controladas</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Efecto de carga y Thévenin</li><li>Seguidor como búfer</li><li>Las 4 fuentes controladas</li><li>Fuente de corriente para un LED</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li><b>N10</b> Búfer de sensor y fuente de corriente</li><li>LEDs de 3 colores con la misma corriente</li><li>Transimpedancia (oxímetro)</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Esquema de las 4 fuentes controladas</li><li>Problemas de carga</li><li>Diseño de una fuente de corriente</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>El termómetro marca otra cosa en cuanto lo conectas</h2>
+  <div class="row">
+    <div class="col card">
+      <p style="font-size:27px">Termistor de 10 kΩ y resistencia de 10 kΩ a 5 V: a 25 °C da <b class="ok">2.50 V</b>.</p>
+      <p class="frag" style="font-size:27px">Lo conectas al inversor de S10 (entrada de 10 kΩ)…</p>
+      <p class="frag" style="font-size:27px">…y ahora mide <b class="acc">1.67 V</b>: un tercio menos.</p>
+      <p class="frag soft" style="font-size:24px">Para el sistema, la temperatura «cambió» varios grados sin que nada se calentara.</p>
+    </div>
+    <div class="col">
+      <ul style="font-size:28px">
+        <li>La etapa siguiente le <b>roba corriente</b> al sensor.</li>
+        <li class="frag">Solución 1: un búfer que no pida corriente.</li>
+        <li class="frag">Solución 2: para alimentar un LED, controlar la <b>corriente</b>, no el voltaje.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 40 min · 4.3 seguidor de voltaje -->
+<!-- 4 Efecto de carga -->
+<section class="slide">
+  <div class="kicker">4.3 Efecto de carga</div>
+  <h2>Todo sensor tiene una resistencia escondida</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:27px">Visto desde su salida, un divisor es una fuente $V_{th}$ con $R_{th}$ en serie:</p>
+      <p class="frag" style="font-size:27px">$V_{th}=V\frac{R_2}{R_1+R_2}$ · $R_{th}=R_1\parallel R_2$</p>
+      <p class="frag big">$$V_L=V_{th}\frac{R_L}{R_{th}+R_L}$$</p>
+      <p class="frag" style="font-size:27px">Error pequeño solo si $R_L\gg R_{th}$ (regla: 10 veces o más da ≤ 9 %).</p>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <h3>El gancho, con números</h3>
+      <p style="font-size:26px">$V_{th}=2.5$ V, $R_{th}=10\parallel10=5$ kΩ</p>
+      <p style="font-size:26px">$R_L=10$ kΩ: $2.5\cdot\frac{10}{15}=$ <b class="acc">1.67 V</b></p>
+      <p style="font-size:26px">$R_L=1$ MΩ: <b class="ok">2.49 V</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Demo carga -->
+<section class="slide">
+  <h2>Muévelo: carga el divisor, luego ponle un búfer</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-ld" width="900" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="bar3"><button class="btn" id="ld-b">Sin búfer</button></div>
+      <div class="ctrl">$R_L$ <input id="ld-r" type="range" min="0" max="8" value="2"><b id="ld-rv"></b></div>
+      <p style="font-size:25px">$V_L$ = <b id="ld-v" class="dep"></b> · error <b id="ld-e"></b></p>
+      <p style="font-size:22px" id="ld-msg" class="soft"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Seguidor -->
+<section class="slide">
+  <div class="kicker">4.3 Seguidor de voltaje o amplificador de acoplamiento</div>
+  <h2>Ganancia 1, pero la corriente la pone otro</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Lo que ve el sensor</span>
+      <p style="font-size:26px">Una entrada + con $R_{in}$ de MΩ: casi no entrega corriente.</p></div>
+    <div class="col card ind"><span class="tag ind">Lo que ve la carga</span>
+      <p style="font-size:26px">Una fuente de $v_{in}$ con $R_{out}\approx0$: la corriente sale de los ±12 V.</p></div>
+    <div class="col card dep"><span class="tag dep">El precio</span>
+      <p style="font-size:26px">Salida ≤ +10.5 V, corriente ≤ 20 mA (LM358) y un op-amp más.</p></div>
+  </div>
+  <p class="frag big" style="text-align:center">El seguidor no amplifica voltaje: amplifica <span class="ok">corriente</span> y <span class="ok">potencia</span>.</p>
+</section>
+
+<!-- 7 Ejemplo resuelto divisor -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · el montaje 1 de N10</div>
+  <h2>Divisor 10 k / 10 k a 12 V con una carga de 1 kΩ</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Sin carga: $V=6.0$ V; $R_{th}=5$ kΩ</p>
+      <p class="frag">2. Con 1 kΩ: $6\cdot\frac{1}{5+1}=$ <b class="acc">1.0 V</b> (−83 %)</p>
+      <p class="frag">3. Con seguidor: <b class="ok">6.0 V</b>, $I_L=6$ mA</p>
+      <p class="frag">4. La carga disipa $6^2/1\text{ k}=$ <b class="dep">36 mW</b>; el LM358 entrega 6 mA</p>
+    </div>
+    <div class="col card ind frag" style="flex:.8;justify-content:center">
+      <p style="font-size:26px">¿De dónde salen los 6 mA? Del pin 8 (+12 V). El op-amp disipa $(12-6)\times6\text{ mA}=$ <b class="dep">36 mW</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Zener + seguidor -->
+<section class="slide">
+  <div class="kicker">4.3 Aplicación · referencia Zener de S4</div>
+  <h2>El Zener da el voltaje; el seguidor, la corriente</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:26px">Zener 5.1 V con $R_S=1$ kΩ desde 12 V: $I=(12-5.1)/1\text{ k}=6.9$ mA.</p>
+      <p class="frag" style="font-size:26px">Carga de 330 Ω: pide $5.1/330=15.5$ mA &gt; 6.9 mA.</p>
+      <p class="frag" style="font-size:26px">El Zener se apaga: $V=12\frac{330}{1330}=$ <b class="acc">2.98 V</b>.</p>
+      <p class="frag" style="font-size:26px">Con seguidor: el Zener ve MΩ y la carga recibe <b class="ok">5.1 V</b> y 15.5 mA.</p>
+    </div>
+    <div class="col card dep frag" style="flex:.75;justify-content:center">
+      <h3>Revisa potencias</h3>
+      <p style="font-size:24px">$R_S$: $6.9^2\times1\text{ k}=$ 48 mW · Zener: $5.1\times6.9$ = 35 mW</p>
+      <p style="font-size:24px">Op-amp: $(12-5.1)\times15.5$ mA = <b class="dep">107 mW</b> (bien para el LM358 a temperatura ambiente)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Cuándo usar -->
+<section class="slide">
+  <div class="kicker">4.3 ¿Cuándo hace falta un búfer?</div>
+  <h2>Compara $R_{th}$ de la fuente con $R_L$ de la carga</h2>
+  <table style="font-size:26px">
+    <tr><th>Fuente</th><th>$R_{th}$</th><th>Carga</th><th>¿Búfer?</th></tr>
+    <tr class="frag"><td>Divisor de 10 k / 10 k</td><td>5 kΩ</td><td>multímetro (10 MΩ)</td><td class="ok">no</td></tr>
+    <tr class="frag"><td>Termistor + 10 kΩ</td><td>≈ 5 kΩ</td><td>inversor de 10 kΩ</td><td class="acc">sí</td></tr>
+    <tr class="frag"><td>Termistor + 10 kΩ</td><td>≈ 5 kΩ</td><td>ADC de Arduino (pide ≤ 10 kΩ)</td><td class="dep">conviene</td></tr>
+    <tr class="frag"><td>Electrodo de ECG</td><td>10–100 kΩ</td><td>amplificador de diferencia</td><td class="acc">sí (→ INA, S12)</td></tr>
+    <tr class="frag"><td>Salida de otro op-amp</td><td>≈ 0</td><td>cualquiera de kΩ</td><td class="ok">no</td></tr>
+  </table>
+</section>
+
+<!-- 10 Cuadernillo 4.3 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 4.3</div>
+  <h2>Problemas de carga y búfer</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Thévenin de un divisor y voltaje con carga</li>
+      <li>Error en % y cuándo poner búfer</li>
+      <li>Corriente y potencia que da el op-amp</li>
+      <li>Zener con y sin seguidor</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué es útil un amplificador de ganancia 1?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 45 min · 4.4 fuentes controladas -->
+<!-- 11 Cuatro fuentes -->
+<section class="slide">
+  <div class="kicker">4.4 Fuentes controladas</div>
+  <h2>Cuatro combinaciones de entrada y salida</h2>
+  <table style="font-size:25px">
+    <tr><th>Fuente</th><th>Entrada → salida</th><th>Ganancia (unidades)</th><th>Circuito con op-amp</th><th>Uso biomédico</th></tr>
+    <tr class="frag"><td class="ind">VCVS</td><td>V → V</td><td>$A_v$ (V/V)</td><td>no inversor (S10)</td><td>amplificar un sensor</td></tr>
+    <tr class="frag"><td class="ok">VCCS</td><td>V → I</td><td>$g_m=1/R_E$ (A/V)</td><td>op-amp + BJT, Howland</td><td>LED de oxímetro, estimulador</td></tr>
+    <tr class="frag"><td class="dep">CCVS</td><td>I → V</td><td>$R_f$ (V/A, Ω)</td><td>transimpedancia</td><td>fotodiodo del oxímetro</td></tr>
+    <tr class="frag"><td class="vio">CCCS</td><td>I → I</td><td>$A_i$ (A/A)</td><td>espejo de corriente</td><td>polarizar sensores</td></tr>
+  </table>
+  <p class="frag soft">La VCCS la vemos a fondo y la armamos; las otras tres, con un ejemplo cada una.</p>
+</section>
+
+<!-- 12 ¿Por qué corriente? -->
+<section class="slide">
+  <div class="kicker">4.4 ¿Por qué controlar la corriente?</div>
+  <h2>El brillo de un LED depende de su corriente, no de su voltaje</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>Con una resistencia (S3): $I=(V-V_F)/R$ cambia con el color y la temperatura.</li>
+        <li class="frag">Rojo (1.9 V) y azul (3.1 V) con 5 V y 220 Ω: <b>14.1</b> contra <b>8.6 mA</b>.</li>
+        <li class="frag">En un oxímetro, la medición depende de que la luz sea <span class="dep">constante</span>.</li>
+        <li class="frag">Una VCCS da la misma corriente a cualquier LED.</li>
+      </ul>
+    </div>
+    <div class="col card ok frag" style="flex:.7;justify-content:center">
+      <p class="big" style="text-align:center">$$I_L=\frac{V_{in}}{R_E}$$</p>
+      <p style="font-size:24px;text-align:center">sin $V_F$, sin $R_{LED}$, sin β</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 VCCS op-amp + BJT -->
+<section class="slide">
+  <div class="kicker">4.4 Fuente de corriente controlada por voltaje</div>
+  <h2>El op-amp ajusta la base hasta que $V_E=V_{in}$</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 660 480" width="660" height="480">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none">
+        <path d="M40 180 H150 M150 300 H120 V395 H545 V262 H470 M470 370 V420 M470 270 V250 M470 140 V110 M470 40 V60 M340 240 H420"/>
+        <path d="M470 400 V420 M470 440 V460"/></g>
+      <path d="M150 140 V340 L340 240 Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/>
+      <text x="160" y="190" fill="#e9ebf2" font-size="28">+</text><text x="160" y="310" fill="#e9ebf2" font-size="28">−</text>
+      <g stroke="#e9ebf2" stroke-width="4" fill="none"><path d="M420 205 V275"/><path d="M420 225 L470 195 V140"/><path d="M420 255 L470 285 V270"/></g>
+      <path d="M458 278 L470 285 L456 290" fill="#e9ebf2"/>
+      <rect x="450" y="270" width="40" height="100" rx="6" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="400" y="330" fill="#4CC9F0" font-size="22">R_E</text>
+      <path d="M450 60 L490 60 L470 100 Z M450 100 H490" fill="#EF476F" stroke="#EF476F" stroke-width="3"/><text x="505" y="90" fill="#EF476F" font-size="22">LED (carga)</text>
+      <rect x="455" y="100" width="30" height="40" fill="none"/>
+      <text x="440" y="32" fill="#EF476F" font-size="22">+12 V</text>
+      <text x="30" y="165" fill="#4CC9F0" font-size="24">V_in</text><text x="555" y="245" fill="#06D6A0" font-size="22">V_E = V_in</text>
+      <path d="M455 420 H485 M460 430 H480 M466 440 H474" stroke="#9aa0b4" stroke-width="3"/>
+      <text x="350" y="225" fill="#9aa0b4" font-size="20">base</text>
+    </svg></div>
+    <div class="col">
+      <p class="frag" style="font-size:26px">1. Realimentación desde el emisor a la entrada −</p>
+      <p class="frag" style="font-size:26px">2. Regla 1: $V_E=V_{in}$</p>
+      <p class="frag" style="font-size:26px">3. $I_E=V_{in}/R_E$; $I_C\approx I_E$ (β grande)</p>
+      <p class="frag" style="font-size:26px">4. El LED está en el colector: su voltaje <b>no aparece</b> en la cuenta</p>
+      <p class="frag" style="font-size:26px">El op-amp entrega solo $I_B=I_C/\beta$ (≈ 0.1 mA).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Demo VCCS -->
+<section class="slide">
+  <h2>Muévelo: misma corriente, cualquier LED… hasta un límite</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><canvas id="cv-cs" width="840" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="bar3"><button class="btn sel" data-c="0">Rojo</button><button class="btn" data-c="1">Verde</button><button class="btn" data-c="2">Azul</button></div>
+      <div class="ctrl">LEDs en serie <input id="cs-n" type="range" min="1" max="4" value="1"><b id="cs-nv"></b></div>
+      <div class="ctrl">$V_{in}$ <input id="cs-v" type="range" min="0" max="182" value="100"><b id="cs-vv"></b></div>
+      <p style="font-size:23px" id="cs-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Ejemplo resuelto VCCS -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · fuente para el LED del monitor</div>
+  <h2>10 mA con $V_{in}=1$ V, alimentación de 12 V</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $R_E=1\text{ V}/10\text{ mA}=$ <b class="dep">100 Ω</b>; $P_{R_E}=10$ mW</p>
+      <p class="frag">2. LED rojo: $V_{CE}=12-1.9-1=$ <b>9.1 V</b> → $P_Q=$ <b class="dep">91 mW</b></p>
+      <p class="frag">3. LED azul: $V_{CE}=7.9$ V → $P_Q=79$ mW</p>
+      <p class="frag">4. 2N3904 aguanta 625 mW: <b class="ok">sobra</b>; el LED recibe 10 mA en ambos casos</p>
+    </div>
+    <div class="col card ind frag" style="flex:.8;justify-content:center">
+      <h3>Lo que no te dice la fórmula</h3>
+      <p style="font-size:25px">El transistor se «come» el voltaje que el LED no usa. Con más corriente o más voltaje de fuente, calcula siempre $P_Q=V_{CE}\,I_C$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Rango de cumplimiento -->
+<section class="slide">
+  <div class="kicker">4.4 Rango de cumplimiento</div>
+  <h2>La fuente funciona mientras el transistor no se sature</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$V_{carga,max}=V_{CC}-V_{CE(sat)}-V_{in}$$</p>
+      <p class="frag" style="font-size:26px">Con 12 V, 0.2 V y $V_{in}=1.82$ V: <b class="dep">9.98 V</b> de carga como máximo.</p>
+      <p class="frag" style="font-size:26px">3 LEDs azules = 9.3 V: <span class="ok">caben</span>. 4 = 12.4 V: <span class="acc">no</span>, la corriente cae.</p>
+    </div>
+    <div class="col card acc frag" style="flex:.8;justify-content:center">
+      <h3>Al salirse del rango</h3>
+      <p style="font-size:25px">El transistor se satura, la regla 1 deja de cumplirse y el op-amp se va a +10.5 V intentando subir la corriente.</p>
+      <p class="soft" style="font-size:22px">Lo verás en N10 al agregar LEDs en serie.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Howland -->
+<section class="slide">
+  <div class="kicker">4.4 VCCS para cargas a tierra</div>
+  <h2>La fuente de Howland empuja y jala corriente</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>Cuatro resistencias apareadas y un op-amp (como el restador).</li>
+        <li class="frag">Con $R_2/R_1=R_4/R_3$: $I_L=-V_{in}/R_3$ en ambos sentidos.</li>
+        <li class="frag">La carga va a tierra, no a la fuente.</li>
+        <li class="frag">Se usa para inyectar corriente alterna en mediciones de bioimpedancia.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <p style="font-size:25px">Igual que el restador de S9: si las resistencias no están apareadas, la corriente depende de la carga.</p>
+      <p style="font-size:25px">Ejemplo de Falstad: <i>Howland Current Source</i> (enlace en el laboratorio).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Transimpedancia -->
+<section class="slide">
+  <div class="kicker">4.4 Fuente de voltaje controlada por corriente</div>
+  <h2>Transimpedancia: la corriente del fotodiodo se vuelve voltaje</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:26px">Fotodiodo a la entrada − (tierra virtual) y $R_f$ de realimentación:</p>
+      <p class="big">$$v_{out}=-I_{ph}\,R_f$$</p>
+      <p class="frag" style="font-size:26px">El fotodiodo queda a 0 V: su corriente es proporcional a la luz.</p>
+      <p class="frag" style="font-size:26px">Así se mide la luz que atraviesa el dedo en un oxímetro.</p>
+    </div>
+    <div class="col card dep frag" style="flex:.85;justify-content:center">
+      <h3>Ejemplo · oxímetro</h3>
+      <p style="font-size:25px">$I_{ph}=10$ µA, $R_f=100$ kΩ → <b class="dep">−1.0 V</b></p>
+      <p style="font-size:25px">$I_{ph}=2$ µA, $R_f=470$ kΩ → <b class="dep">−0.94 V</b></p>
+      <p style="font-size:25px">¿$R_f$ para 2 V con 4 µA? <span class="reveal" data-a="500 kΩ → 470 kΩ (1.88 V)">ver</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 CCCS -->
+<section class="slide">
+  <div class="kicker">4.4 Fuente de corriente controlada por corriente</div>
+  <h2>El espejo de corriente copia una corriente</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>Dos transistores gemelos con las bases unidas.</li>
+        <li class="frag">Uno conectado como diodo fija $V_{BE}$ con $I_{ref}$.</li>
+        <li class="frag">El otro, con el mismo $V_{BE}$, conduce la misma corriente: $I_{out}\approx I_{ref}$.</li>
+        <li class="frag">Está dentro de todos los op-amps: es la fuente de cola de S8.</li>
+      </ul>
+    </div>
+    <div class="col card vio" style="flex:.7;justify-content:center;border-color:#B392F0">
+      <p style="font-size:25px">$I_{ref}=(12-0.7)/11.3\text{ k}=$ <b class="dep">1 mA</b> → la salida copia 1 mA a la carga.</p>
+      <p class="soft" style="font-size:22px">Discretos funciona mal: los transistores no son idénticos ni están a la misma temperatura.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Cuadernillo 4.4 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 4.4</div>
+  <h2>Esquema de las cuatro fuentes y diseño de una VCCS</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Esquema: VCVS, VCCS, CCVS, CCCS con unidades</li>
+      <li>Diseñar $R_E$ para una corriente dada</li>
+      <li>$P_Q$, $P_{R_E}$ y rango de cumplimiento</li>
+      <li>Transimpedancia para un fotodiodo</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>En la VCCS, ¿quién controla la corriente: la carga o $V_{in}$? ¿Hasta cuándo?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · ejercicios y cierre -->
+<!-- 21 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Divisor 10 k / 4.7 k a 9 V: $V$ sin carga y con 2.2 kΩ. <span class="reveal" data-a="2.88 V; 1.17 V">ver</span></li>
+    <li>VCCS: ¿$R_E$ para 15 mA con $V_{in}=1.5$ V? <span class="reveal" data-a="100 Ω">ver</span></li>
+    <li>Con 12 V y $V_{in}=1$ V, ¿voltaje máximo de la carga? <span class="reveal" data-a="10.8 V (con V_CE(sat) = 0.2 V)">ver</span></li>
+    <li>Divisor 10 k / 10 k cargado con 100 kΩ: ¿error? <span class="reveal" data-a="R_th = 5 kΩ → 4.8 %">ver</span></li>
+  </ol>
+</section>
+
+<!-- 22 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>3 LEDs rojos (1.9 V) en serie, 15 mA, $V_{in}=1.5$ V, 12 V: $V_{CE}$ y $P_Q$. <span class="reveal" data-a="4.8 V; 72 mW">ver</span></li>
+    <li>Fotodiodo de 5 µA con $R_f=220$ kΩ. ¿$v_{out}$? <span class="reveal" data-a="−1.1 V">ver</span></li>
+    <li>Seguidor que alimenta 470 Ω con 4.7 V. ¿Corriente y potencia en el op-amp con +12 V? <span class="reveal" data-a="10 mA; 73 mW">ver</span></li>
+    <li>¿Qué fuente controlada es el no inversor? ¿Y su ganancia en unidades? <span class="reveal" data-a="VCVS; V/V">ver</span></li>
+  </ol>
+</section>
+
+<!-- 23 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Carga: $V_L=V_{th}R_L/(R_{th}+R_L)$; búfer si $R_L$ no es ≫ $R_{th}$.</li>
+    <li class="frag">El seguidor da ganancia 1 de voltaje y mucha de corriente.</li>
+    <li class="frag">VCCS: $I=V_{in}/R_E$ sin importar el LED, dentro del rango de cumplimiento.</li>
+    <li class="frag">Transimpedancia: $v=-IR_f$, la entrada del oxímetro.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> comparador con histéresis y amplificador de instrumentación. Trae 2 LM358, 7 resistencias de 10 kΩ y un preset de 10 kΩ.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N10 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N10 (sub. P10; nueva)</div>
+  <h2>N10 · Seguidor y fuentes controladas</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Medir el efecto de carga en un divisor (y un termistor) con y sin seguidor, y construir una fuente de corriente controlada por voltaje que dé la misma corriente a LEDs de distinto color.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz + amperímetro en serie</td></tr>
+        <tr><td>0:15–0:40</td><td>Efecto de carga sin y con búfer</td></tr>
+        <tr><td>0:40–1:15</td><td>VCCS con LEDs de 3 colores</td></tr>
+        <tr><td>1:15–1:45</td><td>Cumplimiento y transimpedancia</td></tr>
+        <tr><td>1:45–2:00</td><td>Cierre: calculado / simulado / medido</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Concepto amperímetro -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · medir corriente sin romper nada</div>
+  <h2>El amperímetro va en serie, entre el LED y el colector</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>Apaga, abre el circuito entre el cátodo del LED y el colector.</li>
+        <li class="frag">Punta roja en <b>mA</b>, rango 200 mA; conecta en el hueco.</li>
+        <li class="frag">Alternativa sin abrir: mide $V_{R_E}$ y divide entre 100 Ω.</li>
+        <li class="frag">Las dos lecturas deben coincidir (difieren en $I_B$, ≈ 1 %).</li>
+        <li class="frag acc">Nunca pongas el amperímetro en paralelo con el LED o con la fuente.</li>
+      </ul>
+    </div>
+    <div class="col card dep" style="flex:.75;justify-content:center">
+      <h3>LEDs de tu kit (aprox.)</h3>
+      <table style="font-size:24px"><tr><td>Rojo</td><td>1.8–2.0 V</td></tr><tr><td>Verde</td><td>2.1–3.1 V</td></tr><tr><td>Azul / blanco</td><td>2.9–3.3 V</td></tr><tr><td>Máximo</td><td>20 mA</td></tr></table>
+      <p class="soft" style="font-size:21px">Mide el tuyo con la prueba de diodo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montaje 1 -->
+<section class="slide">
+  <div class="kicker">Montaje 1 · 0:15–0:40</div>
+  <h2>Efecto de carga: divisor, termistor y búfer</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:25px;line-height:1.55;padding-left:34px">
+        <li>Divisor 10 k / 10 k desde +12 V. Mide $V$ sin carga.</li>
+        <li>Carga de 1 kΩ directo al divisor. Mide $V_L$.</li>
+        <li>Seguidor (LM358 ±12 V) entre divisor y carga. Mide $V_L$ y $I_L$.</li>
+        <li>Cambia la resistencia de abajo por el NTC: repite con la mano sobre el termistor.</li>
+      </ol>
+    </div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Condición</th><th>Esperado</th></tr>
+        <tr><td>Sin carga</td><td>6.00 V</td></tr><tr><td>1 kΩ directo</td><td>1.00 V</td></tr>
+        <tr><td>1 kΩ con seguidor</td><td>6.00 V, 6 mA</td></tr><tr><td>Potencia de la carga</td><td>36 mW</td></tr>
+        <tr><td>NTC a 25 °C con seguidor</td><td>6.0 V → baja al calentar</td></tr>
+      </table>
+      <p class="soft" style="font-size:21px">NTC: $P=6^2/10\text{ k}=3.6$ mW → se autocalienta ≈ 2 °C. En S12 lo alimentamos con menos voltaje.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Montaje 2 -->
+<section class="slide">
+  <div class="kicker">Montaje 2 · 0:40–1:15</div>
+  <h2>VCCS: la misma corriente para rojo, verde y azul</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.5;padding-left:34px">
+        <li>$V_{in}$: potenciómetro de 10 kΩ en serie con 56 kΩ desde +12 V (0 a 1.82 V).</li>
+        <li>Pin 3 ← $V_{in}$; pin 1 → base del 2N3904; pin 2 ← emisor.</li>
+        <li>$R_E=100$ Ω a GND; LED del colector a +12 V.</li>
+        <li>Para $V_{in}=0.5$, 1.0 y 1.5 V mide $I$ con rojo, verde y azul.</li>
+      </ol>
+    </div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>$V_{in}$</th><th>$I$ (los 3)</th><th>$V_{CE}$ rojo / azul</th><th>$P_Q$ máx.</th></tr>
+        <tr><td>0.5 V</td><td>5 mA</td><td>9.6 / 8.4 V</td><td>48 mW</td></tr>
+        <tr><td>1.0 V</td><td>10 mA</td><td>9.1 / 7.9 V</td><td>91 mW</td></tr>
+        <tr><td>1.5 V</td><td>15 mA</td><td>8.6 / 7.4 V</td><td>129 mW</td></tr>
+        <tr><td>1.82 V</td><td>18.2 mA</td><td>8.3 / 7.1 V</td><td>151 mW</td></tr>
+      </table>
+      <p class="soft" style="font-size:21px">El tope de 1.82 V protege al LED (≤ 20 mA). $P_{R_E}\le33$ mW.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Hora extendida -->
+<section class="slide">
+  <div class="kicker">Hora extendida · 1:15–1:45</div>
+  <h2>Rompe la fuente a propósito y luego mide luz</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Cumplimiento</span>
+      <ol style="font-size:23px;line-height:1.5;padding-left:30px">
+        <li>$V_{in}=1.82$ V; pon 1, 2, 3 y 4 LEDs azules en serie.</li>
+        <li>Mide $I$ y la salida del op-amp (pin 1).</li>
+      </ol>
+      <p style="font-size:23px">Esperado: 18.2 mA con 1–3; con 4 cae y el pin 1 se va a ≈ 10.5 V.</p></div>
+    <div class="col card dep"><span class="tag dep">Transimpedancia (oxímetro)</span>
+      <ol style="font-size:23px;line-height:1.5;padding-left:30px">
+        <li>Fotodiodo (o LED rojo usado al revés) del pin 6 a GND; $R_f=1$ MΩ de 6 a 7; pin 5 a GND.</li>
+        <li>Ilumínalo con el LED de la VCCS; pon tu dedo en medio.</li>
+      </ol>
+      <p style="font-size:23px">Esperado: cientos de mV que bajan con el dedo; con un LED como sensor, decenas de mV.</p></div>
+  </div>
+</section>
+
+<!-- L6 Resultados -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados</div>
+  <h2>Tabla de N10: calculado, simulado y medido</h2>
+  <table style="font-size:25px">
+    <tr><th>Magnitud</th><th>Calculado</th><th>Simulado (Falstad)</th><th>Medido</th></tr>
+    <tr><td>$V_L$ sin búfer (1 kΩ)</td><td>1.00 V</td><td>1.00 V</td><td></td></tr>
+    <tr><td>$V_L$ con búfer</td><td>6.00 V</td><td>6.00 V</td><td></td></tr>
+    <tr><td>$I$ con $V_{in}=1$ V</td><td>10.0 mA</td><td>9.90 mA ($I_C$)</td><td></td></tr>
+    <tr><td>$I$ rojo / verde / azul</td><td>iguales</td><td>iguales</td><td></td></tr>
+    <tr><td>LEDs azules antes de caer</td><td>3</td><td></td><td></td></tr>
+    <tr><td>Transimpedancia 10 µA, 100 kΩ</td><td>−1.00 V</td><td>−1.00 V</td><td></td></tr>
+  </table>
+</section>
+
+<!-- L7 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación previa (casa) · enlace en el reporte</div>
+  <h2>Ábrelo en Falstad antes de llegar al laboratorio</h2>
+  <div class="row">
+    <div class="col">
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%205.0E-6%2010%2050%205.0%2050%0AR%2096%2048%2096%2016%200%200%2040%2012%200%200%200.5%0Ar%2096%2048%2096%20160%200%2010000%0Ar%2096%20160%2096%20272%200%2010000%0Ag%2096%20272%2096%20304%200%0Aw%2096%20160%20176%20160%200%0Ar%20176%20160%20176%20272%200%201000%0Ag%20176%20272%20176%20304%200%0AO%2096%20160%2048%20160%200%0AR%20320%2048%20320%2016%200%200%2040%2012%200%200%200.5%0Ar%20320%2048%20320%20160%200%2010000%0Ar%20320%20160%20320%20272%200%2010000%0Ag%20320%20272%20320%20304%200%0Aw%20320%20160%20400%20160%200%0Aw%20400%20160%20400%20176%200%0Aa%20400%20192%20528%20192%209%2010.5%20-11%201000000%200%200%20100000%0Aw%20400%20208%20400%20240%200%0Aw%20400%20240%20528%20240%200%0Aw%20528%20240%20528%20192%200%0Aw%20528%20192%20576%20192%200%0Ar%20576%20192%20576%20304%200%201000%0Ag%20576%20304%20576%20336%200%0AO%20528%20192%20592%20160%200%0Ax%2040%20340%20260%20346%200%2018%20sin%20b%C3%BAfer%3A%201.0%20V%0Ax%20330%20380%20560%20386%200%2018%20con%20seguidor%3A%206.0%20V" target="_blank"><b>N10-a</b> · Divisor con carga de 1 kΩ: sin búfer (1 V) y con seguidor (6 V)</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%205.0E-6%2010%2050%205.0%2050%0AR%20400%2032%20400%200%200%200%2040%2012%200%200%200.5%0A162%20400%2032%20400%2080%200%201%200%200%0A162%20400%2080%20400%20128%200%200%201%200%0A162%20400%20128%20400%20176%200%200%200.6%201%0At%20352%20192%20400%20192%200%201%200%200%20100%0Aw%20400%20208%20400%20240%200%0Ar%20400%20240%20400%20288%200%20100%0Ag%20400%20288%20400%20320%200%0Aa%20192%20192%20320%20192%209%2010.5%20-11%201000000%200%200%20100000%0Aw%20320%20192%20352%20192%200%0AR%20192%20176%20128%20176%200%200%2040%201%200%200%200.5%0Aw%20192%20208%20192%20240%200%0Aw%20192%20240%20400%20240%200%0Ax%20430%20250%20560%20256%200%2018%20R_E%20100%0Ax%2040%20160%20120%20166%200%2018%20V_in" target="_blank"><b>N10-b</b> · VCCS: op-amp + 2N3904 + 3 LEDs, $V_{in}=1$ V, $R_E=100$ Ω</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%205.0E-6%2010%2050%205.0%2050%0Ai%20128%20256%20128%20160%200%200.00001%0Ag%20128%20256%20128%20288%200%0Aw%20128%20160%20240%20160%200%0Aw%20240%20160%20240%20176%200%0Aa%20240%20192%20368%20192%208%2010.5%20-11%201000000%200%200%20100000%0Aw%20240%20208%20240%20240%200%0Ag%20240%20240%20240%20272%200%0Aw%20240%20160%20240%20112%200%0Ar%20240%20112%20368%20112%200%20100000%0Aw%20368%20112%20368%20192%200%0AO%20368%20192%20432%20192%200%0Ax%2020%20140%20140%20146%200%2018%20fotodiodo%2010%20%C2%B5A%0Ax%20250%20100%20370%20106%200%2018%20R_f%20100%20k" target="_blank"><b>N10-c</b> · Transimpedancia: 10 µA → −1 V</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?startCircuit=howland.txt" target="_blank"><b>Ejemplo de Falstad</b> · Fuente de corriente de Howland</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/2uzJk2HXeXc/editel" target="_blank"><b>Tinkercad</b> · «EAYD N10»: seguidor con 741 y divisor con LDR</a>
+    </div>
+    <div class="col card ind" style="flex:.6;justify-content:center">
+      <ul style="font-size:22px">
+        <li>En N10-b quita LEDs o agrega más: ¿cambia la corriente?</li>
+        <li>Sube $V_{in}$ a 1.8 V con 4 LEDs: busca la saturación.</li>
+        <li>Tinkercad: arma N10-b en protoboard con amperímetro.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L8 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, seguridad, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:22px">
+      <li>Realimentar desde la salida del op-amp y no desde el emisor</li><li>2N3904 al revés (E-B-C)</li><li>Amperímetro en paralelo con el LED</li></ul></div>
+    <div class="col card ind"><h3>Seguridad</h3><ul style="font-size:22px">
+      <li>$V_{in}\le1.82$ V: LED ≤ 20 mA</li><li>Transistor ≤ 151 mW: tibio, no caliente</li><li>Si quema al tocarlo, apaga</li></ul></div>
+    <div class="col card dep"><h3>Reto y entrega</h3><ul style="font-size:22px">
+      <li>Reto: 20 mA para un LED IR con $V_{in}=2$ V. ¿$R_E$? ¿$P_Q$ con 12 V y con 5 V?</li>
+      <li>Entrega: tablas de N10 y enlaces de Falstad</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+
+// --- Carga del divisor
+(function(){
+  const cv=$('cv-ld'),g=cv.getContext('2d'),W=cv.width,H=cv.height,RL=[100,470,1000,2200,4700,10000,47000,100000,1e6];let buf=false;
+  $('ld-b').onclick=()=>{buf=!buf;$('ld-b').classList.toggle('sel',buf);$('ld-b').textContent=buf?'Con seguidor':'Sin búfer';draw();};
+  const f=r=>r>=1e6?r/1e6+' MΩ':r>=1e3?r/1e3+' kΩ':r+' Ω';
+  function draw(){
+    const rl=RL[$('ld-r').value],Vth=6,Rth=5000,VL=buf?Math.min(6,10.5):Vth*rl/(Rth+rl),IL=VL/rl;
+    const ilim=0.02,VLb=buf&&IL>ilim?ilim*rl:VL;
+    $('ld-rv').textContent=f(rl);$('ld-v').textContent=VLb.toFixed(2)+' V';const e=(VLb-6)/6*100;$('ld-e').innerHTML=`<span class="${Math.abs(e)<5?'ok':'acc'}">${e.toFixed(1)} %</span>`;
+    $('ld-msg').innerHTML=buf?(IL>ilim?'<span class="acc">El LM358 no da más de ≈ 20 mA: limita</span>':`El op-amp entrega ${(IL*1e3).toFixed(2)} mA; el divisor, ≈ 0`):`I<sub>L</sub> = ${(IL*1e3).toFixed(2)} mA sale del divisor`;
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.soft;g.lineWidth=4;g.beginPath();g.moveTo(120,40);g.lineTo(120,480);g.moveTo(120,260);g.lineTo(buf?300:640,260);if(buf){g.moveTo(480,260);g.lineTo(640,260);}g.moveTo(640,260);g.lineTo(640,320);g.moveTo(640,440);g.lineTo(640,480);g.lineTo(120,480);g.stroke();
+    const box=(x,y,c,t)=>{g.fillStyle=C.panel;g.strokeStyle=c;g.lineWidth=3;g.fillRect(x-20,y,40,120);g.strokeRect(x-20,y,40,120);g.fillStyle=c;g.font='22px Inter,sans-serif';g.fillText(t,x+30,y+66);};
+    box(120,80,C.txt,'10 k');box(120,300,C.txt,'10 k');box(640,320,C.acc,'R_L '+f(rl));
+    if(buf){g.fillStyle=C.panel;g.strokeStyle=C.vio;g.beginPath();g.moveTo(300,190);g.lineTo(300,330);g.lineTo(480,260);g.closePath();g.fill();g.stroke();g.fillStyle=C.vio;g.font='20px Inter,sans-serif';g.fillText('seguidor',330,350);}
+    g.fillStyle=C.dep;g.font='22px Inter,sans-serif';g.fillText('+12 V',90,30);g.fillText('V_L = '+VLb.toFixed(2)+' V',660,250);
+    const h=VLb/6*300;g.fillStyle=C.dep;g.fillRect(800,480-h,50,h);g.strokeStyle=C.ok;g.setLineDash([6,6]);g.beginPath();g.moveTo(780,180);g.lineTo(870,180);g.stroke();g.setLineDash([]);g.fillStyle=C.ok;g.font='18px Inter,sans-serif';g.fillText('6 V',800,170);
+  }
+  ['ld-r'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- VCCS con LEDs
+(function(){
+  const cv=$('cv-cs'),g=cv.getContext('2d'),W=cv.width,H=cv.height,VF=[1.9,2.2,3.1],CL=['#EF476F','#06D6A0','#4CC9F0'],NM=['rojo','verde','azul'];let c=0,ph=0;
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{c=+b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('sel',x===b));});
+  function frame(){
+    const n=+$('cs-n').value,vin=$('cs-v').value/100,RE=100,VCC=12,vload=n*VF[c];
+    $('cs-nv').textContent=n;$('cs-vv').textContent=vin.toFixed(2)+' V';
+    const Ireq=vin/RE,Imax=Math.max(0,(VCC-0.2-vload)/RE);let I,sat=false;
+    if(vload+0.2+vin<=VCC){I=Ireq;}else{I=Math.min(Ireq,Imax);sat=true;}
+    const vce=sat?0.2:VCC-vload-vin,pq=vce*I;
+    $('cs-msg').innerHTML=`I = <b class="dep">${(I*1e3).toFixed(1)} mA</b> · V<sub>CE</sub> = ${vce.toFixed(2)} V · P<sub>Q</sub> = ${(pq*1e3).toFixed(0)} mW<br>`+(sat?'<span class="acc">Fuera del rango de cumplimiento: transistor saturado, op-amp en +10.5 V</span>':`<span class="ok">Dentro del rango: ${n} LED ${NM[c]} = ${vload.toFixed(1)} V</span>`);
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const x=430;g.strokeStyle=C.soft;g.lineWidth=4;g.beginPath();g.moveTo(x,30);g.lineTo(x,330);g.moveTo(x,400);g.lineTo(x,500);g.moveTo(80,380);g.lineTo(180,380);g.moveTo(330,360);g.lineTo(390,360);g.stroke();
+    g.fillStyle=C.panel;g.strokeStyle=C.vio;g.beginPath();g.moveTo(180,290);g.lineTo(180,440);g.lineTo(330,365);g.closePath();g.fill();g.stroke();
+    g.strokeStyle=C.soft;g.beginPath();g.moveTo(180,420);g.lineTo(150,420);g.lineTo(150,470);g.lineTo(x,470);g.stroke();
+    g.strokeStyle=C.txt;g.lineWidth=4;g.beginPath();g.moveTo(390,330);g.lineTo(390,390);g.moveTo(390,345);g.lineTo(x,325);g.moveTo(390,375);g.lineTo(x,400);g.stroke();
+    g.fillStyle=C.panel;g.strokeStyle=C.ind;g.lineWidth=3;g.fillRect(x-18,420,36,40);g.strokeRect(x-18,420,36,40);
+    const top=40,step=Math.min(70,260/n),br=Math.min(1,I/0.015);
+    for(let k=0;k<n;k++){const y=top+20+k*step;g.fillStyle=CL[c];g.globalAlpha=0.25+0.75*br;g.beginPath();g.moveTo(x-22,y);g.lineTo(x+22,y);g.lineTo(x,y+30);g.closePath();g.fill();g.globalAlpha=1;g.strokeStyle=CL[c];g.beginPath();g.moveTo(x-22,y+30);g.lineTo(x+22,y+30);g.stroke();
+      if(br>0.1){g.save();g.shadowColor=CL[c];g.shadowBlur=30*br;g.fillStyle=CL[c]+'55';g.beginPath();g.arc(x+50,y+15,10*br,0,7);g.fill();g.restore();}}
+    g.font='20px Inter,sans-serif';g.fillStyle=C.acc;g.fillText('+12 V',x+20,30);g.fillStyle=C.ind;g.fillText('R_E 100 Ω',x+30,446);g.fillText('V_in',60,370);g.fillStyle=C.ok;g.fillText('V_E = '+(sat?(I*RE).toFixed(2):vin.toFixed(2))+' V',x+30,410);
+    ph+=I*400;g.fillStyle=C.dep;for(let k=0;k<12;k++){const s=((ph+k*40)%470);g.beginPath();g.arc(x,30+s,5,0,7);g.fill();}
+    // barra de corriente
+    g.fillStyle=C.line;g.fillRect(640,60,60,400);g.fillStyle=C.dep;const hb=I/0.02*400;g.fillRect(640,460-hb,60,hb);g.fillStyle=C.soft;g.fillText('I',662,490);g.fillText('20 mA',710,68);g.fillText('0',710,460);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CYD · Semana 15 · Impulso, momento lineal y choques</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.sm li,.sm p{font-size:26px}
+.steps p{font-size:28px}
+select.sel{font:inherit;font-size:22px;background:#14161f;color:#e9ebf2;border:2px solid #2a2e3d;border-radius:10px;padding:6px 10px;flex:none}
+table.tc td,table.tc th{padding:8px 12px;font-size:23px}
+</style>
+</head>
+<body data-chip="Cinética y dinámica · Semana 15">
+<div id="stage">
+
+<!-- tiempo: 7 min · apertura y repaso -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 15 · Unidad 5</div>
+  <h1>El casco no evita el golpe:<br>lo <span class="ok">alarga</span></h1>
+  <div class="line"></div>
+  <h3>5.2 Impulso · 5.3 Momento lineal · 5.4 Ecuaciones escalares · 6.2 Impacto central y conservación de la cantidad de movimiento</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul class="sm"><li>Impulso y área bajo $F$–$t$</li><li>Momento lineal: $\vec J=\Delta\vec p$</li><li>Ecuaciones por componentes</li><li>Conservación y choques (plástico, elástico, $e$)</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul class="sm"><li><b>P12</b> Transferencia de momento (choque plástico)</li><li>Riel de aire y dos fotoceldas</li><li>$v_1$ y $v'$ medidas, no calculadas</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo C13</span>
+      <ul class="sm"><li>Impulso: salto, casco y bolsa de aire</li><li>Choques en el riel</li><li>Exposición por equipos</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 14 <span class="soft" style="font-size:30px">· 3 min</span></h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Caja de 80 kg, $\mu_k=0.3$, ya en movimiento, empujada con 300 N. Aceleración. <span class="reveal" data-a="0.81 m/s²">ver</span></li>
+    <li>RCF de una centrífuga a 3000 rpm con $r=10$ cm. <span class="reveal" data-a="1006 g">ver</span></li>
+    <li>Con $\sum F=ma$, ¿cuánto dura un choque? <span class="reveal" data-a="No lo dice: necesitamos otra herramienta">ver</span></li>
+  </ol>
+  <p class="frag">En un golpe la fuerza dura milisegundos y cambia todo el tiempo. Hoy la tratamos <b>junto con el tiempo</b>.</p>
+</section>
+
+<!-- tiempo: 5 min · gancho -->
+<section class="slide">
+  <div class="kicker">Caso · el casco de ciclista</div>
+  <h2>Misma caída, misma velocidad… cinco veces menos fuerza</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>La cabeza (≈ 5 kg) llega al piso a 5 m/s: caer de 1.27 m.</li>
+        <li class="frag">Sin casco el choque dura ≈ 2 ms: <span class="acc">12 500 N</span>.</li>
+        <li class="frag">La espuma lo alarga a ≈ 10 ms: <span class="ok">2500 N</span>.</li>
+        <li class="frag">El cambio de velocidad es el mismo; cambia el <b>tiempo</b> del frenado.</li></ul>
+    </div>
+    <div class="col card" style="flex:.7;align-items:center;justify-content:center">
+      <svg viewBox="0 0 380 330" width="380" height="330">
+        <line x1="40" y1="280" x2="360" y2="280" stroke="#9aa0b4" stroke-width="2"/><line x1="40" y1="290" x2="40" y2="30" stroke="#9aa0b4" stroke-width="2"/>
+        <path d="M60 280 Q70 40 80 280" fill="#EF476F55" stroke="#EF476F" stroke-width="3"/>
+        <path d="M100 280 Q190 210 280 280" fill="#06D6A055" stroke="#06D6A0" stroke-width="3"/>
+        <text x="90" y="60" fill="#EF476F" font-size="20">sin casco</text><text x="190" y="200" fill="#06D6A0" font-size="20" text-anchor="middle">con casco</text>
+        <text x="330" y="305" fill="#9aa0b4" font-size="18">t</text><text x="50" y="25" fill="#9aa0b4" font-size="18">F</text>
+        <text x="200" y="320" fill="#FFD166" font-size="18" text-anchor="middle">misma área = mismo Δp</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · 5.2 impulso -->
+<section class="slide">
+  <div class="kicker">5.2 Impulso</div>
+  <h2>El impulso es fuerza por tiempo: el área bajo $F$–$t$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\vec J=\int_{t_1}^{t_2}\vec F\,dt=\bar F\,\Delta t$$</p>
+      <ul class="sm"><li class="frag">Unidad: N·s = kg·m/s. Es un <b>vector</b>.</li>
+        <li class="frag">Fuerza variable: el área bajo la curva (como $W$ era el área bajo $F$–$x$).</li>
+        <li class="frag">$\bar F$: la fuerza constante que daría el mismo impulso.</li></ul>
+    </div>
+    <div class="col card ind frag steps" style="flex:.8;justify-content:center">
+      <h3>Del laboratorio de fuerza</h3>
+      <p style="font-size:25px">Una plataforma registra un pulso triangular de 1200 N de pico que dura 0.25 s.</p>
+      <p>$J=\tfrac12(0.25)(1200)=$ <b class="dep">150 N·s</b></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.3 Momento lineal</div>
+  <h2>El impulso neto cambia la cantidad de movimiento</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\vec p=m\vec v\qquad \vec J_{neto}=\Delta\vec p$$</p>
+      <ul class="sm"><li class="frag">Sale de $\sum\vec F=m\dfrac{d\vec v}{dt}=\dfrac{d\vec p}{dt}$.</li>
+        <li class="frag">Es la forma original de la segunda ley de Newton.</li>
+        <li class="frag">Sirve cuando te dan o piden <b>tiempos y velocidades</b>.</li></ul>
+    </div>
+    <div class="col card dep frag" style="flex:.85;justify-content:center">
+      <h3>Tres atajos de la dinámica</h3>
+      <table class="tc"><tr><td>$\sum F=ma$</td><td>fuerza ↔ aceleración</td></tr><tr><td>$W=\Delta K$</td><td>distancia ↔ rapidez</td></tr><tr><td class="dep">$J=\Delta p$</td><td class="dep">tiempo ↔ velocidad</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s-ft">
+  <h2>Muévelo: mismo $\Delta p$, distinta duración</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-ft" width="880" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px;padding:22px 24px">
+      <select id="ft-s" class="sel"><option value="2">Piso de concreto (2 ms)</option><option value="10" selected>Casco de espuma (10 ms)</option><option value="40">Colchoneta (40 ms)</option></select>
+      <div class="ctrl">$m$ <input id="ft-m" type="range" min="1" max="80" value="5"><b id="ft-mv"></b></div>
+      <div class="ctrl">$v$ <input id="ft-v" type="range" min="1" max="15" step="0.5" value="5"><b id="ft-vv"></b></div>
+      <div class="ctrl">$\Delta t$ <input id="ft-t" type="range" min="1" max="100" value="10"><b id="ft-tv"></b></div>
+      <p style="font-size:22px" id="ft-o"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · aterrizar de un salto</div>
+  <h2>Flexionar las rodillas divide la fuerza entre seis</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>Persona de 70 kg cae 0.5 m y aterriza.</p>
+      <p class="frag">1. $v=\sqrt{2gh}=3.13$ m/s → $\Delta p=70(3.13)=219.2$ kg·m/s</p>
+      <p class="frag">2. Rígida, 0.02 s: $N=\dfrac{219.2}{0.02}+mg=$ <b class="acc">11 650 N</b> (17 pesos)</p>
+      <p class="frag">3. Flexionando, 0.20 s: $N=\dfrac{219.2}{0.20}+mg=$ <b class="ok">1783 N</b> (2.6 pesos)</p>
+    </div>
+    <div class="col card acc frag" style="flex:.6;justify-content:center">
+      <p style="font-size:25px">No olvides el peso: el piso frena <b>y</b> sostiene. $N-mg=\Delta p/\Delta t$.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · bolsa de aire</div>
+  <h2>A 50 km/h, el volante o la bolsa</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>Conductor de 70 kg a 50 km/h = 13.9 m/s se detiene en el choque.</p>
+      <p class="frag">1. $\Delta p=70(13.9)=972$ kg·m/s</p>
+      <p class="frag">2. Cinturón y bolsa, 0.1 s: $\bar F=$ <b class="ok">9.7 kN</b> (14 pesos, repartidos en el pecho)</p>
+      <p class="frag">3. Contra el volante, 0.01 s: $\bar F=$ <b class="acc">97 kN</b> en un área pequeña</p>
+      <p class="frag soft" style="font-size:24px">Mismo impulso; la bolsa reparte la fuerza en más tiempo y más área.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · rebote</div>
+  <h2>Rebotar exige más impulso que solo frenar</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>Pelota de tenis de 57 g llega a 30 m/s y sale a 40 m/s en sentido contrario; contacto de 4 ms.</p>
+      <p class="frag">1. Con signo: $\Delta v=40-(-30)=70$ m/s</p>
+      <p class="frag">2. $J=0.057(70)=$ <b class="dep">3.99 N·s</b></p>
+      <p class="frag">3. $\bar F=3.99/0.004=$ <b class="dep">998 N</b></p>
+      <p class="frag soft" style="font-size:24px">Error típico: restar rapideces (40 − 30) y olvidar que cambió el sentido.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 5.2–5.3</div>
+  <h2>Problemas de impulso</h2>
+  <div class="row">
+    <div class="col card dep"><ul class="sm">
+      <li>Impulso como área de un pulso $F$–$t$.</li>
+      <li>Fuerza media de un golpe: casco, salto, bolsa de aire.</li>
+      <li>Rebotes: el signo de la velocidad.</li>
+      <li>Velocidad final después de un empujón de duración conocida.</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3><p style="font-size:27px">¿Por qué los porteros «acompañan» el balón con las manos al atraparlo?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · 5.4 ecuaciones escalares y conservación -->
+<section class="slide">
+  <div class="kicker">5.4 Ecuaciones escalares correspondientes</div>
+  <h2>Una ecuación de impulso por eje</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$m v_{1x}+\textstyle\sum\int F_x\,dt=m v_{2x}$$</p>
+      <p class="big">$$m v_{1y}+\textstyle\sum\int F_y\,dt=m v_{2y}$$</p>
+      <ul class="sm"><li class="frag">Cada eje por separado, con signo.</li><li class="frag">Las fuerzas pequeñas (peso) se desprecian durante un golpe de milisegundos.</li></ul>
+    </div>
+    <div class="col card ind frag steps" style="flex:.85;justify-content:center">
+      <h3>Pelota contra la pared</h3>
+      <p style="font-size:24px">0.2 kg a 8 m/s, 30° respecto a la normal; rebota igual. Contacto 10 ms.</p>
+      <p style="font-size:25px">Normal: $\Delta p=2(0.2)(8\cos30°)=2.77$ N·s</p>
+      <p style="font-size:25px">Paralelo: $\Delta p=0$ → $\bar F=$ <b class="dep">277 N</b></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.3 Conservación de la cantidad de movimiento</div>
+  <h2>Si no hay impulso externo, $\vec p$ total no cambia</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$m_1\vec v_1+m_2\vec v_2=m_1\vec v_1^{\,\prime}+m_2\vec v_2^{\,\prime}$$</p>
+      <ul class="sm"><li class="frag">Las fuerzas entre los cuerpos son internas: se cancelan (tercera ley).</li>
+        <li class="frag">En un choque corto, el peso y la fricción casi no dan impulso.</li>
+        <li class="frag">Vale en cada eje por separado.</li></ul>
+    </div>
+    <div class="col card ok frag steps" style="flex:.85;justify-content:center">
+      <h3>Patinadores que se empujan</h3>
+      <p style="font-size:25px">60 kg y 80 kg en reposo; el de 60 kg sale a 2 m/s.</p>
+      <p>$0=60(2)+80\,v'$ → $v'=$ <b class="dep">−1.5 m/s</b></p>
+      <p class="soft" style="font-size:22px">El centro de masa sigue quieto (semana 11).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min · 6.2 impacto central -->
+<section class="slide">
+  <div class="kicker">6.2 Impacto central (adelantado de la unidad 6)</div>
+  <h2>Todos los choques conservan $p$; no todos conservan $K$</h2>
+  <table class="tc">
+    <tr><th>Tipo</th><th>Qué pasa</th><th>$e$</th><th>Energía cinética</th></tr>
+    <tr class="frag"><td class="ok">Elástico</td><td>Rebotan sin deformarse</td><td>1</td><td>se conserva</td></tr>
+    <tr class="frag"><td class="dep">Inelástico</td><td>Rebotan, con deformación</td><td>entre 0 y 1</td><td>se pierde una parte</td></tr>
+    <tr class="frag"><td class="acc">Plástico</td><td>Quedan pegados</td><td>0</td><td>máxima pérdida</td></tr>
+  </table>
+  <p class="frag" style="font-size:28px">Coeficiente de restitución: $e=\dfrac{v_2'-v_1'}{v_1-v_2}$ (rapidez de separación / rapidez de acercamiento).</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">6.2 · Las dos ecuaciones del choque central</div>
+  <h2>Momento + restitución: dos ecuaciones, dos incógnitas</h2>
+  <div class="row">
+    <div class="col card ind steps"><h3>Caso general ($v_2=0$)</h3>
+      <p>$v_1'=\dfrac{m_1-e\,m_2}{m_1+m_2}v_1$</p>
+      <p>$v_2'=\dfrac{m_1(1+e)}{m_1+m_2}v_1$</p></div>
+    <div class="col card acc steps"><h3>Plástico ($e=0$)</h3>
+      <p>$v'=\dfrac{m_1}{m_1+m_2}v_1$</p>
+      <p style="font-size:25px">Fracción de $K$ perdida: $\dfrac{m_2}{m_1+m_2}$</p>
+      <p class="soft" style="font-size:22px">Es la fórmula que comprobarás en P12.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-ch">
+  <h2>Muévelo: choque en el riel de aire</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-ch" width="880" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px;padding:22px 24px">
+      <div class="ctrl">$m_1$ <input id="ch-m1" type="range" min="100" max="600" step="50" value="200"><b id="ch-m1v"></b></div>
+      <div class="ctrl">$m_2$ <input id="ch-m2" type="range" min="100" max="600" step="50" value="400"><b id="ch-m2v"></b></div>
+      <div class="ctrl">$v_1$ <input id="ch-v" type="range" min="0.1" max="1" step="0.05" value="0.5"><b id="ch-vv"></b></div>
+      <div class="ctrl">$e$ <input id="ch-e" type="range" min="0" max="1" step="0.1" value="0"><b id="ch-ev"></b></div>
+      <button class="btn" id="ch-go">Chocar</button>
+      <p style="font-size:21px" id="ch-o"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · los tres choques en el riel</div>
+  <h2>Carro de 0.2 kg a 0.5 m/s contra uno de 0.4 kg en reposo</h2>
+  <table class="tc">
+    <tr><th>$e$</th><th>$v_1'$ (m/s)</th><th>$v_2'$ (m/s)</th><th>$p$ antes = después</th><th>$K$ antes → después</th><th>$K$ perdida</th></tr>
+    <tr class="frag"><td class="acc">0 (pegados)</td><td>0.167</td><td>0.167</td><td>0.100 kg·m/s</td><td>25.0 → 8.3 mJ</td><td class="acc">66.7 %</td></tr>
+    <tr class="frag"><td class="dep">0.5</td><td>0</td><td>0.250</td><td>0.100 kg·m/s</td><td>25.0 → 12.5 mJ</td><td class="dep">50 %</td></tr>
+    <tr class="frag"><td class="ok">1 (elástico)</td><td>−0.167</td><td>0.333</td><td>0.100 kg·m/s</td><td>25.0 → 25.0 mJ</td><td class="ok">0 %</td></tr>
+  </table>
+  <p class="frag">En el elástico el carro ligero <b>rebota</b>: $p$ con signo sigue sumando 0.100.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · choque plástico en la calle</div>
+  <h2>Un auto de 1200 kg a 15 m/s choca con uno de 1000 kg detenido</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p class="frag">1. Momento: $1200(15)=2200\,v'$ → $v'=$ <b class="dep">8.18 m/s</b></p>
+      <p class="frag">2. $K$ antes: 135 kJ; después: 73.6 kJ</p>
+      <p class="frag">3. Se pierde <b class="acc">45.5 %</b> $=1000/2200$: deformación, calor y ruido</p>
+    </div>
+    <div class="col card ind frag" style="flex:.7;justify-content:center">
+      <p style="font-size:25px">Los peritos hacen el camino al revés: miden cuánto se arrastraron los autos pegados y calculan la velocidad antes del choque.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">6.2 · Medir $e$ con un rebote</div>
+  <h2>Si la pelota rebota a 64 % de la altura, $e=0.8$</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>Contra el piso (que no se mueve): $e=v'/v$</p>
+      <p class="frag">$v=\sqrt{2gh_1}$, $v'=\sqrt{2gh_2}$ → $e=\sqrt{h_2/h_1}$</p>
+      <p class="frag">Cae de 1.00 m, sube 0.64 m: $e=$ <b class="dep">0.80</b></p>
+      <p class="frag soft" style="font-size:24px">Lo retomamos en la semana 18 con el impacto excéntrico.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo · conservación y choques</div>
+  <h2>Problemas de choques</h2>
+  <div class="row">
+    <div class="col card dep"><ul class="sm">
+      <li>Retroceso: dos cuerpos que se empujan.</li>
+      <li>Choque plástico: $v'$ y energía perdida.</li>
+      <li>Choque con $e$ dado: velocidades finales.</li>
+      <li>$e$ a partir de alturas de rebote.</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3><p style="font-size:27px">Si en un choque plástico «se pierde» energía, ¿por qué el momento sí se conserva?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min · caso -->
+<section class="slide">
+  <div class="kicker">Caso · diseñar para el impacto</div>
+  <h2>Todos alargan $\Delta t$ o reparten el área</h2>
+  <table class="tc">
+    <tr><th>Dispositivo</th><th>Qué hace</th><th>Efecto</th></tr>
+    <tr class="frag"><td>Casco</td><td>La espuma se aplasta</td><td>$\Delta t$ ×5, fuerza ÷5</td></tr>
+    <tr class="frag"><td>Bolsa de aire y cinturón</td><td>Frenan en 0.1 s, en el pecho y la cara</td><td>Fuerza ÷10 y en más área</td></tr>
+    <tr class="frag"><td>Piso de goma en geriátricos</td><td>Se deforma en una caída</td><td>Menos fracturas de cadera</td></tr>
+    <tr class="frag"><td>Rodillas al aterrizar</td><td>El cuerpo baja más</td><td>17 → 2.6 pesos</td></tr>
+  </table>
+  <p class="frag soft">Ninguno reduce $\Delta p$: la velocidad que hay que quitar es la misma.</p>
+</section>
+
+<!-- tiempo: 25 min · tu turno, producto y cierre -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.65;padding-left:40px">
+    <li>Pelota de béisbol de 0.145 kg llega a 30 m/s y sale a 40 m/s en sentido contrario. Impulso y fuerza media si el contacto dura 1 ms. <span class="reveal" data-a="10.15 N·s; 10 150 N">ver</span></li>
+    <li>Patinadora de 50 kg en reposo lanza un balón medicinal de 4 kg a 3 m/s. Su velocidad de retroceso. <span class="reveal" data-a="0.24 m/s">ver</span></li>
+    <li>Carro de 0.25 kg a 0.6 m/s se pega a otro de 0.15 kg en reposo. $v'$ y % de $K$ perdida. <span class="reveal" data-a="0.375 m/s; 37.5 %">ver</span></li>
+    <li>Auto de 1500 kg a 72 km/h se detiene en 0.15 s. Fuerza media. <span class="reveal" data-a="200 kN (13.6 veces su peso)">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol style="font-size:28px;line-height:1.65;padding-left:40px">
+    <li>50 N actúan 0.3 s sobre 2 kg en reposo. Rapidez final. <span class="reveal" data-a="7.5 m/s">ver</span></li>
+    <li>Choque elástico: 1 kg a 4 m/s contra 1 kg en reposo. Velocidades finales. <span class="reveal" data-a="0 y 4 m/s: se intercambian">ver</span></li>
+    <li>0.2 kg a 0.5 m/s contra 0.4 kg en reposo, $e=0.5$. Velocidades finales. <span class="reveal" data-a="0 y 0.25 m/s">ver</span></li>
+    <li>Una pelota cae de 2 m y rebota hasta 1.28 m. Coeficiente de restitución. <span class="reveal" data-a="e = 0.80">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Producto de la semana · exposición</div>
+  <h2>Exposición por equipos: el impulso que protege</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Temas (uno por equipo)</h3><ul class="sm">
+      <li>Casco de ciclista o de obra</li><li>Bolsa de aire y cinturón</li><li>Pisos que amortiguan caídas</li><li>Calzado deportivo y aterrizaje</li><li>Retroceso: cohetes y calamares</li></ul></div>
+    <div class="col card dep"><h3>Criterios (5 min)</h3><ul class="sm">
+      <li>Una gráfica $F$–$t$ con y sin el dispositivo</li><li>Un cálculo de $\bar F=\Delta p/\Delta t$ con datos citados</li><li>Una recomendación práctica</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$J=\bar F\Delta t$ = área bajo $F$–$t$; $J_{neto}=\Delta p$.</li>
+    <li class="frag">Mismo $\Delta p$ en más tiempo → menos fuerza: casco, bolsa, rodillas.</li>
+    <li class="frag">Sin impulso externo, $\sum m\vec v$ se conserva, eje por eje.</li>
+    <li class="frag">Choques: $p$ siempre; $K$ solo si $e=1$. Plástico pierde $m_2/(m_1+m_2)$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:16px"><p><b>Próxima semana:</b> el cuerpo rígido: momento de inercia de masa y $\sum M=I\alpha$. Lab: P13 rueda de Maxwell (trae vernier).</p></div>
+</section>
+
+<!-- laboratorio (bloque aparte, 2 h de laboratorio) · P12 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P12 · 2 h</div>
+  <h2>P12 · Transferencia de momento en un choque plástico</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:24px">Medir la velocidad de un carro antes y después de pegarse a otro en el riel de aire, comprobar que $p_{antes}=p_{después}$ y cuantificar la energía cinética perdida.</p>
+      <p style="font-size:22px" class="soft">Material: riel con compresor, 2 carros (≈ 200 y 400 g), 2 fotoceldas con cronómetro, cinta doble cara, balanza, flexómetro, nivel.</p></div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz, nivelación, masas, bandera</td></tr>
+        <tr><td>0:15–0:45</td><td>Exp. 1: masas iguales (3 corridas)</td></tr>
+        <tr><td>0:45–1:10</td><td>Exp. 2: ligero contra pesado</td></tr>
+        <tr><td>1:10–1:35</td><td>Exp. 3: pesado contra ligero</td></tr>
+        <tr><td>1:35–2:00</td><td>Tabla de $p$ y $K$; debriefing</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Corrección al manual · razonamiento circular</div>
+  <h2>No calcules $v_1$ con la ley que quieres comprobar</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="sm">
+        <li class="frag">El manual pide obtener $v_1$ «con la conservación del momento».</li>
+        <li class="frag">Así $p_{antes}=p_{después}$ sale igual <b>siempre</b>: no se comprueba nada.</li>
+        <li class="frag">Corrección: medir $v_1$ con la fotocelda A (antes) y $v'$ con la B (después).</li>
+        <li class="frag">Ahora la diferencia entre $p_{antes}$ y $p_{después}$ sí dice algo.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.75;justify-content:center">
+      <h3>Modo compuerta</h3>
+      <p style="font-size:24px">Bandera de cartulina de $L=10.0$ cm sobre el carro 1. Cada fotocelda mide cuánto tiempo la tapa:</p>
+      <p style="font-size:26px">$v=L/\Delta t$</p>
+      <p style="font-size:21px" class="soft">Si tu cronómetro solo mide de A a B, mide $v'$ con $X=50$ cm y $v_1$ en otra corrida con el mismo empuje (más error).</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · montaje</div>
+  <h2>A antes del choque, B después, y el carro 2 quieto entre ambas</h2>
+  <svg viewBox="0 0 1420 420" width="1420" height="420">
+    <rect x="40" y="250" width="1340" height="22" fill="#9aa0b4"/>
+    <g stroke="#EF476F" stroke-width="5" fill="none"><path d="M400 250 V140 H440 V250"/><path d="M1000 250 V140 H1040 V250"/></g>
+    <text x="420" y="125" fill="#EF476F" font-size="26" text-anchor="middle">A</text><text x="1020" y="125" fill="#EF476F" font-size="26" text-anchor="middle">B</text>
+    <rect x="150" y="196" width="130" height="54" rx="8" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="215" y="231" fill="#4CC9F0" font-size="22" text-anchor="middle">carro 1</text>
+    <rect x="200" y="160" width="60" height="36" fill="#FFD166"/><text x="230" y="150" fill="#FFD166" font-size="18" text-anchor="middle">bandera 10 cm</text>
+    <line x1="290" y1="223" x2="360" y2="223" stroke="#4CC9F0" stroke-width="4"/><path d="M360 223 l-14 -8 v16z" fill="#4CC9F0"/><text x="320" y="300" fill="#4CC9F0" font-size="22" text-anchor="middle">v₁</text>
+    <rect x="620" y="196" width="200" height="54" rx="8" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="720" y="231" fill="#B392F0" font-size="22" text-anchor="middle">carro 2 (v = 0)</text>
+    <rect x="606" y="206" width="14" height="34" fill="#06D6A0"/><text x="560" y="330" fill="#06D6A0" font-size="20" text-anchor="middle">cinta doble cara</text>
+    <line x1="560" y1="310" x2="610" y2="245" stroke="#06D6A0" stroke-width="2"/>
+    <text x="710" y="390" fill="#9aa0b4" font-size="22" text-anchor="middle">El carro 2 debe estar después de que la bandera salga de A y antes de que llegue a B</text>
+  </svg>
+</section>
+
+<section class="slide" id="s-p12">
+  <div class="kicker">SimCyD · P12 en el riel</div>
+  <h2>Empuja, lee las dos compuertas y compara $p$ y $K$</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-p12" width="840" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px;padding:20px 22px">
+      <select id="pc-x" class="sel"><option value="0">Exp. 1: 200 g contra 200 g</option><option value="1">Exp. 2: 200 g contra 400 g</option><option value="2">Exp. 3: 400 g contra 200 g</option></select>
+      <button class="btn" id="pc-go">Empujar el carro 1</button>
+      <p style="font-size:21px" id="pc-o"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados</div>
+  <h2>Con $v_1=0.50$ m/s y bandera de 10.0 cm</h2>
+  <table class="tc">
+    <tr><th>Exp.</th><th>$m_1$ → $m_2$ (g)</th><th>$\Delta t_A$ (s)</th><th>$\Delta t_B$ (s)</th><th>$v'$ (m/s)</th><th>$p$ (kg·m/s)</th><th>$K$ perdida</th></tr>
+    <tr><td>1</td><td>200 → 200</td><td>0.200</td><td>0.400</td><td>0.250</td><td>0.100</td><td>50.0 %</td></tr>
+    <tr><td>2</td><td>200 → 400</td><td>0.200</td><td>0.600</td><td>0.167</td><td>0.100</td><td>66.7 %</td></tr>
+    <tr><td>3</td><td>400 → 200</td><td>0.200</td><td>0.300</td><td>0.333</td><td>0.200</td><td>33.3 %</td></tr>
+  </table>
+  <ul class="sm">
+    <li class="frag">Tu $v_1$ cambiará en cada empujón; lo que se compara es $p_{después}/p_{antes}\approx0.97$–$1.00$.</li>
+    <li class="frag">Pasos por corrida: carro 2 quieto, empujón suave, leer $\Delta t_A$ y $\Delta t_B$, detener los carros a mano después de B.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">Laboratorio · antes de entregar</div>
+  <h2>Errores comunes, seguridad, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul class="sm">
+      <li>Carro 2 que ya se movía</li><li>Choque dentro de una fotocelda</li><li>Riel desnivelado</li><li>Usar la masa de un solo carro después del choque</li><li>Mover carros sin aire: raya el riel</li></ul></div>
+    <div class="col card ind"><h3>Análisis</h3><ul class="sm">
+      <li>Hoja con $v_1$, $v'$, $p$, $K$, % perdido</li><li>Compara % perdido con $m_2/(m_1+m_2)$</li><li>PhET «Laboratorio de colisiones» como respaldo</li></ul></div>
+    <div class="col card dep"><h3>Reto y entregable</h3><ul class="sm">
+      <li>Reto: quita la cinta y usa los resortes: estima $e$</li>
+      <li>Entrega: tablas 1 y 2, $p$ y $K$ antes y después, respuesta e) del manual, exposición</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);const G=9.81;
+function arrow(g,x1,y1,x2,y2,col,w){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w||4;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<4)return;const h=Math.min(16,L*.4);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));g.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));g.fill();}
+const rnd=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return (s-3)/Math.sqrt(0.5);};
+
+// --- Pulso F–t con el mismo impulso
+(function(){
+  const cv=$('cv-ft'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function draw(){
+    const m=+$('ft-m').value,v=+$('ft-v').value,dt=+$('ft-t').value/1000,J=m*v,Fm=J/dt,Fp=Math.PI*J/(2*dt);
+    $('ft-mv').textContent=m+' kg';$('ft-vv').textContent=v.toFixed(1)+' m/s';$('ft-tv').textContent=Math.round(dt*1000)+' ms';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    const x0=80,y0=480,w=W-130,h=420,Tm=0.1,Fmax=Math.max(Fp*1.1,500),X=t=>x0+t/Tm*w,Y=F=>y0-F/Fmax*h;
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0-h);g.lineTo(x0,y0);g.lineTo(x0+w,y0);g.stroke();
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText('t (ms) →',x0+w-80,y0+30);g.fillText('F (N)',x0-60,y0-h+10);
+    for(let k=0;k<=100;k+=20){g.fillText(k,X(k/1000)-8,y0+22);}
+    // referencia: 2 ms
+    const dr=0.002,Fr=Math.PI*J/(2*dr);g.strokeStyle=C.acc+'66';g.lineWidth=2;g.beginPath();for(let i=0;i<=60;i++){const t=dr*i/60,F=Fr*Math.sin(Math.PI*t/dr);i?g.lineTo(X(t+0.004),Y(Math.min(F,Fmax*1.2))):g.moveTo(X(t+0.004),Y(F));}g.stroke();
+    g.fillStyle=C.ok+'55';g.strokeStyle=C.ok;g.lineWidth=3;g.beginPath();g.moveTo(X(0.004),y0);for(let i=0;i<=120;i++){const t=dt*i/120;g.lineTo(X(t+0.004),Y(Fp*Math.sin(Math.PI*t/dt)));}g.lineTo(X(dt+0.004),y0);g.closePath();g.fill();g.stroke();
+    g.setLineDash([6,6]);g.strokeStyle=C.dep;g.beginPath();g.moveTo(X(0.004),Y(Fm));g.lineTo(X(dt+0.004),Y(Fm));g.stroke();g.setLineDash([]);
+    g.fillStyle=C.dep;g.fillText('F media',X(dt+0.004)+8,Y(Fm)+6);
+    g.fillStyle=C.acc;g.fillText('concreto (2 ms), fuera de escala si es alta',X(0.004)+30,y0-h+30);
+    $('ft-o').innerHTML=`Δp = J = <b class="dep">${J.toFixed(1)} N·s</b><br>F media = <b class="ok">${Fm.toFixed(0)} N</b><br>F pico ≈ ${Fp.toFixed(0)} N<br>≈ el peso de ${(Fm/G).toFixed(0)} kg`;
+  }
+  $('ft-s').addEventListener('change',()=>{$('ft-t').value=$('ft-s').value;draw();});
+  ['ft-m','ft-v','ft-t'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Choque en el riel con e
+(function(){
+  const cv=$('cv-ch'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let anim=null,T=0;
+  function pars(){const m1=+$('ch-m1').value/1000,m2=+$('ch-m2').value/1000,v=+$('ch-v').value,e=+$('ch-e').value;
+    const a=(m1-e*m2)*v/(m1+m2),b=m1*(1+e)*v/(m1+m2);return{m1,m2,v,e,a,b};}
+  function draw(){
+    const {m1,m2,v,e,a,b}=pars();
+    $('ch-m1v').textContent=Math.round(m1*1000)+' g';$('ch-m2v').textContent=Math.round(m2*1000)+' g';$('ch-vv').textContent=v.toFixed(2)+' m/s';$('ch-ev').textContent=e.toFixed(1);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    const y0=170,S=500,w1=60+m1*150,w2=60+m2*150,xc=440;g.fillStyle=C.soft;g.fillRect(20,y0,W-40,14);
+    const tc=0.6;let x1,x2;if(T<tc){x1=xc-w1-(tc-T)*v*S;x2=xc;}else{x1=xc-w1+(T-tc)*a*S;x2=xc+(T-tc)*b*S;}
+    g.fillStyle=C.panel;g.lineWidth=3;g.strokeStyle=C.ind;g.fillRect(x1,y0-50,w1,50);g.strokeRect(x1,y0-50,w1,50);g.strokeStyle=C.vio;g.fillRect(x2,y0-50,w2,50);g.strokeRect(x2,y0-50,w2,50);
+    g.fillStyle=C.txt;g.font='18px Inter,sans-serif';g.fillText('1',x1+w1/2-5,y0-20);g.fillText('2',x2+w2/2-5,y0-20);
+    // barras
+    const p0=m1*v,K0=0.5*m1*v*v,p1=m1*a+m2*b,K1=0.5*m1*a*a+0.5*m2*b*b;
+    const bx=80,by=480,bh=230,sp=bh/Math.max(p0,1e-6),sk=bh/Math.max(K0,1e-6);
+    const bars=[['p antes',p0*sp,C.ind],['p después',p1*sp,C.ind],['K antes',K0*sk,C.ok],['K después',K1*sk,C.ok],['K perdida',(K0-K1)*sk,C.acc]];
+    bars.forEach(([n,hh,c],i)=>{const x=bx+i*150;g.fillStyle=c;g.globalAlpha=i%2&&i<4?0.6:1;g.fillRect(x,by-hh,90,hh);g.globalAlpha=1;g.fillStyle=C.soft;g.fillText(n,x,by+26);});
+    g.fillStyle=C.soft;g.fillText('barras de p y de K (cada par a su escala)',bx,by-bh-20);
+    $('ch-o').innerHTML=`v₁' = <b class="ind">${a.toFixed(3)}</b> · v₂' = <b class="vio">${b.toFixed(3)}</b> m/s<br>p: ${p0.toFixed(3)} → ${p1.toFixed(3)} kg·m/s<br>K perdida: <b class="acc">${(100*(K0-K1)/K0).toFixed(1)} %</b>`;
+  }
+  $('ch-go').onclick=()=>{if(anim)cancelAnimationFrame(anim);T=0;let t0=null;const step=ts=>{if(t0===null)t0=ts;T=(ts-t0)/1000;draw();if(T<2.2)anim=requestAnimationFrame(step);};anim=requestAnimationFrame(step);};
+  ['ch-m1','ch-m2','ch-v','ch-e'].forEach(i=>$(i).addEventListener('input',()=>{T=0;draw();}));draw();
+})();
+
+// --- SimCyD P12 con compuertas
+(function(){
+  const cv=$('cv-p12'),g=cv.getContext('2d'),W=cv.width,H=cv.height;const EX=[[0.2015,0.2010],[0.2015,0.4012],[0.4012,0.2015]],L=0.100;let rows=[],anim=null,st=null;
+  function scene(x1,x2,glued){
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const y0=180,S=520,ox=40;g.fillStyle=C.soft;g.fillRect(20,y0,W-40,14);
+    const A=ox+0.30*S,B=ox+1.10*S;[A,B].forEach((q,i)=>{g.strokeStyle=C.acc;g.lineWidth=4;g.beginPath();g.moveTo(q-12,y0);g.lineTo(q-12,y0-90);g.lineTo(q+12,y0-90);g.lineTo(q+12,y0);g.stroke();g.fillStyle=C.acc;g.font='20px Inter,sans-serif';g.fillText(i?'B':'A',q-6,y0-100);});
+    const X=x=>ox+x*S;g.lineWidth=3;g.fillStyle=C.panel;g.strokeStyle=C.ind;g.fillRect(X(x1)-70,y0-44,70,44);g.strokeRect(X(x1)-70,y0-44,70,44);g.fillStyle=C.dep;g.fillRect(X(x1)-50,y0-64,L*S*0.5,20);
+    g.fillStyle=C.panel;g.strokeStyle=C.vio;g.fillRect(X(x2),y0-44,80,44);g.strokeRect(X(x2),y0-44,80,44);
+    g.fillStyle=C.txt;g.font='20px Inter,sans-serif';g.fillText('Corridas (Δt en s, v en m/s)',30,280);
+    rows.slice(-6).forEach((r,i)=>{g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText(r,30,312+i*30);});
+  }
+  function draw(){scene(0.05,0.70,false);}
+  $('pc-go').onclick=()=>{const [m1,m2]=EX[+$('pc-x').value],v1=0.40+0.2*Math.random(),vp=m1*v1/(m1+m2)*(1-0.01-0.01*Math.random());
+    const tA=Math.round(L/v1*(1+0.003*rnd())*1000)/1000,tB=Math.round(L/vp*(1+0.003*rnd())*1000)/1000,va=L/tA,vb=L/tB;
+    const pa=m1*va,pb=(m1+m2)*vb,Ka=0.5*m1*va*va,Kb=0.5*(m1+m2)*vb*vb;
+    if(anim)cancelAnimationFrame(anim);let t0=null;
+    const step=ts=>{if(t0===null)t0=ts;const t=(ts-t0)/1000*2;let x1=0.05+v1*t,x2=0.70;const tc=(0.70-0.05)/v1;if(t>tc){x1=0.70+vp*(t-tc);x2=x1;}
+      scene(x1,x2);if(x1<1.25)anim=requestAnimationFrame(step);else{rows.push(`${Math.round(m1*1000)}→${Math.round(m2*1000)} g: ΔtA=${tA.toFixed(3)} ΔtB=${tB.toFixed(3)} v₁=${va.toFixed(3)} v'=${vb.toFixed(3)}`);scene(x1,x2);
+        $('pc-o').innerHTML=`v₁ = L/Δt<sub>A</sub> = <b class="ind">${va.toFixed(3)} m/s</b><br>v' = L/Δt<sub>B</sub> = <b class="vio">${vb.toFixed(3)} m/s</b><br>p: ${pa.toFixed(4)} → ${pb.toFixed(4)} (${(100*pb/pa).toFixed(1)} %)<br>K perdida: <b class="acc">${(100*(Ka-Kb)/Ka).toFixed(1)} %</b> (teoría ${(100*m2/(m1+m2)).toFixed(1)} %)`;}};
+    $('pc-o').innerHTML='Midiendo…';anim=requestAnimationFrame(step);};
+  function info(){const [m1,m2]=EX[+$('pc-x').value];$('pc-o').innerHTML=`m₁ = ${Math.round(m1*1000)} g → m₂ = ${Math.round(m2*1000)} g<br>Predice: v'/v₁ = ${(m1/(m1+m2)).toFixed(3)}<br>K perdida teórica: <b class="acc">${(100*m2/(m1+m2)).toFixed(1)} %</b>`;}
+  $('pc-x').addEventListener('change',()=>{draw();info();});draw();info();
+})();
+</script>
+</body>
+</html>

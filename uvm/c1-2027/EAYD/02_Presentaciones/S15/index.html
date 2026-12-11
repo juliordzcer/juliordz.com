@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 15 · Álgebra booleana, Karnaugh y sumador</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lnk{display:block;font-size:23px;padding:10px 16px;border:2px solid #2a2e3d;border-radius:12px;background:#1c1f2b;text-decoration:none;margin-bottom:10px}
+.lnk b{color:#e9ebf2}
+.mono{font-family:"JetBrains Mono","Consolas",monospace}
+.ov{text-decoration:overline;margin:0 2px}
+.km{border-collapse:separate;border-spacing:6px;width:auto}
+.km td,.km th{padding:0;text-align:center}
+.km td.c{width:92px;height:78px;border-radius:12px;background:#1c1f2b;border:2px solid #2a2e3d;font-size:32px;font-weight:800;cursor:pointer;position:relative}
+.km th{font-size:22px;color:#9aa0b4;padding:4px 8px}
+.km .mt{position:absolute;left:6px;top:2px;font-size:14px;color:#9aa0b4;font-weight:400}
+.km .dots{position:absolute;right:6px;bottom:4px;display:flex;gap:3px}
+.km .dots i{width:12px;height:12px;border-radius:6px;display:block}
+.tt td,.tt th{padding:7px 14px;text-align:center}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 15">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 15 · Unidad 6</div>
+  <h1>De la tabla de verdad<br>al circuito <span class="ok">mínimo</span></h1>
+  <div class="line"></div>
+  <h3>Teoremas del álgebra booleana · Mapas de Karnaugh · Sumador, restador, MUX y decodificador</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Postulados y teoremas; De Morgan</li><li>Mapas de Karnaugh de 3 y 4 variables</li><li>Sumador completo y de 4 bits</li><li>Restar con el mismo sumador</li><li>MUX y decodificador (panorama)</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li><b>N12</b> Sumador/restador de 4 bits en C2</li><li>74LS283 + 74LS86</li><li>Alarma de 3 sensores por Karnaugh</li><li>Logisim: análisis combinacional</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Cuadro sinóptico de circuitos combinacionales</li><li>Simplificación algebraica</li><li>Ejercicios de Karnaugh</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>Una alarma que suena solo si dos sensores coinciden</h2>
+  <div class="row">
+    <div class="col">
+      <table class="tt" style="font-size:24px">
+        <tr><th>T fiebre</th><th>P taquicardia</th><th>S SpO₂ baja</th><th>Alarma</th></tr>
+        <tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td class="dep">1</td></tr>
+        <tr><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td class="dep">1</td></tr>
+        <tr><td>1</td><td>1</td><td>0</td><td class="dep">1</td></tr><tr><td>1</td><td>1</td><td>1</td><td class="dep">1</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>Un sensor solo se equivoca; dos que coinciden, rara vez.</li>
+        <li class="frag">Leída tal cual: 4 términos de 3 variables → <span class="acc">4 AND de 3 entradas + 1 OR de 4</span>.</li>
+        <li class="frag">Simplificada: <b class="ok">2 AND + 2 OR</b>, un 74LS08 y un 74LS32.</li>
+        <li class="frag">Hoy aprendes a llegar ahí sin adivinar.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · 6.2 teoremas -->
+<!-- 4 Postulados -->
+<section class="slide">
+  <div class="kicker">6.2 Postulados del álgebra booleana</div>
+  <h2>Variables que solo valen 0 o 1 siguen reglas propias</h2>
+  <table style="font-size:27px">
+    <tr><th>Ley</th><th>Con OR</th><th>Con AND</th></tr>
+    <tr><td>Identidad</td><td>$x+0=x$</td><td>$x\cdot1=x$</td></tr>
+    <tr class="frag"><td>Elemento nulo</td><td>$x+1=1$</td><td>$x\cdot0=0$</td></tr>
+    <tr class="frag"><td>Idempotencia</td><td>$x+x=x$</td><td>$x\cdot x=x$</td></tr>
+    <tr class="frag"><td>Complemento</td><td>$x+\overline{x}=1$</td><td>$x\cdot\overline{x}=0$</td></tr>
+    <tr class="frag"><td>Involución</td><td colspan="2">$\overline{\overline{x}}=x$</td></tr>
+  </table>
+  <p class="frag soft">Cuidado: $x+x=x$, no $2x$. El «+» es OR, no suma aritmética.</p>
+</section>
+
+<!-- 5 Teoremas -->
+<section class="slide">
+  <div class="kicker">6.2 Teoremas</div>
+  <h2>Cinco teoremas hacen casi todo el trabajo</h2>
+  <table style="font-size:27px">
+    <tr><th>Teorema</th><th>Forma</th></tr>
+    <tr><td>Conmutativo y asociativo</td><td>$AB=BA$, $\;A+(B+C)=(A+B)+C$</td></tr>
+    <tr class="frag"><td>Distributivo (dos formas)</td><td>$A(B+C)=AB+AC$, $\;A+BC=(A+B)(A+C)$</td></tr>
+    <tr class="frag"><td>Absorción</td><td>$A+AB=A$, $\;A(A+B)=A$</td></tr>
+    <tr class="frag"><td>Absorción del complemento</td><td>$A+\overline{A}B=A+B$</td></tr>
+    <tr class="frag"><td class="dep">De Morgan</td><td class="dep">$\overline{A+B}=\overline{A}\,\overline{B}$, $\;\overline{AB}=\overline{A}+\overline{B}$</td></tr>
+  </table>
+  <p class="frag soft">Todo se comprueba con una tabla de verdad: si las columnas coinciden, las expresiones son iguales.</p>
+</section>
+
+<!-- 6 De Morgan con compuertas -->
+<section class="slide">
+  <div class="kicker">6.2 De Morgan con compuertas</div>
+  <h2>Una NAND es un OR con las entradas negadas</h2>
+  <div class="row">
+    <div class="col card ind"><h3>$\overline{AB}=\overline{A}+\overline{B}$</h3>
+      <p style="font-size:26px">«No ambos» = «alguno no».</p>
+      <p style="font-size:24px" class="soft">Por eso basta un 74LS00 para hacer AND, OR y NOT.</p></div>
+    <div class="col card ok"><h3>$\overline{A+B}=\overline{A}\,\overline{B}$</h3>
+      <p style="font-size:26px">«Ninguno» = «no A y no B».</p>
+      <p style="font-size:24px" class="soft">Regla práctica: cambia AND ↔ OR y niega cada término.</p></div>
+  </div>
+  <p class="frag big">$\overline{A+\overline{B}C}=\overline{A}\cdot\overline{\overline{B}C}=\overline{A}\,(B+\overline{C})$</p>
+</section>
+
+<!-- 7 Ejemplo simplificación 1 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 6.2</div>
+  <h2>$Y=AB+A\overline{B}+\overline{A}B$ cabe en una sola compuerta</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Factoriza $A$: $A(B+\overline{B})+\overline{A}B$</p>
+      <p class="frag">2. Complemento: $A\cdot1+\overline{A}B=A+\overline{A}B$</p>
+      <p class="frag">3. Absorción del complemento: <b class="dep">$Y=A+B$</b></p>
+      <p class="frag soft">De 3 AND + 1 OR + 2 NOT a <b>un OR</b>.</p>
+    </div>
+    <div class="col card ok frag" style="flex:.7;justify-content:center">
+      <h3>Comprueba con la tabla</h3>
+      <table class="tt" style="font-size:24px"><tr><th>A</th><th>B</th><th>Y</th><th>A+B</th></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Ejemplo simplificación 2 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 6.2</div>
+  <h2>$Y=\overline{A}\,\overline{B}C+\overline{A}BC+ABC$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Los dos primeros comparten $\overline{A}C$: $\overline{A}C(\overline{B}+B)=\overline{A}C$</p>
+      <p class="frag">2. Queda $\overline{A}C+ABC=C(\overline{A}+AB)$</p>
+      <p class="frag">3. Absorción del complemento: $\overline{A}+AB=\overline{A}+B$</p>
+      <p class="frag big">$Y=C(\overline{A}+B)=\overline{A}C+BC$</p>
+    </div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center">
+      <h3>El álgebra tiene un problema</h3>
+      <p style="font-size:25px">No sabes si ya terminaste ni qué teorema usar primero.</p>
+      <p style="font-size:25px">El <b>mapa de Karnaugh</b> lo vuelve un dibujo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 De la tabla a la expresión -->
+<section class="slide">
+  <div class="kicker">6.2 De la tabla a la expresión</div>
+  <h2>Cada 1 de la tabla es un minitérmino</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>Minitérmino: AND de todas las variables; la que vale 0 va negada.</li>
+        <li class="frag">Fila $TPS=011$ → $\overline{T}PS$ ($m_3$).</li>
+        <li class="frag">Suma de productos: OR de los minitérminos con 1.</li>
+        <li class="frag">Alarma: $Y=\sum m(3,5,6,7)$</li>
+      </ul>
+    </div>
+    <div class="col card ind frag" style="justify-content:center">
+      <p style="font-size:26px">$Y=\overline{T}PS+T\overline{P}S+TP\overline{S}+TPS$</p>
+      <p style="font-size:24px" class="soft">Canónica: correcta pero cara. Siempre es el punto de partida.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Cuadernillo 6.2 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 6.2</div>
+  <h2>Simplificación algebraica</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Demostrar 3 teoremas con tablas de verdad</li>
+      <li>Aplicar De Morgan a 4 expresiones</li>
+      <li>Simplificar 4 expresiones paso a paso</li>
+      <li>De una tabla a la suma de productos</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué $A+BC=(A+B)(A+C)$ es cierto en álgebra booleana y falso con números?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · 6.3 Karnaugh -->
+<!-- 11 El mapa -->
+<section class="slide">
+  <div class="kicker">6.3 Simplificación con mapas de Karnaugh</div>
+  <h2>Un mapa es la tabla de verdad acomodada en código Gray</h2>
+  <div class="row">
+    <div class="col">
+      <table class="km">
+        <tr><th>$A\backslash BC$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+        <tr><th>0</th><td class="c"><span class="mt">0</span></td><td class="c"><span class="mt">1</span></td><td class="c"><span class="mt">3</span></td><td class="c"><span class="mt">2</span></td></tr>
+        <tr><th>1</th><td class="c"><span class="mt">4</span></td><td class="c"><span class="mt">5</span></td><td class="c"><span class="mt">7</span></td><td class="c"><span class="mt">6</span></td></tr>
+      </table>
+      <p class="soft" style="font-size:22px">Números pequeños: índice del minitérmino.</p>
+    </div>
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>Columnas 00, 01, <b>11</b>, 10: vecinos cambian <b>un solo bit</b>.</li>
+        <li class="frag">Dos 1 vecinos: la variable que cambia <b>desaparece</b> ($X+\overline{X}=1$).</li>
+        <li class="frag">El mapa «da la vuelta»: la columna 10 es vecina de la 00.</li>
+        <li class="frag">Con 4 variables: filas $AB$ y columnas $CD$, ambas en Gray.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Reglas -->
+<section class="slide">
+  <div class="kicker">6.3 Reglas para agrupar</div>
+  <h2>Grupos grandes, pocos grupos</h2>
+  <div class="row">
+    <div class="col card ok"><ul style="font-size:25px">
+      <li>Grupos rectangulares de 1, 2, 4, 8 o 16 casillas</li>
+      <li>Solo unos (y «no importa» si ayudan)</li>
+      <li>Lo más grandes posible</li>
+      <li>Los grupos pueden traslaparse</li></ul></div>
+    <div class="col card dep"><ul style="font-size:25px">
+      <li>Grupo de 2 elimina 1 variable; de 4, 2; de 8, 3</li>
+      <li>Se vale cruzar bordes y esquinas</li>
+      <li>Cada 1 en al menos un grupo</li>
+      <li>Sin grupos sobrantes</li></ul></div>
+  </div>
+  <p class="frag">Cada grupo es un término AND con las variables que <b>no cambian</b> dentro de él.</p>
+</section>
+
+<!-- 13 Demo Karnaugh -->
+<section class="slide" id="s-km">
+  <h2>Tócalo: dibuja unos y el mapa te da la expresión mínima</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2;gap:12px">
+      <div class="bar3"><button class="btn" id="km-3">3 variables</button><button class="btn" id="km-4">4 variables</button><button class="btn" id="km-ex">Alarma 2 de 3</button><button class="btn" id="km-cl">Borrar</button></div>
+      <table class="km" id="km-t"></table>
+      <p class="soft" style="font-size:20px">Clic en una casilla: 0 → 1 → X («no importa») → 0.</p>
+    </div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <p style="font-size:24px">Minitérminos: <b id="km-m" class="mono" style="font-size:21px"></b></p>
+      <p style="font-size:30px">$Y=$ <b id="km-y" class="dep"></b></p>
+      <div id="km-l" style="font-size:22px"></div>
+      <p style="font-size:22px" class="soft" id="km-c"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Ejemplo alarma -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · la alarma del monitor</div>
+  <h2>Tres grupos de 2: $Y=TP+TS+PS$</h2>
+  <div class="row">
+    <div class="col">
+      <table class="km">
+        <tr><th>$T\backslash PS$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+        <tr><th>0</th><td class="c">0</td><td class="c">0</td><td class="c" style="border-color:#06D6A0">1</td><td class="c">0</td></tr>
+        <tr><th>1</th><td class="c">0</td><td class="c" style="border-color:#4CC9F0">1</td><td class="c" style="border-color:#FFD166;background:#FFD16622">1</td><td class="c" style="border-color:#B392F0">1</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <p class="frag" style="font-size:26px"><span class="ok">■</span> $m_3,m_7$: cambia $T$ → <b>PS</b></p>
+      <p class="frag" style="font-size:26px"><span class="ind">■</span> $m_5,m_7$: cambia $P$ → <b>TS</b></p>
+      <p class="frag" style="font-size:26px"><span class="vio">■</span> $m_6,m_7$: cambia $S$ → <b>TP</b></p>
+      <p class="frag" style="font-size:26px">Factorizando: $Y=TP+S(T+P)$ → <b class="dep">2 AND + 2 OR</b> (lo armas en N12)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Ejemplo 4 variables -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 6.3 con 4 variables</div>
+  <h2>$\sum m(0,2,5,7,8,10,13,15)$: las cuatro esquinas son un grupo</h2>
+  <div class="row">
+    <div class="col">
+      <table class="km">
+        <tr><th>$AB\backslash CD$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+        <tr><th>00</th><td class="c" style="border-color:#FFD166">1</td><td class="c">0</td><td class="c">0</td><td class="c" style="border-color:#FFD166">1</td></tr>
+        <tr><th>01</th><td class="c">0</td><td class="c" style="border-color:#4CC9F0">1</td><td class="c" style="border-color:#4CC9F0">1</td><td class="c">0</td></tr>
+        <tr><th>11</th><td class="c">0</td><td class="c" style="border-color:#4CC9F0">1</td><td class="c" style="border-color:#4CC9F0">1</td><td class="c">0</td></tr>
+        <tr><th>10</th><td class="c" style="border-color:#FFD166">1</td><td class="c">0</td><td class="c">0</td><td class="c" style="border-color:#FFD166">1</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <p class="frag" style="font-size:26px"><span class="dep">■</span> Esquinas: $B=0$ y $D=0$ fijos → $\overline{B}\,\overline{D}$</p>
+      <p class="frag" style="font-size:26px"><span class="ind">■</span> Centro: $B=1$ y $D=1$ fijos → $BD$</p>
+      <p class="frag big">$Y=\overline{B}\,\overline{D}+BD$</p>
+      <p class="frag" style="font-size:25px">¡Es un <b>XNOR</b>! $Y=\overline{B\oplus D}$: un 74LS86 + un NOT.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 No importa -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · condiciones «no importa»</div>
+  <h2>Un dígito BCD ≥ 5: los códigos 10 a 15 nunca llegan</h2>
+  <div class="row">
+    <div class="col">
+      <table class="km">
+        <tr><th>$AB\backslash CD$</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+        <tr><th>00</th><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td></tr>
+        <tr><th>01</th><td class="c">0</td><td class="c" style="border-color:#4CC9F0">1</td><td class="c" style="border-color:#4CC9F0">1</td><td class="c" style="border-color:#06D6A0">1</td></tr>
+        <tr><th>11</th><td class="c soft">X</td><td class="c soft">X</td><td class="c soft">X</td><td class="c soft">X</td></tr>
+        <tr><th>10</th><td class="c" style="border-color:#FFD166">1</td><td class="c" style="border-color:#FFD166">1</td><td class="c soft">X</td><td class="c soft">X</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <p style="font-size:25px">$A$ = bit de peso 8. Unos en 5, 6, 7, 8, 9; X en 10–15.</p>
+      <p class="frag" style="font-size:25px"><span class="dep">■</span> Filas 11 y 10 (con X): <b>A</b></p>
+      <p class="frag" style="font-size:25px"><span class="ind">■</span> $m_5,m_7$ + X: <b>BD</b> &nbsp; <span class="ok">■</span> $m_6,m_7$ + X: <b>BC</b></p>
+      <p class="frag big">$Y=A+BD+BC$</p>
+      <p class="frag soft" style="font-size:22px">Sin las X serían 3 términos de 3 y 4 variables.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Cuadernillo 6.3 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 6.3</div>
+  <h2>Ejercicios de Karnaugh</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>4 mapas de 3 variables</li>
+      <li>4 mapas de 4 variables (con esquinas y bordes)</li>
+      <li>2 con condiciones «no importa»</li>
+      <li>Diseñar una alarma desde su enunciado</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué las columnas van 00, 01, 11, 10 y no 00, 01, 10, 11?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · 6.4 circuitos combinacionales -->
+<!-- 18 Sumador completo -->
+<section class="slide">
+  <div class="kicker">6.4 Circuitos combinacionales básicos · sumador</div>
+  <h2>El sumador completo suma 3 bits: $A$, $B$ y el acarreo</h2>
+  <div class="row">
+    <div class="col">
+      <table class="tt" style="font-size:23px">
+        <tr><th>A</th><th>B</th><th>$C_{in}$</th><th>S</th><th>$C_{out}$</th></tr>
+        <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+        <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+        <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+        <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <p class="frag big">$S=A\oplus B\oplus C_{in}$</p>
+      <p class="frag big">$C_{out}=AB+C_{in}(A\oplus B)$</p>
+      <p class="frag" style="font-size:25px">$C_{out}$ es la alarma «2 de 3» de hace rato: hay acarreo si dos o más bits valen 1.</p>
+      <p class="frag soft" style="font-size:23px">Medio sumador: sin $C_{in}$ → $S=A\oplus B$, $C=AB$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 4 bits y restador -->
+<section class="slide">
+  <div class="kicker">6.4 Sumador de 4 bits y restador en C2</div>
+  <h2>Cuatro sumadores en cascada; con XOR también resta</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="22" text-anchor="middle" fill="#e9ebf2">
+      <g id="fa-boxes"></g>
+    </g>
+  </svg>
+  <ul style="font-size:25px">
+    <li class="frag">$SUB=0$: el XOR deja pasar $B$ y $C_0=0$ → $A+B$.</li>
+    <li class="frag">$SUB=1$: el XOR invierte $B$ y $C_0=1$ → $A+\overline{B}+1=A-B$ (C2 de S14).</li>
+  </ul>
+</section>
+
+<!-- 20 Demo sumador -->
+<section class="slide" id="s-add">
+  <h2>Muévelo: el sumador/restador de 4 bits de N12</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><svg id="sv-add" viewBox="0 0 940 520" width="940" height="520"></svg></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl" style="font-size:21px">$A$ <input id="ad-a" type="range" min="0" max="15" value="6"><b id="ad-av"></b></div>
+      <div class="ctrl" style="font-size:21px">$B$ <input id="ad-b" type="range" min="0" max="15" value="3"><b id="ad-bv"></b></div>
+      <div class="bar3"><button class="btn" id="ad-s">SUB = 1 (resta)</button></div>
+      <p style="font-size:23px" id="ad-r"></p>
+      <p style="font-size:22px" id="ad-v"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 21 Ejemplo resta -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · lo que verás en los LEDs</div>
+  <h2>$6-3$ y $-3-6$ en el 74LS283</h2>
+  <div class="row">
+    <div class="col card ok"><h3>$6-3$ ($SUB=1$)</h3>
+      <p class="frag mono" style="font-size:28px">B = 0011 → XOR → 1100</p>
+      <p class="frag mono" style="font-size:28px">0110 + 1100 + 1 = <b class="dep">1 0011</b></p>
+      <p class="frag" style="font-size:25px">LEDs: Σ = 0011 = <b>3</b>, $C_4=1$ (se ignora en C2), sin desborde ✓</p></div>
+    <div class="col card acc"><h3>$-3-6$ ($A=1101$, $B=0110$, $SUB=1$)</h3>
+      <p class="frag mono" style="font-size:28px">1101 + 1001 + 1 = <b class="acc">1 0111</b></p>
+      <p class="frag" style="font-size:25px">Σ = 0111 = +7: <b class="acc">desborde</b> (−9 no cabe)</p>
+      <p class="frag" style="font-size:24px">Se detecta: dos negativos dieron positivo.</p></div>
+  </div>
+</section>
+
+<!-- 22 MUX y decodificador -->
+<section class="slide" id="s-mux">
+  <div class="kicker">6.4 MUX y decodificador (panorama)</div>
+  <h2>Tócalo: el MUX elige una entrada; el decodificador, una salida</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><svg id="sv-mux" viewBox="0 0 820 440" width="820" height="440"></svg></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="bar3"><button class="btn" id="mx-s1">S1 = 0</button><button class="btn" id="mx-s0">S0 = 0</button></div>
+      <div class="bar3" id="mx-in"></div>
+      <p style="font-size:23px" id="mx-txt"></p>
+      <p class="soft" style="font-size:20px">MUX 4:1 = 74LS153 · decodificador 2 a 4 = 74LS139. Clic en I0–I3 para cambiar las entradas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 Cuadro sinóptico -->
+<section class="slide">
+  <div class="kicker">6.4 Cuadro sinóptico (base de la actividad)</div>
+  <h2>Los combinacionales: la salida depende solo de la entrada actual</h2>
+  <table style="font-size:24px">
+    <tr><th>Circuito</th><th>Qué hace</th><th>Chip 74LS</th><th>Ejemplo en el monitor</th></tr>
+    <tr><td>Sumador</td><td>Suma $n$ bits con acarreo</td><td>283</td><td>Promedio de dos lecturas</td></tr>
+    <tr><td>Comparador</td><td>$A>B$, $A=B$, $A&lt;B$</td><td>85</td><td>¿Temperatura sobre el umbral?</td></tr>
+    <tr><td>MUX</td><td>Elige 1 de $2^n$ entradas</td><td>151, 153</td><td>Qué sensor va al ADC</td></tr>
+    <tr><td>Decodificador</td><td>Activa 1 de $2^n$ salidas</td><td>138, 139</td><td>Qué LED de alarma prende</td></tr>
+    <tr><td>Codificador</td><td>Índice de la entrada activa</td><td>148</td><td>Termómetro → binario (ADC flash, S18)</td></tr>
+    <tr><td>Conv. de código</td><td>BCD → 7 segmentos</td><td>47</td><td>Display de la temperatura</td></tr>
+  </table>
+</section>
+
+<!-- 24 Cuadernillo 6.4 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 6.4</div>
+  <h2>Cuadro sinóptico y sumador</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Completar el cuadro sinóptico con un ejemplo propio</li>
+      <li>Sumas y restas en el 74LS283: Σ, $C_4$ y desborde</li>
+      <li>Sumador completo con NAND solamente</li>
+      <li>MUX 4:1: salida para unas entradas dadas</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué el sumador de 4 bits en cascada es más lento que uno de 1 bit?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · ejercicios y cierre -->
+<!-- 25 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Simplifica $A+\overline{A}B$. <span class="reveal" data-a="A + B">ver</span></li>
+    <li>Aplica De Morgan: $\overline{A+\overline{B}C}$. <span class="reveal" data-a="Ā(B + C̄)">ver</span></li>
+    <li>Karnaugh: $\sum m(0,1,2,3,6)$ con $A,B,C$. <span class="reveal" data-a="Ā + BC̄">ver</span></li>
+    <li>Karnaugh: $\sum m(0,1,4,5,6,7,14,15)$ con $A,B,C,D$. <span class="reveal" data-a="ĀC̄ + BC">ver</span></li>
+  </ol>
+</section>
+
+<!-- 26 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>74LS283 con $A=0101$, $B=0110$, $SUB=0$: Σ, $C_4$, ¿desborde con signo? <span class="reveal" data-a="1011, C4 = 0; sí (5 + 6 = 11 > 7)">ver</span></li>
+    <li>$A=0010$, $B=0101$, $SUB=1$. ¿Σ y su valor? <span class="reveal" data-a="1101 = −3">ver</span></li>
+    <li>MUX 4:1 con $S_1S_0=10$: ¿qué entrada sale? <span class="reveal" data-a="I2">ver</span></li>
+    <li>Decodificador 2 a 4 con entrada 11: ¿qué salida se activa? <span class="reveal" data-a="Y3">ver</span></li>
+  </ol>
+</section>
+
+<!-- 27 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Tabla de verdad → minitérminos → mapa → expresión mínima.</li>
+    <li class="frag">De Morgan: cambia AND ↔ OR y niega cada término.</li>
+    <li class="frag">Karnaugh: grupos de $2^k$, lo más grandes posible, con vuelta.</li>
+    <li class="frag">Sumador completo = XOR + «2 de 3»; con XOR en $B$, resta.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> el 555 y los flip-flops: circuitos con memoria. Trae NE555, 74LS74, 74LS76A, capacitores de 1 µF y 10 µF, 10 kΩ y 47 kΩ.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N12 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N12 (sub. P13; P11 oficial)</div>
+  <h2>N12 · Sumador/restador de 4 bits en C2 + diseño por Karnaugh</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Sumar y restar números con signo de 4 bits con un <b>74LS283</b> y un <b>74LS86</b>, detectar el desborde, y montar la alarma «2 de 3» simplificada por Karnaugh.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz + revisión de Logisim/Falstad</td></tr>
+        <tr><td>0:15–0:45</td><td>Montaje del sumador/restador</td></tr>
+        <tr><td>0:45–1:15</td><td>8 operaciones y desborde</td></tr>
+        <tr><td>1:15–1:45</td><td>Alarma de 3 sensores (Karnaugh)</td></tr>
+        <tr><td>1:45–2:00</td><td>Cierre y comparación con la simulación</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Pinout 283 -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · hoja de datos del 74LS283</div>
+  <h2>Un chip de 16 pines con los 4 sumadores completos</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2"><svg id="sv-283" viewBox="0 0 700 500" width="700" height="500"></svg></div>
+    <div class="col">
+      <ul style="font-size:24px">
+        <li><span class="acc">16 = +5 V</span> y <span class="ok">8 = GND</span> (no 14 y 7).</li>
+        <li class="frag">Entradas A1–A4, B1–B4; salidas Σ1–Σ4 (1 = bit menos significativo).</li>
+        <li class="frag">$C_0$ (pin 7) = acarreo de entrada; $C_4$ (pin 9) = de salida.</li>
+        <li class="frag">Cada $B_i$ pasa por un XOR del 74LS86 con <b>SUB</b>; SUB también va a $C_0$.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montaje -->
+<section class="slide">
+  <div class="kicker">Montaje 1 · 0:15–0:45</div>
+  <h2>Nueve entradas, cinco LEDs</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.5;padding-left:32px">
+        <li>Fuente 5.0 V, límite 200 mA. Alimenta los dos chips.</li>
+        <li>DIP-switch de 8: A1–A4 y B1–B4, cada uno con <b>1 kΩ</b> a GND.</li>
+        <li>SUB: un interruptor más (o un cable) con su 1 kΩ.</li>
+        <li>$B_i$ → XOR con SUB → pin $B_i$ del 283; SUB → $C_0$.</li>
+        <li>Σ1–Σ4 y $C_4$ → 1 kΩ → LED → GND.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.75;justify-content:center">
+      <h3>¿Por qué 1 kΩ y no 470 Ω?</h3>
+      <p style="font-size:24px">Con 9 entradas cerradas: $9\times5/470=96$ mA. Con 1 kΩ: <b class="dep">45 mA</b>.</p>
+      <p style="font-size:24px">Una entrada LS en 0: $0.4\text{ mA}\times1\text{ k}=$ <b class="ok">0.4 V</b> &lt; 0.8 V ✓ (máximo 2 kΩ, S14).</p>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Resultados -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados</div>
+  <h2>Ocho operaciones: Σ, $C_4$ y desborde $V$</h2>
+  <table class="tt" style="font-size:23px">
+    <tr><th>Operación</th><th>A</th><th>B</th><th>SUB</th><th>Σ4…Σ1</th><th>$C_4$</th><th>Valor con signo</th><th>$V$</th></tr>
+    <tr><td>3 + 2</td><td>0011</td><td>0010</td><td>0</td><td>0101</td><td>0</td><td>+5</td><td>0</td></tr>
+    <tr><td>6 − 3</td><td>0110</td><td>0011</td><td>1</td><td>0011</td><td>1</td><td>+3</td><td>0</td></tr>
+    <tr><td>3 − 6</td><td>0011</td><td>0110</td><td>1</td><td>1101</td><td>0</td><td>−3</td><td>0</td></tr>
+    <tr><td>5 + 4</td><td>0101</td><td>0100</td><td>0</td><td>1001</td><td>0</td><td class="acc">−7 (mal)</td><td class="acc">1</td></tr>
+    <tr><td>−3 − 6</td><td>1101</td><td>0110</td><td>1</td><td>0111</td><td>1</td><td class="acc">+7 (mal)</td><td class="acc">1</td></tr>
+    <tr><td>−8 + 7</td><td>1000</td><td>0111</td><td>0</td><td>1111</td><td>0</td><td>−1</td><td>0</td></tr>
+    <tr><td>7 + 7</td><td>0111</td><td>0111</td><td>0</td><td>1110</td><td>0</td><td class="acc">−2 (mal)</td><td class="acc">1</td></tr>
+    <tr><td>−4 − (−4)</td><td>1100</td><td>1100</td><td>1</td><td>0000</td><td>1</td><td>0</td><td>0</td></tr>
+  </table>
+</section>
+
+<!-- L5 Alarma -->
+<section class="slide">
+  <div class="kicker">Montaje 2 · 1:15–1:45 · hora extendida</div>
+  <h2>La alarma «2 de 3»: $Y=TP+S(T+P)$</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 400" width="640" height="400">
+      <g stroke="#9aa0b4" stroke-width="3" fill="none">
+        <path d="M40 80 H200 M90 80 V200 H200 M40 130 H200 M140 130 V240 H200 M40 330 H380 M300 220 H340 V290 H380 M285 105 H500 V170 H520 M455 305 H500 V210 H520 M620 190 H640"/>
+      </g>
+      <text x="20" y="88" fill="#4CC9F0" font-size="22">T</text><text x="20" y="138" fill="#4CC9F0" font-size="22">P</text><text x="20" y="338" fill="#4CC9F0" font-size="22">S</text>
+      <g fill="#1c1f2b" stroke="#B392F0" stroke-width="3">
+        <path d="M200 70 H250 A35 35 0 0 1 250 140 H200 Z"/>
+        <path d="M200 185 Q225 220 200 255 Q265 255 300 220 Q265 185 200 185 Z"/>
+        <path d="M380 270 H420 A35 35 0 0 1 420 340 H380 Z"/>
+        <path d="M520 155 Q545 190 520 225 Q585 225 620 190 Q585 155 520 155 Z"/>
+      </g>
+      <g font-size="16" fill="#e9ebf2"><text x="208" y="110">AND</text><text x="222" y="226">OR</text><text x="388" y="310">AND</text><text x="545" y="196">OR</text></g>
+            <text x="560" y="140" fill="#FFD166" font-size="22">Y → LED</text>
+      <text x="300" y="390" fill="#9aa0b4" font-size="18" text-anchor="middle">74LS08: 2 AND · 74LS32: 2 OR</text>
+    </svg></div>
+    <div class="col">
+      <ol style="font-size:23px;line-height:1.45;padding-left:30px">
+        <li>T, P, S: tres interruptores del DIP con 1 kΩ a GND.</li>
+        <li>AND1 = T·P; OR1 = T + P.</li>
+        <li>AND2 = S·(T + P); OR2 = AND1 + AND2.</li>
+        <li>Recorre las 8 combinaciones: el LED prende en 011, 101, 110 y 111.</li>
+      </ol>
+      <p class="soft" style="font-size:21px">Hilo: T sale del Schmitt de S12; P y S serán señales del 555 y del oxímetro.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Errores -->
+<section class="slide">
+  <div class="kicker">Errores comunes y seguridad</div>
+  <h2>Revisa la numeración: el bit 1 del 283 es el menos significativo</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:23px">
+      <li>Alimentar el 283 en 14/7 (es 16/8)</li><li>A y B en orden inverso (bit 4 ↔ bit 1)</li><li>Olvidar SUB en $C_0$: resta da uno menos</li><li>Leer $C_4$ como desborde con signo</li></ul></div>
+    <div class="col card ind"><h3>Seguridad y orden</h3><ul style="font-size:23px">
+      <li>Límite de 200 mA en la fuente</li><li>Monta un chip, pruébalo, sigue con el otro</li><li>Colores: rojo +5 V, negro GND, otro para datos</li><li>Cables cortos y pegados a la protoboard</li></ul></div>
+  </div>
+</section>
+
+<!-- L7 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación previa (casa) · enlace en el reporte</div>
+  <h2>Ábrelo en Falstad, Logisim y Tinkercad antes del laboratorio</h2>
+  <div class="row">
+    <div class="col">
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%200.000005%2010.20027730826997%2050%205%2050%0AL%2064%2048%2016%2048%200%200%20false%205%200%0A207%2064%2048%2096%2048%200%20A3%0AL%2064%20272%2016%20272%200%200%20false%205%200%0A207%2064%20272%2096%20272%200%20B3%0AL%2064%2096%2016%2096%200%201%20false%205%200%0A207%2064%2096%2096%2096%200%20A2%0AL%2064%20320%2016%20320%200%200%20false%205%200%0A207%2064%20320%2096%20320%200%20B2%0AL%2064%20144%2016%20144%200%201%20false%205%200%0A207%2064%20144%2096%20144%200%20A1%0AL%2064%20368%2016%20368%200%201%20false%205%200%0A207%2064%20368%2096%20368%200%20B1%0AL%2064%20192%2016%20192%200%200%20false%205%200%0A207%2064%20192%2096%20192%200%20A0%0AL%2064%20416%2016%20416%200%201%20false%205%200%0A207%2064%20416%2096%20416%200%20B0%0AL%2064%20496%2016%20496%200%201%20false%205%200%0A207%2064%20496%2096%20496%200%20SUB%0Ax%2016%2020%20200%2026%200%2018%20A%20(A3..A0)%0Ax%2016%20244%20200%20250%200%2018%20B%20(B3..B0)%0Ax%2016%20540%20300%20546%200%2016%20SUB%3D1%20resta%20(B%20se%20invierte%20y%20c0%3D1)%0A207%20240%20560%20208%20560%200%20SUB%0A207%20240%20560%20272%20560%200%20c0%0Ax%20320%2024%20520%2030%200%2020%20bit%200%0A154%20320%2064%20416%2064%200%202%200%205%0A207%20320%2048%20288%2048%200%20B0%0A207%20320%2080%20288%2080%200%20SUB%0A207%20416%2064%20448%2064%200%20bx0%0A154%20320%20160%20416%20160%200%202%200%205%0A207%20320%20144%20288%20144%200%20A0%0A207%20320%20176%20288%20176%200%20bx0%0A207%20416%20160%20448%20160%200%20x0%0A154%20520%20160%20616%20160%200%202%200%205%0A207%20520%20144%20488%20144%200%20x0%0A207%20520%20176%20488%20176%200%20c0%0A207%20616%20160%20648%20160%200%20S0%0A150%20320%20288%20416%20288%200%202%200%205%0A207%20320%20272%20288%20272%200%20A0%0A207%20320%20304%20288%20304%200%20bx0%0A207%20416%20288%20448%20288%200%20g0%0A150%20320%20384%20416%20384%200%202%200%205%0A207%20320%20368%20288%20368%200%20x0%0A207%20320%20400%20288%20400%200%20c0%0A207%20416%20384%20448%20384%200%20p0%0A152%20520%20336%20616%20336%200%202%200%205%0A207%20520%20320%20488%20320%200%20g0%0A207%20520%20352%20488%20352%200%20p0%0A207%20616%20336%20648%20336%200%20c1%0Ax%20720%2024%20920%2030%200%2020%20bit%201%0A154%20720%2064%20816%2064%200%202%200%205%0A207%20720%2048%20688%2048%200%20B1%0A207%20720%2080%20688%2080%200%20SUB%0A207%20816%2064%20848%2064%200%20bx1%0A154%20720%20160%20816%20160%200%202%200%205%0A207%20720%20144%20688%20144%200%20A1%0A207%20720%20176%20688%20176%200%20bx1%0A207%20816%20160%20848%20160%200%20x1%0A154%20920%20160%201016%20160%200%202%200%205%0A207%20920%20144%20888%20144%200%20x1%0A207%20920%20176%20888%20176%200%20c1%0A207%201016%20160%201048%20160%200%20S1%0A150%20720%20288%20816%20288%200%202%200%205%0A207%20720%20272%20688%20272%200%20A1%0A207%20720%20304%20688%20304%200%20bx1%0A207%20816%20288%20848%20288%200%20g1%0A150%20720%20384%20816%20384%200%202%200%205%0A207%20720%20368%20688%20368%200%20x1%0A207%20720%20400%20688%20400%200%20c1%0A207%20816%20384%20848%20384%200%20p1%0A152%20920%20336%201016%20336%200%202%200%205%0A207%20920%20320%20888%20320%200%20g1%0A207%20920%20352%20888%20352%200%20p1%0A207%201016%20336%201048%20336%200%20c2%0Ax%201120%2024%201320%2030%200%2020%20bit%202%0A154%201120%2064%201216%2064%200%202%200%205%0A207%201120%2048%201088%2048%200%20B2%0A207%201120%2080%201088%2080%200%20SUB%0A207%201216%2064%201248%2064%200%20bx2%0A154%201120%20160%201216%20160%200%202%200%205%0A207%201120%20144%201088%20144%200%20A2%0A207%201120%20176%201088%20176%200%20bx2%0A207%201216%20160%201248%20160%200%20x2%0A154%201320%20160%201416%20160%200%202%200%205%0A207%201320%20144%201288%20144%200%20x2%0A207%201320%20176%201288%20176%200%20c2%0A207%201416%20160%201448%20160%200%20S2%0A150%201120%20288%201216%20288%200%202%200%205%0A207%201120%20272%201088%20272%200%20A2%0A207%201120%20304%201088%20304%200%20bx2%0A207%201216%20288%201248%20288%200%20g2%0A150%201120%20384%201216%20384%200%202%200%205%0A207%201120%20368%201088%20368%200%20x2%0A207%201120%20400%201088%20400%200%20c2%0A207%201216%20384%201248%20384%200%20p2%0A152%201320%20336%201416%20336%200%202%200%205%0A207%201320%20320%201288%20320%200%20g2%0A207%201320%20352%201288%20352%200%20p2%0A207%201416%20336%201448%20336%200%20c3%0Ax%201520%2024%201720%2030%200%2020%20bit%203%0A154%201520%2064%201616%2064%200%202%200%205%0A207%201520%2048%201488%2048%200%20B3%0A207%201520%2080%201488%2080%200%20SUB%0A207%201616%2064%201648%2064%200%20bx3%0A154%201520%20160%201616%20160%200%202%200%205%0A207%201520%20144%201488%20144%200%20A3%0A207%201520%20176%201488%20176%200%20bx3%0A207%201616%20160%201648%20160%200%20x3%0A154%201720%20160%201816%20160%200%202%200%205%0A207%201720%20144%201688%20144%200%20x3%0A207%201720%20176%201688%20176%200%20c3%0A207%201816%20160%201848%20160%200%20S3%0A150%201520%20288%201616%20288%200%202%200%205%0A207%201520%20272%201488%20272%200%20A3%0A207%201520%20304%201488%20304%200%20bx3%0A207%201616%20288%201648%20288%200%20g3%0A150%201520%20384%201616%20384%200%202%200%205%0A207%201520%20368%201488%20368%200%20x3%0A207%201520%20400%201488%20400%200%20c3%0A207%201616%20384%201648%20384%200%20p3%0A152%201720%20336%201816%20336%200%202%200%205%0A207%201720%20320%201688%20320%200%20g3%0A207%201720%20352%201688%20352%200%20p3%0A207%201816%20336%201848%20336%200%20c4%0A207%20400%20560%20368%20560%200%20S0%0AM%20400%20560%20448%20560%200%202.5%0A207%20520%20560%20488%20560%200%20S1%0AM%20520%20560%20568%20560%200%202.5%0A207%20640%20560%20608%20560%200%20S2%0AM%20640%20560%20688%20560%200%202.5%0A207%20760%20560%20728%20560%200%20S3%0AM%20760%20560%20808%20560%200%202.5%0A207%20880%20560%20848%20560%200%20c4%0AM%20880%20560%20928%20560%200%202.5%0A154%201000%20656%201096%20656%200%202%200%205%0A207%201000%20640%20968%20640%200%20c4%0A207%201000%20672%20968%20672%200%20c3%0A207%201096%20656%201128%20656%200%20V%0A207%201200%20656%201168%20656%200%20V%0AM%201200%20656%201248%20656%200%202.5%0Ax%20360%20620%20900%20626%200%2018%20salidas%3A%20S0%20S1%20S2%20S3%2C%20C4%3B%20V%20%3D%20desborde%20(C4%20xor%20C3)%0A" target="_blank"><b>N12-a</b> · Sumador/restador de 4 bits con XOR y desborde $V=C_4\oplus C_3$ (6 − 3)</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%200.000005%2010.20027730826997%2050%205%2050%0AL%2096%2064%2048%2064%200%201%20false%205%200%0A207%2096%2064%20128%2064%200%20T%0AL%2096%20160%2048%20160%200%200%20false%205%200%0A207%2096%20160%20128%20160%200%20P%0AL%2096%20256%2048%20256%200%201%20false%205%200%0A207%2096%20256%20128%20256%200%20S%0Ax%2016%20300%20400%20306%200%2016%20T%20fiebre%2C%20P%20taquicardia%2C%20S%20SpO2%20baja%0A150%20240%2080%20336%2080%200%202%200%205%0A207%20240%2064%20208%2064%200%20T%0A207%20240%2096%20208%2096%200%20P%0A207%20336%2080%20368%2080%200%20tp%0A152%20240%20192%20336%20192%200%202%200%205%0A207%20240%20176%20208%20176%200%20T%0A207%20240%20208%20208%20208%200%20P%0A207%20336%20192%20368%20192%200%20tmp%0A150%20420%20208%20516%20208%200%202%200%205%0A207%20420%20192%20388%20192%200%20S%0A207%20420%20224%20388%20224%200%20tmp%0A207%20516%20208%20548%20208%200%20stp%0A152%20600%20144%20696%20144%200%202%200%205%0A207%20600%20128%20568%20128%200%20tp%0A207%20600%20160%20568%20160%200%20stp%0A207%20696%20144%20728%20144%200%20Y%0A207%20800%20144%20768%20144%200%20Y%0AM%20800%20144%20848%20144%200%202.5%0Ax%20600%20220%20900%20226%200%2018%20Y%20%3D%20TP%20%2B%20S(T%2BP)%0A" target="_blank"><b>N12-b</b> · Alarma «2 de 3»: $Y=TP+S(T+P)$</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?startCircuit=fulladd.txt" target="_blank"><b>Ejemplo de Falstad</b> · Sumador completo con compuertas</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/gnb2afCnQ9q/editel" target="_blank"><b>Tinkercad</b> · «Copy of Puertas Lógicas»: DIP-switch + 74HC04/08/32 (base para la alarma)</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/e9R7fpQFMMA/editel" target="_blank"><b>Tinkercad</b> · «EAYD N12»: sumador de 4 bits 74HC283 con DIP y LEDs</a>
+    </div>
+    <div class="col card ind" style="flex:.6;justify-content:center">
+      <h3>Logisim Evolution</h3>
+      <ul style="font-size:21px">
+        <li><i>Proyecto → Analizar circuito</i>: escribe la tabla de la alarma</li>
+        <li>«Expresión» da la forma mínima; «Construir circuito» la dibuja</li>
+        <li>Compárala con tu mapa</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L8 Reto y entrega -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Reto y entregable</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Reto</h3><ul style="font-size:23px">
+      <li>LED de desborde: $V=(A_4\oplus\Sigma_4)\cdot(B'_4\oplus\Sigma_4)$</li>
+      <li>Usa el segundo 74LS86 y un AND del 74LS08</li>
+      <li>Compruébalo con 5 + 4 y −3 − 6</li></ul></div>
+    <div class="col card ok"><h3>Entregable</h3><ul style="font-size:23px">
+      <li>Reporte N12: tabla de 8 operaciones</li>
+      <li>Mapa y circuito de la alarma; sus 8 filas medidas</li>
+      <li>Enlaces de Falstad y Logisim (captura)</li>
+      <li>ABI: cartel</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+
+// --- Mapa de Karnaugh interactivo (Quine-McCluskey + cobertura mínima)
+(function(){
+  let n=3,v=Array(16).fill(0);const gray=[0,1,3,2];const COL=[C.dep,C.ind,C.ok,C.vio,C.acc,'#FF9F1C'];
+  const names=()=>n===3?['A','B','C']:['A','B','C','D'];
+  function primes(ms,ds){
+    let cur=[...ms,...ds].map(m=>({v:m,mask:0}));const pr=[];
+    while(cur.length){const next=[],used=new Set();
+      for(let i=0;i<cur.length;i++)for(let j=i+1;j<cur.length;j++){const a=cur[i],b=cur[j];if(a.mask!==b.mask)continue;const d=a.v^b.v;
+        if(d&&!(d&(d-1))){used.add(i);used.add(j);const t={v:a.v&~d,mask:a.mask|d};if(!next.some(x=>x.v===t.v&&x.mask===t.mask))next.push(t);}}
+      cur.forEach((t,i)=>{if(!used.has(i)&&!pr.some(x=>x.v===t.v&&x.mask===t.mask))pr.push(t);});cur=next;}
+    return pr;
+  }
+  const covers=(p,m)=>((m&~p.mask)===p.v);
+  function lits(p){const N=names();let s='';for(let k=0;k<n;k++){const bit=1<<(n-1-k);if(p.mask&bit)continue;s+=(p.v&bit)?N[k]:`<span class="ov">${N[k]}</span>`;}return s||'1';}
+  function solve(){
+    const ms=[],ds=[];for(let m=0;m<2**n;m++){if(v[m]===1)ms.push(m);if(v[m]===2)ds.push(m);}
+    if(!ms.length)return {ms,sel:[]};
+    const pr=primes(ms,ds).filter(p=>ms.some(m=>covers(p,m)));let best=null;
+    for(let s=1;s<(1<<pr.length);s++){const sel=pr.filter((_,i)=>s>>i&1);if(best&&sel.length>best.length)continue;
+      if(ms.every(m=>sel.some(p=>covers(p,m)))){const cost=sel.reduce((a,p)=>a+n-bitc(p.mask),0);
+        if(!best||sel.length<best.length||cost<best.cost){best=sel;best.cost=cost;}}}
+    return {ms,sel:best};
+  }
+  const bitc=x=>x.toString(2).split('1').length-1;
+  function draw(){
+    $('km-3').classList.toggle('sel',n===3);$('km-4').classList.toggle('sel',n===4);
+    const N=names(),{ms,sel}=solve();const rows=n===3?[0,1]:gray,cols=gray;
+    let h=`<tr><th>${n===3?'A\\BC':'AB\\CD'}</th>${cols.map(c=>`<th>${c.toString(2).padStart(2,'0')}</th>`).join('')}</tr>`;
+    rows.forEach(r=>{h+=`<tr><th>${n===3?r:r.toString(2).padStart(2,'0')}</th>`;cols.forEach(c=>{const m=(r<<2)|c;const val=v[m];
+      const dots=sel.map((p,i)=>covers(p,m)?`<i style="background:${COL[i%6]}"></i>`:'').join('');
+      const first=sel.findIndex(p=>covers(p,m));
+      h+=`<td class="c" data-m="${m}" style="color:${val===1?C.txt:val===2?C.soft:'#3a3f52'};${first>=0&&val?`border-color:${COL[first%6]}`:''}"><span class="mt">${m}</span>${val===2?'X':val}<span class="dots">${val?dots:''}</span></td>`;});h+='</tr>';});
+    $('km-t').innerHTML=h;
+    $('km-t').querySelectorAll('td.c').forEach(td=>td.onclick=()=>{const m=+td.dataset.m;v[m]=(v[m]+1)%3;draw();});
+    $('km-m').textContent=ms.length?'Σm('+ms.join(',')+')':'ninguno';
+    $('km-y').innerHTML=!ms.length?'0':sel.map((p,i)=>`<span style="color:${COL[i%6]}">${lits(p)}</span>`).join(' + ');
+    $('km-l').innerHTML=sel.map((p,i)=>`<span style="color:${COL[i%6]}">● grupo de ${2**bitc(p.mask)}</span>`).join(' &nbsp; ');
+    const lit=sel.reduce((a,p)=>a+n-bitc(p.mask),0);$('km-c').textContent=ms.length?`Canónica: ${ms.length} términos de ${n} literales · mínima: ${sel.length} términos, ${lit} literales`:'';
+  }
+  $('km-3').onclick=()=>{n=3;v=Array(16).fill(0);draw();};$('km-4').onclick=()=>{n=4;v=Array(16).fill(0);draw();};
+  $('km-cl').onclick=()=>{v=Array(16).fill(0);draw();};
+  $('km-ex').onclick=()=>{n=3;v=Array(16).fill(0);[3,5,6,7].forEach(m=>v[m]=1);draw();};
+  n=4;[0,2,5,7,8,10,13,15].forEach(m=>v[m]=1);draw();
+})();
+
+// --- Diagrama estático de 4 sumadores
+(function(){
+  const g=$('fa-boxes');let t='';
+  for(let k=0;k<4;k++){const i=3-k,x=120+k*300;
+    t+=`<rect x="${x}" y="110" width="190" height="110" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="${x+95}" y="158">Sumador ${i}</text><text x="${x+95}" y="192" font-size="18" fill="#9aa0b4">completo</text>`;
+    t+=`<text x="${x+50}" y="40" fill="#4CC9F0">A${i}</text><path d="M${x+50} 50 V105" stroke="#4CC9F0" stroke-width="3" marker-end="url(#ar)"/>`;
+    t+=`<rect x="${x+105}" y="30" width="70" height="40" rx="8" fill="#1c1f2b" stroke="#FFD166" stroke-width="2"/><text x="${x+140}" y="58" font-size="18" fill="#FFD166">XOR</text><path d="M${x+140} 72 V105" stroke="#FFD166" stroke-width="3" marker-end="url(#ar)"/><text x="${x+140}" y="20" font-size="18" fill="#9aa0b4">B${i}, SUB</text>`;
+    t+=`<path d="M${x+95} 222 V270" stroke="#06D6A0" stroke-width="3" marker-end="url(#ar)"/><text x="${x+95}" y="300" fill="#06D6A0">Σ${i}</text>`;
+    if(k<3)t+=`<path d="M${x+300} 165 H${x+195}" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><text x="${x+248}" y="150" font-size="18" fill="#9aa0b4">C${i}</text>`;}
+  t+=`<path d="M1300 165 H1215" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><text x="1350" y="172" font-size="20" fill="#FFD166">C0 = SUB</text>`;
+  t+=`<path d="M120 165 H40" stroke="#EF476F" stroke-width="3" marker-end="url(#ar)"/><text x="40" y="150" font-size="20" fill="#EF476F">C4</text>`;
+  g.innerHTML=t;
+})();
+
+// --- Sumador/restador interactivo
+(function(){
+  let sub=1;const sv=$('sv-add');
+  const sg=x=>x>7?x-16:x,b4=x=>x.toString(2).padStart(4,'0');
+  function draw(){
+    const a=+$('ad-a').value,b=+$('ad-b').value,bx=sub?b^15:b;let c=sub,t='',cs=[c],s=0;
+    for(let i=0;i<4;i++){const ai=a>>i&1,bi=bx>>i&1,si=ai^bi^c;c=(ai&bi)|(c&(ai^bi));s|=si<<i;cs.push(c);}
+    const c4=cs[4],c3=cs[3],V=c4^c3;
+    $('ad-av').textContent=b4(a)+' ('+sg(a)+')';$('ad-bv').textContent=b4(b)+' ('+sg(b)+')';
+    $('ad-s').textContent='SUB = '+sub+(sub?' (resta)':' (suma)');$('ad-s').classList.toggle('sel',!!sub);
+    for(let k=0;k<4;k++){const i=3-k,x=40+k*215,ai=a>>i&1,bi=b>>i&1,bxi=bx>>i&1,si=s>>i&1;
+      const col=v=>v?C.ok:C.soft;
+      t+=`<text x="${x+40}" y="40" font-size="24" fill="${col(ai)}" text-anchor="middle">A${i}=${ai}</text><path d="M${x+40} 50 V200" stroke="${col(ai)}" stroke-width="4"/>`;
+      t+=`<text x="${x+130}" y="40" font-size="24" fill="${col(bi)}" text-anchor="middle">B${i}=${bi}</text><path d="M${x+130} 50 V90" stroke="${col(bi)}" stroke-width="4"/>`;
+      t+=`<rect x="${x+95}" y="90" width="70" height="50" rx="8" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="${x+130}" y="122" font-size="18" fill="#FFD166" text-anchor="middle">XOR</text>`;
+      t+=`<path d="M${x+130} 140 V200" stroke="${col(bxi)}" stroke-width="4"/><text x="${x+150}" y="178" font-size="20" fill="${col(bxi)}">${bxi}</text>`;
+      t+=`<rect x="${x+10}" y="200" width="160" height="110" rx="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="${x+90}" y="262" font-size="22" fill="#e9ebf2" text-anchor="middle">Sumador ${i}</text>`;
+      t+=`<path d="M${x+90} 310 V380" stroke="${si?C.dep:C.soft}" stroke-width="4"/><circle cx="${x+90}" cy="410" r="28" fill="${si?C.dep:'#2a2e3d'}"/><text x="${x+90}" y="470" font-size="24" fill="${si?C.dep:C.soft}" text-anchor="middle">Σ${i}=${si}</text>`;
+      const ci=cs[i];t+=`<path d="M${x+215} 255 H${x+170}" stroke="${ci?C.ind:C.soft}" stroke-width="4"/><text x="${x+193}" y="245" font-size="18" fill="${ci?C.ind:C.soft}" text-anchor="middle">${ci}</text>`;}
+    t+=`<text x="890" y="250" font-size="18" fill="#9aa0b4" text-anchor="middle">C0</text>`;
+    t+=`<path d="M50 255 H10" stroke="${c4?C.acc:C.soft}" stroke-width="4"/><text x="22" y="240" font-size="18" fill="${c4?C.acc:C.soft}">C4=${c4}</text>`;
+    sv.innerHTML=t;
+    $('ad-r').innerHTML=`Σ = <b class="dep mono">${b4(s)}</b> · sin signo ${s} · con signo <b class="vio">${sg(s)}</b><br>Esperado: ${sg(a)} ${sub?'−':'+'} ${sub?'('+sg(b)+')':sg(b)} = ${sub?sg(a)-sg(b):sg(a)+sg(b)}`;
+    $('ad-v').innerHTML=V?`<span class="acc">Desborde: V = C4 ⊕ C3 = 1</span>`:`<span class="ok">Sin desborde (V = 0)</span>`;
+  }
+  ['ad-a','ad-b'].forEach(i=>$(i).addEventListener('input',draw));$('ad-s').onclick=()=>{sub^=1;draw();};draw();
+})();
+
+// --- MUX 4:1 y decodificador 2 a 4
+(function(){
+  let s1=0,s0=0,I=[1,0,1,1];const sv=$('sv-mux'),box=$('mx-in');
+  for(let k=0;k<4;k++){const b=document.createElement('button');b.className='btn';b.onclick=()=>{I[k]^=1;draw();};box.appendChild(b);}
+  function draw(){
+    const sel=s1*2+s0,y=I[sel];let t='';
+    t+=`<path d="M160 40 L280 90 V330 L160 380 Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/><text x="220" y="215" fill="#B392F0" font-size="24" text-anchor="middle">MUX</text>`;
+    for(let k=0;k<4;k++){const yy=90+k*80,on=k===sel;t+=`<text x="20" y="${yy+8}" font-size="22" fill="${I[k]?C.ok:C.soft}">I${k}=${I[k]}</text><path d="M90 ${yy} H160" stroke="${on?C.dep:C.line}" stroke-width="${on?5:3}"/>`;}
+    t+=`<path d="M160 ${90+sel*80} L280 210" stroke="${C.dep}" stroke-width="3" stroke-dasharray="6 5"/><path d="M280 210 H350" stroke="${y?C.dep:C.soft}" stroke-width="5"/><circle cx="375" cy="210" r="22" fill="${y?C.dep:'#2a2e3d'}"/><text x="375" y="175" font-size="22" fill="${y?C.dep:C.soft}" text-anchor="middle">Y=${y}</text>`;
+    t+=`<path d="M220 420 V360" stroke="${C.ind}" stroke-width="3"/><text x="220" y="438" font-size="20" fill="${C.ind}" text-anchor="middle">S1 S0 = ${s1}${s0}</text>`;
+    t+=`<rect x="520" y="60" width="120" height="300" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/><text x="580" y="200" fill="#4CC9F0" font-size="22" text-anchor="middle">DEC</text><text x="580" y="228" fill="#4CC9F0" font-size="18" text-anchor="middle">2 a 4</text>`;
+    t+=`<path d="M470 170 H520 M470 250 H520" stroke="${C.ind}" stroke-width="3"/><text x="460" y="176" font-size="20" fill="${C.ind}" text-anchor="end">S1=${s1}</text><text x="460" y="256" font-size="20" fill="${C.ind}" text-anchor="end">S0=${s0}</text>`;
+    for(let k=0;k<4;k++){const yy=100+k*75,on=k===sel;t+=`<path d="M640 ${yy} H720" stroke="${on?C.ok:C.line}" stroke-width="4"/><circle cx="745" cy="${yy}" r="18" fill="${on?C.ok:'#2a2e3d'}"/><text x="775" y="${yy+8}" font-size="22" fill="${on?C.ok:C.soft}">Y${k}</text>`;}
+    sv.innerHTML=t;
+    [...box.children].forEach((b,k)=>{b.textContent='I'+k+' = '+I[k];b.classList.toggle('sel',!!I[k]);});
+    $('mx-s1').textContent='S1 = '+s1;$('mx-s0').textContent='S0 = '+s0;
+    $('mx-txt').innerHTML=`MUX: sale <b class="dep">I${sel}</b> = ${y}. Decodificador: se activa <b class="ok">Y${sel}</b>.`;
+  }
+  $('mx-s1').onclick=()=>{s1^=1;draw();};$('mx-s0').onclick=()=>{s0^=1;draw();};draw();
+})();
+
+// --- Pinout 74LS283
+(function(){
+  const pins=['Σ2','B2','A2','Σ1','A1','B1','C0','GND','C4','Σ4','B4','A4','Σ3','A3','B3','VCC'];
+  const col=p=>p==='VCC'?C.acc:p==='GND'?C.ok:p.startsWith('Σ')||p==='C4'?C.dep:p==='C0'?C.vio:C.ind;
+  const x0=250,y0=20,w=200,h=460,dy=h/8;let t=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="12" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/><path d="M${x0+w/2-26} ${y0} a26 26 0 0 0 52 0" fill="#14161f" stroke="#B392F0" stroke-width="3"/><text x="${x0+w/2}" y="${y0+h/2+10}" fill="#B392F0" font-size="30" text-anchor="middle">74LS283</text>`;
+  for(let k=0;k<8;k++){const y=y0+dy*(k+.5),pl=pins[k],pr=pins[15-k];
+    t+=`<rect x="${x0-34}" y="${y-12}" width="34" height="24" fill="#9aa0b4"/><text x="${x0+12}" y="${y+8}" font-size="20" fill="#9aa0b4">${k+1}</text><text x="${x0-46}" y="${y+9}" font-size="24" fill="${col(pl)}" text-anchor="end">${pl}</text>`;
+    t+=`<rect x="${x0+w}" y="${y-12}" width="34" height="24" fill="#9aa0b4"/><text x="${x0+w-12}" y="${y+8}" font-size="20" fill="#9aa0b4" text-anchor="end">${16-k}</text><text x="${x0+w+46}" y="${y+9}" font-size="24" fill="${col(pr)}">${pr}</text>`;}
+  $('sv-283').innerHTML=t;
+})();
+</script>
+</body>
+</html>

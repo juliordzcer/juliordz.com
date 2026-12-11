@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 2 · Vecindad, conectividad y distancias</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:22px;line-height:1.45;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.mg{display:grid;gap:3px;font-size:20px;font-weight:700}
+.mg div{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:5px;background:#1c1f2b;color:#9aa0b4}
+.mg div.o{background:#c9d3ea;color:#14161f}
+.mg div.h{outline:3px solid #FFD166}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 2">
+<div id="stage">
+
+<!-- tiempo: 3 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 2 · Unidad 1</div>
+  <h1>¿Cuántas células hay?<br>Depende de quién es tu <span class="ind">vecino</span></h1>
+  <div class="line"></div>
+  <h3>1.4 Vecindad · 1.5 Conectividad · 1.6 Regiones y contornos · 1.7 Distancias</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Vecinos de un píxel y de un vóxel</li><li>Adyacencia y conectividad</li><li>Regiones y contornos</li><li>Distancias $D_e$, $D_4$, $D_8$</li><li>Briefing y quiz de P2</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+      <ul><li><b>P2</b> Vecindad, conectividad y regiones</li><li>Binarizar núcleos y etiquetar 4/8</li><li>Transformada de distancia</li><li>Conteo en ImageJ.JS</li><li>Pipeline: <code>etiquetar()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Contar objetos 4/8 en 8×8</li><li>Distancias a mano</li><li>Contornos y perímetro</li><li>Transformada de distancia</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar · vota</div>
+  <h2>¿Cuántos objetos hay en esta máscara?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 470px"><div id="hook" class="mg" style="grid-template-columns:repeat(8,52px)"></div></div>
+    <div class="col">
+      <p>Los cuadros claros son «núcleo». Dos cuadros pertenecen al mismo objeto si se tocan.</p>
+      <p class="frag">Si solo cuentan los lados: <span class="dep big">10</span> objetos.</p>
+      <p class="frag">Si también cuentan las esquinas: <span class="dep big">5</span> objetos.</p>
+      <p class="frag acc">La misma imagen da dos conteos. Hay que <b>definir «tocarse»</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 4 Vecindad teoría -->
+<section class="slide">
+  <div class="kicker">1.4 Vecindad de píxeles y vóxeles</div>
+  <h2>Tres vecindarios de un píxel $p=(x,y)$</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">$N_4(p)$ · 4 vecinos</span>
+      <p class="mini">$(x\pm1,y),\ (x,y\pm1)$</p><p class="soft mini">Comparten un lado.</p></div>
+    <div class="col card vio"><span class="tag vio">$N_D(p)$ · diagonales</span>
+      <p class="mini">$(x\pm1,y\pm1)$</p><p class="soft mini">Comparten solo una esquina.</p></div>
+    <div class="col card ok"><span class="tag ok">$N_8(p)=N_4\cup N_D$</span>
+      <p class="mini">8 vecinos</p><p class="soft mini">Todo lo que toca a $p$.</p></div>
+  </div>
+  <p class="frag">En 3D (vóxel): 6 vecinos por cara, 18 con aristas, 26 con vértices.</p>
+  <p class="frag soft mini">En el borde de la imagen faltan vecinos: hay que decidir qué hacer (ignorar, rellenar con 0, reflejar).</p>
+</section>
+
+<!-- 5 Demo vecindad -->
+<section class="slide" id="s-nb">
+  <h2>Haz clic en un píxel: mira a sus vecinos</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 560px"><svg id="sv-nb" viewBox="0 0 540 540" width="540" height="540" style="cursor:pointer"></svg></div>
+    <div class="col card" style="justify-content:center;gap:20px">
+      <div style="display:flex;gap:12px"><button class="btn on" data-m="4">$N_4$</button><button class="btn" data-m="D">$N_D$</button><button class="btn" data-m="8">$N_8$</button></div>
+      <p>Píxel: <b id="nb-p" class="dep"></b></p>
+      <p>Vecinos dentro de la imagen: <b id="nb-n" class="ind"></b></p>
+      <p class="mini soft frag">Haz clic en una esquina de la imagen: ¿cuántos vecinos le quedan con $N_8$?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Vóxel -->
+<section class="slide">
+  <div class="kicker">1.4 Vecindad de píxeles y vóxeles</div>
+  <h2>Un vóxel casi nunca es un cubo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>TC típica: $0.7\times0.7$ mm en el corte, <b>5 mm</b> entre cortes.</li>
+        <li class="frag">Un vecino «de arriba» está 7 veces más lejos que uno «de al lado».</li>
+        <li class="frag">Medir en píxeles engaña: multiplica cada eje por su <code>PixelSpacing</code>.</li>
+        <li class="frag">Distancia real: $\sqrt{(0.7\,\Delta x)^2+(0.7\,\Delta y)^2+(5\,\Delta z)^2}$ mm.</li></ul>
+    </div>
+    <div class="col card">
+      <h3>Ejemplo</h3>
+      <p class="frag">Dos puntos separados $\Delta x=3,\ \Delta y=4,\ \Delta z=2$.</p>
+      <p class="frag">En vóxeles: $\sqrt{9+16+4}=$ <span class="dep">5.39</span></p>
+      <p class="frag">En mm: $\sqrt{2.1^2+2.8^2+10^2}=$ <span class="dep">10.6 mm</span></p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> lista $N_4$, $N_D$, $N_8$ de píxeles en el centro, borde y esquina.</p></div>
+</section>
+
+<!-- tiempo: 12 min -->
+<!-- 7 Adyacencia -->
+<section class="slide">
+  <div class="kicker">1.5 Conectividad de píxeles</div>
+  <h2>Conectados = hay un camino de vecinos del mismo valor</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>4-adyacentes</b>: $q\in N_4(p)$ y ambos valen 1.</li>
+        <li class="frag"><b>8-adyacentes</b>: $q\in N_8(p)$ y ambos valen 1.</li>
+        <li class="frag"><b>Camino</b>: sucesión de píxeles adyacentes de $p$ a $q$.</li>
+        <li class="frag"><b>Componente conexa</b>: todos los píxeles unidos por caminos = un objeto.</li>
+        <li class="frag"><b>m-adyacencia</b>: 8, pero sin diagonal si ya hay un camino por lados.</li></ul>
+    </div>
+    <div class="col card">
+      <svg viewBox="0 0 520 300" width="520" height="300">
+        <g id="adj-ex"></g>
+      </svg>
+      <p class="mini soft">Con 4-adyacencia son <span class="ind">2 objetos</span>; con 8, <span class="ok">1 objeto</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Demo etiquetado -->
+<section class="slide" id="s-lab">
+  <h2>Dibuja células y etiquétalas: 4 contra 8</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 560px"><canvas id="cv-lab" width="540" height="540" style="cursor:pointer"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div style="display:flex;gap:12px"><button class="btn on" id="lb-4">4-conectividad</button><button class="btn" id="lb-8">8-conectividad</button></div>
+      <div style="display:flex;gap:12px"><button class="btn" id="lb-go">Animar etiquetado</button><button class="btn" id="lb-ct">Contorno</button><button class="btn" id="lb-clr">Borrar</button></div>
+      <p class="big">Objetos: <b id="lb-n" class="dep"></b></p>
+      <p class="mini soft">Clic: pinta o borra un píxel. Prueba dos células que solo se tocan en diagonal.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Algoritmo -->
+<section class="slide">
+  <div class="kicker">1.5 Conectividad de píxeles</div>
+  <h2>Etiquetar es «inundar» cada objeto con un color</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+        <li class="frag">Recorre la imagen fila por fila.</li>
+        <li class="frag">Al encontrar un 1 sin etiqueta: nueva etiqueta $k$.</li>
+        <li class="frag">Mételo a una <b>cola</b>; mientras haya algo en la cola, saca un píxel y etiqueta sus vecinos con 1.</li>
+        <li class="frag">Cola vacía → objeto completo. Sigue recorriendo.</li>
+        <li class="frag">Al final, $k$ = número de objetos.</li></ol>
+    </div>
+    <div class="col card"><h3>En Python</h3>
+<pre class="code" style="font-size:21px">from skimage.measure import label
+L4 = label(mask, connectivity=1)
+L8 = label(mask, connectivity=2)
+print(L4.max(), L8.max())</pre>
+      <p class="mini soft"><code>connectivity=1</code> → $N_4$ · <code>connectivity=2</code> → $N_8$</p></div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo resuelto: gancho -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>El 8×8 del inicio, objeto por objeto</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 470px"><div id="hook2" class="mg" style="grid-template-columns:repeat(8,52px)"></div></div>
+    <div class="col">
+      <ul class="mini">
+        <li class="frag">Con 4: 4 grupos de 3 a 5 píxeles y 6 sueltos → <span class="dep">10</span>.</li>
+        <li class="frag">Con 8: el bloque, el (2,2) y la «L» se unen por esquinas → <span class="dep">5</span>.</li>
+        <li class="frag">El <b>fondo</b>: 3 regiones con 4, 2 con 8.</li>
+        <li class="frag acc">Si objeto y fondo usan 8, una diagonal «cruza» la otra: paradoja.</li>
+        <li class="frag ok">Regla práctica: objeto con 8 y fondo con 4 (o al revés).</li></ul>
+      <div style="display:flex;gap:12px"><button class="btn on" id="h2-4">ver con 4</button><button class="btn" id="h2-8">ver con 8</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<!-- 11 Regiones y contornos -->
+<section class="slide">
+  <div class="kicker">1.6 Regiones y contornos</div>
+  <h2>El contorno son los píxeles de la región que tocan el fondo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Región</b> $R$: conjunto conexo de píxeles.</li>
+        <li class="frag"><b>Contorno interno</b>: píxeles de $R$ con al menos un vecino fuera de $R$.</li>
+        <li class="frag"><b>Contorno externo</b>: píxeles del fondo que tocan a $R$.</li>
+        <li class="frag">Contorno ≠ borde: el <b>borde</b> es un cambio de intensidad (S6).</li></ul>
+    </div>
+    <div class="col card">
+      <h3>Ejemplo (vecinos $N_4$)</h3>
+      <p class="frag">Cuadro de 3×3: contorno interno = <span class="dep">8</span> píxeles (todos menos el centro).</p>
+      <p class="frag">Cuadro de 4×4: $16-4=$ <span class="dep">12</span> píxeles.</p>
+      <p class="frag">Cuadro de $n\times n$: $n^2-(n-2)^2=$ <span class="dep">$4n-4$</span>.</p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> cuenta objetos 4/8 en una cuadrícula y marca el contorno interno de cada región.</p></div>
+</section>
+
+<!-- tiempo: 12 min -->
+<!-- 12 Distancias -->
+<section class="slide">
+  <div class="kicker">1.7 Medición de distancia</div>
+  <h2>Tres formas de medir de $p=(x,y)$ a $q=(s,t)$</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Euclidiana</span><p class="big">$$D_e=\sqrt{\Delta x^2+\Delta y^2}$$</p><p class="soft mini">La «de regla». Círculo.</p></div>
+    <div class="col card vio"><span class="tag vio">Cuadras, $D_4$</span><p class="big">$$D_4=|\Delta x|+|\Delta y|$$</p><p class="soft mini">Solo pasos por lado. Rombo.</p></div>
+    <div class="col card ok"><span class="tag ok">Tablero, $D_8$</span><p class="big">$$D_8=\max(|\Delta x|,|\Delta y|)$$</p><p class="soft mini">Como el rey del ajedrez. Cuadrado.</p></div>
+  </div>
+  <div class="card frag"><p><b>Ejemplo:</b> $p=(2,3)$, $q=(6,8)$ → $\Delta x=4$, $\Delta y=5$:
+    $D_e=\sqrt{41}=$ <span class="dep">6.40</span>, $D_4=$ <span class="dep">9</span>, $D_8=$ <span class="dep">5</span>. Siempre $D_8\le D_e\le D_4$.</p></div>
+</section>
+
+<!-- 13 Demo distancias -->
+<section class="slide" id="s-dist">
+  <h2>Haz clic en el centro: el «círculo» depende de la métrica</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 560px"><canvas id="cv-d" width="540" height="540" style="cursor:pointer"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div style="display:flex;gap:12px"><button class="btn on" data-d="e">$D_e$</button><button class="btn" data-d="4">$D_4$</button><button class="btn" data-d="8">$D_8$</button></div>
+      <div class="ctrl">Radio $r$ <input id="d-r" type="range" min="0" max="6" value="2"><b id="d-rv"></b></div>
+      <p>Píxeles con $D\le r$: <b id="d-n" class="dep"></b></p>
+      <p class="mini soft">Con $r=2$: rombo de 13, cuadrado de 25, «círculo» de 13. ¿Y con $r=3$?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Transformada de distancia -->
+<section class="slide">
+  <div class="kicker">1.7 Medición de distancia</div>
+  <h2>Transformada de distancia: qué tan adentro está cada píxel</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><h3 class="ind">$D_4$</h3><div id="dt4" class="mg" style="grid-template-columns:repeat(9,40px)"></div></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><h3 class="ok">$D_8$</h3><div id="dt8" class="mg" style="grid-template-columns:repeat(9,40px)"></div></div>
+    <div class="col">
+      <ul class="mini"><li>A cada píxel del objeto: distancia al fondo más cercano.</li>
+        <li class="frag">El máximo marca el <b>centro</b> del objeto.</li>
+        <li class="frag">Con esquinas recortadas, $D_8$ da 2 donde $D_4$ da 3.</li>
+        <li class="frag">En S15 servirá para separar células pegadas.</li></ul>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> 3 pares de puntos con $D_e$, $D_4$, $D_8$ y una transformada de distancia a mano.</p></div>
+</section>
+
+<!-- tiempo: 6 min -->
+<!-- 15 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>$p=(0,0)$, $q=(3,4)$: $D_e$, $D_4$, $D_8$. <span class="reveal" data-a="5, 7, 4">ver</span></li>
+    <li>$p=(1,7)$, $q=(4,1)$: $D_e$, $D_4$, $D_8$. <span class="reveal" data-a="6.71, 9, 6">ver</span></li>
+    <li>¿Cuántos píxeles cumplen $D_4\le3$ alrededor de un punto? <span class="reveal" data-a="25">ver</span></li>
+    <li>Contorno interno ($N_4$) de un cuadro de 6×6. <span class="reveal" data-a="20 píxeles">ver</span></li>
+    <li>Dos núcleos se tocan solo en diagonal. ¿Cuántos cuenta <code>connectivity=1</code>? <span class="reveal" data-a="2 objetos">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 4 min -->
+<!-- 16 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$N_4$ (lados), $N_D$ (esquinas), $N_8$ (todos); en 3D: 6, 18, 26.</li>
+    <li class="frag">El conteo de objetos <b>depende</b> de la conectividad.</li>
+    <li class="frag">Objeto con 8 y fondo con 4 evita la paradoja.</li>
+    <li class="frag">$D_8\le D_e\le D_4$; mide en mm con <code>PixelSpacing</code>.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P2. <b>Próxima semana:</b> color RGB y video: medirás tu pulso con la cámara del celular.</p></div>
+</section>
+
+<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- P2-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P2 · 3 h</div>
+  <h2>P2 · Vecindad, conectividad y análisis de regiones</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p>Contar núcleos con 4- y 8-conectividad, explicar la diferencia y verificar el conteo en ImageJ.JS.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · ImageJ.JS (ij.imjoy.io) · <code>skimage.data.human_mitosis()</code> · BBBC039 y BCCD del Drive del curso.</p></div>
+    <div class="col card"><h3>Binarizar en una línea</h3>
+      <p class="mini"><code>mask = img &gt; t</code> da una matriz de <code>True</code>/<code>False</code>.</p>
+      <p class="mini">Hoy el umbral $t$ se elige mirando el histograma; Otsu llega en S11.</p>
+      <p class="mini soft">Antes de etiquetar, mira la máscara: si los núcleos salen negros, invierte con <code>~mask</code>.</p></div>
+  </div>
+</section>
+
+<!-- P2-b ImageJ.JS -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>ImageJ.JS cuenta partículas sin instalar nada</h2>
+  <svg viewBox="0 0 1420 260" width="1420" height="260">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="22" text-anchor="middle" fill="#e9ebf2">
+      <rect x="10" y="60" width="250" height="120" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="135" y="112">File › Open</text><text x="135" y="146" font-size="18" fill="#9aa0b4">sube la imagen</text>
+      <line x1="265" y1="120" x2="300" y2="120" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <rect x="305" y="60" width="270" height="120" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="440" y="104">Image › Type</text><text x="440" y="134">› 8-bit</text><text x="440" y="164" font-size="18" fill="#9aa0b4">a escala de gris</text>
+      <line x1="580" y1="120" x2="615" y2="120" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <rect x="620" y="60" width="290" height="120" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="765" y="104">Image › Adjust</text><text x="765" y="134">› Threshold</text><text x="765" y="164" font-size="18" fill="#9aa0b4">mismo t que en Colab</text>
+      <line x1="915" y1="120" x2="950" y2="120" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <rect x="955" y="60" width="300" height="120" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1105" y="104">Analyze › Analyze</text><text x="1105" y="134">Particles</text><text x="1105" y="164" font-size="18" fill="#9aa0b4">Summarize → Count</text>
+      <text x="710" y="230" font-size="20" fill="#9aa0b4">ImageJ une píxeles con 8-conectividad: compáralo con tu L8.max()</text>
+    </g>
+  </svg>
+  <p class="mini soft">Si ImageJ cuenta el fondo como objeto, marca o desmarca «Dark background» en Threshold.</p>
+</section>
+
+<!-- P2-c Código base -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Binarizar, etiquetar y medir distancias</h2>
+<pre class="code">import numpy as np, matplotlib.pyplot as plt
+from skimage import data, measure, color
+from scipy import ndimage as ndi
+
+img  = data.human_mitosis()                  <span class="cm"># 512×512, uint8</span>
+mask = img &gt; 50                              <span class="cm"># umbral elegido con el histograma</span>
+L4 = measure.label(mask, connectivity=1)
+L8 = measure.label(mask, connectivity=2)
+print('4-vec:', L4.max(), ' 8-vec:', L8.max())
+plt.imshow(color.label2rgb(L8, img, bg_label=0)); plt.show()
+
+dE = ndi.distance_transform_edt(mask)                     <span class="cm"># euclidiana</span>
+d4 = ndi.distance_transform_cdt(mask, metric='taxicab')   <span class="cm"># D4</span>
+d8 = ndi.distance_transform_cdt(mask, metric='chessboard')<span class="cm"># D8</span>
+cont = measure.find_contours(mask, 0.5)                   <span class="cm"># contornos</span></pre>
+</section>
+
+<!-- P2-d Pasos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · pasos</div>
+  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Cuadrícula 8×8 del inicio como arreglo: verifica 10 y 5 con <code>label</code></td><td>15 min</td></tr>
+    <tr><td>2</td><td>Histograma de <code>human_mitosis</code>, elige $t$, binariza y etiqueta 4/8</td><td>35 min</td></tr>
+    <tr><td>3</td><td>Busca 3 casos donde 4 y 8 difieren; recórtalos y explícalos</td><td>25 min</td></tr>
+    <tr><td>4</td><td>Contornos y transformada de distancia ($D_e$, $D_4$, $D_8$) como mapa de calor</td><td>30 min</td></tr>
+    <tr><td>5</td><td>Mismo conteo en ImageJ.JS y en una imagen de BBBC039 con su referencia</td><td>35 min</td></tr>
+    <tr><td>6</td><td>Tabla, conclusiones y <code>etiquetar(mascara, conectividad)</code> en el Drive</td><td>40 min</td></tr>
+  </table>
+</section>
+
+<!-- P2-e Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Laboratorio · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3><code>human_mitosis</code> (512 × 512)</h3>
+      <table class="mini"><tr><th>Umbral $t$</th><th>4-vec</th><th>8-vec</th></tr>
+        <tr><td>30</td><td>290</td><td>285</td></tr><tr><td>50</td><td class="dep">351</td><td class="dep">323</td></tr><tr><td>80</td><td>279</td><td>247</td></tr></table>
+      <p class="mini soft">Con $t=50$, distancia máxima al fondo: $D_e$ 6.08 · $D_4$ 7 · $D_8$ 6 px.</p></div>
+    <div class="col card"><h3>Qué debes observar</h3>
+      <ul class="mini" style="gap:8px"><li>Siempre 8-vec ≤ 4-vec.</li><li>La diferencia sale de núcleos que se tocan en diagonal y de «polvo».</li>
+        <li>El conteo cambia con $t$: el umbral importa tanto como la conectividad.</li><li>ImageJ debe acercarse a tu 8-vec.</li></ul></div>
+  </div>
+</section>
+
+<!-- P2-f Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Laboratorio · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Etiquetar la imagen en gris en vez de la máscara.</li>
+        <li>Máscara invertida: el fondo cuenta como 1 objeto enorme.</li>
+        <li>Olvidar <code>bg_label=0</code>: el fondo sale coloreado.</li>
+        <li>Comparar con ImageJ usando otro umbral.</li>
+        <li>Contar puntos de 1–2 píxeles como núcleos.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto</span>
+      <p class="mini">Descarta objetos de menos de 20 píxeles (<code>np.bincount</code>) y di cuánto se acercan 4-vec y 8-vec a la referencia de BBBC039.</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Tabla de conteos (4-vec, 8-vec, ImageJ.JS, referencia) + 3 recortes explicados + mapa de distancia + <code>etiquetar()</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const PAL=['#4CC9F0','#FFD166','#06D6A0','#EF476F','#B392F0','#f4a261','#2a9d8f','#e76f51','#90be6d','#f15bb5','#00bbf9','#fee440'];
+const N4=[[-1,0],[1,0],[0,-1],[0,1]],ND=[[-1,-1],[-1,1],[1,-1],[1,1]],N8=N4.concat(ND);
+function label(G,nb){const R=G.length,Cn=G[0].length,L=G.map(r=>r.map(()=>0)),order=[];let k=0;
+  for(let r=0;r<R;r++)for(let c=0;c<Cn;c++)if(G[r][c]&&!L[r][c]){k++;const q=[[r,c]];L[r][c]=k;
+    while(q.length){const[a,b]=q.shift();order.push([a,b,k]);for(const[dr,dc]of nb){const y=a+dr,x=b+dc;if(y>=0&&y<R&&x>=0&&x<Cn&&G[y][x]&&!L[y][x]){L[y][x]=k;q.push([y,x]);}}}}
+  return{L,k,order};}
+
+// Cuadrícula del gancho
+const HG=[[1,1,0,0,0,0,1,0],[1,1,0,0,0,1,0,0],[0,0,1,0,0,0,0,0],[0,0,0,1,1,0,0,1],[0,0,0,1,0,0,1,1],[1,0,0,0,0,0,0,0],[0,1,0,0,1,1,1,0],[1,0,0,0,1,0,1,0]];
+function grid(el,G,L){el.innerHTML='';G.forEach((row,r)=>row.forEach((v,c)=>{const d=document.createElement('div');d.style.width=d.style.height='52px';
+  if(v){d.className='o';if(L){d.style.background=PAL[(L[r][c]-1)%PAL.length];d.style.color='#14161f';d.textContent=L[r][c];}}el.appendChild(d);}));}
+grid($('hook'),HG);
+(function(){const set=nb=>{grid($('hook2'),HG,label(HG,nb).L);$('h2-4').classList.toggle('on',nb===N4);$('h2-8').classList.toggle('on',nb===N8);};
+  $('h2-4').onclick=()=>set(N4);$('h2-8').onclick=()=>set(N8);set(N4);})();
+
+// Ejemplo de adyacencia
+(function(){const G=[[1,1,0,0,0],[1,1,0,0,0],[0,0,1,1,0],[0,0,1,1,1]];let h='';
+  G.forEach((row,r)=>row.forEach((v,c)=>{h+=`<rect x="${110+c*62}" y="${20+r*62}" width="58" height="58" rx="6" fill="${v?(r<2?'#4CC9F0':'#06D6A0'):'#14161f'}" stroke="#2a2e3d" stroke-width="2"/>`;}));
+  h+=`<circle cx="${110+2*62}" cy="${20+2*62}" r="12" fill="none" stroke="#FFD166" stroke-width="4"/>`;$('adj-ex').innerHTML=h;})();
+
+// Demo vecindad
+(function(){const sv=$('sv-nb'),n=9,s=60;let P=[4,4],M='4';
+  function draw(){const nb=M==='4'?N4:M==='D'?ND:N8;let h='',cnt=0;
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){let f=C.panel,st=C.line;
+      if(r===P[0]&&c===P[1]){f=C.dep;st=C.dep;}else if(nb.some(([a,b])=>r===P[0]+a&&c===P[1]+b)){f=M==='4'?C.ind:M==='D'?C.vio:C.ok;cnt++;}
+      h+=`<rect data-r="${r}" data-c="${c}" x="${c*s+2}" y="${r*s+2}" width="${s-4}" height="${s-4}" rx="6" fill="${f}" stroke="${st}" stroke-width="2"/>`;}
+    sv.innerHTML=h;$('nb-p').textContent='('+P[0]+', '+P[1]+')';$('nb-n').textContent=cnt;}
+  sv.addEventListener('click',e=>{const t=e.target;if(t.dataset.r!==undefined){P=[+t.dataset.r,+t.dataset.c];draw();}});
+  document.querySelectorAll('#s-nb .btn').forEach(b=>b.onclick=()=>{M=b.dataset.m;document.querySelectorAll('#s-nb .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  draw();})();
+
+// Demo etiquetado
+(function(){const cv=$('cv-lab'),g=cv.getContext('2d'),n=12,s=45;let nb=N4,cont=false,anim=null;
+  const G=Array.from({length:n},()=>Array(n).fill(0));
+  [[1,1],[1,2],[2,1],[2,2],[3,3],[4,4],[4,5],[5,4],[5,5],[1,8],[1,9],[2,9],[3,10],[7,1],[7,2],[8,1],[8,2],[9,3],[9,2],[8,7],[8,8],[9,7],[9,8],[10,8],[7,9],[6,10]].forEach(([r,c])=>G[r][c]=1);
+  function draw(lim){const res=label(G,nb);$('lb-n').textContent=res.k;const shown=new Map();
+    const ord=lim===undefined?res.order:res.order.slice(0,lim);ord.forEach(([r,c,k])=>shown.set(r*n+c,k));
+    g.fillStyle=C.panel;g.fillRect(0,0,540,540);g.font='bold 18px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){let f=C.bg;const k=shown.get(r*n+c);
+      if(G[r][c])f=k?PAL[(k-1)%PAL.length]:'#3a4160';g.fillStyle=f;g.fillRect(c*s+2,r*s+2,s-4,s-4);
+      if(G[r][c]&&cont&&N4.some(([a,b])=>{const y=r+a,x=c+b;return y<0||x<0||y>=n||x>=n||!G[y][x];})){g.strokeStyle=C.txt;g.lineWidth=3;g.strokeRect(c*s+6,r*s+6,s-12,s-12);}
+      if(k){g.fillStyle='#14161f';g.fillText(k,c*s+s/2,r*s+s/2);}}}
+  cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/b.width*n),r=Math.floor((e.clientY-b.top)/b.height*n);G[r][c]^=1;clearInterval(anim);draw();});
+  $('lb-4').onclick=()=>{nb=N4;$('lb-4').classList.add('on');$('lb-8').classList.remove('on');draw();};
+  $('lb-8').onclick=()=>{nb=N8;$('lb-8').classList.add('on');$('lb-4').classList.remove('on');draw();};
+  $('lb-ct').onclick=()=>{cont=!cont;$('lb-ct').classList.toggle('on',cont);draw();};
+  $('lb-clr').onclick=()=>{G.forEach(r=>r.fill(0));draw();};
+  $('lb-go').onclick=()=>{clearInterval(anim);let i=0;const T=label(G,nb).order.length;anim=setInterval(()=>{draw(i++);if(i>T)clearInterval(anim);},180);};
+  draw();})();
+
+// Demo distancias
+(function(){const cv=$('cv-d'),g=cv.getContext('2d'),n=15,s=36;let P=[7,7],M='e';
+  const D={e:(a,b)=>Math.hypot(a,b),4:(a,b)=>Math.abs(a)+Math.abs(b),8:(a,b)=>Math.max(Math.abs(a),Math.abs(b))};
+  function draw(){const r=+$('d-r').value;$('d-rv').textContent=r;let cnt=0;g.fillStyle=C.panel;g.fillRect(0,0,540,540);
+    g.font='bold 14px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';const col=M==='e'?C.ind:M==='4'?C.vio:C.ok;
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const d=D[M](y-P[0],x-P[1]),inn=d<=r+1e-9;if(inn)cnt++;
+      g.fillStyle=y===P[0]&&x===P[1]?C.dep:inn?col:C.bg;g.globalAlpha=inn?Math.max(.35,1-d/(r+1)*.6):1;g.fillRect(x*s+1,y*s+1,s-2,s-2);g.globalAlpha=1;
+      g.fillStyle=inn?'#14161f':C.soft;g.fillText(M==='e'?(Math.round(d*10)/10).toString():d,x*s+s/2,y*s+s/2);}
+    $('d-n').textContent=cnt;}
+  cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect();P=[Math.floor((e.clientY-b.top)/b.height*n),Math.floor((e.clientX-b.left)/b.width*n)];draw();});
+  document.querySelectorAll('#s-dist .btn').forEach(b=>b.onclick=()=>{M=b.dataset.d;document.querySelectorAll('#s-dist .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('d-r').addEventListener('input',draw);draw();})();
+
+// Transformada de distancia (valores verificados con scipy)
+(function(){const T4=[[0,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,1,0],[0,1,2,2,2,2,2,1,0],[0,1,2,3,3,3,2,1,0],[0,1,2,2,2,2,2,1,0],[0,1,1,1,1,1,1,0,0],[0,0,0,0,0,0,0,0,0]];
+  const T8=[[0,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,1,0],[0,1,1,2,2,2,2,1,0],[0,1,2,2,3,2,2,1,0],[0,1,2,2,2,2,1,1,0],[0,1,1,1,1,1,1,0,0],[0,0,0,0,0,0,0,0,0]];
+  [[T4,'dt4',C.vio],[T8,'dt8',C.ok]].forEach(([T,id,col])=>{const el=$(id);T.forEach((row,r)=>row.forEach((v,c)=>{const d=document.createElement('div');
+    if(v){d.className='o';d.textContent=v;d.style.background=col;d.style.opacity=.35+v*.2;d.style.color='#14161f';}if(id==='dt4'&&r===3&&c===3||id==='dt8'&&r===3&&c===3)d.classList.add('h');el.appendChild(d);}));});})();
+</script>
+</body>
+</html>

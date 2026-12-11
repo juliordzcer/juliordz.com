@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 3 · Retroalimentación</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:20px;line-height:1.42;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 22px Inter,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #2a2e3d;background:#14161f;color:#e9ebf2;cursor:pointer}
+.btn.on{border-color:#4CC9F0;color:#4CC9F0}
+.ctrl label{display:flex;align-items:center;gap:10px;font-size:24px}
+.ctrl input[type=checkbox]{width:26px;height:26px;accent-color:#4CC9F0}
+.ilus{display:inline-block;font-size:19px;font-weight:700;color:#B392F0;border:2px solid #B392F0;border-radius:999px;padding:1px 12px;margin-left:12px;letter-spacing:0;text-transform:none;vertical-align:middle;line-height:1.3}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 3">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 3 · Unidad 1</div>
+  <h1>La salida que regresa:<br><span class="acc">retroalimentación</span></h1>
+  <div class="line"></div>
+  <h3>Puente: diagramas de bloques · 1.3 Retroalimentación negativa, positiva, inherente, derivada e integral · 1.3.5 Complejidad</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li><b>Puente</b>: diagramas de bloques y ganancia de lazo</li><li>Retroalimentación negativa y positiva</li><li>Inherente, derivada e integral</li><li>Retardo → oscilación</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>P3</b> Célula β con P + D + I</li><li>Quimiorreflejo de CO₂ y Cheyne–Stokes</li><li>Caso: lazo abierto contra cerrado</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Reducir 2 diagramas de bloques</li><li>Signo del lazo</li><li>Error con control P</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana</div>
+  <h2>Don Ramón respira raro al dormir</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>La enfermera anota:</p>
+      <ul><li class="frag">Respira cada vez más hondo…</li><li class="frag">…luego cada vez menos…</li><li class="frag">…y deja de respirar <b class="acc">20 s</b>. Se repite cada minuto.</li></ul>
+      <p class="frag soft">Respiración de Cheyne–Stokes. Frecuente en insuficiencia cardiaca.</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>La pregunta</h3>
+      <p>Si el cuerpo <b>controla</b> el CO₂, ¿por qué el control produce oscilaciones?</p>
+      <p class="ok" style="margin-top:12px">Pista: el corazón débil tarda más en llevar la sangre del pulmón al sensor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Puente · Diagramas de bloques</div>
+  <h2>Tres piezas bastan para dibujar un sistema</h2>
+  <svg viewBox="0 0 1420 250" width="1420" height="250">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="26" text-anchor="middle" fill="#e9ebf2">
+      <line x1="40" y1="110" x2="150" y2="110" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="155" y="65" width="150" height="90" rx="12" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="230" y="120">G</text><line x1="305" y1="110" x2="400" y2="110" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <text x="230" y="210" fill="#FFD166">Bloque: salida = G · entrada</text>
+      <g class="frag"><line x1="560" y1="110" x2="655" y2="110" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><circle cx="690" cy="110" r="32" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="690" y="120">Σ</text><text x="640" y="95" font-size="22">+</text><line x1="690" y1="200" x2="690" y2="146" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><text x="710" y="180" font-size="22">−</text><line x1="722" y1="110" x2="810" y2="110" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <text x="690" y="40" fill="#4CC9F0">Sumador: suma o resta</text></g>
+      <g class="frag"><line x1="980" y1="110" x2="1240" y2="110" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><circle cx="1110" cy="110" r="9" fill="#06D6A0"/><line x1="1110" y1="110" x2="1110" y2="190" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <text x="1110" y="40" fill="#06D6A0">Toma: copia la señal</text></g>
+    </g>
+  </svg>
+  <p class="frag">Las flechas son <b>señales</b> (glucosa, CO₂); los bloques son <b>procesos</b> (riñón, páncreas).</p>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Puente · Reglas de reducción</div>
+  <h2>Serie, paralelo y lazo cerrado</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Serie</span><p class="big">$$G_1\,G_2$$</p><p class="soft" style="font-size:23px">Uno tras otro: se multiplican.</p></div>
+    <div class="col card ok"><span class="tag ok">Paralelo</span><p class="big">$$G_1+G_2$$</p><p class="soft" style="font-size:23px">Dos caminos que se suman.</p></div>
+    <div class="col card acc"><span class="tag acc">Lazo cerrado</span><p class="big">$$\frac{G}{1\pm G H}$$</p><p class="soft" style="font-size:23px">«+» abajo si el sumador <b>resta</b> (negativa); «−» si suma (positiva).</p></div>
+  </div>
+  <div class="card dep frag"><p><b>Ganancia de lazo</b> $L=G\,H$: lo que se amplifica una señal al dar <b>una vuelta completa</b> al lazo.</p></div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · reducción</div>
+  <h2>Páncreas y tejido en serie con un sensor</h2>
+  <svg viewBox="0 0 1420 200" width="1420" height="200">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <text x="60" y="70">R</text><line x1="80" y1="62" x2="250" y2="62" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/>
+      <circle cx="280" cy="62" r="28" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="280" y="71">Σ</text><text x="296" y="112" font-size="22">−</text>
+      <line x1="308" y1="62" x2="420" y2="62" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/>
+      <rect x="425" y="22" width="220" height="80" rx="12" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="535" y="70">G₁ = 2</text>
+      <line x1="645" y1="62" x2="760" y2="62" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/>
+      <rect x="765" y="22" width="220" height="80" rx="12" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="875" y="70">G₂ = 5</text>
+      <line x1="985" y1="62" x2="1180" y2="62" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><text x="1210" y="70">Y</text>
+      <path d="M1100 62 V170 H710" fill="none" stroke="#9aa0b4" stroke-width="3"/><rect x="590" y="135" width="120" height="65" rx="12" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="650" y="177">H = 0.1</text>
+      <path d="M590 168 H280 V94" fill="none" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/>
+    </g>
+  </svg>
+  <div class="row">
+    <div class="col"><p class="frag"><b>1.</b> Serie: $G=G_1G_2=$ <b class="dep">10</b></p><p class="frag"><b>2.</b> Ganancia de lazo: $L=GH=10\cdot0.1=$ <b class="dep">1</b></p></div>
+    <div class="col"><p class="frag"><b>3.</b> Lazo negativo: $\dfrac{Y}{R}=\dfrac{10}{1+1}=$ <b class="dep">5</b></p><p class="frag ok">Sin lazo sería 10: la retroalimentación <b>divide entre $1+L$</b>.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">1.3 Retroalimentación · 1.3.1 Negativa</div>
+  <h2>La negativa se opone al cambio y compra robustez</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Si la salida sube, el lazo la <b>empuja hacia abajo</b>.</li>
+        <li class="frag">Una perturbación se reduce por <b class="dep">$1/(1+L)$</b>.</li>
+        <li class="frag">La respuesta se vuelve <b class="dep">$1+L$ veces más rápida</b>.</li>
+        <li class="frag">Si $G$ cambia (enfermedad), la salida casi no cambia.</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Ejemplo: $G=10$, $H=0.4$ ($L=4$)</h3>
+      <p style="font-size:26px">Lazo cerrado: $10/5=$ <b>2.000</b></p>
+      <p style="font-size:26px">Si $G$ sube 20 % (a 12): $12/5.8=$ <b>2.069</b></p>
+      <p style="font-size:26px" class="ok">La salida cambia solo <b>3.4 %</b>.</p>
+      <p class="soft" style="font-size:22px">Termorregulación, glucemia, presión, pH.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide" id="s-loop">
+  <h2>Muévelo: lazo abierto contra lazo cerrado</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.1;align-items:center"><canvas id="cv-loop" width="1000" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="btns" id="lp-b"><span class="btn on" data-s="1">negativa</span><span class="btn" data-s="-1">positiva</span></div>
+      <div class="ctrl">$L$ <input id="lp-l" type="range" min="0" max="9" step="0.1" value="3"><b id="lp-lv"></b></div>
+      <p style="font-size:23px">Desviación final<br>abierto <b class="soft">1.00</b> · cerrado <b class="dep" id="lp-ss"></b></p>
+      <p style="font-size:23px">Constante de tiempo<br>abierto <b class="soft">20 s</b> · cerrado <b class="dep" id="lp-tau"></b></p>
+      <p style="font-size:21px" id="lp-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">1.3.2 Retroalimentación positiva</div>
+  <h2>La positiva amplifica: sirve para terminar rápido</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">El lazo <b>suma</b>: más salida → más salida.</li>
+        <li class="frag">Con $L&lt;1$ amplifica: $1/(1-L)$.</li>
+        <li class="frag">Con $L\ge 1$ <b class="acc">se dispara</b> hasta saturar.</li>
+        <li class="frag">Se usa para eventos «todo o nada».</li></ul>
+    </div>
+    <div class="col card acc frag">
+      <table style="font-size:24px"><tr><th>Evento</th><th>Lazo</th></tr>
+        <tr><td>Parto</td><td>contracción → oxitocina → contracción</td></tr>
+        <tr><td>Coagulación</td><td>trombina → más trombina</td></tr>
+        <tr><td>Potencial de acción</td><td>despolarización → abre Na⁺</td></tr></table>
+      <p class="soft" style="font-size:22px">Siempre hay algo que la apaga: se acaba el estímulo o satura.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">1.3.3 Retroalimentación inherente</div>
+  <h2>Hay lazos sin sensor: están en la física del proceso</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">En la S1: $\dfrac{dC}{dt}=-k\,C+\dfrac{u}{V}$</p>
+      <p class="frag">Si $C$ sube, la eliminación $kC$ <b>sube sola</b>: nadie «mide» $C$.</p>
+      <p class="frag">Por eso $C$ se estabiliza en $u/(kV)$ y no crece sin fin.</p>
+    </div>
+    <div class="col card ok frag">
+      <h3>Otros ejemplos</h3>
+      <ul style="font-size:25px"><li>Filtrado renal ∝ concentración en plasma</li><li>Flujo por un vaso ∝ diferencia de presión</li><li>Pérdida de calor ∝ diferencia de temperatura</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">1.3.4 Retroalimentación derivada e integral</div>
+  <h2>La célula β mide el nivel, la velocidad y la historia</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:28px">Secreción de insulina (desviaciones de la basal):</p>
+      <p class="big">$$\sigma=K_P\,G+K_D\,\frac{dG}{dt}+K_I\!\int G\,dt$$</p>
+      <ul style="font-size:26px"><li class="frag"><b class="ind">P</b>: más glucosa, más insulina</li><li class="frag"><b class="vio">D</b>: anticipa; es la <b>1.ª fase</b> (minutos)</li><li class="frag"><b class="ok">I</b>: acumula; es la <b>2.ª fase</b> y borra el error</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-phase" width="600" height="400"></canvas>
+      <p class="soft" style="font-size:20px">Secreción ante un escalón de glucosa (esquema).</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · error con control P</div>
+  <h2>Con solo P queda un error; la I lo borra</h2>
+  <p class="soft">Infusión de glucosa constante que, sin insulina, subiría la glucosa <b>100 mg/dL</b>. El lazo P tiene $L=3$.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> Sin lazo: desviación = <b>100 mg/dL</b></p>
+      <p class="frag"><b>2.</b> Con P: $\dfrac{100}{1+L}=\dfrac{100}{4}=$ <b class="dep">25 mg/dL</b></p>
+      <p class="frag"><b>3.</b> Para dejar solo 5 mg/dL: $1+L=20$ → <b class="dep">$L=19$</b></p>
+    </div>
+    <div class="col card ok frag">
+      <p>Con <b>I</b>, la secreción sigue creciendo mientras quede error.</p>
+      <p>Equilibrio solo cuando el error es <b class="ok">0</b>.</p>
+      <p class="soft" style="font-size:23px">Recuerda la bomba P de la S1: el mismo error de $1/(1+L)$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">1.3.5 Efectos sobre la complejidad de la dinámica</div>
+  <h2>Retardo + ganancia alta = oscilación</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">El sensor ve la señal <b>con retraso</b> $T$.</li>
+        <li class="frag">Corrige tarde → se pasa → corrige al revés.</li>
+        <li class="frag">Si $K\,T$ es grande, la oscilación <b class="acc">crece</b>.</li>
+        <li class="frag">La negativa, sola, puede crear <b>ciclos</b>.</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <p class="big">$$\frac{dx}{dt}=-a\,x-K\,x(t-T)$$</p>
+      <p style="font-size:24px">$x$: CO₂ arterial (desviación) · $K$: ganancia del quimiorreflejo · $T$: retardo pulmón → sensor</p>
+      <p class="soft" style="font-size:22px">Sin $a$: oscila si $K\,T&gt;\pi/2$, con periodo $4T$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>$G_1=3$ y $G_2=2$ en paralelo, con lazo negativo unitario ($H=1$). ¿$Y/R$? <span class="reveal" data-a="5/(1+5) = 0.833">ver</span></li>
+    <li>Lazo positivo con $G=4$, $H=0.2$. ¿$Y/R$? ¿Y si $H=0.25$? <span class="reveal" data-a="4/(1−0.8) = 20; con L = 1 se dispara">ver</span></li>
+    <li>Un sistema con $\tau=20$ s se cierra con $L=4$. ¿Nueva $\tau$? <span class="reveal" data-a="20/5 = 4 s">ver</span></li>
+    <li>Sin $a$, con $T=20$ s: ¿qué $K$ inicia la oscilación y con qué periodo? <span class="reveal" data-a="K = π/40 = 0.079 1/s; periodo 80 s">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 1 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>Reducir 2 diagramas de bloques</li><li>Decidir el signo de un lazo fisiológico</li><li>Error con P: $1/(1+L)$</li><li>Nueva constante de tiempo en lazo cerrado</li><li>Ganancia crítica con retardo</li></ul></div>
+    <div class="col card"><p style="font-size:26px">Regla para el signo: cuenta los «−» al dar la vuelta. Par → positiva; impar → negativa.</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P3 ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 3 · 2 h 30</div>
+  <h2>P3 · Simulación de sistemas de retroalimentación en el control metabólico</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: célula β P + D + I y quimiorreflejo de CO₂ (Cheyne–Stokes)</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Cerrar el lazo glucosa–insulina, medir el efecto de cada término P, D, I y hallar la frontera ganancia–retardo de la respiración periódica.</p></div>
+    <div class="col card dep"><h3>POE · predice</h3>
+      <p style="font-size:27px">En la DM2 temprana se pierde la <b>1.ª fase</b> (término D). Tras una comida, ¿el pico de glucosa sube? ¿Cuánto, en %?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P3 · Concepto: el lazo glucosa–insulina cerrado<span class="ilus">valores ilustrativos</span></div>
+  <h2>La insulina ahora regresa a la glucosa</h2>
+  <svg viewBox="0 0 1420 380" width="1420" height="380">
+    <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="23" text-anchor="middle" fill="#e9ebf2">
+      <text x="70" y="62" fill="#4CC9F0">comida</text><line x1="30" y1="80" x2="160" y2="80" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar3)"/>
+      <circle cx="190" cy="80" r="28" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="190" y="88">Σ</text><text x="168" y="135" font-size="24" fill="#EF476F">−</text>
+      <line x1="218" y1="80" x2="330" y2="80" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar3)"/>
+      <rect x="335" y="30" width="320" height="100" rx="14" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="495" y="72">Glucosa</text><text x="495" y="105" font-size="19" fill="#9aa0b4">dG/dt = −p₁G − s·I + Ra</text>
+      <line x1="655" y1="80" x2="1370" y2="80" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar3)"/><text x="1395" y="88" fill="#FFD166">G</text>
+      <circle cx="1280" cy="80" r="7" fill="#9aa0b4"/>
+      <path d="M1280 80 V330" fill="none" stroke="#9aa0b4" stroke-width="3"/>
+      <path d="M1280 180 H1175 M1280 255 H1175 M1280 330 H1175" fill="none" stroke="#9aa0b4" stroke-width="3"/>
+      <rect x="1005" y="155" width="170" height="50" rx="10" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="1090" y="188">P: K_P</text>
+      <rect x="1005" y="230" width="170" height="50" rx="10" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="1090" y="263">D: K_D·d/dt</text>
+      <rect x="1005" y="305" width="170" height="50" rx="10" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1090" y="338">I: K_I·∫</text>
+      <path d="M1005 180 H930 M1005 330 H930 M930 180 V330" fill="none" stroke="#9aa0b4" stroke-width="3"/>
+      <line x1="1005" y1="255" x2="932" y2="255" stroke="#9aa0b4" stroke-width="3"/>
+      <circle cx="905" cy="255" r="26" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="905" y="263">Σ</text>
+      <line x1="879" y1="255" x2="700" y2="255" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar3)"/><text x="790" y="240" font-size="20" fill="#9aa0b4">secreción σ</text>
+      <rect x="415" y="210" width="280" height="90" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="555" y="246">Insulina</text><text x="555" y="278" font-size="19" fill="#9aa0b4">dI/dt = −n·I + σ</text>
+      <path d="M415 255 H190 V112" fill="none" stroke="#EF476F" stroke-width="3" marker-end="url(#ar3)"/><text x="300" y="240" font-size="20" fill="#EF476F">baja G</text>
+    </g>
+  </svg>
+  <p class="soft" style="font-size:24px">Parámetros: $p_1=0.01$, $s=0.06$, $n=0.1$ min⁻¹ · $K_P=0.05$, $K_D=1$, $K_I=0.0003$ · comida $8e^{-0.05t}$ mg/dL por min.</p>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide" id="s-beta">
+  <h2>Muévelo: apaga cada fase de la célula β<span class="ilus">valores ilustrativos</span></h2>
+  <div class="row">
+    <div class="col card" style="flex:2.1;align-items:center"><canvas id="cv-beta" width="1000" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="btns" id="bt-b"><span class="btn on" data-i="meal">comida</span><span class="btn" data-i="step">infusión</span></div>
+      <div class="ctrl"><label><input id="bt-p" type="checkbox" checked> P (nivel)</label></div>
+      <div class="ctrl"><label><input id="bt-d" type="checkbox" checked> D (1.ª fase)</label></div>
+      <div class="ctrl"><label><input id="bt-i" type="checkbox" checked> I (2.ª fase)</label></div>
+      <p style="font-size:23px">Pico de $G$ <b class="dep" id="bt-pk"></b><br>$G$ a las 5 h <b class="ind" id="bt-end"></b><br>Mínimo <b class="acc" id="bt-min"></b></p>
+      <p class="soft" style="font-size:19px">Desviaciones sobre la basal (90 mg/dL).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P3 · Concepto: el quimiorreflejo con retardo</div>
+  <h2>El sensor del CO₂ está lejos del pulmón</h2>
+  <svg viewBox="0 0 1420 260" width="1420" height="260">
+    <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <rect x="40" y="70" width="250" height="100" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="165" y="115">Pulmón</text><text x="165" y="148" font-size="19" fill="#9aa0b4">elimina CO₂</text>
+      <line x1="290" y1="120" x2="520" y2="120" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar4)"/><text x="405" y="105" font-size="20" fill="#FFD166">sangre arterial</text>
+      <rect x="525" y="70" width="330" height="100" rx="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="690" y="115">Retardo T</text><text x="690" y="148" font-size="19" fill="#9aa0b4">sano ≈ 10 s · IC ≈ 20–30 s</text>
+      <line x1="855" y1="120" x2="1050" y2="120" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar4)"/>
+      <rect x="1055" y="70" width="320" height="100" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1215" y="115">Quimiorreceptor</text><text x="1215" y="148" font-size="19" fill="#9aa0b4">ganancia K → ventilación</text>
+      <path d="M1215 170 V230 H165 V175" fill="none" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar4)"/><text x="690" y="220" font-size="20" fill="#9aa0b4">más CO₂ → más ventilación → menos CO₂ (lazo negativo)</text>
+    </g>
+  </svg>
+  <p class="frag">La ventilación no puede ser negativa: si el lazo pide «menos que cero», hay <b class="acc">apnea</b>.</p>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide" id="s-cs">
+  <h2>Muévelo: de respiración regular a Cheyne–Stokes</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.1;align-items:center"><canvas id="cv-cs" width="1000" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$K$ <input id="cs-k" type="range" min="0.02" max="0.3" step="0.01" value="0.1"><b id="cs-kv"></b></div>
+      <div class="ctrl">$T$ <input id="cs-t" type="range" min="2" max="40" step="1" value="10"><b id="cs-tv"></b></div>
+      <p style="font-size:23px">$K$ crítica para este $T$: <b class="dep" id="cs-kc"></b></p>
+      <p style="font-size:22px" id="cs-msg"></p>
+      <p class="soft" style="font-size:19px">$a=0.02$ s⁻¹ · suspiro inicial de +5 mmHg</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P3 · Código base en Colab</div>
+  <h2>Célula β P + D + I y lazo con retardo</h2>
+  <div class="row">
+<pre class="code" style="flex:1.15;font-size:18px">p1, s, n = 0.01, 0.06, 0.1
+KP, KD, KI = 0.05, 1.0, 0.0003
+h = 0.05; t = np.arange(0, 300+h, h)
+G = np.zeros_like(t); I = np.zeros_like(t); S = 0
+<span class="k">for</span> i <span class="k">in</span> range(len(t)-1):
+    Ra = 8*np.exp(-0.05*t[i])        <span class="c"># comida</span>
+    dG = -p1*G[i] - s*I[i] + Ra
+    sig = KP*max(G[i],0) + KD*max(dG,0) + KI*S
+    G[i+1] = G[i] + h*dG
+    I[i+1] = I[i] + h*(-n*I[i] + max(sig,0))
+    S += h*G[i]                      <span class="c"># integral</span></pre>
+<pre class="code" style="flex:1;font-size:18px">a, K, T = 0.02, 0.10, 20         <span class="c"># 1/s, 1/s, s</span>
+h = 0.05; N = int(T/h)
+t = np.arange(0, 300+h, h)
+x = np.zeros_like(t); x[0] = 5    <span class="c"># suspiro</span>
+<span class="k">for</span> i <span class="k">in</span> range(len(t)-1):
+    xd = x[i-N] <span class="k">if</span> i &gt;= N <span class="k">else</span> 0
+    vent = max(K*xd, -0.5)        <span class="c"># no &lt; 0</span>
+    x[i+1] = x[i] + h*(-a*x[i] - vent)</pre>
+  </div>
+</section>
+
+<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<section class="slide">
+  <div class="kicker">P3 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: diagramas y signo del lazo.</li>
+    <li><b>POE (20 min)</b>: quita la 1.ª fase en el simulador; explica.</li>
+    <li><b>Célula β (45 min)</b>: 5 combinaciones de P, D, I con comida e infusión.</li>
+    <li><b>Mini-caso CO₂ (30 min)</b>: barrido de $K$ para $T$ = 10, 20, 30 s.</li>
+    <li><b>Reto (40 min)</b>: frontera ganancia–retardo y explicación clínica.</li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P3 · Resultados esperados<span class="ilus">valores ilustrativos</span></div>
+  <h2>Así deben salir tus tablas</h2>
+  <div class="row">
+    <div class="col"><h3>Célula β (desviación sobre la basal, mg/dL)</h3>
+      <table style="font-size:22px"><tr><th>Lazo</th><th>Pico comida</th><th>Mín. comida</th><th>Infusión a 5 h</th></tr>
+        <tr><td>Sin control</td><td class="acc">107.2</td><td>0</td><td class="acc">95.0</td></tr>
+        <tr><td>P</td><td>77.5</td><td>0</td><td>25.0</td></tr>
+        <tr><td>P + D</td><td class="ok">56.9</td><td>0</td><td>25.0</td></tr>
+        <tr><td>P + I</td><td>76.8</td><td>−30.0</td><td>6.8</td></tr>
+        <tr><td>P + D + I</td><td class="ok">56.4</td><td>−23.3</td><td>7.3</td></tr></table>
+      <p class="soft" style="font-size:20px">Sin D el pico sube 36 %. La I baja el error pero causa un «bajón».</p></div>
+    <div class="col"><h3>CO₂ ($a$ = 0.02 s⁻¹)</h3>
+      <table style="font-size:22px"><tr><th>$T$</th><th>$K$ crítica</th><th>Periodo</th></tr>
+        <tr><td>5 s</td><td>0.327</td><td>19 s</td></tr>
+        <tr><td>10 s</td><td>0.170</td><td>37 s</td></tr>
+        <tr><td>20 s</td><td>0.092</td><td>70 s</td></tr>
+        <tr><td>30 s</td><td>0.066</td><td>100 s</td></tr></table>
+      <p class="soft" style="font-size:20px">Con $K$ = 0.1: estable con 10 s, Cheyne–Stokes con 20 s.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P3 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:24px"><li>Signo del lazo al revés: la glucosa explota</li><li>Calcular $dG/dt$ después de avanzar $G$</li><li>Integral sin reiniciar entre corridas</li><li>Retardo con índice negativo ($i&lt;N$)</li><li>$h$ grande con retardo: oscilación falsa</li></ul></div>
+    <div class="col card ok"><h3>Reto</h3>
+      <p style="font-size:24px">Grafica la frontera $K$ contra $T$. Explica con el lazo por qué la insuficiencia cardiaca causa apneas centrales.</p>
+      <h3>Entregable</h3>
+      <p style="font-size:24px">Tabla tipo de lazo → efecto (pico, error, oscilación) + frontera ganancia–retardo + conclusión clínica.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min (cierre del taller) -->
+<section class="slide">
+  <div class="kicker">Cierre del taller · 30 min</div>
+  <h2>Método de casos: lazo abierto o cerrado</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:26px;line-height:1.5;padding-left:34px;margin:0">
+        <li>Bomba de insulina con horario fijo</li><li>Páncreas artificial con sensor continuo</li><li>Marcapasos de frecuencia fija</li><li>Termostato de una incubadora neonatal</li></ol>
+      <p class="soft" style="font-size:22px">Cada equipo: ¿abierto o cerrado? ¿Qué falla si se pierde el sensor?</p>
+    </div>
+    <div class="col card dep"><h3>Tarea: tríptico</h3>
+      <p style="font-size:25px">«Retroalimentación en el cuerpo»: un lazo negativo, uno positivo y uno con retardo, cada uno con su diagrama de bloques.</p>
+      <p class="soft" style="font-size:22px">Se evalúa con lista de cotejo.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Serie multiplica, paralelo suma, lazo: $G/(1\pm GH)$.</li>
+    <li class="frag">Negativa: divide perturbaciones y $\tau$ entre $1+L$.</li>
+    <li class="frag">Positiva: amplifica; con $L\ge1$ se dispara.</li>
+    <li class="frag">D anticipa, I borra el error; la célula β usa ambas.</li>
+    <li class="frag">Retardo + ganancia alta → oscilación (Cheyne–Stokes).</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> don Ramón sangra. Tres lazos redundantes y jerárquicos defienden su presión arterial.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function frame(g,x0,y0,w,h,xl,yl){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText(xl,x0+w-80,y0+h+40);g.fillText(yl,x0+6,y0-8);}
+function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+function btns(id,cb){const b=[...$(id).children];b.forEach(e=>e.addEventListener('click',()=>{b.forEach(x=>x.classList.remove('on'));e.classList.add('on');cb(e.dataset);}));}
+
+// --- Lazo abierto vs cerrado
+(function(){
+  const cv=$('cv-loop'),g=cv.getContext('2d'),W=cv.width,H=cv.height,TF=100,tau=20;let sg=1;
+  const x0=80,w=880,y0=40,h=400,X=t=>x0+t/TF*w,Y=v=>y0+h-(v+0.2)/2.4*h;
+  function draw(){
+    const L=+$('lp-l').value;$('lp-lv').textContent=L.toFixed(1);
+    const den=1+sg*L;
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);frame(g,x0,y0,w,h,'t (s)','desviación');
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';[0,20,40,60,80,100].forEach(t=>g.fillText(t,X(t)-8,y0+h+22));[0,1,2].forEach(v=>g.fillText(v,x0-24,Y(v)+5));
+    g.setLineDash([5,5]);line(g,[[X(10),y0],[X(10),y0+h]],C.soft,1);g.setLineDash([]);g.fillStyle=C.soft;g.fillText('perturbación',X(10)+6,y0+16);
+    const op=[],cl=[];for(let t=0;t<=TF;t+=0.25){const s=Math.max(0,t-10);op.push([X(t),Y(t<10?0:1-Math.exp(-s/tau))]);
+      let v;if(t<10)v=0;else if(Math.abs(den)<1e-9)v=s/tau;else v=(1/den)*(1-Math.exp(-den*s/tau));cl.push([X(t),Y(Math.max(-0.2,Math.min(2.2,v)))]);}
+    line(g,op,C.soft,3);line(g,cl,sg>0?C.ok:C.acc,4);
+    g.font='20px Inter,sans-serif';g.fillStyle=C.soft;g.fillText('lazo abierto',X(80),Y(1)-12);g.fillStyle=sg>0?C.ok:C.acc;g.fillText('lazo cerrado',X(60),Y(Math.min(2.1,Math.max(0.05,den>0?1/den:2.1)))-12);
+    const m=$('lp-msg');
+    if(den>0){$('lp-ss').textContent=(1/den).toFixed(2);$('lp-tau').textContent=(tau/den).toFixed(1)+' s';}else{$('lp-ss').textContent='∞';$('lp-tau').textContent='—';}
+    if(sg>0){m.textContent='Negativa: reduce y acelera.';m.className='ok';}else if(den>0){m.textContent='Positiva con L < 1: amplifica y frena.';m.className='dep';}else{m.textContent='Positiva con L ≥ 1: se dispara.';m.className='acc';}
+  }
+  btns('lp-b',d=>{sg=+d.s;draw();});$('lp-l').addEventListener('input',draw);draw();
+})();
+
+// --- Fases de secreción (esquema)
+(function(){
+  const cv=$('cv-phase'),g=cv.getContext('2d'),W=cv.width,H=cv.height,x0=60,w=510,y0=30,h=300,X=t=>x0+t/60*w,Y=v=>y0+h-v/1.2*h;
+  g.fillStyle=C.bg;g.fillRect(0,0,W,H);frame(g,x0,y0,w,h,'t (min)','secreción');
+  const P=[],D=[],I=[];for(let t=0;t<=60;t+=0.2){const s=t<5?0:t-5;P.push([X(t),Y(t<5?0:0.3)]);D.push([X(t),Y(t<5?0:0.3+0.7*Math.exp(-s/2))]);I.push([X(t),Y(t<5?0:0.3+0.7*Math.exp(-s/2)+0.6*(1-Math.exp(-s/25)))]);}
+  line(g,P,C.ind,3);line(g,D,C.vio,3);line(g,I,C.ok,4);
+  g.font='19px Inter,sans-serif';g.fillStyle=C.ind;g.fillText('P',X(55),Y(0.3)-8);g.fillStyle=C.vio;g.fillText('+ D: 1.ª fase',X(7),Y(1.02));g.fillStyle=C.ok;g.fillText('+ I: 2.ª fase',X(40),Y(0.95)-10);
+  g.fillStyle=C.soft;g.fillText('glucosa sube',X(5)+4,y0+h-10);
+})();
+
+// --- Célula beta PID
+(function(){
+  const cv=$('cv-beta'),g=cv.getContext('2d'),W=cv.width,H=cv.height,TF=300;let inp='meal';
+  const x0=80,w=880,X=t=>x0+t/TF*w,YG=v=>40+(1-(v+40)/150)*260,YI=v=>360+(1-v/45)*110;
+  function draw(){
+    const KP=$('bt-p').checked?0.05:0,KD=$('bt-d').checked?1:0,KI=$('bt-i').checked?0.0003:0;
+    const p1=0.01,s=0.06,n=0.1,h=0.05;let G=0,I=0,S=0,pk=-1e9,mn=1e9,lastG=0;const PG=[],PI=[];
+    for(let i=0;i<=TF/h;i++){const t=i*h,Ra=inp==='meal'?8*Math.exp(-0.05*t):1;const dG=-p1*G-s*I+Ra;const sig=KP*Math.max(G,0)+KD*Math.max(dG,0)+KI*S;
+      if(i%2===0){PG.push([X(t),YG(G)]);PI.push([X(t),YI(I)]);}lastG=G;pk=Math.max(pk,G);mn=Math.min(mn,G);G+=h*dG;I+=h*(-n*I+Math.max(sig,0));S+=h*G;}
+    $('bt-pk').textContent=pk.toFixed(1);$('bt-end').textContent=lastG.toFixed(1);$('bt-min').textContent=Math.min(0,mn).toFixed(1);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);frame(g,x0,40,w,260,'','ΔG (mg/dL)');frame(g,x0,360,w,110,'t (min)','ΔI (μU/mL)');
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';[0,60,120,180,240,300].forEach(t=>g.fillText(t,X(t)-8,492));[-40,0,50,100].forEach(v=>g.fillText(v,x0-40,YG(v)+5));[0,40].forEach(v=>g.fillText(v,x0-30,YI(v)+5));
+    g.setLineDash([5,5]);line(g,[[X(0),YG(0)],[X(TF),YG(0)]],C.soft,1);g.setLineDash([]);
+    line(g,PG,C.dep,4);line(g,PI,C.ok,3);
+  }
+  btns('bt-b',d=>{inp=d.i;draw();});['bt-p','bt-d','bt-i'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Cheyne-Stokes
+(function(){
+  const cv=$('cv-cs'),g=cv.getContext('2d'),W=cv.width,H=cv.height,TF=300,a=0.02,hh=0.05;
+  const x0=80,w=620,X=t=>x0+t/TF*w,Yx=v=>50+(1-(v+8)/16)*190,Yv=v=>330+(1-v/2.5)*150;
+  let xs=[],vs=[],cur=0;
+  function kc(T){let lo=(Math.PI/2+1e-6)/T,hi=(Math.PI-1e-6)/T;const f=w=>Math.tan(w*T)+w/a;for(let k=0;k<60;k++){const m=(lo+hi)/2;(f(lo)*f(m)<=0)?hi=m:lo=m;}const om=(lo+hi)/2;return [Math.hypot(a,om),2*Math.PI/om];}
+  function sim(){const K=+$('cs-k').value,T=+$('cs-t').value,N=Math.round(T/hh);$('cs-kv').textContent=K.toFixed(2)+' /s';$('cs-tv').textContent=T+' s';
+    const [k,per]=kc(T);$('cs-kc').textContent=k.toFixed(3)+' /s';
+    const m=$('cs-msg');if(K<k){m.textContent='Estable: el suspiro se apaga.';m.className='ok';}else{m.textContent='Inestable: ciclos de ~'+per.toFixed(0)+' s con apneas.';m.className='acc';}
+    xs=[5];vs=[];for(let i=0;i<TF/hh;i++){const xd=i>=N?xs[i-N]:0;const vent=Math.max(K*xd,-0.5);vs.push(1+2*vent);xs.push(xs[i]+hh*(-a*xs[i]-vent));}vs.push(vs[vs.length-1]);}
+  function draw(){
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);frame(g,x0,50,w,190,'','ΔPaCO₂ (mmHg)');frame(g,x0,330,w,150,'t (s)','ventilación');
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';[0,100,200,300].forEach(t=>g.fillText(t,X(t)-10,502));
+    const P=[],V=[];for(let i=0;i<xs.length;i+=10){const t=i*hh;P.push([X(t),Yx(Math.max(-8,Math.min(8,xs[i])))]);V.push([X(t),Yv(Math.max(0,Math.min(2.5,vs[i])))]);}
+    line(g,P,C.dep,3);line(g,V,C.ind,3);
+    const i=Math.min(vs.length-1,Math.round(cur/hh)),v=Math.max(0,Math.min(2.5,vs[i]));
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(cur),Yv(v),6,0,7);g.fill();
+    // pulmones
+    const ph=Math.sin(2*Math.PI*cur/4),amp=v/2.5,r=40+50*amp*(0.6+0.4*ph);
+    g.fillStyle=v<0.05?C.acc+'55':C.ind+'55';g.strokeStyle=v<0.05?C.acc:C.ind;g.lineWidth=3;
+    [[800,250],[900,250]].forEach(([cx,cy])=>{g.beginPath();g.ellipse(cx,cy,r*0.55,r,0,0,7);g.fill();g.stroke();});
+    g.strokeStyle=C.soft;g.beginPath();g.moveTo(850,120);g.lineTo(850,200);g.stroke();
+    g.fillStyle=v<0.05?C.acc:C.txt;g.font='bold 26px Inter,sans-serif';g.textAlign='center';g.fillText(v<0.05?'APNEA':'respira',850,410);g.font='18px Inter,sans-serif';g.fillStyle=C.soft;g.fillText('t = '+cur.toFixed(0)+' s',850,440);g.textAlign='left';
+  }
+  ['cs-k','cs-t'].forEach(i=>$(i).addEventListener('input',()=>{sim();draw();}));sim();cur=150;draw();
+  let last=0;(function loop(ts){if($('s-cs').classList.contains('on')&&ts-last>40){cur=(cur+0.5)%TF;draw();last=ts;}requestAnimationFrame(loop);})(0);
+})();
+</script>
+</body>
+</html>

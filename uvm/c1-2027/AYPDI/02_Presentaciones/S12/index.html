@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 12 · Morfología</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:20px;padding:6px 12px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.bts{display:flex;gap:7px;flex-wrap:wrap}
+.g7{display:grid;grid-template-columns:repeat(7,30px);gap:2px}
+.g7 div{width:30px;height:30px;border-radius:4px;background:#1c1f2b}
+.g7 div.o{background:#c9d3ea}.g7 div.y{background:#FFD166}.g7 div.r{background:#EF476F}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 12">
+<div id="stage">
+
+<!-- tiempo: 3 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 12 · Unidad 5</div>
+  <h1>Limpiar la máscara<br>con <span class="ok">formas</span></h1>
+  <div class="line"></div>
+  <h3>5.1 Teoría de conjuntos · 5.2 Erosión, dilatación, apertura y cierre · 5.3 Algoritmos morfológicos</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Conjuntos, traslación, reflexión</li><li>Erosión y dilatación</li><li>Apertura y cierre</li><li>Frontera, relleno, top-hat, esqueleto</li><li>Briefing y quiz de P10</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+      <ul><li><b>P10</b> Operaciones morfológicas</li><li>Limpiar la máscara de P9</li><li>Top-hat contra fondo desigual</li><li>Esqueleto de vasos de retina</li><li>Pipeline: <code>limpiar()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Erosión y dilatación en cuadrícula</li><li>Apertura y cierre con EE 3×3</li><li>Top-hat en 1D</li><li>Longitud por esqueleto</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>La máscara de P9 contó 927 «objetos» donde había 20 células</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="hk-m" width="400" height="400"></canvas><p class="mini soft">umbral adaptativo sin limpiar</p></div>
+    <div class="col">
+      <ul><li class="frag"><span class="acc">Polvo</span>: cientos de píxeles sueltos.</li>
+        <li class="frag"><span class="acc">Huecos</span>: el centro pálido quedó fuera.</li>
+        <li class="frag"><span class="acc">Puentes</span>: dos células unidas por un hilo.</li>
+        <li class="frag ok">Ninguno es un problema de intensidad: es de <b>forma</b>.</li>
+        <li class="frag">La morfología compara cada región con una forma de prueba.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<!-- 4 Conjuntos -->
+<section class="slide">
+  <div class="kicker">5.1 Teoría de conjuntos en el procesamiento de imágenes</div>
+  <h2>Una máscara binaria es un conjunto de coordenadas</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini">
+        <tr><td>$A\cup B$</td><td>unión</td><td><code>A | B</code></td></tr>
+        <tr><td>$A\cap B$</td><td>intersección</td><td><code>A &amp; B</code></td></tr>
+        <tr><td>$A^c$</td><td>complemento</td><td><code>~A</code></td></tr>
+        <tr><td>$A-B$</td><td>diferencia</td><td><code>A &amp; ~B</code></td></tr>
+        <tr class="frag"><td>$(B)_z$</td><td>traslación por $z$</td><td>mover el EE</td></tr>
+        <tr class="frag"><td>$\hat B$</td><td>reflexión: $\{-b\}$</td><td>girar 180°</td></tr></table>
+    </div>
+    <div class="col card"><h3>Elemento estructurante (EE)</h3>
+      <p class="mini">Una máscara pequeña con un <b>origen</b>: disco, cuadrado, línea, cruz.</p>
+      <p class="mini frag">Es la «forma de prueba»: su tamaño decide qué se borra.</p>
+      <p class="mini frag soft">Los EE simétricos (disco, cuadrado) cumplen $\hat B=B$.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min -->
+<!-- 5 Erosión y dilatación -->
+<section class="slide">
+  <div class="kicker">5.2 Dilatación y erosión</div>
+  <h2>Erosión: ¿cabe el EE? Dilatación: ¿lo toca?</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Erosión</span>
+      <p>$$A\ominus B=\{z\mid (B)_z\subseteq A\}$$</p>
+      <ul class="mini"><li>Adelgaza; borra lo más chico que el EE.</li><li>Rompe puentes delgados.</li><li>Gris: mínimo en la ventana.</li></ul></div>
+    <div class="col card vio"><span class="tag vio">Dilatación</span>
+      <p>$$A\oplus B=\{z\mid (\hat B)_z\cap A\neq\varnothing\}$$</p>
+      <ul class="mini"><li>Engorda; rellena huecos chicos.</li><li>Une objetos cercanos.</li><li>Gris: máximo en la ventana.</li></ul></div>
+  </div>
+  <p class="frag mini">Dualidad: $(A\ominus B)^c=A^c\oplus\hat B$ → erosionar el objeto = dilatar el fondo.</p>
+</section>
+
+<!-- 6 Demo EE animado -->
+<section class="slide" id="s-ee">
+  <h2>Mira al EE recorrer la máscara</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="ee-a" width="420" height="420"></canvas><p class="mini soft">entrada $A$ y EE (marco)</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="ee-o" width="420" height="420"></canvas><p class="mini soft">resultado que se va formando</p></div>
+    <div class="col card" style="gap:12px;justify-content:center">
+      <div class="bts"><button class="btn on" data-o="e">erosión</button><button class="btn" data-o="d">dilatación</button></div>
+      <div class="bts"><button class="btn on" data-b="sq">cuadrado 3×3</button><button class="btn" data-b="cr">cruz</button></div>
+      <div class="ctrl">Velocidad <input id="ee-v" type="range" min="1" max="30" value="8"><b id="ee-vv"></b></div>
+      <div class="bts"><button class="btn" id="ee-p">▶ animar</button><button class="btn" id="ee-f">al final</button></div>
+      <p class="mini" id="ee-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Ejemplo resuelto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 5.2</div>
+  <h2>Una máscara de 7×7 y un EE cuadrado de 3×3</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col card" style="flex:0 0 auto;align-items:center"><h3>$A$ (17 px)</h3><div class="g7" id="g-a"></div></div>
+    <div class="col card frag" style="flex:0 0 auto;align-items:center"><h3>$A\ominus B$ (1 px)</h3><div class="g7" id="g-e"></div></div>
+    <div class="col card frag" style="flex:0 0 auto;align-items:center"><h3>Apertura (9 px)</h3><div class="g7" id="g-o"></div></div>
+    <div class="col card frag" style="flex:0 0 auto;align-items:center"><h3>Cierre (21 px)</h3><div class="g7" id="g-c"></div></div>
+  </div>
+  <p class="mini soft" style="margin:6px 0">Amarillo: queda · rojo: estaba en $A$ y se quitó · (fila, columna) desde 0.</p>
+  <ul class="mini">
+    <li class="frag">Solo en (2, 2) cabe el 3×3 completo → erosión de 1 píxel.</li>
+    <li class="frag">Apertura = erosión y luego dilatación: queda el cuadrado; se van el polvo (1, 5) y el anillo.</li>
+    <li class="frag">Cierre = dilatación y luego erosión: tapa el hueco (4, 4) y el entrante (1–2, 4–5).</li>
+  </ul>
+</section>
+
+<!-- 8 Apertura y cierre -->
+<section class="slide">
+  <div class="kicker">5.2 Apertura y cierre</div>
+  <h2>Apertura quita lo que sobra; cierre rellena lo que falta</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Apertura</span>
+      <p>$$A\circ B=(A\ominus B)\oplus B$$</p>
+      <ul class="mini"><li>Quita polvo y salientes más chicos que $B$.</li><li>Separa objetos unidos por hilos.</li><li>Los objetos grandes casi no cambian de tamaño.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cierre</span>
+      <p>$$A\bullet B=(A\oplus B)\ominus B$$</p>
+      <ul class="mini"><li>Rellena huecos y grietas más chicos que $B$.</li><li>Une objetos muy cercanos.</li><li>Tampoco cambia mucho el tamaño.</li></ul></div>
+  </div>
+  <p class="frag mini">Ambas son <b>idempotentes</b>: repetirlas con el mismo $B$ no cambia nada. Para limpiar: apertura y luego cierre.</p>
+</section>
+
+<!-- 9 Demo cuatro operaciones -->
+<section class="slide" id="s-ops">
+  <h2>Muévelo: las cuatro operaciones a la vez</h2>
+  <div class="row" style="gap:14px">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="op-a" width="250" height="250"></canvas><p class="mini soft">entrada · <b id="op-na"></b></p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="op-e" width="250" height="250"></canvas><p class="mini soft">erosión · <b id="op-ne"></b></p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="op-d" width="250" height="250"></canvas><p class="mini soft">dilatación · <b id="op-nd"></b></p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="op-o" width="250" height="250"></canvas><p class="mini soft">apertura · <b id="op-no" class="ok"></b></p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="op-c" width="250" height="250"></canvas><p class="mini soft">cierre · <b id="op-nc"></b></p></div>
+  </div>
+  <div class="row" style="flex:0 0 auto;align-items:center">
+    <div class="bts"><button class="btn on" data-s="disk">disco</button><button class="btn" data-s="sq">cuadrado</button><button class="btn" data-s="line">línea horizontal</button></div>
+    <div class="ctrl">Radio <input id="op-r" type="range" min="1" max="5" value="2"><b id="op-rv"></b></div>
+    <p class="mini soft" style="margin:0">objetos = componentes 8-conexas. Hay 12 células.</p>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> erosión, dilatación, apertura y cierre a mano en cuadrículas con EE 3×3 y cruz.</p></div>
+</section>
+
+<!-- tiempo: 17 min -->
+<!-- 10 Algoritmos binarios -->
+<section class="slide">
+  <div class="kicker">5.3 Algoritmos morfológicos</div>
+  <h2>Con erosión, dilatación y conjuntos se arman algoritmos</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Frontera</span>
+      <p class="mini">$\beta(A)=A-(A\ominus B)$</p>
+      <p class="mini soft">El contorno de S2, ahora con una fórmula. En el 7×7: 16 px.</p></div>
+    <div class="col card ok"><span class="tag ok">Relleno de huecos</span>
+      <p class="mini">$X_k=(X_{k-1}\oplus B)\cap A^c$ desde un punto del hueco.</p>
+      <p class="mini soft">En la práctica: <code>binary_fill_holes</code> inunda el fondo desde el borde.</p></div>
+    <div class="col card vio"><span class="tag vio">Esqueleto</span>
+      <p class="mini">Adelgaza hasta líneas de 1 px que conservan la topología.</p>
+      <p class="mini soft">Longitud de vasos, ramificaciones, neuritas.</p></div>
+  </div>
+  <p class="frag mini">Hit-or-miss, cascos convexos, poda: G&amp;W cap. 9; mismas piezas.</p>
+</section>
+
+<!-- 11 Top-hat -->
+<section class="slide">
+  <div class="kicker">5.3 Morfología en escala de grises · top-hat</div>
+  <h2>Top-hat: lo que la apertura no deja pasar</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Blanco: $\;T_w=f-(f\circ b)$ (objetos claros y chicos)</p>
+      <p class="mini">Negro: $\;T_b=(f\bullet b)-f$ (objetos oscuros y chicos)</p>
+      <ul><li class="frag">La apertura con un disco <b>mayor</b> que los objetos estima el fondo.</li>
+        <li class="frag">Restar el fondo corrige la iluminación desigual.</li>
+        <li class="frag ok">Después, un Otsu global ya funciona.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo 1D · ventana de 3</h3>
+      <p class="mini">$f=[20, 22, 80, 24, 26, 28, 90, 92, 94, 30]$</p>
+      <p class="mini frag">Erosión (mín): $[20, 20, 22, 24, 24, 26, 28, 90, 30, 30]$</p>
+      <p class="mini frag">Apertura: $[20, 22, 24, 24, 26, 28, 90, 90, 90, 30]$</p>
+      <p class="mini frag">Top-hat: $[0, 0, $ <span class="dep">56</span>$, 0, 0, 0, 0, 2, 4, 0]$</p>
+      <p class="mini frag soft">El pico de 1 muestra sale; la meseta de 3 muestras se queda en la apertura.</p></div>
+  </div>
+</section>
+
+<!-- 12 Demo top-hat -->
+<section class="slide" id="s-th">
+  <h2>Muévelo: top-hat negro y luego Otsu</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="th-a" width="300" height="300"></canvas><p class="mini soft">células oscuras + gradiente</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="th-b" width="300" height="300"></canvas><p class="mini soft">top-hat negro</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="th-c" width="300" height="300"></canvas><p class="mini soft">Otsu del top-hat</p></div>
+    <div class="col card" style="gap:12px;justify-content:center">
+      <div class="ctrl">Radio <input id="th-r" type="range" min="1" max="12" value="9"><b id="th-rv"></b></div>
+      <p class="mini">Objetos: <b id="th-n" class="dep"></b> de 20</p>
+      <p class="mini soft">Radio menor que el de las células (6.5 px): ¿qué pasa?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Esqueleto y longitud -->
+<section class="slide">
+  <div class="kicker">5.3 Esqueleto · ejemplo resuelto</div>
+  <h2>¿Cuánto mide el árbol vascular? Cuenta pasos del esqueleto</h2>
+  <div class="row">
+    <div class="col">
+      <svg viewBox="0 0 520 300" width="560" height="323">
+        <path d="M30 260 C 120 230, 160 160, 240 150 S 380 90, 500 40" stroke="#EF476F" stroke-width="26" fill="none" opacity=".45" stroke-linecap="round"/>
+        <path d="M240 150 C 290 180, 340 230, 420 260" stroke="#EF476F" stroke-width="16" fill="none" opacity=".45" stroke-linecap="round"/>
+        <path d="M30 260 C 120 230, 160 160, 240 150 S 380 90, 500 40" stroke="#FFD166" stroke-width="3" fill="none"/>
+        <path d="M240 150 C 290 180, 340 230, 420 260" stroke="#FFD166" stroke-width="3" fill="none"/>
+        <circle cx="240" cy="150" r="7" fill="#06D6A0"/>
+        <text x="226" y="116" font-size="20" fill="#06D6A0" text-anchor="end">bifurcación</text>
+      </svg>
+      <p class="mini soft">vaso (rojo) y su esqueleto (amarillo)</p>
+    </div>
+    <div class="col card"><h3>Ejemplo</h3>
+      <p class="mini frag">Esqueleto: 120 pasos rectos y 40 diagonales.</p>
+      <p class="mini frag">$L=120+40\sqrt2=$ <span class="dep">176.6 px</span></p>
+      <p class="mini frag">Con 10 µm/px: <span class="dep">1.77 mm</span></p>
+      <p class="mini frag acc">Contar solo píxeles (160) subestima un 9 %.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> frontera de una región, top-hat en 1D y longitud de un esqueleto.</p></div>
+</section>
+
+<!-- tiempo: 5 min -->
+<!-- 14 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Un cuadrado de 5×5 erosionado con EE 3×3. ¿Cuántos píxeles quedan? <span class="reveal" data-a="9 (cuadrado de 3×3)">ver</span></li>
+    <li>El mismo 5×5 dilatado con EE 3×3 (sin bordes de imagen cerca). <span class="reveal" data-a="49 (cuadrado de 7×7)">ver</span></li>
+    <li>Apertura 1D, ventana 3, de $[5, 5, 40, 5, 5]$. <span class="reveal" data-a="[5, 5, 5, 5, 5]: el pico se va">ver</span></li>
+    <li>Polvo, luego huecos: ¿qué operación primero? <span class="reveal" data-a="Apertura (quita polvo) y después cierre o relleno de huecos">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 3 min -->
+<!-- 15 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Erosión: ¿cabe? Dilatación: ¿toca? El EE decide la escala.</li>
+    <li class="frag">Apertura quita lo chico; cierre tapa lo chico.</li>
+    <li class="frag">Frontera, relleno, top-hat y esqueleto salen de esas piezas.</li>
+    <li class="frag">Gris: erosión = mínimo, dilatación = máximo.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P10. <b>Próxima semana:</b> examen 2 (U3–U5). Trae el cuadernillo de S8–S12 resuelto.</p></div>
+</section>
+
+<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- P10-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P10 · 3 h</div>
+  <h2>P10 · Operaciones morfológicas básicas</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p>Aplicar erosión, dilatación, apertura y cierre en binario y en gris para limpiar máscaras, corregir fondo y medir estructuras lineales.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · máscaras de P9 · imagen sintética de P9 · <code>data.retina()</code> · núcleos BBBC039 del Drive.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>morphology.disk(r)</code>, <code>footprint_rectangle((n, n))</code></li>
+        <li><code>ndi.binary_erosion</code>, <code>binary_dilation</code>, <code>binary_opening</code>, <code>binary_closing</code>, <code>binary_fill_holes</code></li>
+        <li><code>morphology.white_tophat</code>, <code>black_tophat</code></li>
+        <li><code>morphology.skeletonize</code></li></ul></div>
+  </div>
+</section>
+
+<!-- P10-b Concepto previo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>Elige el tamaño del EE con las medidas de tu imagen</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini">
+        <tr><th>quieres…</th><th>operación</th><th>tamaño del EE</th></tr>
+        <tr><td>quitar polvo</td><td>apertura</td><td>mayor que el polvo, menor que la célula</td></tr>
+        <tr><td>tapar huecos</td><td>cierre o relleno</td><td>mayor que el hueco</td></tr>
+        <tr><td>estimar fondo</td><td>apertura/cierre gris</td><td>mayor que el objeto</td></tr>
+        <tr><td>separar unidas</td><td>erosión (y S15)</td><td>mayor que el puente</td></tr></table>
+      <p class="mini frag">Mide antes: un eritrocito de 7.5 µm a 0.5 µm/px mide 15 px de diámetro.</p>
+    </div>
+    <div class="col card acc"><span class="tag acc">Versión de skimage</span>
+      <p class="mini">En 0.26 <code>binary_opening</code> de skimage está obsoleto: usa el de <code>scipy.ndimage</code>.</p>
+      <p class="mini"><code>remove_small_objects</code> cambió <code>min_size</code> por <code>max_size</code>: filtra por área con <code>regionprops</code>.</p></div>
+  </div>
+</section>
+
+<!-- P10-c Código base 1 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Erosión a mano (TODO) y limpieza de la máscara de P9</h2>
+<pre class="code">import numpy as np, matplotlib.pyplot as plt
+from scipy import ndimage as ndi
+from skimage import morphology, filters, measure, data, img_as_float, transform
+
+def erosion(A, B):
+    p = B.shape[0] // 2
+    Ap = np.pad(A, p)                        <span class="cm"># fuera de la imagen = 0</span>
+    out = np.ones_like(A, bool)
+    for i, j in zip(*np.nonzero(B)):
+        out &amp;= ...                           <span class="cm"># TODO: ventana de Ap desplazada (i, j)</span>
+    return out
+<span class="cm"># prueba: el 7×7 de clase debe dar 1 píxel; compara con ndi.binary_erosion(A, B)</span>
+
+m = im &lt; filters.threshold_local(im, 31, offset=10)          <span class="cm"># im: sintética de P9</span>
+n = lambda a: measure.label(a, connectivity=2).max()
+for r in (1, 2, 3):
+    o = ndi.binary_opening(m, structure=morphology.disk(r))
+    print(r, n(m), n(o), n(ndi.binary_fill_holes(o)))</pre>
+</section>
+
+<!-- P10-d Código base 2 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Top-hat contra el fondo y esqueleto de vasos</h2>
+<pre class="code">for r in (8, 12, 15):
+    bt = morphology.black_tophat(im, morphology.disk(r))
+    t = filters.threshold_otsu(bt)
+    print(r, round(t, 1), n(bt &gt; t))
+
+ret = img_as_float(data.retina())
+g = transform.rescale(ret[..., 1], 0.5, anti_aliasing=True)      <span class="cm"># canal verde (S10)</span>
+fov = ndi.binary_erosion(transform.rescale(ret.mean(2), 0.5) &gt; 0.1, iterations=10)
+bt = morphology.black_tophat(g, morphology.disk(7))             <span class="cm"># vasos = oscuros y delgados</span>
+v = (bt &gt; filters.threshold_otsu(bt[fov])) &amp; fov
+lab = measure.label(v)
+v = np.isin(lab, [p.label for p in measure.regionprops(lab) if p.area &gt;= 100])
+sk = morphology.skeletonize(v)
+print(v[fov].mean(), sk.sum())                                  <span class="cm"># fracción de vasos y px de esqueleto</span></pre>
+</section>
+
+<!-- P10-e Pasos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · pasos</div>
+  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Completa <code>erosion()</code>; compárala con <code>ndi</code> en el 7×7 y en una máscara real</td><td>20 min</td></tr>
+    <tr><td>2</td><td>Disco, cuadrado y línea con 3 tamaños: figura de las 4 operaciones</td><td>20 min</td></tr>
+    <tr><td>3</td><td>Limpia la máscara de P9: apertura, relleno, cierre; conteo en cada paso</td><td>25 min</td></tr>
+    <tr><td>4</td><td>Top-hat negro con radio 8, 12, 15 y Otsu: ¿desde qué radio cuentas 20?</td><td>20 min</td></tr>
+    <tr><td>5</td><td>Retina: top-hat en verde, máscara de vasos y esqueleto; longitud en px</td><td>30 min</td></tr>
+    <tr><td>6</td><td>BBBC039: limpia y compara tu máscara con la de referencia (píxeles iguales)</td><td>25 min</td></tr>
+    <tr><td>7</td><td>Conclusiones + <code>limpiar(mascara, r_polvo, r_hueco)</code> en el Drive</td><td>40 min</td></tr>
+  </table>
+</section>
+
+<!-- P10-f Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Laboratorio · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>Sintética de P9 (20 células)</h3>
+      <table class="mini"><tr><th>paso</th><th>objetos</th><th>píxeles</th></tr>
+        <tr><td>máscara adaptativa</td><td class="acc">927</td><td>6634</td></tr>
+        <tr><td>apertura disco 1</td><td class="ok">20</td><td>5389</td></tr>
+        <tr><td>apertura disco 2</td><td class="ok">20</td><td>5124</td></tr>
+        <tr><td>apertura disco 3</td><td class="acc">37</td><td>2963</td></tr>
+        <tr><td>disco 1 + relleno</td><td class="ok">20</td><td>6265</td></tr></table>
+      <p class="mini soft">Disco 3 rompe los anillos: EE demasiado grande.</p></div>
+    <div class="col card"><h3>Top-hat y retina</h3>
+      <table class="mini"><tr><td>top-hat negro $r=8$ → Otsu</td><td class="acc">1032 objetos</td></tr>
+        <tr><td>$r=12$ ($T=33.0$)</td><td class="ok">20</td></tr><tr><td>$r=15$ ($T=33.1$)</td><td class="ok">20</td></tr>
+        <tr><td>Retina: fracción de vasos</td><td class="dep">0.08</td></tr><tr><td>Píxeles de esqueleto</td><td class="dep">5685</td></tr></table>
+      <p class="mini soft">Área real de una célula de radio 10: 305 px.</p></div>
+  </div>
+</section>
+
+<!-- P10-g Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Laboratorio · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Morfología sobre objetos oscuros: invierte la máscara primero.</li>
+        <li>EE más grande que el objeto: lo borras.</li>
+        <li>Cierre antes de apertura: el polvo se une a las células.</li>
+        <li>Top-hat blanco cuando los objetos son oscuros.</li>
+        <li>Esqueleto sin limpiar: mil ramitas falsas.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto</span>
+      <p class="mini">Cuenta las bifurcaciones del esqueleto de la retina: píxeles con 3 o más vecinos en el esqueleto (convolución 3×3 con unos).</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Secuencia de limpieza justificada (qué operación, qué EE y por qué) · longitud de vasos · <code>limpiar()</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function components(m,Wd,amin){const lb=new Int32Array(m.length);let n=0,big=0;
+  for(let i=0;i<m.length;i++){if(!m[i]||lb[i])continue;n++;let a=0;const st=[i];lb[i]=n;
+    while(st.length){const j=st.pop();a++;const y=Math.floor(j/Wd),x=j%Wd;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=Wd||xx>=Wd)continue;const k=yy*Wd+xx;if(m[k]&&!lb[k]){lb[k]=n;st.push(k);}}}
+    if(a>=amin)big++;}return big;}
+function showBin(cv,m,N,col){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);const c=col||[233,235,242];
+  for(let i=0;i<N*N;i++){const v=m[i];id.data[4*i]=v?c[0]:28;id.data[4*i+1]=v?c[1]:31;id.data[4*i+2]=v?c[2]:43;id.data[4*i+3]=255;}tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+function showGray(cv,a,N){let lo=Infinity,hi=-Infinity;for(const v of a){if(v<lo)lo=v;if(v>hi)hi=v;}const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const q=(a[i]-lo)/(hi-lo||1)*255;id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+function morph(m,N,fp,op){const o=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let r=op==='e'?1:0;
+  for(const[dy,dx]of fp){const yy=y+dy,xx=x+dx,v=(yy<0||xx<0||yy>=N||xx>=N)?0:m[yy*N+xx];if(op==='e'&&!v){r=0;break;}if(op==='d'&&v){r=1;break;}}o[y*N+x]=r;}return o;}
+function gmorph(a,N,fp,op){const o=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let r=op==='e'?Infinity:-Infinity;
+  for(const[dy,dx]of fp){const yy=Math.min(N-1,Math.max(0,y+dy)),xx=Math.min(N-1,Math.max(0,x+dx)),v=a[yy*N+xx];r=op==='e'?Math.min(r,v):Math.max(r,v);}o[y*N+x]=r;}return o;}
+const fpDisk=r=>{const f=[];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(dx*dx+dy*dy<=r*r+.5)f.push([dy,dx]);return f;};
+const fpSq=r=>{const f=[];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)f.push([dy,dx]);return f;};
+const fpLine=r=>{const f=[];for(let dx=-r;dx<=r;dx++)f.push([0,dx]);return f;};
+
+// Imagen sintética tipo P9 (para gancho y top-hat)
+const NS=160,SY=(function(){let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const gs=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  const cs=[];while(cs.length<20){const c=[10+rnd()*(NS-20),10+rnd()*(NS-20)];if(cs.every(d=>Math.hypot(c[0]-d[0],c[1]-d[1])>17))cs.push(c);}
+  const im=new Float32Array(NS*NS);for(let y=0;y<NS;y++)for(let x=0;x<NS;x++){const i=y*NS+x;im[i]=Math.max(0,Math.min(255,200-100*x/NS-(cs.some(([a,b])=>Math.hypot(x-a,y-b)<6.5)?60:0)+5*gs()));}return im;})();
+
+// Gancho: máscara adaptativa sin limpiar
+(function(){const N=NS,B=15,Cc=4,I=new Float64Array((N+1)*(N+1));for(let y=0;y<N;y++)for(let x=0;x<N;x++)I[(y+1)*(N+1)+x+1]=SY[y*N+x]+I[y*(N+1)+x+1]+I[(y+1)*(N+1)+x]-I[y*(N+1)+x];
+  const r=(B-1)/2,m=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const y0=Math.max(0,y-r),y1=Math.min(N,y+r+1),x0=Math.max(0,x-r),x1=Math.min(N,x+r+1);
+    const s=I[y1*(N+1)+x1]-I[y0*(N+1)+x1]-I[y1*(N+1)+x0]+I[y0*(N+1)+x0];m[y*N+x]=SY[y*N+x]<s/((y1-y0)*(x1-x0))-Cc?1:0;}
+  showBin($('hk-m'),m,N,[255,209,102]);})();
+
+// Ejemplo 7×7
+(function(){const A=[[0,0,0,0,0,0,0],[0,1,1,1,0,1,0],[0,1,1,1,0,0,0],[0,1,1,1,1,1,0],[0,0,0,1,0,1,0],[0,0,0,1,1,1,0],[0,0,0,0,0,0,0]].flat();
+  const fp=fpSq(1),e=morph(A,7,fp,'e'),o=morph(e,7,fp,'d'),c=morph(morph(A,7,fp,'d'),7,fp,'e');
+  const put=(id,M,cls,ref)=>{$(id).innerHTML=[...M].map((v,i)=>`<div class="${v?cls:(ref&&ref[i]?'r':'')}"></div>`).join('');};
+  put('g-a',A,'o');put('g-e',e,'y',A);put('g-o',o,'y',A);put('g-c',c,'y');})();
+
+// Demo EE animado
+(function(){const N=12,A=new Uint8Array(N*N);const pat=['............','.####.......','.####...##..','.####...##..','.#####......','...####.....','...####..#..','...####.....','.......###..','.......#.#..','.......###..','............'];
+  pat.forEach((row,y)=>[...row].forEach((ch,x)=>A[y*N+x]=ch==='#'?1:0));let op='e',fpn='sq',pos=N*N,timer=null;const S=420/N;
+  const fp=()=>fpn==='sq'?fpSq(1):[[0,0],[-1,0],[1,0],[0,-1],[0,1]];
+  function full(){return morph(A,N,fp(),op);}
+  function drawA(p){const g=$('ee-a').getContext('2d');g.fillStyle=C.bg;g.fillRect(0,0,420,420);
+    for(let i=0;i<N*N;i++){g.fillStyle=A[i]?'#c9d3ea':C.panel;g.fillRect((i%N)*S+1,Math.floor(i/N)*S+1,S-2,S-2);}
+    if(p<N*N){const y=Math.floor(p/N),x=p%N;g.fillStyle='rgba(255,209,102,.35)';for(const[dy,dx]of fp()){g.fillRect((x+dx)*S+1,(y+dy)*S+1,S-2,S-2);}
+      g.strokeStyle=C.dep;g.lineWidth=3;g.strokeRect((x-1)*S,(y-1)*S,3*S,3*S);}}
+  function drawO(p){const o=full(),g=$('ee-o').getContext('2d');g.fillStyle=C.bg;g.fillRect(0,0,420,420);
+    for(let i=0;i<N*N;i++){const done=i<p;g.fillStyle=!done?'#20232f':o[i]?(op==='e'?C.ind:C.vio):C.panel;g.fillRect((i%N)*S+1,Math.floor(i/N)*S+1,S-2,S-2);
+      if(A[i]&&done){g.strokeStyle='#555b70';g.lineWidth=1.5;g.strokeRect((i%N)*S+3,Math.floor(i/N)*S+3,S-6,S-6);}}
+    if(p<N*N){const y=Math.floor(p/N),x=p%N;let all=true,any=false;for(const[dy,dx]of fp()){const yy=y+dy,xx=x+dx,v=(yy<0||xx<0||yy>=N||xx>=N)?0:A[yy*N+xx];all=all&&!!v;any=any||!!v;}
+      $('ee-msg').innerHTML=op==='e'?(all?'<span class="ok">cabe</span> → 1':'<span class="acc">no cabe</span> → 0'):(any?'<span class="ok">toca</span> → 1':'<span class="acc">no toca</span> → 0');}
+    else{let k=0;o.forEach(v=>k+=v);$('ee-msg').innerHTML=(op==='e'?'Erosión':'Dilatación')+': <b class="dep">'+k+'</b> px (entrada '+A.reduce((p,q)=>p+q,0)+')';}}
+  function draw(){drawA(pos);drawO(pos);}
+  function play(){clearInterval(timer);pos=0;timer=setInterval(()=>{pos++;draw();if(pos>=N*N)clearInterval(timer);},1000/+$('ee-v').value);}
+  $('ee-p').onclick=play;$('ee-f').onclick=()=>{clearInterval(timer);pos=N*N;draw();};
+  $('ee-v').addEventListener('input',()=>{$('ee-vv').textContent=$('ee-v').value+' px/s';});$('ee-vv').textContent=$('ee-v').value+' px/s';
+  document.querySelectorAll('#s-ee .btn[data-o]').forEach(b=>b.onclick=()=>{op=b.dataset.o;document.querySelectorAll('#s-ee .btn[data-o]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  document.querySelectorAll('#s-ee .btn[data-b]').forEach(b=>b.onclick=()=>{fpn=b.dataset.b;document.querySelectorAll('#s-ee .btn[data-b]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  draw();})();
+
+// Demo 4 operaciones: 12 células con polvo, huecos y puentes
+(function(){const N=120;let seed=17;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const A=new Uint8Array(N*N);
+  const cs=[[20,22],[55,18],[95,25],[25,60],[62,58],[100,62],[20,100],[58,98],[96,100],[40,40],[80,80],[80,40]];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;for(const[a,b]of cs){const d=Math.hypot(x-a,y-b);if(d<9&&d>2.2)A[i]=1;}if(rnd()<.025)A[i]=1;}
+  for(let x=20;x<=55;x++)A[20*N+x]=1;for(let y=60;y<=98;y++)A[y*N+59]=1;for(let k=0;k<30;k++){const i=Math.floor(rnd()*N*N);if(A[i])A[i]=0;}
+  let sh='disk';function draw(){const r=+$('op-r').value;$('op-rv').textContent=r;const fp=sh==='disk'?fpDisk(r):sh==='sq'?fpSq(r):fpLine(r);
+    const e=morph(A,N,fp,'e'),d=morph(A,N,fp,'d'),o=morph(e,N,fp,'d'),c=morph(d,N,fp,'e');
+    [['a',A],['e',e],['d',d],['o',o],['c',c]].forEach(([k,M])=>{showBin($('op-'+k),M,N);$('op-n'+k).textContent=components(M,N,1)+' obj.';});}
+  document.querySelectorAll('#s-ops .btn').forEach(b=>b.onclick=()=>{sh=b.dataset.s;document.querySelectorAll('#s-ops .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('op-r').addEventListener('input',draw);draw();})();
+
+// Demo top-hat
+(function(){const N=NS;showGray($('th-a'),SY,N);
+  function draw(){const r=+$('th-r').value;$('th-rv').textContent=r;const fp=fpDisk(r),cl=gmorph(gmorph(SY,N,fp,'d'),N,fp,'e'),bt=cl.map((v,i)=>v-SY[i]);showGray($('th-b'),bt,N);
+    const h=new Array(256).fill(0);bt.forEach(v=>h[Math.max(0,Math.min(255,Math.round(v)))]++);let sAll=0,w0=0,s0=0,best=-1,T=0;for(let k=0;k<256;k++)sAll+=k*h[k];
+    for(let k=0;k<255;k++){w0+=h[k];s0+=k*h[k];if(!w0||w0===N*N)continue;const m0=s0/w0,m1=(sAll-s0)/(N*N-w0),sb=w0*(N*N-w0)*(m0-m1)**2;if(sb>best){best=sb;T=k;}}
+    const m=bt.map(v=>v>T?1:0);showBin($('th-c'),m,N,[255,209,102]);$('th-n').textContent=components(m,N,10);}
+  $('th-r').addEventListener('input',draw);draw();})();
+</script>
+</body>
+</html>

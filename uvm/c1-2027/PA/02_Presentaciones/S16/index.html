@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 16 · Menús, barras, controles y diálogos: una gráfica dentro de la ventana</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 16">
+<div id="stage">
+<!-- ===================== CLASE 1 h ===================== -->
+<!-- tiempo: 10 min · Apertura -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 16 · Unidad 5</div>
+  <h1>Menús, diálogos y una<br><span class="ind">gráfica</span> en la ventana</h1>
+  <div class="line"></div>
+  <h3>Menús y barras de herramientas · Controles · Cajas de diálogo · matplotlib en Tkinter · ESP32 · P9</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>5.5 Menús y barras de herramientas</li><li>5.6 Controles y cajas de diálogo</li><li>Ventanas secundarias con <code>Toplevel</code></li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li>matplotlib dentro de Tkinter</li><li>ESP32: potenciómetro y graficador serie</li><li><b>P9</b> Interfaz gráfica con Tkinter</li><li>Entregable: app con menús</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Qué devuelve cada diálogo</li><li>Controles y sus variables</li><li>ADC de 12 bits</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 15</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>¿Qué devuelve <code>Entry.get()</code>? <span class="reveal" data-a="siempre str">ver</span></li>
+    <li>¿Qué dos cosas hacen que una caja crezca con la ventana en <code>grid</code>? <span class="reveal" data-a='sticky="ew" y columnconfigure(col, weight=1)'>ver</span></li>
+    <li><code>validar("Ana", "30", "375")</code> <span class="reveal" data-a="(None, ['Temperatura fuera de 30–45 °C'])">ver</span></li>
+    <li>¿Qué pin de la ESP32 usarás para el sensor y por qué? <span class="reveal" data-a="GPIO 34: ADC1, funciona con WiFi; solo entrada">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Caso</div>
+  <h2>Catorce botones sueltos y un clic que cerró todo</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Versión 1 del equipo 2</h3><ul class="mini">
+      <li>Botones de exportar, ayuda, salir y cambiar unidad, todos juntos.</li>
+      <li class="frag">Un clic en la ✕ cerró sin preguntar: se perdió la captura.</li>
+      <li class="frag">El umbral de fiebre se cambiaba editando el código.</li>
+      <li class="frag">La gráfica abría otra ventana que congelaba la primera.</li></ul></div>
+    <div class="col card ok"><h3>Lo que veremos hoy</h3><ul class="mini">
+      <li class="frag"><b>Menú</b>: acciones agrupadas y con atajo.</li>
+      <li class="frag"><b>Barra</b>: lo frecuente, a un clic.</li>
+      <li class="frag"><b>Controles</b>: el usuario ajusta sin programar.</li>
+      <li class="frag"><b>Diálogos</b>: preguntar antes de lo irreversible.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 50 min · 5.5 Menús y barras y 5.6 Controles y cajas de diálogo -->
+<section class="slide">
+  <div class="kicker">5.5 Menús</div>
+  <h2>Anatomía de una barra de menús</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 620 440" width="620" height="440">
+      <g font-family="sans-serif" font-size="18">
+        <rect x="10" y="10" width="600" height="420" rx="8" fill="#e9ebf2" stroke="#9aa0b4" stroke-width="2"/>
+        <rect x="10" y="10" width="600" height="34" rx="8" fill="#2a2e3d"/><text x="24" y="33" fill="#e9ebf2" font-size="16">Monitor biomédico</text>
+        <rect x="10" y="44" width="600" height="32" fill="#d6d8de"/>
+        <rect x="16" y="47" width="82" height="26" fill="#4CC9F0" opacity=".35"/><text x="24" y="66" fill="#14161f">Archivo</text><text x="118" y="66" fill="#14161f">Ver</text><text x="170" y="66" fill="#14161f">Ayuda</text>
+        <rect x="16" y="76" width="300" height="170" fill="#fff" stroke="#9aa0b4"/>
+        <text x="30" y="106" fill="#14161f">Nuevo paciente…</text><text x="300" y="106" fill="#7d8399" text-anchor="end" font-size="15">Ctrl+N</text>
+        <text x="30" y="142" fill="#14161f">Exportar CSV…</text>
+        <line x1="24" y1="164" x2="308" y2="164" stroke="#9aa0b4"/>
+        <text x="30" y="198" fill="#14161f">Salir</text>
+      </g>
+      <g font-size="17" fill="#EF476F" font-family="sans-serif">
+        <path d="M60 44 L60 30" stroke="#EF476F" stroke-width="0"/>
+        <text x="345" y="66">← add_cascade (barra)</text>
+        <text x="345" y="106">← add_command + accelerator</text>
+        <text x="345" y="168">← add_separator</text>
+        <text x="345" y="235">«…» = abre un diálogo</text>
+      </g></svg></div>
+    <div class="col"><ul class="mini">
+      <li><b>Barra</b> → <b>cascadas</b> → <b>comandos</b>.</li>
+      <li class="frag">Puntos suspensivos: la acción pide algo más.</li>
+      <li class="frag">Atajos visibles: <code>Ctrl+N</code>.</li>
+      <li class="frag">También: <code>add_checkbutton</code> y <code>add_radiobutton</code>.</li>
+      <li class="frag">Orden usual: Archivo, Editar, Ver, … , Ayuda.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.5 Menús</div>
+  <h2>El menú en código</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><pre class="py xs" style="font-size:17.5px">
+barra = tk.Menu(self)
+archivo = tk.Menu(barra, tearoff=False)
+archivo.add_command(label="Nuevo paciente…", accelerator="Ctrl+N",
+                    command=self.nuevo)
+archivo.add_command(label="Exportar CSV…", command=self.exportar)
+archivo.add_separator()
+archivo.add_command(label="Salir", command=self.salir)
+barra.add_cascade(label="Archivo", menu=archivo)
+
+ver = tk.Menu(barra, tearoff=False)
+ver.add_radiobutton(label="Celsius", variable=self.unidad, value="C",
+                    command=self.redibujar)
+ver.add_radiobutton(label="Fahrenheit", variable=self.unidad, value="F",
+                    command=self.redibujar)
+ver.add_checkbutton(label="Alarma sonora", variable=self.alarma)
+barra.add_cascade(label="Ver", menu=ver)
+
+self.config(menu=barra)
+self.bind("&lt;Control-n&gt;", lambda e: self.nuevo())</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>tearoff=False</code>: quita la línea punteada para «arrancar» el menú.</li>
+      <li class="frag"><code>accelerator</code> solo <b>muestra</b> el atajo; <code>bind</code> lo hace funcionar.</li>
+      <li class="frag">Los radio del menú comparten <code>self.unidad</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.5 Barras de herramientas</div>
+  <h2>Barra de herramientas y barra de estado: dos <code>Frame</code></h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="py xs">
+tb = tk.Frame(self, bd=1, relief="raised")
+tk.Button(tb, text="Nuevo",
+          command=self.nuevo).pack(side="left", padx=2)
+tk.Button(tb, text="Exportar",
+          command=self.exportar).pack(side="left")
+tb.pack(side="top", fill="x")
+
+self.estado = tk.Label(self, text="Listo", anchor="w",
+                       bd=1, relief="sunken")
+self.estado.pack(side="bottom", fill="x")</pre></div>
+    <div class="col"><svg viewBox="0 0 440 300" width="440" height="300">
+      <g font-family="sans-serif" font-size="16">
+        <rect x="5" y="5" width="430" height="290" rx="8" fill="#e9ebf2" stroke="#9aa0b4" stroke-width="2"/>
+        <rect x="5" y="5" width="430" height="30" rx="8" fill="#2a2e3d"/><text x="18" y="26" fill="#e9ebf2" font-size="15">Monitor biomédico</text>
+        <rect x="5" y="35" width="430" height="26" fill="#d6d8de"/><text x="16" y="54" fill="#14161f">Archivo   Ver   Ayuda</text>
+        <rect x="5" y="61" width="430" height="40" fill="#dfe2e8" stroke="#9aa0b4"/>
+        <rect x="12" y="68" width="70" height="26" fill="#fff" stroke="#9aa0b4"/><text x="47" y="86" text-anchor="middle" fill="#14161f">Nuevo</text>
+        <rect x="88" y="68" width="80" height="26" fill="#fff" stroke="#9aa0b4"/><text x="128" y="86" text-anchor="middle" fill="#14161f">Exportar</text>
+        <text x="220" y="190" text-anchor="middle" fill="#7d8399">área principal (gráfica)</text>
+        <rect x="5" y="267" width="430" height="28" fill="#dfe2e8" stroke="#9aa0b4"/><text x="14" y="287" fill="#14161f" font-size="15">Listo · 4 pacientes</text>
+      </g></svg>
+      <ul class="mini"><li class="frag">Se empacan <b>antes</b> que el área principal.</li><li class="frag"><code>fill="x"</code>: ocupan todo el ancho.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-dlg">
+  <h2>Tócalo: menús, diálogos y lo que devuelven</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><div id="dg-win" style="position:relative;width:640px;height:520px;background:#e9ebf2;border-radius:8px;font:18px sans-serif;color:#14161f;overflow:hidden"></div></div>
+    <div class="col card" style="gap:10px">
+      <p class="lbl">Llamada</p><pre class="py xs" id="dg-call" style="white-space:pre-wrap;min-height:110px"></pre>
+      <p class="lbl">Valor devuelto</p><pre class="out sm" id="dg-ret" style="min-height:60px"></pre>
+      <p class="mini" id="dg-msg" style="min-height:90px"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.6 Controles</div>
+  <h2>Seis controles y la variable que los acompaña</h2>
+  <table style="font-size:22px">
+    <tr><th>Control</th><th>Para</th><th>Variable</th><th>Ejemplo en el monitor</th></tr>
+    <tr class="frag"><td><code>Checkbutton</code></td><td>sí / no</td><td><code>BooleanVar</code></td><td>alarma sonora</td></tr>
+    <tr class="frag"><td><code>Radiobutton</code></td><td>una de pocas opciones</td><td><code>StringVar</code></td><td>°C o °F</td></tr>
+    <tr class="frag"><td><code>Scale</code></td><td>número en un rango</td><td><code>DoubleVar</code></td><td>umbral de fiebre 37.0–39.0</td></tr>
+    <tr class="frag"><td><code>Spinbox</code></td><td>número con flechas</td><td><code>IntVar</code></td><td>muestras por segundo</td></tr>
+    <tr class="frag"><td><code>Listbox</code></td><td>elegir de una lista</td><td><code>curselection()</code></td><td>pacientes guardados</td></tr>
+    <tr class="frag"><td><code>ttk.Combobox</code></td><td>lista desplegable</td><td><code>StringVar</code></td><td>puerto: COM3, COM4</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.6 Controles</div>
+  <h2>Controles en código</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><pre class="py xs" style="font-size:17.5px">
+self.umbral = tk.DoubleVar(value=38.0)
+tk.Scale(tb, label="Umbral de fiebre (°C)", variable=self.umbral,
+         from_=37.0, to=39.0, resolution=0.1, orient="horizontal",
+         length=200, command=lambda v: self.redibujar()).pack(side="right")
+
+self.alarma = tk.BooleanVar(value=True)
+tk.Checkbutton(v, text="Alarma sonora", variable=self.alarma).pack()
+
+for txt, val in (("°C", "C"), ("°F", "F")):
+    tk.Radiobutton(v, text=txt, variable=self.unidad, value=val,
+                   command=self.redibujar).pack(side="left")
+
+from tkinter import ttk
+puerto = ttk.Combobox(v, values=["COM3", "COM4"], state="readonly")</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>from_</code> lleva guion bajo: <code>from</code> es palabra reservada.</li>
+      <li class="frag">El <code>command</code> de <code>Scale</code> recibe el valor como <b>texto</b>.</li>
+      <li class="frag">Radios con la misma variable: solo uno activo.</li>
+      <li class="frag"><code>ttk</code>: widgets con el aspecto del sistema operativo.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-ctl">
+  <h2>Tócalo: los controles cambian variables, las variables cambian la vista</h2>
+  <div class="row">
+    <div class="col card" style="gap:12px;flex:.95">
+      <label class="ctrl">lectura <input type="range" id="ct-t" min="35" max="40" step="0.1" value="37.8"><b id="ct-tv"></b></label>
+      <label class="ctrl">Scale umbral <input type="range" id="ct-u" min="37" max="39" step="0.1" value="38"><b id="ct-uv"></b></label>
+      <div class="ctrl">Radiobutton <label><input type="radio" name="ct-un" id="ct-c" value="C" checked> °C</label> <label><input type="radio" name="ct-un" id="ct-f" value="F"> °F</label></div>
+      <label class="ctrl"><input type="checkbox" id="ct-al" checked> Checkbutton alarma</label>
+      <label class="ctrl">Spinbox muestras/s <input type="number" id="ct-sp" class="inp" min="1" max="10" value="2" style="width:90px"></label>
+    </div>
+    <div class="col" style="gap:10px">
+      <div id="ct-view" style="background:#e9ebf2;border-radius:8px;padding:18px;color:#14161f;font-family:sans-serif;min-height:230px"></div>
+      <p class="lbl">Variables de Tk</p><pre class="py xs" id="ct-vars" style="min-height:170px"></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.6 Listas</div>
+  <h2><code>Listbox</code>: la lista de pacientes en la ventana</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py xs">
+lista = tk.Listbox(v, height=6)
+lista.pack(fill="x")
+for pid, nombre, edad, temp, estado in datos.listar(con):
+    lista.insert(tk.END, f"{pid:>3}  {nombre:&lt;12} {temp:.1f} °C")
+
+def al_elegir(evento):
+    sel = lista.curselection()        # tupla: (2,)
+    if sel:
+        print("elegiste", lista.get(sel[0]))
+
+lista.bind("&lt;&lt;ListboxSelect&gt;&gt;", al_elegir)</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>insert(tk.END, texto)</code> agrega al final.</li>
+      <li class="frag"><code>curselection()</code> da índices, no textos; vacía si no hay selección.</li>
+      <li class="frag"><code>&lt;&lt;ListboxSelect&gt;&gt;</code>: evento virtual al elegir.</li>
+      <li class="frag">Para volver a llenar: <code>lista.delete(0, tk.END)</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.6 Cajas de diálogo</div>
+  <h2>Diálogos estándar: una línea, una pregunta, un valor</h2>
+  <table style="font-size:21px">
+    <tr><th>Llamada</th><th>Muestra</th><th>Devuelve</th></tr>
+    <tr class="frag"><td><code>messagebox.showinfo(t, m)</code> / <code>showwarning</code> / <code>showerror</code></td><td>aviso con Aceptar</td><td><code>"ok"</code></td></tr>
+    <tr class="frag"><td><code>messagebox.askyesno(t, m)</code></td><td>Sí / No</td><td class="dep"><code>True</code> / <code>False</code></td></tr>
+    <tr class="frag"><td><code>messagebox.askyesnocancel(t, m)</code></td><td>Sí / No / Cancelar</td><td class="dep"><code>True</code> / <code>False</code> / <code>None</code></td></tr>
+    <tr class="frag"><td><code>filedialog.asksaveasfilename(...)</code></td><td>«Guardar como»</td><td class="dep">ruta o <code>""</code> si cancela</td></tr>
+    <tr class="frag"><td><code>filedialog.askopenfilename(...)</code></td><td>«Abrir»</td><td class="dep">ruta o <code>""</code></td></tr>
+    <tr class="frag"><td><code>simpledialog.askfloat(t, m, minvalue=30)</code></td><td>caja para un número</td><td class="dep"><code>float</code> o <code>None</code></td></tr>
+  </table>
+  <p class="frag mini">Son <b>modales</b>: el programa espera en esa línea hasta que el usuario responde.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.6 Diálogo propio</div>
+  <h2>Tu propia caja de diálogo: <code>Toplevel</code></h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="py xs">
+class Registro(tk.Toplevel):          # antes: tk.Tk
+    def __init__(self, master, con):
+        super().__init__(master)
+        self.transient(master)     # encima de la principal
+        self.grab_set()            # modal: bloquea la principal
+        ...                        # el formulario de la N5
+
+# en App
+def nuevo(self):
+    dlg = Registro(self, self.con)
+    self.wait_window(dlg)          # espera a que se cierre
+    self.redibujar()</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Solo un <code>tk.Tk()</code> por programa; las demás ventanas son <code>Toplevel</code>.</li>
+      <li class="frag">El formulario de la N5 se reusa cambiando una línea.</li>
+      <li class="frag"><code>wait_window</code>: al cerrar el registro, se redibuja la gráfica.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.6 Cerrar con cuidado</div>
+  <h2>Preguntar antes de cerrar: <code>protocol</code></h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py sm">
+self.protocol("WM_DELETE_WINDOW", self.salir)
+
+def salir(self):
+    if messagebox.askyesno("Salir",
+                           "¿Cerrar el monitor?"):
+        self.destroy()</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>WM_DELETE_WINDOW</code>: el clic en la ✕.</li>
+      <li class="frag">Menú «Salir» y ✕ llaman al <b>mismo</b> método.</li>
+      <li class="frag">En la S17, <code>salir</code> también cerrará el puerto serie.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Exportar a CSV: ¿qué pasa en cada camino?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="py xs">
+def exportar(self):
+    ruta = filedialog.asksaveasfilename(
+        defaultextension=".csv", filetypes=[("CSV", "*.csv")])
+    if not ruta:                   # canceló: ""
+        return
+    n = datos.exportar_csv(self.con, ruta)
+    messagebox.showinfo("Exportar", f"{n} pacientes en {ruta}")</pre>
+      <pre class="out xs frag">
+id,nombre,edad,temp,estado
+1,Ana López,34,36.7,normal
+2,Luis Pérez,61,38.2,fiebre
+3,Sofía Ruiz,8,37.6,febrícula
+4,Marta Gil,79,34.6,hipotermia</pre></div>
+    <div class="col"><ol class="steps mini" style="padding-left:34px;display:flex;flex-direction:column;gap:10px">
+      <li class="frag">Cancela → <code>ruta == ""</code> → <code>not ""</code> es True → sale sin escribir.</li>
+      <li class="frag">Escribe «reporte» → <code>defaultextension</code> la vuelve <code>reporte.csv</code>.</li>
+      <li class="frag">Con los 4 pacientes de la N5: «4 pacientes en …/reporte.csv».</li>
+      <li class="frag"><code>exportar_csv</code> no toca Tkinter: se prueba con <code>pytest</code>.</li></ol></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · menús, controles y diálogos</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li>El usuario pulsa «No» en <code>askyesno</code>. ¿Qué devuelve? <span class="reveal" data-a="False">ver</span></li>
+    <li><code>askyesnocancel</code> y cierra con la ✕: <span class="reveal" data-a="None (como Cancelar)">ver</span></li>
+    <li>Pusiste <code>accelerator="Ctrl+N"</code> y el atajo no hace nada. ¿Qué falta? <span class="reveal" data-a='self.bind("<Control-n>", ...)'>ver</span></li>
+    <li>Umbral 38.0 °C con la vista en °F: ¿dónde va la línea roja? <span class="reveal" data-a="100.4 °F">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás de la clase</h2>
+  <ul>
+    <li>Escribir el menú de una aplicación a partir de un dibujo.</li>
+    <li>Tabla: diálogo, botón pulsado, valor devuelto.</li>
+    <li>Elegir el control y la variable para cada dato del monitor.</li>
+    <li>Caso práctico: rediseñar la «versión 1» del equipo 2.</li>
+  </ul>
+</section>
+
+<!-- ===================== TALLER 3 h ===================== -->
+<!-- tiempo: 40 min · matplotlib en Tkinter y ESP32 con potenciómetro -->
+<section class="slide">
+  <div class="kicker">Taller · matplotlib en Tkinter</div>
+  <h2>La gráfica vive dentro de la ventana, no en otra</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><pre class="py xs" style="font-size:17.5px">
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+
+def _grafica(self):
+    self.fig = Figure(figsize=(6, 3), dpi=100)
+    self.ax = self.fig.add_subplot()
+    self.lienzo = FigureCanvasTkAgg(self.fig, master=self)
+    self.lienzo.get_tk_widget().pack(fill="both", expand=True)
+
+def redibujar(self):
+    u = self.unidad.get()
+    filas = datos.listar(self.con)
+    temps = [a_unidad(f[3], u) for f in filas]
+    self.ax.clear()
+    self.ax.bar([f[1] for f in filas], temps)
+    self.ax.axhline(a_unidad(self.umbral.get(), u), color="red", ls="--")
+    self.ax.set_ylim(a_unidad(30, u), a_unidad(42, u))
+    self.ax.set_ylabel(f"Temperatura (°{u})")
+    self.lienzo.draw()</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>Figure</code>, no <code>plt</code>: <code>plt.show()</code> abre otra ventana y bloquea.</li>
+      <li class="frag">El lienzo es un widget más: <code>pack</code> o <code>grid</code>.</li>
+      <li class="frag">Cada cambio: limpiar, dibujar y <code>draw()</code>.</li>
+      <li class="frag"><code>a_unidad(c, "F")</code> = $c\cdot 9/5 + 32$.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-graf">
+  <h2>Tócalo: la gráfica en vivo que tendrá el monitor</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="gf-cv" width="900" height="470"></canvas></div>
+    <div class="col card" style="gap:14px;justify-content:center">
+      <label class="ctrl">últimas N <input type="range" id="gf-n" min="20" max="240" step="10" value="120"><b id="gf-nv"></b></label>
+      <label class="ctrl">umbral <input type="range" id="gf-u" min="37" max="39" step="0.1" value="38"><b id="gf-uv"></b></label>
+      <label class="ctrl"><input type="checkbox" id="gf-run" checked> llegan datos (2 por segundo)</label>
+      <button class="btn" id="gf-fb">Episodio de fiebre ▶</button>
+      <p class="mini" id="gf-msg"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · ESP32</div>
+  <h2>Potenciómetro en la ESP32: el sensor de práctica</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 600 400" width="600" height="400">
+      <g font-size="19" fill="#e9ebf2" text-anchor="middle" stroke-width="4">
+        <rect x="20" y="30" width="230" height="340" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="135" y="70" font-size="22">ESP32</text>
+        <circle cx="240" cy="130" r="8" fill="#EF476F"/><text x="195" y="136">3V3</text>
+        <circle cx="240" cy="210" r="8" fill="#FFD166"/><text x="185" y="216">GPIO 34</text>
+        <circle cx="240" cy="290" r="8" fill="#9aa0b4"/><text x="195" y="296">GND</text>
+        <rect x="400" y="150" width="130" height="120" rx="60" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="465" y="215">10 kΩ</text>
+        <path d="M248 130 H420 V165" stroke="#EF476F" fill="none"/><path d="M248 210 H400" stroke="#FFD166" fill="none"/><path d="M248 290 H420 V255" stroke="#9aa0b4" fill="none"/>
+        <text x="330" y="120" font-size="16" fill="#EF476F">extremo</text><text x="330" y="200" font-size="16" fill="#FFD166">cursor</text><text x="330" y="315" font-size="16" fill="#9aa0b4">extremo</text>
+      </g></svg></div>
+    <div class="col"><pre class="py cpp xs">
+const int POT = 34;          // ADC1
+
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(12);  // 0..4095
+}
+
+void loop() {
+  int crudo = analogRead(POT);
+  int mv = analogReadMilliVolts(POT);
+  Serial.printf("%d,%d\n", crudo, mv);
+  delay(200);                // 5 lecturas/s
+}</pre>
+      <ul class="mini"><li class="frag">Alimenta con <b>3V3</b>, nunca con VIN (5 V).</li><li class="frag">Herramientas → <b>Serial Plotter</b>: dos curvas.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · ESP32</div>
+  <h2>El ADC de la ESP32 no es una regla perfecta</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:23px">
+      <tr><th>Voltaje en el cursor</th><th>Ideal $\text{round}(V/3.3\cdot 4095)$</th></tr>
+      <tr><td>0.50 V</td><td class="dep">620</td></tr>
+      <tr><td>1.00 V</td><td class="dep">1241</td></tr>
+      <tr><td>1.65 V</td><td class="dep">2048</td></tr>
+      <tr><td>2.50 V</td><td class="dep">3102</td></tr>
+      <tr><td>3.20 V</td><td class="dep">3971</td></tr></table></div>
+    <div class="col"><ul class="mini">
+      <li>Cerca de 0 V lee 0 y arriba de ≈ 3.1 V se satura en 4095.</li>
+      <li class="frag">En medio, la curva real se aparta unas decenas de cuentas.</li>
+      <li class="frag"><code>analogReadMilliVolts</code> usa la calibración de fábrica: úsala para medir.</li>
+      <li class="frag">Compara tu tabla con un multímetro: es parte del reporte.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · taller</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li>¿Por qué <code>Figure</code> y no <code>plt.figure()</code> dentro de Tkinter? <span class="reveal" data-a="pyplot maneja sus propias ventanas y plt.show() bloquea el mainloop">ver</span></li>
+    <li>Cambias el umbral y la línea no se mueve. ¿Qué falta? <span class="reveal" data-a="self.lienzo.draw() al final de redibujar">ver</span></li>
+    <li>Cuenta ideal para 1.2 V en 12 bits a 3.3 V <span class="reveal" data-a="1489">ver</span></li>
+    <li>Con <code>delay(200)</code>, ¿cuántas líneas llegan en un minuto? <span class="reveal" data-a="≈ 300 (5 por segundo)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 125 min · Práctica P9 -->
+<section class="slide">
+  <div class="kicker">Práctica P9 · taller</div>
+  <h2>P9 · Interfaz gráfica de usuario (GUI) con Tkinter</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3><p class="mini">Diseñar y crear interfaces gráficas en Python con Tkinter: ventana, widgets, eventos, menús, controles, diálogos y una gráfica integrada en el monitor.</p></div>
+    <div class="col card"><h3>Material</h3><p class="mini">PC con Python 3.12, VS Code y el repositorio del monitor · matplotlib · ESP32, potenciómetro de 10 kΩ, protoboard y cables (o Wokwi) · multímetro</p></div>
+    <div class="col card dep"><h3>Entregable</h3><p class="mini">Calculadora, <code>app.py</code> con menús, barra, umbral y gráfica; CSV exportado; tabla del potenciómetro; reporte (40 %)</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P9 · Pasos y tiempos</div>
+  <h2>El plan de la práctica</h2>
+  <table>
+    <tr><th>Min</th><th>Paso</th><th>Evidencia</th></tr>
+    <tr><td class="dep">20</td><td>1. Calculadora: dos cajas, cuatro botones, resultado, errores</td><td>capturas</td></tr>
+    <tr><td class="dep">20</td><td>2. Menú Archivo / Ver / Ayuda y barra de herramientas</td><td>captura</td></tr>
+    <tr><td class="dep">25</td><td>3. Gráfica de pacientes con umbral (<code>Scale</code>) y °C/°F</td><td>captura</td></tr>
+    <tr><td class="dep">20</td><td>4. Diálogos: nuevo paciente (<code>Toplevel</code>), exportar, salir</td><td>CSV</td></tr>
+    <tr><td class="dep">25</td><td>5. ESP32 + potenciómetro: 5 voltajes contra multímetro</td><td>tabla</td></tr>
+    <tr><td class="dep">15</td><td>6. Commit y reporte</td><td>repositorio</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">P9 · Código base (1/3)</div>
+  <h2>Calculadora: la «interfaz simple» del manual</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="py xs" style="font-size:16px">
+import operator
+import tkinter as tk
+from tkinter import messagebox
+
+OPS = {"+": operator.add, "-": operator.sub,
+       "*": operator.mul, "/": operator.truediv}
+
+class Calculadora(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("Calculadora")
+        self.a = tk.Entry(self, width=10)
+        self.b = tk.Entry(self, width=10)
+        self.a.grid(row=0, column=0, columnspan=2, padx=5, pady=5)
+        self.b.grid(row=0, column=2, columnspan=2, padx=5, pady=5)
+        for i, op in enumerate(OPS):
+            tk.Button(self, text=op, width=4,
+                      command=lambda op=op: self.operar(op)
+                      ).grid(row=1, column=i)
+        self.res = tk.Label(self, text="=", font=("Arial", 18))
+        self.res.grid(row=2, column=0, columnspan=4, pady=8)</pre></div>
+    <div class="col"><pre class="py xs" style="font-size:15px">
+def operar(self, op):
+    try:
+        r = OPS[op](float(self.a.get()),
+                    float(self.b.get()))
+    except ValueError:
+        messagebox.showerror("Dato inválido",
+                             "Escribe dos números")
+        return
+    except ZeroDivisionError:
+        messagebox.showerror("Error",
+                             "No se puede dividir entre 0")
+        return
+    self.res.config(text=f"= {r:g}")</pre>
+      <table style="font-size:19px">
+      <tr><th>a op b</th><th>Muestra</th><th>a op b</th><th>Muestra</th></tr>
+      <tr><td>7 / 2</td><td class="dep">= 3.5</td><td>1e3 − 3</td><td class="dep">= 997</td></tr>
+      <tr><td>0.1 + 0.2</td><td class="dep">= 0.3</td><td>5 / 0</td><td class="acc">showerror</td></tr>
+      <tr><td>10 / 3</td><td class="dep">= 3.33333</td><td>x + 2</td><td class="acc">Dato inválido</td></tr></table>
+      <p class="mini"><code>:g</code> quita ceros y redondea a 6 cifras.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P9 · Código base (2/3)</div>
+  <h2>El esqueleto de <code>App</code> con todo junto</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py xs">
+class App(tk.Tk):
+    def __init__(self, con):
+        super().__init__()
+        self.con = con
+        self.title("Monitor biomédico")
+        self.umbral = tk.DoubleVar(value=38.0)
+        self.unidad = tk.StringVar(value="C")
+        self.alarma = tk.BooleanVar(value=True)
+        self._menu()        # 5.5
+        self._barra()       # 5.5 + Scale (5.6)
+        self._grafica()     # matplotlib
+        self.protocol("WM_DELETE_WINDOW", self.salir)
+        self.redibujar()
+
+# __main__.py
+App(datos.conectar()).mainloop()</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Un método por parte de la ventana: se lee como un índice.</li>
+      <li class="frag">Las variables se crean antes que los widgets que las usan.</li>
+      <li class="frag">Código completo en la plantilla del curso (<code>monitor/app.py</code>, ≈ 90 líneas).</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P9 · Código base (3/3)</div>
+  <h2>Probar <code>exportar_csv</code> sin ventana ni diálogos</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><p class="lbl">tests/test_datos.py</p><pre class="py xs">
+from monitor import datos
+
+def test_exportar(tmp_path):
+    con = datos.conectar(":memory:")
+    datos.guardar(con, "Ana López", 34, 36.7, "normal")
+    datos.guardar(con, "Luis Pérez", 61, 38.2, "fiebre")
+    ruta = tmp_path / "p.csv"
+    assert datos.exportar_csv(con, ruta) == 2
+    lineas = ruta.read_text(encoding="utf-8").splitlines()
+    assert lineas[0] == "id,nombre,edad,temp,estado"
+    assert lineas[2] == "2,Luis Pérez,61,38.2,fiebre"</pre>
+      <pre class="sh xs frag">
+(.venv) python -m pytest -q
+........                                 [100%]
+8 passed in 0.01s</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>tmp_path</code>: pytest presta una carpeta temporal.</li>
+      <li class="frag"><code>exportar_csv</code> usa <code>csv.writer</code> y devuelve cuántas filas escribió.</li>
+      <li class="frag">El diálogo solo da la ruta: lo difícil se prueba aparte.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P9 · Qué medir</div>
+  <h2>Resultados esperados</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:21px">
+      <tr><th>Acción</th><th>Esperado</th></tr>
+      <tr><td>Gráfica con los 4 pacientes de la N5, °C</td><td class="dep">barras 36.7, 38.2, 37.6, 34.6; línea en 38.0</td></tr>
+      <tr><td>Ver → Fahrenheit</td><td class="dep">98.06, 100.76, 99.68, 94.28; línea en 100.4</td></tr>
+      <tr><td>Umbral a 37.5</td><td class="dep">Luis y Sofía quedan arriba de la línea</td></tr>
+      <tr><td>Exportar y cancelar</td><td>no se crea archivo ni aviso</td></tr>
+      <tr><td>Exportar a reporte.csv</td><td class="ok">«4 pacientes en …» y 5 líneas</td></tr>
+      <tr><td>✕ y «No»</td><td>la ventana sigue abierta</td></tr></table></div>
+    <div class="col card ok"><h3>Potenciómetro</h3><ul class="mini">
+      <li>Mide 5 voltajes con el multímetro</li><li>Anota <code>crudo</code>, <code>mv</code> y la cuenta ideal</li><li>Error de <code>mv</code> contra multímetro: pocas decenas de mV</li></ul>
+      <p class="mini soft">Valores de la app obtenidos ejecutando el código con Tkinter 8.6 y matplotlib 3.11.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P9 · Errores comunes y seguridad</div>
+  <h2>Lo que más falla en esta práctica</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores</h3><ul class="mini">
+      <li>Dos <code>tk.Tk()</code>: variables que no se actualizan</li>
+      <li>Olvidar <code>self.config(menu=barra)</code>: no aparece el menú</li>
+      <li><code>from=37</code> en <code>Scale</code>: SyntaxError (es <code>from_</code>)</li>
+      <li>Usar <code>plt.show()</code>: la ventana se congela</li>
+      <li>Pot a VIN: hasta 5 V en un pin de 3.3 V</li></ul></div>
+    <div class="col card dep"><h3>Cómo probar</h3><ul class="mini">
+      <li>Recorre cada opción del menú y cada diálogo</li>
+      <li>Cancela todos los diálogos: nada debe fallar</li>
+      <li>Abre el CSV en una hoja de cálculo</li>
+      <li>Gira el pot de extremo a extremo en el Serial Plotter</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P9 · Reto final</div>
+  <h2>Reto (elige dos)</h2>
+  <ul>
+    <li>Calculadora con IMC: peso y talla con validación (vuelve a la S1).</li>
+    <li>Barra de estado con el número de pacientes y el último guardado.</li>
+    <li>Menú «Ver → Tema oscuro» que cambie colores de la ventana y la gráfica.</li>
+    <li>Importar pacientes desde un CSV con <code>askopenfilename</code>.</li>
+  </ul>
+  <div class="card ok frag"><p class="mini"><b>Reporte (anexo 1 del manual):</b> diagrama de bloques de la app, capturas de cada diálogo, CSV, tabla del potenciómetro y conclusiones sobre <code>pack</code>, <code>grid</code> y <code>place</code>.</p></div>
+</section>
+
+<!-- tiempo: 15 min · Cierre -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás del taller</h2>
+  <ul>
+    <li>Conversiones °C ↔ °F para ejes y umbrales.</li>
+    <li>Cuentas del ADC de 12 bits y lecturas por minuto.</li>
+    <li>Encontrar el error en un fragmento de <code>redibujar</code>.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Menús: barra → cascada → comando; <code>accelerator</code> + <code>bind</code>.</li>
+    <li class="frag">Controles con variables de Tk; la vista se redibuja al cambiar.</li>
+    <li class="frag">Diálogos modales devuelven un valor: revisa el caso «cancelar».</li>
+    <li class="frag">matplotlib en Tkinter: <code>Figure</code> + <code>FigureCanvasTkAgg</code> + <code>draw()</code>.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> la ESP32 habla con Python: <code>pyserial</code>, gráfica en vivo y un LED controlado desde la ventana. Trae LM35 (o el potenciómetro) y un LED.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// --- Menús y diálogos: lo que devuelve cada uno (mismo comportamiento que tkinter.messagebox/filedialog/simpledialog)
+(function(){
+  const W=$('dg-win');
+  const B=(act,txt,st)=>`<button data-act="${act}" style="font:inherit;font-size:17px;border:0;background:none;color:#14161f;text-align:left;padding:6px 14px;cursor:pointer;${st||''}">${txt}</button>`;
+  const DB=(act,txt)=>`<button data-act="${act}" style="font:inherit;font-size:16px;padding:4px 14px;border:1px solid #9aa0b4;background:#d6d8de;border-radius:4px;cursor:pointer;color:#14161f">${txt}</button>`;
+  W.innerHTML=`<div style="height:34px;background:#2a2e3d;color:#e9ebf2;padding:7px 14px;font-size:16px" id="dg-tit">Monitor biomédico</div>
+   <div style="height:34px;background:#d6d8de;display:flex">${B('m-arc','Archivo')}${B('m-ver','Ver')}${B('m-ayu','Ayuda')}</div>
+   <div id="dg-main" style="padding:30px;font-size:22px">Unidad: <b id="dg-u">°C</b> · Alarma: <b id="dg-a">sí</b> · Umbral: <b id="dg-th">38.0</b> °C<p id="dg-n" style="font-size:18px;color:#555">4 pacientes</p></div>
+   <div class="dg-dd" id="dd-arc" style="position:absolute;left:4px;top:68px;background:#fff;border:1px solid #9aa0b4;display:none;flex-direction:column;width:260px">${B('i-nuevo','Nuevo paciente…')}${B('i-exp','Exportar CSV…')}<hr style="margin:2px 8px">${B('i-salir','Salir')}</div>
+   <div class="dg-dd" id="dd-ver" style="position:absolute;left:90px;top:68px;background:#fff;border:1px solid #9aa0b4;display:none;flex-direction:column;width:260px">${B('i-c','◉ Celsius')}${B('i-f','○ Fahrenheit')}<hr style="margin:2px 8px">${B('i-al','☑ Alarma sonora')}${B('i-um','Umbral…')}</div>
+   <div class="dg-dd" id="dd-ayu" style="position:absolute;left:150px;top:68px;background:#fff;border:1px solid #9aa0b4;display:none;flex-direction:column;width:220px">${B('i-acerca','Acerca de')}</div>
+   <div id="dg-box" style="position:absolute;left:110px;top:150px;width:420px;background:#f4f5f8;border:2px solid #2a2e3d;border-radius:8px;box-shadow:0 8px 30px #0008;display:none">
+     <div id="dg-bt" style="background:#2a2e3d;color:#e9ebf2;padding:6px 12px;font-size:16px"></div>
+     <div id="dg-bm" style="padding:18px;font-size:18px;min-height:60px"></div>
+     <div id="dg-in" style="padding:0 18px 10px;display:none"><input id="dg-txt" style="font:inherit;font-size:18px;width:360px;padding:4px"></div>
+     <div style="display:flex;gap:10px;justify-content:flex-end;padding:10px 18px">
+       <span id="dg-k-ok">${DB('b-ok','Aceptar')}</span><span id="dg-k-si">${DB('b-si','Sí')}</span><span id="dg-k-no">${DB('b-no','No')}</span><span id="dg-k-save">${DB('b-save','Guardar')}</span><span id="dg-k-can">${DB('b-can','Cancelar')}</span></div></div>
+   <div id="dg-dead" style="position:absolute;inset:0;background:#14161f;color:#9aa0b4;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;font-size:22px">self.destroy(): ventana cerrada ${DB('b-re','Volver a abrir')}</div>`;
+  let cur=null,unidad='C',alarma=true,umbral=38.0,n=4;
+  const CALL={info:'messagebox.showinfo("Acerca de",\n    "Monitor biomédico v0.3\\nEquipo 3")',yesno:'messagebox.askyesno("Salir", "¿Cerrar el monitor?")',
+    save:'filedialog.asksaveasfilename(\n    defaultextension=".csv",\n    filetypes=[("CSV", "*.csv")])',float:'simpledialog.askfloat("Umbral", "Umbral de fiebre (°C)",\n    minvalue=37.0, maxvalue=39.0)',top:'dlg = Registro(self, self.con)\nself.wait_window(dlg)'};
+  function closeDD(){W.querySelectorAll('.dg-dd').forEach(d=>d.style.display='none');}
+  function upd(){$('dg-u').textContent='°'+unidad;$('dg-a').textContent=alarma?'sí':'no';$('dg-th').textContent=umbral.toFixed(1);$('dg-n').textContent=n+' pacientes';
+    W.querySelector('[data-act=i-c]').textContent=(unidad==='C'?'◉':'○')+' Celsius';W.querySelector('[data-act=i-f]').textContent=(unidad==='F'?'◉':'○')+' Fahrenheit';W.querySelector('[data-act=i-al]').textContent=(alarma?'☑':'☐')+' Alarma sonora';}
+  function open(k,t,m,keys,inp){cur=k;closeDD();$('dg-box').style.display='block';$('dg-bt').textContent=t;$('dg-bm').innerHTML=m;$('dg-in').style.display=inp?'block':'none';if(inp)$('dg-txt').value=inp;
+    ['ok','si','no','save','can'].forEach(x=>$('dg-k-'+x).style.display=keys.includes(x)?'inline':'none');
+    $('dg-call').innerHTML=hlPy(CALL[k]);$('dg-ret').textContent='(esperando: el programa está detenido en esta línea)';$('dg-msg').innerHTML='Diálogo <b>modal</b>: la ventana principal no responde hasta contestar.';}
+  function ret(v,msg){$('dg-box').style.display='none';$('dg-ret').textContent=v;$('dg-msg').innerHTML=msg;cur=null;}
+  const A={
+    'm-arc':()=>{const d=$('dd-arc'),o=d.style.display==='flex';closeDD();d.style.display=o?'none':'flex';$('dg-msg').textContent='add_cascade(label="Archivo", menu=archivo)';},
+    'm-ver':()=>{const d=$('dd-ver'),o=d.style.display==='flex';closeDD();d.style.display=o?'none':'flex';$('dg-msg').textContent='add_cascade(label="Ver", menu=ver)';},
+    'm-ayu':()=>{const d=$('dd-ayu'),o=d.style.display==='flex';closeDD();d.style.display=o?'none':'flex';$('dg-msg').textContent='add_cascade(label="Ayuda", menu=ayuda)';},
+    'i-acerca':()=>open('info','Acerca de','Monitor biomédico v0.3<br>Equipo 3',['ok']),
+    'i-salir':()=>open('yesno','Salir','¿Cerrar el monitor?',['si','no']),
+    'i-exp':()=>open('save','Guardar como','Nombre del archivo:',['save','can'],'reporte'),
+    'i-um':()=>open('float','Umbral','Umbral de fiebre (°C):',['ok','can'],'38.5'),
+    'i-nuevo':()=>open('top','Registro de pacientes','(formulario de la N5 como Toplevel)<br><small>transient + grab_set</small>',['save','can']),
+    'i-c':()=>{unidad='C';closeDD();upd();$('dg-call').innerHTML=hlPy('self.unidad.set("C")  # lo hace el radio\nself.redibujar()');$('dg-ret').textContent='self.unidad.get() → "C"';},
+    'i-f':()=>{unidad='F';closeDD();upd();$('dg-call').innerHTML=hlPy('self.unidad.set("F")  # lo hace el radio\nself.redibujar()');$('dg-ret').textContent='self.unidad.get() → "F"';},
+    'i-al':()=>{alarma=!alarma;closeDD();upd();$('dg-call').innerHTML=hlPy('add_checkbutton(label="Alarma sonora",\n    variable=self.alarma)');$('dg-ret').textContent='self.alarma.get() → '+(alarma?'True':'False');},
+    'b-ok':()=>{if(cur==='float'){const v=Number($('dg-txt').value.replace(',','.'));if(!(v>=37&&v<=39)||$('dg-txt').value.trim()===''){$('dg-bm').innerHTML='<span style="color:#c00">Valor no permitido: debe estar entre 37.0 y 39.0</span>';$('dg-ret').textContent='(sigue esperando)';return;}umbral=v;upd();ret(String(v.toFixed(1)),'askfloat valida el rango y devuelve un <b>float</b>.');}else ret("'ok'",'showinfo siempre devuelve "ok".');},
+    'b-si':()=>{ret('True','askyesno → True → <code>self.destroy()</code>');$('dg-dead').style.display='flex';},
+    'b-no':()=>ret('False','askyesno → False: la ventana sigue abierta.'),
+    'b-save':()=>{if(cur==='top'){n++;upd();ret('None','wait_window regresa al cerrar el registro → <code>self.redibujar()</code>');}else{let s=$('dg-txt').value.trim()||'reporte';if(!/\.csv$/.test(s))s+='.csv';ret(`'/home/equipo3/${s}'`,`defaultextension agrega «.csv» → «${n} pacientes en …/${esc(s)}»`);}},
+    'b-can':()=>{const v=cur==='save'?"''":cur==='float'?'None':'None';ret(v,cur==='save'?'Cancelar → cadena vacía: <code>if not ruta: return</code>':'Cancelar → None: revisa antes de usarlo.');},
+    'b-re':()=>{$('dg-dead').style.display='none';$('dg-ret').textContent='App(con).mainloop()';$('dg-msg').textContent='Ventana nueva.';}};
+  W.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();A[b.dataset.act]();}));
+  upd();$('dg-call').textContent='(abre un menú)';$('dg-ret').textContent='';
+})();
+
+// --- Controles ligados a variables de Tk
+(function(){
+  function draw(){const t=+$('ct-t').value,u=+$('ct-u').value,F=$('ct-f').checked,al=$('ct-al').checked,sp=Math.max(1,Math.min(10,+$('ct-sp').value||1));
+    $('ct-tv').textContent=t.toFixed(1)+' °C';$('ct-uv').textContent=u.toFixed(1);
+    const cv=c=>F?c*9/5+32:c,un=F?'°F':'°C',fb=t>=u;
+    $('ct-view').innerHTML=`<div style="font-size:15px;color:#555">Lectura actual</div><div style="font-size:64px;color:${fb?'#c0182f':'#1a7f37'}">${cv(t).toFixed(1)} ${un}</div>
+      <div style="font-size:20px">Umbral: ${cv(u).toFixed(1)} ${un} · estado: <b>${fb?'FIEBRE':'sin fiebre'}</b>${fb&&al?' · <span style="background:#c0182f;color:#fff;padding:2px 8px;border-radius:4px">ALARMA</span>':''}</div>
+      <div style="font-size:17px;color:#555;margin-top:8px">leer cada ${Math.round(1000/sp)} ms (after)</div>`;
+    $('ct-vars').innerHTML=hlPy(`self.umbral.get()   # ${u.toFixed(1)}\nself.unidad.get()   # "${F?'F':'C'}"\nself.alarma.get()   # ${al?'True':'False'}\nself.muestras.get() # ${sp}\nfiebre = t >= self.umbral.get()   # ${fb?'True':'False'}`);}
+  ['ct-t','ct-u','ct-sp'].forEach(i=>$(i).addEventListener('input',draw));['ct-c','ct-f','ct-al','ct-sp'].forEach(i=>$(i).addEventListener('change',draw));draw();
+})();
+
+// --- Gráfica en vivo (datos simulados con ruido determinista)
+(function(){
+  const cv=$('gf-cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let s=7,ep=-1,k=0;const D=[];
+  const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+  function nuevo(){let base=36.8;if(ep>=0){const x=ep;base+=x<30?1.8*x/30:x<60?1.8:Math.max(0,1.8*(1-(x-60)/30));ep++;if(ep>90)ep=-1;}
+    D.push(base+(rnd()-.5)*0.25);if(D.length>400)D.shift();k++;}
+  for(let i=0;i<240;i++)nuevo();
+  function draw(){const N=+$('gf-n').value,u=+$('gf-u').value;$('gf-nv').textContent=N;$('gf-uv').textContent=u.toFixed(1)+' °C';
+    const d=D.slice(-N),x0=80,x1=W-20,y0=30,y1=H-60,lo=36,hi=39.5,X=i=>x0+i/(N-1)*(x1-x0),Y=v=>y1-(v-lo)/(hi-lo)*(y1-y0);
+    g.fillStyle='#1c1f2b';g.fillRect(0,0,W,H);g.font='17px Inter,sans-serif';g.textAlign='right';
+    for(let v=36;v<=39.5;v+=0.5){g.strokeStyle=C.line;g.beginPath();g.moveTo(x0,Y(v));g.lineTo(x1,Y(v));g.stroke();g.fillStyle=C.soft;g.fillText(v.toFixed(1),x0-8,Y(v)+6);}
+    g.textAlign='center';g.fillText(`últimas ${N} lecturas (${N/2} s)`,(x0+x1)/2,H-20);
+    g.save();g.translate(22,(y0+y1)/2);g.rotate(-Math.PI/2);g.fillText('Temperatura (°C)',0,0);g.restore();
+    g.strokeStyle=C.acc;g.setLineDash([10,7]);g.lineWidth=2;g.beginPath();g.moveTo(x0,Y(u));g.lineTo(x1,Y(u));g.stroke();g.setLineDash([]);
+    g.strokeStyle=C.ind;g.lineWidth=2.5;g.beginPath();d.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.stroke();
+    let n=0;d.forEach((v,i)=>{if(v>=u){n++;g.fillStyle=C.acc;g.beginPath();g.arc(X(i),Y(v),3.5,0,7);g.fill();}});
+    $('gf-msg').innerHTML=`<b class="dep">${n}</b> de ${N} lecturas ≥ umbral · última <b>${d[d.length-1].toFixed(2)} °C</b>`+($('gf-run').checked?'':'<br><span class="acc">Sin datos nuevos: el monitor debe avisar si el sensor se desconecta.</span>');}
+  $('gf-fb').onclick=()=>{ep=0;for(let i=0;i<8;i++)nuevo();draw();};
+  ['gf-n','gf-u'].forEach(i=>$(i).addEventListener('input',draw));$('gf-run').addEventListener('change',draw);
+  setInterval(()=>{if($('s-graf').classList.contains('on')&&$('gf-run').checked){nuevo();draw();}},500);draw();
+})();
+
+</script>
+</body>
+</html>

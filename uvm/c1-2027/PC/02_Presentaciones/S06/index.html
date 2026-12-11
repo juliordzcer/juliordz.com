@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PC · Semana 6 · El número e, series y logaritmos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;background:#1c1f2b;color:#e9ebf2;border:2px solid #4CC9F0;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.ex{font-size:30px;line-height:1.85;padding-left:40px;margin:0}
+.ex.tall li{margin:16px 0;line-height:1.3}
+ul:has(.mfrac){gap:26px}
+.cua{font-size:24px;color:#9aa0b4;border-top:1px solid #2a2e3d;padding-top:10px}
+.cua b{color:#FFD166}
+code{font-family:"JetBrains Mono",monospace;font-size:22px;color:#06D6A0;background:#14161f;padding:2px 8px;border-radius:6px}
+.steps li{font-size:26px}
+.sheet td,.sheet th{font-family:"JetBrains Mono",monospace;font-size:20px;padding:6px 10px;border:1px solid #2a2e3d}
+.sheet th{background:#14161f;color:#9aa0b4;text-align:center}
+</style>
+</head>
+<body data-chip="Precálculo · Semana 6">
+<div id="stage">
+
+<!-- tiempo: 10 min · Inicio -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 6 · Unidad 2</div>
+  <h1>El número $e$ y el arte<br>de <span class="vio">despejar</span> exponentes</h1>
+  <div class="line"></div>
+  <h3>El número e · Series finitas y geométrica · Logaritmos · Cambio de base · Propiedades · pH</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>2.4.1 El número $e$</li><li>1.2.3 Series finitas e infinitas</li><li>2.4.2–2.4.5 Logaritmos y bases</li><li>2.4.6–2.4.7 Propiedades</li><li>pH como logaritmo</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N4</b> $e$ como límite y como serie en hoja de cálculo (40 min)</li><li>Repaso del parcial (20 min)</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C06</b> Logaritmos y series</li><li>12 problemas</li><li>Entrega: ejercicios + guía de repaso</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso exprés de la semana 5</h2>
+  <ol class="ex tall" style="font-size:32px">
+    <li>$\sqrt{75}-\sqrt{12}$ <span class="reveal" data-a="3√3">ver</span></li>
+    <li>Racionaliza $\dfrac{4}{\sqrt6-\sqrt2}$ <span class="reveal" data-a="√6 + √2">ver</span></li>
+    <li>200 mg, vida media 4 h: ¿cuánto queda a las 8 h? <span class="reveal" data-a="50 mg">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">El caso de hoy</div>
+  <h2>¿Cuándo bajan los 400 mg del analgésico a 10 mg?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Modelo de la semana pasada: $400\left(\tfrac12\right)^{t/2}=10$</li>
+        <li class="frag">Divide: $\left(\tfrac12\right)^{t/2}=\tfrac1{40}$, o sea $2^{t/2}=40$</li>
+        <li class="frag">¿A qué potencia hay que elevar 2 para obtener 40? Eso es un <span class="vio">logaritmo</span>: $\tfrac t2=\log_2 40$</li>
+        <li class="frag">$t=2\log_2 40\approx$ <span class="dep">10.64 h</span></li></ul>
+    </div>
+    <div class="col card vio frag" style="flex:.6;justify-content:center;border-color:#B392F0"><p class="big" style="text-align:center">$$b^{\,y}=x\iff y=\log_b x$$</p><p class="soft" style="font-size:22px;text-align:center">El logaritmo es el exponente.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · El número e -->
+<section class="slide">
+  <div class="kicker">2.4.1 El número e · antecedente histórico</div>
+  <h2>Un problema de intereses que acabó en una constante</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">1683, Jacob Bernoulli: 1 peso al 100 % anual, ¿qué pasa si el interés se capitaliza cada vez más seguido?</li>
+        <li class="frag">Capitalizar $n$ veces al año: $\left(1+\tfrac1n\right)^n$</li>
+        <li class="frag">El resultado <b>no</b> crece sin fin: se acerca a 2.71828…</li>
+        <li class="frag">Euler lo llamó $e$ (siglo XVIII) y encontró su serie.</li></ul>
+    </div>
+    <div class="col card frag" style="flex:.8"><table style="font-size:24px"><tr><th>$n$</th><th>$(1+1/n)^n$</th></tr><tr><td>1 (anual)</td><td>2</td></tr><tr><td>2</td><td>2.25</td></tr><tr><td>12 (mensual)</td><td>2.61304</td></tr><tr><td>365 (diario)</td><td>2.71457</td></tr><tr><td>8760 (cada hora)</td><td>2.71813</td></tr></table></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.4.1 Definición y serie de potencias</div>
+  <h2>Dos caminos hacia el mismo número</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Como límite</h3><p class="big">$$e=\lim_{n\to\infty}\left(1+\frac1n\right)^n$$</p><p class="soft" style="font-size:24px">Lento: con $n=1000$ apenas 2.71692.</p></div>
+    <div class="col card ok"><h3>Como serie</h3><p class="big">$$e=\sum_{k=0}^{\infty}\frac1{k!}=1+1+\frac12+\frac16+\cdots$$</p><p class="soft" style="font-size:24px">Rápido: con 11 términos, 2.7182818.</p></div>
+  </div>
+  <p class="frag">$k!=1\cdot2\cdots k$ (factorial), con $0!=1$. Y en general $e^{x}=\sum_{k=0}^{\infty}\dfrac{x^k}{k!}$.</p>
+</section>
+
+<section class="slide" id="s-e">
+  <h2>Muévelo: ¿quién llega antes a $e$?</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.7"><canvas id="cv-e" width="900" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">pasos $n$ <input id="e-n" type="range" min="1" max="12" value="4"><b id="e-nv"></b></div>
+      <p style="font-size:24px"><span class="ind">●</span> $(1+1/m)^m$ con $m=10^{n/2}$</p>
+      <p style="font-size:24px"><span class="ok">●</span> suma de $n$ términos de $\sum 1/k!$</p>
+      <div id="e-out" style="font-size:24px;line-height:1.6"></div>
+      <p class="soft" style="font-size:22px">- - - $e=2.718281828…$</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: interés continuo y la función $e^x$</h2>
+  <ul>
+    <li class="frag">Capitalización continua: $A=Pe^{rt}$</li>
+    <li class="frag">1000 pesos al 5 % por 10 años: $1000\,e^{0.05\cdot10}=1000\,e^{0.5}\approx$ <span class="dep">1648.72 pesos</span></li>
+    <li class="frag">Comparado con anual: $1000(1.05)^{10}\approx1628.89$ pesos (semana 5)</li>
+    <li class="frag">La diferencia es pequeña: $e$ es el «techo» de capitalizar cada vez más seguido.</li>
+    <li class="frag">En química y farmacia el decaimiento se escribe $C=C_0e^{-kt}$.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 15 min · Series -->
+<section class="slide">
+  <div class="kicker">1.2.3 Series finitas</div>
+  <h2>Una serie es la suma de los términos de una sucesión</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Aritmética: suma constante $d$</h3><p style="font-size:26px">$\sum_{k=1}^{n}k=\dfrac{n(n+1)}2$</p><p class="frag" style="font-size:26px">$1+2+\dots+20=\dfrac{20\cdot21}{2}=210$</p></div>
+    <div class="col card ok"><h3>Geométrica: multiplica por $r$</h3><p style="font-size:26px">$a+ar+\dots+ar^{n-1}=a\,\dfrac{1-r^n}{1-r}$</p><p class="frag" style="font-size:26px">$3+6+12+\dots$ (8 términos) $=3\,\dfrac{1-2^8}{1-2}=765$</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">1.2.3 Series infinitas · solo la geométrica</div>
+  <h2>Si $|r|<1$, la suma infinita tiene un valor finito</h2>
+  <p class="big" style="text-align:center">$$a+ar+ar^2+\cdots=\frac{a}{1-r},\qquad |r|<1$$</p>
+  <ul>
+    <li class="frag">$\tfrac12+\tfrac14+\tfrac18+\cdots=\dfrac{1/2}{1-1/2}=1$</li>
+    <li class="frag">$0.333\ldots=\tfrac3{10}+\tfrac3{100}+\cdots=\dfrac{3/10}{1-1/10}=\tfrac13$</li>
+    <li class="frag">Reto de la semana 5: pico de la dosis repetida $=400(1+\tfrac14+\tfrac1{16}+\cdots)=\dfrac{400}{1-1/4}\approx$ <span class="dep">533 mg</span></li>
+  </ul>
+</section>
+
+<section class="slide" id="s-geo">
+  <h2>Muévelo: la serie geométrica llena un cuadrado</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.2;align-items:center"><canvas id="cv-geo" width="540" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:20px">
+      <div class="ctrl">términos <input id="g-n" type="range" min="1" max="12" value="4"><b id="g-nv"></b></div>
+      <p style="font-size:26px">Cada pieza es la <b>mitad</b> de lo que falta: $\tfrac12,\tfrac14,\tfrac18,\dots$</p>
+      <div id="g-s" style="font-size:30px;text-align:center"></div>
+      <p class="soft" style="font-size:22px">Nunca se pasa de 1, pero se acerca tanto como quieras.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · series</h2>
+  <ol class="ex">
+    <li>$\sum_{k=1}^{20}k$ <span class="reveal" data-a="210">ver</span></li>
+    <li>$8+4+2+1+\cdots$ <span class="reveal" data-a="8/(1 − 1/2) = 16">ver</span></li>
+    <li>$\sum_{k=0}^{\infty}\left(\tfrac23\right)^k$ <span class="reveal" data-a="1/(1 − 2/3) = 3">ver</span></li>
+    <li>Suma de los primeros 6 términos de $\sum 1/k!$ (de $k=0$ a 5) <span class="reveal" data-a="2.7167">ver</span></li>
+  </ol>
+  <p class="cua"><b>En el cuadernillo:</b> C06, problemas 1 y 2.</p>
+</section>
+
+<!-- tiempo: 20 min · Logaritmo como inversa y bases -->
+<section class="slide">
+  <div class="kicker">2.4.2 Logaritmos como inversas de la exponenciación</div>
+  <h2>$\log_b x$ responde: ¿a qué exponente elevo $b$ para obtener $x$?</h2>
+  <table style="font-size:30px">
+    <tr><th>Exponencial</th><th>Logarítmica</th></tr>
+    <tr class="frag"><td>$2^3=8$</td><td>$\log_2 8=3$</td></tr>
+    <tr class="frag"><td>$10^{-3}=0.001$</td><td>$\log_{10}0.001=-3$</td></tr>
+    <tr class="frag"><td>$5^0=1$</td><td>$\log_5 1=0$</td></tr>
+    <tr class="frag"><td>$9^{1/2}=3$</td><td>$\log_9 3=\tfrac12$</td></tr>
+    <tr class="frag"><td>$2^{-4}=\tfrac1{16}$</td><td>$\log_2\tfrac1{16}=-4$</td></tr>
+  </table>
+  <p class="frag acc">Solo existe para $x>0$; la base cumple $b>0$, $b\neq1$.</p>
+</section>
+
+<section class="slide" id="s-log">
+  <h2>Muévelo: el logaritmo es el reflejo de la exponencial</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.2;align-items:center"><canvas id="cv-log" width="560" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">base $b$ <input id="lg-b" type="range" min="1.5" max="10" step="0.5" value="2"><b id="lg-bv"></b></div>
+      <div class="ctrl"><span class="ind">$y$</span> <input id="lg-y" type="range" min="-2" max="3" step="0.25" value="1.5"><b id="lg-yv"></b></div>
+      <p style="font-size:24px"><span class="ok">—</span> $b^x$ &nbsp; <span class="vio">—</span> $\log_b x$ &nbsp; <span class="soft">- -</span> $y=x$</p>
+      <div id="lg-t" style="font-size:26px"></div>
+      <p class="soft" style="font-size:22px">Ningún punto morado tiene $x\le0$: no hay logaritmo de 0 ni de negativos.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.4.3 Bases · 2.4.4 Decimales y naturales</div>
+  <h2>Dos bases tienen botón en la calculadora</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Decimal: base 10</h3><p class="big">$\log x=\log_{10}x$</p><ul style="font-size:24px"><li>$\log1000=3$, $\log0.01=-2$</li><li>Escala de pH, decibeles, magnitudes</li></ul></div>
+    <div class="col card ok"><h3>Natural: base $e$</h3><p class="big">$\ln x=\log_e x$</p><ul style="font-size:24px"><li>$\ln e^3=3$, $\ln1=0$, $\ln e=1$</li><li>Cinética, Gibbs, Arrhenius (Unidad 5)</li></ul></div>
+  </div>
+  <p class="frag">Identidades útiles: $\log_b b^x=x$ y $b^{\log_b x}=x$ (se deshacen mutuamente).</p>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · definición</h2>
+  <ol class="ex">
+    <li>$\log_3 81$ <span class="reveal" data-a="4">ver</span></li>
+    <li>$\log_4 2$ <span class="reveal" data-a="1/2">ver</span></li>
+    <li>$\log 10^{-5}$ <span class="reveal" data-a="−5">ver</span></li>
+    <li>Resuelve $2^x=32$ <span class="reveal" data-a="x = log₂32 = 5">ver</span></li>
+    <li>Si $\log_b 49=2$, ¿$b$? <span class="reveal" data-a="7">ver</span></li>
+  </ol>
+  <p class="cua"><b>En el cuadernillo:</b> C06, problemas 3 a 5.</p>
+</section>
+
+<!-- tiempo: 15 min · Cambio de base -->
+<section class="slide">
+  <div class="kicker">2.4.5 Conversión de bases</div>
+  <h2>Cualquier base se calcula con log o ln</h2>
+  <p class="big" style="text-align:center">$$\log_b x=\frac{\ln x}{\ln b}=\frac{\log x}{\log b}$$</p>
+  <ul>
+    <li class="frag">Caso del analgésico: $\log_2 40=\dfrac{\ln40}{\ln2}=\dfrac{3.6889}{0.6931}\approx5.3219$ → $t\approx$ <span class="dep">10.64 h</span></li>
+    <li class="frag">$\log_3 20=\dfrac{\log20}{\log3}\approx2.7268$</li>
+    <li class="frag">$\log_5 0.2=\dfrac{\ln0.2}{\ln5}=-1$ <span class="soft">(porque $5^{-1}=0.2$)</span></li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Ejemplos resueltos: despejar una incógnita del exponente</h2>
+  <ul style="font-size:30px">
+    <li class="frag">$3\cdot5^x=75$ → $5^x=25$ → <span class="dep">$x=2$</span> <span class="soft">(sin calculadora)</span></li>
+    <li class="frag">$2^{x+1}=7$ → $x+1=\log_2 7=\dfrac{\ln7}{\ln2}$ → <span class="dep">$x\approx1.807$</span></li>
+    <li class="frag">$e^{-0.2t}=0.5$ → $-0.2t=\ln0.5$ → <span class="dep">$t=\dfrac{\ln2}{0.2}\approx3.47$</span></li>
+    <li class="frag soft">Receta: aísla la potencia, aplica log (o ln) a ambos lados, despeja.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Caso: la vida media sale de la constante $k$</h2>
+  <div class="row">
+    <div class="col"><ul>
+      <li class="frag">Decaimiento de primer orden: $C=C_0e^{-kt}$</li>
+      <li class="frag">Vida media: $C_0e^{-kT}=\tfrac12C_0$ → $e^{-kT}=\tfrac12$</li>
+      <li class="frag">Aplica ln: $-kT=-\ln2$ → <span class="dep">$T=\dfrac{\ln2}{k}$</span></li>
+      <li class="frag">Si $k=0.35\ \text{h}^{-1}$: $T=\dfrac{0.6931}{0.35}\approx$ <span class="dep">1.98 h</span></li></ul></div>
+    <div class="col card ok frag" style="flex:.6;justify-content:center"><p style="font-size:26px">Fórmula de farmacocinética que usarás en la Unidad 5.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · cambio de base con calculadora</h2>
+  <ol class="ex">
+    <li>$\log_2 100$ <span class="reveal" data-a="6.6439">ver</span></li>
+    <li>$\log_7 50$ <span class="reveal" data-a="2.0104">ver</span></li>
+    <li>$\ln 10$ <span class="reveal" data-a="2.3026">ver</span></li>
+    <li>¿En cuánto tiempo se duplica un cultivo que crece 5 % por hora? ($1.05^t=2$) <span class="reveal" data-a="t = ln2/ln1.05 ≈ 14.2 h">ver</span></li>
+  </ol>
+  <p class="cua"><b>En el cuadernillo:</b> C06, problema 6.</p>
+</section>
+
+<!-- tiempo: 25 min · Propiedades -->
+<section class="slide">
+  <div class="kicker">2.4.6 Productos y cocientes · 2.4.7 Potencias y raíces</div>
+  <h2>Las leyes de exponentes, vistas desde el exponente</h2>
+  <table style="font-size:28px">
+    <tr><th>Propiedad</th><th>Viene de</th><th>Ejemplo con $\log2\approx0.3010$, $\log3\approx0.4771$</th></tr>
+    <tr class="frag"><td>$\log(ab)=\log a+\log b$</td><td>$b^mb^n=b^{m+n}$</td><td>$\log6\approx0.7781$</td></tr>
+    <tr class="frag"><td>$\log\frac ab=\log a-\log b$</td><td>$\frac{b^m}{b^n}=b^{m-n}$</td><td>$\log1.5\approx0.1761$</td></tr>
+    <tr class="frag"><td>$\log a^n=n\log a$</td><td>$(b^m)^n=b^{mn}$</td><td>$\log18=\log2+2\log3\approx1.2553$</td></tr>
+    <tr class="frag"><td>$\log\sqrt[n]a=\frac1n\log a$</td><td>$a^{1/n}$</td><td>$\log\sqrt2\approx0.1505$</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>Ejemplos resueltos: desarrollar y condensar</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Desarrollar</h3><ul style="font-size:26px">
+      <li class="frag">$\log_2\dfrac{8x^3}{y}=3+3\log_2x-\log_2y$</li>
+      <li class="frag">$\ln\dfrac{\sqrt x}{e^2}=\tfrac12\ln x-2$</li>
+      <li class="frag">$\log(100x^2\sqrt y)=2+2\log x+\tfrac12\log y$</li></ul></div>
+    <div class="col card ok"><h3>Condensar</h3><ul style="font-size:26px">
+      <li class="frag">$2\log x+\log5-\log y=\log\dfrac{5x^2}{y}$</li>
+      <li class="frag">$\ln a-3\ln b+\tfrac12\ln c=\ln\dfrac{a\sqrt c}{b^3}$</li>
+      <li class="frag soft">Primero los coeficientes suben como exponentes.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Errores que más se repiten con logaritmos</h2>
+  <table style="font-size:28px">
+    <tr><th>Mal</th><th>Por qué</th></tr>
+    <tr class="frag"><td class="acc">$\log(a+b)=\log a+\log b$</td><td>la propiedad es para <b>productos</b></td></tr>
+    <tr class="frag"><td class="acc">$\dfrac{\log a}{\log b}=\log\dfrac ab$</td><td>el cociente de logs es cambio de base</td></tr>
+    <tr class="frag"><td class="acc">$(\log a)^2=2\log a$</td><td>solo $\log a^2=2\log a$</td></tr>
+    <tr class="frag"><td class="acc">$\log(-100)=-2$</td><td>no existe: el argumento debe ser positivo</td></tr>
+  </table>
+  <p class="frag soft">Comprueba con números: $\log(2+3)=0.699$, pero $\log2+\log3=0.778$.</p>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · propiedades</h2>
+  <ol class="ex tall">
+    <li>Desarrolla $\log_3\dfrac{9x}{y^2}$ <span class="reveal" data-a="2 + log₃x − 2log₃y">ver</span></li>
+    <li>Condensa $3\ln2+\ln x$ <span class="reveal" data-a="ln(8x)">ver</span></li>
+    <li>Con $\log2\approx0.3010$, $\log3\approx0.4771$: $\log12$ <span class="reveal" data-a="2(0.3010) + 0.4771 = 1.0791">ver</span></li>
+    <li>$\log_2 48-\log_2 3$ <span class="reveal" data-a="log₂16 = 4">ver</span></li>
+  </ol>
+  <p class="cua"><b>En el cuadernillo:</b> C06, problemas 7 a 9.</p>
+</section>
+
+<!-- tiempo: 15 min · pH -->
+<section class="slide">
+  <div class="kicker">Aplicación · pH</div>
+  <h2>El pH es un logaritmo con signo menos</h2>
+  <p class="big" style="text-align:center">$$\text{pH}=-\log[\text{H}^+]\qquad[\text{H}^+]=10^{-\text{pH}}$$</p>
+  <ul>
+    <li class="frag">Agua pura: $[\text{H}^+]=10^{-7}$ M → pH = <span class="dep">7</span></li>
+    <li class="frag">$[\text{H}^+]=3.2\times10^{-4}$ M → pH $=-\log(3.2\times10^{-4})\approx$ <span class="dep">3.49</span></li>
+    <li class="frag">Sangre, pH 7.4 → $[\text{H}^+]=10^{-7.4}\approx$ <span class="dep">$3.98\times10^{-8}$ M</span></li>
+    <li class="frag">Bajar 1 unidad de pH = <b>10 veces</b> más $\text{H}^+$.</li>
+  </ul>
+</section>
+
+<section class="slide" id="s-ph">
+  <h2>Muévelo: la escala de pH</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.7"><canvas id="cv-ph" width="900" height="430"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">pH <input id="ph-v" type="range" min="0" max="14" step="0.1" value="7"><b id="ph-vv"></b></div>
+      <div id="ph-h" style="font-size:28px;text-align:center"></div>
+      <div id="ph-n" style="font-size:24px;text-align:center" class="dep"></div>
+      <div id="ph-c" style="font-size:22px;text-align:center" class="soft"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: comparar dos pH</h2>
+  <p>¿Cuántas veces más $\text{H}^+$ tiene el jugo gástrico (pH 1.5) que la sangre (pH 7.4)?</p>
+  <ul>
+    <li class="frag">$\dfrac{10^{-1.5}}{10^{-7.4}}=10^{-1.5+7.4}=10^{5.9}$</li>
+    <li class="frag">$10^{5.9}\approx$ <span class="dep">$7.9\times10^{5}$</span>: casi 800 mil veces</li>
+    <li class="frag">Diferencia de pH = exponente del cociente: así de compacto es un logaritmo.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · pH</h2>
+  <ol class="ex">
+    <li>pH si $[\text{H}^+]=10^{-3}$ M <span class="reveal" data-a="3">ver</span></li>
+    <li>pH si $[\text{H}^+]=5.0\times10^{-6}$ M <span class="reveal" data-a="5.30">ver</span></li>
+    <li>Jugo gástrico, pH 1.5: $[\text{H}^+]$ <span class="reveal" data-a="10^−1.5 ≈ 3.16 × 10⁻² M">ver</span></li>
+    <li>¿Cuántas veces más ácido es pH 3 que pH 6? <span class="reveal" data-a="10³ = 1000 veces">ver</span></li>
+  </ol>
+  <p class="cua"><b>En el cuadernillo:</b> C06, problemas 10 a 12.</p>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · despeja</h2>
+  <ol class="ex">
+    <li>$4^x=64$ <span class="reveal" data-a="x = 3">ver</span></li>
+    <li>$10^{2x}=500$ <span class="reveal" data-a="x = log500 / 2 ≈ 1.349">ver</span></li>
+    <li>$e^x=20$ <span class="reveal" data-a="x = ln20 ≈ 2.996">ver</span></li>
+    <li>$5(1.08)^t=10$ <span class="reveal" data-a="t = ln2/ln1.08 ≈ 9.01">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Quiz de cierre · 5 min</div>
+  <h2>Cuatro preguntas, sin calculadora</h2>
+  <ol class="ex tall">
+    <li>$\log_5 125$ <span class="reveal" data-a="3">ver</span></li>
+    <li>$\ln e^{-2}$ <span class="reveal" data-a="−2">ver</span></li>
+    <li>$\log 4+\log 25$ <span class="reveal" data-a="log 100 = 2">ver</span></li>
+    <li>$1+\tfrac13+\tfrac19+\cdots$ <span class="reveal" data-a="1/(1 − 1/3) = 3/2">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 60 min · Taller N4 + repaso -->
+<section class="slide">
+  <div class="kicker">Taller N4 · 40 min</div>
+  <h2>$e$ como límite y como serie en hoja de cálculo</h2>
+  <div class="row">
+    <div class="col">
+      <p><b>Objetivo:</b> construir $e$ de dos formas y comparar qué tan rápido se acercan.</p>
+      <ul style="font-size:26px"><li><b>Factorial</b> $k!$: <code>=FACT(k)</code></li>
+        <li><b>Suma acumulada</b>: cada celda = la de arriba + el término nuevo</li>
+        <li><b>Error</b>: <code>=EXP(1)-valor</code>, con <code>EXP(1)</code> = $e$</li></ul>
+    </div>
+    <div class="col card" style="flex:.7"><h3>Material</h3><p style="font-size:24px">Excel o Google Sheets · computadora o celular.</p><p class="dep" style="font-size:24px">Entrega: archivo con las dos tablas, una gráfica y la respuesta del reto.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller N4 · la herramienta</div>
+  <h2>Dos tablas lado a lado</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.5">
+      <table class="sheet">
+        <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>
+        <tr><th>1</th><td>n</td><td>(1+1/n)^n</td><td></td><td>k</td><td>suma 1/k!</td></tr>
+        <tr><th>2</th><td>1</td><td>=(1+1/A2)^A2</td><td></td><td>0</td><td>=1/FACT(D2)</td></tr>
+        <tr><th>3</th><td>=A2*10</td><td>=(1+1/A3)^A3</td><td></td><td>=D2+1</td><td>=E2+1/FACT(D3)</td></tr>
+        <tr><th>4</th><td colspan="5" style="color:#9aa0b4">… arrastra: A hasta 100 000; D hasta k = 10</td></tr>
+      </table>
+    </div>
+    <div class="col card"><h3>Pasos</h3><ol class="steps" style="padding-left:26px;margin:0;display:flex;flex-direction:column;gap:8px">
+      <li><b>(10 min)</b> Tabla del límite</li><li><b>(10 min)</b> Tabla de la serie</li><li><b>(10 min)</b> Columna de error y gráfica</li><li><b>(10 min)</b> Reto</li></ol>
+      <p class="soft" style="font-size:22px">Formato: 7 decimales para ver la diferencia.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller N4 · resultados esperados</div>
+  <h2>Tu hoja debe mostrar estos valores</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:24px"><tr><th>$n$</th><th>$(1+1/n)^n$</th></tr>
+      <tr><td>1</td><td>2</td></tr><tr><td>10</td><td>2.59374</td></tr><tr><td>100</td><td>2.70481</td></tr><tr><td>1000</td><td>2.71692</td></tr><tr><td>10 000</td><td>2.71815</td></tr><tr><td>100 000</td><td>2.71827</td></tr></table></div>
+    <div class="col"><table style="font-size:24px"><tr><th>$k$</th><th>suma hasta $k$</th></tr>
+      <tr><td>2</td><td>2.5</td></tr><tr><td>4</td><td>2.7083333</td></tr><tr><td>6</td><td>2.7180556</td></tr><tr><td>8</td><td>2.7182788</td></tr><tr><td>10</td><td class="ok">2.7182818</td></tr></table></div>
+  </div>
+  <p class="frag">Conclusión: con 10 términos la serie acierta 7 decimales; el límite necesita $n=100\,000$ para acertar 3.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller N4 · errores comunes y reto</div>
+  <h2>Revisa antes de entregar</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:24px">
+      <tr><th>Síntoma</th><th>Causa</th></tr>
+      <tr><td>La serie da 1, 1, 1…</td><td>falta sumar la celda de arriba</td></tr>
+      <tr><td>B da 1 para $n$ grande</td><td>escribiste <code>1+1/A2^A2</code> sin paréntesis</td></tr>
+      <tr><td>«#¿NOMBRE?»</td><td>en Sheets en inglés: <code>FACT</code> igual; en Excel en español también</td></tr>
+      <tr><td>Error negativo</td><td>restaste al revés: usa <code>EXP(1)-B2</code></td></tr></table></div>
+    <div class="col card dep"><h3>Reto</h3>
+      <p style="font-size:24px">Con la serie de $e^x$ calcula $e^{0.5}$ sumando 6 términos y compáralo con <code>=EXP(0.5)</code>.</p>
+      <p style="font-size:24px">Resultado: <span class="reveal" data-a="6 términos: 1.648698; EXP(0.5): 1.648721">ver</span></p>
+      <p style="font-size:22px" class="soft">Úsalo para el interés continuo: $1000e^{0.5}$.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-e2">
+  <div class="kicker">Repaso del parcial · 20 min</div>
+  <h2>Guía de repaso: un problema de cada semana</h2>
+  <div class="row">
+    <div class="col card"><ol class="ex tall" style="font-size:26px">
+      <li>Factoriza $2x^3-8x$ <span class="reveal" data-a="2x(x + 2)(x − 2)">ver</span></li>
+      <li>Simplifica $\dfrac{x^2-9}{x^2+x-6}$ <span class="reveal" data-a="(x − 3)/(x − 2)">ver</span></li>
+      <li>$(x^3-7x+6)\div(x-2)$ <span class="reveal" data-a="x² + 2x − 3, r = 0">ver</span></li></ol></div>
+    <div class="col card"><ol class="ex tall" start="4" style="font-size:26px">
+      <li>$(3x^{-2}y)^{-2}$ <span class="reveal" data-a="x⁴/(9y²)">ver</span></li>
+      <li>$2\sqrt{18}-\sqrt8$ <span class="reveal" data-a="4√2">ver</span></li>
+      <li>Resuelve $\log_2x=5$ <span class="reveal" data-a="x = 32">ver</span></li></ol></div>
+  </div>
+  <p class="soft">El examen (semana 7) cubre las semanas 1 a 6: polinomios, factorización, fracciones, exponentes, radicales y logaritmos.</p>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$e\approx2.71828$: límite de $(1+1/n)^n$ y suma de $1/k!$.</li>
+    <li class="frag">Geométrica infinita: $\frac{a}{1-r}$ si $|r|<1$.</li>
+    <li class="frag">$\log_b x=y\iff b^y=x$; cambio de base: $\frac{\ln x}{\ln b}$.</li>
+    <li class="frag">Producto → suma, cociente → resta, potencia → coeficiente.</li>
+    <li class="frag">pH $=-\log[\text{H}^+]$: una unidad = factor 10.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> examen del primer parcial (U1–U2), 2 h, con calculadora científica. Trae la guía resuelta.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const K=(el,t)=>{if(window.katex)katex.render(t,el,{throwOnError:false});else el.textContent=t;};
+const ON_LOAD=[];addEventListener('load',()=>ON_LOAD.forEach(f=>f()));
+const fact=k=>k<2?1:k*fact(k-1);
+
+// --- e: límite vs serie
+(function(){
+  const cv=$('cv-e'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=60,Y0=1.9,Y1=2.8;
+  const X=k=>m+(k-1)/11*(W-m-30),Y=v=>H-m-(v-Y0)/(Y1-Y0)*(H-m-20);
+  function draw(){
+    const n=+$('e-n').value;$('e-nv').textContent=n;
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(m,20);g.lineTo(m,H-m);g.lineTo(W-20,H-m);g.stroke();
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';for(let k=1;k<=12;k++)g.fillText(k,X(k)-5,H-m+24);g.fillText('pasos',W-80,H-m+46);
+    [2,2.2,2.4,2.6,2.8].forEach(v=>g.fillText(v.toFixed(1),10,Y(v)+6));
+    g.setLineDash([8,8]);g.strokeStyle=C.dep;g.beginPath();g.moveTo(m,Y(Math.E));g.lineTo(W-20,Y(Math.E));g.stroke();g.setLineDash([]);
+    let lim,ser;
+    for(let k=1;k<=n;k++){
+      const mm=Math.round(10**(k/2));lim=(1+1/mm)**mm;let s=0;for(let j=0;j<k;j++)s+=1/fact(j);ser=s;
+      g.fillStyle=C.ind;g.beginPath();g.arc(X(k)-8,Y(Math.max(Y0,lim)),8,0,7);g.fill();
+      g.fillStyle=C.ok;g.beginPath();g.arc(X(k)+8,Y(Math.max(Y0,ser)),8,0,7);g.fill();
+    }
+    const mm=Math.round(10**(n/2));
+    $('e-out').innerHTML=`<span class="ind">m = ${mm.toLocaleString('es-MX')}: ${lim.toFixed(7)}</span><br><span class="ok">${n} términos: ${ser.toFixed(7)}</span><br><span class="soft">error: ${(Math.E-lim).toExponential(1)} vs ${(Math.E-ser).toExponential(1)}</span>`;
+  }
+  $('e-n').addEventListener('input',draw);draw();
+})();
+
+// --- Serie geométrica en un cuadrado
+(function(){
+  const cv=$('cv-geo'),g=cv.getContext('2d'),W=cv.width,o=20,S=W-2*o;const cols=[C.ind,C.ok,C.dep,C.vio,C.acc];
+  function draw(){
+    const n=+$('g-n').value;$('g-nv').textContent=n;
+    g.fillStyle=C.panel;g.fillRect(0,0,W,W);g.strokeStyle=C.soft;g.lineWidth=2;g.strokeRect(o,o,S,S);
+    let x=o,y=o,w=S,h=S,s=0;
+    for(let k=1;k<=n;k++){
+      g.fillStyle=cols[(k-1)%5]+'88';
+      if(k%2){g.fillRect(x,y,w/2,h);g.strokeRect(x,y,w/2,h);if(w>60){g.fillStyle=C.txt;g.font='22px Inter,sans-serif';g.fillText('1/'+2**k,x+w/4-18,y+h/2+8);}x+=w/2;w/=2;}
+      else{g.fillRect(x,y,w,h/2);g.strokeRect(x,y,w,h/2);if(h>60){g.fillStyle=C.txt;g.font='22px Inter,sans-serif';g.fillText('1/'+2**k,x+w/2-18,y+h/4+8);}y+=h/2;h/=2;}
+      s+=1/2**k;
+    }
+    K($('g-s'),`S_{${n}}=1-\\tfrac{1}{${2**n}}=${s.toFixed(6)}`);
+  }
+  $('g-n').addEventListener('input',draw);draw();ON_LOAD.push(draw);
+})();
+
+// --- Logaritmo como reflejo
+(function(){
+  const cv=$('cv-log'),g=cv.getContext('2d'),W=cv.width,H=cv.height,L=-3,R=8;
+  const X=x=>(x-L)/(R-L)*W,Y=y=>H-(y-L)/(R-L)*H;
+  function draw(){
+    const b=+$('lg-b').value,y=+$('lg-y').value,x=b**y;$('lg-bv').textContent=b;$('lg-yv').textContent=y;
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.strokeStyle=C.line;g.lineWidth=1;
+    for(let k=L;k<=R;k++){g.beginPath();g.moveTo(X(k),0);g.lineTo(X(k),H);g.moveTo(0,Y(k));g.lineTo(W,Y(k));g.stroke();}
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(0),0);g.lineTo(X(0),H);g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.stroke();
+    g.setLineDash([8,8]);g.beginPath();g.moveTo(X(L),Y(L));g.lineTo(X(R),Y(R));g.stroke();g.setLineDash([]);
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';for(let k=2;k<=8;k+=2){g.fillText(k,X(k)-5,Y(0)+18);g.fillText(k,X(0)-18,Y(k)+5);}
+    g.strokeStyle=C.ok;g.lineWidth=4;g.beginPath();let st=false;for(let p=0;p<=500;p++){const t=L+p/500*(R-L),v=b**t;if(v>R){st=false;continue;}st?g.lineTo(X(t),Y(v)):g.moveTo(X(t),Y(v));st=true;}g.stroke();
+    g.strokeStyle=C.vio;g.beginPath();st=false;for(let p=1;p<=800;p++){const t=p/800*R,v=Math.log(t)/Math.log(b);if(v<L){st=false;continue;}st?g.lineTo(X(t),Y(v)):g.moveTo(X(t),Y(v));st=true;}g.stroke();
+    if(x<=R){g.setLineDash([4,6]);g.strokeStyle=C.soft;g.beginPath();g.moveTo(X(y),Y(x));g.lineTo(X(x),Y(y));g.stroke();g.setLineDash([]);
+      g.fillStyle=C.ok;g.beginPath();g.arc(X(y),Y(x),8,0,7);g.fill();g.fillStyle=C.vio;g.beginPath();g.arc(X(x),Y(y),8,0,7);g.fill();}
+    K($('lg-t'),`${b}^{${y}}=${x.toFixed(3)}\\iff\\log_{${b}}${x.toFixed(3)}=${y}`);
+  }
+  ['lg-b','lg-y'].forEach(i=>$(i).addEventListener('input',draw));draw();ON_LOAD.push(draw);
+})();
+
+// --- Escala de pH
+(function(){
+  const cv=$('cv-ph'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=40;
+  const S=[[1.5,'jugo gástrico',165],[2.4,'jugo de limón',345],[4.2,'café',165],[7,'agua pura',130],[7.4,'sangre',345],[8.3,'bicarbonato',380],[11.5,'amoniaco',165],[13.5,'sosa cáustica',345]];
+  const X=p=>m+p/14*(W-2*m);
+  function col(p){const t=p/14;const r=Math.round(239*(1-t)+76*t),gg=Math.round(71+(214-71)*(1-Math.abs(t-0.5)*2)),b=Math.round(111*(1-t)+240*t);return `rgb(${r},${gg},${b})`;}
+  function draw(){
+    const p=+$('ph-v').value;$('ph-vv').textContent=p.toFixed(1);
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    for(let k=0;k<140;k++){g.fillStyle=col(k/10);g.fillRect(X(k/10),200,(W-2*m)/140+1,60);}
+    g.fillStyle=C.txt;g.font='18px Inter,sans-serif';g.textAlign='center';for(let k=0;k<=14;k++)g.fillText(k,X(k),290);
+    S.forEach(([v,t,y])=>{const up=y<200;g.strokeStyle=C.soft;g.lineWidth=1;g.beginPath();g.moveTo(X(v),up?198:262);g.lineTo(X(v),up?y+8:y-24);g.stroke();g.fillStyle=C.soft;g.fillText(t,Math.max(70,Math.min(W-70,X(v))),y);});
+    g.strokeStyle=C.txt;g.lineWidth=6;g.strokeRect(X(p)-5,192,10,76);g.fillStyle=C.dep;g.font='bold 24px Inter,sans-serif';g.textAlign='center';g.fillText('pH '+p.toFixed(1),Math.max(80,Math.min(W-80,X(p))),95);g.beginPath();g.moveTo(X(p),188);g.lineTo(X(p)-10,105);g.lineTo(X(p)+10,105);g.closePath();g.globalAlpha=.35;g.fill();g.globalAlpha=1;g.font='18px Inter,sans-serif';
+    // barras de [H+] relativas (log)
+    g.textAlign='left';g.fillStyle=C.soft;g.fillText('ácido',m,60);g.textAlign='right';g.fillText('básico',W-m,60);g.textAlign='left';
+    const h=10**(-p),ee=Math.floor(Math.log10(h)+1e-9),mm=h/10**ee;K($('ph-h'),`[\\text{H}^+]=10^{-${p.toFixed(1)}}\\approx ${mm.toFixed(2)}\\times10^{${ee}}`);
+    $('ph-n').textContent=p<7?'ácido':p>7?'básico':'neutro';
+    $('ph-c').textContent=Math.abs(p-7)<1e-9?'Igual que el agua pura':'Frente al agua pura: '+(p<7?(10**(7-p)).toPrecision(3)+' veces más H⁺':(10**(p-7)).toPrecision(3)+' veces menos H⁺');
+    g.textAlign='left';
+  }
+  $('ph-v').addEventListener('input',draw);draw();ON_LOAD.push(draw);
+})();
+</script>
+</body>
+</html>

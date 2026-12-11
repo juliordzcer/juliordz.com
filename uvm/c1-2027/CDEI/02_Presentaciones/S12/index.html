@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 12 · Máximos, mínimos y parciales</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+ol.ex li{padding:6px 0}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+table.nm td{font-variant-numeric:tabular-nums}
+.rule{font-size:34px;text-align:center}
+.pc{font-size:.62em;font-weight:600;color:var(--vio);border:1.5px dashed var(--vio);border-radius:8px;padding:1px 8px;white-space:nowrap;vertical-align:middle}
+.step{display:inline-block;min-width:34px;height:34px;border-radius:50%;background:#2a2e3d;color:#FFD166;text-align:center;font-weight:800;line-height:34px;margin-right:10px;font-size:22px}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 12">
+<div id="stage">
+
+<!-- tiempo: 10 min · Bloque 1: inicio y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 12 · Unidad 2</div>
+  <h1>Donde la pendiente<br>vale <span class="dep">cero</span></h1>
+  <div class="line"></div>
+  <h3>Máximos y mínimos · Criterios de 1.ª y 2.ª derivada · Velocidad de reacción · Bioequivalencia · Parciales</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Puntos críticos y criterios</li><li>Optimización</li><li>Reacción, bioequivalencia, potencial químico</li><li>Derivadas parciales</li><li>Quiz de repaso y KWL</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N10</b> Pico de concentración</li><li>$C_{max}$ y $t_{max}$ de Bateman</li><li>Analítico y en GeoGebra</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C11</b> Optimización y parciales</li><li><b>Entrega E2</b> del expediente</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Repaso -->
+<section class="slide">
+  <h2>Repaso de la semana 11 <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol class="ex">
+    <li>$x^2+y^2=13$: $y'$ en $(2,3)$ <span class="reveal" data-a="−2/3">ver</span></li>
+    <li>$(f^{-1})'(b)$ si $f(a)=b$ y $f'(a)=4$ <span class="reveal" data-a="1/4">ver</span></li>
+    <li>Aproxima $\sqrt{16.2}$ con la tangente en 16. <span class="reveal" data-a="4 + 0.2/8 = 4.025">ver</span></li>
+    <li>Radio con ±1 %: error relativo del volumen. <span class="reveal" data-a="3 %">ver</span></li>
+  </ol>
+</section>
+
+<!-- 4 Gancho -->
+<section class="slide">
+  <div class="kicker">Pregunta de hoy · expediente E2</div>
+  <h2>¿A qué hora llega la cafeína a su pico, y cuánto vale?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Con la tabla: ~2.03 mg/L cerca de 1 h. ¿Exacto?</li>
+        <li class="frag">En el pico la curva deja de subir y aún no baja.</li>
+        <li class="frag">La tangente es <b>horizontal</b>: $C'(t)=0$.</li>
+        <li class="frag dep">Hoy: encontrar picos y valles con la derivada.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-hook" width="620" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- tiempo: 45 min · Bloque 2: máximos y mínimos (2.5) -->
+<!-- 5 Definiciones -->
+<section class="slide">
+  <div class="kicker">2.5 Teoría de máximos y mínimos</div>
+  <h2>Un extremo local manda en su vecindario; uno absoluto, en todo el dominio</h2>
+  <div class="row">
+    <div class="col card"><canvas id="cv-ext" width="640" height="440"></canvas></div>
+    <div class="col">
+      <ul class="mini"><li class="frag"><span class="ok">Máximo local</span>: $f(c)\ge f(x)$ cerca de $c$.</li>
+        <li class="frag"><span class="acc">Mínimo local</span>: $f(c)\le f(x)$ cerca de $c$.</li>
+        <li class="frag"><span class="dep">Absoluto</span>: el mayor (o menor) de todo el intervalo.</li>
+        <li class="frag">Un extremo absoluto puede estar en un <b>borde</b>.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Puntos críticos -->
+<section class="slide">
+  <div class="kicker">2.5 Puntos críticos</div>
+  <h2>Los extremos locales solo pueden estar en puntos críticos</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>$c$ es <b>punto crítico</b> si</p>
+      <p class="rule">$f'(c)=0\quad$ o $\quad f'(c)$ no existe</p>
+      <p class="mini frag soft">(y $c$ está en el dominio)</p>
+    </div>
+    <div class="col card">
+      <p>$f(x)=x^3-3x$</p>
+      <p class="frag">$f'(x)=3x^2-3=3(x-1)(x+1)$</p>
+      <p class="frag">Críticos: <span class="dep">$x=-1$ y $x=1$</span></p>
+      <p class="mini frag acc">¡Ojo! $x^3$ tiene $f'(0)=0$ y no es extremo: crítico ≠ extremo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Criterio primera derivada -->
+<section class="slide">
+  <div class="kicker">2.5 Criterio de la primera derivada</div>
+  <h2>Si $f'$ cambia de signo, hay extremo</h2>
+  <table>
+    <tr><th>Signo de $f'$ al cruzar $c$</th><th>Forma</th><th>Conclusión</th></tr>
+    <tr class="frag"><td><span class="ok">+</span> → <span class="acc">−</span></td><td>sube y luego baja</td><td class="ok">máximo local</td></tr>
+    <tr class="frag"><td><span class="acc">−</span> → <span class="ok">+</span></td><td>baja y luego sube</td><td class="acc">mínimo local</td></tr>
+    <tr class="frag"><td>no cambia</td><td>sigue igual</td><td class="soft">no hay extremo</td></tr>
+  </table>
+  <p class="frag mini">Método: marca los críticos en una recta y prueba el signo de $f'$ en un punto de cada intervalo.</p>
+</section>
+
+<!-- 8 Demo signos -->
+<section class="slide" id="s-sg">
+  <div class="kicker">Demo · tabla de signos viva</div>
+  <h2>Mueve el punto: el signo de $f'$ cambia en los críticos</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-sg" width="820" height="560"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="btns" id="sg-b"></div>
+      <div class="ctrl">$x$ <input id="sg-x" type="range" min="0" max="1000" value="180"><b id="sg-xv"></b></div>
+      <p class="mini" id="sg-out"></p>
+      <p class="mini soft">Abajo: la recta de signos de $f'$, en verde (+) y rojo (−).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Ejemplo 1a derivada -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · primera derivada</div>
+  <h2>$f(x)=x^3-6x^2+9x+1$: un pico y un valle</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag"><span class="step">1</span>$f'(x)=3x^2-12x+9=3(x-1)(x-3)$</p>
+      <p class="frag"><span class="step">2</span>Críticos: $x=1$, $x=3$</p>
+      <p class="frag"><span class="step">3</span>Prueba: $f'(0)=9>0$, $f'(2)=-3<0$, $f'(4)=9>0$</p>
+      <p class="frag"><span class="step">4</span><span class="ok">Máx. local $(1,5)$</span> · <span class="acc">mín. local $(3,1)$</span></p>
+    </div>
+    <div class="col">
+      <table class="mini frag">
+        <tr><th>Intervalo</th><th>$(-\infty,1)$</th><th>$(1,3)$</th><th>$(3,\infty)$</th></tr>
+        <tr><td>$f'$</td><td class="ok">+</td><td class="acc">−</td><td class="ok">+</td></tr>
+        <tr><td>$f$</td><td>sube</td><td>baja</td><td>sube</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Concavidad -->
+<section class="slide">
+  <div class="kicker">2.5 Segunda derivada</div>
+  <h2>$f''$ dice si la curva es «taza» o «gorro»</h2>
+  <div class="row">
+    <div class="col card">
+      <p><span class="ok">$f''>0$</span>: cóncava hacia arriba (taza ∪)</p>
+      <p><span class="acc">$f''<0$</span>: cóncava hacia abajo (gorro ∩)</p>
+      <p class="frag dep">Criterio: si $f'(c)=0$ y $f''(c)<0$ → máximo; $f''(c)>0$ → mínimo.</p>
+      <p class="mini frag soft">Si $f''(c)=0$, el criterio no decide: usa la primera derivada.</p>
+    </div>
+    <div class="col card">
+      <h3>Punto de inflexión</h3>
+      <p class="mini">Donde $f''$ cambia de signo: la curva cambia de taza a gorro.</p>
+      <p class="mini frag">Ahí $f'$ es máxima o mínima: el cambio es <b>más rápido</b>.</p>
+      <p class="mini frag soft">Cafeína: la eliminación es más rápida en la inflexión (≈ 2.1 h).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo 2a derivada -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · segunda derivada</div>
+  <h2>El mismo polinomio, ahora con $f''$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag">$f''(x)=6x-12$</p>
+      <p class="frag">$f''(1)=-6<0$ → <span class="ok">máximo</span> en $(1,5)$</p>
+      <p class="frag">$f''(3)=6>0$ → <span class="acc">mínimo</span> en $(3,1)$</p>
+      <p class="frag">$f''=0$ en $x=2$ → <span class="vio">inflexión</span> en $(2,3)$</p>
+    </div>
+    <div class="col card"><canvas id="cv-cub" width="560" height="420"></canvas></div>
+  </div>
+</section>
+
+<!-- 12 Intervalo cerrado -->
+<section class="slide">
+  <div class="kicker">2.5 Extremos absolutos</div>
+  <h2>En un intervalo cerrado, compara críticos y bordes</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$f(x)=x^3-3x$ en $[0,3]$</p>
+      <p class="frag">1. Críticos dentro: $x=1$ ($x=-1$ queda fuera).</p>
+      <p class="frag">2. Evalúa: $f(0)=0$, $f(1)=-2$, $f(3)=18$</p>
+      <p class="frag">3. <span class="dep">Máx. absoluto 18</span> en $x=3$; <span class="acc">mín. absoluto −2</span> en $x=1$.</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">El máximo quedó en el <b>borde</b>: no tiene $f'=0$.</li>
+        <li class="frag">En problemas reales el dominio casi siempre es un intervalo.</li>
+        <li class="frag soft">Ej.: horas de un estudio, 0 a 24 h.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Optimización caja -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · optimización (deuda de la semana 3)</div>
+  <h2>La caja de cultivo de mayor volumen</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Lámina de 20 × 20 cm; se corta un cuadro de lado $x$ en cada esquina.</p>
+      <p class="frag mini"><span class="step">1</span>$V(x)=x(20-2x)^2$, con $0<x<10$</p>
+      <p class="frag mini"><span class="step">2</span>$V'=(20-2x)^2-4x(20-2x)=(20-2x)(20-6x)$</p>
+      <p class="frag mini"><span class="step">3</span>$V'=0$: $x=10$ (borde) o $x=\tfrac{10}{3}\approx3.33$ cm</p>
+      <p class="frag mini"><span class="step">4</span>$V\!\left(\tfrac{10}{3}\right)=$ <span class="dep">592.6 cm³</span>; $V''<0$ → máximo</p>
+    </div>
+    <div class="col card dep">
+      <h3>Receta de optimización</h3>
+      <ol class="mini" style="padding-left:28px;line-height:1.5"><li>Dibuja y nombra variables.</li><li>Escribe lo que se optimiza en una variable.</li><li>Dominio realista.</li><li>Deriva, iguala a 0, clasifica.</li><li>Responde con unidades.</li></ol>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Ejemplo reacción -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · química</div>
+  <h2>Una reacción autocatalítica es más rápida a la mitad</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Velocidad: $v(x)=k\,x\,(a-x)$, con $x$ = producto formado, $a$ = inicial.</p>
+      <p class="frag">$v'(x)=k(a-2x)=0\;\Rightarrow\;x=\dfrac a2$</p>
+      <p class="frag">$v''=-2k<0$ → <span class="ok">máximo</span></p>
+      <p class="frag mini">Con $k=0.5$ L/(mol·s) y $a=2$ M: $v_{max}=0.5(1)(1)=$ <span class="dep">0.5 M/s</span> en $x=1$ M.</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Al inicio hay poco catalizador (producto); al final, poco reactivo.</li>
+        <li class="frag">Misma forma que el crecimiento logístico: más rápido en $K/2$ (semana 5).</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Bateman analítico -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · respuesta al gancho</div>
+  <h2>$t_{max}=\dfrac{\ln(k_a/k_e)}{k_a-k_e}$: el pico sale de $C'=0$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$C'(t)=A\left(-k_ee^{-k_et}+k_ae^{-k_at}\right)=0$</p>
+      <p class="mini frag"><span class="step">2</span>$k_ae^{-k_at}=k_ee^{-k_et}\;\Rightarrow\;e^{(k_a-k_e)t}=\dfrac{k_a}{k_e}$</p>
+      <p class="mini frag"><span class="step">3</span>$t_{max}=\dfrac{\ln(3/0.1386)}{3-0.1386}=$ <span class="dep">1.07 h</span></p>
+      <p class="mini frag"><span class="step">4</span>$C_{max}=C(1.07)=$ <span class="dep">2.05 mg/L</span>; $C''(t_{max})\approx-0.85<0$ ✓</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$t_{max}$ no depende de la dosis: solo de $k_a$ y $k_e$.</li>
+        <li class="frag">Inflexión en $2t_{max}=2.15$ h: ahí $C'=-0.245$ mg/L/h, la eliminación más rápida.</li>
+        <li class="frag soft">Lo comprobarás en GeoGebra en el taller N10.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Tu turno -->
+<section class="slide">
+  <h2>Tu turno: máximos y mínimos</h2>
+  <ol class="ex">
+    <li>Extremos locales de $f(x)=x^2-8x+3$. <span class="reveal" data-a="Mínimo en (4, −13)">ver</span></li>
+    <li>Extremos locales de $g(x)=2x^3-3x^2-12x$. <span class="reveal" data-a="Máx. (−1, 7); mín. (2, −20)">ver</span></li>
+    <li>Máximo absoluto de $h(x)=x e^{-x}$ en $[0,4]$. <span class="reveal" data-a="En x = 1: 1/e ≈ 0.368">ver</span></li>
+    <li>Rectángulo de perímetro 40 cm con área máxima. <span class="reveal" data-a="Cuadrado de 10 × 10: 100 cm²">ver</span></li>
+  </ol>
+</section>
+
+<!-- 17 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C11</div>
+  <h2>Problemas 1 a 6: extremos y optimización</h2>
+  <ul>
+    <li>Críticos y criterio de la primera derivada.</li>
+    <li>Segunda derivada, concavidad e inflexión.</li>
+    <li>Extremos absolutos en un intervalo cerrado.</li>
+    <li>Optimización: caja, cerca, reacción, fármaco.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 20 min · Bloque 3: conceptos farmacéuticos y bioquímicos (2.7) -->
+<!-- 18 Velocidad de reacción -->
+<section class="slide">
+  <div class="kicker">2.7 Velocidad de reacción</div>
+  <h2>La velocidad de una reacción es una derivada</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="rule">$v=-\dfrac{d[A]}{dt}$</p>
+      <p class="mini frag">Primer orden: $[A]=[A]_0e^{-kt}$ → $v=k[A]$</p>
+      <p class="mini frag">$[A]_0=0.5$ M, $k=0.02$ s⁻¹: $v(0)=$ <span class="dep">0.010 M/s</span></p>
+      <p class="mini frag">$v(30)=0.010\,e^{-0.6}\approx$ <span class="dep">0.0055 M/s</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Es la misma idea que la eliminación de la cafeína: $C'=-kC$.</li>
+        <li class="frag">La velocidad <b>inicial</b> es la pendiente en $t=0$: se mide así en enzimología.</li>
+        <li class="frag soft">Orden 0 y 2: semana 18, con ecuaciones diferenciales.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Bioequivalencia -->
+<section class="slide">
+  <div class="kicker">2.7 Bioequivalencia</div>
+  <h2>Dos formulaciones son bioequivalentes si sus picos se parecen</h2>
+  <div class="row">
+    <div class="col card"><canvas id="cv-bio" width="600" height="420"></canvas></div>
+    <div class="col">
+      <table class="mini nm">
+        <tr><th></th><th>A ($k_a=3$)</th><th>B ($k_a=1.5$)</th></tr>
+        <tr><td>$t_{max}$</td><td>1.07 h</td><td>1.75 h</td></tr>
+        <tr><td>$C_{max}$</td><td>2.05 mg/L</td><td>1.87 mg/L</td></tr>
+      </table>
+      <ul class="mini"><li class="frag">Cociente $C_{max,B}/C_{max,A}=$ <span class="dep">0.91</span>.</li>
+        <li class="frag">Criterio usual: entre <b>0.80 y 1.25</b> (también para el AUC).</li>
+        <li class="frag soft">El AUC (área) llega con las integrales: entrega E3.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Potencial químico -->
+<section class="slide">
+  <div class="kicker">2.7 Potencial químico</div>
+  <h2>El potencial químico es la pendiente de la energía libre</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="rule">$\mu_i=\left(\dfrac{\partial G}{\partial n_i}\right)_{T,P,n_j}$</p>
+      <p class="mini frag">Cuánto cambia $G$ al agregar un mol de $i$, con todo lo demás fijo.</p>
+      <p class="mini frag">Solución diluida: $\mu=\mu^\circ+RT\ln c$ → $\dfrac{d\mu}{dc}=\dfrac{RT}{c}$</p>
+    </div>
+    <div class="col card dep">
+      <h3>Con números</h3>
+      <p class="mini">$T=298$ K: $RT=2478$ J/mol.</p>
+      <p class="mini frag">Concentrar 10 veces: $\Delta\mu=RT\ln10\approx$ <span class="dep">5.7 kJ/mol</span></p>
+      <p class="mini frag soft">Las sustancias fluyen de $\mu$ alto a $\mu$ bajo: difusión y ósmosis.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 21 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C11</div>
+  <h2>Problemas 7 y 8: farmacia y bioquímica</h2>
+  <ul>
+    <li>Velocidad de reacción de primer orden en dos tiempos.</li>
+    <li>$t_{max}$, $C_{max}$ y cociente de dos formulaciones.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 25 min · Bloque 4: derivadas parciales (2.6) -->
+<!-- 22 Parciales -->
+<section class="slide">
+  <div class="kicker">2.6 Derivación parcial</div>
+  <h2>Con varias variables, deriva una y congela las demás</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$z=f(x,y)$</p>
+      <p class="frag">$\dfrac{\partial f}{\partial x}$: deriva en $x$; $y$ es <b>constante</b>.</p>
+      <p class="frag">$\dfrac{\partial f}{\partial y}$: deriva en $y$; $x$ es <b>constante</b>.</p>
+      <p class="mini frag soft">El símbolo $\partial$ («parcial») avisa que hay otras variables.</p>
+    </div>
+    <div class="col card">
+      <p>$f(x,y)=x^2y+3y^2$</p>
+      <p class="frag">$f_x=2xy$ · $f_y=x^2+6y$</p>
+      <p class="frag">En $(1,2)$: $f_x=$ <span class="dep">4</span>, $f_y=$ <span class="dep">13</span></p>
+      <p class="mini frag">Funciones de varias variables: semana 2 (IMC, gas ideal).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 Demo rebanadas -->
+<section class="slide" id="s-pd">
+  <div class="kicker">Demo · rebanar una función de dos variables</div>
+  <h2>Gas ideal: fija una variable y mira la pendiente de la otra</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-pd" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="btns" id="pd-b"><button class="sel">P(T), V fijo</button><button>P(V), T fijo</button></div>
+      <div class="ctrl">$T$ <input id="pd-t" type="range" min="250" max="400" value="300"><b id="pd-tv"></b></div>
+      <div class="ctrl">$V$ <input id="pd-v" type="range" min="100" max="400" value="246"><b id="pd-vv"></b></div>
+      <p class="mini" id="pd-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 24 Ejemplo gas -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · gas ideal</div>
+  <h2>$P=\dfrac{nRT}{V}$ tiene dos parciales con significado distinto</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">1 mol, $R=0.08206$ L·atm/(mol·K), $T=300$ K, $V=24.6$ L → $P\approx1.00$ atm</p>
+      <p class="frag">$\dfrac{\partial P}{\partial T}=\dfrac{nR}{V}=$ <span class="dep">0.0033 atm/K</span></p>
+      <p class="frag">$\dfrac{\partial P}{\partial V}=-\dfrac{nRT}{V^2}=$ <span class="dep">−0.041 atm/L</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Calentar 1 K a volumen fijo sube 0.0033 atm.</li>
+        <li class="frag">Expandir 1 L a temperatura fija baja 0.041 atm.</li>
+        <li class="frag">Es la ley de Boyle de la semana 11, con $\partial$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 25 Ejemplo IMC -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · IMC</div>
+  <h2>¿Qué mueve más el IMC: un kilo o un centímetro?</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$\text{IMC}(m,h)=\dfrac{m}{h^2}$, en $m=70$ kg, $h=1.75$ m</p>
+      <p class="frag">$\dfrac{\partial\,\text{IMC}}{\partial m}=\dfrac1{h^2}=$ <span class="dep">0.33 por kg</span></p>
+      <p class="frag">$\dfrac{\partial\,\text{IMC}}{\partial h}=-\dfrac{2m}{h^3}=$ <span class="dep">−26.1 por m</span> $=-0.26$ por cm</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">+1 kg sube 0.33; +1 cm baja 0.26: efectos parecidos.</li>
+        <li class="frag">Son las mismas pendientes del taller N9.</li>
+        <li class="frag soft">Con parciales, cada variable tiene su propia «sensibilidad».</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 26 Tu turno parciales -->
+<section class="slide">
+  <h2>Tu turno: derivadas parciales</h2>
+  <ol class="ex">
+    <li>$f=3x^2y-y^3$: $f_x$ y $f_y$ <span class="reveal" data-a="fₓ = 6xy; f_y = 3x² − 3y²">ver</span></li>
+    <li>$g=x\,e^{y}$: $g_x$ y $g_y$ en $(2,0)$ <span class="reveal" data-a="gₓ = e^y = 1; g_y = x e^y = 2">ver</span></li>
+    <li>Dosis $D=w\cdot d$ (mg): $\partial D/\partial w$ si $d=15$ mg/kg <span class="reveal" data-a="15 mg por kg">ver</span></li>
+    <li>$V=\pi r^2h$: $\partial V/\partial r$ y $\partial V/\partial h$ <span class="reveal" data-a="2πrh; πr²">ver</span></li>
+  </ol>
+</section>
+
+<!-- 27 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C11</div>
+  <h2>Problemas 9 a 12: parciales y repaso</h2>
+  <ul>
+    <li>Parciales de polinomios y exponenciales en dos variables.</li>
+    <li>Gas ideal: $\partial P/\partial T$, $\partial P/\partial V$.</li>
+    <li>Cilindro, IMC y dosis por peso.</li>
+    <li>Reto integrador del expediente: pico e inflexión.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 15 min · Bloque 5: quiz de repaso y KWL -->
+<!-- 28 Quiz -->
+<section class="slide">
+  <div class="kicker">Repaso con quiz · unidad 2 · 10 min</div>
+  <h2>Seis preguntas tipo examen</h2>
+  <ol class="ex" style="font-size:26px;line-height:1.5">
+    <li>Con cuatro pasos, $f(x)=2x^2$: $f'(x)$ <span class="reveal" data-a="4x">ver</span></li>
+    <li>$\dfrac{d}{dx}\dfrac{x^2}{x+1}$ <span class="reveal" data-a="(x² + 2x)/(x + 1)²">ver</span></li>
+    <li>$\dfrac{d}{dt}\,4e^{-0.3t}$ <span class="reveal" data-a="−1.2e^(−0.3t)">ver</span></li>
+    <li>$\dfrac{d}{dx}\sin(3x^2)$ <span class="reveal" data-a="6x cos(3x²)">ver</span></li>
+    <li>$xy^2=4$: $y'$ en $(1,2)$ <span class="reveal" data-a="−y/(2x) = −1">ver</span></li>
+    <li>Mínimo de $x^2-4x+7$ <span class="reveal" data-a="(2, 3)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 29 KWL -->
+<section class="slide">
+  <div class="kicker">Actividad · KWL · cierre de la unidad 2 · 5 min</div>
+  <h2>Completa la columna L de tu cuadro</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">K · semana 8</span><p class="mini">Relee lo que sabías de «cambio» y «pendiente».</p></div>
+    <div class="col card dep"><span class="tag dep">W · semana 8</span><p class="mini">¿Respondimos tus dos preguntas? Marca ✓ o ✗.</p></div>
+    <div class="col card ok"><span class="tag ok">L · hoy</span><p class="mini">Tres cosas que aprendiste y un ejemplo de tu carrera con una derivada.</p></div>
+  </div>
+</section>
+
+<!-- 30 Mapa del examen -->
+<section class="slide">
+  <div class="kicker">Examen 2 · semana 13</div>
+  <h2>Lo que entra: unidad 2 completa</h2>
+  <table class="mini">
+    <tr><th>Semana</th><th>Temas</th><th>Repasa</th></tr>
+    <tr><td>S8</td><td>incrementos, razón de cambio, cuatro pasos, tangente</td><td>C07</td></tr>
+    <tr><td>S9</td><td>constante, suma, potencia, producto, cociente</td><td>C08</td></tr>
+    <tr><td>S10</td><td>cadena, exponenciales, logaritmos, trigonométricas</td><td>C09</td></tr>
+    <tr><td>S11</td><td>implícita, inversa, diferencial, error</td><td>C10</td></tr>
+    <tr><td>S12</td><td>máximos y mínimos, aplicaciones, parciales</td><td>C11</td></tr>
+  </table>
+  <p class="frag mini">Calculadora científica en RAD <span class="pc">por confirmar con el docente</span> · Formulario <span class="pc">por confirmar con el docente</span></p>
+</section>
+
+<!-- tiempo: 60 min · Bloque 6: taller N10 y E2 -->
+<!-- 31 Taller N10 -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h</div>
+  <h2>N10 · El pico de concentración, analítico y en GeoGebra</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> calcular $t_{max}$ y $C_{max}$ con la fórmula, comprobarlos en GeoGebra y ver cómo cambian con $k_a$ y $k_e$.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Fórmula (10 min)</b>: $t_{max}$, $C_{max}$, inflexión.</li>
+        <li><b>GeoGebra (15 min)</b>: <code>Extremo</code> y <code>PuntoInflexión</code>.</li>
+        <li><b>Experimentos (20 min)</b>: seis casos.</li>
+        <li><b>E2 (15 min)</b>: integrar al expediente.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">geogebra.org/classic · tabla de cafeína · calculadora · archivo de N5 (semana 5)</p>
+      <p class="mini soft">Entrega: tabla de seis casos + capturas + E2.</p></div>
+  </div>
+</section>
+
+<!-- 32 GeoGebra -->
+<section class="slide">
+  <div class="kicker">Taller N10 · concepto nuevo · comandos</div>
+  <h2>GeoGebra encuentra extremos e inflexiones con un comando</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="ex" style="font-size:25px;line-height:1.5">
+        <li>Deslizadores <code>ka</code> (0.2 a 6) y <code>ke</code> (0.05 a 0.4).</li>
+        <li><code>C(x) = 100 ka / (42 (ka - ke)) (exp(-ke x) - exp(-ka x))</code></li>
+        <li><code>Extremo(C, 0, 24)</code> → punto $(t_{max},C_{max})$</li>
+        <li><code>PuntoInflexión(C)</code> no sirve con exponenciales: usa <code>Raíz(C'', 0, 24)</code>.</li>
+        <li><code>tmax = ln(ka / ke) / (ka - ke)</code> y compara.</li>
+      </ol>
+    </div>
+    <div class="col card acc" style="flex:.6"><h3>Ojo</h3>
+      <p class="mini">Si <code>ka = ke</code>, la fórmula divide entre 0: muévelos sin igualarlos.</p>
+      <p class="mini soft"><code>C'</code> y <code>C''</code> se escriben con apóstrofo.</p></div>
+  </div>
+</section>
+
+<!-- 33 Demo -->
+<section class="slide" id="s-bt">
+  <div class="kicker">Taller N10 · demo</div>
+  <h2>Mueve $k_a$ y $k_e$: el pico y la inflexión se recalculan</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-bt" width="820" height="560"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">$k_a$ <input id="bt-a" type="range" min="20" max="600" value="300"><b id="bt-av"></b></div>
+      <div class="ctrl">$k_e$ <input id="bt-e" type="range" min="50" max="400" value="139"><b id="bt-ev"></b></div>
+      <p class="mini" id="bt-out"></p>
+      <p class="mini soft">Arriba: $C(t)$ · abajo: $C'(t)$. Punto amarillo: pico; violeta: inflexión.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 34 Experimentos -->
+<section class="slide">
+  <div class="kicker">Taller N10 · experimentos</div>
+  <h2>Seis casos: anota $t_{max}$, $C_{max}$ y la inflexión</h2>
+  <table class="mini nm">
+    <tr><th>Caso</th><th>$k_a$ (h⁻¹)</th><th>$k_e$ (h⁻¹)</th><th>$t_{max}$ (h)</th><th>$C_{max}$ (mg/L)</th><th>inflexión (h)</th></tr>
+    <tr><td>Base (café)</td><td>3</td><td>0.139</td><td class="reveal" data-a="1.07">ver</td><td class="reveal" data-a="2.05">ver</td><td class="reveal" data-a="2.15">ver</td></tr>
+    <tr><td>Con comida</td><td>1</td><td>0.139</td><td class="reveal" data-a="2.29">ver</td><td class="reveal" data-a="1.73">ver</td><td class="reveal" data-a="4.59">ver</td></tr>
+    <tr><td>Liberación prolongada</td><td>0.5</td><td>0.139</td><td class="reveal" data-a="3.55">ver</td><td class="reveal" data-a="1.46">ver</td><td class="reveal" data-a="7.10">ver</td></tr>
+    <tr><td>En ayunas</td><td>6</td><td>0.139</td><td class="reveal" data-a="0.64">ver</td><td class="reveal" data-a="2.18">ver</td><td class="reveal" data-a="1.29">ver</td></tr>
+    <tr><td>Fumador ($t_{1/2}=3$ h)</td><td>3</td><td>0.231</td><td class="reveal" data-a="0.93">ver</td><td class="reveal" data-a="1.92">ver</td><td class="reveal" data-a="1.85">ver</td></tr>
+    <tr><td>Embarazo ($t_{1/2}=10$ h)</td><td>3</td><td>0.069</td><td class="reveal" data-a="1.29">ver</td><td class="reveal" data-a="2.18">ver</td><td class="reveal" data-a="2.57">ver</td></tr>
+  </table>
+  <p class="frag mini soft">La inflexión siempre cae en $2t_{max}$. ¿Puedes demostrarlo con $C''=0$?</p>
+</section>
+
+<!-- 35 Resultados -->
+<section class="slide">
+  <div class="kicker">Taller N10 · qué concluir</div>
+  <h2>$k_a$ mueve el pico en el tiempo; $k_e$ decide cuánto dura</h2>
+  <div class="row">
+    <div class="col card">
+      <ul class="mini"><li>Más $k_a$: pico más temprano y más alto.</li>
+        <li>Menos $k_e$ (embarazo): pico un poco más alto y cola mucho más larga.</li>
+        <li>Liberación prolongada: pico bajo y tardío (menos efectos adversos).</li></ul>
+    </div>
+    <div class="col card dep">
+      <h3>Comprobación</h3>
+      <p class="mini">Base: $t_{max}=1.07$ h y $C_{max}=2.05$ mg/L coinciden con la tabla de N5 (semana 5).</p>
+      <p class="mini">$C''(t_{max})\approx-0.85<0$: es máximo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 36 Cierre taller -->
+<section class="slide">
+  <div class="kicker">Taller N10 · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>$\ln(k_a/k_e)$ ≠ $\ln k_a/\ln k_e$.</li><li>Olvidar comprobar que es máximo.</li><li>Rango de <code>Extremo</code> que no incluye el pico.</li></ul></div>
+    <div class="col card vio"><h3>Reto</h3>
+      <p class="mini">Demuestra que la inflexión está en $2t_{max}$. <span class="reveal" data-a="C″ = 0 ⇒ ke² e^(−ke t) = ka² e^(−ka t) ⇒ t = 2 ln(ka/ke)/(ka − ke)">ver</span></p>
+      <p class="mini">¿Qué $k_a$ da $t_{max}=2$ h con $k_e=0.139$? <span class="reveal" data-a="≈ 1.23 h⁻¹ (por tanteo en GeoGebra)">ver</span></p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Tabla de seis casos.</li><li>Captura con pico e inflexión.</li><li>Tres conclusiones.</li></ul></div>
+  </div>
+</section>
+
+<!-- 37 E2 -->
+<section class="slide">
+  <div class="kicker">Expediente del fármaco · Entrega E2</div>
+  <h2>E2 · La cafeína como razón de cambio</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="ex" style="font-size:25px;line-height:1.5">
+        <li>Razones medias en la tabla y secante centrada en 4 h (S8).</li>
+        <li>$C'(t)$ del modelo de Bateman con la cadena (S10).</li>
+        <li>$k_e$ estimada con $-C'/C$ y vida media (S10).</li>
+        <li>$t_{max}$, $C_{max}$ e inflexión, con criterio (S12).</li>
+        <li>Un caso del taller N10 comparado con el base.</li>
+      </ol>
+    </div>
+    <div class="col card dep"><h3>Formato</h3>
+      <p class="mini">PDF de 2 a 3 páginas por equipo · fórmulas a mano o en LaTeX · cada número con unidades · conclusión: ¿cuándo actúa más la cafeína?</p>
+      <p class="mini soft">Cuenta dentro del 20 % de problemas y quiz.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<!-- 38 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Extremos locales: en puntos críticos ($f'=0$ o no existe).</li>
+    <li class="frag">1.ª derivada: cambio de signo. 2.ª: $f''<0$ máximo, $f''>0$ mínimo.</li>
+    <li class="frag">En $[a,b]$: compara críticos y bordes.</li>
+    <li class="frag">Bateman: $t_{max}=\ln(k_a/k_e)/(k_a-k_e)$.</li>
+    <li class="frag">Parcial: deriva una variable y congela las demás.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana: Examen 2</b> (unidad 2). Entrega E2 y repasa con C07–C11.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,56];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y,3),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]-10);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.line=(x0,y0,mm,col,lw=2,dash)=>P.seg(o.x0,y0+mm*(o.x0-x0),o.x1,y0+mm*(o.x1-x0),col,lw,dash);
+  P.dot=(x,y,col,r=7,hollow)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);if(hollow){g.fillStyle=o.bg||C.bg;g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();}else{g.fillStyle=col;g.fill();}};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const bat=(ka,ke)=>{const A=100*ka/(42*(ka-ke));return{C:t=>t<0?0:A*(Math.exp(-ke*t)-Math.exp(-ka*t)),d:t=>A*(-ke*Math.exp(-ke*t)+ka*Math.exp(-ka*t)),tm:Math.log(ka/ke)/(ka-ke)};};
+const KE=Math.log(2)/5,B0=bat(3,KE);
+const DT=[[0,0],[0.5,1.79],[1,2.03],[2,1.84],[3,1.62],[4,1.39],[6,1.09],[8,0.86],[10,0.61],[12,0.46],[24,0.09]];
+
+// --- Gancho
+(function(){
+  const P=Plot($('cv-hook'),{x0:0,x1:12,y0:0,y1:2.5,dx:2,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  P.clear();P.axes();P.fn(B0.C,C.acc,4);DT.forEach(([t,c])=>t<=12&&P.dot(t,c,C.vio,5));
+  const tm=B0.tm,cm=B0.C(tm);P.seg(tm-1.6,cm,tm+1.6,cm,C.dep,3,[8,6]);P.dot(tm,cm,C.dep,9);P.txt('C′ = 0',tm+0.4,cm+0.15,C.dep,20);
+})();
+
+// --- Extremos locales y absolutos
+(function(){
+  const f=x=>0.15*x**3-1.1*x**2+1.8*x+2;const P=Plot($('cv-ext'),{x0:-0.5,x1:6,y0:-1,y1:6,dx:1,dy:1,xl:'x',yl:'y'});
+  P.clear();P.axes();P.fn(f,C.ind,4,0,5.5);
+  const r=(2.2-Math.sqrt(4.84-4*0.45*1.8))/(0.9),s=(2.2+Math.sqrt(4.84-4*0.45*1.8))/(0.9);
+  P.dot(r,f(r),C.ok,9);P.dot(s,f(s),C.acc,9);P.dot(0,f(0),C.soft,8);P.dot(5.5,f(5.5),C.dep,9);
+  P.txt('máx. local',r-0.4,f(r)+0.5,C.ok,19);P.txt('mín. local y absoluto',s-1.6,f(s)-0.6,C.acc,19);P.txt('máx. absoluto (borde)',3.4,f(5.5)+0.45,C.dep,19);
+})();
+
+// --- Tabla de signos
+(function(){
+  const F=[{n:'x³ − 3x',f:x=>x**3-3*x,d:x=>3*x*x-3,w:[-2.5,2.5,-5,5],cr:[-1,1]},{n:'x³ − 6x² + 9x + 1',f:x=>x**3-6*x*x+9*x+1,d:x=>3*x*x-12*x+9,w:[-0.5,4.5,-3,8],cr:[1,3]},{n:'x³',f:x=>x**3,d:x=>3*x*x,w:[-2,2,-6,6],cr:[0]},{n:'C(t) cafeína',f:B0.C,d:B0.d,w:[0,12,0,2.4],cr:[B0.tm]}];
+  let cur=0;const cv=$('cv-sg'),g=cv.getContext('2d');
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;b.onclick=()=>{cur=k;sel();draw();};$('sg-b').appendChild(b);});
+  const sel=()=>[...$('sg-b').children].forEach((b,k)=>b.classList.toggle('sel',k===cur));
+  function draw(){
+    const q=F[cur],[x0,x1,y0,y1]=q.w,x=x0+(x1-x0)*$('sg-x').value/1000;$('sg-xv').textContent=x.toFixed(2);
+    const P=Plot(cv,{x0,x1,y0,y1,dx:(x1-x0)/5,dy:(y1-y0)/5,xl:'x',yl:'f(x)',m:[70,24,24,130]});P.clear();P.axes();
+    P.fn(q.f,C.ok,4);const m=q.d(x);P.seg(x-0.12*(x1-x0),q.f(x)-0.12*(x1-x0)*m,x+0.12*(x1-x0),q.f(x)+0.12*(x1-x0)*m,C.dep,3,[8,6]);P.dot(x,q.f(x),C.txt,8);
+    const yb=cv.height-40;for(let i=0;i<400;i++){const s=x0+(x1-x0)*i/400,v=q.d(s);g.fillStyle=v>1e-9?C.ok:v<-1e-9?C.acc:C.dep;g.fillRect(P.X(s),yb-8,(P.X(x1)-P.X(x0))/400+1,16);}
+    q.cr.forEach(c=>{g.fillStyle=C.dep;g.beginPath();g.arc(P.X(c),yb,9,0,7);g.fill();g.font='18px Inter,sans-serif';g.textAlign='center';g.fillText(fmt(c,2),P.X(c),yb-16);});
+    g.fillStyle=C.txt;g.beginPath();g.moveTo(P.X(x),yb+12);g.lineTo(P.X(x)-8,yb+26);g.lineTo(P.X(x)+8,yb+26);g.fill();g.textAlign='left';g.fillStyle=C.soft;g.fillText("signo de f′",P.X(x0),yb-18);
+    $('sg-out').innerHTML="f′(x) = <b class=\""+(m>0?'ok':'acc')+"\">"+m.toFixed(3)+'</b><br>'+(Math.abs(m)<5e-3?'<b class="dep">horizontal</b>':m>0?'<b class="ok">sube</b>':'<b class="acc">baja</b>')+'<br>críticos: '+q.cr.map(c=>fmt(c,2)).join(', ');
+  }
+  sel();on(['sg-x'],draw);
+})();
+
+// --- Cúbica con extremos e inflexión
+(function(){
+  const f=x=>x**3-6*x*x+9*x+1,P=Plot($('cv-cub'),{x0:-0.5,x1:4.5,y0:-2,y1:8,dx:1,dy:2,xl:'x',yl:'y'});
+  P.clear();P.axes();P.fn(f,C.ind,4);P.dot(1,5,C.ok,9);P.dot(3,1,C.acc,9);P.dot(2,3,C.vio,9);
+  P.txt('máx (1, 5)',0.4,6.0,C.ok,19);P.txt('mín (3, 1)',2.6,-0.2,C.acc,19);P.txt('inflexión (2, 3)',2.2,3.6,C.vio,19);
+})();
+
+// --- Bioequivalencia
+(function(){
+  const A=bat(3,KE),B=bat(1.5,KE),P=Plot($('cv-bio'),{x0:0,x1:12,y0:0,y1:2.5,dx:2,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  P.clear();P.axes();P.fn(A.C,C.acc,4);P.fn(B.C,C.ind,4);
+  P.dot(A.tm,A.C(A.tm),C.acc,8);P.dot(B.tm,B.C(B.tm),C.ind,8);P.txt('A',A.tm-0.5,A.C(A.tm)+0.12,C.acc,22);P.txt('B',B.tm+0.3,B.C(B.tm)+0.12,C.ind,22);
+})();
+
+// --- Parciales del gas ideal
+(function(){
+  let mode=0;const bs=[...$('pd-b').children];bs.forEach((b,k)=>b.onclick=()=>{mode=k;bs.forEach((x,j)=>x.classList.toggle('sel',j===k));draw();});
+  const R=0.08206,P_=(T,V)=>R*T/V;
+  function draw(){
+    const T=+$('pd-t').value,V=$('pd-v').value/10;$('pd-tv').textContent=T+' K';$('pd-vv').textContent=V.toFixed(1)+' L';
+    let P;
+    if(mode===0){P=Plot($('cv-pd'),{x0:250,x1:400,y0:0,y1:3.5,dx:25,dy:0.5,xl:'T (K)',yl:'P (atm), V fijo'});P.clear();P.axes();
+      P.fn(t=>P_(t,V),C.ok,4);const m=R/V;P.line(T,P_(T,V),m,C.dep,2,[8,6]);P.dot(T,P_(T,V),C.txt,8);
+      $('pd-out').innerHTML='P = <b>'+P_(T,V).toFixed(3)+'</b> atm<br>∂P/∂T = nR/V = <b class="dep">'+m.toFixed(5)+'</b> atm/K<br><span class="soft">recta: P es lineal en T</span>';}
+    else{P=Plot($('cv-pd'),{x0:10,x1:40,y0:0,y1:3.5,dx:5,dy:0.5,xl:'V (L)',yl:'P (atm), T fijo'});P.clear();P.axes();
+      P.fn(v=>P_(T,v),C.ind,4);const m=-R*T/(V*V);P.line(V,P_(T,V),m,C.dep,2,[8,6]);P.dot(V,P_(T,V),C.txt,8);
+      $('pd-out').innerHTML='P = <b>'+P_(T,V).toFixed(3)+'</b> atm<br>∂P/∂V = −nRT/V² = <b class="dep">'+m.toFixed(4)+'</b> atm/L<br><span class="soft">curva: ley de Boyle</span>';}
+  }
+  on(['pd-t','pd-v'],draw);
+})();
+
+// --- Bateman con pico e inflexión
+(function(){
+  const cv=$('cv-bt');
+  function draw(){
+    let ka=$('bt-a').value/100,ke=$('bt-e').value/1000;if(Math.abs(ka-ke)<0.01)ka+=0.02;
+    $('bt-av').textContent=ka.toFixed(2)+' h⁻¹';$('bt-ev').textContent=ke.toFixed(3)+' h⁻¹';
+    const B=bat(ka,ke),tm=B.tm,ti=2*tm;
+    const P=Plot(cv,{x0:0,x1:16,y0:0,y1:3,dx:2,dy:0.5,xl:'',yl:'C (mg/L)',m:[70,24,14,285]});P.clear();P.axes();
+    P.fn(B.C,C.acc,4);P.seg(tm,0,tm,B.C(tm),C.dep,2,[6,5]);P.dot(tm,B.C(tm),C.dep,8);if(ti<16)P.dot(ti,B.C(ti),C.vio,8);
+    const Q=Plot(cv,{x0:0,x1:16,y0:-0.6,y1:0.6,dx:2,dy:0.3,xl:'t (h)',yl:"C′",m:[70,24,345,40]});Q.axes();
+    Q.fn(B.d,C.ind,3);Q.dot(tm,0,C.dep,7);if(ti<16)Q.dot(ti,B.d(ti),C.vio,7);
+    $('bt-out').innerHTML='t<sub>max</sub> = <b class="dep">'+tm.toFixed(2)+' h</b><br>C<sub>max</sub> = <b class="dep">'+B.C(tm).toFixed(2)+' mg/L</b><br>inflexión: <b class="vio">'+ti.toFixed(2)+' h</b>, C′ = '+B.d(ti).toFixed(3);
+  }
+  on(['bt-a','bt-e'],draw);
+})();
+</script>
+</body>
+</html>

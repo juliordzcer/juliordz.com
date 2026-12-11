@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 11 · Modelos de entrada/salida: pupila y eje HPA</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:19px;line-height:1.42;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 22px Inter,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #2a2e3d;background:#14161f;color:#e9ebf2;cursor:pointer}
+.btn.on{border-color:#4CC9F0;color:#4CC9F0}
+.ilus{display:inline-block;font-size:19px;font-weight:700;color:#B392F0;border:2px solid #B392F0;border-radius:999px;padding:1px 12px;margin-left:12px;letter-spacing:0;text-transform:none;vertical-align:middle;line-height:1.3}
+.src{font-size:19px;color:#9aa0b4}
+.ctrl.sm{font-size:21px;gap:10px}.ctrl.sm b{min-width:92px}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 11">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 11 · Unidad 3</div>
+  <h1>Entra, sale y <span class="dep">se convoluciona</span>:<br>modelos de entrada/salida</h1>
+  <div class="line"></div>
+  <h3>3.4.2 Sodio en orina ante carga de agua · 3.5 Modelado E/S · 3.5.1 Control pupilar · Puente: impulso, convolución y función de transferencia</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Respuesta al impulso y convolución</li><li>Laplace básico: $G(s)$</li><li>1er orden con retardo: $K$, $\tau$, $\theta$</li><li>La pupila de Stark</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>P9</b> E/S para diseñar control</li><li>Eje HPA: prueba de ACTH e hidrocortisona</li><li>Exposición: modelo E/S de la pupila</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Convolución discreta a mano (3×3)</li><li>Leer $K$, $\tau$, $\theta$ de un escalón</li><li>TF de un 1er orden con retardo</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana</div>
+  <h2>Presión baja que no responde: ¿faltan corticoides?</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>Don Ramón sigue con hipotensión pese a líquidos.</p>
+      <ul><li class="frag">Sospecha: <b>insuficiencia suprarrenal</b>.</li><li class="frag">Prueba: inyectar ACTH y ver cuánto sube el cortisol.</li><li class="frag">Si falla, hay que <b>reponer</b> con hidrocortisona.</li></ul>
+    </div>
+    <div class="col card ind frag">
+      <h3>Dos preguntas de E/S</h3>
+      <p><b>Identificar:</b> ¿cuánto y qué tan rápido responde la glándula?</p>
+      <p><b>Controlar:</b> ¿qué dosis y a qué hora imitan el ritmo normal?</p>
+      <p class="src">Prueba con 250 μg de ACTH; normal si el pico de cortisol ≥ 18 μg/dL (Bornstein et al., 2016, <i>J Clin Endocrinol Metab</i> 101:364).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.4.2 Sodio en orina ante una carga de agua (superficial)</div>
+  <h2>El agua que bebes cambia el sodio que orinas</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:26px"><li class="frag">Entrada $x_t$: agua ingerida · salida $y_t$: sodio urinario</li><li class="frag">Entrada modelada como ARIMA(2,0,0)</li><li class="frag">De la correlación cruzada salen los pesos $v_k$ de la <b>respuesta al impulso</b></li><li class="frag">Más un modelo de ruido de 2º orden</li></ul>
+      <p class="src">Flood y Carson (1993), en Cobelli y Carson, 2019, §4.7.2. Con 100 muestras; se recomiendan 200 o más.</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>La idea clave</h3>
+      <p>$$y_t=\sum_k v_k\,x_{t-k}+\text{ruido}$$</p>
+      <p style="font-size:25px">La salida de hoy es la suma ponderada de las entradas de los días previos. Eso es una <b>convolución</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">3.5 Modelado de entrada/salida</div>
+  <h2>Una caja negra con tres descripciones equivalentes</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Tiempo</span><p style="font-size:26px">Respuesta al impulso $g(t)$</p><p style="font-size:24px">Lo que sale si entra un pulso unitario.</p></div>
+    <div class="col card dep"><span class="tag dep">Laplace</span><p style="font-size:26px">Función de transferencia $G(s)$</p><p style="font-size:24px">$G(s)=Y(s)/U(s)$, con condiciones iniciales cero.</p></div>
+    <div class="col card ok"><span class="tag ok">Frecuencia</span><p style="font-size:26px">$|G(j\omega)|$ y fase</p><p style="font-size:24px">Lo que sale si entra un seno (Bode).</p></div>
+  </div>
+  <p class="frag" style="font-size:26px">Solo valen para sistemas <b>lineales e invariantes</b>; cerca del equilibrio, casi todo se puede linealizar. <span class="src">(Khoo, 2018, §2.8–2.9)</span></p>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Puente · convolución</div>
+  <h2>La salida suma los «ecos» de cada entrada pasada</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$$y(t)=\int_0^t g(t-\tau)\,u(\tau)\,d\tau$$</p>
+      <p class="frag">$$y[n]=\sum_{k=0}^{n} g[k]\;u[n-k]$$</p>
+      <p class="frag" style="font-size:26px">Voltea $g$, deslízala sobre $u$, multiplica y suma.</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Por qué sirve</h3>
+      <ul style="font-size:25px"><li>Con $g$ conocida, predices la salida para <b>cualquier</b> dosis</li><li>Con $u$ y $y$, estimas $g$ (identificar)</li><li>Con $g$ y $y$, recuperas $u$: <b>deconvolución</b> (S12)</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · convolución 3×3</div>
+  <h2>$g=[0.5,\;0.3,\;0.2]$ y $u=[2,\;1,\;0]$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$y[0]=0.5(2)=$ <b class="dep">1.0</b></p>
+      <p class="frag">$y[1]=0.5(1)+0.3(2)=$ <b class="dep">1.1</b></p>
+      <p class="frag">$y[2]=0.5(0)+0.3(1)+0.2(2)=$ <b class="dep">0.7</b></p>
+      <p class="frag">$y[3]=0.2(1)=$ <b class="dep">0.2</b> · $y[4]=0$</p>
+    </div>
+    <div class="col card ok frag">
+      <h3>Comprueba</h3>
+      <p style="font-size:25px">Suma de la salida: $3.0=(\sum u)(\sum g)=3\times1$.</p>
+      <p style="font-size:25px">En Python: <code>np.convolve([2,1,0],[.5,.3,.2])</code></p>
+      <p style="font-size:24px">Largo: $3+3-1=5$ muestras.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide" id="s-cv">
+  <h2>Muévelo: la convolución paso a paso</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-cv" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="btns" id="cv-b"><span class="btn on" data-u="0">bolo</span><span class="btn" data-u="1">dos bolos</span><span class="btn" data-u="2">infusión</span></div>
+      <div class="ctrl">$\tau$ <input id="cv-t" type="range" min="2" max="40" step="1" value="12"><b id="cv-tv"></b></div>
+      <div class="ctrl">$t$ <input id="cv-n" type="range" min="0" max="119" step="1" value="40"><b id="cv-nv"></b></div>
+      <p style="font-size:22px">$y(t)$ = <b class="dep" id="cv-y"></b><br>área amarilla = suma de productos</p>
+      <p class="src">$g(t)=e^{-t/\tau}/\tau$, paso de 1 min</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Puente · Laplace básico</div>
+  <h2>Derivar se vuelve multiplicar por $s$</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:24px"><tr><th>Tiempo</th><th>Laplace</th></tr>
+        <tr class="frag"><td>$\dot y$ (con $y(0)=0$)</td><td>$sY(s)$</td></tr>
+        <tr class="frag"><td>impulso $\delta(t)$</td><td>$1$</td></tr>
+        <tr class="frag"><td>escalón</td><td>$1/s$</td></tr>
+        <tr class="frag"><td>$e^{-at}$</td><td>$1/(s+a)$</td></tr>
+        <tr class="frag"><td>retardo $u(t-\theta)$</td><td>$e^{-\theta s}U(s)$</td></tr>
+        <tr class="frag"><td>convolución $g*u$</td><td>$G(s)\,U(s)$</td></tr></table>
+    </div>
+    <div class="col card dep frag">
+      <h3>1er orden con retardo</h3>
+      <p>$\tau\dot y=-y+K\,u(t-\theta)$</p>
+      <p>$$G(s)=\frac{K\,e^{-\theta s}}{\tau s+1}$$</p>
+      <p style="font-size:24px">Escalón de altura $U$: $y=KU\left(1-e^{-(t-\theta)/\tau}\right)$ para $t&gt;\theta$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · leer $K$, $\theta$, $\tau$ de un escalón</div>
+  <h2>El cortisol tras un estímulo sostenido de ACTH</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:25px">Basal 10 μg/dL; se estabiliza en 25 μg/dL; empieza a subir a los 5 min.</p>
+      <p class="frag"><b>1.</b> $K\,U=25-10=$ <b class="dep">15 μg/dL</b></p>
+      <p class="frag"><b>2.</b> $\theta=$ <b class="dep">5 min</b> (lo que tarda en moverse)</p>
+      <p class="frag"><b>3.</b> 63 %: $10+0.632(15)=19.5$ μg/dL</p>
+      <p class="frag"><b>4.</b> Si llega a 19.5 a los 25 min: $\tau=25-5=$ <b class="ok">20 min</b></p>
+    </div>
+    <div class="col card dep frag">
+      <p>$$G(s)=\frac{15\,e^{-5s}}{20s+1}$$</p>
+      <p style="font-size:24px">(por unidad de estímulo, $t$ en min)</p>
+      <p class="src">Valores <span class="ilus">ilustrativos</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.5.1 Modelado E/S del control pupilar</div>
+  <h2>Stark abrió el lazo de la pupila con un haz delgado</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px"><li class="frag">Haz más delgado que la pupila: su tamaño ya no cambia la luz que entra → <b>lazo abierto</b></li><li class="frag">Luz modulada con senos de varias frecuencias</li><li class="frag">Ganancia en baja frecuencia: 0.16; cae −18 dB/octava → 3 retrasos</li></ul>
+      <p class="frag">$$G(s)=\frac{0.16\,e^{-0.18s}}{(1+0.1s)^3}$$</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Qué significa</h3>
+      <ul style="font-size:24px"><li>Retardo puro: 0.18 s (nervio y sinapsis)</li><li>Tres retrasos de 0.1 s (músculo del iris)</li><li>Ganancia baja: lazo muy estable</li></ul>
+      <p class="src">Stark y Sherman (1957, <i>J Neurophysiol</i> 20:17), en Cobelli y Carson, 2019, §4.8.1.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.5.1 · respuesta en frecuencia</div>
+  <h2>¿Cuándo oscilaría la pupila?</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:25px">$|G(j\omega)|=\dfrac{0.16}{(1+0.01\omega^2)^{3/2}}$, fase $=-3\arctan(0.1\omega)-0.18\omega$</p>
+      <p class="frag"><b>1.</b> Fase = −180° en <b class="dep">ω = 7.13 rad/s</b> (1.13 Hz)</p>
+      <p class="frag"><b>2.</b> Ahí $|G|=$ <b class="dep">0.086</b></p>
+      <p class="frag"><b>3.</b> Oscila si la ganancia del lazo sube <b class="acc">11.6 veces</b></p>
+    </div>
+    <div class="col card acc frag">
+      <h3>Hippus</h3>
+      <p style="font-size:25px">Stark subió la ganancia iluminando el borde de la pupila: oscilación sostenida cercana a 1 Hz, como predice el modelo.</p>
+      <p style="font-size:24px">Igual que el Cheyne–Stokes de la S3: ganancia + retardo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide" id="s-pup">
+  <h2>Muévelo: sube la ganancia del lazo pupilar</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-pup" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">ganancia × <input id="pu-k" type="range" min="1" max="16" step="0.5" value="4"><b id="pu-kv"></b></div>
+      <div class="ctrl">retardo <input id="pu-d" type="range" min="0.05" max="0.4" step="0.01" value="0.18"><b id="pu-dv"></b></div>
+      <span class="btn" id="pu-go" style="align-self:flex-start">encender la luz</span>
+      <p style="font-size:22px">Ganancia crítica <b class="acc" id="pu-kc"></b><br>Estado <b id="pu-st"></b></p>
+      <p class="src">Lazo de Stark y Sherman (1957); paso de luz en $t$ = 0.5 s</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>$g=[0.6,0.3,0.1]$, $u=[1,2,1]$. Calcula $y$. <span class="reveal" data-a="[0.6, 1.5, 1.3, 0.5, 0.1]">ver</span></li>
+    <li>$G(s)=3/(10s+1)$, escalón de 2. ¿Valor final y $y(10)$? <span class="reveal" data-a="6; 6(1 − e⁻¹) = 3.79">ver</span></li>
+    <li>Escribe la TF de $5\dot y=-y+2u(t-3)$. <span class="reveal" data-a="2e^(−3s)/(5s + 1)">ver</span></li>
+    <li>Pupila: ganancia en baja frecuencia y tiempo muerto. <span class="reveal" data-a="0.16; 0.18 s">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>Convolución discreta 3×3 a mano</li><li>Leer $K$, $\theta$, $\tau$ de una curva</li><li>Escribir la TF de una ecuación diferencial</li><li>Ganancia y fase de la pupila</li><li>Dosis de hidrocortisona por superposición</li></ul></div>
+    <div class="col card ind"><p style="font-size:26px"><b>Antes del taller:</b> repasa la Bateman (S5): absorción y eliminación de 1er orden.</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P9 ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 9 · 2 h 30</div>
+  <h2>P9 · Modelado de entrada/salida para el diseño de sistemas de control fisiológico</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: eje HPA, prueba de ACTH y esquema de hidrocortisona (+ pupila)</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Identificar $K$, $\tau$, $\theta$ de una prueba de ACTH y diseñar un esquema de hidrocortisona que imite el ritmo circadiano del cortisol.</p></div>
+    <div class="col card dep"><h3>POE · predice</h3>
+      <p style="font-size:27px">Si don Ramón toma toda la hidrocortisona (20 mg) a las 7:00, ¿cómo estará su cortisol a las 22:00?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P9 · Concepto: la prueba de ACTH <span class="ilus">datos ilustrativos</span></div>
+  <h2>Cortisol (μg/dL) tras 250 μg de ACTH</h2>
+  <table style="font-size:24px">
+    <tr><th>$t$ (min)</th><td>0</td><td>10</td><td>20</td><td>30</td><td>45</td><td>60</td></tr>
+    <tr><th>Sujeto sano</th><td>9.6</td><td>13.4</td><td>17.1</td><td>21.0</td><td>23.5</td><td>23.8</td></tr>
+    <tr><th>Don Ramón</th><td>4.2</td><td>4.7</td><td>5.1</td><td>5.4</td><td>5.1</td><td>7.0</td></tr>
+  </table>
+  <div class="row">
+    <div class="col card"><p style="font-size:24px">Modelo E/S: $y=y_0+K\left(1-e^{-(t-\theta)/\tau}\right)$, $t&gt;\theta$. Generado con $K$ = 15, $\tau$ = 20 min, $\theta$ = 5 min (sano) y $K$ = 2.5 (Ramón), ruido 0.5 μg/dL.</p></div>
+    <div class="col card acc"><p style="font-size:24px">Criterio clínico: pico ≥ 18 μg/dL (Bornstein et al., 2016). Si la respuesta es mínima, $\tau$ y $\theta$ <b>no se pueden estimar</b>: fíjalos con los del sano.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P9 · Concepto: el lazo HPA y el reemplazo</div>
+  <h2>Sin glándula, el control pasa a la dosis</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:24px"><li>Lazo natural: hipotálamo (CRH) → hipófisis (ACTH) → suprarrenal (cortisol) ⊣ hipotálamo</li><li>El retardo del lazo genera pulsos de ≈ 1 h (Walker, Terry y Lightman, 2010, <i>Proc R Soc B</i> 277:1627)</li><li>Reemplazo: 15–25 mg/día en 2–3 tomas, la mayor al despertar (Bornstein et al., 2016)</li></ul>
+    </div>
+    <div class="col card dep">
+      <h3>Modelo de cada toma (Bateman, S5)</h3>
+      <p style="font-size:24px">$$c(t)=bD\,\frac{k_a}{k_a-k}\left(e^{-kt}-e^{-k_at}\right)$$</p>
+      <p style="font-size:22px">$t_{1/2}$ = 1.5 h, $k_a$ = 2 h⁻¹, $b$ = 2 μg/dL por mg. Superposición de las tomas = convolución.</p>
+      <p style="font-size:22px">Meta: $2+14\,e^{-((t-7)\bmod 24)/5}$ μg/dL</p>
+      <p class="src"><span class="ilus">valores ilustrativos</span> (perfil esquemático)</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide" id="s-hc">
+  <h2>Muévelo: diseña el esquema de hidrocortisona</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.1;align-items:center"><canvas id="cv-hc" width="1000" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:8px">
+      <div class="ctrl sm">hora 1 <input id="hc-h1" type="range" min="4" max="10" step="0.25" value="7"><b id="hc-h1v"></b></div>
+      <div class="ctrl sm">dosis 1 <input id="hc-d1" type="range" min="0" max="25" step="2.5" value="20"><b id="hc-d1v"></b></div>
+      <div class="ctrl sm">hora 2 <input id="hc-h2" type="range" min="10" max="16" step="0.25" value="12"><b id="hc-h2v"></b></div>
+      <div class="ctrl sm">dosis 2 <input id="hc-d2" type="range" min="0" max="15" step="2.5" value="0"><b id="hc-d2v"></b></div>
+      <div class="ctrl sm">hora 3 <input id="hc-h3" type="range" min="14" max="22" step="0.25" value="17"><b id="hc-h3v"></b></div>
+      <div class="ctrl sm">dosis 3 <input id="hc-d3" type="range" min="0" max="15" step="2.5" value="0"><b id="hc-d3v"></b></div>
+      <p style="font-size:22px">Total <b class="dep" id="hc-tot"></b> · RMSE <b class="acc" id="hc-e"></b><br>A las 22:00 <b class="ind" id="hc-22"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P9 · Código base en Colab</div>
+  <h2>Identificar con <code>curve_fit</code> y diseñar con <code>minimize</code></h2>
+  <div class="row">
+<pre class="code" style="flex:1.5;font-size:18px"><span class="k">from</span> scipy.optimize <span class="k">import</span> curve_fit, minimize
+ts = np.array([0, 10, 20, 30, 45, 60.])
+ys = np.array([9.6, 13.4, 17.1, 21.0, 23.5, 23.8])          <span class="c"># sano</span>
+fopdt = <span class="k">lambda</span> t, K, tau, th: ys[0] + K*(1-np.exp(-np.clip(t-th, 0, None)/tau))
+p, cov = curve_fit(fopdt, ts, ys, p0=[10, 15, 3], bounds=([0,1,0],[50,100,20]))
+
+k, ka, b = np.log(2)/1.5, 2.0, 2.0
+t = np.arange(0, 24, 0.1); meta = 2 + 14*np.exp(-((t-7) % 24)/5)
+<span class="k">def</span> cortisol(tomas):                      <span class="c"># superposición, 3 días</span>
+    c = np.zeros_like(t)
+    <span class="k">for</span> h, D <span class="k">in</span> tomas:
+        <span class="k">for</span> dia <span class="k">in</span> (-2, -1, 0):
+            dt = t - (h + 24*dia); m = dt &gt; 0
+            c[m] += b*D*ka/(ka-k)*(np.exp(-k*dt[m]) - np.exp(-ka*dt[m]))
+    <span class="k">return</span> c
+err = <span class="k">lambda</span> q: np.sqrt(np.mean((cortisol(q) - meta)**2))
+f = <span class="k">lambda</span> x: err([(x[0],x[1]), (x[2],x[3]), (x[4],x[5])])
+opt = minimize(f, [6, 10, 12, 5, 17, 5], method=<span class="c">'Nelder-Mead'</span>)</pre>
+    <div class="col card" style="flex:.55"><ul style="font-size:22px"><li>Ramón: fija $\tau$ y $\theta$ del sano y ajusta solo $K$</li><li>Pupila (opcional): <code>scipy.signal</code> con Padé del retardo</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<section class="slide">
+  <div class="kicker">P9 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: convolución, TF, $K$-$\tau$-$\theta$.</li>
+    <li><b>POE (20 min)</b>: 20 mg a las 7:00 en el simulador; mira las 22:00.</li>
+    <li><b>Identificar (35 min)</b>: sano con 3 parámetros; Ramón solo $K$.</li>
+    <li><b>Diseñar (40 min)</b>: 1, 2 y 3 tomas; RMSE contra la meta.</li>
+    <li><b>Reto (40 min)</b>: esquema óptimo y su error; pupila si sobra tiempo.</li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P9 · Resultados esperados <span class="ilus">datos y modelo ilustrativos</span></div>
+  <h2>Así deben salir tus números</h2>
+  <div class="row">
+    <div class="col">
+      <h3>Identificación</h3>
+      <table style="font-size:22px"><tr><th></th><th>$K$ (μg/dL)</th><th>$\tau$ (min)</th><th>$\theta$ (min)</th></tr>
+        <tr><td>Sano</td><td>15.7 ± 1.1</td><td>21.0 ± 4.8</td><td>4.6 ± 1.6</td></tr>
+        <tr><td>Ramón</td><td class="acc">2.0 ± 0.4</td><td>21 (fijo)</td><td>4.6 (fijo)</td></tr></table>
+      <p style="font-size:22px">Pico de Ramón 7.0 &lt; 18 μg/dL: <b class="acc">insuficiencia suprarrenal</b>.</p>
+    </div>
+    <div class="col"><h3>Esquemas de 20 mg</h3>
+      <table style="font-size:21px"><tr><th>Esquema</th><th>RMSE</th><th>22:00</th></tr>
+        <tr><td>20 mg a las 7:00</td><td class="acc">4.09</td><td>0.05</td></tr>
+        <tr><td>15 (7:00) + 5 (13:00)</td><td>2.77</td><td>0.24</td></tr>
+        <tr><td>10 (7:00) + 5 (12:00) + 5 (17:00)</td><td>2.65</td><td>1.44</td></tr>
+        <tr><td>Óptimo 2 tomas: 12.9 (6:45) + 5.0 (11:27)</td><td>2.33</td><td></td></tr>
+        <tr><td>Óptimo 3: 12.5 (6:44) + 4.6 (10:22) + 3.6 (15:21)</td><td class="ok">1.93</td><td></td></tr></table>
+      <p class="src">RMSE en μg/dL sobre 24 h; meta a las 22:00 = 2.7 μg/dL.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P9 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:23px"><li>Ajustar $\tau$ y $\theta$ con una respuesta plana</li><li>Olvidar las dosis del día anterior (estado estable)</li><li>Mezclar horas y minutos en $k$ y $k_a$</li><li>Optimizar sin límite de dosis total</li><li>Juzgar el esquema solo por el pico</li></ul></div>
+    <div class="col card ok"><h3>Reto</h3>
+      <p style="font-size:23px">¿Cuánto baja el error al pasar de 1 a 3 tomas óptimas? <span class="reveal" data-a="De 4.09 a 1.93 μg/dL: 53 % menos">ver</span></p>
+      <h3>Entregable</h3>
+      <p style="font-size:23px">Modelo E/S (K, τ, θ ± EE), diagnóstico, esquema de dosis con su error y la curva de 24 h.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min (cierre del taller) -->
+<section class="slide">
+  <div class="kicker">Cierre del taller · 30 min</div>
+  <h2>Exposición: el modelo E/S de la pupila</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Exposición (20 min)</h3>
+      <p style="font-size:25px">Cada equipo, 3 min: diagrama del lazo pupilar, qué hizo Stark para abrirlo, su $G(s)$ y por qué aparece el hippus.</p></div>
+    <div class="col card ind"><h3>Boleto de salida (10 min)</h3>
+      <ul style="font-size:24px"><li>¿Qué tienen en común la pupila, el CO₂ (S3) y el eje HPA?</li><li>¿Por qué la toma mayor va al despertar?</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">E/S: $g(t)$, $G(s)$ y $G(j\omega)$ dicen lo mismo.</li>
+    <li class="frag">Convolución: la salida suma ecos de entradas pasadas.</li>
+    <li class="frag">Laplace: derivar = multiplicar por $s$; convolución = producto.</li>
+    <li class="frag">1er orden con retardo: $K$, $\tau$, $\theta$ de un escalón.</li>
+    <li class="frag">Ganancia + retardo pueden hacer oscilar un lazo.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> E/S de glucosa–insulina y de presión con nitroprusiato; Windkessel y deconvolución.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const FNT='22px Inter,sans-serif';
+function frame(g,x0,y0,w,h,xl,yl){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();g.fillStyle=C.soft;g.font=FNT;g.fillText(xl,x0+w-100,y0+h+48);g.fillText(yl,x0+6,y0-10);}
+function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+
+// --- Convolución paso a paso
+(function(){
+  const cv=$('cv-cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height,N=120;let ut=0;
+  function inp(){const u=new Array(N).fill(0);if(ut===0)u[10]=1;else if(ut===1){u[10]=1;u[50]=0.6;}else for(let i=20;i<60;i++)u[i]=1/40;return u;}
+  function draw(){
+    const tau=+$('cv-t').value,n=+$('cv-n').value,u=inp(),gk=[];for(let k=0;k<N;k++)gk.push(Math.exp(-k/tau)/tau);
+    const y=[];for(let i=0;i<N;i++){let s=0;for(let k=0;k<=i;k++)s+=gk[k]*u[i-k];y.push(s);}
+    $('cv-tv').textContent=tau+' min';$('cv-nv').textContent=n+' min';$('cv-y').textContent=y[n].toFixed(4);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=80,w=900,X=i=>x0+i/N*w;
+    const um=Math.max(...u);frame(g,x0,30,w,130,'','u(t) y g(t−τ) volteada');
+    u.forEach((v,i)=>{if(v>0){g.fillStyle=C.ind;const hh=v/um*110;g.fillRect(X(i)-3,160-hh,6,hh);}});
+    const gm=gk[0],P=[];for(let i=0;i<=n;i++)P.push([X(i),160-gk[n-i]/gm*110]);line(g,P,C.vio,3);
+    g.fillStyle=C.dep+'88';for(let i=0;i<=n;i++){if(u[i]>0){const hh=gk[n-i]/gm*u[i]/um*110;g.fillRect(X(i)-6,160-hh,12,hh);}}
+    const ym=Math.max(...y)*1.15,Y=v=>480-v/ym*250;frame(g,x0,230,w,250,'t (min)','y(t) = Σ g·u');
+    g.fillStyle=C.soft;g.font=FNT;[0,30,60,90,120].forEach(t=>g.fillText(t,X(t)-12,506));
+    line(g,y.map((v,i)=>[X(i),Y(v)]),C.soft+'66',2);line(g,y.slice(0,n+1).map((v,i)=>[X(i),Y(v)]),C.dep,4);
+    g.fillStyle=C.dep;g.beginPath();g.arc(X(n),Y(y[n]),8,0,7);g.fill();
+    g.setLineDash([6,6]);line(g,[[X(n),30],[X(n),480]],C.soft,1.5);g.setLineDash([]);
+  }
+  $('cv-b').querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>{$('cv-b').querySelectorAll('.btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');ut=+b.dataset.u;draw();}));
+  ['cv-t','cv-n'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Lazo pupilar de Stark
+(function(){
+  const cv=$('cv-pup'),g=cv.getContext('2d'),W=cv.width,H=cv.height,dt=0.002,TF=6;let res=[],k=0,run=false;
+  function kcrit(d){let lo=0.1,hi=60;const ph=w=>3*Math.atan(0.1*w)+d*w-Math.PI;for(let i=0;i<80;i++){const m=(lo+hi)/2;ph(m)>0?hi=m:lo=m;}const w=(lo+hi)/2;return 1/(0.16/Math.pow(1+0.01*w*w,1.5));}
+  function sim(){const K=+$('pu-k').value,d=+$('pu-d').value,nd=Math.round(d/dt);let x1=0,x2=0,x3=0;const buf=new Array(nd+1).fill(0);res=[];
+    for(let i=0;i<=TF/dt;i++){const t=i*dt,L=t>=0.5?1:0,e=L-K*x3;buf.push(e);const ed=buf.shift();
+      x1+=dt*(0.16*ed-x1)/0.1;x2+=dt*(x1-x2)/0.1;x3+=dt*(x2-x3)/0.1;if(i%5===0)res.push([t,x3]);}
+    const kc=kcrit(d);$('pu-kv').textContent=K.toFixed(1);$('pu-dv').textContent=d.toFixed(2)+' s';$('pu-kc').textContent='× '+(kc/1).toFixed(1);
+    const st=$('pu-st');st.textContent=K<kc*0.97?'estable':(K<kc*1.03?'al límite':'oscila (hippus)');st.className=K<kc*0.97?'ok':'acc';}
+  function draw(kk){
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const i=Math.min(res.length-1,Math.floor(kk)),a=res[i][1];
+    const cx=160,cy=230;g.fillStyle='#e9ebf2';g.beginPath();g.ellipse(cx,cy,140,90,0,0,7);g.fill();
+    g.fillStyle='#3a6ea5';g.beginPath();g.arc(cx,cy,78,0,7);g.fill();const rp=Math.max(10,52-a*40*2.5);
+    g.fillStyle='#000';g.beginPath();g.arc(cx,cy,rp,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(cx+22,cy-22,9,0,7);g.fill();
+    if(res[i][0]>=0.5){g.fillStyle=C.dep;g.beginPath();g.arc(cx,60,22,0,7);g.fill();g.font=FNT;g.fillText('luz',cx+32,68);}
+    g.fillStyle=C.txt;g.font=FNT;g.fillText('t = '+res[i][0].toFixed(2)+' s',90,380);
+    const x0=360,w=640,y0=40,h=400,X=t=>x0+t/TF*w,mx=Math.max(0.2,...res.map(r=>Math.abs(r[1])))*1.1,Y=v=>y0+h/2-v/mx*h/2;
+    frame(g,x0,y0,w,h,'t (s)','contracción pupilar');g.fillStyle=C.soft;[0,1,2,3,4,5,6].forEach(t=>g.fillText(t,X(t)-6,y0+h+26));
+    line(g,[[x0,Y(0)],[x0+w,Y(0)]],C.soft+'66',1);line(g,res.map(r=>[X(r[0]),Y(r[1])]),C.ind,3);
+    g.fillStyle=C.dep;g.beginPath();g.arc(X(res[i][0]),Y(a),7,0,7);g.fill();
+  }
+  function loop(){if(!$('s-pup').classList.contains('on')){run=false;return;}k+=1.2;if(k>=res.length){run=false;return;}draw(k);requestAnimationFrame(loop);}
+  ['pu-k','pu-d'].forEach(i=>$(i).addEventListener('input',()=>{sim();draw(res.length-1);}));sim();draw(res.length-1);
+  $('pu-go').addEventListener('click',()=>{k=0;if(!run){run=true;requestAnimationFrame(loop);}});
+})();
+
+// --- Hidrocortisona
+(function(){
+  const cv=$('cv-hc'),g=cv.getContext('2d'),W=cv.width,H=cv.height,k=Math.log(2)/1.5,ka=2,b=2,T=[];for(let i=0;i<240;i++)T.push(i/10);
+  const meta=T.map(t=>2+14*Math.exp(-(((t-7)%24+24)%24)/5));let c=[],kk=0,run=false;
+  function calc(){const d=[[+$('hc-h1').value,+$('hc-d1').value],[+$('hc-h2').value,+$('hc-d2').value],[+$('hc-h3').value,+$('hc-d3').value]];
+    c=T.map(t=>{let s=0;d.forEach(([h,D])=>{[-2,-1,0].forEach(dy=>{const x=t-(h+24*dy);if(x>0)s+=b*D*ka/(ka-k)*(Math.exp(-k*x)-Math.exp(-ka*x));});});return s;});
+    const e=Math.sqrt(c.reduce((s,v,i)=>s+(v-meta[i])**2,0)/T.length);
+    const hh=x=>{const H=Math.floor(x),M=Math.round((x-H)*60);return H+':'+String(M).padStart(2,'0');};
+    [1,2,3].forEach(i=>{$('hc-h'+i+'v').textContent=hh(d[i-1][0]);$('hc-d'+i+'v').textContent=d[i-1][1]+' mg';});
+    $('hc-tot').textContent=(d[0][1]+d[1][1]+d[2][1])+' mg';$('hc-e').textContent=e.toFixed(2)+' μg/dL';$('hc-22').textContent=c[220].toFixed(2)+' μg/dL';}
+  function draw(i){
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=380,w=580,y0=40,h=400,X=t=>x0+t/24*w,ym=Math.max(18,...c)*1.1,Y=v=>y0+h-v/ym*h;
+    frame(g,x0,y0,w,h,'hora','cortisol (μg/dL)');g.fillStyle=C.soft;g.font=FNT;[0,6,12,18,24].forEach(t=>g.fillText(t,X(t)-10,y0+h+26));[0,10,20].forEach(v=>g.fillText(v,x0-34,Y(v)+7));
+    g.setLineDash([6,6]);line(g,meta.map((v,j)=>[X(T[j]),Y(v)]),C.ok,3);g.setLineDash([]);line(g,c.map((v,j)=>[X(T[j]),Y(v)]),C.dep,4);
+    g.fillStyle=C.ok;g.fillText('meta',X(9),Y(meta[90])-12);g.fillStyle=C.dep;g.fillText('con hidrocortisona',x0+w-210,y0+20);
+    const cx=180,cy=250,R=140;g.strokeStyle=C.soft;g.lineWidth=3;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+    for(let hh=0;hh<24;hh+=3){const a=hh/24*2*Math.PI-Math.PI/2;g.fillStyle=C.soft;g.fillText(hh,cx+Math.cos(a)*(R-28)-10,cy+Math.sin(a)*(R-28)+8);}
+    for(let j=0;j<240;j+=2){const a=T[j]/24*2*Math.PI-Math.PI/2,r1=R+6,r2=R+6+c[j]/ym*40;g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();g.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);g.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);g.stroke();}
+    const a=T[i]/24*2*Math.PI-Math.PI/2;g.strokeStyle=C.txt;g.lineWidth=4;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*(R-50),cy+Math.sin(a)*(R-50));g.stroke();
+    g.fillStyle=C.txt;g.fillText(c[i].toFixed(1)+' μg/dL',cx-55,cy+R+70);
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(T[i]),Y(c[i]),7,0,7);g.fill();
+  }
+  function loop(){if(!$('s-hc').classList.contains('on')){run=false;return;}kk=(kk+0.6)%240;draw(Math.floor(kk));requestAnimationFrame(loop);}
+  ['hc-h1','hc-d1','hc-h2','hc-d2','hc-h3','hc-d3'].forEach(i=>$(i).addEventListener('input',()=>{calc();draw(Math.floor(kk));}));calc();kk=220;draw(220);
+  $('s-hc').addEventListener('enter',()=>{if(!run&&!location.search.includes('pdf')){run=true;requestAnimationFrame(loop);}});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 16 · Sustitución, por partes y bioequivalencia</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+ol.ex li{padding:6px 0}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+table.nm td{font-variant-numeric:tabular-nums}
+.rule{font-size:34px;text-align:center}
+.step{display:inline-block;min-width:34px;height:34px;border-radius:50%;background:#2a2e3d;color:#FFD166;text-align:center;font-weight:800;line-height:34px;margin-right:10px;font-size:22px}
+.pc{font-size:.62em;font-weight:600;color:var(--vio);border:1.5px dashed var(--vio);border-radius:8px;padding:1px 8px;white-space:nowrap;vertical-align:middle}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 16">
+<div id="stage">
+
+<!-- tiempo: 10 min · Bloque 1: inicio y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 16 · Unidad 3</div>
+  <h1>Integrar deshaciendo<br>la <span class="vio">cadena</span> y el producto</h1>
+  <div class="line"></div>
+  <h3>Sustitución · Integración por partes · AUC exacta · Bioequivalencia · Entrega E3</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Sustitución $u=g(x)$</li><li>Cambio de límites</li><li>Por partes: polinomio × exp y $\ln x$</li><li>AUMC y tiempo medio</li><li>Concurso de integrales</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N12</b> Bioequivalencia</li><li>AUC exacta de Bateman</li><li>Dos formulaciones de cafeína</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C14</b> Sustitución y partes</li><li><b>Entrega E3</b> del expediente</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Repaso -->
+<section class="slide">
+  <h2>Repaso de la semana 15 <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol class="ex">
+    <li>$\int(x^2-\tfrac1x)\,dx$ <span class="reveal" data-a="x³/3 − ln|x| + C">ver</span></li>
+    <li>$\int 4e^{-2t}dt$ <span class="reveal" data-a="−2e^(−2t) + C">ver</span></li>
+    <li>$\int_0^\pi\cos x\,dx$ <span class="reveal" data-a="sin π − sin 0 = 0">ver</span></li>
+    <li>Deriva $(x^2+1)^4$. <span class="reveal" data-a="8x(x² + 1)³: la cadena, que hoy deshacemos">ver</span></li>
+  </ol>
+</section>
+
+<!-- 4 Gancho -->
+<section class="slide">
+  <div class="kicker">Pregunta de hoy · expediente E3</div>
+  <h2>Dos marcas de cafeína: ¿el cuerpo recibe lo mismo?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>A: tableta de liberación rápida · B: cápsula.</li>
+        <li class="frag">Bioequivalentes si el <b>AUC</b> y el <b>$C_{max}$</b> se parecen.</li>
+        <li class="frag">El AUC exacto de Bateman pide integrar $e^{-k_at}$ con todo y $k$.</li>
+        <li class="frag dep">Hoy: sustitución, por partes y el veredicto.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-hook" width="620" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- tiempo: 45 min · Bloque 2: integración por sustitución (3.3) -->
+<!-- 5 Idea -->
+<section class="slide">
+  <div class="kicker">3.3 Integración por sustitución</div>
+  <h2>Si ves una función y su derivada, es una cadena al revés</h2>
+  <div class="row">
+    <div class="col card">
+      <p>Cadena: $\dfrac{d}{dx}F(g(x))=F'(g(x))\,g'(x)$</p>
+      <p class="frag">Al revés: $\displaystyle\int f(g(x))\,g'(x)\,dx=F(g(x))+C$</p>
+      <p class="frag dep">Con $u=g(x)$, $du=g'(x)\,dx$: $\displaystyle\int f(u)\,du$</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$du=g'(x)\,dx$ es la <b>diferencial</b> de la semana 11.</li>
+        <li class="frag">Busca «lo de adentro» cuya derivada esté afuera.</li>
+        <li class="frag soft">También llamada cambio de variable.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Receta -->
+<section class="slide">
+  <div class="kicker">3.3 Receta</div>
+  <h2>Cuatro pasos: elige $u$, calcula $du$, integra y regresa a $x$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">$\displaystyle\int 2x\,(x^2+1)^5\,dx$</p>
+      <p class="mini frag"><span class="step">1</span>$u=x^2+1$ (lo de adentro)</p>
+      <p class="mini frag"><span class="step">2</span>$du=2x\,dx$ ✓ está en el integrando</p>
+      <p class="mini frag"><span class="step">3</span>$\int u^5du=\dfrac{u^6}{6}+C$</p>
+      <p class="mini frag"><span class="step">4</span><span class="dep">$\dfrac{(x^2+1)^6}{6}+C$</span></p>
+    </div>
+    <div class="col card ok"><h3>Comprueba</h3>
+      <p class="mini frag">$\dfrac{d}{dx}\dfrac{(x^2+1)^6}{6}=\dfrac{6(x^2+1)^5\cdot2x}{6}$ ✓</p>
+      <p class="mini frag acc">Al final no debe quedar ninguna $x$ mezclada con $u$.</p></div>
+  </div>
+</section>
+
+<!-- 7 Ajustar constante -->
+<section class="slide">
+  <div class="kicker">3.3 Ajustar una constante</div>
+  <h2>Si falta un número en $du$, se compensa afuera</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">$\displaystyle\int x\,e^{-x^2}dx$</p>
+      <p class="mini frag">$u=-x^2$, $du=-2x\,dx$ → $x\,dx=-\tfrac12du$</p>
+      <p class="mini frag">$=-\tfrac12\int e^u du=$ <span class="dep">$-\tfrac12e^{-x^2}+C$</span></p>
+    </div>
+    <div class="col card">
+      <p class="mini">Ahora sí: $\displaystyle\int e^{kx}dx$</p>
+      <p class="mini frag">$u=kx$, $dx=\tfrac1k du$ → $\tfrac1k\int e^udu=$ <span class="dep">$\dfrac{e^{kx}}{k}+C$</span></p>
+      <p class="mini frag soft">La regla que usamos en la semana 15.</p>
+    </div>
+  </div>
+  <p class="frag mini acc" style="margin-top:12px">Solo se ajustan <b>constantes</b>. Si falta una $x$, la sustitución no sirve así.</p>
+</section>
+
+<!-- 8 Logaritmo y trig -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · tres patrones</div>
+  <h2>Logaritmos y trigonométricas también esconden cadenas</h2>
+  <table>
+    <tr><th>Integral</th><th>$u$</th><th>Resultado</th></tr>
+    <tr class="frag"><td>$\int\dfrac{x}{x^2+4}dx$</td><td>$x^2+4$</td><td>$\tfrac12\ln(x^2+4)+C$</td></tr>
+    <tr class="frag"><td>$\int\dfrac{\ln x}{x}dx$</td><td>$\ln x$</td><td>$\tfrac12(\ln x)^2+C$</td></tr>
+    <tr class="frag"><td>$\int\cos(3x+1)\,dx$</td><td>$3x+1$</td><td>$\tfrac13\sin(3x+1)+C$</td></tr>
+    <tr class="frag"><td>$\int\sin x\cos x\,dx$</td><td>$\sin x$</td><td>$\tfrac12\sin^2x+C$</td></tr>
+  </table>
+  <p class="frag mini soft">Patrón $\int\frac{g'}{g}dx=\ln|g|+C$: el numerador es la derivada del denominador.</p>
+</section>
+
+<!-- 9 Cambio de límites -->
+<section class="slide">
+  <div class="kicker">3.3 Integral definida con sustitución</div>
+  <h2>Al cambiar de variable, cambia también los límites</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">$\displaystyle\int_0^1 2x\,(x^2+1)^3\,dx$</p>
+      <p class="mini frag"><span class="step">1</span>$u=x^2+1$: si $x=0$, $u=1$; si $x=1$, $u=2$</p>
+      <p class="mini frag"><span class="step">2</span>$\displaystyle\int_1^2u^3du=\left[\frac{u^4}{4}\right]_1^2$</p>
+      <p class="mini frag"><span class="step">3</span>$=\dfrac{16-1}{4}=$ <span class="dep">3.75</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Ya no hace falta regresar a $x$.</li>
+        <li class="frag acc">Error típico: usar 0 y 1 con la $u$.</li>
+        <li class="frag">La demo muestra que las dos áreas son iguales.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9b Raíz -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · raíz de un polinomio</div>
+  <h2>$\int_0^4 x\sqrt{x^2+9}\,dx$: la raíz es $u^{1/2}$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$u=x^2+9$, $du=2x\,dx$ → $x\,dx=\tfrac12du$</p>
+      <p class="mini frag"><span class="step">2</span>Límites: $x=0\to u=9$; $x=4\to u=25$</p>
+      <p class="mini frag"><span class="step">3</span>$\tfrac12\displaystyle\int_9^{25}u^{1/2}du=\tfrac13\left[u^{3/2}\right]_9^{25}$</p>
+      <p class="mini frag"><span class="step">4</span>$=\tfrac13(125-27)=$ <span class="dep">98/3 ≈ 32.67</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$25^{3/2}=(\sqrt{25})^3=125$.</li>
+        <li class="frag">Sin cambiar límites: regresa a $x$ y evalúa $\tfrac13(x^2+9)^{3/2}$ en 0 y 4.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9c Infusión decreciente -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · farmacia</div>
+  <h2>Una bomba que se frena: $r(t)=\dfrac{10}{1+0.5t}$ mg/h</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>Dosis de 0 a 4 h: $\displaystyle\int_0^4\frac{10}{1+0.5t}dt$</p>
+      <p class="mini frag"><span class="step">2</span>$u=1+0.5t$, $dt=2\,du$; límites 1 y 3</p>
+      <p class="mini frag"><span class="step">3</span>$20\displaystyle\int_1^3\frac{du}{u}=20\ln3\approx$ <span class="dep">21.97 mg</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Una bomba que pierde presión entrega cada vez menos.</li>
+        <li class="frag">Regla rápida: $\int\frac{dx}{ax+b}=\frac1a\ln|ax+b|+C$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9d Errores sustitución -->
+<section class="slide">
+  <div class="kicker">3.3 Antes de seguir</div>
+  <h2>Cuatro tropiezos frecuentes con la sustitución</h2>
+  <ul>
+    <li class="frag acc">Elegir $u$ cuya derivada no aparece (ni salvo constante).</li>
+    <li class="frag acc">Dejar $dx$ sin cambiar a $du$.</li>
+    <li class="frag acc">Usar los límites de $x$ con la integral en $u$.</li>
+    <li class="frag acc">Olvidar el factor $\tfrac1k$ al ajustar la constante.</li>
+    <li class="frag ok">Antídoto: deriva tu resultado y compara.</li>
+  </ul>
+</section>
+
+<!-- 10 Demo sustitución -->
+<section class="slide" id="s-su">
+  <div class="kicker">Demo · la sustitución deforma el eje, no el área</div>
+  <h2>Mismo número, dos gráficas distintas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-su" width="820" height="520"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$b$ <input id="su-b" type="range" min="0" max="120" value="100"><b id="su-bv"></b></div>
+      <p class="mini" id="su-out"></p>
+      <p class="mini soft">Izquierda: $2x(x^2+1)^3$ en $[0,b]$ · derecha: $u^3$ en $[1,\,b^2+1]$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Bateman -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · AUC exacta de Bateman</div>
+  <h2>El AUC de la cafeína no depende de qué tan rápido se absorba</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">$C(t)=A\left(e^{-k_et}-e^{-k_at}\right)$, $A=\dfrac{FDk_a}{V(k_a-k_e)}$</p>
+      <p class="mini frag"><span class="step">1</span>Con $u=-kt$: $\int_0^\infty e^{-kt}dt=\dfrac1k$</p>
+      <p class="mini frag"><span class="step">2</span>$\text{AUC}=A\left(\dfrac1{k_e}-\dfrac1{k_a}\right)=A\,\dfrac{k_a-k_e}{k_ak_e}$</p>
+      <p class="mini frag"><span class="step">3</span>$=\dfrac{FD}{Vk_e}=\dfrac{100}{42(0.1386)}=$ <span class="dep">17.17 mg·h/L</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$k_a$ se cancela: rápido o lento, el área total es la misma.</li>
+        <li class="frag">Solo cambia si cambia $F$ (fracción absorbida) o la eliminación.</li>
+        <li class="frag ok">Por eso el AUC mide <b>cuánto</b> se absorbe y $C_{max}$, <b>qué tan rápido</b>.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Tu turno sustitución -->
+<section class="slide">
+  <h2>Tu turno: sustitución</h2>
+  <ol class="ex">
+    <li>$\int 3x^2(x^3+2)^4dx$ <span class="reveal" data-a="(x³ + 2)⁵/5 + C">ver</span></li>
+    <li>$\int\dfrac{2x+3}{x^2+3x+1}dx$ <span class="reveal" data-a="ln|x² + 3x + 1| + C">ver</span></li>
+    <li>$\int\cos(2x)\,e^{\sin 2x}dx$ <span class="reveal" data-a="½ e^(sin 2x) + C">ver</span></li>
+    <li>$\int_0^2 x\,e^{-x^2}dx$ <span class="reveal" data-a="½(1 − e^(−4)) ≈ 0.491">ver</span></li>
+  </ol>
+</section>
+
+<!-- 13 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C14</div>
+  <h2>Problemas 1 a 6: sustitución</h2>
+  <ul>
+    <li>Potencias de un polinomio interior.</li>
+    <li>Exponenciales y logaritmos con $u$.</li>
+    <li>Trigonométricas con argumento lineal.</li>
+    <li>Definidas con cambio de límites; AUC de Bateman.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 40 min · Bloque 3: integración por partes (3.4) -->
+<!-- 14 Partes -->
+<section class="slide">
+  <div class="kicker">3.4 Integración por partes</div>
+  <h2>Por partes es la regla del producto leída al revés</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$(uv)'=u'v+uv'$</p>
+      <p class="frag">Integrando: $uv=\int v\,du+\int u\,dv$</p>
+      <p class="rule frag dep">$\displaystyle\int u\,dv=uv-\int v\,du$</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Cambia una integral difícil por otra más fácil.</li>
+        <li class="frag">$u$: lo que se simplifica al derivar.</li>
+        <li class="frag">$dv$: lo que sabes integrar.</li>
+        <li class="frag soft">En este curso: polinomio × exp y $\ln x$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Demo partes -->
+<section class="slide" id="s-pt">
+  <div class="kicker">Demo · por partes con áreas</div>
+  <h2>Las dos integrales llenan el rectángulo $uv$</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-pt" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <p class="mini">$u=x$, $v=\ln x$, de $x=1$ a $x=b$</p>
+      <div class="ctrl">$b$ <input id="pt-b" type="range" min="110" max="600" value="400"><b id="pt-bv"></b></div>
+      <p class="mini" id="pt-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 ILATE -->
+<section class="slide">
+  <div class="kicker">3.4 ¿Quién es $u$?</div>
+  <h2>ILATE: el que aparece primero en la lista es $u$</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p class="big"><b>I</b>nversa · <b>L</b>ogaritmo · <b>A</b>lgebraica · <b>T</b>rig. · <b>E</b>xponencial</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$x\,e^{2x}$: algebraica antes que exponencial → $u=x$.</li>
+        <li class="frag">$x\ln x$: logaritmo antes que algebraica → $u=\ln x$.</li>
+        <li class="frag">$\ln x$ solo: $u=\ln x$, $dv=dx$.</li>
+        <li class="frag acc">Si la nueva integral es más difícil, cambia de elección.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Ejemplo x e^x -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · polinomio × exponencial</div>
+  <h2>$\int x\,e^{x}dx=(x-1)e^x+C$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$u=x$ → $du=dx$ · $dv=e^xdx$ → $v=e^x$</p>
+      <p class="mini frag"><span class="step">2</span>$\int x e^xdx=x e^x-\int e^xdx$</p>
+      <p class="mini frag"><span class="step">3</span>$=xe^x-e^x+C=$ <span class="dep">$(x-1)e^x+C$</span></p>
+    </div>
+    <div class="col card ok"><h3>Comprueba</h3>
+      <p class="mini frag">$\big((x-1)e^x\big)'=e^x+(x-1)e^x=xe^x$ ✓</p>
+      <p class="mini frag soft">Con $x^2e^x$ se aplica dos veces: $(x^2-2x+2)e^x+C$.</p></div>
+  </div>
+</section>
+
+<!-- 18 Ejemplo ln -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · logaritmo</div>
+  <h2>$\int\ln x\,dx=x\ln x-x+C$, aunque «no hay producto»</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$u=\ln x$ → $du=\dfrac{dx}{x}$ · $dv=dx$ → $v=x$</p>
+      <p class="mini frag"><span class="step">2</span>$=x\ln x-\int x\cdot\dfrac1x\,dx$</p>
+      <p class="mini frag"><span class="step">3</span>$=$ <span class="dep">$x\ln x-x+C$</span></p>
+      <p class="mini frag"><span class="step">4</span>$\int_1^e\ln x\,dx=(e-e)-(0-1)=$ <span class="dep">1</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$\int x\ln x\,dx=\tfrac{x^2}{2}\ln x-\tfrac{x^2}{4}+C$.</li>
+        <li class="frag">El truco: el $1$ escondido es el $dv$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 18b Dos veces -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · partes dos veces</div>
+  <h2>$\int_0^\infty x^2e^{-x}dx=2$: cada paso baja un grado</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$u=x^2$, $dv=e^{-x}dx$: $-x^2e^{-x}+2\int xe^{-x}dx$</p>
+      <p class="mini frag"><span class="step">2</span>$\int xe^{-x}dx=-(x+1)e^{-x}$ (otra vez partes)</p>
+      <p class="mini frag"><span class="step">3</span>$\int x^2e^{-x}dx=-(x^2+2x+2)e^{-x}+C$</p>
+      <p class="mini frag"><span class="step">4</span>De 0 a $\infty$: $0-(-2)=$ <span class="dep">2</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$x^ne^{-x}\to0$ cuando $x\to\infty$: la exponencial gana.</li>
+        <li class="frag">Definida simple: $\int_0^1xe^xdx=\big[(x-1)e^x\big]_0^1=0-(-1)=1$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 19 AUMC -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · farmacocinética</div>
+  <h2>El tiempo medio de residencia sale de una integración por partes</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">$\text{AUMC}=\displaystyle\int_0^\infty t\,C(t)\,dt$ · $\text{MRT}=\dfrac{\text{AUMC}}{\text{AUC}}$</p>
+      <p class="mini frag"><span class="step">1</span>Bolo: $\int_0^\infty t\,C_0e^{-kt}dt$, $u=t$, $dv=e^{-kt}dt$</p>
+      <p class="mini frag"><span class="step">2</span>$=C_0\left[-\tfrac tke^{-kt}\right]_0^\infty+\tfrac{C_0}{k}\int_0^\infty e^{-kt}dt=\dfrac{C_0}{k^2}$</p>
+      <p class="mini frag"><span class="step">3</span>$\text{MRT}=\dfrac{C_0/k^2}{C_0/k}=\dfrac1k=$ <span class="dep">7.2 h</span> para la cafeína</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Una molécula «promedio» se queda 7.2 h.</li>
+        <li class="frag">Es mayor que $t_{1/2}=5$ h: $1/k=t_{1/2}/\ln2$.</li>
+        <li class="frag soft">Oral (Bateman): MRT $=1/k_e+1/k_a\approx7.5$ h.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Tu turno partes -->
+<section class="slide">
+  <h2>Tu turno: por partes</h2>
+  <ol class="ex">
+    <li>$\int x\,e^{2x}dx$ <span class="reveal" data-a="(2x − 1)e^(2x)/4 + C">ver</span></li>
+    <li>$\int x\,e^{-x}dx$ <span class="reveal" data-a="−(x + 1)e^(−x) + C">ver</span></li>
+    <li>$\int 2x\ln x\,dx$ <span class="reveal" data-a="x² ln x − x²/2 + C">ver</span></li>
+    <li>$\int_0^\infty t\,e^{-t/2}dt$ <span class="reveal" data-a="1/k² con k = ½: 4">ver</span></li>
+  </ol>
+</section>
+
+<!-- 21 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C14</div>
+  <h2>Problemas 7 a 10: por partes</h2>
+  <ul>
+    <li>Polinomio × exponencial (una y dos veces).</li>
+    <li>$\ln x$ y $x\ln x$.</li>
+    <li>AUMC y tiempo medio de residencia.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 20 min · Bloque 4: concurso de integrales -->
+<!-- 21b Mixtos -->
+<section class="slide">
+  <h2>Tu turno: ¿qué técnica?</h2>
+  <ol class="ex">
+    <li>$\int x^2(x^3+1)^2dx$ <span class="reveal" data-a="Sustitución: (x³ + 1)³/9 + C">ver</span></li>
+    <li>$\int x\cos x\,dx$ <span class="reveal" data-a="Partes: x sin x + cos x + C">ver</span></li>
+    <li>$\int\dfrac{dx}{2x+1}$ <span class="reveal" data-a="Sustitución: ½ ln|2x + 1| + C">ver</span></li>
+    <li>$\int(x+1)e^xdx$ <span class="reveal" data-a="Partes: x eˣ + C">ver</span></li>
+  </ol>
+</section>
+
+<!-- 22 Elegir técnica -->
+<section class="slide">
+  <div class="kicker">Antes del concurso</div>
+  <h2>¿Inmediata, sustitución o partes? Mira la forma</h2>
+  <table>
+    <tr><th>Si ves…</th><th>Usa</th><th>Ejemplo</th></tr>
+    <tr class="frag"><td>Una fórmula del formulario</td><td class="ok">inmediata</td><td>$\int(3x^2+e^x)\,dx$</td></tr>
+    <tr class="frag"><td>Función de $g(x)$ por $g'(x)$</td><td class="ind">sustitución</td><td>$\int x\cos(x^2)\,dx$</td></tr>
+    <tr class="frag"><td>Polinomio por exp, o $\ln x$</td><td class="vio">partes</td><td>$\int x e^{3x}dx$</td></tr>
+  </table>
+  <p class="frag mini soft">Siempre comprueba derivando.</p>
+</section>
+
+<!-- 23 Concurso -->
+<section class="slide" id="s-cc">
+  <div class="kicker">Actividad · concurso de integrales · 15 min</div>
+  <h2>Equipo que acierta primero suma un punto</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.6;justify-content:center;gap:22px">
+      <p class="mini soft" id="cc-tema"></p>
+      <p id="cc-q" style="font-size:40px"></p>
+      <p id="cc-a" style="font-size:34px" class="ok"></p>
+    </div>
+    <div class="col card" style="gap:14px;justify-content:center">
+      <div class="btns"><button id="cc-new">Nueva integral</button><button id="cc-ans">Ver respuesta</button></div>
+      <div class="btns"><button id="cc-a1">+1 Equipo A</button><button id="cc-b1">+1 Equipo B</button></div>
+      <p class="big">A <b id="cc-sa" class="ind">0</b> · B <b id="cc-sb" class="acc">0</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 60 min · Bloque 5: taller N12 y E3 -->
+<!-- 24 Taller N12 -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h</div>
+  <h2>N12 · Bioequivalencia de dos formulaciones de cafeína</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> calcular el AUC exacto del modelo y el AUC por trapecios de dos formulaciones, y decidir si son bioequivalentes con los cocientes de AUC y $C_{max}$.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Criterio (10 min)</b>: qué es bioequivalencia.</li>
+        <li><b>Trapecios (15 min)</b>: A y B, con cola.</li>
+        <li><b>Exacto (15 min)</b>: fórmula de Bateman.</li>
+        <li><b>Veredicto y E3 (20 min)</b>.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">Tabla de A y B · calculadora · notebook N11 (cambiando los datos) o GeoGebra</p>
+      <p class="mini soft">Entrega: tabla de cocientes y veredicto, dentro de E3.</p></div>
+  </div>
+</section>
+
+<!-- 25 Criterio -->
+<section class="slide">
+  <div class="kicker">Taller N12 · concepto nuevo</div>
+  <h2>Bioequivalentes: los cocientes caen entre 0.80 y 1.25</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p class="mini">Prueba (B) contra referencia (A):</p>
+      <p class="rule">$0.80\le\dfrac{\text{AUC}_B}{\text{AUC}_A}\le1.25$</p>
+      <p class="rule">$0.80\le\dfrac{C_{max,B}}{C_{max,A}}\le1.25$</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">AUC: <b>cuánto</b> fármaco llega a la sangre.</li>
+        <li class="frag">$C_{max}$: <b>qué tan rápido</b> y qué tan alto.</li>
+        <li class="frag">1.25 = 1/0.80: el criterio es simétrico en escala log.</li>
+        <li class="frag soft">En un estudio real se usan muchos voluntarios e intervalos de confianza; aquí, uno solo.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 26 Datos -->
+<section class="slide">
+  <div class="kicker">Taller N12 · datos</div>
+  <h2>Mismo voluntario, dos formulaciones de 100 mg</h2>
+  <table class="mini nm">
+    <tr><th>$t$ (h)</th><th>0</th><th>0.5</th><th>1</th><th>2</th><th>3</th><th>4</th><th>6</th><th>8</th><th>10</th><th>12</th><th>24</th></tr>
+    <tr><td class="acc">A (mg/L)</td><td>0</td><td>1.79</td><td>2.03</td><td>1.84</td><td>1.62</td><td>1.39</td><td>1.09</td><td>0.86</td><td>0.61</td><td>0.46</td><td>0.09</td></tr>
+    <tr><td class="ind">B (mg/L)</td><td>0</td><td>1.17</td><td>1.58</td><td>1.78</td><td>1.61</td><td>1.45</td><td>1.06</td><td>0.83</td><td>0.64</td><td>0.46</td><td>0.09</td></tr>
+  </table>
+  <ul class="mini" style="margin-top:14px">
+    <li>A es la tabla del expediente (semana 1). B es la cápsula nueva.</li>
+    <li class="frag">Modelo de B: $k_a=1.5$ h⁻¹, $F=0.95$, mismo $k_e=0.1386$ h⁻¹.</li>
+  </ul>
+</section>
+
+<!-- 27 Demo bioequivalencia -->
+<section class="slide" id="s-be">
+  <div class="kicker">Taller N12 · demo</div>
+  <h2>Mueve $k_a$ y $F$ de B: ¿sigue siendo bioequivalente?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-be" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">$k_a$ <input id="be-k" type="range" min="30" max="600" value="150"><b id="be-kv"></b></div>
+      <div class="ctrl">$F$ <input id="be-f" type="range" min="50" max="130" value="95"><b id="be-fv"></b></div>
+      <p class="mini" id="be-out"></p>
+      <p class="mini soft">Rojo: A ($k_a=3$, $F=1$) · azul: B.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 27b Pasos -->
+<section class="slide">
+  <div class="kicker">Taller N12 · paso a paso</div>
+  <h2>Cinco pasos hacia el veredicto</h2>
+  <ol class="ex" style="font-size:27px;line-height:1.6">
+    <li>Trapecios de A y de B de 0 a 24 h (notebook N11 con la tabla de B).</li>
+    <li>Suma la cola $C_{24}/k_e$ a cada una.</li>
+    <li>Integra a mano el modelo: $\text{AUC}_{0\to24}=A\left[\frac{1-e^{-24k_e}}{k_e}-\frac{1-e^{-24k_a}}{k_a}\right]$.</li>
+    <li>Lee $C_{max}$ de la tabla y del modelo ($t_{max}$ de la semana 12).</li>
+    <li>Cocientes B/A y veredicto con 0.80–1.25.</li>
+  </ol>
+  <p class="frag mini soft">Modelo, 0 a 24 h: A = 16.53 y B = 15.67 mg·h/L (cociente 0.95).</p>
+</section>
+
+<!-- 28 Resultados -->
+<section class="slide">
+  <div class="kicker">Taller N12 · resultados esperados</div>
+  <h2>B pasa los dos criterios: es bioequivalente a A</h2>
+  <table class="mini nm">
+    <tr><th></th><th>A</th><th>B</th><th>Cociente B/A</th></tr>
+    <tr><td>AUC₀₋₂₄ trapecios</td><td class="reveal" data-a="16.84">ver</td><td class="reveal" data-a="16.16">ver</td><td class="reveal" data-a="0.96">ver</td></tr>
+    <tr><td>AUC₀₋∞ (con cola 0.65)</td><td class="reveal" data-a="17.49">ver</td><td class="reveal" data-a="16.80">ver</td><td class="reveal" data-a="0.96 ✓">ver</td></tr>
+    <tr><td>$C_{max}$ datos</td><td>2.03</td><td>1.78</td><td class="reveal" data-a="0.88 ✓">ver</td></tr>
+    <tr><td>AUC₀₋∞ modelo $FD/(Vk_e)$</td><td class="reveal" data-a="17.17">ver</td><td class="reveal" data-a="16.32">ver</td><td class="reveal" data-a="0.95">ver</td></tr>
+    <tr><td>$C_{max}$ modelo</td><td>2.05</td><td class="reveal" data-a="1.77">ver</td><td class="reveal" data-a="0.87">ver</td></tr>
+  </table>
+  <p class="frag mini">Si $F$ bajara a 0.75: AUC 0.75 y $C_{max}$ 0.68 → <span class="acc">no bioequivalente</span>.</p>
+</section>
+
+<!-- 29 Cierre taller -->
+<section class="slide">
+  <div class="kicker">Taller N12 · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>Comparar $t_{max}$ en vez de $C_{max}$.</li><li>Invertir el cociente (A/B).</li><li>Sumar la cola solo a una formulación.</li></ul></div>
+    <div class="col card vio"><h3>Reto</h3>
+      <p class="mini">¿Con qué $F$ mínima B aún pasa el AUC? <span class="reveal" data-a="F = 0.80">ver</span></p>
+      <p class="mini">¿Por qué $t_{max}$ de B (1.75 h) es mayor? <span class="reveal" data-a="Menor ka: se absorbe más lento">ver</span></p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Tabla de AUC y $C_{max}$.</li><li>Cocientes y veredicto.</li><li>Integración exacta a mano.</li></ul></div>
+  </div>
+</section>
+
+<!-- 30 E3 -->
+<section class="slide">
+  <div class="kicker">Expediente del fármaco · Entrega E3</div>
+  <h2>E3 · La cafeína como área bajo la curva</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="ex" style="font-size:25px;line-height:1.5">
+        <li>AUC₀₋₂₄ de A por rectángulos y trapecios (S14).</li>
+        <li>Cola $C_{24}/k_e$ y su deducción con $\int e^{-kt}$ (S15).</li>
+        <li>AUC₀₋∞ exacto de Bateman por sustitución (S16).</li>
+        <li>Cocientes de AUC y $C_{max}$ de B/A y veredicto.</li>
+        <li>Opcional: AUMC y MRT por partes.</li>
+      </ol>
+    </div>
+    <div class="col card dep"><h3>Formato</h3>
+      <p class="mini">PDF de 2 a 3 páginas por equipo · integrales a mano o en LaTeX · unidades mg·h/L · conclusión: ¿cambiarías A por B?</p>
+      <p class="mini soft">Cuenta dentro del 20 % de problemas y quiz. Fecha <span class="pc">por confirmar con el docente</span></p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<!-- 31 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Sustitución: $u=g(x)$, $du=g'(x)dx$; cambia los límites.</li>
+    <li class="frag">Por partes: $\int u\,dv=uv-\int v\,du$; $u$ según ILATE.</li>
+    <li class="frag">AUC de Bateman $=FD/(Vk_e)$: no depende de $k_a$.</li>
+    <li class="frag">Bioequivalencia: AUC y $C_{max}$ entre 0.80 y 1.25.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> unidad 4. Ecuaciones diferenciales: separables, campo de pendientes y método de Euler.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+const rgba=(h,a)=>'rgba('+parseInt(h.slice(1,3),16)+','+parseInt(h.slice(3,5),16)+','+parseInt(h.slice(5,7),16)+','+a+')';
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,60];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y,3),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]+46);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.area=(f,a,b,col,N=300)=>{if(b<=a)return;P.clip();g.fillStyle=col;g.beginPath();g.moveTo(P.X(a),P.Y(0));for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;g.lineTo(P.X(x),P.Y(f(x)));}g.lineTo(P.X(b),P.Y(0));g.closePath();g.fill();g.restore();};
+  P.poly=(pts,fill)=>{P.clip();g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y)));g.closePath();g.fillStyle=fill;g.fill();g.restore();};
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.dot=(x,y,col,r=7)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);g.fillStyle=col;g.fill();};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const KE=Math.log(2)/5;
+const bat=(ka,ke,F=1)=>{const A=F*100*ka/(42*(ka-ke));return{C:t=>t<0?0:A*(Math.exp(-ke*t)-Math.exp(-ka*t)),tm:Math.log(ka/ke)/(ka-ke),auc:F*100/(42*ke)};};
+const TT=[0,0.5,1,2,3,4,6,8,10,12,24],DA=[0,1.79,2.03,1.84,1.62,1.39,1.09,0.86,0.61,0.46,0.09],DB=[0,1.17,1.58,1.78,1.61,1.45,1.06,0.83,0.64,0.46,0.09];
+
+// --- Gancho: dos formulaciones
+(function(){
+  const A=bat(3,KE),B=bat(1.5,KE,0.95),P=Plot($('cv-hook'),{x0:0,x1:24,y0:0,y1:2.5,dx:4,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  P.clear();P.axes();P.fn(A.C,C.acc,3);P.fn(B.C,C.ind,3);
+  TT.forEach((t,i)=>{P.dot(t,DA[i],C.acc,6);P.dot(t,DB[i],C.ind,6);});
+  P.txt('A · tableta',8,1.6,C.acc,22);P.txt('B · cápsula',8,1.35,C.ind,22);
+})();
+
+// --- Sustitución: dos áreas
+(function(){
+  const cv=$('cv-su');
+  function draw(){
+    const b=$('su-b').value/100,f=x=>2*x*(x*x+1)**3,ub=b*b+1;$('su-bv').textContent=b.toFixed(2);
+    const P=Plot(cv,{x0:0,x1:1.2,y0:0,y1:36,dx:0.4,dy:6,xl:'x',yl:'2x(x²+1)³',m:[60,440,24,60]});P.clear();P.axes();P.area(f,0,b,rgba(C.ind,.4));P.fn(f,C.ind,4,0,1.2);
+    const Q=Plot(cv,{x0:0,x1:2.5,y0:0,y1:16,dx:0.5,dy:4,xl:'u',yl:'u³',m:[470,24,24,60]});Q.axes();Q.area(u=>u**3,1,ub,rgba(C.vio,.4));Q.fn(u=>u**3,C.vio,4,0,2.5);
+    const I=(ub**4-1)/4;
+    $('su-out').innerHTML='u = x² + 1: de 1 a <b>'+ub.toFixed(2)+'</b><br>área izquierda = <b class="ind">'+I.toFixed(3)+'</b><br>área derecha = <b class="vio">'+I.toFixed(3)+'</b>';
+  }
+  on(['su-b'],draw);
+})();
+
+// --- Por partes con áreas
+(function(){
+  function draw(){
+    const b=$('pt-b').value/100,lb=Math.log(b);$('pt-bv').textContent=b.toFixed(2);
+    const P=Plot($('cv-pt'),{x0:0,x1:6.3,y0:0,y1:2,dx:1,dy:0.5,xl:'u = x',yl:'v = ln x'});P.clear();P.axes();
+    const N=200,under=[[1,0]],left=[[0,0]];
+    for(let i=0;i<=N;i++){const x=1+(b-1)*i/N;under.push([x,Math.log(x)]);left.push([x,Math.log(x)]);}
+    under.push([b,0]);left.push([0,lb]);
+    P.poly(under,rgba(C.ok,.4));P.poly(left,rgba(C.vio,.4));P.fn(Math.log,C.txt,3,1,6.3);
+    P.seg(0,lb,b,lb,C.dep,2,[6,5]);P.seg(b,0,b,lb,C.dep,2,[6,5]);P.dot(b,lb,C.dep,7);
+    const A1=b*lb-b+1,A2=b-1;
+    $('pt-out').innerHTML='<span class="ok">∫v du = ∫ln x dx</span> = <b class="ok">'+A1.toFixed(3)+'</b><br><span class="vio">∫u dv = ∫x·(1/x)dx</span> = <b class="vio">'+A2.toFixed(3)+'</b><br>suma = uv = b·ln b = <b class="dep">'+(b*lb).toFixed(3)+'</b>';
+  }
+  on(['pt-b'],draw);
+})();
+
+// --- Concurso
+(function(){
+  const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),sg=v=>v<0?'− '+(-v):'+ '+v;
+  const T=[
+    ()=>{const a=R(1,4),b=R(1,9),n=R(2,5);return['Sustitución','∫ '+(2*a)+'x (x² '+sg(b)+')^'+n+' dx',(a===(n+1)?'':(a+'/'+(n+1)+' · '))+'(x² '+sg(b)+')^'+(n+1)+' + C'];},
+    ()=>{const c=R(2,9),k=R(2,6);return['Inmediata','∫ '+c+'e^('+k+'x) dx',c+'/'+k+' · e^('+k+'x) + C'];},
+    ()=>{const k=R(2,5);return['Partes','∫ x e^('+k+'x) dx','e^('+k+'x)(x/'+k+' − 1/'+(k*k)+') + C'];},
+    ()=>{const a=R(1,5),b=R(1,9);return['Sustitución','∫ ('+(2*a)+'x '+sg(b)+') / ('+a+'x² '+sg(b)+'x + 1) dx','ln|'+a+'x² '+sg(b)+'x + 1| + C'];},
+    ()=>{const n=R(1,4);return['Partes','∫ x^'+n+' ln x dx','x^'+(n+1)+'/'+(n+1)+' · ln x − x^'+(n+1)+'/'+((n+1)*(n+1))+' + C'];},
+    ()=>{const k=R(2,6);return['Sustitución','∫ cos('+k+'x) dx','sin('+k+'x)/'+k+' + C'];}];
+  let cur=null,sa=0,sb=0;
+  const show=q=>{cur=q;$('cc-tema').textContent=q[0];$('cc-q').textContent=q[1];$('cc-a').textContent='';};
+  $('cc-new').onclick=()=>show(T[Math.floor(Math.random()*T.length)]());
+  $('cc-ans').onclick=()=>{$('cc-a').textContent=cur[2];};
+  $('cc-a1').onclick=()=>{sa++;$('cc-sa').textContent=sa;};$('cc-b1').onclick=()=>{sb++;$('cc-sb').textContent=sb;};
+  show(['Partes','∫ x e^(3x) dx','e^(3x)(x/3 − 1/9) + C']);if(location.search.includes('pdf'))$('cc-a').textContent=cur[2];
+})();
+
+// --- Bioequivalencia
+(function(){
+  const A=bat(3,KE),cmA=A.C(A.tm);
+  function draw(){
+    let ka=$('be-k').value/100;if(Math.abs(ka-KE)<0.01)ka+=0.02;const F=$('be-f').value/100;$('be-kv').textContent=ka.toFixed(2)+' h⁻¹';$('be-fv').textContent=F.toFixed(2);
+    const B=bat(ka,KE,F),cmB=B.C(B.tm),rA=B.auc/A.auc,rC=cmB/cmA,ok=v=>v>=0.8&&v<=1.25;
+    const P=Plot($('cv-be'),{x0:0,x1:24,y0:0,y1:3,dx:4,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});P.clear();P.axes();
+    P.fn(A.C,C.acc,3);P.fn(B.C,C.ind,4);TT.forEach((t,i)=>{P.dot(t,DA[i],C.acc,5);P.dot(t,DB[i],C.ind,5);});
+    P.seg(0,0.8*cmA,24,0.8*cmA,C.soft,1,[4,4]);P.seg(0,1.25*cmA,24,1.25*cmA,C.soft,1,[4,4]);P.txt('0.80·Cmax A',17,0.8*cmA+0.06,C.soft,16);P.txt('1.25·Cmax A',17,1.25*cmA+0.06,C.soft,16);
+    P.dot(B.tm,cmB,C.dep,8);
+    const v=(r)=>'<b class="'+(ok(r)?'ok':'acc')+'">'+r.toFixed(2)+(ok(r)?' ✓':' ✗')+'</b>';
+    $('be-out').innerHTML='AUC B/A = '+v(rA)+'<br>C<sub>max</sub> B/A = '+v(rC)+'<br>t<sub>max</sub> B = '+B.tm.toFixed(2)+' h<br>'+(ok(rA)&&ok(rC)?'<b class="ok">bioequivalente</b>':'<b class="acc">no bioequivalente</b>');
+  }
+  on(['be-k','be-f'],draw);
+})();
+</script>
+</body>
+</html>

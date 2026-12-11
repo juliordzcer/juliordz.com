@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 1 · La imagen es una matriz</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.pix{image-rendering:pixelated}
+.mini{font-size:24px}
+.cq{font-size:24px;margin-top:auto}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:22px;line-height:1.45;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 1">
+<div id="stage">
+
+<!-- tiempo: 5 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 1 · Unidad 1</div>
+  <h1>Una imagen médica<br>es una <span class="dep">matriz</span> de números</h1>
+  <div class="line"></div>
+  <h3>Imagen médica y modalidades · Espectro electromagnético · Formación, muestreo y cuantización</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Encuadre y diagnóstico</li><li>1.1 Imagen médica y modalidades</li><li>1.2 Espectro electromagnético</li><li>1.3 Muestreo y cuantización</li><li>Briefing y quiz de P1</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+      <ul><li><b>P1</b> Introducción al PDI biomédico</li><li>Colab + radiografía + DICOM</li><li>Sliders de muestreo y bits</li><li>Pipeline: función <code>cargar()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Tamaño en bytes: $M\times N\times b$</li><li>Niveles: $2^b$</li><li>Modalidad ↔ banda EM</li><li>De píxeles a milímetros</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Evaluación -->
+<section class="slide">
+  <h2>¿Cómo se evalúa?</h2>
+  <div class="row">
+    <div class="col card"><h3>Cada parcial (S7, S13, S19)</h3>
+      <table><tr><td>Examen: teórico + desempeño en Colab</td><td class="dep">40 %</td></tr><tr><td>Investigación previa</td><td class="ok">5 %</td></tr><tr><td>Quiz previo a la práctica</td><td class="ok">5 %</td></tr><tr><td>Desarrollo (incluye módulo del pipeline)</td><td class="ok">20 %</td></tr><tr><td>Reporte de práctica</td><td class="ok">30 %</td></tr></table></div>
+    <div class="col card"><h3>Calificación final</h3>
+      <table><tr><td>Parcial 1</td><td class="dep">16.66 %</td></tr><tr><td>Parcial 2</td><td class="dep">16.66 %</td></tr><tr><td>Parcial 3</td><td class="dep">16.66 %</td></tr><tr><td>Examen final (S20)</td><td class="dep">50 %</td></tr></table>
+      <p class="soft mini frag">Software: Google Colab (Python) e ImageJ.JS en el navegador. No hay que instalar nada.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<!-- 4 Gancho -->
+<section class="slide" id="s-hook">
+  <div class="kicker">Para empezar</div>
+  <h2>¿Con cuántos píxeles ves la lesión?</h2>
+  <div style="display:flex;gap:30px;justify-content:center">
+    <div style="text-align:center"><canvas class="pix hk" data-n="16" width="300" height="300"></canvas><p class="mini soft">16 × 16</p></div>
+    <div style="text-align:center"><canvas class="pix hk" data-n="32" width="300" height="300"></canvas><p class="mini soft">32 × 32</p></div>
+    <div style="text-align:center"><canvas class="pix hk" data-n="64" width="300" height="300"></canvas><p class="mini soft">64 × 64</p></div>
+    <div style="text-align:center"><canvas class="pix hk" data-n="256" width="300" height="300"></canvas><p class="mini soft">256 × 256</p></div>
+  </div>
+  <p class="frag">Es un <b>fantoma</b> de TC de cráneo (Shepp-Logan). Los 3 puntos pequeños abajo son «lesiones» de ~5 mm.</p>
+  <p class="frag dep">¿A partir de qué tamaño los distingues? Vota antes de pasar a la siguiente.</p>
+</section>
+
+<!-- 5 Hilo conductor -->
+<section class="slide">
+  <div class="kicker">El proyecto del semestre</div>
+  <h2>Un laboratorio clínico digital que cuenta células</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="26" text-anchor="middle" fill="#e9ebf2">
+      <g class="frag"><rect x="10" y="90" width="230" height="130" rx="18" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="125" y="150">Cargar</text><text x="125" y="186" font-size="20" fill="#9aa0b4">S1–S3</text></g>
+      <g class="frag"><line x1="245" y1="155" x2="300" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="305" y="90" width="260" height="130" rx="18" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="435" y="150">Mejorar</text><text x="435" y="186" font-size="20" fill="#9aa0b4">S4–S9</text></g>
+      <g class="frag"><line x1="570" y1="155" x2="625" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="630" y="90" width="230" height="130" rx="18" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="745" y="150">Segmentar</text><text x="745" y="186" font-size="20" fill="#9aa0b4">S10–S12</text></g>
+      <g class="frag"><line x1="865" y1="155" x2="920" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="925" y="90" width="230" height="130" rx="18" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="1040" y="150">Medir</text><text x="1040" y="186" font-size="20" fill="#9aa0b4">S14–S15</text></g>
+      <g class="frag"><line x1="1160" y1="155" x2="1215" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="1220" y="90" width="190" height="130" rx="18" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1315" y="150">Contar</text><text x="1315" y="186" font-size="20" fill="#9aa0b4">S16–S18</text></g>
+      <text x="125" y="275" font-size="20" fill="#EF476F">foto del frotis</text><text x="1315" y="275" font-size="20" fill="#06D6A0">conteo validado</text>
+    </g>
+  </svg>
+  <p class="frag">Cada práctica agrega <b>una función</b> a <code>mi_pipeline.py</code>. Hoy: <code class="dep">cargar()</code>.</p>
+</section>
+
+<!-- 6 Diagnóstico -->
+<section class="slide">
+  <h2>Diagnóstico rápido <span class="soft" style="font-size:30px">· 5 min, sin calificación</span></h2>
+  <ol style="font-size:30px;line-height:1.7;padding-left:40px">
+    <li>¿Cuántos valores distintos caben en 8 bits? <span class="reveal" data-a="2⁸ = 256 (de 0 a 255)">ver</span></li>
+    <li>Una señal de 50 Hz, ¿a qué frecuencia mínima se muestrea? <span class="reveal" data-a="Más de 100 Hz (Nyquist)">ver</span></li>
+    <li>¿Cuántos bytes son 16 bits? <span class="reveal" data-a="2 bytes">ver</span></li>
+    <li>En NumPy, <code>A.shape</code> da <code>(480, 640)</code>. ¿Cuántos elementos? <span class="reveal" data-a="307 200">ver</span></li>
+    <li>¿Los rayos X y la luz visible son la misma clase de onda? <span class="reveal" data-a="Sí: ondas electromagnéticas de distinta longitud">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 8 min -->
+<!-- 7 Modalidades -->
+<section class="slide">
+  <div class="kicker">1.1 Introducción a las imágenes médicas</div>
+  <h2>Cada modalidad mide una propiedad física distinta</h2>
+  <table>
+    <tr><th>Modalidad</th><th>Qué mide</th><th>Ve bien</th></tr>
+    <tr class="frag"><td>Radiografía / TC</td><td>atenuación de rayos X</td><td>hueso, pulmón</td></tr>
+    <tr class="frag"><td>Resonancia magnética</td><td>señal de protones en un campo magnético</td><td>tejido blando, cerebro</td></tr>
+    <tr class="frag"><td>Ultrasonido</td><td>eco de ondas mecánicas</td><td>feto, corazón, abdomen</td></tr>
+    <tr class="frag"><td>PET / gammagrafía</td><td>rayos gamma de un trazador</td><td>metabolismo, tumores</td></tr>
+    <tr class="frag"><td>Microscopía</td><td>luz visible absorbida o emitida</td><td>células, tejidos</td></tr>
+  </table>
+  <p class="frag soft">Anatómica (forma) contra funcional (qué hace el tejido): TC y RM vs PET.</p>
+</section>
+
+<!-- 8 Una imagen, muchos usos -->
+<section class="slide">
+  <div class="kicker">1.1 Introducción a las imágenes médicas</div>
+  <h2>El procesamiento sirve para ver, medir y decidir</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Mejorar</span><p>Contraste, ruido, nitidez para que el médico <b>vea</b>.</p><p class="soft mini">Ventana de TC, filtros de ultrasonido.</p></div>
+    <div class="col card vio"><span class="tag vio">Analizar</span><p>Separar y <b>medir</b> estructuras: área, volumen, conteo.</p><p class="soft mini">Volumen tumoral, conteo de células.</p></div>
+    <div class="col card ok"><span class="tag ok">Guardar y enviar</span><p>Comprimir sin perder lo <b>diagnóstico</b>.</p><p class="soft mini">PACS, telemedicina, DICOM.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> relaciona modalidades con su banda EM y di si son anatómicas o funcionales.</p></div>
+</section>
+
+<!-- tiempo: 8 min -->
+<!-- 9 Espectro teoría -->
+<section class="slide">
+  <div class="kicker">1.2 Espectro electromagnético y la luz</div>
+  <h2>Menor longitud de onda, más energía por fotón</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Toda la radiación EM viaja a $c\approx3\times10^8$ m/s.</li>
+        <li class="frag" style="list-style:none">$$c=\lambda f\qquad E=hf=\frac{hc}{\lambda}$$</li>
+        <li class="frag">Atajo: $E\,[\text{eV}]\approx\dfrac{1240}{\lambda\,[\text{nm}]}$</li>
+        <li class="frag">Rayos X y gamma <span class="acc">ionizan</span>: dosis limitada.</li>
+        <li class="frag">El <b>ultrasonido no es EM</b>: es onda mecánica.</li></ul>
+    </div>
+    <div class="col card">
+      <h3>Ejemplo</h3>
+      <p class="frag">Luz verde, $\lambda=550$ nm: $E=1240/550=$ <span class="dep">2.25 eV</span></p>
+      <p class="frag">Rayo X, $\lambda=0.1$ nm: $E=1240/0.1=$ <span class="dep">12 400 eV</span></p>
+      <p class="frag">Razón: <span class="dep">5500 veces</span> más energía. Por eso atraviesa el tejido.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Demo espectro -->
+<section class="slide" id="s-em">
+  <h2>Recórrelo: del PET a la resonancia</h2>
+  <canvas id="cv-em" width="1420" height="230"></canvas>
+  <div class="ctrl">$\lambda$ <input id="em-l" type="range" min="-130" max="10" value="-100"><b id="em-lv" style="min-width:200px"></b></div>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col card"><p class="mini">Banda: <b id="em-band" class="ind"></b></p><p class="mini">$f$ = <b id="em-f" class="dep"></b> &nbsp; $E$ = <b id="em-e" class="dep"></b></p></div>
+    <div class="col card" style="flex:1.6"><p class="mini">Uso biomédico: <b id="em-use" class="ok"></b></p></div>
+  </div>
+  <p class="soft mini frag">Reto: ubica la RM de 1.5 T (64 MHz) y el oxímetro (660 y 940 nm).</p>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> energía por fotón del oxímetro y de rayos X; frecuencia y $\lambda$ de una RM de 3 T.</p></div>
+</section>
+
+<!-- tiempo: 18 min -->
+<!-- 11 Formación -->
+<section class="slide">
+  <div class="kicker">1.3 Formación de una imagen digital</div>
+  <h2>Luz que llega al sensor → una función $f(x,y)$</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Imagen continua: $f(x,y)\ge 0$ en cada punto.</li>
+        <li class="frag">Con luz reflejada: $f=i(x,y)\,r(x,y)$, iluminación × reflectancia.</li>
+        <li class="frag">En rayos X, $r$ se cambia por <b>transmisión</b>: cuánto deja pasar el cuerpo.</li>
+        <li class="frag">El sensor es una rejilla: cada celda integra la luz en un área.</li></ul>
+    </div>
+    <div class="col card">
+      <svg viewBox="0 0 560 360" width="560" height="360">
+        <g font-size="22" fill="#e9ebf2">
+          <circle cx="60" cy="70" r="34" fill="none" stroke="#FFD166" stroke-width="4"/><text x="20" y="140" fill="#FFD166">fuente</text>
+          <line x1="95" y1="90" x2="220" y2="180" stroke="#FFD166" stroke-width="3" stroke-dasharray="8 6"/>
+          <ellipse cx="250" cy="200" rx="60" ry="40" fill="#2a2e3d" stroke="#EF476F" stroke-width="3"/><text x="215" y="270" fill="#EF476F">objeto</text>
+          <line x1="300" y1="185" x2="410" y2="130" stroke="#FFD166" stroke-width="3" stroke-dasharray="8 6"/>
+          <g stroke="#4CC9F0" stroke-width="2" fill="none"><rect x="420" y="60" width="120" height="140"/>
+          <path d="M450 60V200M480 60V200M510 60V200M420 95H540M420 130H540M420 165H540"/></g>
+          <text x="420" y="240" fill="#4CC9F0">sensor</text><text x="420" y="268" fill="#9aa0b4" font-size="18">rejilla M×N</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Muestreo y cuantización teoría -->
+<section class="slide">
+  <div class="kicker">1.3 Formación de una imagen digital</div>
+  <h2>Digitalizar = muestrear en el espacio + cuantizar la intensidad</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Muestreo</span>
+      <p>Cuántos píxeles: $M\times N$.</p><p>Define la <b>resolución espacial</b> (mm por píxel).</p><p class="soft mini">Pocos píxeles → «cuadritos», se pierden detalles finos.</p></div>
+    <div class="col card vio"><span class="tag vio">Cuantización</span>
+      <p>Cuántos niveles: $L=2^b$.</p><p>Define la <b>resolución en intensidad</b>.</p><p class="soft mini">Pocos bits → falsos contornos en zonas suaves.</p></div>
+  </div>
+  <p class="frag big">Una imagen digital es una matriz $M\times N$ de enteros de $0$ a $2^b-1$.</p>
+</section>
+
+<!-- 13 Demo muestreo y cuantización -->
+<section class="slide" id="s-sq">
+  <h2>Muévelo: menos píxeles, menos bits</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 520px"><canvas id="cv-sq" class="pix" width="512" height="512"></canvas></div>
+    <div class="col card" style="justify-content:center">
+      <div class="ctrl">Píxeles por lado <input id="sq-n" type="range" min="3" max="8" value="8"><b id="sq-nv"></b></div>
+      <div class="ctrl">Bits <input id="sq-b" type="range" min="1" max="8" value="8"><b id="sq-bv"></b></div>
+      <canvas id="cv-hist" width="640" height="200"></canvas>
+      <p class="mini">Tamaño: <b id="sq-size" class="dep"></b></p>
+      <p class="mini soft frag">¿Con cuántos bits aparecen falsos contornos en el cerebro?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Demo matriz -->
+<section class="slide" id="s-mat">
+  <h2>Pasa el cursor: debajo hay números</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 520px"><canvas id="cv-mat" class="pix" width="512" height="512" style="cursor:crosshair"></canvas></div>
+    <div class="col card" style="align-items:center">
+      <canvas id="cv-zoom" width="560" height="560"></canvas>
+      <p class="mini">Fila <b id="mt-r" class="ind"></b>, columna <b id="mt-c" class="ind"></b>: valor <b id="mt-v" class="dep"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Tamaño en bytes ejemplo -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿Cuánto pesa un estudio de TC?</h2>
+  <div class="row">
+    <div class="col">
+      <p>Cada corte: $512\times512$ píxeles, 12 bits guardados en 2 bytes. Estudio de 300 cortes.</p>
+      <ul><li class="frag">Píxeles por corte: $512\times512=262\,144$</li>
+        <li class="frag">Bytes por corte: $262\,144\times2=524\,288$ B $=$ <span class="dep">512 KiB</span></li>
+        <li class="frag">Estudio: $524\,288\times300=157\,286\,400$ B $=$ <span class="dep">150 MiB</span></li>
+        <li class="frag">Niveles posibles: $2^{12}=$ <span class="dep">4096</span></li></ul>
+    </div>
+    <div class="col card"><h3>Fórmula</h3><p class="big">$$\text{bytes}=\frac{M\,N\,b}{8}$$</p>
+      <p class="soft mini">KiB = 1024 B · MiB = 1024² B. Si $b=12$, en memoria se usan 16.</p></div>
+  </div>
+</section>
+
+<!-- 16 Del píxel al milímetro -->
+<section class="slide">
+  <div class="kicker">1.3 → 1.4 Del píxel al vóxel</div>
+  <h2>DICOM guarda los números y cuánto mide cada píxel</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>DICOM</b>: imagen + encabezado (paciente, equipo, geometría).</li>
+        <li class="frag"><code>PixelSpacing</code>: mm por píxel en fila y columna.</li>
+        <li class="frag"><code>SliceThickness</code>: grosor del corte → <span class="vio">vóxel</span>.</li>
+        <li class="frag"><code>BitsStored</code>: típicamente 12 en TC.</li></ul>
+    </div>
+    <div class="col card">
+      <h3>Ejemplo</h3>
+      <p class="frag">512 px con <code>PixelSpacing</code> 0.7 mm: campo de visión $512\times0.7=$ <span class="dep">358.4 mm</span></p>
+      <p class="frag">Nódulo de 15 px de ancho: $15\times0.7=$ <span class="dep">10.5 mm</span></p>
+      <p class="frag">Vóxel $0.7\times0.7\times1.25$ mm: <span class="dep">0.6125 mm³</span></p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> tamaño en bytes de 4 estudios y conversión de píxeles a mm.</p></div>
+</section>
+
+<!-- tiempo: 8 min -->
+<!-- 17 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Bytes de una imagen $1024\times1024$ en 8 bits. <span class="reveal" data-a="1 048 576 B = 1 MiB">ver</span></li>
+    <li>TC de 200 cortes $512\times512$ a 2 bytes por píxel. <span class="reveal" data-a="104 857 600 B = 100 MiB">ver</span></li>
+    <li>¿Cuántos niveles con 10 bits? ¿Valor máximo? <span class="reveal" data-a="1024 niveles; máximo 1023">ver</span></li>
+    <li><code>PixelSpacing</code> 0.5 mm. Una lesión mide 40 px. ¿Cuántos mm? <span class="reveal" data-a="20 mm">ver</span></li>
+    <li>¿Qué banda usa la termografía? ¿Y la RM? <span class="reveal" data-a="Infrarrojo; radiofrecuencia">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<!-- 18 Cierre de la clase -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Cada modalidad mide una propiedad física distinta.</li>
+    <li class="frag">Menor $\lambda$ → más energía: $E\approx1240/\lambda$ eV.</li>
+    <li class="frag">Digitalizar = <span class="ind">muestrear</span> ($M\times N$) + <span class="vio">cuantizar</span> ($2^b$ niveles).</li>
+    <li class="frag">Peso: $MNb/8$ bytes; tamaño real: píxeles × <code>PixelSpacing</code>.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> laboratorio P1. <b>Próxima semana:</b> vecinos, conectividad y distancias.</p></div>
+</section>
+
+<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- P1-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P1 · 3 h</div>
+  <h2>P1 · Introducción al PDI biomédico</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p>Representar una imagen médica como matriz y decidir la <b>resolución</b> y los <b>bits mínimos</b> para ver una estructura.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Cuenta de Google · Colab · celular con cámara · datos en el Drive del curso (radiografía de tórax, <code>CT_small.dcm</code>, corte de RM, fluorescencia).</p></div>
+    <div class="col card"><h3>Lo que necesitas saber de Colab</h3>
+      <ul class="mini" style="gap:8px"><li>Celda de código: <b>Shift + Enter</b> la ejecuta.</li>
+        <li>Monta tu Drive: <code>drive.mount('/content/drive')</code>.</li>
+        <li>Instala lo que falte: <code>!pip install pydicom</code>.</li>
+        <li>Lo que no guardes en Drive se borra al cerrar.</li></ul></div>
+  </div>
+</section>
+
+<!-- P1-b Concepto: indexado -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>En NumPy se indexa <code>img[fila, columna]</code>, no $(x,y)$</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 560px">
+      <svg viewBox="0 0 560 470" width="560" height="470">
+        <g font-size="22" fill="#e9ebf2" text-anchor="middle">
+          <g id="grid-ix"></g>
+          <text x="300" y="30" fill="#4CC9F0">columna c → (eje x)</text>
+          <text x="30" y="270" fill="#EF476F" transform="rotate(-90 30 270)">fila r → (eje y, hacia abajo)</text>
+        </g>
+      </svg>
+    </div>
+    <div class="col">
+      <ul class="mini"><li><code>img.shape</code> → <code>(filas, columnas)</code> = $(M, N)$.</li>
+        <li class="frag"><code>img[1, 3]</code> es la fila 1, columna 3 (resaltado).</li>
+        <li class="frag"><code>img[r:r+10, c:c+10]</code>: ventana de 10×10.</li>
+        <li class="frag"><code>img[::k, ::k]</code>: toma 1 de cada <i>k</i> píxeles (muestreo).</li>
+        <li class="frag"><code>dtype</code>: <code>uint8</code> (0–255), <code>int16</code> (DICOM), <code>float</code> (0–1).</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- P1-c Código base 1 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Cargar, ver números, muestrear y cuantizar</h2>
+<pre class="code">import numpy as np, matplotlib.pyplot as plt
+from skimage import io, img_as_ubyte
+
+img = img_as_ubyte(io.imread('rx_torax.png', as_gray=True))
+print(img.shape, img.dtype, img.min(), img.max())
+print(img[300:310, 400:410])            <span class="cm"># ventana 10×10 de números</span>
+
+def muestrear(img, k):                  <span class="cm"># 1 de cada k píxeles</span>
+    return img[::k, ::k]
+
+def cuantizar(img, b):                  <span class="cm"># de 8 bits a b bits</span>
+    paso = 256 // 2**b
+    return (img // paso) * paso
+
+plt.imshow(cuantizar(muestrear(img, 4), 3), cmap='gray'); plt.show()</pre>
+</section>
+
+<!-- P1-d Código base 2: DICOM -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Un DICOM trae la imagen y su geometría</h2>
+<pre class="code">import pydicom
+from pydicom.data import get_testdata_file
+
+ds = pydicom.dcmread(get_testdata_file('CT_small.dcm'))
+a  = ds.pixel_array                              <span class="cm"># int16</span>
+print(ds.Modality, a.shape, ds.BitsStored, ds.PixelSpacing, ds.SliceThickness)
+hu   = a * float(ds.RescaleSlope) + float(ds.RescaleIntercept)  <span class="cm"># unidades Hounsfield</span>
+img8 = ((a - a.min()) / (a.max() - a.min()) * 255).astype(np.uint8)
+fov  = a.shape[1] * float(ds.PixelSpacing[1])    <span class="cm"># mm</span></pre>
+  <p class="mini soft">Ojo: <code>PixelSpacing</code> es [fila, columna] en mm. <code>RescaleIntercept</code> convierte el valor guardado a HU.</p>
+</section>
+
+<!-- P1-e Pasos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · pasos</div>
+  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Radiografía: <code>shape</code>, <code>dtype</code>, ventana 10×10 y perfil de una fila</td><td>25 min</td></tr>
+    <tr><td>2</td><td>Figura 2×4: factores 1, 4, 8, 16 × bits 8 y 2; anota dónde se pierde la costilla</td><td>40 min</td></tr>
+    <tr><td>3</td><td>DICOM: modalidad, tamaño, bits, <code>PixelSpacing</code>, campo de visión, HU</td><td>35 min</td></tr>
+    <tr><td>4</td><td>Cuadro de modalidades: RX, RM, fluorescencia, foto propia (banda, tamaño, bits)</td><td>40 min</td></tr>
+    <tr><td>5</td><td>Conclusiones + <code>cargar(ruta)</code> en <code>mi_pipeline.py</code> del Drive</td><td>40 min</td></tr>
+  </table>
+</section>
+
+<!-- P1-f Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Laboratorio · resultados esperados</div>
+  <h2>Así deben salir tus números</h2>
+  <div class="row">
+    <div class="col card"><h3><code>CT_small.dcm</code></h3>
+      <table class="mini"><tr><td>Tamaño</td><td class="dep">128 × 128, int16</td></tr><tr><td>BitsStored</td><td class="dep">16</td></tr>
+        <tr><td>PixelSpacing</td><td class="dep">0.661 mm</td></tr><tr><td>Campo de visión</td><td class="dep">84.7 mm</td></tr>
+        <tr><td>Grosor de corte</td><td class="dep">5 mm</td></tr><tr><td>Rango en HU</td><td class="dep">−896 a 1167</td></tr></table></div>
+    <div class="col card"><h3>Radiografía 1024 × 1024 a 8 bits</h3>
+      <table class="mini"><tr><th>Factor k</th><th>Tamaño</th><th>KiB</th></tr>
+        <tr><td>1</td><td>1024²</td><td>1024</td></tr><tr><td>4</td><td>256²</td><td>64</td></tr><tr><td>8</td><td>128²</td><td>16</td></tr><tr><td>16</td><td>64²</td><td>4</td></tr></table>
+      <p class="mini soft"><code>MR_small.dcm</code>: 64 × 64, 0.3125 mm → 20 mm.</p></div>
+  </div>
+</section>
+
+<!-- P1-g Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Laboratorio · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li><code>imshow</code> sin <code>cmap='gray'</code>: sale en colores falsos.</li>
+        <li>Cuantizar un <code>float</code> 0–1 como si fuera 0–255.</li>
+        <li>Confundir <code>img[x, y]</code> con <code>img[fila, col]</code>.</li>
+        <li><code>uint8</code> se desborda: 250 + 10 = 4.</li>
+        <li>Subir fotos con datos del paciente: <b>anonimiza</b>.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto</span>
+      <p class="mini">Encuentra el menor tamaño y bits con los que aún ves las 3 «lesiones» del fantoma o una costilla. Justifica con la figura.</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Figura 2×4 · tabla «mínimo para ver X» · cuadro de modalidades · <code>cargar()</code> en el Drive.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+
+// Fantoma de Shepp-Logan modificado, valores 0..1
+const EL=[[1,.69,.92,0,0,0],[-.8,.6624,.874,0,-.0184,0],[-.2,.11,.31,.22,0,-18],[-.2,.16,.41,-.22,0,18],
+ [.1,.21,.25,0,.35,0],[.1,.046,.046,0,.1,0],[.1,.046,.046,0,-.1,0],[.1,.046,.023,-.08,-.605,0],[.1,.023,.023,0,-.606,0],[.1,.023,.046,.06,-.605,0]];
+function phantom(N){const P=new Float32Array(N*N);
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=(c+.5)/N*2-1,y=1-(r+.5)/N*2;let v=0;
+    for(const[A,a,b,x0,y0,ph]of EL){const t=ph*Math.PI/180,dx=x-x0,dy=y-y0,u=dx*Math.cos(t)+dy*Math.sin(t),w=-dx*Math.sin(t)+dy*Math.cos(t);if(u*u/(a*a)+w*w/(b*b)<=1)v+=A;}
+    P[r*N+c]=Math.max(0,Math.min(1,v));}return P;}
+// Ventana para que el tejido blando se vea (0.1..0.4 → 0..1) y ruido suave
+const P512=phantom(512);
+function win(v){return Math.max(0,Math.min(1,(v-0.05)/0.4));}
+function downs(src,S,N){const k=S/N,o=new Float32Array(N*N);for(let r=0;r<N;r++)for(let c=0;c<N;c++){let s=0;for(let i=0;i<k;i++)for(let j=0;j<k;j++)s+=src[(r*k+i)*S+c*k+j];o[r*N+c]=s/(k*k);}return o;}
+function blit(cv,img,N){const g=cv.getContext('2d'),t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const q=img[i];id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}tg.putImageData(id,0,0);g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+const W256=downs(P512,512,256).map(win);
+
+// Rejilla de indexado
+(function(){const g=$('grid-ix');let h='';for(let r=0;r<5;r++)for(let c=0;c<6;c++){const on=r===1&&c===3;
+  h+=`<rect x="${70+c*78}" y="${60+r*78}" width="74" height="74" rx="6" fill="${on?'#FFD16633':'#1c1f2b'}" stroke="${on?'#FFD166':'#2a2e3d'}" stroke-width="3"/><text x="${107+c*78}" y="${104+r*78}" font-size="18" fill="${on?'#FFD166':'#9aa0b4'}">${r},${c}</text>`;}g.innerHTML=h;})();
+
+// Gancho
+document.querySelectorAll('.hk').forEach(cv=>{const N=+cv.dataset.n;const d=downs(W256,256,N);blit(cv,d.map(v=>Math.round(v*255)),N);});
+
+// Muestreo y cuantización
+(function(){
+  const cv=$('cv-sq'),h=$('cv-hist'),hg=h.getContext('2d');
+  function draw(){const N=2**+$('sq-n').value,b=+$('sq-b').value,L=2**b;
+    $('sq-nv').textContent=N+' × '+N;$('sq-bv').textContent=b+' → '+L+' niveles';
+    const d=downs(W256,256,N),q=new Uint8ClampedArray(N*N),cnt=new Array(L).fill(0);
+    for(let i=0;i<N*N;i++){const k=Math.min(L-1,Math.floor(d[i]*L));cnt[k]++;q[i]=L>1?Math.round(k/(L-1)*255):0;}
+    blit(cv,q,N);
+    const by=N*N*b/8;$('sq-size').textContent=N+'·'+N+'·'+b+'/8 = '+(by>=1024?(by/1024).toFixed(1)+' KiB':by+' B');
+    hg.fillStyle=C.panel;hg.fillRect(0,0,640,200);const mx=Math.max(...cnt.slice(1),1),bw=600/L;
+    hg.fillStyle=C.soft;hg.font='16px Inter,sans-serif';hg.fillText('histograma (sin el fondo negro)',20,20);
+    hg.fillStyle=C.vio;cnt.forEach((n,k)=>{if(!k)return;const hh=Math.min(1,n/mx)*160;hg.fillRect(20+k*bw,190-hh,Math.max(3,bw-1),hh);});}
+  ['sq-n','sq-b'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// Matriz con lupa
+(function(){
+  const cv=$('cv-mat'),z=$('cv-zoom'),zg=z.getContext('2d'),N=64,img=downs(W256,256,N).map(v=>Math.round(v*255));blit(cv,img,N);
+  const g=cv.getContext('2d');let R=40,Cc=30;const base=document.createElement('canvas');base.width=base.height=512;base.getContext('2d').drawImage(cv,0,0);
+  function draw(){g.drawImage(base,0,0);g.strokeStyle=C.dep;g.lineWidth=3;g.strokeRect((Cc-3)*8,(R-3)*8,56,56);
+    zg.fillStyle=C.panel;zg.fillRect(0,0,560,560);const s=80;zg.font='bold 24px Inter,sans-serif';zg.textAlign='center';zg.textBaseline='middle';
+    for(let i=0;i<7;i++)for(let j=0;j<7;j++){const r=R-3+i,c=Cc-3+j;const v=(r>=0&&r<N&&c>=0&&c<N)?img[r*N+c]:0;
+      zg.fillStyle=`rgb(${v},${v},${v})`;zg.fillRect(j*s,i*s,s-2,s-2);zg.fillStyle=v>128?'#14161f':'#e9ebf2';zg.fillText(v,j*s+s/2,i*s+s/2);}
+    zg.strokeStyle=C.dep;zg.lineWidth=4;zg.strokeRect(3*s,3*s,s-2,s-2);
+    $('mt-r').textContent=R;$('mt-c').textContent=Cc;$('mt-v').textContent=img[R*N+Cc];}
+  cv.addEventListener('mousemove',e=>{const b=cv.getBoundingClientRect();Cc=Math.max(0,Math.min(N-1,Math.floor((e.clientX-b.left)/b.width*N)));R=Math.max(0,Math.min(N-1,Math.floor((e.clientY-b.top)/b.height*N)));draw();});
+  draw();
+})();
+
+// Espectro EM
+(function(){
+  const cv=$('cv-em'),g=cv.getContext('2d'),W=cv.width,lo=-13,hi=1,X=l=>40+(l-lo)/(hi-lo)*(W-80);
+  const B=[[-13,-11,'Gamma','#B392F0','PET, SPECT, gammagrafía'],[-11,-8,'Rayos X','#4CC9F0','radiografía, TC, mamografía, fluoroscopía'],
+   [-8,Math.log10(4e-7),'Ultravioleta','#7b6cf0','excitación en microscopía de fluorescencia'],[Math.log10(4e-7),Math.log10(7e-7),'Visible','#06D6A0','microscopía, endoscopía, dermatoscopía, fondo de ojo'],
+   [Math.log10(7e-7),-3,'Infrarrojo','#EF476F','termografía, oximetría (940 nm), OCT'],[-3,0,'Microondas','#f4a261','radar; imagen por microondas (investigación)'],[0,1,'Radio','#FFD166','resonancia magnética (RF de 64–128 MHz)']];
+  function fmt(v,u){const P=[[1e18,'E'],[1e15,'P'],[1e12,'T'],[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']];for(const[s,p]of P)if(v>=s*0.999)return(v/s).toPrecision(3)+' '+p+u;return v.toExponential(2)+' '+u;}
+  function draw(){const l=$('em-l').value/10,lam=10**l,f=3e8/lam,E=1239.84e-9/lam;
+    g.fillStyle=C.bg;g.fillRect(0,0,W,230);g.font='bold 19px Inter,sans-serif';g.textAlign='center';
+    let cur=B[0];B.forEach(b=>{g.fillStyle=b[3]+'55';g.fillRect(X(b[0]),70,X(b[1])-X(b[0]),70);g.fillStyle=b[3];if(X(b[1])-X(b[0])>60)g.fillText(b[2],(X(b[0])+X(b[1]))/2,112);if(l>=b[0]&&l<=b[1])cur=b;});
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';[[-12,'1 pm'],[-9,'1 nm'],[-6,'1 µm'],[-3,'1 mm'],[0,'1 m']].forEach(([v,t])=>{g.fillText(t,X(v),165);g.fillRect(X(v)-1,140,2,10);});
+    g.fillText('λ más corta → más energía',220,200);g.fillText('λ más larga → menos energía',W-240,200);
+    g.strokeStyle=C.txt;g.lineWidth=3;g.beginPath();const x0=X(l);g.moveTo(x0,40);g.lineTo(x0,150);g.stroke();
+    g.strokeStyle=cur[3];g.lineWidth=3;g.beginPath();const per=12+(l-lo)*6;for(let x=0;x<=W;x+=2){const y=22+14*Math.sin(2*Math.PI*x/per);x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+    $('em-lv').textContent=fmt(lam,'m');$('em-band').textContent=cur[2];$('em-f').textContent=fmt(f,'Hz');$('em-e').textContent=fmt(E,'eV');$('em-use').textContent=cur[4];}
+  $('em-l').addEventListener('input',draw);draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 16 · Modelos estocásticos: la célula β</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:19px;line-height:1.42;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 22px Inter,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #2a2e3d;background:#14161f;color:#e9ebf2;cursor:pointer}
+.btn.on{border-color:#4CC9F0;color:#4CC9F0}
+.ilus{display:inline-block;font-size:19px;font-weight:700;color:#B392F0;border:2px solid #B392F0;border-radius:999px;padding:1px 12px;margin-left:12px;letter-spacing:0;text-transform:none;vertical-align:middle;line-height:1.3}
+.src{font-size:19px;color:#9aa0b4}
+.ctrl.sm{font-size:21px;gap:10px}.ctrl.sm b{min-width:96px}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 16">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 16 · Unidad 4</div>
+  <h1>Canales que se abren<br><span class="dep">al azar</span>: la célula β</h1>
+  <div class="line"></div>
+  <h3>4.1 Modelo estocástico · 4.1.1 Modelado celular (4.1.1.1 Conceptual · 4.1.1.2 Matemático) · 4.1.2 Secreción de insulina · 4.1.3 Modelo markoviano</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Determinista contra estocástico</li><li>La célula β: modelo conceptual</li><li>Cadenas de Markov de 2 estados</li><li>Vesículas: proceso de Poisson</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>P10</b> (atrasada) Estocásticos celulares</li><li>Canales K<sub>ATP</sub> de Markov y vesículas</li><li>Exposición: de la compuerta de HH al canal</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Matriz de transición 2×2</li><li>Distribución estacionaria a mano</li><li>Probabilidades de Poisson</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana</div>
+  <h2>¿Glibenclamida a un paciente en ayuno?</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>Don Ramón (DM2) tomaba <b>glibenclamida</b> en casa.</p>
+      <ul><li class="frag">En la UCI está en ayuno: glucosa 4.5 mM (81 mg/dL).</li><li class="frag">Un familiar pregunta por qué no se la dan.</li><li class="frag">Las sulfonilureas cierran los canales K<sub>ATP</sub> de la célula β.</li></ul>
+      <p class="src">Caso <span class="ilus">ilustrativo</span></p>
+    </div>
+    <div class="col card ind frag">
+      <h3>La pregunta</h3>
+      <p>Si el fármaco cierra canales aunque la glucosa esté baja, ¿cuánta insulina secreta la célula?</p>
+      <p class="ok">Cada canal se abre y cierra <b>al azar</b>: necesitamos un modelo estocástico.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.1 Modelo estocástico</div>
+  <h2>Pocas moléculas, mucho azar</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:26px"><li class="frag">Determinista: el mismo inicio da la misma salida</li><li class="frag">Estocástico: la salida es una <b>variable aleatoria</b>; se reporta media y dispersión</li><li class="frag">Importa cuando hay pocos elementos: canales, vesículas, receptores</li><li class="frag">Con $n$ eventos, el ruido relativo cae como $1/\sqrt n$</li></ul>
+    </div>
+    <div class="col card ind frag">
+      <h3>Escala</h3>
+      <table style="font-size:23px"><tr><th>Elementos</th><th>CV ≈ $1/\sqrt n$</th></tr><tr><td>1 canal</td><td class="acc">100 %</td></tr><tr><td>100 canales</td><td class="dep">10 %</td></tr><tr><td>10⁶ células (islote, páncreas)</td><td class="ok">0.1 %</td></tr></table>
+      <p style="font-size:22px">El páncreas entero parece determinista; una célula, no.</p>
+      <p class="src">Cobelli y Carson, 2019, §5.7.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">4.1.1 Modelado celular · 4.1.1.1 Modelo conceptual</div>
+  <h2>De la glucosa a la vesícula en cinco pasos</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330"><g font-size="23" text-anchor="middle" fill="#e9ebf2">
+    <g class="frag"><rect x="10" y="90" width="230" height="140" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="125" y="150" fill="#4CC9F0">Glucosa entra</text><text x="125" y="185" font-size="20">GLUT2 → glucólisis</text></g>
+    <g class="frag"><path d="M245 160 H285" stroke="#9aa0b4" stroke-width="4"/><rect x="290" y="90" width="230" height="140" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="405" y="150" fill="#06D6A0">ATP / ADP ↑</text><text x="405" y="185" font-size="20">metabolismo</text></g>
+    <g class="frag"><path d="M525 160 H565" stroke="#9aa0b4" stroke-width="4"/><rect x="570" y="90" width="260" height="140" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="700" y="150" fill="#FFD166">K-ATP se cierra</text><text x="700" y="185" font-size="20">aquí actúa la sulfonilurea</text></g>
+    <g class="frag"><path d="M835 160 H875" stroke="#9aa0b4" stroke-width="4"/><rect x="880" y="90" width="250" height="140" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="1005" y="150" fill="#B392F0">Despolariza</text><text x="1005" y="185" font-size="20">entra Ca²⁺</text></g>
+    <g class="frag"><path d="M1135 160 H1175" stroke="#9aa0b4" stroke-width="4"/><rect x="1180" y="90" width="230" height="140" rx="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="1295" y="150" fill="#EF476F">Exocitosis</text><text x="1295" y="185" font-size="20">vesículas de insulina</text></g>
+    <text x="700" y="290" font-size="21" fill="#9aa0b4">Los pasos 3 y 5 son eventos discretos y al azar: canales y vesículas</text>
+  </g></svg>
+  <p class="src">Cobelli y Carson, 2019, §5.7.1.1 y §5.7.2.</p>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.1.1.2 Modelo matemático</div>
+  <h2>Un canal: dos estados y dos tasas</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center;justify-content:center">
+      <svg viewBox="0 0 560 220" width="560" height="220"><g font-size="26" text-anchor="middle" fill="#e9ebf2">
+        <circle cx="120" cy="110" r="70" fill="#EF476F" fill-opacity=".2" stroke="#EF476F" stroke-width="4"/><text x="120" y="120" fill="#EF476F">cerrado</text>
+        <circle cx="440" cy="110" r="70" fill="#06D6A0" fill-opacity=".2" stroke="#06D6A0" stroke-width="4"/><text x="440" y="120" fill="#06D6A0">abierto</text>
+        <path d="M200 80 Q280 30 360 80" fill="none" stroke="#e9ebf2" stroke-width="3"/><path d="M350 70 l12 12 l-16 4z" fill="#e9ebf2"/><text x="280" y="40">α</text>
+        <path d="M360 140 Q280 190 200 140" fill="none" stroke="#e9ebf2" stroke-width="3"/><path d="M210 150 l-12 -12 l16 -4z" fill="#e9ebf2"/><text x="280" y="200">β(G)</text>
+      </g></svg>
+    </div>
+    <div class="col">
+      <ul style="font-size:24px"><li class="frag">En $\Delta t$ chico: $P(\text{C}\to\text{A})=\alpha\Delta t$, $P(\text{A}\to\text{C})=\beta\Delta t$</li><li class="frag">El futuro depende solo del estado actual: <b>propiedad de Markov</b></li><li class="frag">Tiempo abierto: exponencial con media $1/\beta$</li><li class="frag">Más glucosa → más ATP → $\beta$ ↑ → menos tiempo abierto</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">4.1.3 Modelo markoviano</div>
+  <h2>La matriz de transición guarda todo el modelo</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\mathbf P=\begin{bmatrix}1-a & a\\ b & 1-b\end{bmatrix},\qquad \boldsymbol\pi_{k+1}=\boldsymbol\pi_k\mathbf P$$</p>
+      <ul style="font-size:24px"><li class="frag">Renglón = estado actual (C, A); cada renglón suma 1</li><li class="frag">Estacionaria: $\boldsymbol\pi=\boldsymbol\pi\mathbf P$ → $\pi_A=\dfrac{a}{a+b}$</li><li class="frag">$\mathbf P^k$: probabilidades a $k$ pasos</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Ejemplo · $\Delta t$ = 10 ms</h3>
+      <p style="font-size:23px">$\alpha$ = 1 s⁻¹ → $a$ = 0.01; con glucosa 8 mM, $\beta$ = 4.5 s⁻¹ → $b$ = 0.045</p>
+      <p style="font-size:23px"><b>1.</b> $\pi_A=0.01/0.055=$ <b class="dep">0.182</b></p>
+      <p style="font-size:23px"><b>2.</b> Abierto en promedio $\Delta t/b=$ <b class="ok">0.22 s</b></p>
+      <p style="font-size:23px"><b>3.</b> Cerrado al inicio, abierto a 2 pasos: $a(1-b)+(1-a)a=$ <b class="dep">0.0195</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide" id="s-mk">
+  <h2>Muévelo: de 1 canal ruidoso a muchos canales suaves</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-mk" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl sm">$\alpha$ <input id="mk-a" type="range" min="0.2" max="5" step="0.1" value="1"><b id="mk-av"></b></div>
+      <div class="ctrl sm">$\beta$ <input id="mk-b" type="range" min="0.2" max="10" step="0.1" value="4.5"><b id="mk-bv"></b></div>
+      <div class="ctrl sm">$N$ <input id="mk-n" type="range" min="0" max="3" step="0.25" value="0"><b id="mk-nv"></b></div>
+      <div class="btns"><span class="btn" id="mk-r">↺ todos cerrados</span></div>
+      <p style="font-size:22px">$\pi_A$ teórica <b class="ok" id="mk-p"></b><br>fracción abierta media <b class="dep" id="mk-m"></b></p>
+      <p class="src">Gris: $p(t)$ determinista</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">4.1.3 · Puente con la S15</div>
+  <h2>La compuerta de HH es el promedio de un canal de Markov</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:26px">Fracción $p$ de canales abiertos entre muchos:</p>
+      <p>$$\frac{dp}{dt}=\alpha\,(1-p)-\beta\,p$$</p>
+      <p class="frag" style="font-size:25px">¡Es la ecuación de $m$, $h$ y $n$! Con $\alpha(V)$, $\beta(V)$.</p>
+      <p class="frag" style="font-size:25px">Solución: $p(t)=\pi_A+(p_0-\pi_A)e^{-(\alpha+\beta)t}$, $\tau=1/(\alpha+\beta)$</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Dos miradas del mismo canal</h3>
+      <table style="font-size:23px"><tr><th></th><th>Markov</th><th>HH</th></tr><tr><td>Variable</td><td>estado de 1 canal</td><td>fracción $p$</td></tr><tr><td>Ecuación</td><td>$\mathbf P$, al azar</td><td>EDO</td></tr><tr><td>Vale si</td><td>siempre</td><td>$N$ grande</td></tr></table>
+      <p class="src">Cobelli y Carson, 2019, §5.7.3.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.1.1.2 · simular sin paso fijo</div>
+  <h2>Gillespie: sortear cuándo ocurre el siguiente evento</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:25px;line-height:1.6;padding-left:34px;margin:0"><li class="frag">Tasa total de eventos $k$ (p. ej. $\beta$ si está abierto)</li><li class="frag">Tiempo de espera $\tau=-\ln(u)/k$, con $u$ uniforme en (0, 1)</li><li class="frag">Elegir qué evento ocurre (proporcional a su tasa)</li><li class="frag">Avanzar $t\leftarrow t+\tau$ y repetir</li></ol>
+      <p class="src">Gillespie (1977, <i>J Phys Chem</i> 81:2340).</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Ejemplo</h3>
+      <p style="font-size:24px">Canal abierto, $\beta$ = 4.5 s⁻¹, sale $u$ = 0.5:</p>
+      <p style="font-size:24px">$\tau=\ln 2/4.5=$ <b class="dep">0.154 s</b> abierto</p>
+      <p style="font-size:23px">Exacto y sin $\Delta t$: ideal cuando los eventos son raros.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.1.2 Secreción de insulina</div>
+  <h2>Las vesículas se liberan como un proceso de Poisson</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$P(k\ \text{vesículas en}\ \Delta t)=\frac{(\lambda\Delta t)^k e^{-\lambda\Delta t}}{k!}$$</p>
+      <ul style="font-size:24px"><li class="frag">Media y varianza: $\lambda\Delta t$ (CV $=1/\sqrt{\lambda\Delta t}$)</li><li class="frag">$\lambda$ depende del Ca²⁺, es decir, de cuántos K<sub>ATP</sub> siguen abiertos</li><li class="frag">Primera fase: se vacía la poza lista; segunda: se rellena</li></ul>
+    </div>
+    <div class="col card ind frag">
+      <h3>De la célula al plasma</h3>
+      <p style="font-size:24px">Cada célula secreta a saltos; un islote suma miles.</p>
+      <p style="font-size:24px">El promedio reproduce la curva suave de 1.ª y 2.ª fase de la S3.</p>
+      <p class="src">Cobelli y Carson, 2019, §5.7.2 y §11.5.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · contar vesículas <span class="ilus">tasa ilustrativa</span></div>
+  <h2>Glucosa alta: λ ≈ 19 vesículas/s por célula</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> En 0.1 s esperamos $\lambda\Delta t=1.9$ vesículas</p>
+      <p class="frag"><b>2.</b> $P(0)=e^{-1.9}=$ <b class="dep">0.150</b>: 1 de cada 7 ventanas, nada</p>
+      <p class="frag"><b>3.</b> En 1 s: media 19, CV $=1/\sqrt{19}=$ <b class="acc">0.23</b></p>
+      <p class="frag"><b>4.</b> Promedio de 100 células: CV $=0.23/\sqrt{100}=$ <b class="ok">0.023</b></p>
+    </div>
+    <div class="col card dep frag">
+      <h3>La lección</h3>
+      <p style="font-size:25px">Cada célula es ruidosa, pero el páncreas promedia: el ruido cae como $1/\sqrt N$.</p>
+      <p style="font-size:24px">Por eso Bergman (determinista) funciona en plasma.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>$a$ = 0.02, $b$ = 0.08. ¿$\pi_A$? <span class="reveal" data-a="0.02/0.10 = 0.2">ver</span></li>
+    <li>Con $\Delta t$ = 10 ms y $b$ = 0.08, ¿tiempo medio abierto? <span class="reveal" data-a="10/0.08 = 125 ms">ver</span></li>
+    <li>$\lambda\Delta t$ = 3. ¿$P(0)$ y $P(2)$? <span class="reveal" data-a="e⁻³ = 0.050; 9e⁻³/2 = 0.224">ver</span></li>
+    <li>Una célula tiene CV = 0.24. ¿Cuántas células promediar para CV = 0.03? <span class="reveal" data-a="(0.24/0.03)² = 64">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>Armar $\mathbf P$ desde $\alpha$, $\beta$ y $\Delta t$</li><li>Estacionaria y $\mathbf P^2$ a mano</li><li>Tiempo de permanencia y Gillespie</li><li>Poisson y CV contra $N$</li><li>Efecto de la sulfonilurea en $\pi_A$</li></ul></div>
+    <div class="col card ind"><p style="font-size:26px">Antes del taller: repasa <code>np.random.default_rng</code>, <code>binomial</code> y <code>poisson</code>.</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P10 ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 10 (atrasada) · 2 h 30</div>
+  <h2>P10 · Diseño y simulación de modelos estocásticos celulares para la secreción de insulina</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: célula β con canales K<sub>ATP</sub> de Markov y vesículas (sulfonilurea)</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Simular canales y vesículas, obtener la curva dosis–respuesta a glucosa y explicar el riesgo de la sulfonilurea en ayuno.</p></div>
+    <div class="col card dep"><h3>POE · predice</h3>
+      <p style="font-size:27px">Con 1 célula, ¿la secreción es suave o a saltos? ¿Y con 100 células?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P10 · Concepto: el modelo de la práctica <span class="ilus">valores ilustrativos</span></div>
+  <h2>100 canales por célula y una tasa de liberación</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:25px">$$\beta(G)=9\,\frac{G^4}{G^4+8^4}+\beta_{SU},\qquad \alpha=1\ \text{s}^{-1}$$</p>
+      <p style="font-size:25px">$$\lambda=\frac{20}{1+e^{-(0.25-f)/0.04}}\ \text{vesículas/s}$$</p>
+      <ul style="font-size:23px"><li>$f$: fracción de canales abiertos (de 100)</li><li>Pocos abiertos ($f<0.25$) → despolariza → libera</li><li>Sulfonilurea: $\beta_{SU}$ = 4 s⁻¹ (cierra más)</li></ul>
+    </div>
+    <div class="col card dep"><h3>Teoría para comparar</h3>
+      <table style="font-size:22px"><tr><th>$G$ (mM)</th><th>$\pi_A$</th><th>$\lambda$ (ves/s)</th></tr>
+        <tr><td>4</td><td>0.654</td><td>0.0</td></tr><tr><td>6</td><td>0.316</td><td>3.2</td></tr><tr><td>8</td><td>0.182</td><td>16.9</td></tr><tr><td>10</td><td>0.135</td><td>18.9</td></tr><tr><td class="acc">4 + SU</td><td class="acc">0.181</td><td class="acc">17.0</td></tr></table>
+      <p style="font-size:21px">$\lambda$ evaluada en $f=\pi_A$ (límite de muchos canales).</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide" id="s-bc">
+  <h2>Muévelo: una célula β que secreta a saltos</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-bc" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:10px">
+      <div class="ctrl sm">glucosa <input id="bc-g" type="range" min="2" max="16" step="0.5" value="8"><b id="bc-gv"></b></div>
+      <div class="ctrl sm">células <input id="bc-n" type="range" min="0" max="2" step="0.25" value="0"><b id="bc-nv"></b></div>
+      <div class="btns"><span class="btn" id="bc-su">sulfonilurea: no</span><span class="btn" id="bc-r">↺ reiniciar</span></div>
+      <p style="font-size:22px">abiertos <b class="ok" id="bc-f"></b><br>secreción <b class="dep" id="bc-s"></b><br>CV por ventana de 1 s <b class="acc" id="bc-cv"></b></p>
+      <p class="src">Puntos de la membrana: verde abierto, rojo cerrado</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P10 · Concepto: el fármaco</div>
+  <h2>La sulfonilurea no lee la glucosa</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Mecanismo</h3>
+      <ul style="font-size:24px"><li>Se une a SUR1, la subunidad del K<sub>ATP</sub></li><li>Cierra el canal aunque falte ATP</li><li>En el modelo: suma $\beta_{SU}$ a $\beta(G)$</li></ul></div>
+    <div class="col card acc"><h3>Riesgo</h3>
+      <ul style="font-size:24px"><li>En ayuno la célula secreta como si hubiera comido</li><li>La insulina baja aún más la glucosa: hipoglucemia</li><li>Por eso en la UCI se cambia a insulina</li></ul>
+      <p class="src">Mecanismo descrito en cualquier texto de farmacología; magnitudes del modelo <span class="ilus">ilustrativas</span></p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P10 · Código base en Colab</div>
+  <h2>Canales binomiales y vesículas de Poisson</h2>
+  <div class="row">
+<pre class="code" style="flex:1.5;font-size:18px">rng = np.random.default_rng(0)
+beta = <span class="k">lambda</span> G, su=0: 9*G**4/(G**4 + 8**4) + su
+lam  = <span class="k">lambda</span> f: 20/(1 + np.exp(-(0.25 - f)/0.04))
+
+<span class="k">def</span> celulas(G, su=0, N=1, T=60, dt=0.01, Nch=100):
+    a, b = 1.0*dt, beta(G, su)*dt                  <span class="c"># matriz P</span>
+    n = np.full(N, int(Nch*a/(a+b)))               <span class="c"># inicia en π</span>
+    ves = np.zeros(N)
+    <span class="k">for</span> _ <span class="k">in</span> range(int(T/dt)):
+        n += rng.binomial(Nch-n, a) - rng.binomial(n, b)
+        ves += rng.poisson(lam(n/Nch)*dt)
+    <span class="k">return</span> ves/T                                    <span class="c"># vesículas/s de cada célula</span>
+
+P = np.array([[1-0.01, 0.01], [0.045, 1-0.045]])
+print(np.linalg.matrix_power(P, 500)[0])          <span class="c"># → estacionaria</span></pre>
+    <div class="col card" style="flex:.55"><ul style="font-size:22px"><li>Barre $G$ de 2 a 16 mM</li><li>CV con <code>T=1</code> y muchas repeticiones</li><li>Ajusta una Hill a la dosis–respuesta (S10)</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 105 min (lectura 5; el resto es trabajo en equipo) -->
+<section class="slide">
+  <div class="kicker">P10 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: Markov, Poisson, K<sub>ATP</sub>.</li>
+    <li><b>POE (15 min)</b>: 1 contra 100 células en el simulador.</li>
+    <li><b>Markov (30 min)</b>: $\mathbf P$, $\mathbf P^k$ y estacionaria contra simulación.</li>
+    <li><b>Dosis–respuesta (40 min)</b>: $G$ = 2–16 mM; CV contra $N$.</li>
+    <li><b>Reto (50 min)</b>: sulfonilurea en ayuno; ¿a qué glucosa equivale?</li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P10 · Resultados esperados <span class="ilus">modelo ilustrativo</span></div>
+  <h2>Así deben salir tus números</h2>
+  <div class="row">
+    <div class="col"><h3>Simulación de 60 s, 200 células</h3>
+      <table style="font-size:22px"><tr><th>Caso</th><th>abiertos</th><th>ves/s</th><th>CV entre células</th></tr>
+        <tr><td>$G$ = 4</td><td>0.65</td><td>0.0</td><td>—</td></tr>
+        <tr><td>$G$ = 7</td><td>0.23</td><td>11.9</td><td>0.047</td></tr>
+        <tr><td>$G$ = 10</td><td>0.14</td><td>18.6</td><td>0.027</td></tr>
+        <tr><td class="acc">$G$ = 4 + SU</td><td>0.18</td><td class="acc">16.2</td><td>0.035</td></tr></table>
+      <p style="font-size:21px">Varía ±5 % con la semilla. Umbral ≈ 6 mM; mitad del máximo ≈ 6.8 mM.</p></div>
+    <div class="col"><h3>Ruido contra número de células ($G$ = 10, 1 s)</h3>
+      <table style="font-size:22px"><tr><th>$N$</th><th>CV</th><th>$0.24/\sqrt N$</th></tr>
+        <tr><td>1</td><td>0.242</td><td>0.240</td></tr><tr><td>10</td><td>0.073</td><td>0.076</td></tr><tr><td>100</td><td>0.021</td><td>0.024</td></tr></table>
+      <p style="font-size:21px">$\mathbf P^{500}$ → (0.818, 0.182).</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P10 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:23px"><li>$\Delta t$ grande: $\beta\Delta t$ debe ser ≪ 1</li><li>Renglones de $\mathbf P$ que no suman 1</li><li>Confundir $\pi_A$ con $a$</li><li>Misma semilla en todas las células</li><li>Concluir con una sola corrida</li></ul></div>
+    <div class="col card ok"><h3>Reto</h3>
+      <p style="font-size:23px">Con sulfonilurea y glucosa de 4 mM, ¿a qué glucosa sin fármaco equivale la secreción? ¿Qué le pasaría a Ramón en ayuno? <span class="reveal" data-a="≈ 8 mM: secreta como si hubiera comido; la insulina baja la glucosa de ayuno → hipoglucemia">ver</span></p>
+      <h3>Entregable</h3>
+      <p style="font-size:23px">Matriz $\mathbf P$ y su estacionaria, curva dosis–respuesta con barras de error y análisis del fármaco.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min (cierre del taller) -->
+<section class="slide">
+  <div class="kicker">Cierre del taller · 30 min</div>
+  <h2>Exposición: de la compuerta de HH al canal de Markov</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Exposición (20 min)</h3>
+      <ul style="font-size:24px"><li>Cada equipo, 3 min</li><li>Misma ecuación $\dot p=\alpha(1-p)-\beta p$, dos lecturas</li><li>¿Cuándo basta la EDO y cuándo hace falta el azar?</li></ul></div>
+    <div class="col card ind"><h3>Boleto de salida (10 min)</h3>
+      <p style="font-size:25px">Escribe la matriz $\mathbf P$ de un canal con $\alpha$ = 2 s⁻¹, $\beta$ = 6 s⁻¹, $\Delta t$ = 5 ms y su $\pi_A$.</p>
+      <p style="font-size:22px"><span class="reveal" data-a="a = 0.01, b = 0.03; π_A = 0.25">ver</span></p></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Estocástico: la salida es aleatoria; reporta media y CV.</li>
+    <li class="frag">Markov de 2 estados: $\pi_A=a/(a+b)$; permanencia media $1/\beta$.</li>
+    <li class="frag">El promedio de muchos canales es la compuerta de HH.</li>
+    <li class="frag">Vesículas: Poisson; el ruido cae como $1/\sqrt N$.</li>
+    <li class="frag">La sulfonilurea cierra K<sub>ATP</sub> sin importar la glucosa.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> Unidad 5. ¿Se puede «ver» el hígado de Ramón midiendo solo su plasma? Identificabilidad.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const FNT='22px Inter,sans-serif';
+function frame(g,x0,y0,w,h,xl,yl){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();g.fillStyle=C.soft;g.font=FNT;g.fillText(xl,x0+w-110,y0+h+50);g.fillText(yl,x0+6,y0-10);}
+function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+function rng(s){return ()=>{s=(s*16807)%2147483647;return s/2147483647;};}
+function poisson(r,l){if(l<=0)return 0;const L=Math.exp(-l);let k=0,p=1;do{k++;p*=r();}while(p>L);return k-1;}
+
+// --- Markov: canales
+(function(){
+  const cv=$('cv-mk'),g=cv.getContext('2d'),W=cv.width,H=cv.height,dt=0.01,TT=6;let st=[],tr=[],k=0,run=false,r=rng(11);
+  function N(){return Math.round(Math.pow(10,+$('mk-n').value));}
+  function reset(){st=new Array(N()).fill(0);tr=[];k=0;}
+  function step(){const a=+$('mk-a').value*dt,b=+$('mk-b').value*dt;let o=0;for(let i=0;i<st.length;i++){if(st[i]){if(r()<b)st[i]=0;}else if(r()<a)st[i]=1;o+=st[i];}tr.push(o/st.length);k++;if(tr.length>TT/dt){reset();}}
+  function draw(){const al=+$('mk-a').value,be=+$('mk-b').value,pi=al/(al+be);
+    $('mk-av').textContent=al.toFixed(1)+' s⁻¹';$('mk-bv').textContent=be.toFixed(1)+' s⁻¹';$('mk-nv').textContent=st.length;$('mk-p').textContent=pi.toFixed(3);
+    const half=tr.slice(Math.floor(tr.length/3));$('mk-m').textContent=half.length?(half.reduce((s,v)=>s+v,0)/half.length).toFixed(3):'—';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const n=Math.min(st.length,100),cols=25;
+    for(let i=0;i<n;i++){g.fillStyle=st[i]?C.ok:C.acc+'88';g.fillRect(100+(i%cols)*34,20+Math.floor(i/cols)*30,26,22);}
+    g.fillStyle=C.soft;g.font=FNT;g.fillText(st.length>100?'(se muestran 100 de '+st.length+')':'canales',100+cols*34-260,152);
+    const x0=100,w=880,y0=190,h=280,X=t=>x0+t/TT*w,Y=v=>y0+h-v*h;frame(g,x0,y0,w,h,'t (s)','fracción abierta');
+    g.fillStyle=C.soft;[0,0.5,1].forEach(v=>g.fillText(v,x0-44,Y(v)+7));[0,2,4,6].forEach(t=>g.fillText(t,X(t)-8,y0+h+26));
+    const det=[];for(let t=0;t<=TT;t+=0.05)det.push([X(t),Y(pi*(1-Math.exp(-(al+be)*t)))]);line(g,det,C.soft,3);
+    line(g,tr.map((v,i)=>[X(i*dt),Y(v)]),C.dep,st.length>1?3:2);
+  }
+  function loop(){if(!$('s-mk').classList.contains('on')){run=false;return;}for(let q=0;q<3;q++)step();draw();requestAnimationFrame(loop);}
+  ['mk-a','mk-b'].forEach(i=>$(i).addEventListener('input',()=>{reset();for(let q=0;q<300;q++)step();draw();}));
+  $('mk-n').addEventListener('input',()=>{reset();for(let q=0;q<300;q++)step();draw();});
+  $('mk-r').addEventListener('click',()=>{reset();draw();});
+  reset();for(let q=0;q<450;q++)step();draw();
+  $('s-mk').addEventListener('enter',()=>{if(!run&&!location.search.includes('pdf')){run=true;reset();requestAnimationFrame(loop);}});
+})();
+
+// --- Célula β
+(function(){
+  const cv=$('cv-bc'),g=cv.getContext('2d'),W=cv.width,H=cv.height,dt=0.01,Nch=100;let su=0,cells=[],hist=[],binAcc=0,binT=0,ves=[],fus=[],k=0,run=false,r=rng(5),wins=[],winAcc=[],winT=0;
+  const beta=G=>9*Math.pow(G,4)/(Math.pow(G,4)+4096)+su,lam=f=>20/(1+Math.exp(-(0.25-f)/0.04));
+  function NC(){return Math.round(Math.pow(10,+$('bc-n').value));}
+  function reset(){const G=+$('bc-g').value,pi=1/(1+beta(G));cells=[];for(let c=0;c<NC();c++){const s=[];for(let i=0;i<Nch;i++)s.push(r()<pi?1:0);cells.push(s);}
+    hist=[];binAcc=0;binT=0;wins=[];winAcc=new Array(NC()).fill(0);winT=0;ves=[];for(let i=0;i<40;i++)ves.push([r(),r()]);fus=[];}
+  function step(){const G=+$('bc-g').value,a=dt,b=beta(G)*dt;let rel0=0;
+    cells.forEach((s,c)=>{let o=0;for(let i=0;i<Nch;i++){if(s[i]){if(r()<b)s[i]=0;}else if(r()<a)s[i]=1;o+=s[i];}const nv=poisson(r,lam(o/Nch)*dt);winAcc[c]+=nv;if(c===0)rel0+=nv;binAcc+=nv;});
+    for(let q=0;q<rel0;q++){fus.push([r()*6.283,1]);if(ves.length)ves.pop();}if(ves.length<40&&r()<0.3)ves.push([r(),r()]);
+    binT+=dt;if(binT>=0.25-1e-9){hist.push(binAcc/cells.length/0.25);binAcc=0;binT=0;if(hist.length>40)hist.shift();}
+    winT+=dt;if(winT>=1-1e-9){const m=winAcc.reduce((x,y)=>x+y,0)/winAcc.length;wins.push(m);if(wins.length>30)wins.shift();winAcc=new Array(cells.length).fill(0);winT=0;}}
+  function draw(){const G=+$('bc-g').value;$('bc-gv').textContent=G.toFixed(1)+' mM';$('bc-nv').textContent=cells.length;
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const cx=200,cy=250,R=150,s=cells[0];let o=0;s.forEach(v=>o+=v);
+    g.fillStyle=C.ind+'18';g.strokeStyle=C.soft;g.lineWidth=4;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();g.stroke();
+    for(let i=0;i<Nch;i++){const t=i/Nch*6.283;g.fillStyle=s[i]?C.ok:C.acc;g.beginPath();g.arc(cx+R*Math.cos(t),cy+R*Math.sin(t),5,0,7);g.fill();}
+    g.fillStyle=C.dep;ves.forEach(v=>{const rr=Math.sqrt(v[0])*(R-35),t=v[1]*6.283;g.beginPath();g.arc(cx+rr*Math.cos(t),cy+rr*Math.sin(t),7,0,7);g.fill();});
+    fus=fus.filter(f=>f[1]>0);fus.forEach(f=>{g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();g.arc(cx+(R+12)*Math.cos(f[0]),cy+(R+12)*Math.sin(f[0]),10+20*(1-f[1]),0,7);g.stroke();f[1]-=0.05;});
+    g.fillStyle=C.txt;g.font=FNT;g.fillText('célula 1',cx-40,cy+R+46);g.fillText(G.toFixed(1)+' mM',cx-40,cy+8);
+    const x0=470,w=520,y0=30,h=190,Y=v=>y0+h-v/30*h;frame(g,x0,y0,w,h,'','ves/s (promedio)');g.fillStyle=C.soft;[0,15,30].forEach(v=>g.fillText(v,x0-40,Y(v)+7));
+    g.fillStyle=C.dep+'cc';hist.forEach((v,i)=>{g.fillRect(x0+4+i*w/40,Y(Math.min(v,30)),w/40-3,y0+h-Y(Math.min(v,30)));});
+    const y1=300,h1=180,X1=x=>x0+(x-2)/14*w,Y1=v=>y1+h1-v/20*h1;frame(g,x0,y1,w,h1,'G (mM)','dosis–respuesta');[2,6,10,14].forEach(x=>g.fillText(x,X1(x)-10,y1+h1+26));
+    const cur=[];for(let x=2;x<=16;x+=0.1)cur.push([X1(x),Y1(lam(1/(1+9*Math.pow(x,4)/(Math.pow(x,4)+4096))))]);line(g,cur,C.soft,2.5);
+    if(su){const c2=[];for(let x=2;x<=16;x+=0.1)c2.push([X1(x),Y1(lam(1/(1+beta(x))))]);line(g,c2,C.acc,3);}
+    const pm=lam(1/(1+beta(G)));g.fillStyle=C.dep;g.beginPath();g.arc(X1(G),Y1(pm),9,0,7);g.fill();
+    $('bc-f').textContent=(o/Nch).toFixed(2)+' (π = '+(1/(1+beta(G))).toFixed(2)+')';
+    const mw=wins.length?wins.reduce((x,y)=>x+y,0)/wins.length:0;$('bc-s').textContent=mw.toFixed(1)+' ves/s';
+    if(wins.length>2&&mw>0){const sd=Math.sqrt(wins.reduce((x,y)=>x+(y-mw)*(y-mw),0)/(wins.length-1));$('bc-cv').textContent=(sd/mw).toFixed(3);}else $('bc-cv').textContent='—';}
+  function loop(){if(!$('s-bc').classList.contains('on')){run=false;return;}for(let q=0;q<3;q++)step();draw();requestAnimationFrame(loop);}
+  function pre(){reset();for(let q=0;q<1200;q++)step();draw();}
+  $('bc-g').addEventListener('input',pre);$('bc-n').addEventListener('input',pre);$('bc-r').addEventListener('click',pre);
+  $('bc-su').addEventListener('click',()=>{su=su?0:4;$('bc-su').textContent='sulfonilurea: '+(su?'sí':'no');$('bc-su').classList.toggle('on',!!su);pre();});
+  pre();
+  $('s-bc').addEventListener('enter',()=>{if(!run&&!location.search.includes('pdf')){run=true;requestAnimationFrame(loop);}});
+})();
+</script>
+</body>
+</html>

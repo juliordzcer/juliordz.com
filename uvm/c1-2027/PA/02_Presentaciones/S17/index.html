@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 17 · Comunicación serial e integración: la ESP32 habla con Python</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 17">
+<div id="stage">
+<!-- ===================== CLASE 1 h ===================== -->
+<!-- tiempo: 10 min · Apertura -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 17 · Unidad 5</div>
+  <h1>La ESP32 <span class="ind">habla</span><br>con Python</h1>
+  <div class="line"></div>
+  <h3>Comunicación serial · Protocolo de texto · pyserial · Gráfica en vivo · Pruebas de integración · N6</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Comunicación serial: UART, baudios, tramas</li><li>Bytes, líneas y un protocolo propio</li><li>Integración sin congelar la ventana; pruebas</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li>LM35 (o potenciómetro) en la ESP32</li><li><code>pyserial</code> desde la consola</li><li><b>N6</b> ESP32 + Python</li><li>Entregable: monitor en tiempo real</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Tiempos de una trama</li><li>Interpretar líneas y bytes</li><li>Retraso acumulado del sondeo</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 16</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>¿Qué devuelve <code>asksaveasfilename</code> si el usuario cancela? <span class="reveal" data-a='"" (cadena vacía)'>ver</span></li>
+    <li>¿Qué hace <code>self.after(200, f)</code>? <span class="reveal" data-a="pide a mainloop llamar f dentro de 200 ms, sin bloquear">ver</span></li>
+    <li>Gráfica dentro de Tkinter: ¿qué dos clases? <span class="reveal" data-a="Figure y FigureCanvasTkAgg">ver</span></li>
+    <li>Cuenta ideal del ADC para 1.65 V <span class="reveal" data-a="2048">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Caso</div>
+  <h2>El monitor marcó «3.0 °C» y luego se quedó 36 s atrasado</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Lo que vio la enfermera</h3><ul class="mini">
+      <li>Lecturas normales: 36.8, 36.9 …</li>
+      <li class="frag">De pronto un <b>3.0 °C</b> que nadie midió.</li>
+      <li class="frag">Al minuto, la fiebre aparecía en pantalla <b>36 s</b> tarde.</li>
+      <li class="frag">Al cerrar y abrir, «puerto ocupado».</li></ul></div>
+    <div class="col card ok"><h3>Tres causas que veremos</h3><ul class="mini">
+      <li class="frag">Leyó media línea: <code>"T,3"</code> → 3.0.</li>
+      <li class="frag">Leía una línea por ciclo y llegaban cinco: la cola creció.</li>
+      <li class="frag">No cerraba el puerto al salir.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 50 min · Comunicación serial e integración -->
+<section class="slide">
+  <div class="kicker">Comunicación serial</div>
+  <h2>Serial: un bit detrás de otro por un solo cable</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><svg viewBox="0 0 640 380" width="640" height="380">
+      <g font-size="20" fill="#e9ebf2" text-anchor="middle" stroke-width="4">
+        <rect x="20" y="60" width="170" height="240" rx="14" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="105" y="100">ESP32</text>
+        <text x="160" y="160" font-size="17">TX</text><text x="160" y="230" font-size="17">RX</text><text x="150" y="285" font-size="17">GND</text>
+        <rect x="250" y="60" width="150" height="240" rx="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="325" y="95" font-size="18">CP2102</text><text x="325" y="120" font-size="16" fill="#9aa0b4">o CH340</text>
+        <path d="M190 155 H250" stroke="#06D6A0"/><path d="M250 225 H190" stroke="#4CC9F0"/><path d="M190 280 H250" stroke="#9aa0b4"/>
+        <text x="325" y="190" font-size="16" fill="#9aa0b4">UART ↔ USB</text>
+        <path d="M400 180 H460" stroke="#e9ebf2"/><text x="430" y="168" font-size="15" fill="#9aa0b4">USB</text>
+        <rect x="460" y="90" width="160" height="180" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="540" y="135">PC</text><text x="540" y="175" font-size="17" fill="#4CC9F0">COM3</text><text x="540" y="205" font-size="16" fill="#9aa0b4">/dev/ttyUSB0</text><text x="540" y="240" font-size="16" fill="#9aa0b4">pyserial</text>
+      </g></svg></div>
+    <div class="col"><ul class="mini">
+      <li><b>UART</b>: TX de uno va al RX del otro; tierra común.</li>
+      <li class="frag">Sin reloj compartido: los dos acuerdan la velocidad (<b>baudios</b>).</li>
+      <li class="frag">El chip junto al USB convierte UART en un puerto «COM».</li>
+      <li class="frag">Un solo programa abre el puerto a la vez.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Comunicación serial</div>
+  <h2>La trama 8N1: 10 bits por cada byte</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><svg viewBox="0 0 700 250" width="700" height="250">
+      <g font-size="17" fill="#e9ebf2" text-anchor="middle">
+        <path d="M20 60 H70 V160 H250 V60 H310 V160 H370 V60 H430 V160 H490 V60 H550 V160 H610 V60 H680" stroke="#FFD166" stroke-width="4" fill="none"/>
+        <text x="100" y="195" fill="#EF476F">inicio</text><text x="160" y="195">b0</text><text x="220" y="195">b1</text><text x="280" y="195">b2</text><text x="340" y="195">b3</text><text x="400" y="195">b4</text><text x="460" y="195">b5</text><text x="520" y="195">b6</text><text x="580" y="195">b7</text><text x="645" y="195" fill="#06D6A0">fin</text>
+        <text x="35" y="45" fill="#9aa0b4">reposo</text><text x="350" y="235" fill="#9aa0b4">'T' = 0x54 = 01010100 · se manda primero el bit menos significativo</text>
+      </g></svg></div>
+    <div class="col"><ul class="mini">
+      <li>8 datos, <b>N</b>inguna paridad, 1 bit de fin.</li>
+      <li class="frag">A 115 200 baudios: $10/115200 = 0.087$ ms por byte.</li>
+      <li class="frag">Baudios distintos en cada lado → símbolos raros.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-uart">
+  <h2>Tócalo: escribe un texto y mira la señal en el cable TX</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="ua-cv" width="980" height="420"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <label class="ctrl">texto <input id="ua-txt" class="inp" style="width:200px;font-family:monospace" value="T,36.8"></label>
+      <label class="ctrl">baudios <select id="ua-b" class="inp" style="width:170px"><option>9600</option><option selected>115200</option></select></label>
+      <label class="ctrl"><input type="checkbox" id="ua-nl" checked> <code>println</code> (+ \r\n)</label>
+      <label class="ctrl">byte <input type="range" id="ua-k" min="0" max="7" step="1" value="0"><b id="ua-kv"></b></label>
+      <p class="mini" id="ua-info"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Bytes y texto</div>
+  <h2>Por el cable viajan bytes; Python los vuelve texto</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="py sm">
+linea = b"T,36.8\r\n"          # lo que da readline()
+texto = linea.decode("ascii")  # 'T,36.8\r\n'
+texto.strip()                  # 'T,36.8'
+etiqueta, valor = texto.strip().split(",")
+float(valor)                   # 36.8
+
+ser.write(b"1")                # enviar: bytes
+ser.write("1".encode())        # igual</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>b"..."</code>: tipo <code>bytes</code>, no <code>str</code>.</li>
+      <li class="frag"><code>Serial.println</code> termina con <code>\r\n</code>: <code>strip()</code> lo quita.</li>
+      <li class="frag"><code>decode</code> falla con basura (<code>\xff</code>) → <code>UnicodeDecodeError</code>.</li>
+      <li class="frag"><code>write("1")</code> sin <code>b</code> → <code>TypeError</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Protocolo</div>
+  <h2>Un protocolo de texto: reglas que firman los dos lados</h2>
+  <div class="row">
+    <div class="col card ind"><h3>ESP32 → PC</h3><pre class="out sm">
+T,36.8\r\n
+T,36.9\r\n
+P,72\r\n</pre><ul class="mini"><li><code>P</code>: pulso (reto)</li><li>Una lectura por línea</li><li>Etiqueta, coma, valor</li><li>Unidad fija: °C con 1 decimal</li></ul></div>
+    <div class="col card ok"><h3>PC → ESP32</h3><pre class="out sm">
+1   enciende el LED
+0   apaga el LED</pre><ul class="mini"><li>Un carácter por orden</li><li>Lo que no se entiende se ignora</li></ul></div>
+    <div class="col card dep"><h3>Por qué texto</h3><ul class="mini"><li>Se lee en el monitor serie</li><li>Se depura sin Python</li><li>Fácil de extender: nuevas etiquetas</li><li>Costo: más bytes que binario</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">pyserial</div>
+  <h2><code>pyserial</code>: abrir, leer, escribir, cerrar</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="py xs">
+import serial, time
+from serial.tools import list_ports
+
+print([p.device for p in list_ports.comports()])   # ['COM3']
+
+with serial.Serial("COM3", 115200, timeout=1) as s:
+    time.sleep(2)              # la ESP32 puede reiniciarse al abrir
+    s.reset_input_buffer()     # descarta los mensajes de arranque
+    for _ in range(5):
+        print(s.readline())    # espera hasta '\n' o 1 s
+    s.write(b"1")              # LED encendido</pre>
+      <pre class="out xs frag">
+b'T,36.8\r\n'
+b'T,36.9\r\n' …</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>pip install pyserial</code>, pero se importa como <code>serial</code>.</li>
+      <li class="frag"><code>timeout=1</code>: <code>readline</code> espera hasta 1 s; puede devolver media línea.</li>
+      <li class="frag"><code>timeout=0</code>: nunca espera.</li>
+      <li class="frag"><code>with</code> cierra el puerto aunque haya error.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Interpretar</div>
+  <h2>Una función pura convierte una línea en un número</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py xs">
+def interpretar(linea):
+    """b'T,36.8\r' -> 36.8; None si no es una lectura válida."""
+    try:
+        etiqueta, valor = linea.decode("ascii").strip().split(",")
+        return float(valor) if etiqueta == "T" else None
+    except (UnicodeDecodeError, ValueError):
+        return None</pre>
+      <pre class="py xs" style="margin-top:12px">
+def test_interpretar():
+    assert interpretar(b"T,36.8\r") == 36.8
+    assert interpretar(b"ESP32 lista\r") is None
+    assert interpretar(b"T,3\xff") is None
+    assert interpretar(b"P,72\r") is None</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Desempaquetar en dos falla si no hay exactamente una coma.</li>
+      <li class="frag">Nunca truena: la basura se ignora.</li>
+      <li class="frag acc">Pero <code>interpretar(b"T,3")</code> → <b>3.0</b>: media línea parece válida.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-trozos">
+  <h2>Tócalo: los bytes llegan en pedazos</h2>
+  <div class="row">
+    <div class="col card" style="gap:12px;flex:.9">
+      <p class="lbl">Lo que manda la ESP32 (cada 500 ms)</p><pre class="out xs" id="tz-src" style="white-space:pre-wrap;min-height:60px"></pre>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="tz-go">Llega un pedazo ▸</button><button class="btn acc" id="tz-rs">Reiniciar</button></div>
+      <label class="ctrl"><select id="tz-m" class="inp" style="width:420px"><option value="ing">ingenuo: interpretar(lo que llegó)</option><option value="buf" selected>con búfer: solo líneas completas</option></select></label>
+      <p class="lbl">pedazo que entregó <code>read(in_waiting)</code></p><pre class="out xs" id="tz-ch" style="min-height:40px;white-space:pre-wrap"></pre>
+    </div>
+    <div class="col" style="gap:10px">
+      <p class="lbl">búfer pendiente (<code>self.buf</code>)</p><pre class="py xs" id="tz-buf" style="min-height:40px;white-space:pre-wrap"></pre>
+      <p class="lbl">lecturas entregadas a la gráfica</p><pre class="out sm" id="tz-out" style="min-height:240px;white-space:pre-wrap"></pre>
+      <p class="mini" id="tz-msg"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Búfer de líneas</div>
+  <h2>Guardar el pedazo incompleto para la próxima vuelta</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><pre class="py xs" style="font-size:16.5px">
+class SensorSerial:
+    def __init__(self, puerto, baudios=115200):
+        self.ser = serial.serial_for_url(puerto, baudios,
+                                         timeout=0)
+        self.buf = b""
+
+    def lecturas(self):
+        """Lecturas completas ya recibidas, sin esperar."""
+        self.buf += self.ser.read(self.ser.in_waiting)
+        *lineas, self.buf = self.buf.split(b"\n")
+        return [t for t in map(interpretar, lineas)
+                if t is not None]</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>serial_for_url</code>: acepta <code>"COM3"</code> y también <code>"loop://"</code> para pruebas.</li>
+      <li class="frag"><code>in_waiting</code>: bytes que ya están en la PC.</li>
+      <li class="frag"><code>split(b"\n")</code>: el último trozo es lo incompleto (o <code>b""</code>).</li>
+      <li class="frag"><code>*lineas, self.buf = …</code>: todo menos el último, y el último.</li>
+      <li class="frag">Probado: <code>"…T,36.8\r\nT,3"</code> → <code>[36.8]</code>, búfer <code>b"T,3"</code>; luego <code>"6.9\r\n…"</code> → 36.9.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Integración con la ventana</div>
+  <h2>Leer sin congelar: <code>after</code> en lugar de <code>while True</code></h2>
+  <div class="row">
+    <div class="col card acc"><h3>Congela</h3><pre class="py xs">
+def leer(self):
+    while True:
+        linea = self.ser.readline()
+        ...           # mainloop nunca vuelve</pre></div>
+    <div class="col card ok"><h3>Fluye</h3><pre class="py xs">
+def sondear(self):
+    for t in self.sensor.lecturas():
+        self.datos.append(t)
+    self.redibujar()
+    self.after(200, self.sondear)</pre></div>
+  </div>
+  <ul class="mini" style="margin-top:14px">
+    <li class="frag">Cada 200 ms: toma <b>todas</b> las lecturas pendientes y regresa.</li>
+    <li class="frag"><code>deque(maxlen=120)</code>: guarda solo las últimas 120 (60 s a 2 Hz).</li>
+    <li class="frag">Alternativa: un hilo lee y pasa datos con <code>queue.Queue</code>; Tkinter solo en el hilo principal.</li>
+  </ul>
+</section>
+
+<section class="slide" id="s-sondeo">
+  <h2>Tócalo: ¿alcanza el sondeo a la ESP32?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="so-cv" width="920" height="440"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <label class="ctrl">ESP32 envía <input type="range" id="so-r" min="1" max="20" step="1" value="5"><b id="so-rv"></b></label>
+      <label class="ctrl">after cada <input type="range" id="so-p" min="100" max="1000" step="50" value="500"><b id="so-pv"></b></label>
+      <label class="ctrl">por vuelta lee <select id="so-m" class="inp" style="width:220px"><option value="1" selected>una línea</option><option value="all">todas las pendientes</option></select></label>
+      <p class="mini" id="so-msg"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Otras vías</div>
+  <h2>USB serial, Bluetooth o WiFi</h2>
+  <table style="font-size:23px">
+    <tr><th></th><th>USB serial</th><th>Bluetooth clásico</th><th>WiFi</th></tr>
+    <tr class="frag"><td>En la ESP32</td><td><code>Serial</code></td><td><code>BluetoothSerial</code></td><td><code>WiFi</code> + servidor web</td></tr>
+    <tr class="frag"><td>En Python</td><td><code>pyserial</code></td><td><code>pyserial</code> (puerto COM virtual)</td><td><code>requests</code>, sockets</td></tr>
+    <tr class="frag"><td>Alcance</td><td>el cable</td><td>≈ 10 m</td><td>la red del hospital</td></tr>
+    <tr class="frag"><td>Lo malo</td><td>atado a la PC</td><td>emparejar</td><td>configurar red; ADC2 deja de leer</td></tr>
+  </table>
+  <p class="frag mini">El mismo protocolo <code>T,36.8</code> sirve en los tres: solo cambia <code>sensor.py</code>.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Pruebas de funcionamiento</div>
+  <h2>Tres niveles de prueba para el monitor</h2>
+  <table style="font-size:23px">
+    <tr><th>Nivel</th><th>Qué prueba</th><th>Cómo</th></tr>
+    <tr class="frag"><td class="ok">Unitaria</td><td><code>interpretar</code>, <code>clasificar_temp</code>, <code>validar</code></td><td><code>pytest</code>, sin hardware</td></tr>
+    <tr class="frag"><td class="dep">Integración</td><td><code>SensorSerial</code> + búfer con bytes reales</td><td>puerto <code>"loop://"</code> o un simulador que escribe líneas</td></tr>
+    <tr class="frag"><td class="acc">Sistema</td><td>ESP32 + cable + ventana + base</td><td>lista de verificación a mano</td></tr>
+  </table>
+  <pre class="py xs frag" style="margin-top:14px">
+def test_buffer_con_loop():                 # lo que escribes, regresa
+    s = SensorSerial("loop://")
+    s.ser.write(b"ESP32 lista\r\nT,36.8\r\nT,3")
+    assert s.lecturas() == [36.8]
+    s.ser.write(b"6.9\r\n")
+    assert s.lecturas() == [36.9]</pre>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿Cuánto del cable usa el monitor?</h2>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+    <li class="frag">Línea <code>T,36.8\r\n</code> = 8 bytes = 80 bits en 8N1.</li>
+    <li class="frag">A 115 200 baudios: $80/115200 = 0.69$ ms por línea → máximo <span class="dep">1440 líneas/s</span>.</li>
+    <li class="frag">El monitor manda 2 por segundo: usa $2/1440 = $ <span class="dep">0.14 %</span> del canal.</li>
+    <li class="frag">A 9600 baudios: 8.33 ms por línea, máximo <span class="dep">120 líneas/s</span>: también sobra.</li>
+    <li class="frag">El cuello de botella no es el cable: es cuántas líneas lee la ventana por vuelta.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · comunicación serial</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li>Tiempo de un byte a 9600 baudios (8N1) <span class="reveal" data-a="1.04 ms">ver</span></li>
+    <li><code>interpretar(b"T,37.5,1\r")</code> <span class="reveal" data-a="None (dos comas: falla el desempaquetado)">ver</span></li>
+    <li>Búfer <code>b"T,3"</code> + llega <code>b"7.1\r\nT,37"</code>: ¿lecturas y búfer? <span class="reveal" data-a='[37.1] y b"T,37"'>ver</span></li>
+    <li>ESP32 a 5 líneas/s, ventana lee 1 cada 500 ms: atraso tras 60 s <span class="reveal" data-a="180 líneas = 36 s">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás de la clase</h2>
+  <ul>
+    <li>Dibujar la trama 8N1 de un carácter y medir su duración.</li>
+    <li>Predecir <code>interpretar</code> para líneas buenas y malas.</li>
+    <li>Rastrear el búfer de líneas pedazo a pedazo.</li>
+    <li>Calcular el atraso de un sondeo mal diseñado.</li>
+  </ul>
+</section>
+
+<!-- ===================== TALLER 3 h ===================== -->
+<!-- tiempo: 40 min · Sensor en la ESP32 y pyserial en consola -->
+<section class="slide">
+  <div class="kicker">Taller · Sensor</div>
+  <h2>LM35 en la ESP32: 10 mV por grado</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2"><svg viewBox="0 0 600 400" width="600" height="400">
+      <g font-size="19" fill="#e9ebf2" text-anchor="middle" stroke-width="4">
+        <rect x="20" y="30" width="230" height="340" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="135" y="70" font-size="22">ESP32</text>
+        <circle cx="240" cy="130" r="8" fill="#EF476F"/><text x="195" y="136">VIN</text>
+        <circle cx="240" cy="210" r="8" fill="#FFD166"/><text x="185" y="216">GPIO 34</text>
+        <circle cx="240" cy="290" r="8" fill="#9aa0b4"/><text x="195" y="296">GND</text>
+        <circle cx="240" cy="345" r="8" fill="#06D6A0"/><text x="185" y="351">GPIO 2</text>
+        <rect x="430" y="100" width="130" height="220" rx="10" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="510" y="215" font-size="22">LM35</text>
+        <path d="M248 130 H430" stroke="#EF476F"/><path d="M248 210 H430" stroke="#FFD166"/><path d="M248 290 H430" stroke="#9aa0b4"/>
+        <text x="340" y="120" font-size="16" fill="#EF476F">+Vs (5 V)</text><text x="340" y="200" font-size="16" fill="#FFD166">Vout</text><text x="340" y="280" font-size="16" fill="#9aa0b4">GND</text>
+        <text x="390" y="351" font-size="16" fill="#06D6A0">LED azul de la placa</text>
+      </g></svg></div>
+    <div class="col"><ul class="mini">
+      <li>El LM35 pide 4–30 V: aliméntalo de <b>VIN</b> (5 V del USB).</li>
+      <li class="frag">Su salida es pequeña (0.37 V a 37 °C): segura para el pin de 3.3 V.</li>
+      <li class="frag">$T = \text{mV}/10$ → 368 mV = <span class="dep">36.8 °C</span> (cuenta ideal ≈ 457).</li>
+      <li class="frag">Sin LM35: potenciómetro a 3V3 y $T = 30 + 15\,\text{mV}/3300$.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Firmware</div>
+  <h2><code>firmware/monitor_esp32/monitor_esp32.ino</code></h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py cpp xs">
+const int SENSOR = 34;      // ADC1
+const int LED = 2;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+  Serial.println("ESP32 lista");
+}
+
+void loop() {
+  int mv = analogReadMilliVolts(SENSOR);
+  float t = mv / 10.0;                   // LM35
+  // float t = 30 + 15.0 * mv / 3300;    // potenciómetro
+  Serial.printf("T,%.1f\n", t);
+  while (Serial.available()) {           // órdenes de la PC
+    char c = Serial.read();
+    if (c == '1') digitalWrite(LED, HIGH);
+    if (c == '0') digitalWrite(LED, LOW);
+  }
+  delay(500);                            // 2 lecturas/s
+}</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>printf("%.1f")</code>: un decimal, como pide el protocolo.</li>
+      <li class="frag"><code>\n</code> solo; Python acepta también <code>\r\n</code>.</li>
+      <li class="frag">Las órdenes se leen sin esperar (<code>available</code>).</li>
+      <li class="frag">«ESP32 lista» no es lectura: <code>interpretar</code> la ignora.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Primero en consola</div>
+  <h2>Antes de la ventana, prueba el enlace en 10 líneas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py xs">
+import time
+from monitor.serial_esp import SensorSerial, puertos
+
+print(puertos())                    # ['COM3']
+s = SensorSerial("COM3")
+for i in range(10):
+    time.sleep(1)
+    print(s.lecturas())             # ~2 por segundo
+    s.led(i % 2 == 0)               # el LED parpadea
+s.cerrar()</pre>
+      <pre class="out xs frag">
+['COM3']
+[36.8, 36.9]
+[36.9, 37.0] …</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Si aquí falla, la ventana también fallará.</li>
+      <li class="frag">Cierra el monitor serie del IDE: solo un programa por puerto.</li>
+      <li class="frag">Linux: <code>sudo usermod -aG dialout $USER</code> y vuelve a entrar.</li>
+      <li class="frag">macOS: el puerto se llama <code>/dev/cu.usbserial-…</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · taller</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li>LM35 entrega 384 mV: ¿qué línea manda la ESP32? <span class="reveal" data-a="T,38.4">ver</span></li>
+    <li>Con el potenciómetro a 1650 mV: temperatura simulada <span class="reveal" data-a="37.5 °C">ver</span></li>
+    <li>¿Por qué el LM35 no va a 3V3? <span class="reveal" data-a="necesita al menos 4 V de alimentación">ver</span></li>
+    <li><code>SerialException: could not open port 'COM3'</code> con la placa conectada: <span class="reveal" data-a="otro programa (monitor serie del IDE) tiene abierto el puerto">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 125 min · Práctica N6 -->
+<section class="slide">
+  <div class="kicker">Práctica N6 · taller</div>
+  <h2>N6 · ESP32 + Python: monitor en tiempo real</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3><p class="mini">Leer la temperatura de la ESP32 por USB serial, mostrarla y graficarla en vivo en Tkinter sin congelar la ventana, y encender un LED desde la interfaz.</p></div>
+    <div class="col card"><h3>Material</h3><p class="mini">ESP32 DevKit V1, cable USB de datos, LM35 o potenciómetro de 10 kΩ, protoboard y cables · PC con el repositorio del monitor y <code>pyserial</code> · termómetro clínico (comparación)</p></div>
+    <div class="col card dep"><h3>Entregable</h3><p class="mini"><code>serial_esp.py</code>, <code>vivo.py</code>, firmware y pruebas; video de 1 min con el LED y la gráfica; tabla de comparación; reporte</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N6 · Pasos y tiempos</div>
+  <h2>El plan de la práctica</h2>
+  <table>
+    <tr><th>Min</th><th>Paso</th><th>Evidencia</th></tr>
+    <tr><td class="dep">20</td><td>1. Montar sensor y LED; subir el firmware; ver <code>T,…</code> en el monitor serie</td><td>captura</td></tr>
+    <tr><td class="dep">15</td><td>2. <code>serial_esp.py</code> + pruebas de <code>interpretar</code></td><td>«passed»</td></tr>
+    <tr><td class="dep">15</td><td>3. Script de consola: 10 s de lecturas y LED</td><td>salida</td></tr>
+    <tr><td class="dep">35</td><td>4. <code>vivo.py</code>: puerto, conectar, etiqueta, gráfica con <code>after</code></td><td>video</td></tr>
+    <tr><td class="dep">15</td><td>5. LED desde la ventana; cerrar el puerto al salir</td><td>video</td></tr>
+    <tr><td class="dep">25</td><td>6. Comparar con termómetro, reto y reporte</td><td>tabla</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">N6 · Código base (1/2)</div>
+  <h2><code>monitor/vivo.py</code>: construir la ventana</h2>
+  <div class="row">
+    <div class="col" style="flex:1.9"><pre class="py xs" style="font-size:15.5px;line-height:1.32">
+class MonitorVivo(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("Monitor en vivo")
+        self.sensor = None
+        self.datos = deque(maxlen=120)          # últimos 60 s a 2 Hz
+        barra = tk.Frame(self)
+        self.puerto = ttk.Combobox(barra, values=puertos(), width=14)
+        self.puerto.pack(side="left", padx=4)
+        tk.Button(barra, text="Conectar", command=self.conectar).pack(side="left")
+        self.v_led = tk.BooleanVar()
+        tk.Checkbutton(barra, text="LED", variable=self.v_led,
+                       command=self.cambiar_led).pack(side="left", padx=8)
+        barra.pack(fill="x")
+        self.lbl = tk.Label(self, text="-- °C", font=("Arial", 32))
+        self.lbl.pack()
+        fig = Figure(figsize=(6, 2.6), dpi=100)
+        self.ax = fig.add_subplot()
+        self.linea, = self.ax.plot([], [])
+        self.ax.set_ylim(30, 42)
+        self.ax.set_xlim(0, 120)
+        self.lienzo = FigureCanvasTkAgg(fig, master=self)
+        self.lienzo.get_tk_widget().pack(fill="both", expand=True)
+        self.protocol("WM_DELETE_WINDOW", self.salir)
+        self.sondear()</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>Combobox</code> con los puertos que hay.</li>
+      <li class="frag"><code>self.linea, = ax.plot(...)</code>: la coma saca la única línea de la lista.</li>
+      <li class="frag">Ejes fijos: la gráfica no «brinca».</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N6 · Código base (2/2)</div>
+  <h2>Conectar, sondear, LED y salir</h2>
+  <div class="row">
+    <div class="col" style="flex:1.9"><pre class="py xs" style="font-size:15.5px;line-height:1.32">
+    def conectar(self):
+        try:
+            self.sensor = SensorSerial(self.puerto.get())
+        except serial.SerialException as e:
+            messagebox.showerror("Puerto", f"No se pudo abrir:\n{e}")
+
+    def sondear(self):
+        if self.sensor:
+            for t in self.sensor.lecturas():
+                self.datos.append(t)
+            if self.datos:
+                t = self.datos[-1]
+                self.lbl.config(text=f"{t:.1f} °C · {clasificar_temp(t)}")
+                self.linea.set_data(range(len(self.datos)), self.datos)
+                self.lienzo.draw_idle()
+        self.after(200, self.sondear)            # otra vez en 200 ms
+
+    def cambiar_led(self):
+        if self.sensor:
+            self.sensor.led(self.v_led.get())
+
+    def salir(self):
+        if self.sensor:
+            self.sensor.cerrar()
+        self.destroy()</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>set_data</code> + <code>draw_idle</code>: más rápido que borrar y redibujar todo.</li>
+      <li class="frag">Error de puerto: diálogo, no un <i>traceback</i>.</li>
+      <li class="frag">Cerrar el puerto evita «puerto ocupado» la próxima vez.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N6 · Qué medir</div>
+  <h2>Resultados esperados</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:21px">
+      <tr><th>Prueba</th><th>Esperado</th></tr>
+      <tr><td><code>python -m pytest -q</code></td><td class="ok">10 passed</td></tr>
+      <tr><td>Simulador escribe 36.8, 36.9, 37.2, 37.6, 38.1, 38.4</td><td class="dep">6 lecturas; etiqueta «38.4 °C · fiebre»</td></tr>
+      <tr><td>Casilla LED</td><td class="dep">la ESP32 recibe <code>b"1"</code> / <code>b"0"</code></td></tr>
+      <tr><td>Puerto que no existe</td><td class="acc">diálogo «No se pudo abrir»</td></tr>
+      <tr><td>Lecturas en 60 s</td><td class="dep">≈ 120 (la gráfica se llena)</td></tr></table>
+      <p class="mini soft">Probado con un puerto virtual (pty) en Linux y pyserial 3.5.</p></div>
+    <div class="col card ok"><h3>Con la ESP32</h3><ul class="mini">
+      <li>LM35 en la mano: sube a 32–35 °C en ≈ 1 min</li>
+      <li>Compara 5 valores con un termómetro clínico</li>
+      <li>Calcula la diferencia media</li>
+      <li>Potenciómetro: 0 → 30 °C, mitad → 37.5 °C, tope → 45 °C</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N6 · Errores comunes y seguridad</div>
+  <h2>Lo que más falla en esta práctica</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores</h3><ul class="mini">
+      <li>Monitor serie del IDE abierto: «Access denied»</li>
+      <li>Baudios distintos en firmware y Python</li>
+      <li><code>while True</code> en un <i>callback</i>: ventana congelada</li>
+      <li>LM35 al revés: se calienta en segundos (desconecta)</li>
+      <li><code>ser.write("1")</code>: <code>TypeError</code>, faltó <code>b</code></li></ul></div>
+    <div class="col card dep"><h3>Seguridad y buen uso</h3><ul class="mini">
+      <li>Es un prototipo didáctico: <b>no</b> sustituye un termómetro clínico</li>
+      <li>Nada de 5 V a los GPIO</li>
+      <li>Datos de pacientes ficticios en el repositorio</li>
+      <li>Desconecta el USB para recablear</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N6 · Reto final</div>
+  <h2>Reto (elige uno)</h2>
+  <ul>
+    <li>Guardar cada lectura en SQLite (<code>lecturas(id, t, fecha)</code>) sin frenar la gráfica.</li>
+    <li>Alarma: si 3 lecturas seguidas pasan el umbral, la etiqueta parpadea en rojo.</li>
+    <li>Segundo canal <code>P,72</code> (pulso simulado con otro potenciómetro) y segunda curva.</li>
+    <li>Aviso «sensor desconectado» si pasan 3 s sin lecturas.</li>
+  </ul>
+  <div class="card ok frag"><p class="mini"><b>Reporte:</b> diagrama ESP32 → USB → Python → ventana, protocolo escrito, pruebas (unitaria, integración, sistema), tabla contra termómetro y video.</p></div>
+</section>
+
+<!-- tiempo: 15 min · Cierre -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás del taller</h2>
+  <ul>
+    <li>Convertir mV a °C para LM35 y potenciómetro.</li>
+    <li>Escribir pruebas de integración con <code>loop://</code>.</li>
+    <li>Diseñar la lista de verificación del sistema completo.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">UART 8N1: 10 bits por byte; los dos lados, mismos baudios.</li>
+    <li class="frag">Bytes → <code>decode</code> → <code>strip</code> → <code>split</code> → <code>float</code>; lo inválido se ignora.</li>
+    <li class="frag">Búfer de líneas: nunca interpretes media línea.</li>
+    <li class="frag"><code>after</code> + leer todo lo pendiente: la ventana no se congela ni se atrasa.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> el monitor se vuelve un ejecutable con PyInstaller (<b>P10</b>) y se entrega el proyecto. Trae tu repositorio al día.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// --- Trama UART 8N1 de un texto
+(function(){
+  const cv=$('ua-cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const name=b=>b===13?'\\r':b===10?'\\n':b===32?'espacio':String.fromCharCode(b);
+  function bytes(){const t=$('ua-txt').value.slice(0,12),a=[...t].map(c=>c.charCodeAt(0)&255);if($('ua-nl').checked)a.push(13,10);return a.length?a:[84];}
+  function bits(b){const r=[0];for(let i=0;i<8;i++)r.push((b>>i)&1);r.push(1);return r;}
+  function draw(){const B=bytes(),bd=+$('ua-b').value,k=Math.min(+$('ua-k').value,B.length-1);$('ua-k').max=B.length-1;$('ua-k').value=k;
+    const b=B[k];$('ua-kv').textContent=`${k}: '${name(b)}'`;
+    g.fillStyle='#1c1f2b';g.fillRect(0,0,W,H);g.font='17px Inter,sans-serif';g.textAlign='center';
+    // mensaje completo
+    const all=[1,1];B.forEach(x=>all.push(...bits(x)));all.push(1,1);const x0=20,x1=W-20,dx=(x1-x0)/all.length;
+    g.fillStyle=C.soft;g.fillText(`mensaje completo: ${B.length} bytes = ${B.length*10} bits`,W/2,26);
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();all.forEach((v,i)=>{const y=v?45:85;if(i)g.lineTo(x0+i*dx,y);else g.moveTo(x0,y);g.lineTo(x0+(i+1)*dx,y);});g.stroke();
+    const s=2+k*10;g.fillStyle=C.dep+'33';g.fillRect(x0+s*dx,38,10*dx,54);
+    // zoom del byte
+    const bb=bits(b),zx0=90,zx1=W-40,zw=(zx1-zx0)/10,yH=160,yL=290;
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();g.moveTo(40,yH);g.lineTo(zx0,yH);
+    bb.forEach((v,i)=>{const y=v?yH:yL;g.lineTo(zx0+i*zw,y);g.lineTo(zx0+(i+1)*zw,y);});g.lineTo(W-10,yH);g.stroke();
+    bb.forEach((v,i)=>{g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.moveTo(zx0+i*zw,130);g.lineTo(zx0+i*zw,330);g.stroke();
+      g.fillStyle=i===0?C.acc:i===9?C.ok:C.txt;g.fillText(i===0?'inicio':i===9?'fin':'b'+(i-1),zx0+(i+.5)*zw,320);g.fillStyle=C.ind;g.fillText(v,zx0+(i+.5)*zw,355);});
+    const tb=1e6/bd;g.fillStyle=C.soft;g.fillText(`un bit = ${tb<100?tb.toFixed(2):tb.toFixed(1)} µs · un byte = ${(10*tb/1000).toFixed(3)} ms`,W/2,395);
+    g.textAlign='right';g.fillText('1',30,yH+6);g.fillText('0',30,yL+6);
+    const bin=b.toString(2).padStart(8,'0'),tot=B.length*10/bd*1000;
+    $('ua-info').innerHTML=`'${esc(name(b))}' = ${b} = 0x${b.toString(16).toUpperCase().padStart(2,'0')} = ${bin}<br>se manda al revés (b0 primero)<br>mensaje: <b class="dep">${tot.toFixed(3)} ms</b> · máx. ${Math.floor(bd/10/B.length)} mensajes/s`;}
+  $('ua-txt').addEventListener('input',draw);$('ua-k').addEventListener('input',draw);['ua-b','ua-nl'].forEach(i=>$(i).addEventListener('change',draw));draw();
+})();
+
+// --- Bytes en pedazos: ingenuo contra búfer de líneas (mismo resultado que SensorSerial.lecturas)
+(function(){
+  const CH=['ESP32 lista\r\nT,36.8\r\nT,3','6.9\r\nT,37.0\r','\nT,37.2\r\nT,37.','6\r\nT,38.1\r\n','T,38','.4\r\n'];
+  let k=0,buf='',out=[];
+  const show=s=>s.replace(/\r/g,'\\r').replace(/\n/g,'\\n');
+  function interp(l){const p=l.trim().split(',');if(p.length!==2||p[0]!=='T')return null;const v=p[1].trim();if(v===''||isNaN(Number(v)))return null;return Number(v);}
+  function step(){if(k>=CH.length){$('tz-msg').innerHTML='Ya no llegan más pedazos: pulsa Reiniciar.';return;}
+    const c=CH[k++],ing=$('tz-m').value==='ing';$('tz-ch').textContent=`b"${show(c)}"`;let res=[];
+    if(ing){c.split('\n').forEach(l=>{const v=interp(l);if(v!==null)res.push(v);});buf='';}
+    else{buf+=c;const p=buf.split('\n');buf=p.pop();p.forEach(l=>{const v=interp(l);if(v!==null)res.push(v);});}
+    res.forEach(v=>out.push(v));draw(res);}
+  const OK=[36.8,36.9,37.0,37.2,37.6,38.1,38.4];
+  function draw(res){$('tz-src').textContent='ESP32 lista · '+OK.map(v=>'T,'+v.toFixed(1)).join(' · ');
+    $('tz-buf').textContent=`b"${show(buf)}"`;
+    $('tz-out').innerHTML=out.map(v=>OK.includes(v)?`<span class="ok">${v.toFixed(1)}</span>`:`<span class="acc">${v.toFixed(1)}  ← nadie midió esto</span>`).join('\n')||'(nada todavía)';
+    const bad=out.filter(v=>!OK.includes(v)).length;
+    $('tz-msg').innerHTML=res?`pedazo ${k} de ${CH.length} → ${res.length} lectura(s)`+(bad?` · <span class="acc">${bad} falsas</span>`:''):'';}
+  $('tz-go').onclick=step;$('tz-rs').onclick=()=>{k=0;buf='';out=[];$('tz-ch').textContent='';draw();$('tz-msg').textContent='Reiniciado.';};
+  $('tz-m').addEventListener('change',()=>{k=0;buf='';out=[];$('tz-ch').textContent='';draw();$('tz-msg').textContent='Modo cambiado: empieza de nuevo.';});
+  draw();
+})();
+
+// --- Sondeo con after: líneas pendientes y atraso
+(function(){
+  const cv=$('so-cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function sim(r,p,all){const pts=[];let read=0;for(let t=0;t<=60000;t+=p){const arr=Math.floor(r*t/1000),pend=arr-read;read+=all?pend:Math.min(1,pend);pts.push([t/1000,arr-read]);}return pts;}
+  function draw(){const r=+$('so-r').value,p=+$('so-p').value,all=$('so-m').value==='all';$('so-rv').textContent=r+' líneas/s';$('so-pv').textContent=p+' ms';
+    const pts=sim(r,p,all),mx=Math.max(10,...pts.map(q=>q[1])),x0=80,x1=W-20,y0=30,y1=H-60,X=t=>x0+t/60*(x1-x0),Y=v=>y1-v/mx*(y1-y0);
+    g.fillStyle='#1c1f2b';g.fillRect(0,0,W,H);g.font='17px Inter,sans-serif';g.textAlign='center';g.fillStyle=C.soft;
+    for(let t=0;t<=60;t+=10){g.strokeStyle=C.line;g.beginPath();g.moveTo(X(t),y0);g.lineTo(X(t),y1);g.stroke();g.fillText(t+' s',X(t),y1+26);}
+    g.textAlign='right';[0,.5,1].forEach(f=>{g.fillText(Math.round(mx*f),x0-10,Y(mx*f)+6);});
+    g.save();g.translate(22,(y0+y1)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('líneas pendientes',0,0);g.restore();
+    g.strokeStyle=all||r*p/1000<=1?C.ok:C.acc;g.lineWidth=3;g.beginPath();pts.forEach(([t,v],i)=>i?g.lineTo(X(t),Y(v)):g.moveTo(X(t),Y(v)));g.stroke();
+    const fin=pts[pts.length-1][1],lat=fin/r,lee=all?'todas':'1';
+    $('so-msg').innerHTML=`Llegan ${r} por s; se leen ${all?'todas':`a lo más ${(1000/p).toFixed(1)} por s`}.<br>A los 60 s: <b class="${fin>r?'acc':'ok'}">${fin} pendientes</b> → la pantalla va <b class="${lat>1?'acc':'ok'}">${lat.toFixed(1)} s</b> atrasada.`+(all?'':'<br><span class="dep">Leer todas las pendientes elimina la cola.</span>');}
+  ['so-r','so-p'].forEach(i=>$(i).addEventListener('input',draw));$('so-m').addEventListener('change',draw);draw();
+})();
+
+</script>
+</body>
+</html>

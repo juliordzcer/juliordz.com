@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 16 · Wavelets</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:20px;padding:6px 12px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.bts{display:flex;gap:7px;flex-wrap:wrap}
+.gn{display:grid;gap:3px;font-size:21px;text-align:center}
+.gn div{background:#1c1f2b;border-radius:5px;width:50px;padding:5px 0}
+.gn div.a{background:#4CC9F0;color:#14161f;font-weight:700}
+.gn div.h{background:#FFD166;color:#14161f;font-weight:700}
+.gn div.v{background:#06D6A0;color:#14161f;font-weight:700}
+.gn div.d{background:#B392F0;color:#14161f;font-weight:700}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 16">
+<div id="stage">
+
+<!-- tiempo: 2 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 16 · Unidad 7</div>
+  <h1>Wavelets: frecuencia<br><span class="dep">y lugar</span> a la vez</h1>
+  <div class="line"></div>
+  <h3>Puente: Fourier no localiza · 7.1 Transformada wavelet (Haar) · 7.2 Filtrado por wavelet</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Por qué Fourier no dice dónde</li><li>Pirámide y multirresolución</li><li>Haar 1D y 2D: promedios y diferencias</li><li>Umbral duro y suave</li><li>Briefing y quiz de P13</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+      <ul><li><b>P13</b> Wavelet y multirresolución</li><li>DWT 2D con <code>pywt</code></li><li>Quitar ruido de una RM</li><li>Conservar el k % de coeficientes</li><li>Pipeline: <code>denoise_wavelet()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Haar 1D de 8 muestras</li><li>Un nivel 2D de 4×4</li><li>Umbral duro y suave</li><li>Umbral universal</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<!-- 3 Puente -->
+<section class="slide">
+  <div class="kicker">Puente · de U2 a U7</div>
+  <h2>El espectro dice <i>qué</i> frecuencias hay, no <i>dónde</i></h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">$|F(u)|$ no cambia si la señal se desplaza: la posición vive en la fase.</li>
+        <li class="frag">Una senoide de Fourier dura toda la imagen.</li>
+        <li class="frag">Un borde o una microcalcificación son <b>locales</b>.</li>
+        <li class="frag ok">Wavelet: una onda corta que se escala y se mueve.</li></ul>
+    </div>
+    <div class="col card">
+      <svg viewBox="0 0 440 250" width="440" height="250">
+        <path id="fsin" fill="none" stroke="#4CC9F0" stroke-width="3"/>
+        <path id="fhaar" fill="none" stroke="#FFD166" stroke-width="4"/>
+        <text x="220" y="30" font-size="19" fill="#4CC9F0" text-anchor="middle">Fourier: senoide infinita</text>
+        <text x="220" y="240" font-size="19" fill="#FFD166" text-anchor="middle">Haar: escalón corto, en un lugar</text>
+      </svg></div>
+  </div>
+</section>
+
+<!-- 4 Demo localización -->
+<section class="slide" id="s-loc">
+  <h2>Muévelo: mueve el «clic» y compara espectro y detalle Haar</h2>
+  <div class="row">
+    <div class="col" style="gap:8px">
+      <canvas id="lc-x" width="840" height="170"></canvas>
+      <canvas id="lc-f" width="840" height="150"></canvas>
+      <canvas id="lc-d" width="840" height="150"></canvas>
+    </div>
+    <div class="col card" style="gap:12px;justify-content:center">
+      <div class="ctrl">Posición <input id="lc-p" type="range" min="4" max="124" value="40"><b id="lc-pv"></b></div>
+      <div class="ctrl">Altura <input id="lc-a" type="range" min="0" max="3" step="0.1" value="1.5"><b id="lc-av"></b></div>
+      <p class="mini"><span class="ind">azul</span>: señal · <span class="soft">gris</span>: $|F(u)|$ · <span class="dep">amarillo</span>: detalle $d_1$</p>
+      <p class="mini" id="lc-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min -->
+<!-- 5 Pirámide -->
+<section class="slide">
+  <div class="kicker">7.1 Multirresolución</div>
+  <h2>Una pirámide guarda la imagen a varias escalas</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag"><b>Pirámide de aproximación</b>: suaviza y submuestrea ×2 en cada nivel.</li>
+        <li class="frag"><b>Pirámide de detalle</b>: lo que se perdió entre un nivel y el siguiente.</li>
+        <li class="frag">Aproximación gruesa + todos los detalles = imagen original.</li>
+        <li class="frag ok">La DWT hace eso sin guardar más números que la imagen.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 auto">
+      <svg viewBox="0 0 420 300" width="420" height="300">
+        <g text-anchor="middle" font-size="18" fill="#e9ebf2">
+        <rect x="110" y="20" width="200" height="56" rx="8" fill="#4CC9F0" opacity=".9"/><text x="210" y="55" fill="#14161f">nivel 0 · 256×256</text>
+        <rect x="140" y="96" width="140" height="50" rx="8" fill="#4CC9F0" opacity=".7"/><text x="210" y="128" fill="#14161f">nivel 1 · 128²</text>
+        <rect x="165" y="166" width="90" height="44" rx="8" fill="#4CC9F0" opacity=".5"/><text x="210" y="194">64²</text>
+        <rect x="185" y="230" width="50" height="38" rx="8" fill="#4CC9F0" opacity=".35"/><text x="210" y="255">32²</text>
+        <text x="350" y="128" fill="#FFD166">+ detalle</text><text x="335" y="194" fill="#FFD166">+ detalle</text><text x="320" y="255" fill="#FFD166">+ detalle</text>
+        </g></svg></div>
+  </div>
+</section>
+
+<!-- 6 Haar 1D -->
+<section class="slide">
+  <div class="kicker">7.1 Transformada wavelet de Haar</div>
+  <h2>Haar: promedio y diferencia de cada par de muestras</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$a_k=\frac{x_{2k}+x_{2k+1}}{2},\qquad d_k=\frac{x_{2k}-x_{2k+1}}{2}$$</p>
+      <ul class="mini"><li class="frag">$a$: aproximación (pasa bajas) · $d$: detalle (pasa altas).</li>
+        <li class="frag">Reconstrucción exacta: $x_{2k}=a_k+d_k$, $\;x_{2k+1}=a_k-d_k$.</li>
+        <li class="frag">Siguiente nivel: repite solo sobre $a$.</li>
+        <li class="frag soft"><code>pywt</code> usa $\sqrt2$ en vez de 2: multiplica por $\sqrt2$ cada nivel (energía igual).</li></ul>
+    </div>
+    <div class="col card ind"><span class="tag ind">Funciones base</span>
+      <p class="mini">Escala $\varphi$: un escalón de altura 1.</p>
+      <p class="mini">Wavelet $\psi$: +1 en la mitad izquierda, −1 en la derecha.</p>
+      <p class="mini frag">$\psi_{j,k}(x)=2^{j/2}\psi(2^jx-k)$: $j$ = escala, $k$ = lugar.</p></div>
+  </div>
+</section>
+
+<!-- 7 Ejemplo Haar 1D -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 7.1</div>
+  <h2>Tres niveles de Haar sobre 8 muestras</h2>
+  <p class="mini">$x=[4, 6, 10, 12, 8, 6, 5, 5]$</p>
+  <table class="mini">
+    <tr><th>nivel</th><th>aproximación</th><th>detalle</th></tr>
+    <tr class="frag"><td>1</td><td>$[5, 11, 7, 5]$</td><td>$[-1, -1, 1, 0]$</td></tr>
+    <tr class="frag"><td>2</td><td>$[8, 6]$</td><td>$[-3, 1]$</td></tr>
+    <tr class="frag"><td>3</td><td class="dep">$[7]$ (la media)</td><td>$[1]$</td></tr></table>
+  <ul class="mini">
+    <li class="frag">Se guardan 8 números: $[7 \mid 1 \mid -3, 1 \mid -1, -1, 1, 0]$.</li>
+    <li class="frag">El 0 del nivel 1: el par (5, 5) es plano. Las zonas suaves dan detalles ≈ 0.</li>
+    <li class="frag soft">Con <code>pywt.wavedec(x, 'haar', level=3)</code>: $[19.80], [2.83], [-6, 2], [-1.41, -1.41, 1.41, 0]$.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 8 Haar 2D -->
+<section class="slide">
+  <div class="kicker">7.1 DWT en 2D</div>
+  <h2>En 2D: filas y luego columnas → cuatro subbandas</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col">
+      <p class="mini">Bloque $\begin{bmatrix}a&amp;b\\c&amp;d\end{bmatrix}$:</p>
+      <table class="mini">
+        <tr><td><span class="ind">LL</span> aproximación</td><td>$(a+b+c+d)/4$</td></tr>
+        <tr><td><span class="dep">H</span> horizontal</td><td>$(a+b-c-d)/4$</td></tr>
+        <tr><td><span class="ok">V</span> vertical</td><td>$(a-b+c-d)/4$</td></tr>
+        <tr><td><span class="vio">D</span> diagonal</td><td>$(a-b-c+d)/4$</td></tr></table>
+      <p class="mini soft">H responde a bordes horizontales (arriba ≠ abajo). <code>pywt.dwt2</code> da ×2.</p>
+    </div>
+    <div class="col card" style="flex:0 0 auto;align-items:center"><h3>Ejemplo 4×4</h3>
+      <div class="gn" id="h2x" style="grid-template-columns:repeat(4,50px)"></div>
+      <p class="mini frag">LL $=\begin{bmatrix}13&amp;23\\10&amp;50\end{bmatrix}$, H $=\begin{bmatrix}-2&amp;-2\\0&amp;0\end{bmatrix}$</p>
+      <p class="mini frag">V $=\begin{bmatrix}-1&amp;-1\\0&amp;0\end{bmatrix}$, D $=0$: abajo es plano.</p></div>
+  </div>
+</section>
+
+<!-- 9 Demo pirámide -->
+<section class="slide" id="s-pyr">
+  <h2>Muévelo: niveles de la DWT de Haar en 2D</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="py-a" width="360" height="360"></canvas><p class="mini soft">fantoma tipo RM (128×128)</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="py-b" width="360" height="360"></canvas><p class="mini soft">coeficientes (|detalle| amplificado)</p></div>
+    <div class="col card" style="gap:12px;justify-content:center">
+      <div class="ctrl">Niveles <input id="py-l" type="range" min="1" max="4" value="2"><b id="py-lv"></b></div>
+      <div class="ctrl">Ganancia del detalle <input id="py-g" type="range" min="1" max="12" value="5"><b id="py-gv"></b></div>
+      <p class="mini" id="py-msg"></p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> Haar 1D de 8 muestras (3 niveles) y un nivel 2D de una matriz 4×4.</p></div>
+</section>
+
+<!-- tiempo: 15 min -->
+<!-- 10 Filtrado por wavelet -->
+<section class="slide">
+  <div class="kicker">7.2 Filtrado por wavelet</div>
+  <h2>La señal vive en pocos coeficientes grandes; el ruido, en todos</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="mini" style="padding-left:28px;display:flex;flex-direction:column;gap:8px">
+        <li>DWT de la imagen ruidosa (3–4 niveles).</li>
+        <li class="frag">Umbral $T$ a los <b>detalles</b> (la aproximación no se toca).</li>
+        <li class="frag">DWT inversa.</li></ol>
+      <p class="mini frag">Ruido: $\hat\sigma=\operatorname{mediana}(|D_1|)/0.6745$ (subbanda diagonal fina).</p>
+      <p class="mini frag">Umbral universal: $T=\hat\sigma\sqrt{2\ln N}$ (N = píxeles).</p>
+    </div>
+    <div class="col card"><h3>Dos reglas de umbral</h3>
+      <p class="mini"><span class="ind">Duro</span>: $\;y=x$ si $|x|&gt;T$, si no 0.</p>
+      <p class="mini"><span class="dep">Suave</span>: $\;y=\operatorname{sgn}(x)\max(|x|-T,0)$.</p>
+      <canvas id="thr-c" width="380" height="170"></canvas>
+      <p class="mini soft">Duro conserva contraste; suave evita «chispas» pero encoge bordes.</p></div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo umbral -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 7.2</div>
+  <h2>Detalles con $T=0.35$: duro contra suave</h2>
+  <table class="mini">
+    <tr><th>$d$</th><td>0.9</td><td>−0.2</td><td>0.05</td><td>−1.5</td><td>0.3</td><td>−0.4</td><td>2.0</td><td>0.1</td></tr>
+    <tr class="frag"><th class="ind">duro</th><td>0.9</td><td>0</td><td>0</td><td>−1.5</td><td>0</td><td>−0.4</td><td>2.0</td><td>0</td></tr>
+    <tr class="frag"><th class="dep">suave</th><td>0.55</td><td>0</td><td>0</td><td>−1.15</td><td>0</td><td>−0.05</td><td>1.65</td><td>0</td></tr></table>
+  <ul class="mini">
+    <li class="frag">Cuatro de ocho coeficientes se vuelven 0: eso también es <b>compresión</b> (S17).</li>
+    <li class="frag">¿De dónde sale 0.35? RM de 256×256 con $\sigma=0.08$: $\sqrt{2\ln 65536}=4.71$ → $T=0.377$.</li>
+    <li class="frag soft">Umbral universal = conservador; BayesShrink elige un $T$ por subbanda.</li>
+  </ul>
+</section>
+
+<!-- 12 Demo quitar ruido -->
+<section class="slide" id="s-den">
+  <h2>Muévelo: umbral de detalles o conservar el k %</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="dn-a" width="330" height="330"></canvas><p class="mini soft">entrada</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="dn-b" width="330" height="330"></canvas><p class="mini soft">reconstruida</p></div>
+    <div class="col card" style="gap:10px;justify-content:center">
+      <div class="bts"><button class="btn on" data-m="hard">duro</button><button class="btn" data-m="soft">suave</button><button class="btn" data-m="k">conservar k %</button></div>
+      <div class="ctrl">Ruido σ <input id="dn-s" type="range" min="0" max="40" value="20"><b id="dn-sv"></b></div>
+      <div class="ctrl">$T$ / universal <input id="dn-t" type="range" min="0" max="2" step="0.05" value="1"><b id="dn-tv"></b></div>
+      <div class="ctrl">k % <input id="dn-k" type="range" min="0.5" max="30" step="0.5" value="5"><b id="dn-kv"></b></div>
+      <p class="mini" id="dn-msg"></p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> umbral duro y suave sobre un vector de detalles, $\hat\sigma$ con la mediana y umbral universal.</p></div>
+</section>
+
+<!-- tiempo: 6 min -->
+<!-- 13 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Haar (promedios) de $[8, 4, 6, 6]$, dos niveles. <span class="reveal" data-a="a1 = [6, 6], d1 = [2, 0]; a2 = [6], d2 = [0]">ver</span></li>
+    <li>Reconstruye el par con $a=5$, $d=-1$. <span class="reveal" data-a="x0 = a + d = 4, x1 = a − d = 6">ver</span></li>
+    <li>Umbral suave $T=1$ a $[2.5, -0.4, -1.8]$. <span class="reveal" data-a="[1.5, 0, −0.8]">ver</span></li>
+    <li>Umbral universal: imagen de 512×512, $\hat\sigma=0.05$. <span class="reveal" data-a="√(2 ln 262144) = 4.995 → T = 0.250">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 4 min -->
+<!-- 14 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Fourier: qué frecuencia. Wavelet: qué frecuencia <b>y dónde</b>.</li>
+    <li class="frag">Haar: promedios (aproximación) y diferencias (detalle), nivel tras nivel.</li>
+    <li class="frag">2D: LL, H, V, D; la LL se vuelve a descomponer.</li>
+    <li class="frag">Quitar ruido = umbral en los detalles; pocos coeficientes guardan casi toda la imagen.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P13. <b>Próxima semana:</b> compresión: entropía, Huffman, RLE y JPEG con la DCT.</p></div>
+</section>
+
+<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- P13-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P13 · 3 h</div>
+  <h2>P13 · Transformada wavelet y filtrado multirresolución</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p>Descomponer, filtrar y reconstruir imágenes con la DWT 2D; comparar el filtrado por wavelet con los filtros espaciales de P4–P6 y medir cuánta imagen cabe en el k % de coeficientes.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · <code>data.brain()</code> (RM) · VS-SEG (TCIA) y BBBC del Drive · <code>mi_pipeline.py</code>.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>pywt.dwt2</code>, <code>pywt.wavedec2</code>, <code>pywt.waverec2</code></li>
+        <li><code>pywt.threshold(d, T, 'hard' | 'soft')</code></li>
+        <li><code>pywt.coeffs_to_array</code>, <code>array_to_coeffs</code></li>
+        <li><code>restoration.denoise_wavelet</code> (BayesShrink)</li>
+        <li><code>metrics.peak_signal_noise_ratio</code></li></ul></div>
+  </div>
+</section>
+
+<!-- P13-b Concepto previo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>Cómo guarda <code>pywt</code> la descomposición</h2>
+  <div class="row">
+    <div class="col">
+<pre class="code" style="font-size:20px">c = pywt.wavedec2(g, 'db4', level=3)
+c[0]            <span class="cm"># LL3: aproximación</span>
+c[1]            <span class="cm"># (H3, V3, D3): nivel grueso</span>
+c[2]            <span class="cm"># (H2, V2, D2)</span>
+c[-1]           <span class="cm"># (H1, V1, D1): nivel fino</span>
+arr, sl = pywt.coeffs_to_array(c)   <span class="cm"># mosaico</span></pre>
+      <p class="mini">El orden va de grueso a fino: el ruido se estima con <code>c[-1][2]</code>.</p></div>
+    <div class="col card"><h3>Familias</h3>
+      <table class="mini"><tr><td><code>haar</code></td><td>escalones; bloques</td></tr>
+        <tr><td><code>db4</code></td><td>Daubechies, 8 coef.; más suave</td></tr>
+        <tr><td><code>sym4</code></td><td>casi simétrica; menos desfase</td></tr></table>
+      <p class="mini soft">Con <code>db4</code> la reconstrucción puede salir 1–3 px más grande: recórtala a 256×256.</p></div>
+  </div>
+</section>
+
+<!-- P13-c Código base 1 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Pirámide y quitar ruido con umbral universal</h2>
+<pre class="code">import numpy as np, pywt, matplotlib.pyplot as plt
+from scipy import ndimage as ndi
+from skimage import data, restoration, metrics
+f = data.brain()[5].astype(float); f /= f.max()              <span class="cm"># RM 256×256</span>
+rng = np.random.default_rng(0); g = f + rng.normal(0, 0.08, f.shape)
+P = lambda r: metrics.peak_signal_noise_ratio(f, r, data_range=1)
+
+for w in ('haar', 'db4', 'sym4'):
+    c = pywt.wavedec2(g, w, level=3)
+    sig = np.median(np.abs(c[-1][2])) / 0.6745                <span class="cm"># σ del ruido</span>
+    T = sig * np.sqrt(2 * np.log(g.size))                      <span class="cm"># umbral universal</span>
+    for modo in ('hard', 'soft'):
+        cc = [c[0]] + [tuple(pywt.threshold(d, T, modo) for d in lv) for lv in c[1:]]
+        print(w, modo, round(P(pywt.waverec2(cc, w)[:256, :256]), 2))
+
+b = restoration.denoise_wavelet(g, method='BayesShrink', mode='soft', wavelet='db4', rescale_sigma=True)
+print(P(g), P(b), P(ndi.median_filter(g, 3)), P(ndi.gaussian_filter(g, 1)))</pre>
+</section>
+
+<!-- P13-d Código base 2 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Conservar el k % y el slider de umbral</h2>
+<pre class="code">c = pywt.wavedec2(f, 'db4', level=3); arr, sl = pywt.coeffs_to_array(c)
+for k in (1, 5, 10, 20):
+    t = np.percentile(np.abs(arr), 100 - k)
+    a2 = arr * (np.abs(arr) &gt;= t)                              <span class="cm"># el resto se vuelve 0</span>
+    r = pywt.waverec2(pywt.array_to_coeffs(a2, sl, output_format='wavedec2'), 'db4')
+    print(k, round(P(r[:256, :256]), 2))
+
+from ipywidgets import interact, FloatSlider, Dropdown
+@interact(fT=FloatSlider(min=0, max=2, step=0.1, value=1), modo=Dropdown(options=['hard', 'soft']))
+def ver(fT, modo):
+    ...                                                        <span class="cm"># TODO: umbral fT·T, figura y PSNR</span>
+
+def denoise_wavelet(img, wavelet='db4', nivel=3, modo='soft'):  <span class="cm"># TODO: mi_pipeline.py</span>
+    ...</pre>
+</section>
+
+<!-- P13-e Pasos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · pasos</div>
+  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Haar a mano en NumPy (promedios/diferencias) y compara con <code>pywt.dwt</code></td><td>15 min</td></tr>
+    <tr><td>2</td><td>Pirámide de la RM con 1 a 4 niveles; figura con <code>coeffs_to_array</code></td><td>20 min</td></tr>
+    <tr><td>3</td><td>Quitar ruido: Haar/db4/sym4 × duro/suave; tabla de PSNR</td><td>30 min</td></tr>
+    <tr><td>4</td><td>Slider de umbral con PSNR en vivo; compara con BayesShrink, mediana y gauss</td><td>25 min</td></tr>
+    <tr><td>5</td><td>Conservar el k %: curva PSNR contra k</td><td>25 min</td></tr>
+    <tr><td>6</td><td>Frotis de P11: ¿<code>denoise_wavelet</code> antes del umbral cambia el conteo?</td><td>25 min</td></tr>
+    <tr><td>7</td><td>Conclusiones + <code>denoise_wavelet()</code> en el Drive; mapa mental del syllabus</td><td>40 min</td></tr>
+  </table>
+</section>
+
+<!-- P13-f Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Laboratorio · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien (RM, σ = 0.08)</h2>
+  <div class="row">
+    <div class="col card"><h3>PSNR (dB) · ruidosa 21.94</h3>
+      <table class="mini"><tr><th>wavelet</th><th>duro</th><th>suave</th></tr>
+        <tr><td>haar</td><td>29.14</td><td>27.31</td></tr>
+        <tr><td>db4</td><td class="ok">30.71</td><td>28.87</td></tr>
+        <tr><td>sym4</td><td class="ok">30.76</td><td>28.86</td></tr></table>
+      <p class="mini">BayesShrink 30.85 · mediana 3×3 29.00 · gauss σ = 1 30.90</p>
+      <p class="mini soft">Suave con $T/2$ (db4): 31.18. El universal es conservador.</p></div>
+    <div class="col card"><h3>Conservar el k % (imagen limpia, db4)</h3>
+      <table class="mini"><tr><th>k</th><th>PSNR</th></tr>
+        <tr><td>1 %</td><td>32.1 dB</td></tr><tr><td>5 %</td><td class="ok">45.4 dB</td></tr>
+        <tr><td>10 %</td><td>54.0 dB</td></tr><tr><td>20 %</td><td>62.1 dB</td></tr></table>
+      <p class="mini soft">$\hat\sigma$ con db4: 0.077 (real 0.08); $T=0.364$.</p></div>
+  </div>
+</section>
+
+<!-- P13-g Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Laboratorio · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Umbralizar también la aproximación <code>c[0]</code>: la imagen se oscurece.</li>
+        <li>Estimar σ con <code>c[1]</code> (nivel grueso) en vez de <code>c[-1]</code>.</li>
+        <li>No recortar la salida de <code>waverec2</code>: PSNR con tamaños distintos.</li>
+        <li>Comparar PSNR con imágenes en 0–255 y <code>data_range=1</code>.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto</span>
+      <p class="mini">Busca el $T$ que maximiza el PSNR con suave y db4. ¿Qué fracción del universal es? ¿Cambia con σ = 0.04?</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Figura de la pirámide · tabla wavelet/umbral/PSNR · curva PSNR–k % · comparación con el filtrado espacial · <code>denoise_wavelet()</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function mkRnd(s){let seed=s;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;r.g=()=>{let u=r()||1e-9,v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};return r;}
+function blit(cv,N,fn){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const c=fn(i);id.data[4*i]=c[0];id.data[4*i+1]=c[1];id.data[4*i+2]=c[2];id.data[4*i+3]=255;}tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+const cl=v=>Math.max(0,Math.min(255,Math.round(v)));
+// Haar 2D ortonormal multinivel (in place sobre copia)
+const S2=Math.SQRT1_2;
+function fwd(a,N,lev){const o=Float32Array.from(a),t=new Float32Array(N);for(let l=0,n=N;l<lev;l++,n/=2){const h=n/2;
+  for(let y=0;y<n;y++){for(let x=0;x<h;x++){const p=o[y*N+2*x],q=o[y*N+2*x+1];t[x]=(p+q)*S2;t[h+x]=(p-q)*S2;}for(let x=0;x<n;x++)o[y*N+x]=t[x];}
+  for(let x=0;x<n;x++){for(let y=0;y<h;y++){const p=o[2*y*N+x],q=o[(2*y+1)*N+x];t[y]=(p+q)*S2;t[h+y]=(p-q)*S2;}for(let y=0;y<n;y++)o[y*N+x]=t[y];}}return o;}
+function inv(a,N,lev){const o=Float32Array.from(a),t=new Float32Array(N);for(let l=lev-1;l>=0;l--){const n=N>>l,h=n/2;
+  for(let x=0;x<n;x++){for(let y=0;y<h;y++){const s=o[y*N+x],d=o[(h+y)*N+x];t[2*y]=(s+d)*S2;t[2*y+1]=(s-d)*S2;}for(let y=0;y<n;y++)o[y*N+x]=t[y];}
+  for(let y=0;y<n;y++){for(let x=0;x<h;x++){const s=o[y*N+x],d=o[y*N+h+x];t[2*x]=(s+d)*S2;t[2*x+1]=(s-d)*S2;}for(let x=0;x<n;x++)o[y*N+x]=t[x];}}return o;}
+// Fantoma tipo RM 128
+const N=128,PH=(function(){const a=new Float32Array(N*N),r=mkRnd(4);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=(x-64)/54,v=(y-64)/60;let val=0;
+  if(u*u+v*v<1)val=60;if(u*u+v*v<0.82)val=150+10*Math.sin(x/3)*Math.sin(y/3);const e1=((x-48)/10)**2+((y-58)/18)**2,e2=((x-80)/10)**2+((y-58)/18)**2;if(e1<1||e2<1)val=70;
+  if(Math.hypot(x-64,y-92)<7)val=230;if(Math.hypot(x-70,y-36)<3)val=220;a[y*N+x]=val;}return a;})();
+
+// SVG puente
+(function(){let d='',e='';for(let i=0;i<=400;i++){const x=20+i;d+=(i?'L':'M')+x+' '+(80+28*Math.sin(i/400*6*Math.PI)).toFixed(1);}$('fsin').setAttribute('d',d);
+  $('fhaar').setAttribute('d','M20 180 L170 180 L170 140 L220 140 L220 220 L270 220 L270 180 L420 180');})();
+
+// Demo localización
+(function(){const n=128;function sig(p,A){const x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=Math.sin(2*Math.PI*3*i/n)*0.8;x[p]+=A;x[p+1]-=A*0.6;return x;}
+  function plot(id,arr,col,bar,lab){const cv=$(id),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.fillStyle=C.panel;g.fillRect(0,0,W,H);let mx=1e-9;arr.forEach(v=>{if(Math.abs(v)>mx)mx=Math.abs(v);});
+    g.strokeStyle=C.line;g.beginPath();g.moveTo(0,bar?H-18:H/2);g.lineTo(W,bar?H-18:H/2);g.stroke();
+    const w=W/arr.length;g.fillStyle=col;g.strokeStyle=col;g.lineWidth=2.5;
+    if(bar)arr.forEach((v,i)=>{const hh=Math.abs(v)/mx*(H-30);g.fillRect(i*w+1,H-18-hh,Math.max(1,w-2),hh);});
+    else{g.beginPath();arr.forEach((v,i)=>g.lineTo(i*w+w/2,H/2-v/mx*(H/2-12)));g.stroke();}
+    g.fillStyle=C.soft;g.font='16px sans-serif';g.fillText(lab,W-260,18);}
+  function draw(){const p=+$('lc-p').value,A=+$('lc-a').value;$('lc-pv').textContent=p;$('lc-av').textContent=A.toFixed(1);const x=sig(p,A);
+    const F=[];for(let u=0;u<n/2;u++){let re=0,im=0;for(let i=0;i<n;i++){re+=x[i]*Math.cos(2*Math.PI*u*i/n);im-=x[i]*Math.sin(2*Math.PI*u*i/n);}F.push(Math.hypot(re,im));}
+    const d=[];for(let k=0;k<n/2;k++)d.push((x[2*k]-x[2*k+1])/2);
+    plot('lc-x',Array.from(x),C.ind,false,'señal x[n]');plot('lc-f',F,C.soft,true,'|F(u)|, u = 0…63');plot('lc-d',d.map(Math.abs),C.dep,true,'|d₁[k]|, k = 0…63');
+    let km=0;d.forEach((v,k)=>{if(Math.abs(v)>Math.abs(d[km]))km=k;});$('lc-msg').innerHTML='El espectro casi no cambia al mover el clic; el detalle más grande está en $k$ = <b class="dep">'+km+'</b> ≈ posición/2.';
+    if(window.renderMathInElement)renderMathInElement($('lc-msg'),{delimiters:[{left:'$',right:'$',display:false}]});}
+  $('lc-p').addEventListener('input',draw);$('lc-a').addEventListener('input',draw);draw();})();
+
+// Ejemplo 4×4
+(function(){const X=[[10,12,20,22],[14,16,24,26],[10,10,50,50],[10,10,50,50]];$('h2x').innerHTML=X.flat().map(v=>`<div>${v}</div>`).join('');})();
+
+// Curva de umbral
+(function(){const g=$('thr-c').getContext('2d'),W=380,H=170,T=0.8,sx=x=>W/2+x*65,sy=y=>H/2-y*30;g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.strokeStyle=C.line;g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();
+  [[C.ind,x=>Math.abs(x)>T?x:0],[C.dep,x=>Math.sign(x)*Math.max(Math.abs(x)-T,0)]].forEach(([c,f])=>{g.strokeStyle=c;g.lineWidth=3;g.beginPath();for(let i=0;i<=300;i++){const x=-2.6+5.2*i/300;i?g.lineTo(sx(x),sy(f(x))):g.moveTo(sx(x),sy(f(x)));}g.stroke();});
+  g.fillStyle=C.soft;g.font='15px sans-serif';g.fillText('−T',sx(-T)-12,H/2+18);g.fillText('T',sx(T)-4,H/2+18);g.fillText('entrada',W-62,H/2-6);})();
+
+// Demo pirámide
+(function(){blit($('py-a'),N,i=>{const v=cl(PH[i]);return[v,v,v];});
+  function draw(){const L=+$('py-l').value,G=+$('py-g').value;$('py-lv').textContent=L;$('py-gv').textContent='×'+G;const w=fwd(PH,N,L),h=N>>L;
+    let eA=0,eT=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=w[y*N+x]**2;eT+=v;if(y<h&&x<h)eA+=v;}
+    blit($('py-b'),N,i=>{const y=Math.floor(i/N),x=i%N;if(y<h&&x<h){const v=cl(w[i]/(1<<L));return[v,v,v];}let lv=1;while(lv<L&&(y<(N>>lv)&&x<(N>>lv)))lv++;const v=cl(Math.abs(w[i])*G/(1<<(lv-1))*0.5);
+      const bandH=y>=(N>>lv)&&x<(N>>lv),bandV=x>=(N>>lv)&&y<(N>>lv);return bandH?[v,v*0.82,v*0.4]:bandV?[v*0.1,v*0.84,v*0.63]:[v*0.7,v*0.57,v*0.94];});
+    $('py-msg').innerHTML='LL de '+h+'×'+h+' px ('+(100*h*h/(N*N)).toFixed(1)+' % de los coeficientes) guarda <b class="dep">'+(100*eA/eT).toFixed(1)+' %</b> de la energía.<br><span class="dep">H</span> · <span class="ok">V</span> · <span class="vio">D</span>';}
+  $('py-l').addEventListener('input',draw);$('py-g').addEventListener('input',draw);draw();})();
+
+// Demo quitar ruido
+(function(){let mode='hard';const L=3;
+  function draw(){const s=+$('dn-s').value,f=+$('dn-t').value,k=+$('dn-k').value;$('dn-sv').textContent=s;$('dn-tv').textContent=f.toFixed(2)+'×';$('dn-kv').textContent=k+' %';
+    const r=mkRnd(8),g=PH.map(v=>v+s*r.g());const w=fwd(g,N,L),h=N>>L;
+    const fine=[];for(let y=N/2;y<N;y++)for(let x=N/2;x<N;x++)fine.push(Math.abs(w[y*N+x]));fine.sort((a,b)=>a-b);const sig=fine[fine.length>>1]/0.6745,T=f*sig*Math.sqrt(2*Math.log(N*N));
+    const o=Float32Array.from(w);let zeros=0,tot=0;
+    if(mode==='k'){const all=Array.from(w).map(Math.abs).sort((a,b)=>b-a),t=all[Math.max(0,Math.floor(all.length*k/100)-1)];for(let i=0;i<N*N;i++){if(Math.abs(o[i])<t){o[i]=0;zeros++;}}tot=N*N;}
+    else for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(y<h&&x<h)continue;const i=y*N+x,v=o[i];tot++;if(Math.abs(v)<=T){o[i]=0;zeros++;}else if(mode==='soft')o[i]=Math.sign(v)*(Math.abs(v)-T);}
+    const rec=inv(o,N,L);const ps=a=>{let m=0;for(let i=0;i<N*N;i++)m+=(a[i]-PH[i])**2;m/=N*N;return m?10*Math.log10(255*255/m):Infinity;};
+    blit($('dn-a'),N,i=>{const v=cl(g[i]);return[v,v,v];});blit($('dn-b'),N,i=>{const v=cl(rec[i]);return[v,v,v];});
+    $('dn-msg').innerHTML='PSNR entrada <b>'+ps(g).toFixed(1)+' dB</b> → salida <b class="dep">'+ps(rec).toFixed(1)+' dB</b><br>'+(mode==='k'?'coeficientes guardados: '+(100-100*zeros/tot).toFixed(1)+' %':'$\\hat\\sigma$ = '+sig.toFixed(1)+' · $T$ = '+T.toFixed(1)+' · detalles en 0: '+(100*zeros/tot).toFixed(0)+' %');
+    if(window.renderMathInElement)renderMathInElement($('dn-msg'),{delimiters:[{left:'$',right:'$',display:false}]});}
+  document.querySelectorAll('#s-den .btn').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#s-den .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  ['dn-s','dn-t','dn-k'].forEach(id=>$(id).addEventListener('input',draw));draw();})();
+</script>
+</body>
+</html>

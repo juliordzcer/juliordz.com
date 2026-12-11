@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 15 · Modelos no lineales y variables en el tiempo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:19px;line-height:1.42;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 22px Inter,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #2a2e3d;background:#14161f;color:#e9ebf2;cursor:pointer}
+.btn.on{border-color:#4CC9F0;color:#4CC9F0}
+.ilus{display:inline-block;font-size:19px;font-weight:700;color:#B392F0;border:2px solid #B392F0;border-radius:999px;padding:1px 12px;margin-left:12px;letter-spacing:0;text-transform:none;vertical-align:middle;line-height:1.3}
+.src{font-size:19px;color:#9aa0b4}
+.ctrl.sm{font-size:21px;gap:10px}.ctrl.sm b{min-width:96px}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 15">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 15 · Unidad 4</div>
+  <h1>Del canal al latido:<br>modelos <span class="dep">no lineales</span></h1>
+  <div class="line"></div>
+  <h3>4.4 No lineal · 4.4.1 Modelo eléctrico de la célula · 4.4.2 Conductancias de K⁺ y Na⁺ · 4.4.3 Compartimental no lineal · 4.5 Variable en el tiempo · 4.5.1 Modelado cardiaco</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Por qué falla la superposición</li><li>Membrana: capacitor, baterías y conductancias</li><li>Hodgkin–Huxley y FitzHugh–Nagumo</li><li>Fenitoína y elastancia $E(t)$</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>P13</b> No lineales y variables en el tiempo</li><li>FHN/HH + ventrículo $E(t)$ sobre el Windkessel</li><li>Gamificación: ¿qué tipo de modelo es?</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Nulclinas de FHN a mano</li><li>Circuito equivalente y Nernst</li><li>Estado estable con Michaelis–Menten</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana</div>
+  <h2>Arritmia, bajo gasto y una dosis que se dispara</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>Tercer día en la UCI:</p>
+      <ul><li class="frag">Extrasístoles ventriculares: le dan <b>lidocaína</b> (bloquea Na⁺).</li><li class="frag">Ecocardiograma: fracción de eyección de 25 %.</li><li class="frag">Por el golpe en la cabeza toma <b>fenitoína</b>: subir 100 mg/día triplicó su nivel.</li></ul>
+      <p class="src">Caso <span class="ilus">ilustrativo</span></p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Tres preguntas, un mismo rasgo</h3>
+      <p>¿Por qué un poco más de estímulo o de dosis cambia <b>todo</b>?</p>
+      <p class="ok">Porque estos sistemas son <b>no lineales</b>: el efecto no es proporcional a la causa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.4 Modelo no lineal</div>
+  <h2>No lineal: el doble de causa no da el doble de efecto</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:26px"><li class="frag">Lineal: $f(au_1+bu_2)=af(u_1)+bf(u_2)$ (superposición)</li><li class="frag">Sin superposición: no hay $G(s)$ ni convolución</li><li class="frag">Aparecen umbrales, saturación y oscilaciones propias</li><li class="frag">Casi siempre se resuelven con simulación numérica</li></ul>
+    </div>
+    <div class="col card ind frag">
+      <h3>No linealidades típicas</h3>
+      <table style="font-size:23px"><tr><td>Saturación</td><td>$\dfrac{V_{max}C}{K_m+C}$</td></tr><tr><td>Producto de estados</td><td>$X\cdot G$ (Bergman)</td></tr><tr><td>Potencias y umbrales</td><td>$m^3h$, $n^4$ (HH)</td></tr><tr><td>Coeficiente que varía</td><td>$E(t)$ del ventrículo</td></tr></table>
+      <p class="src">Cobelli y Carson, 2019, §5.5.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">4.4.1 Modelo eléctrico de la célula</div>
+  <h2>La membrana es un capacitor con baterías en paralelo</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center;justify-content:center">
+      <svg viewBox="0 0 600 340" width="600" height="340"><g font-size="22" fill="#e9ebf2" stroke-width="4">
+        <line x1="40" y1="40" x2="560" y2="40" stroke="#9aa0b4"/><line x1="40" y1="300" x2="560" y2="300" stroke="#9aa0b4"/>
+        <text x="250" y="28" fill="#9aa0b4" stroke="none">exterior</text><text x="250" y="330" fill="#9aa0b4" stroke="none">interior</text>
+        <line x1="90" y1="40" x2="90" y2="155" stroke="#9aa0b4"/><line x1="60" y1="155" x2="120" y2="155" stroke="#4CC9F0"/><line x1="60" y1="175" x2="120" y2="175" stroke="#4CC9F0"/><line x1="90" y1="175" x2="90" y2="300" stroke="#9aa0b4"/><text x="70" y="220" fill="#4CC9F0" stroke="none">Cm</text>
+        <g><line x1="230" y1="40" x2="230" y2="80" stroke="#9aa0b4"/><rect x="215" y="80" width="30" height="70" fill="none" stroke="#FFD166"/><line x1="200" y1="125" x2="260" y2="95" stroke="#FFD166" stroke-width="3"/><line x1="230" y1="150" x2="230" y2="190" stroke="#9aa0b4"/><line x1="205" y1="190" x2="255" y2="190" stroke="#e9ebf2"/><line x1="217" y1="204" x2="243" y2="204" stroke="#e9ebf2"/><line x1="230" y1="204" x2="230" y2="300" stroke="#9aa0b4"/><text x="196" y="260" fill="#FFD166" stroke="none">gNa</text><text x="262" y="210" font-size="18" stroke="none">ENa</text></g>
+        <g><line x1="370" y1="40" x2="370" y2="80" stroke="#9aa0b4"/><rect x="355" y="80" width="30" height="70" fill="none" stroke="#EF476F"/><line x1="340" y1="125" x2="400" y2="95" stroke="#EF476F" stroke-width="3"/><line x1="370" y1="150" x2="370" y2="190" stroke="#9aa0b4"/><line x1="345" y1="190" x2="395" y2="190" stroke="#e9ebf2"/><line x1="357" y1="204" x2="383" y2="204" stroke="#e9ebf2"/><line x1="370" y1="204" x2="370" y2="300" stroke="#9aa0b4"/><text x="344" y="260" fill="#EF476F" stroke="none">gK</text><text x="402" y="210" font-size="18" stroke="none">EK</text></g>
+        <g><line x1="500" y1="40" x2="500" y2="80" stroke="#9aa0b4"/><rect x="485" y="80" width="30" height="70" fill="none" stroke="#9aa0b4"/><line x1="500" y1="150" x2="500" y2="190" stroke="#9aa0b4"/><line x1="475" y1="190" x2="525" y2="190" stroke="#e9ebf2"/><line x1="487" y1="204" x2="513" y2="204" stroke="#e9ebf2"/><line x1="500" y1="204" x2="500" y2="300" stroke="#9aa0b4"/><text x="482" y="260" fill="#9aa0b4" stroke="none">gL</text></g>
+      </g></svg>
+    </div>
+    <div class="col">
+      <p>$$C_m\frac{dV}{dt}=I-\sum_i g_i\,(V-E_i)$$</p>
+      <ul style="font-size:24px"><li class="frag">$C_m\approx1$ μF/cm²: bicapa lipídica</li><li class="frag">Batería $E_i$: potencial de Nernst de cada ion</li><li class="frag">$g_{Na}$ y $g_K$ <b>cambian con $V$</b>: aquí nace la no linealidad</li></ul>
+      <p class="frag">$$E_i=\frac{RT}{zF}\ln\frac{[i]_{ext}}{[i]_{int}}$$</p>
+      <p class="src">Cobelli y Carson, 2019, §5.5.1.1; Khoo, 2018, §10.2.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · baterías y constante de tiempo</div>
+  <h2>Nernst a 37 °C: $RT/F\cdot\ln 10=61.5$ mV</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> K⁺: 5 fuera, 140 dentro (mM): $61.5\log_{10}(5/140)=$ <b class="acc">−89.0 mV</b></p>
+      <p class="frag"><b>2.</b> Na⁺: 145 fuera, 12 dentro: $61.5\log_{10}(145/12)=$ <b class="dep">+66.6 mV</b></p>
+      <p class="frag"><b>3.</b> En reposo domina $g_K$: $V$ cerca de $E_K$</p>
+      <p class="frag"><b>4.</b> Fuga: $g_L=0.3$ mS/cm² → $\tau=C_m/g_L=$ <b class="ok">3.3 ms</b></p>
+    </div>
+    <div class="col card acc frag">
+      <h3>Clínica: el potasio</h3>
+      <p style="font-size:25px">Hiperkalemia (K⁺ fuera = 7 mM): $E_K$ sube a −80.0 mV; la célula queda más cerca del umbral.</p>
+      <p style="font-size:24px">Por eso el potasio alto provoca arritmias.</p>
+      <p class="src">Concentraciones típicas de libro de texto.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">4.4.2 Conductancias de potasio y sodio</div>
+  <h2>Hodgkin–Huxley: compuertas que se abren con el voltaje</h2>
+  <p style="font-size:26px;margin-top:-10px">$$C\dot V=I-\bar g_{Na}m^3h(V-E_{Na})-\bar g_Kn^4(V-E_K)-g_L(V-E_L),\qquad \dot x=\alpha_x(V)(1-x)-\beta_x(V)\,x$$</p>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">$x\in\{m,h,n\}$: fracción de compuertas abiertas</p>
+      <ul style="font-size:24px"><li class="frag">$m$: activa Na⁺, rápida (≈ 0.1 ms)</li><li class="frag">$h$: inactiva Na⁺, lenta (≈ 1–8 ms)</li><li class="frag">$n$: activa K⁺, lenta: repolariza</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Valores del axón de calamar</h3>
+      <table style="font-size:22px"><tr><td>$\bar g_{Na}$, $\bar g_K$, $g_L$</td><td>120, 36, 0.3 mS/cm²</td></tr><tr><td>$E_{Na}$, $E_K$, $E_L$</td><td>50, −77, −54.4 mV</td></tr><tr><td>$C$</td><td>1 μF/cm²</td></tr></table>
+      <p style="font-size:22px">Cada compuerta es un canal de <b>2 estados</b> (abierto/cerrado): la S16 la vuelve una cadena de Markov.</p>
+      <p class="src">Hodgkin y Huxley (1952, <i>J Physiol</i> 117:500), reposo en −65 mV.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide" id="s-hh">
+  <h2>Muévelo: potencial de acción de Hodgkin–Huxley</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-hh" width="1040" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:10px">
+      <div class="btns" id="hh-b"><span class="btn on" data-c="0">pulso</span><span class="btn" data-c="1">constante</span></div>
+      <div class="ctrl sm">$I$ <input id="hh-i" type="range" min="0" max="40" step="0.5" value="8"><b id="hh-iv"></b></div>
+      <div class="ctrl sm">dura <input id="hh-d" type="range" min="0.2" max="5" step="0.1" value="1"><b id="hh-dv"></b></div>
+      <div class="ctrl sm">bloq. Na⁺ <input id="hh-na" type="range" min="0" max="100" step="5" value="0"><b id="hh-nav"></b></div>
+      <div class="ctrl sm">bloq. K⁺ <input id="hh-k" type="range" min="0" max="100" step="5" value="0"><b id="hh-kv"></b></div>
+      <p style="font-size:22px">Picos <b class="dep" id="hh-n"></b> · $V_{max}$ <b class="acc" id="hh-v"></b></p>
+      <p class="src">$I$ en μA/cm²; 50 ms. Lidocaína ≈ bloqueo de Na⁺; TEA ≈ de K⁺</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.4.2 · de 4 ecuaciones a 2</div>
+  <h2>FitzHugh–Nagumo: el potencial de acción en un plano</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\dot v=v-\frac{v^3}{3}-w+I,\qquad \dot w=\varepsilon\,(v+a-bw)$$</p>
+      <ul style="font-size:24px"><li class="frag">$v$: voltaje (rápido, como $V$ y $m$)</li><li class="frag">$w$: recuperación (lenta, como $h$ y $n$)</li><li class="frag">$a=0.7$, $b=0.8$, $\varepsilon=0.08$</li></ul>
+      <p class="src">FitzHugh (1961, <i>Biophys J</i> 1:445).</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Nulclinas: donde una derivada vale 0</h3>
+      <p style="font-size:24px">$\dot v=0$: $w=v-v^3/3+I$ (cúbica)</p>
+      <p style="font-size:24px">$\dot w=0$: $w=(v+a)/b$ (recta)</p>
+      <p style="font-size:24px">Se cruzan en el reposo: con $I=0$, $v=-1.20$, $w=-0.62$.</p>
+      <p style="font-size:23px">Si $I$ empuja la cúbica, el cruce se vuelve inestable y la célula <b>oscila</b> ($0.33\lesssim I\lesssim1.42$).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide" id="s-fhn">
+  <h2>Muévelo: plano de fase de FitzHugh–Nagumo</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-fhn" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl sm">$I$ <input id="fh-i" type="range" min="0" max="1.6" step="0.02" value="0"><b id="fh-iv"></b></div>
+      <div class="ctrl sm">patada $\Delta v$ <input id="fh-p" type="range" min="0.1" max="1.5" step="0.05" value="0.4"><b id="fh-pv"></b></div>
+      <div class="btns"><span class="btn" id="fh-go">⚡ patear</span></div>
+      <p style="font-size:22px">Estado <b class="dep" id="fh-s"></b><br>Periodo <b class="ok" id="fh-t"></b></p>
+      <p class="src">Patada pequeña: regresa. Grande: da la vuelta (umbral).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.4.3 Modelado compartimental no lineal</div>
+  <h2>Fenitoína: la eliminación se satura</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$V\dot C=R-\frac{V_{max}C}{K_m+C}\;\Rightarrow\;C_{ss}=\frac{K_m\,R}{V_{max}-R}$$</p>
+      <ul style="font-size:24px"><li class="frag">$R$: dosis diaria (mg/día)</li><li class="frag">Si $R\to V_{max}$, $C_{ss}\to\infty$</li><li class="frag">El mismo modelo del etanol (S10)</li></ul>
+      <p class="src">$V_{max}\approx7$ mg/kg/día y $K_m\approx4$ mg/L (Winter, <i>Basic Clinical Pharmacokinetics</i>); 70 kg → 500 mg/día.</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Ejemplo · rango 10–20 mg/L</h3>
+      <table style="font-size:23px"><tr><th>$R$ (mg/día)</th><th>$C_{ss}$ (mg/L)</th></tr><tr><td>300</td><td>6.0</td></tr><tr><td>350</td><td class="ok">9.3</td></tr><tr><td>400</td><td class="ok">16.0</td></tr><tr><td>450</td><td class="acc">36.0 (tóxico)</td></tr></table>
+      <p style="font-size:22px">+33 % de dosis (300 → 400) → nivel × 2.7.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.5 Modelo variable en el tiempo · 4.5.1 Modelado cardiaco</div>
+  <h2>El ventrículo es un resorte que se endurece cada latido</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$P_{VI}(t)=E(t)\,\big(V(t)-V_0\big)$$</p>
+      <ul style="font-size:24px"><li class="frag">$E(t)$: elastancia, de $E_{min}$ (diástole) a $E_{max}$ (sístole)</li><li class="frag">Coeficiente que cambia con $t$: lineal en $V$, pero <b>variable en el tiempo</b></li><li class="frag">$E_{max}$ = contractilidad; válvulas = diodos</li></ul>
+      <p class="src">Suga y Sagawa (1974, <i>Circ Res</i> 35:117); Cobelli y Carson, 2019, §5.5.</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Ejemplo</h3>
+      <p style="font-size:24px">Sano: $E_{max}=2$ mmHg/mL, $V_0=10$ mL, fin de sístole 72 mL:</p>
+      <p style="font-size:24px">$P_{fs}=2(72-10)=$ <b class="dep">124 mmHg</b></p>
+      <p style="font-size:24px">Ramón ($E_{max}$ = 0.8, 125 mL): <b class="acc">92 mmHg</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>Cl⁻ ($z=-1$): 110 mM fuera, 10 dentro. ¿$E_{Cl}$? <span class="reveal" data-a="−61.5·log₁₀(11) = −64.0 mV">ver</span></li>
+    <li>HH dispara con 6.9 μA/cm² por 1 ms. Con 2 ms, ¿más o menos corriente? <span class="reveal" data-a="Menos: ≈ 3.8 μA/cm² (la carga umbral es casi constante)">ver</span></li>
+    <li>Fenitoína ($V_{max}$ = 500, $K_m$ = 4): ¿$C_{ss}$ con 350 mg/día? <span class="reveal" data-a="4·350/150 = 9.3 mg/L">ver</span></li>
+    <li>¿Lineal, no lineal o variable en el tiempo? $\dot C=-kC$; $\dot C=-V_mC/(K_m+C)$; $P=E(t)(V-V_0)$ <span class="reveal" data-a="LTI; no lineal; lineal variable en el tiempo">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>Nernst y circuito equivalente</li><li>Nulclinas de FHN y punto de reposo</li><li>Estado estable con Michaelis–Menten</li><li>Presión de fin de sístole con $E_{max}$</li><li>Clasificar modelos</li></ul></div>
+    <div class="col card ind"><p style="font-size:26px">Antes del taller: abre PhET <i>Neuron</i> y dispara una neurona; anota qué pasa con Na⁺ y K⁺.</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P13 ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 13 · 2 h 30</div>
+  <h2>P13 · Diseño y evaluación de modelos no lineales y variables en el tiempo</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: FitzHugh–Nagumo/Hodgkin–Huxley + ventrículo $E(t)$ sobre el Windkessel</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Hallar el umbral y la curva f–I, probar bloqueadores y decidir qué mejora más el gasto de Ramón: inotrópico o vasodilatador.</p></div>
+    <div class="col card dep"><h3>POE · predice</h3>
+      <p style="font-size:27px">Si el estímulo dura el doble, ¿el potencial de acción sale el doble de alto?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P13 · Concepto: corazón + arterias <span class="ilus">valores ilustrativos</span></div>
+  <h2>Ventrículo $E(t)$, dos válvulas y el Windkessel de la P11</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center;justify-content:center">
+      <svg viewBox="0 0 620 260" width="620" height="260"><g font-size="21" fill="#e9ebf2" stroke-width="4">
+        <rect x="20" y="90" width="110" height="80" rx="14" fill="none" stroke="#4CC9F0"/><text x="32" y="138" fill="#4CC9F0" stroke="none">aurícula</text>
+        <path d="M130 130 H175" stroke="#9aa0b4"/><path d="M175 112 L205 130 L175 148 Z" fill="#9aa0b4"/><line x1="207" y1="110" x2="207" y2="150" stroke="#9aa0b4"/><path d="M207 130 H240" stroke="#9aa0b4"/>
+        <ellipse cx="300" cy="130" rx="60" ry="80" fill="#EF476F" fill-opacity=".25" stroke="#EF476F"/><text x="268" y="125" fill="#EF476F" stroke="none">E(t)</text><text x="262" y="155" font-size="18" stroke="none">ventrículo</text>
+        <path d="M360 130 H385" stroke="#9aa0b4"/><path d="M385 112 L415 130 L385 148 Z" fill="#9aa0b4"/><line x1="417" y1="110" x2="417" y2="150" stroke="#9aa0b4"/><path d="M417 130 H450" stroke="#9aa0b4"/>
+        <rect x="450" y="80" width="150" height="100" rx="14" fill="none" stroke="#FFD166"/><text x="462" y="122" fill="#FFD166" stroke="none">Windkessel</text><text x="480" y="155" font-size="19" stroke="none">R, C</text>
+        <text x="140" y="200" font-size="18" fill="#9aa0b4" stroke="none">mitral</text><text x="372" y="200" font-size="18" fill="#9aa0b4" stroke="none">aórtica</text>
+      </g></svg>
+    </div>
+    <div class="col">
+      <ul style="font-size:23px"><li>$\dot V=Q_{mi}-Q_{ao}$; $Q=\max(0,\Delta P/R_v)$</li><li>$C\dot P_a=Q_{ao}-P_a/R$</li><li>$E(t)=E_{min}+(E_{max}-E_{min})\sin(\pi t/T_s)$ en sístole</li><li>$E_{min}$ = 0.06, $V_0$ = 10 mL, $T_s$ = 0.3 s, FC 75</li><li>Precarga: aurícula a 10 mmHg</li></ul>
+      <p style="font-size:23px">Sano: $E_{max}$ = 2, $R$ = 1.0. Ramón: $E_{max}$ = 0.8, $R$ = 1.6.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide" id="s-pv">
+  <h2>Muévelo: lazo presión–volumen del ventrículo</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-pv" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:10px">
+      <div class="ctrl sm">$E_{max}$ <input id="pv-e" type="range" min="0.4" max="3" step="0.1" value="0.8"><b id="pv-ev"></b></div>
+      <div class="ctrl sm">$R$ <input id="pv-r" type="range" min="0.6" max="2" step="0.05" value="1.6"><b id="pv-rv"></b></div>
+      <div class="ctrl sm">precarga <input id="pv-p" type="range" min="4" max="20" step="1" value="10"><b id="pv-pv"></b></div>
+      <p style="font-size:22px">VL <b class="dep" id="pv-sv"></b> · FE <b class="dep" id="pv-ef"></b><br>GC <b class="ok" id="pv-co"></b> · PAM <b class="acc" id="pv-m"></b></p>
+      <p class="src">Gris: lazo sano ($E_{max}$ 2, $R$ 1.0)</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P13 · Concepto: lo que vas a medir en la neurona</div>
+  <h2>Umbral, curva f–I y bloqueadores</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Umbral (pulso)</h3>
+      <p style="font-size:23px">Busca por bisección la menor $I$ que da pico ($V>0$). Repite con 0.5, 1 y 2 ms.</p>
+      <p style="font-size:23px">Carga = $I\times$ duración: casi constante (curva intensidad–duración).</p></div>
+    <div class="col card dep"><h3>Curva f–I (constante)</h3>
+      <p style="font-size:23px">Cuenta picos en 500 ms para $I$ de 0 a 40 μA/cm².</p>
+      <p style="font-size:23px">HH salta de 0 a ≈ 56 Hz: frecuencia mínima (tipo II).</p></div>
+    <div class="col card acc"><h3>Bloqueadores</h3>
+      <p style="font-size:23px">Na⁺ ×(1 − b): lidocaína, TTX.</p>
+      <p style="font-size:23px">K⁺ ×(1 − b): TEA. Mira la repolarización.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P13 · Código base en Colab</div>
+  <h2>Hodgkin–Huxley y ventrículo en <code>solve_ivp</code></h2>
+  <div class="row">
+<pre class="code" style="flex:1.5;font-size:17px">am = <span class="k">lambda</span> V: 0.1*(V+40)/(1-np.exp(-(V+40)/10)); bm = <span class="k">lambda</span> V: 4*np.exp(-(V+65)/18)
+ah = <span class="k">lambda</span> V: 0.07*np.exp(-(V+65)/20);         bh = <span class="k">lambda</span> V: 1/(1+np.exp(-(V+35)/10))
+an = <span class="k">lambda</span> V: 0.01*(V+55)/(1-np.exp(-(V+55)/10)); bn = <span class="k">lambda</span> V: 0.125*np.exp(-(V+65)/80)
+<span class="k">def</span> hh(t, y, I, gNa=120, gK=36):
+    V, m, h, n = y
+    dV = I(t) - gNa*m**3*h*(V-50) - gK*n**4*(V+77) - 0.3*(V+54.4)
+    <span class="k">return</span> [dV, am(V)*(1-m)-bm(V)*m, ah(V)*(1-h)-bh(V)*h, an(V)*(1-n)-bn(V)*n]
+
+<span class="k">def</span> corazon(t, y, Emax=0.8, R=1.6, C=1.5, Pv=10, T=0.8, Ts=0.3):
+    V, Pa = y; tt = t % T
+    E = 0.06 + (Emax-0.06)*(np.sin(np.pi*tt/Ts) <span class="k">if</span> tt &lt; Ts <span class="k">else</span> 0)
+    P = E*(V - 10)
+    qi = max(0, (Pv-P)/0.02); qo = max(0, (P-Pa)/0.01)   <span class="c"># válvulas</span>
+    <span class="k">return</span> [qi - qo, (qo - Pa/R)/C]
+s = solve_ivp(corazon, [0, 9.6], [120, 80], max_step=1e-3)   <span class="c"># 12 latidos</span></pre>
+    <div class="col card" style="flex:.5"><ul style="font-size:22px"><li>HH: <code>max_step=0.01</code> (ms)</li><li>VL = máx − mín de $V$ en el último latido</li><li>FE = VL / VTD</li><li>GC = VL·FC</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 101 min (lectura 5; el resto es trabajo en equipo) -->
+<section class="slide">
+  <div class="kicker">P13 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: Nernst, compuertas, $E(t)$.</li>
+    <li><b>POE (15 min)</b>: pulso de 1 y 2 ms en el simulador de HH.</li>
+    <li><b>FHN (25 min)</b>: nulclinas, umbral y rango de oscilación.</li>
+    <li><b>HH (40 min)</b>: umbral, curva f–I y tabla de bloqueadores.</li>
+    <li><b>Corazón y reto (55 min)</b>: lazos P–V de 4 escenarios.</li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P13 · Resultados esperados</div>
+  <h2>Así deben salir tus números</h2>
+  <div class="row">
+    <div class="col"><h3>Neurona (HH)</h3>
+      <table style="font-size:21px"><tr><th>Prueba</th><th>Resultado</th></tr>
+        <tr><td>Umbral 0.5 / 1 / 2 ms</td><td>13.1 / 6.9 / 3.8 μA/cm²</td></tr>
+        <tr><td>f con 7 / 10 / 20 / 40</td><td>60 / 70 / 88 / 110 Hz</td></tr>
+        <tr><td>Na⁺ 50 %, pulso 10</td><td class="acc">sin pico (−57.7 mV)</td></tr>
+        <tr><td>Na⁺ 50 %, umbral 1 ms</td><td>≈ 14 μA/cm²</td></tr>
+        <tr><td>K⁺ 90 %, $I$ = 10</td><td class="acc">1 pico y se queda arriba</td></tr></table>
+      <p style="font-size:20px">FHN oscila con $0.33\lesssim I\lesssim1.42$; periodo ≈ 37 con $I$ = 1.</p></div>
+    <div class="col"><h3>Ventrículo (12 latidos) <span class="ilus">ilustrativo</span></h3>
+      <table style="font-size:21px"><tr><th>Escenario</th><th>VL</th><th>FE</th><th>GC</th><th>PAM</th></tr>
+        <tr><td>Sano</td><td>81.5</td><td>53 %</td><td>6.1</td><td>102</td></tr>
+        <tr><td>Ramón</td><td>40.1</td><td class="acc">24 %</td><td class="acc">3.0</td><td>80</td></tr>
+        <tr><td>+ inotrópico ($E_{max}$ 1.2)</td><td>52.2</td><td>32 %</td><td class="ok">3.9</td><td>104</td></tr>
+        <tr><td>+ vasodilatador ($R$ 1.1)</td><td>49.5</td><td>30 %</td><td>3.7</td><td class="acc">68</td></tr>
+        <tr><td>Ambos</td><td>62.5</td><td>39 %</td><td class="ok">4.7</td><td>86</td></tr></table>
+      <p style="font-size:20px">VL en mL, GC en L/min, PAM en mmHg.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P13 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:23px"><li>Paso grande: HH explota o pierde picos</li><li>Iniciar fuera del reposo: un pico falso</li><li>Contar un pico varias veces (usa histéresis)</li><li>Medir el lazo P–V en el primer latido</li><li>ms contra s en el mismo cuaderno</li></ul></div>
+    <div class="col card ok"><h3>Reto</h3>
+      <p style="font-size:23px">Ramón tiene GC = 3.0 L/min. ¿Qué sube más el gasto: $E_{max}$ × 1.5 o $R$ × 0.7? ¿Qué pasa con la PAM? <span class="reveal" data-a="Inotrópico: 3.9 L/min con PAM 104; vasodilatador: 3.7 L/min pero PAM 68 (hipotensión). Combinados: 4.7 L/min, PAM 86.">ver</span></p>
+      <h3>Entregable</h3>
+      <p style="font-size:23px">Umbral y curva f–I, tabla de bloqueadores y lazos P–V con VL y FE por escenario.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min (cierre del taller) -->
+<section class="slide">
+  <div class="kicker">Cierre del taller · 30 min</div>
+  <h2>Gamificación: ¿qué tipo de modelo es?</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Reglas (20 min)</h3>
+      <ul style="font-size:24px"><li>Equipos; tarjetas con una ecuación del semestre</li><li>Clasifica: lineal, no lineal, variable en el tiempo</li><li>Y además: concentrado/distribuido, determinista/estocástico</li><li>1 punto por acierto, 2 si lo justificas</li></ul></div>
+    <div class="col card ind"><h3>Exposición (10 min)</h3>
+      <p style="font-size:25px">El equipo ganador explica su decisión para el reto del ventrículo.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">No lineal: sin superposición; umbrales, saturación, oscilaciones.</li>
+    <li class="frag">Membrana = capacitor + baterías de Nernst + conductancias.</li>
+    <li class="frag">HH: compuertas $m$, $h$, $n$; FHN lo resume en un plano.</li>
+    <li class="frag">Michaelis–Menten: poca dosis extra puede ser tóxica.</li>
+    <li class="frag">$E(t)$: el corazón es un modelo variable en el tiempo.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> modelos estocásticos. Cada compuerta es un canal que se abre al azar: la célula β y la sulfonilurea.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const FNT='22px Inter,sans-serif';
+function frame(g,x0,y0,w,h,xl,yl){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();g.fillStyle=C.soft;g.font=FNT;g.fillText(xl,x0+w-110,y0+h+50);g.fillText(yl,x0+6,y0-10);}
+function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+
+// --- Hodgkin–Huxley
+(function(){
+  const cv=$('cv-hh'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let cons=0;
+  const am=V=>Math.abs(V+40)<1e-7?1:0.1*(V+40)/(1-Math.exp(-(V+40)/10)),bm=V=>4*Math.exp(-(V+65)/18),ah=V=>0.07*Math.exp(-(V+65)/20),bh=V=>1/(1+Math.exp(-(V+35)/10)),
+        an=V=>Math.abs(V+55)<1e-7?0.1:0.01*(V+55)/(1-Math.exp(-(V+55)/10)),bn=V=>0.125*Math.exp(-(V+65)/80);
+  function sim(I,dur,gNa,gK){let V=-65,m=am(V)/(am(V)+bm(V)),h=ah(V)/(ah(V)+bh(V)),n=an(V)/(an(V)+bn(V));const dt=0.01,out=[];let sp=0,up=false,mx=-99;
+    for(let i=0;i<5000;i++){const t=i*dt,Ii=(cons?t>=5:(t>=5&&t<5+dur))?I:0;
+      const dV=Ii-gNa*m*m*m*h*(V-50)-gK*n*n*n*n*(V+77)-0.3*(V+54.387);V+=dt*dV;
+      m+=dt*(am(V)*(1-m)-bm(V)*m);h+=dt*(ah(V)*(1-h)-bh(V)*h);n+=dt*(an(V)*(1-n)-bn(V)*n);
+      if(V>0&&!up){sp++;up=true;}if(V<-30)up=false;mx=Math.max(mx,V);if(i%5===0)out.push([t,V,m,h,n,Ii]);}
+    return {out,sp,mx};}
+  function draw(){
+    const I=+$('hh-i').value,d=+$('hh-d').value,bna=+$('hh-na').value,bk=+$('hh-k').value;
+    $('hh-iv').textContent=I.toFixed(1);$('hh-dv').textContent=cons?'—':d.toFixed(1)+' ms';$('hh-nav').textContent=bna+' %';$('hh-kv').textContent=bk+' %';
+    const r=sim(I,d,120*(1-bna/100),36*(1-bk/100));$('hh-n').textContent=r.sp;$('hh-v').textContent=r.mx.toFixed(1)+' mV';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=100,w=880,X=t=>x0+t/50*w;
+    const y0=30,h=250,Y=v=>y0+h-(v+90)/150*h;frame(g,x0,y0,w,h,'','V (mV)');g.fillStyle=C.soft;g.font=FNT;[-80,-40,0,40].forEach(v=>g.fillText(v,x0-52,Y(v)+7));
+    g.setLineDash([5,6]);line(g,[[x0,Y(0)],[x0+w,Y(0)]],C.line,2);g.setLineDash([]);
+    line(g,r.out.map(p=>[X(p[0]),Y(p[1])]),C.dep,3.5);
+    const y1=330,h1=150,Y1=v=>y1+h1-v*h1;frame(g,x0,y1,w,h1,'t (ms)','compuertas');[0,1].forEach(v=>g.fillText(v,x0-30,Y1(v)+7));[0,10,20,30,40,50].forEach(t=>g.fillText(t,X(t)-12,y1+h1+26));
+    line(g,r.out.map(p=>[X(p[0]),Y1(p[2])]),C.acc,2.5);line(g,r.out.map(p=>[X(p[0]),Y1(p[3])]),C.vio,2.5);line(g,r.out.map(p=>[X(p[0]),Y1(p[4])]),C.ind,2.5);
+    g.fillStyle=C.acc;g.fillText('m',x0+w+12,y1+20);g.fillStyle=C.vio;g.fillText('h',x0+w+12,y1+50);g.fillStyle=C.ind;g.fillText('n',x0+w+12,y1+80);
+    g.fillStyle=C.ok+'55';r.out.forEach(p=>{if(p[5]>0)g.fillRect(X(p[0]),y0+h-8,w/1000+1,8);});
+  }
+  $('hh-b').querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>{$('hh-b').querySelectorAll('.btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');cons=+b.dataset.c;draw();}));
+  ['hh-i','hh-d','hh-na','hh-k'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- FitzHugh–Nagumo
+(function(){
+  const cv=$('cv-fhn'),g=cv.getContext('2d'),W=cv.width,H=cv.height,a=0.7,b=0.8,e=0.08;let v=-1.2,w=-0.62,trail=[],run=false,tr=[];
+  const x0=90,w0=560,y0=30,h0=440,X=x=>x0+(x+2.5)/5*w0,Y=y=>y0+h0-(y+1)/3.5*h0;
+  function rest(I){let lo=-3,hi=3;const f=x=>x-x*x*x/3-(x+a)/b+I;for(let k=0;k<60;k++){const m=(lo+hi)/2;f(m)>0?hi=m:lo=m;}return [lo,(lo+a)/b];}
+  function period(I){let vv=-1.2,ww=-0.62,up=false;const ts=[];for(let i=0;i<40000;i++){const dv=vv-vv*vv*vv/3-ww+I,dw=e*(vv+a-b*ww);vv+=0.01*dv;ww+=0.01*dw;if(vv>1&&!up){up=true;ts.push(i*0.01);}if(vv<0)up=false;}
+    return ts.length>4?(ts[ts.length-1]-ts[ts.length-4])/3:0;}
+  function info(){const I=+$('fh-i').value;$('fh-iv').textContent=I.toFixed(2);$('fh-pv').textContent=(+$('fh-p').value).toFixed(2);
+    const T=period(I);$('fh-s').textContent=T?'oscila':'reposo';$('fh-s').className=T?'acc':'ok';$('fh-t').textContent=T?T.toFixed(1)+' u.t.':'—';}
+  function step(n){const I=+$('fh-i').value;for(let k=0;k<n;k++){const dv=v-v*v*v/3-w+I,dw=e*(v+a-b*w);v+=0.02*dv;w+=0.02*dw;}trail.push([v,w]);if(trail.length>400)trail.shift();tr.push(v);if(tr.length>300)tr.shift();}
+  function draw(){const I=+$('fh-i').value;g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    frame(g,x0,y0,w0,h0,'v','w');g.fillStyle=C.soft;g.font=FNT;[-2,0,2].forEach(x=>g.fillText(x,X(x)-8,y0+h0+26));[-1,0,1,2].forEach(y=>g.fillText(y,x0-30,Y(y)+7));
+    g.save();g.beginPath();g.rect(x0,y0,w0,h0);g.clip();
+    const c1=[],c2=[];for(let x=-2.5;x<=2.5;x+=0.02){c1.push([X(x),Y(x-x*x*x/3+I)]);c2.push([X(x),Y((x+a)/b)]);}line(g,c1,C.ind,3);line(g,c2,C.ok,3);
+    line(g,trail.map(p=>[X(p[0]),Y(p[1])]),C.dep+'aa',2.5);g.fillStyle=C.txt;g.beginPath();g.arc(X(v),Y(w),9,0,7);g.fill();g.restore();
+    g.fillStyle=C.ind;g.fillText('dv/dt = 0',X(1.4),Y(0.9+I)-8);g.fillStyle=C.ok;g.fillText('dw/dt = 0',X(1.3),Y(2.6));
+    const xa=700,wa=300,ya=120,ha=260;frame(g,xa,ya,wa,ha,'t','v(t)');line(g,tr.map((p,i)=>[xa+i/300*wa,ya+ha-(p+2.5)/5*ha]),C.dep,3);}
+  function loop(){if(!$('s-fhn').classList.contains('on')){run=false;return;}step(6);draw();requestAnimationFrame(loop);}
+  $('fh-i').addEventListener('input',()=>{info();draw();});$('fh-p').addEventListener('input',info);
+  $('fh-go').addEventListener('click',()=>{v+=+$('fh-p').value;trail=[];step(1);draw();});
+  [v,w]=rest(0);for(let k=0;k<300;k++)tr.push(v);info();draw();
+  $('s-fhn').addEventListener('enter',()=>{if(!run&&!location.search.includes('pdf')){run=true;requestAnimationFrame(loop);}});
+})();
+
+// --- Lazo P–V
+(function(){
+  const cv=$('cv-pv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let res=null,ref=null,k=0,run=false;
+  function sim(Emax,R,Pv){const T=0.8,Ts=0.3,dt=1e-4,nb=12,Cc=1.5;let V=120,Pa=80;const rec=[];
+    for(let i=0;i<nb*T/dt;i++){const t=i*dt,tt=t%T,e=tt<Ts?Math.sin(Math.PI*tt/Ts):0,E=0.06+(Emax-0.06)*e,P=E*(V-10);
+      const qi=Math.max(0,(Pv-P)/0.02),qo=Math.max(0,(P-Pa)/0.01);V+=dt*(qi-qo);Pa+=dt*(qo-Pa/R)/Cc;if(t>=(nb-1)*T&&i%20===0)rec.push([V,P,Pa]);}
+    const vs=rec.map(r=>r[0]),edv=Math.max(...vs),esv=Math.min(...vs),sv=edv-esv,pam=rec.reduce((s,r)=>s+r[2],0)/rec.length;return {rec,edv,esv,sv,ef:sv/edv*100,co:sv*75/1000,pam};}
+  function calc(){const E=+$('pv-e').value,R=+$('pv-r').value,P=+$('pv-p').value;$('pv-ev').textContent=E.toFixed(1);$('pv-rv').textContent=R.toFixed(2);$('pv-pv').textContent=P+' mmHg';
+    res=sim(E,R,P);$('pv-sv').textContent=res.sv.toFixed(1)+' mL';$('pv-ef').textContent=res.ef.toFixed(0)+' %';$('pv-co').textContent=res.co.toFixed(2)+' L/min';$('pv-m').textContent=res.pam.toFixed(0)+' mmHg';}
+  function draw(i){g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=90,w=560,y0=30,h=440,X=v=>x0+v/260*w,Y=p=>y0+h-p/180*h;
+    frame(g,x0,y0,w,h,'V (mL)','P (mmHg)');g.fillStyle=C.soft;g.font=FNT;[0,50,100,150].forEach(p=>g.fillText(p,x0-48,Y(p)+7));[0,100,200].forEach(v=>g.fillText(v,X(v)-14,y0+h+26));
+    const E=+$('pv-e').value;g.setLineDash([6,6]);line(g,[[X(10),Y(0)],[X(10+170/E),Y(170)]],C.vio,2);line(g,[[X(10),Y(0)],[X(10+170/2),Y(170)]],C.soft,1.5);g.setLineDash([]);
+    line(g,ref.rec.map(r=>[X(r[0]),Y(r[1])]),C.soft,2);line(g,res.rec.map(r=>[X(r[0]),Y(r[1])]),C.dep,4);
+    const j=i%res.rec.length,r=res.rec[j];g.fillStyle=C.txt;g.beginPath();g.arc(X(r[0]),Y(r[1]),9,0,7);g.fill();
+    g.fillStyle=C.vio;g.fillText('E_max',X(10+150/E)+8,Y(150));
+    const cx=840,cy=230,rr=40+r[0]*0.45;g.fillStyle=C.acc+'44';g.strokeStyle=C.acc;g.lineWidth=5;g.beginPath();g.ellipse(cx,cy,rr*0.7,rr,0,0,7);g.fill();g.stroke();
+    g.fillStyle=C.txt;g.fillText(r[0].toFixed(0)+' mL',cx-40,cy+8);g.fillText('P_aorta '+r[2].toFixed(0),cx-80,cy+rr+44);
+  }
+  function loop(){if(!$('s-pv').classList.contains('on')){run=false;return;}k+=1;draw(k);requestAnimationFrame(loop);}
+  ['pv-e','pv-r','pv-p'].forEach(i=>$(i).addEventListener('input',()=>{calc();draw(k);}));ref=sim(2,1,10);calc();draw(0);
+  $('s-pv').addEventListener('enter',()=>{if(!run&&!location.search.includes('pdf')){run=true;requestAnimationFrame(loop);}});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 11 · Segmentación por color y umbral</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:20px;padding:6px 12px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.bts{display:flex;gap:7px;flex-wrap:wrap}
+.cchip{display:inline-block;width:26px;height:26px;border-radius:6px;vertical-align:middle;border:1px solid #2a2e3d}
+.ctrl input{width:180px}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 11">
+<div id="stage">
+
+<!-- tiempo: 3 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 11 · Unidad 4</div>
+  <h1>Atrapa al<br><span class="vio">leucocito</span></h1>
+  <div class="line"></div>
+  <h3>4.3 Filtrado de imágenes de color · segmentación por color · adelanto de 6.3: Otsu y umbral adaptativo</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Filtrar en color: por canal o solo $V$</li><li>Segmentar: caja HSV, ΔE, k-means</li><li>Umbral de Otsu</li><li>Umbral adaptativo</li><li>Briefing y quiz de P9</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+      <ul><li><b>P9</b> Segmentación por color y umbral adaptativo</li><li>Rangos HSV con sliders</li><li>ΔE y k-means</li><li>Otsu vs adaptativo</li><li>Pipeline: <code>segmentar_color()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Otsu a mano (8 niveles)</li><li>Clasificar píxeles por ΔE</li><li>Mediana por canal vs vectorial</li><li>Umbral local de un píxel</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>El conteo de leucocitos empieza por separar lo morado</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="hk-a" width="420" height="420"></canvas><p class="mini soft">frotis sintético</p></div>
+    <div class="col">
+      <ul><li class="frag">Un laboratorio cuenta ≈ 100 leucocitos por frotis para la fórmula diferencial.</li>
+        <li class="frag">El núcleo teñido es lo más oscuro y más violeta.</li>
+        <li class="frag">¿Un umbral en gris? ¿Un rango de tono? ¿Una distancia de color?</li>
+        <li class="frag dep">Hoy: tres formas de decir «este píxel es núcleo».</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<!-- 4 Filtrado color -->
+<section class="slide">
+  <div class="kicker">4.3 Filtrado de imágenes de color</div>
+  <h2>Filtrar color: por canal, como vector o solo en el brillo</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Por canal</span>
+      <p class="mini">Aplica el kernel a R, G y B por separado.</p>
+      <p class="mini">Lineal (caja, gauss): <b>igual</b> que filtrar el vector.</p></div>
+    <div class="col card acc"><span class="tag acc">Cuidado: no lineal</span>
+      <p class="mini">Mediana por canal puede <b>inventar</b> colores.</p>
+      <p class="mini">Mediana vectorial: elige un píxel que sí existe.</p></div>
+    <div class="col card ok"><span class="tag ok">Solo en $V$ o $L^*$</span>
+      <p class="mini">Suaviza o realza el brillo sin tocar $H$ y $S$.</p>
+      <p class="mini">Evita halos de color al enfocar.</p></div>
+  </div>
+  <p class="frag mini">Antes de segmentar, un suavizado leve quita los píxeles sueltos de la máscara.</p>
+</section>
+
+<!-- 5 Ejemplo mediana -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.3</div>
+  <h2>La mediana por canal inventa un gris que no existía</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Tres píxeles vecinos:
+        <span class="cchip" style="background:rgb(200,50,50)"></span> (200, 50, 50)
+        <span class="cchip" style="background:rgb(50,200,50)"></span> (50, 200, 50)
+        <span class="cchip" style="background:rgb(50,50,200)"></span> (50, 50, 200)</p>
+      <ul><li class="frag">R: 200, 50, 50 → mediana 50. Igual G y B.</li>
+        <li class="frag">Resultado por canal: <span class="cchip" style="background:rgb(50,50,50)"></span> <span class="acc">(50, 50, 50)</span>: un gris nuevo.</li>
+        <li class="frag">Mediana vectorial: el píxel con menor suma de distancias a los demás.</li>
+        <li class="frag">Aquí los tres empatan (distancia 212 entre cada par): devuelve uno de ellos.</li></ul>
+    </div>
+    <div class="col card"><h3>En un frotis real</h3>
+      <p class="mini frag">En el borde núcleo–citoplasma, la mediana por canal mezcla y crea un violeta pálido.</p>
+      <p class="mini frag">Para quitar ruido sal y pimienta en color: mediana vectorial o mediana en $V$.</p>
+      <p class="mini frag ok">Suavizado gaussiano por canal: sin problema (es lineal).</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> mediana por canal y vectorial de 5 píxeles; promedio en RGB contra promedio en $V$.</p></div>
+</section>
+
+<!-- tiempo: 15 min -->
+<!-- 6 Segmentar por color -->
+<section class="slide">
+  <div class="kicker">Segmentación por color (G&amp;W 6.7)</div>
+  <h2>Tres formas de decir «este píxel es núcleo»</h2>
+  <div class="row">
+    <div class="col card vio"><span class="tag vio">Caja en HSV</span>
+      <p class="mini">$H\in[H_1,H_2]$, $S&gt;S_0$, $V&lt;V_0$.</p>
+      <p class="mini soft">Intuitiva. Cuidado con el rojo: $H$ da la vuelta en 0°.</p></div>
+    <div class="col card dep"><span class="tag dep">Distancia a un color</span>
+      <p class="mini">$\Delta E(\mathbf z,\mathbf a)&lt;D_0$ en Lab: una esfera.</p>
+      <p class="mini soft">$\mathbf a$ = color promedio de una muestra que tú eliges.</p></div>
+    <div class="col card ok"><span class="tag ok">k-means</span>
+      <p class="mini">Agrupa los píxeles en $k$ colores sin decirle cuáles.</p>
+      <p class="mini soft">Luego tú nombras cada grupo: fondo, eritrocito, núcleo.</p></div>
+  </div>
+  <p class="frag mini">Las tres dan una <b>máscara binaria</b>: S12 la limpia, S14 la mide.</p>
+</section>
+
+<!-- 7 Ejemplo ΔE -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · segmentación por distancia</div>
+  <h2>Clasifica cinco píxeles con ΔE &lt; 20 al núcleo</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Referencia: núcleo (104, 58, 150) → Lab (34.34, 38.82, −43.00)</p>
+      <table class="mini"><tr><th>píxel</th><th>Lab</th><th>ΔE</th><th>¿núcleo?</th></tr>
+        <tr class="frag"><td><span class="cchip" style="background:rgb(110,62,155)"></span> (110, 62, 155)</td><td>36.2, 39.4, −43.0</td><td class="dep">1.97</td><td class="ok">sí</td></tr>
+        <tr class="frag"><td><span class="cchip" style="background:rgb(140,90,170)"></span> (140, 90, 170)</td><td>46.7, 35.5, −35.1</td><td class="dep">15.08</td><td class="ok">sí</td></tr>
+        <tr class="frag"><td><span class="cchip" style="background:rgb(214,118,132)"></span> (214, 118, 132)</td><td>60.7, 38.9, 9.2</td><td class="dep">58.46</td><td class="acc">no</td></tr>
+        <tr class="frag"><td><span class="cchip" style="background:rgb(214,196,226)"></span> (214, 196, 226)</td><td>81.4, 11.8, −12.6</td><td class="dep">62.26</td><td class="acc">no</td></tr>
+        <tr class="frag"><td><span class="cchip" style="background:rgb(236,214,222)"></span> (236, 214, 222)</td><td>87.6, 8.9, −1.2</td><td class="dep">74.01</td><td class="acc">no</td></tr></table>
+    </div>
+    <div class="col card"><h3>¿Y $D_0$?</h3>
+      <p class="mini frag">Muy chico: núcleos con huecos.</p><p class="mini frag">Muy grande: entra el citoplasma.</p>
+      <p class="mini frag">Elígelo con el histograma de ΔE: suele tener un valle.</p></div>
+  </div>
+</section>
+
+<!-- 8 Demo atrapa el leucocito -->
+<section class="slide" id="s-hsv">
+  <h2>Muévelo: atrapa a los leucocitos</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="hs-img" width="400" height="400"></canvas><p class="mini soft">máscara en amarillo</p></div>
+    <div class="col card" style="gap:10px;justify-content:center">
+      <div class="bts"><button class="btn on" data-m="hsv">caja HSV</button><button class="btn" data-m="de">ΔE en Lab</button><button class="btn" id="hs-sm">suavizar antes: no</button></div>
+      <div class="ctrl">H centro <input id="hs-h" type="range" min="0" max="359" value="270"><b id="hs-hv"></b></div>
+      <div class="ctrl">H ancho ± <input id="hs-w" type="range" min="5" max="90" value="25"><b id="hs-wv"></b></div>
+      <div class="ctrl">S mín <input id="hs-s" type="range" min="0" max="100" value="35"><b id="hs-sv"></b></div>
+      <div class="ctrl">ΔE máx <input id="hs-d" type="range" min="2" max="70" value="20"><b id="hs-dv"></b></div>
+      <p class="mini">Píxeles: <b id="hs-n" class="dep"></b> · objetos ≥ 25 px: <b id="hs-o" class="ok"></b></p>
+      <p class="mini soft">Hay 3 leucocitos. ¿Con qué ajustes cuentas exactamente 3?</p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> clasifica píxeles por ΔE y por caja HSV; elige $D_0$ con un histograma.</p></div>
+</section>
+
+<!-- tiempo: 17 min -->
+<!-- 9 Otsu -->
+<section class="slide">
+  <div class="kicker">Adelanto de 6.3 · Umbral de Otsu</div>
+  <h2>Otsu elige el umbral que más separa las dos clases</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Para cada $k$: clase 0 = niveles $\le k$, clase 1 = el resto.</p>
+      <p>$$\sigma_B^2(k)=\omega_0\,\omega_1\,(\mu_0-\mu_1)^2$$</p>
+      <ul><li class="frag">$\omega_0,\omega_1$: fracción de píxeles en cada clase.</li>
+        <li class="frag">$\mu_0,\mu_1$: nivel medio de cada clase.</li>
+        <li class="frag">$k^*=\arg\max\sigma_B^2$. Sin parámetros que adivinar.</li>
+        <li class="frag acc">Supone dos clases y un histograma bimodal.</li></ul>
+    </div>
+    <div class="col card"><h3>Equivale a…</h3>
+      <p class="mini">Minimizar la varianza <b>dentro</b> de cada clase.</p>
+      <p class="mini">$\sigma_T^2=\sigma_W^2+\sigma_B^2$ es constante.</p>
+      <p class="mini soft"><code>filters.threshold_otsu(img)</code>; en <code>camera()</code> da 102.</p></div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo Otsu -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · Otsu a mano</div>
+  <h2>Histograma de 8 niveles, 48 píxeles</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini"><tr><th>nivel</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+        <tr><th>$n_k$</th><td>2</td><td>8</td><td>10</td><td>4</td><td>2</td><td>6</td><td>12</td><td>4</td></tr></table>
+      <p class="mini frag">$k=3$: $\omega_0=24/48=0.5$, $\mu_0=\frac{0+8+20+12}{24}=1.667$</p>
+      <p class="mini frag">$\mu_1=\frac{8+30+72+28}{24}=5.75$</p>
+      <p class="mini frag">$\sigma_B^2=0.5\cdot0.5\cdot(4.083)^2=$ <span class="dep">4.168</span></p>
+    </div>
+    <div class="col card"><h3>Todos los $k$</h3>
+      <table class="mini"><tr><th>$k$</th><th>$\sigma_B^2$</th></tr>
+        <tr><td>1</td><td>2.226</td></tr><tr><td>2</td><td>3.806</td></tr><tr class="frag"><td class="dep">3</td><td class="dep">4.168 ← máx</td></tr><tr><td>4</td><td>4.098</td></tr><tr><td>5</td><td>3.230</td></tr></table>
+      <p class="mini frag">Umbral: niveles 0–3 son fondo, 4–7 objeto.</p></div>
+  </div>
+</section>
+
+<!-- 11 Adaptativo -->
+<section class="slide">
+  <div class="kicker">Adelanto de 6.3 · Umbral adaptativo</div>
+  <h2>Con iluminación desigual, cada zona necesita su umbral</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$T(x,y)=\bar f_{B\times B}(x,y)-C$$</p>
+      <ul><li class="frag">$\bar f$: media (o gauss) de una ventana $B\times B$ alrededor.</li>
+        <li class="frag">$B$ mayor que un objeto, menor que el cambio de luz.</li>
+        <li class="frag">$C$ evita que el fondo plano se vuelva ruido.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo resuelto</h3>
+      <p class="mini">Píxel 120; vecinos 3×3: 120, 140, 150, 135, 125, 145, 130, 138, 127.</p>
+      <p class="mini frag">Media $=134.4$; con $C=10$: $T=$ <span class="dep">124.4</span></p>
+      <p class="mini frag">$120&lt;124.4$ → <b>objeto</b> (oscuro).</p>
+      <p class="mini frag">Con Otsu global $T=100$ habría sido fondo.</p></div>
+  </div>
+</section>
+
+<!-- 12 Demo Otsu vs adaptativo -->
+<section class="slide" id="s-otsu">
+  <h2>Muévelo: Otsu contra adaptativo con luz desigual</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="ot-img" width="320" height="320"></canvas><p class="mini soft">células oscuras + gradiente</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="ot-m" width="320" height="320"></canvas><p class="mini soft">máscara · objetos: <b id="ot-o" class="dep"></b> de 20</p></div>
+    <div class="col card" style="gap:10px;justify-content:center">
+      <div class="ctrl">Gradiente <input id="ot-g" type="range" min="0" max="140" value="100"><b id="ot-gv"></b></div>
+      <div class="bts"><button class="btn on" data-m="otsu">Otsu global</button><button class="btn" data-m="loc">adaptativo</button></div>
+      <div class="ctrl">Bloque $B$ <input id="ot-b" type="range" min="7" max="61" step="2" value="31"><b id="ot-bv"></b></div>
+      <div class="ctrl">$C$ <input id="ot-c" type="range" min="0" max="30" value="10"><b id="ot-cv"></b></div>
+      <canvas id="ot-h" width="420" height="140"></canvas>
+      <p class="mini soft" style="margin:0">histograma · <span class="ind">—</span> $\sigma_B^2$ · <span class="dep">|</span> umbral de Otsu <b id="ot-t"></b></p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> Otsu a mano en un histograma de 8 niveles y umbral local de dos píxeles.</p></div>
+</section>
+
+<!-- tiempo: 5 min -->
+<!-- 13 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Con el histograma del ejemplo, calcula $\sigma_B^2$ para $k=4$. <span class="reveal" data-a="ω0 = 0.542, μ0 = 1.846, μ1 = 5.909 → 4.098">ver</span></li>
+    <li>ΔE entre (36.23, 39.37, −42.96) y (34.34, 38.82, −43.00). ¿Núcleo con $D_0=5$? <span class="reveal" data-a="1.97: sí">ver</span></li>
+    <li>Mediana por canal de (10, 200, 30), (200, 10, 30), (30, 30, 200). <span class="reveal" data-a="(30, 30, 30): color inventado">ver</span></li>
+    <li>Píxel 90, media local 80, $C=5$, objetos oscuros. ¿Objeto o fondo? <span class="reveal" data-a="T = 75; 90 > 75 → fondo">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 3 min -->
+<!-- 14 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Filtros lineales: igual por canal; mediana: mejor vectorial o en $V$.</li>
+    <li class="frag">Segmentar color: caja HSV, esfera ΔE o k-means.</li>
+    <li class="frag">Otsu: maximiza $\sigma_B^2$; falla con luz desigual.</li>
+    <li class="frag">Adaptativo: $T$ = media local − $C$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P9. <b>Próxima semana:</b> morfología: limpiar la máscara que hoy saldrá con polvo y huecos.</p></div>
+</section>
+
+<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- P9-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P9 · 3 h</div>
+  <h2>P9 · Segmentación por color y umbral adaptativo</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p>Segmentar núcleos de leucocitos con tres métodos de color y comparar umbral global y adaptativo cuando la iluminación no es pareja.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · frotis BCCD y anotaciones (XML) del Drive · malaria NLM · <code>data.immunohistochemistry()</code>.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>color.rgb2hsv</code>, <code>rgb2lab</code>, <code>deltaE_cie76</code></li>
+        <li><code>sklearn.cluster.KMeans(n_clusters, random_state=0)</code></li>
+        <li><code>filters.threshold_otsu</code>, <code>threshold_local(img, B, offset)</code></li>
+        <li><code>ndi.binary_fill_holes</code>, <code>measure.label</code>, <code>regionprops</code></li></ul></div>
+  </div>
+</section>
+
+<!-- P9-b Concepto previo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>Para contar: máscara → rellenar → etiquetar → filtrar por área</h2>
+  <svg viewBox="0 0 1420 190" width="1420" height="190">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="23" text-anchor="middle" fill="#e9ebf2">
+      <rect x="10" y="40" width="230" height="100" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="125" y="85">máscara</text><text x="125" y="117" font-size="18" fill="#9aa0b4">HSV, ΔE, k-means</text>
+      <line x1="245" y1="90" x2="300" y2="90" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <rect x="305" y="40" width="250" height="100" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="430" y="85">rellenar huecos</text><text x="430" y="117" font-size="18" fill="#9aa0b4">binary_fill_holes</text>
+      <line x1="560" y1="90" x2="615" y2="90" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <rect x="620" y="40" width="230" height="100" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="735" y="85">etiquetar</text><text x="735" y="117" font-size="18" fill="#9aa0b4">label, 8-vecindad (S2)</text>
+      <line x1="855" y1="90" x2="910" y2="90" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <rect x="915" y="40" width="250" height="100" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="1040" y="85">área ≥ A mín</text><text x="1040" y="117" font-size="18" fill="#9aa0b4">quita el polvo</text>
+      <line x1="1170" y1="90" x2="1225" y2="90" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <rect x="1230" y="40" width="180" height="100" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1320" y="98">conteo</text>
+    </g>
+  </svg>
+  <div class="row">
+    <div class="col card"><p class="mini"><b>BCCD</b> trae cajas (XML) con WBC, RBC y plaquetas: cuenta cuántas cajas WBC hay por imagen y compáralo con tu conteo.</p></div>
+    <div class="col card"><p class="mini"><code>threshold_local</code> devuelve <b>media − offset</b>: un offset negativo sube el umbral.</p></div>
+  </div>
+</section>
+
+<!-- P9-c Código base 1 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Caja HSV, distancia ΔE y k-means</h2>
+<pre class="code">import numpy as np, matplotlib.pyplot as plt
+from scipy import ndimage as ndi
+from skimage import io, color, filters, measure, img_as_float
+from sklearn.cluster import KMeans
+
+img = img_as_float(io.imread('bccd_001.jpg'))[..., :3]
+hsv, lab = color.rgb2hsv(img), color.rgb2lab(img)
+m_hsv = (hsv[..., 0] &gt; 0.66) &amp; (hsv[..., 0] &lt; 0.83) &amp; (hsv[..., 1] &gt; 0.35)   <span class="cm"># 240°–300°</span>
+
+ref = lab[200:210, 300:310].reshape(-1, 3).mean(0)        <span class="cm"># muestra de un núcleo</span>
+m_de = color.deltaE_cie76(lab, ref) &lt; 20
+
+km = KMeans(n_clusters=3, random_state=0, n_init=10).fit(lab.reshape(-1, 3)[::20])
+etq = km.predict(lab.reshape(-1, 3)).reshape(img.shape[:2])
+m_km = etq == np.argmin(km.cluster_centers_[:, 0])        <span class="cm"># grupo más oscuro (L*)</span>
+
+def contar(m, amin=300):
+    l = measure.label(ndi.binary_fill_holes(m))
+    return sum(r.area &gt;= amin for r in measure.regionprops(l))</pre>
+</section>
+
+<!-- P9-d Código base 2 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Otsu contra umbral adaptativo con luz desigual</h2>
+<pre class="code">rng = np.random.default_rng(0); M = 256
+y, x = np.mgrid[:M, :M]
+im = 200 - 100 * x / M                                    <span class="cm"># iluminación desigual</span>
+cs = []
+while len(cs) &lt; 20:
+    c = rng.uniform(15, M - 15, 2)
+    if all(np.hypot(*(c - d)) &gt; 26 for d in cs): cs.append(c)
+for cy, cx in cs: im[np.hypot(y - cy, x - cx) &lt; 10] -= 60    <span class="cm"># células oscuras</span>
+im = np.clip(im + rng.normal(0, 5, im.shape), 0, 255)
+
+t = filters.threshold_otsu(im)
+print(t, contar(im &lt; t, 50))
+for B in (31, 51):
+    print(B, contar(im &lt; filters.threshold_local(im, B, offset=10), 50))
+
+hed = color.rgb2hed(io.imread('...'))  <span class="cm"># o data.immunohistochemistry(): Otsu en el canal H</span></pre>
+</section>
+
+<!-- P9-e Pasos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · pasos</div>
+  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Caja HSV con sliders (Colab forms) y máscara superpuesta en 3 frotis</td><td>25 min</td></tr>
+    <tr><td>2</td><td>ΔE en Lab a un núcleo elegido; histograma de ΔE para fijar $D_0$</td><td>20 min</td></tr>
+    <tr><td>3</td><td>k-means con $k$ = 2, 3, 4; nombra cada grupo</td><td>20 min</td></tr>
+    <tr><td>4</td><td>Suavizar por canal contra solo $V$ antes de segmentar: ¿cambia el conteo?</td><td>15 min</td></tr>
+    <tr><td>5</td><td>Imagen sintética: Otsu contra adaptativo con $B$ = 31, 51 y $C$ = 0, 10</td><td>25 min</td></tr>
+    <tr><td>6</td><td>Conteo de leucocitos en 10 imágenes BCCD contra las cajas WBC</td><td>35 min</td></tr>
+    <tr><td>7</td><td>Conclusiones + <code>segmentar_color(img, metodo)</code> en el Drive</td><td>40 min</td></tr>
+  </table>
+</section>
+
+<!-- P9-f Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Laboratorio · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>Imagen sintética (20 células)</h3>
+      <table class="mini"><tr><td>Otsu global</td><td>$T=144$</td><td class="acc">11 objetos, 49 % de la imagen</td></tr>
+        <tr><td>adaptativo $B=31$</td><td>offset 10</td><td class="ok">20 objetos</td></tr>
+        <tr><td>adaptativo $B=51$</td><td>offset 10</td><td class="ok">20 objetos</td></tr></table>
+      <p class="mini soft">Conteo con relleno y área ≥ 50 px.</p></div>
+    <div class="col card"><h3>Otras comprobaciones</h3>
+      <table class="mini"><tr><td>Otsu de <code>camera()</code></td><td class="dep">102</td></tr>
+        <tr><td><code>coins()</code>: Otsu 107 → monedas</td><td class="dep">24 de 24</td></tr>
+        <tr><td><code>coins()</code> local $B=51$, offset 0</td><td class="acc">34 (fondo cuenta)</td></tr>
+        <tr><td><code>coins()</code> local $B=51$, offset −10</td><td class="ok">24</td></tr>
+        <tr><td>IHC, Otsu en canal H</td><td class="dep">0.0243 · 33.6 %</td></tr></table>
+      <p class="mini soft">Monedas: relleno y área ≥ 200 px.</p></div>
+  </div>
+</section>
+
+<!-- P9-g Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Laboratorio · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Rango HSV en grados con H de skimage en [0, 1].</li>
+        <li>Rojo: el rango debe ser $H&lt;0.05$ <b>o</b> $H&gt;0.95$.</li>
+        <li><code>img &gt; t</code> cuando los objetos son oscuros.</li>
+        <li>k-means: el número de grupo cambia de una corrida a otra.</li>
+        <li>Contar sin filtrar por área: el polvo suma.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto</span>
+      <p class="mini">Malaria NLM: segmenta los parásitos (puntos morados dentro de eritrocitos) y estima la parasitemia = eritrocitos infectados / total.</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Máscaras de 3 métodos · tabla de conteo de leucocitos contra BCCD (error %) · <code>segmentar_color()</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function hsv(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d+6)%6;else if(mx===g)h=2+(b-r)/d;else h=4+(r-g)/d;}return[h*60,mx?d/mx:0,mx/255];}
+function lab(r,g,b){const l=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;};const R=l(r),G=l(g),B=l(b);
+  const X=(.4124*R+.3576*G+.1805*B)/.95047,Y=.2126*R+.7152*G+.0722*B,Z=(.0193*R+.1192*G+.9505*B)/1.08883;
+  const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;return[116*f(Y)-16,500*(f(X)-f(Y)),200*(f(Y)-f(Z))];}
+function components(m,Wd,amin){const lb=new Int32Array(m.length);let n=0,big=0;
+  for(let i=0;i<m.length;i++){if(!m[i]||lb[i])continue;n++;let a=0;const st=[i];lb[i]=n;
+    while(st.length){const j=st.pop();a++;const y=Math.floor(j/Wd),x=j%Wd;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=Wd||xx>=Wd)continue;const k=yy*Wd+xx;if(m[k]&&!lb[k]){lb[k]=n;st.push(k);}}}
+    if(a>=amin)big++;}return big;}
+
+// Frotis sintético con 3 leucocitos
+const W=200;const SM=(function(){let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const img=new Float32Array(W*W*3);const BG=[236,214,222];for(let i=0;i<W*W;i++)for(let k=0;k<3;k++)img[3*i+k]=BG[k];
+  const WB=[[52,56,[[-7,-5],[6,-3],[0,8]]],[148,70,[[-5,0],[6,2]]],[100,150,[[-6,-6],[5,-5],[6,6],[-5,6]]]];
+  const cells=[];let tries=0;while(cells.length<22&&tries<3000){tries++;const r=8+rnd()*3,x=r+rnd()*(W-2*r),y=r+rnd()*(W-2*r);
+    if(WB.some(([a,b])=>Math.hypot(x-a,y-b)<32))continue;if(cells.every(c=>Math.hypot(c[0]-x,c[1]-y)>c[2]+r+1))cells.push([x,y,r]);}
+  for(let yy=0;yy<W;yy++)for(let xx=0;xx<W;xx++){const i=yy*W+xx;let px=null;
+    for(const[x,y,r]of cells){const d=Math.hypot(xx-x,yy-y)/r;if(d<=1){const pale=Math.exp(-1*(d/.45)**2)*.45;px=[214+pale*16,118+pale*60,132+pale*45];}}
+    for(const[cx,cy,lobes]of WB){if(Math.hypot(xx-cx,yy-cy)<22){px=[214,196,226];if(lobes.some(([a,b])=>Math.hypot(xx-cx-a,yy-cy-b)<7.5))px=[104,58,150];}}
+    if(px)for(let k=0;k<3;k++)img[3*i+k]=px[k];}
+  for(let i=0;i<img.length;i++)img[i]=Math.max(0,Math.min(255,img[i]+(rnd()-.5)*26));return img;})();
+function drawRGB(cv,img,mask){const t=document.createElement('canvas');t.width=t.height=W;const tg=t.getContext('2d'),id=tg.createImageData(W,W);
+  for(let i=0;i<W*W;i++){for(let k=0;k<3;k++)id.data[4*i+k]=img[3*i+k];if(mask&&mask[i]){id.data[4*i]=255;id.data[4*i+1]=209;id.data[4*i+2]=102;}id.data[4*i+3]=255;}
+  tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+drawRGB($('hk-a'),SM);
+
+// Demo atrapa el leucocito
+(function(){let mode='hsv',smooth=false;const SMS=new Float32Array(W*W*3);
+  for(let y=0;y<W;y++)for(let x=0;x<W;x++)for(let k=0;k<3;k++){let s=0,n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=W||xx>=W)continue;s+=SM[3*(yy*W+xx)+k];n++;}SMS[3*(y*W+x)+k]=s/n;}
+  const pre=src=>{const H=[],L=[];for(let i=0;i<W*W;i++){H.push(hsv(src[3*i],src[3*i+1],src[3*i+2]));L.push(lab(src[3*i],src[3*i+1],src[3*i+2]));}return{H,L};};
+  const P0=pre(SM),P1=pre(SMS),REF=lab(104,58,150);
+  function draw(){const h=+$('hs-h').value,w=+$('hs-w').value,s=$('hs-s').value/100,d=+$('hs-d').value;$('hs-hv').textContent=h+'°';$('hs-wv').textContent=w+'°';$('hs-sv').textContent=s.toFixed(2);$('hs-dv').textContent=d;
+    const P=smooth?P1:P0,m=new Uint8Array(W*W);let n=0;
+    for(let i=0;i<W*W;i++){let ok;if(mode==='hsv'){const[hh,ss]=P.H[i];const dh=Math.abs(((hh-h+540)%360)-180);ok=dh<=w&&ss>=s;}else{const L=P.L[i];ok=Math.hypot(L[0]-REF[0],L[1]-REF[1],L[2]-REF[2])<=d;}if(ok){m[i]=1;n++;}}
+    drawRGB($('hs-img'),smooth?SMS:SM,m);$('hs-n').textContent=n;$('hs-o').textContent=components(m,W,25);}
+  document.querySelectorAll('#s-hsv .btn[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#s-hsv .btn[data-m]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('hs-sm').onclick=()=>{smooth=!smooth;$('hs-sm').classList.toggle('on',smooth);$('hs-sm').textContent='suavizar antes: '+(smooth?'sí':'no');draw();};
+  ['hs-h','hs-w','hs-s','hs-d'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Demo Otsu vs adaptativo
+(function(){const N=160;let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const gs=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  const cs=[];while(cs.length<20){const c=[10+rnd()*(N-20),10+rnd()*(N-20)];if(cs.every(d=>Math.hypot(c[0]-d[0],c[1]-d[1])>17))cs.push(c);}
+  const cell=new Uint8Array(N*N),nz=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;nz[i]=4*gs();if(cs.some(([a,b])=>Math.hypot(x-a,y-b)<6.5))cell[i]=1;}
+  let mode='otsu';
+  function show(cv,a){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);for(let i=0;i<N*N;i++){id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=a[i];id.data[4*i+3]=255;}tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+  function draw(){const gr=+$('ot-g').value,B=+$('ot-b').value,Cc=+$('ot-c').value;$('ot-gv').textContent=gr;$('ot-bv').textContent=B;$('ot-cv').textContent=Cc;
+    const im=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;im[i]=Math.max(0,Math.min(255,200-gr*x/N-(cell[i]?60:0)+nz[i]));}show($('ot-img'),im);
+    const h=new Array(256).fill(0);im.forEach(v=>h[Math.round(v)]++);const tot=N*N;let sAll=0;for(let k=0;k<256;k++)sAll+=k*h[k];
+    let w0=0,s0=0,best=0,T=0;const sb=new Array(256).fill(0);for(let k=0;k<255;k++){w0+=h[k];s0+=k*h[k];if(!w0||w0===tot)continue;const m0=s0/w0,m1=(sAll-s0)/(tot-w0);sb[k]=(w0/tot)*(1-w0/tot)*(m0-m1)**2;if(sb[k]>best){best=sb[k];T=k;}}
+    const m=new Uint8Array(N*N);
+    if(mode==='otsu'){for(let i=0;i<N*N;i++)m[i]=im[i]<=T?1:0;}
+    else{const I=new Float64Array((N+1)*(N+1));for(let y=0;y<N;y++)for(let x=0;x<N;x++)I[(y+1)*(N+1)+x+1]=im[y*N+x]+I[y*(N+1)+x+1]+I[(y+1)*(N+1)+x]-I[y*(N+1)+x];
+      const r=(B-1)/2;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const y0=Math.max(0,y-r),y1=Math.min(N,y+r+1),x0=Math.max(0,x-r),x1=Math.min(N,x+r+1);
+        const s=I[y1*(N+1)+x1]-I[y0*(N+1)+x1]-I[y1*(N+1)+x0]+I[y0*(N+1)+x0];m[y*N+x]=im[y*N+x]<s/((y1-y0)*(x1-x0))-Cc?1:0;}}
+    show($('ot-m'),m.map(v=>v*255));$('ot-o').textContent=components(m,N,20);$('ot-t').textContent='T = '+T;
+    const g=$('ot-h').getContext('2d'),Wd=420,Hd=140;g.fillStyle=C.panel;g.fillRect(0,0,Wd,Hd);const mx=Math.max(...h),X=k=>10+k/255*(Wd-20);
+    g.fillStyle=C.soft;for(let k=0;k<256;k++){const hh=h[k]/mx*(Hd-20);g.fillRect(X(k),Hd-8-hh,1.6,hh);}
+    g.strokeStyle=C.ind;g.lineWidth=2;g.beginPath();for(let k=0;k<256;k++){const yv=Hd-8-sb[k]/best*(Hd-20);k?g.lineTo(X(k),yv):g.moveTo(X(k),yv);}g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();g.moveTo(X(T),6);g.lineTo(X(T),Hd-6);g.stroke();}
+  document.querySelectorAll('#s-otsu .btn').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#s-otsu .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  ['ot-g','ot-b','ot-c'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+</script>
+</body>
+</html>

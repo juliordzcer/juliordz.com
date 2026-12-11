@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 2 · La nube, sistemas distribuidos y GitHub</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 2">
+<div id="stage">
+<!-- ===================== CLASE 1 h ===================== -->
+<!-- tiempo: 13 min · Apertura -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 2 · Unidad 1</div>
+  <h1>Tu programa vive<br>en la <span class="ind">nube</span></h1>
+  <div class="line"></div>
+  <h3>Computación en la nube · Componentes distribuidos · GitHub · Cadenas de texto y tipos</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>1.3 Computación en la nube</li><li>IaaS, PaaS, SaaS</li><li>1.4 Componentes distribuidos</li><li>Escalar y tolerar fallas</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li>Git y GitHub: repo y commits</li><li>Cadenas de texto y tipos</li><li><b>P2</b> Computación en la nube</li><li>Entregable: repositorio con README</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Clasificar servicios en la nube</li><li>Disponibilidad y réplicas</li><li>Rebanadas de cadenas</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 1</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>¿Qué traduce el DNS? <span class="reveal" data-a="Nombres de dominio a direcciones IP">ver</span></li>
+    <li>¿Qué tipo devuelve <code>input()</code>? <span class="reveal" data-a="str (texto), siempre">ver</span></li>
+    <li>¿Qué imprime <code>print(f"{25.5102:.1f}")</code>? <span class="reveal" data-a="25.5">ver</span></li>
+    <li>¿Qué capa de TCP/IP reordena los paquetes? <span class="reveal" data-a="Transporte (TCP)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 25 min · 1.3 Nube -->
+<section class="slide">
+  <div class="kicker">Caso</div>
+  <h2>Un hospital debe guardar 10 años de tomografías</h2>
+  <div class="row">
+    <div class="col"><ul>
+      <li>Cada estudio pesa cientos de MB.</li>
+      <li>Los médicos los consultan desde varias sedes.</li>
+      <li>Si el servidor se quema, ¿se pierden?</li></ul>
+      <p class="frag big dep">¿Comprar servidores propios o rentarlos?</p></div>
+    <div class="col card"><h3>Dos caminos</h3>
+      <p class="mini frag"><b class="ind">En sitio</b>: compras equipo, lo instalas, lo mantienes tú.</p>
+      <p class="mini frag"><b class="ok">Nube</b>: rentas capacidad a un proveedor y pagas por uso.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">1.3 Computación en la nube</div>
+  <h2>La nube es cómputo rentado por internet</h2>
+  <ul>
+    <li class="frag"><b>Autoservicio</b>: pides un servidor y lo tienes en minutos.</li>
+    <li class="frag"><b>Acceso por red</b>: desde cualquier equipo con internet.</li>
+    <li class="frag"><b>Recursos compartidos</b>: muchos clientes, mismos centros de datos.</li>
+    <li class="frag"><b>Elasticidad</b>: crece o se reduce según la demanda.</li>
+    <li class="frag"><b>Servicio medido</b>: pagas lo que usas, como la luz.</li>
+  </ul>
+</section>
+
+<section class="slide" id="s-stack">
+  <h2>Tócalo: ¿quién administra cada capa?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><svg id="sv-stack" viewBox="0 0 900 560" width="900" height="560"></svg></div>
+    <div class="col card" style="gap:14px">
+      <button class="btn" data-m="0">En sitio</button><button class="btn" data-m="1">IaaS</button>
+      <button class="btn" data-m="2">PaaS</button><button class="btn" data-m="3">SaaS</button>
+      <p class="mini"><span class="dep">■</span> tú &nbsp; <span class="ind">■</span> proveedor</p>
+      <p class="mini" id="stk-ex"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">1.3 Modelos de servicio</div>
+  <h2>Tres niveles de «rentar»</h2>
+  <div class="row">
+    <div class="col card vio"><span class="tag vio">IaaS</span><p class="mini">Rentas máquinas virtuales, disco y red. Tú instalas todo lo demás.</p><p class="mini soft">Amazon EC2, Azure VM</p></div>
+    <div class="col card ind"><span class="tag ind">PaaS</span><p class="mini">Subes tu código; el proveedor da sistema y ejecución.</p><p class="mini soft">Google App Engine, Heroku</p></div>
+    <div class="col card ok"><span class="tag ok">SaaS</span><p class="mini">Usas el programa terminado desde el navegador.</p><p class="mini soft">Gmail, Drive, expediente en línea</p></div>
+  </div>
+  <p class="frag">Analogía: IaaS = rentar cocina · PaaS = rentar cocina con chef · SaaS = pedir la pizza.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">1.3 Modelos de despliegue</div>
+  <h2>Pública, privada o híbrida</h2>
+  <table>
+    <tr><th>Modelo</th><th>Quién la usa</th><th>Ejemplo en salud</th></tr>
+    <tr class="frag"><td class="ok">Pública</td><td>cualquiera que pague</td><td>correo y agenda de citas</td></tr>
+    <tr class="frag"><td class="ind">Privada</td><td>una sola organización</td><td>expediente clínico del hospital</td></tr>
+    <tr class="frag"><td class="vio">Híbrida</td><td>mezcla de ambas</td><td>datos clínicos dentro, respaldo cifrado fuera</td></tr>
+  </table>
+  <p class="frag">En México, los datos de salud son <span class="acc">datos personales sensibles</span> (Ley Federal de Protección de Datos Personales) y el expediente electrónico sigue la NOM-024-SSA3-2012.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">1.3 Ventajas y riesgos</div>
+  <h2>La nube no es gratis ni mágica</h2>
+  <div class="row">
+    <div class="col card ok"><h3>Ventajas</h3><ul class="mini"><li>Sin inversión inicial grande</li><li>Escala en minutos</li><li>Respaldos en varias regiones</li><li>Acceso desde cualquier sede</li></ul></div>
+    <div class="col card acc"><h3>Riesgos</h3><ul class="mini"><li>Sin internet no hay servicio</li><li>Datos en servidores ajenos</li><li>Costo mensual que no termina</li><li>Dependencia del proveedor</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · precios supuestos</div>
+  <h2>¿En cuántos meses conviene comprar?</h2>
+  <div class="row">
+    <div class="col card"><p class="mini">Servidor propio: <b class="ind">$150 000</b> de compra + <b class="ind">$3 000</b>/mes de luz y mantenimiento.</p>
+      <p class="mini">Nube equivalente: <b class="ok">$8 000</b>/mes.</p></div>
+    <div class="col"><ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+      <li class="frag">Costo propio a $m$ meses: $150\,000 + 3\,000m$</li>
+      <li class="frag">Costo nube: $8\,000m$</li>
+      <li class="frag">Iguala: $150\,000 = 5\,000m \Rightarrow m =$ <span class="dep">30 meses</span></li>
+      <li class="frag">Antes de 2.5 años, la nube sale más barata.</li></ol></div>
+  </div>
+  <p class="frag soft">Falta sumar: personal, respaldos, seguridad y el riesgo de una falla.</p>
+</section>
+
+<!-- tiempo: 22 min · 1.4 Componentes distribuidos -->
+<section class="slide">
+  <div class="kicker">1.4 Componentes distribuidos</div>
+  <h2>Muchas computadoras que parecen una sola</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="25" text-anchor="middle" fill="#e9ebf2">
+      <g class="frag"><rect x="10" y="100" width="220" height="120" rx="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="120" y="155">Cliente</text><text x="120" y="190" font-size="19" fill="#9aa0b4">app, sensor</text></g>
+      <g class="frag"><line x1="235" y1="160" x2="285" y2="160" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><rect x="290" y="100" width="250" height="120" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="415" y="155">Balanceador</text><text x="415" y="190" font-size="19" fill="#9aa0b4">reparte peticiones</text></g>
+      <g class="frag"><line x1="545" y1="160" x2="595" y2="160" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><rect x="600" y="100" width="250" height="120" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="725" y="155">Servidores</text><text x="725" y="190" font-size="19" fill="#9aa0b4">API, lógica</text></g>
+      <g class="frag"><line x1="855" y1="160" x2="905" y2="160" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><rect x="910" y="100" width="230" height="120" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1025" y="155">Base de datos</text><text x="1025" y="190" font-size="19" fill="#9aa0b4">memoria</text></g>
+      <g class="frag"><line x1="1145" y1="160" x2="1195" y2="160" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><rect x="1200" y="100" width="210" height="120" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="1305" y="155">Réplica</text><text x="1305" y="190" font-size="19" fill="#9aa0b4">copia en otra sede</text></g>
+    </g>
+  </svg>
+  <p class="frag">Se comunican con <b>mensajes</b> por la red, casi siempre peticiones HTTP a una <span class="ind">API</span>.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">1.4 Componentes distribuidos</div>
+  <h2>Una API es un menú de peticiones</h2>
+  <div class="row">
+    <div class="col"><pre class="sh sm">
+GET  /pacientes/7          → leer
+POST /pacientes            → crear
+PUT  /pacientes/7          → actualizar
+GET  /pacientes/7/signos   → lista de lecturas
+
+Respuesta (JSON):
+{"id": 7, "nombre": "Ana", "fc": 82}</pre></div>
+    <div class="col"><ul class="mini">
+      <li>URL = qué recurso; método = qué acción.</li>
+      <li class="frag"><b>JSON</b>: texto con llaves y valores, legible por cualquier lenguaje.</li>
+      <li class="frag">En Python, un JSON se vuelve un <code>dict</code>.</li>
+      <li class="frag">En el taller pedirás datos a la API pública de GitHub.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-lb">
+  <h2>Muévelo: más pacientes, más servidores</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-lb" width="900" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:20px">
+      <div class="ctrl">Peticiones/s <input id="lb-l" type="range" min="2" max="60" value="36"><b id="lb-lv"></b></div>
+      <div class="ctrl">Servidores <input id="lb-n" type="range" min="1" max="8" value="4"><b id="lb-nv"></b></div>
+      <p class="mini soft">Cada servidor atiende 10 peticiones/s.</p>
+      <p class="mini">Ocupación: <b id="lb-u" class="dep"></b></p>
+      <p class="mini">Espera media: <b id="lb-w" class="dep"></b></p>
+    </div>
+  </div>
+  <p class="soft frag">Lleva la ocupación al 90 %, luego al 100 %. ¿Qué le pasa a la espera?</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿Cuántos servidores para 36 peticiones/s?</h2>
+  <p>Cada servidor atiende $\mu = 10$ peticiones/s. Modelo de cola simple: $W = \dfrac{1}{\mu - \lambda/n}$.</p>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+    <li class="frag">Con $n=4$: cada uno recibe $36/4 = 9$/s → ocupación 90 %.</li>
+    <li class="frag">$W = 1/(10-9) =$ <span class="acc">1 s</span> de espera media.</li>
+    <li class="frag">Con $n=6$: $36/6=6$/s → $W = 1/(10-6) =$ <span class="ok">0.25 s</span>.</li>
+    <li class="frag">Con $n=3$: $12$/s &gt; 10/s → la cola crece sin fin.</li>
+  </ol>
+  <p class="frag big">Elasticidad = <span class="dep">sumar servidores</span> cuando sube la demanda.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">1.4 Tolerancia a fallas</div>
+  <h2>Dos copias fallan mucho menos que una</h2>
+  <div class="row">
+    <div class="col"><ul class="mini">
+      <li>Un servidor disponible el 99 % del año.</li>
+      <li class="frag">Caído: $0.01 \times 8760 = 87.6$ h/año.</li>
+      <li class="frag">Con 2 réplicas independientes, ambas caídas: $0.01^2$.</li>
+      <li class="frag">Disponibilidad $1-0.01^2 = 99.99\,\%$ → <span class="ok">53 min/año</span>.</li></ul></div>
+    <div class="col card"><p class="big">$$A_n = 1-(1-a)^n$$</p><p class="mini soft">$a$: disponibilidad de una copia · $n$: número de réplicas</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · nube</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Google Drive, ¿IaaS, PaaS o SaaS? <span class="reveal" data-a="SaaS">ver</span></li>
+    <li>Rentas una máquina virtual con Linux vacío. ¿Modelo? <span class="reveal" data-a="IaaS">ver</span></li>
+    <li>Tres réplicas con disponibilidad 95 % cada una. ¿Disponibilidad total? <span class="reveal" data-a="1 − 0.05³ = 99.9875 %">ver</span></li>
+    <li>20 peticiones/s y 2 servidores de 10/s. ¿Qué pasa? <span class="reveal" data-a="Ocupación 100 %: la cola crece sin límite; falta un servidor">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás de la clase</h2>
+  <ul>
+    <li>Clasificar 8 servicios como IaaS, PaaS o SaaS.</li>
+    <li>Punto de equilibrio entre comprar y rentar.</li>
+    <li>Ocupación y espera con varios servidores.</li>
+    <li>Disponibilidad con réplicas y horas de falla al año.</li>
+  </ul>
+</section>
+
+<!-- ===================== TALLER 3 h ===================== -->
+<!-- tiempo: 35 min · Git y GitHub -->
+<section class="slide">
+  <div class="kicker">Taller · Git y GitHub</div>
+  <h2>Git guarda la historia; GitHub la pone en la nube</h2>
+  <div class="row">
+    <div class="col"><ul class="mini">
+      <li><b>Repositorio</b>: carpeta con toda su historia.</li>
+      <li class="frag"><b>Commit</b>: foto del proyecto con un mensaje.</li>
+      <li class="frag"><b>Push</b>: sube tus commits a GitHub.</li>
+      <li class="frag"><b>README.md</b>: la portada del repositorio.</li></ul></div>
+    <div class="col card"><h3>¿Por qué en Biomédica?</h3><p class="mini">El software de un equipo médico debe poder rastrear <b>qué cambió, quién y cuándo</b>. Git hace eso.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-git">
+  <h2>Tócalo: el viaje de un cambio</h2>
+  <svg id="sv-git" viewBox="0 0 1420 330" width="1420" height="330"></svg>
+  <div style="display:flex;gap:16px;justify-content:center">
+    <button class="btn dep" id="g-edit">Editar archivo</button><button class="btn" id="g-add">git add</button>
+    <button class="btn ok" id="g-commit">git commit</button><button class="btn" id="g-push">git push</button></div>
+  <pre class="out sm" id="g-log" style="min-height:80px"></pre>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Git y GitHub</div>
+  <h2>Los mismos pasos, en la terminal</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="sh sm">
+git clone https://github.com/tu-usuario/portafolio-pa
+cd portafolio-pa
+# ... editas README.md ...
+git status
+git add README.md
+git commit -m "Agrego mi presentación"
+git push</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Mensajes de commit en presente y concretos.</li>
+      <li class="frag"><code>git status</code> antes de cada paso.</li>
+      <li class="frag">Sin terminal: GitHub web → <b>Add file</b> → <b>Commit</b>.</li>
+      <li class="frag">Desde Colab: <b>Archivo → Guardar copia en GitHub</b>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Markdown</div>
+  <h2>Un README se escribe en Markdown</h2>
+  <div class="row">
+    <div class="col"><p class="lbl">README.md</p><pre class="sh sm">
+# Portafolio PA
+
+**Alumna:** Ana López
+**Carrera:** Ingeniería Biomédica
+
+## Prácticas
+- [x] P1 Redes e Internet
+- [ ] P2 Computación en la nube
+
+`print("hola")`</pre></div>
+    <div class="col card"><p class="lbl">Se ve así</p>
+      <p style="font-size:38px;font-weight:800">Portafolio PA</p>
+      <p class="mini"><b>Alumna:</b> Ana López<br><b>Carrera:</b> Ingeniería Biomédica</p>
+      <p style="font-size:30px;font-weight:700">Prácticas</p>
+      <p class="mini">☑ P1 Redes e Internet<br>☐ P2 Computación en la nube</p>
+      <p class="mini"><code>print("hola")</code></p></div>
+  </div>
+</section>
+
+<!-- tiempo: 40 min · Cadenas y tipos -->
+<section class="slide">
+  <div class="kicker">Taller · Cadenas de texto</div>
+  <h2>Un <code>str</code> es una fila de caracteres numerados</h2>
+  <div class="row">
+    <div class="col"><pre class="py">
+med = "paracetamol"
+print(med[0], med[-1])
+print(med[2:5])
+print(len(med))</pre>
+      <pre class="out frag">
+p l
+rac
+11</pre></div>
+    <div class="col"><ul class="mini">
+      <li>El índice empieza en <b>0</b>.</li>
+      <li class="frag">Índices negativos cuentan desde el final.</li>
+      <li class="frag"><code>[a:b]</code> toma de <code>a</code> hasta <code>b-1</code>.</li>
+      <li class="frag">Las cadenas <b>no se modifican</b>: se crean nuevas.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-slice">
+  <h2>Muévelo: rebanadas <code>s[inicio:fin:paso]</code></h2>
+  <div class="ctrl" style="font-size:26px">Texto <input id="sl-s" class="inp" style="width:520px" value="paracetamol"></div>
+  <div id="sl-box" style="display:flex;gap:8px;justify-content:center;margin:10px 0"></div>
+  <div style="display:flex;gap:40px">
+    <div class="col">
+      <div class="ctrl">inicio <input id="sl-a" type="range" min="-11" max="11" value="2"><b id="sl-av"></b></div>
+      <div class="ctrl">fin <input id="sl-b" type="range" min="-11" max="11" value="5"><b id="sl-bv"></b></div>
+      <div class="ctrl">paso <input id="sl-c" type="range" min="-3" max="3" value="1"><b id="sl-cv"></b></div></div>
+    <div class="col"><pre class="out" id="sl-out" style="font-size:30px"></pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Métodos de cadenas</div>
+  <h2>Métodos que limpian y parten texto</h2>
+  <p class="mini"><code>s = "Frecuencia Cardiaca: 82 lpm"</code></p>
+  <table>
+    <tr><th>Código</th><th>Resultado</th></tr>
+    <tr class="frag"><td><code>s.lower()</code></td><td><code>'frecuencia cardiaca: 82 lpm'</code></td></tr>
+    <tr class="frag"><td><code>s.split(":")</code></td><td><code>['Frecuencia Cardiaca', ' 82 lpm']</code></td></tr>
+    <tr class="frag"><td><code>s.find("82")</code></td><td><code>21</code></td></tr>
+    <tr class="frag"><td><code>s.replace("lpm", "bpm")</code></td><td><code>'Frecuencia Cardiaca: 82 bpm'</code></td></tr>
+    <tr class="frag"><td><code>"  37.8 ".strip()</code></td><td><code>'37.8'</code></td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Extraer datos de una CURP con rebanadas</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+curp = "GOLA990315MDFRPN09"   # ficticia
+fecha = curp[4:10]
+sexo = curp[10]
+estado = curp[11:13]
+anio = "19" + fecha[0:2]
+print(fecha, sexo, estado, anio)</pre>
+      <pre class="out frag">990315 M DF 1999</pre></div>
+    <div class="col"><ol class="steps" style="padding-left:36px;display:flex;flex-direction:column;gap:10px">
+      <li class="frag">Posiciones 4 a 9: fecha <code>AAMMDD</code>.</li>
+      <li class="frag">Posición 10: sexo (H o M).</li>
+      <li class="frag">Posiciones 11–12: entidad (DF = CDMX).</li>
+      <li class="frag"><code>"19" + "99"</code> une textos: <span class="dep">"1999"</span>.</li></ol></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Tipos</div>
+  <h2>Convertir tipos: lo que sí y lo que no</h2>
+  <table>
+    <tr><th>Código</th><th>Resultado</th><th>Nota</th></tr>
+    <tr class="frag"><td><code>"37.5" + "1"</code></td><td><code>'37.51'</code></td><td>une textos</td></tr>
+    <tr class="frag"><td><code>float("37.5") + 1</code></td><td><code>38.5</code></td><td>suma números</td></tr>
+    <tr class="frag"><td><code>int(3.9)</code></td><td><code>3</code></td><td>trunca, no redondea</td></tr>
+    <tr class="frag"><td><code>bool("")</code> · <code>bool("0")</code></td><td><code>False</code> · <code>True</code></td><td>solo el texto vacío es falso</td></tr>
+    <tr class="frag"><td><code>int("08")</code></td><td><code>8</code></td><td>acepta ceros a la izquierda</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · cadenas</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li><code>"paracetamol"[::-1]</code> <span class="reveal" data-a="'lomatecarap'">ver</span></li>
+    <li><code>"paracetamol"[4:]</code> <span class="reveal" data-a="'cetamol'">ver</span></li>
+    <li><code>"ana maría".title()</code> <span class="reveal" data-a="'Ana María'">ver</span></li>
+    <li><code>s.split(":")[1].strip()</code> con el <code>s</code> de la tabla <span class="reveal" data-a="'82 lpm'">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 85 min · Práctica P2 -->
+<section class="slide">
+  <div class="kicker">Práctica 2 · taller</div>
+  <h2>P2 · Computación en la nube</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3><p class="mini">Usar tres servicios en la nube (Colab, Drive y GitHub) y consumir una API pública como cliente.</p></div>
+    <div class="col card"><h3>Material</h3><p class="mini">Computadora con navegador · cuenta de Google · cuenta de GitHub · internet</p></div>
+    <div class="col card dep"><h3>Entregable</h3><p class="mini">Notebook en GitHub · CSV en Drive · repositorio con README · reporte</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P2 · Diagrama</div>
+  <h2>Tu notebook es el cliente de tres nubes</h2>
+  <svg viewBox="0 0 1420 420" width="1420" height="420">
+    <g font-size="25" text-anchor="middle" fill="#e9ebf2">
+      <g stroke="#9aa0b4" stroke-width="3"><line x1="710" y1="210" x2="230" y2="90"/><line x1="710" y1="210" x2="230" y2="330"/><line x1="710" y1="210" x2="1190" y2="90"/><line x1="710" y1="210" x2="1190" y2="330"/></g>
+      <rect x="560" y="150" width="300" height="120" rx="18" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="710" y="205">Notebook en Colab</text><text x="710" y="240" font-size="19" fill="#9aa0b4">corre en un servidor de Google</text>
+      <rect x="80" y="40" width="300" height="100" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="230" y="85">Tu navegador</text><text x="230" y="118" font-size="19" fill="#9aa0b4">solo muestra</text>
+      <rect x="80" y="280" width="300" height="100" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="230" y="325">Google Drive</text><text x="230" y="358" font-size="19" fill="#9aa0b4">guarda el CSV</text>
+      <rect x="1040" y="40" width="300" height="100" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="1190" y="85">GitHub</text><text x="1190" y="118" font-size="19" fill="#9aa0b4">guarda el código</text>
+      <rect x="1040" y="280" width="300" height="100" rx="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="1190" y="325">API pública</text><text x="1190" y="358" font-size="19" fill="#9aa0b4">responde JSON</text>
+    </g>
+  </svg>
+</section>
+
+<section class="slide">
+  <div class="kicker">P2 · Pasos y tiempos</div>
+  <h2>El plan de la práctica</h2>
+  <table>
+    <tr><th>Min</th><th>Paso</th><th>Evidencia</th></tr>
+    <tr><td class="dep">10</td><td>Quiz previo y briefing</td><td>quiz</td></tr>
+    <tr><td class="dep">15</td><td>1. Cuenta de GitHub y repo <code>portafolio-pa</code></td><td>URL del repo</td></tr>
+    <tr><td class="dep">10</td><td>2. Colab: montar Drive</td><td>captura de la carpeta</td></tr>
+    <tr><td class="dep">25</td><td>3. Consultar la API de GitHub con <code>requests</code></td><td>salida del notebook</td></tr>
+    <tr><td class="dep">15</td><td>4. Guardar resultados en CSV dentro de Drive</td><td>archivo en Drive</td></tr>
+    <tr><td class="dep">10</td><td>5. Guardar el notebook en GitHub</td><td>commit visible</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">P2 · Concepto nuevo</div>
+  <h2>Montar Drive: tu disco en la nube, como carpeta</h2>
+  <div class="row">
+    <div class="col"><pre class="py">
+from google.colab import drive
+drive.mount("/content/drive")
+
+ruta = "/content/drive/MyDrive/PA/"
+import os
+os.makedirs(ruta, exist_ok=True)
+print(os.listdir("/content/drive/MyDrive"))</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Colab pide permiso a tu cuenta: acepta.</li>
+      <li class="frag">Lo que guardes en <code>MyDrive</code> sobrevive al cerrar Colab.</li>
+      <li class="frag">Lo que guardes en <code>/content</code> se <span class="acc">borra</span> al cerrar.</li>
+      <li class="frag"><code>exist_ok=True</code>: no falla si la carpeta ya existe.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P2 · Código base</div>
+  <h2>Pedir datos a una API pública</h2>
+  <pre class="py sm">
+import requests, time
+
+usuarios = ["octocat", "torvalds", "gvanrossum"]
+filas = ["usuario,repos,seguidores,ms"]
+for u in usuarios:
+    t0 = time.time()
+    r = requests.get("https://api.github.com/users/" + u, timeout=10)
+    ms = (time.time() - t0) * 1000
+    d = r.json()                                  # JSON → dict
+    print(r.status_code, d["login"], d["public_repos"])
+    filas.append(f"{u},{d['public_repos']},{d['followers']},{ms:.0f}")</pre>
+  <div class="row" style="gap:24px">
+    <div class="col card"><p class="mini"><code>r.json()</code> convierte la respuesta en diccionario.</p></div>
+    <div class="col card"><p class="mini"><code>d["login"]</code> lee un campo por su nombre.</p></div>
+    <div class="col card"><p class="mini"><code>filas</code> acumula renglones de texto con comas.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P2 · Guardar y salida esperada</div>
+  <h2>De la API a un CSV en Drive</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+with open(ruta + "github.csv", "w") as f:
+    f.write("\n".join(filas))
+print("Guardado en", ruta)</pre>
+      <p class="lbl" style="margin-top:12px">Salida esperada (dic-2026; los números cambian)</p>
+      <pre class="out sm">
+200 octocat 8
+200 torvalds 13
+200 gvanrossum 29
+Guardado en /content/drive/MyDrive/PA/</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>"\n".join(filas)</code> une la lista con saltos de línea.</li>
+      <li class="frag"><code>with</code> cierra el archivo al terminar.</li>
+      <li class="frag">Abre el CSV en Drive con Hojas de cálculo.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P2 · Resultados esperados</div>
+  <h2>Qué debes ver y qué significa</h2>
+  <table>
+    <tr><th>Resultado</th><th>Significado</th></tr>
+    <tr><td class="ok">200</td><td>la API respondió bien</td></tr>
+    <tr><td class="acc">404</td><td>el usuario no existe (revisa el nombre)</td></tr>
+    <tr><td class="acc">403</td><td>límite de 60 peticiones/hora sin cuenta: espera</td></tr>
+    <tr><td class="dep">100–600 ms</td><td>tiempo típico de ida y vuelta a GitHub</td></tr>
+    <tr><td class="ok">github.csv con 4 renglones</td><td>encabezado + 3 usuarios</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">P2 · Errores comunes y seguridad</div>
+  <h2>Lo que más falla en esta práctica</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores</h3><ul class="mini">
+      <li><code>KeyError: 'login'</code>: la respuesta fue 404</li><li>Guardar en <code>/content</code> y perderlo</li><li>Olvidar <code>"\n"</code> al unir</li><li>Notebook sin guardar en GitHub</li></ul></div>
+    <div class="col card dep"><h3>Seguridad</h3><ul class="mini">
+      <li>Nunca subas contraseñas ni tokens a GitHub</li><li>Repositorio público = todo el mundo lo ve</li><li>Ningún dato real de pacientes en la nube del curso</li><li>Activa la verificación en dos pasos</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P2 · Reto final</div>
+  <h2>Compara servidores de distintas nubes</h2>
+  <ul>
+    <li>Agrega dos API más: <code>https://api.ipify.org?format=json</code> y <code>https://httpbin.org/get</code>.</li>
+    <li>Mide 5 veces cada API y guarda el promedio en el CSV.</li>
+    <li>Responde: ¿cuál responde más rápido? ¿por qué crees?</li>
+    <li class="frag">Si una API falla, tu programa debe seguir con las demás (pista: revisa <code>r.status_code</code>).</li>
+  </ul>
+  <div class="card ok frag"><p class="mini"><b>Reporte:</b> portada · introducción (nube, IaaS/PaaS/SaaS, API) · diagrama · código · tabla de tiempos · conclusiones.</p></div>
+</section>
+
+<!-- tiempo: 15 min · Entregable README -->
+<section class="slide">
+  <div class="kicker">Entregable del taller</div>
+  <h2>Repositorio con README</h2>
+  <div class="row">
+    <div class="col"><ul class="mini">
+      <li>Repo <code>portafolio-pa</code> público o compartido con el docente.</li>
+      <li>README con nombre, carrera y lista de prácticas.</li>
+      <li>Carpetas <code>S01/</code> (IMC) y <code>S02/</code> (notebook P2).</li>
+      <li>Al menos 3 commits con mensajes claros.</li></ul></div>
+    <div class="col"><p class="lbl">Estructura esperada</p><pre class="sh">
+portafolio-pa/
+├── README.md
+├── S01/
+│   └── imc.py
+└── S02/
+    └── P2_nube.ipynb</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás del taller</h2>
+  <ul>
+    <li>Rebanadas e índices de 6 cadenas.</li>
+    <li>Métodos de cadenas para limpiar lecturas de un sensor.</li>
+    <li>Extraer fecha, sexo y entidad de tres CURP ficticias.</li>
+    <li>Ordenar los comandos de Git para un cambio.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Nube = cómputo rentado: <span class="vio">IaaS</span>, <span class="ind">PaaS</span>, <span class="ok">SaaS</span>.</li>
+    <li class="frag">Un sistema distribuido escala sumando servidores y tolera fallas con réplicas.</li>
+    <li class="frag">Git: editar → <code>add</code> → <code>commit</code> → <code>push</code>.</li>
+    <li class="frag">Cadenas: índice desde 0, rebanada <code>[a:b]</code> excluye <code>b</code>.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> lenguajes de alto y bajo nivel, software libre, y el primer programa que decide: <code>if</code> y ciclos.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// --- Capas IaaS/PaaS/SaaS
+(function(){
+  const L=['Aplicación','Datos','Entorno de ejecución','Sistema operativo','Virtualización','Servidores','Almacenamiento','Red'];
+  const mine=[8,4,2,0],ex=['Ej.: el servidor del sótano del hospital. Tú haces todo.','Ej.: máquina virtual en Amazon EC2. Instalas sistema y programas.','Ej.: Google App Engine. Solo subes código y datos.','Ej.: Gmail, Drive, Colab. Solo lo usas.'];
+  const sv=$('sv-stack');let m=0;
+  function draw(){
+    let s='';L.forEach((t,i)=>{const y=10+i*67,me=i<mine[m];
+      s+=`<rect x="20" y="${y}" width="860" height="57" rx="10" fill="${me?C.dep+'33':C.ind+'22'}" stroke="${me?C.dep:C.ind}" stroke-width="3"/>
+      <text x="40" y="${y+38}" fill="#e9ebf2" font-size="26">${t}</text><text x="860" y="${y+38}" fill="${me?C.dep:C.ind}" font-size="22" text-anchor="end">${me?'tú':'proveedor'}</text>`;});
+    sv.innerHTML=s;$('stk-ex').textContent=ex[m];
+    document.querySelectorAll('#s-stack [data-m]').forEach(b=>b.style.background=+b.dataset.m===m?'#2a3350':'');
+  }
+  document.querySelectorAll('#s-stack [data-m]').forEach(b=>b.onclick=()=>{m=+b.dataset.m;draw();});draw();
+})();
+
+// --- Balanceador con colas
+(function(){
+  const cv=$('cv-lb'),g=cv.getContext('2d'),W=cv.width,H=cv.height,MU=10,TS=0.25;
+  let lam,n,q=[],busy=[],dots=[],tNext=0,rr=0,last=performance.now(),sim=0;
+  const ex=r=>-Math.log(1-Math.random())/r;
+  function params(){lam=+$('lb-l').value;n=+$('lb-n').value;$('lb-lv').textContent=lam;$('lb-nv').textContent=n;
+    q=Array(n).fill(0);busy=Array(n).fill(0);dots=[];sim=0;tNext=ex(lam);
+    const r=lam/n/MU;$('lb-u').textContent=(r*100).toFixed(0)+' % por servidor';
+    $('lb-w').textContent=r<1?(1000/(MU-lam/n)).toFixed(0)+' ms':'∞: la cola crece';$('lb-w').className=r<0.8?'ok':r<1?'dep':'acc';}
+  const sy=i=>60+i*(H-100)/Math.max(1,n-1)*(n>1?1:0)+(n===1?(H-120)/2:0);
+  function frame(now){
+    const dt=Math.min(0.1,(now-last)/1000)*TS;last=now;const t1=sim+dt;
+    while(tNext<t1){const k=rr++%n;dots.push({k,x:40,y:H/2,t:0});tNext+=ex(lam);}
+    for(let i=0;i<n;i++){ // servicio
+      let rem=dt;while(rem>0&&(q[i]>0||busy[i]>0)){if(busy[i]<=0){if(!q[i])break;q[i]--;busy[i]=ex(MU);}const u=Math.min(rem,busy[i]);busy[i]-=u;rem-=u;}
+    }
+    sim=t1;
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    g.fillStyle=C.panel;g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();g.roundRect(160,H/2-50,120,100,14);g.fill();g.stroke();
+    g.fillStyle=C.txt;g.font='20px Inter,sans-serif';g.textAlign='center';g.fillText('Balanceador',220,H/2+7);
+    for(let i=0;i<n;i++){const y=sy(i);
+      g.strokeStyle=C.line;g.beginPath();g.moveTo(280,H/2);g.lineTo(560,y);g.stroke();
+      const ql=Math.min(q[i],40);g.fillStyle=(lam/n>=MU?C.acc:lam/n>=0.8*MU?C.dep:C.ok);g.fillRect(560,y-12,ql*6,24);
+      g.fillStyle=C.panel;g.strokeStyle=C.ind;g.beginPath();g.roundRect(810,y-22,70,44,8);g.fill();g.stroke();
+      g.fillStyle=busy[i]>0?C.ind:C.line;g.beginPath();g.arc(845,y,10,0,7);g.fill();
+      g.fillStyle=C.soft;g.textAlign='left';g.font='17px Inter,sans-serif';g.fillText('cola '+q[i],560,y-18);}
+    dots=dots.filter(d=>{d.t+=dt/TS*2.2;const y=sy(d.k);
+      const x=d.t<0.5?40+d.t*2*180:280+(d.t-0.5)*2*280,yy=d.t<0.5?H/2:H/2+(y-H/2)*(d.t-0.5)*2;
+      if(d.t>=1){q[d.k]++;return false;}g.fillStyle=C.dep;g.beginPath();g.arc(x,yy,6,0,7);g.fill();return true;});
+    requestAnimationFrame(frame);
+  }
+  ['lb-l','lb-n'].forEach(i=>$(i).addEventListener('input',params));params();requestAnimationFrame(frame);
+})();
+
+// --- Git: trabajo → preparación → local → remoto
+(function(){
+  const sv=$('sv-git');let v=1,st=0,stg=0,loc=[],rem=[],msg='Repositorio clonado. README.md v1 en tu carpeta.';
+  const Z=[['Carpeta de trabajo',C.dep],['Preparación (staging)',C.vio],['Repositorio local',C.ok],['GitHub (nube)',C.ind]];
+  function draw(){
+    let s='';Z.forEach(([t,c],i)=>{const x=10+i*355;s+=`<rect x="${x}" y="10" width="335" height="300" rx="16" fill="#1c1f2b" stroke="${c}" stroke-width="3"/><text x="${x+167}" y="50" fill="${c}" font-size="24" text-anchor="middle">${t}</text>`;});
+    s+=`<text x="177" y="150" fill="#e9ebf2" font-size="28" text-anchor="middle">README.md v${v}</text><text x="177" y="190" fill="${v>st?C.acc:C.soft}" font-size="20" text-anchor="middle">${v>st?'modificado':'sin cambios'}</text>`;
+    s+=`<text x="532" y="150" fill="#e9ebf2" font-size="28" text-anchor="middle">${stg?'README.md v'+stg:'(vacía)'}</text>`;
+    const cm=(arr,x0)=>arr.slice(-5).map((c,i)=>`<circle cx="${x0+40+i*62}" cy="170" r="22" fill="${C.ok}"/><text x="${x0+40+i*62}" y="177" font-size="18" text-anchor="middle" fill="#14161f">c${c}</text>${i?`<line x1="${x0+40+(i-1)*62+22}" y1="170" x2="${x0+40+i*62-22}" y2="170" stroke="#9aa0b4" stroke-width="3"/>`:''}`).join('');
+    s+=cm(loc,720)+cm(rem,1075);
+    s+=`<text x="887" y="250" fill="#9aa0b4" font-size="20" text-anchor="middle">${loc.length} commits</text><text x="1242" y="250" fill="#9aa0b4" font-size="20" text-anchor="middle">${rem.length} commits${rem.length<loc.length?' · atrasado':''}</text>`;
+    sv.innerHTML=s;$('g-log').textContent=msg;
+  }
+  $('g-edit').onclick=()=>{v++;msg=`Editaste README.md → v${v}. git status: modified: README.md`;draw();};
+  $('g-add').onclick=()=>{if(v===st||stg===v){msg='git add: no hay cambios nuevos que preparar.';}else{stg=v;msg=`git add README.md → v${v} preparado para el commit.`;}draw();};
+  $('g-commit').onclick=()=>{if(!stg){msg='git commit: nothing to commit (falta git add).';}else{loc.push(loc.length+1);st=stg;stg=0;msg=`git commit -m "Actualizo README" → c${loc.length} guardado en tu equipo (aún no en GitHub).`;}draw();};
+  $('g-push').onclick=()=>{if(rem.length===loc.length){msg='git push: Everything up-to-date.';}else{msg=`git push → ${loc.length-rem.length} commit(s) subidos a GitHub.`;rem=loc.slice();}draw();};
+  loc=[1];rem=[1];st=1;draw();
+})();
+
+// --- Rebanadas con semántica de Python
+(function(){
+  function pyslice(s,a,b,c){
+    const n=s.length;if(c===0)return null;
+    const lo=c>0?0:-1,hi=c>0?n:n-1,fix=x=>{if(x<0){x+=n;if(x<lo)x=lo;}else if(x>hi)x=hi;return x;};
+    let i=fix(a),j=fix(b),idx=[];
+    if(c>0)for(;i<j;i+=c)idx.push(i);else for(;i>j;i+=c)idx.push(i);return idx;
+  }
+  function upd(){
+    const s=$('sl-s').value.slice(0,16),n=s.length;
+    ['sl-a','sl-b'].forEach(id=>{$(id).min=-n;$(id).max=n;});
+    const a=+$('sl-a').value,b=+$('sl-b').value,c=+$('sl-c').value;
+    $('sl-av').textContent=a;$('sl-bv').textContent=b;$('sl-cv').textContent=c;
+    const idx=pyslice(s,a,b,c),set=new Set(idx||[]);
+    $('sl-box').innerHTML=[...s].map((ch,i)=>`<div style="width:72px;text-align:center"><div style="height:72px;border-radius:12px;border:3px solid ${set.has(i)?C.dep:C.line};background:${set.has(i)?C.dep+'33':'#1c1f2b'};font-size:36px;line-height:66px;font-family:monospace">${ch===' '?'␣':esc(ch)}</div><div style="font-size:18px;color:${C.ind}">${i}</div><div style="font-size:18px;color:${C.vio}">${i-n}</div></div>`).join('');
+    $('sl-out').textContent=`s[${a}:${b}:${c}]\n`+(idx?`'${idx.map(i=>s[i]).join('')}'`:'ValueError: slice step cannot be zero');
+  }
+  ['sl-s','sl-a','sl-b','sl-c'].forEach(i=>$(i).addEventListener('input',upd));upd();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 7 · Repaso y examen 1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:20px;padding:7px 12px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.ok{background:#06D6A0;color:#14161f;border-color:#06D6A0}.btn.bad{background:#EF476F;color:#14161f;border-color:#EF476F}
+.mg{display:grid;gap:3px}
+.mg div{width:40px;height:40px;border-radius:5px;background:#1c1f2b}
+.mg div.o{background:#c9d3ea}
+ol.ex{font-size:27px;line-height:1.6;padding-left:44px;display:flex;flex-direction:column;gap:14px}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 7">
+<div id="stage">
+
+<!-- tiempo: 4 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 7 · Repaso del primer parcial</div>
+  <h1>Unidades 1 y 2<br>en una <span class="dep">hora</span></h1>
+  <div class="line"></div>
+  <h3>Imagen digital · vecindad y distancias · color y video · intensidad · filtros espaciales · frecuencia</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Mapa de temas U1–U2</li><li>Fórmulas que debes dominar</li><li>Juego: ¿qué le hicieron a la imagen?</li><li>10 ejercicios tipo examen</li></ul></div>
+    <div class="col card acc"><span class="tag acc">Examen · 3 h</span>
+      <ul><li>Teórico escrito (1 h)</li><li>Desempeño en Colab (2 h)</li><li>40 % del parcial</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Guía de repaso U1–U2</li><li>Problemas de S1 a S6 resueltos</li><li>Tráelo: sirve para estudiar, no se consulta</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Formato -->
+<section class="slide">
+  <h2>Cómo es el examen</h2>
+  <div class="row">
+    <div class="col card"><h3>Teórico · 1 h</h3>
+      <ul class="mini" style="gap:10px"><li>Cálculos a mano: bytes, niveles, distancias, gris, ventana/nivel, ecualización, convolución, DFT de 4 puntos, Sobel.</li>
+        <li>Preguntas de concepto: qué filtro para qué ruido, qué hay en el centro del espectro.</li>
+        <li>Calculadora sí; celular no.</li></ul></div>
+    <div class="col card"><h3>Desempeño · 2 h en Colab</h3>
+      <ul class="mini" style="gap:10px"><li>Cargar una imagen o DICOM y reportar tamaño, bits, mm/píxel.</li>
+        <li>Mejorar contraste y justificarlo con histograma.</li>
+        <li>Quitar ruido y medir PSNR; detectar bordes.</li>
+        <li>Puedes usar tus notebooks de P1–P5 y <code>mi_pipeline.py</code>.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 4 Mapa -->
+<section class="slide">
+  <div class="kicker">Mapa de temas</div>
+  <h2>Del dato a la imagen mejorada</h2>
+  <svg viewBox="0 0 1420 560" width="1420" height="560">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="22" text-anchor="middle" fill="#e9ebf2">
+      <text x="300" y="30" fill="#4CC9F0" font-size="24" font-weight="700">U1 · La imagen como dato</text>
+      <text x="1060" y="30" fill="#06D6A0" font-size="24" font-weight="700">U2 · Mejorar la imagen</text>
+      <g class="frag"><rect x="20" y="60" width="270" height="110" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="155" y="105">S1 Formación</text><text x="155" y="140" font-size="18" fill="#9aa0b4">espectro EM, M×N×b, DICOM</text></g>
+      <g class="frag"><rect x="320" y="60" width="270" height="110" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="455" y="105">S2 Vecindad</text><text x="455" y="140" font-size="18" fill="#9aa0b4">N4/N8, conectividad, D4/D8</text></g>
+      <g class="frag"><rect x="170" y="230" width="270" height="110" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="305" y="275">S3 Color y video</text><text x="305" y="310" font-size="18" fill="#9aa0b4">RGB, gris, fps, Nyquist</text></g>
+      <g class="frag"><line x1="600" y1="115" x2="760" y2="115" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="770" y="60" width="290" height="110" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="915" y="100">S4 Punto</text><text x="915" y="135" font-size="18" fill="#9aa0b4">s = T(r), ventana, histograma</text></g>
+      <g class="frag"><line x1="915" y1="175" x2="915" y2="225" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="770" y="230" width="290" height="110" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="915" y="270">S5 Vecindad</text><text x="915" y="305" font-size="18" fill="#9aa0b4">kernel, caja, gauss, mediana</text></g>
+      <g class="frag"><line x1="915" y1="345" x2="915" y2="395" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="770" y="400" width="290" height="110" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="915" y="440">S6 Frecuencia</text><text x="915" y="475" font-size="18" fill="#9aa0b4">DFT, H(u,v), Sobel, Canny</text></g>
+      <g class="frag"><rect x="1110" y="140" width="290" height="300" rx="16" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+        <text x="1255" y="190" font-size="20" fill="#9aa0b4">Hilo común</text>
+        <text x="1255" y="240" font-size="20">un píxel</text><text x="1255" y="275" font-size="20">→ una ventana</text><text x="1255" y="310" font-size="20">→ toda la imagen</text>
+        <text x="1255" y="370" font-size="18" fill="#FFD166">kernel ⟷ H(u,v)</text></g>
+    </g>
+  </svg>
+</section>
+
+<!-- 5 Fórmulas -->
+<section class="slide">
+  <div class="kicker">Lo que debes saber de memoria</div>
+  <h2>Doce fórmulas del parcial</h2>
+  <div class="row">
+    <div class="col"><table class="mini">
+      <tr><td>Bytes</td><td>$MNb/8$ (×3 en color)</td></tr>
+      <tr><td>Niveles</td><td>$2^b$</td></tr>
+      <tr><td>Energía</td><td>$E\approx1240/\lambda$ eV (nm)</td></tr>
+      <tr><td>Distancias</td><td>$D_e$, $D_4=|\Delta x|+|\Delta y|$, $D_8=\max$</td></tr>
+      <tr><td>Gris</td><td>$0.299R+0.587G+0.114B$</td></tr>
+      <tr><td>Nyquist</td><td>$f_s>2f_{max}$</td></tr></table></div>
+    <div class="col"><table class="mini">
+      <tr><td>Gamma</td><td>$255(r/255)^\gamma$</td></tr>
+      <tr><td>Ventana</td><td>$255\,[HU-(L-W/2)]/W$</td></tr>
+      <tr><td>Ecualizar</td><td>$s_k=(L-1)\,\text{CDF}_k$</td></tr>
+      <tr><td>Promedio N</td><td>$\sigma/\sqrt N$</td></tr>
+      <tr><td>PSNR</td><td>$10\log_{10}(255^2/\text{MSE})$</td></tr>
+      <tr><td>Filtros</td><td>BLPF $\frac{1}{1+(D/D_0)^{2n}}$, GLPF $e^{-D^2/2D_0^2}$</td></tr></table></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 6 Demo de repaso -->
+<section class="slide" id="s-quiz">
+  <h2>Juego: ¿qué le hicieron a la imagen?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="q-a" width="340" height="340"></canvas><p class="mini soft">antes</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="q-b" width="340" height="340"></canvas><p class="mini soft">después</p></div>
+    <div class="col card" style="gap:12px">
+      <div id="q-opts" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <p class="mini" id="q-msg">Elige una respuesta.</p>
+      <p>Aciertos: <b id="q-sc" class="dep">0 / 0</b></p>
+      <button class="btn" id="q-next" style="align-self:flex-start">otra imagen</button>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min -->
+<!-- 7 Ejercicios 1 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · U1</div>
+  <h2>Imagen digital, distancias y color</h2>
+  <ol class="ex">
+    <li>RM de 120 cortes de 256×256 a 16 bits. ¿Cuánto pesa? <span class="reveal" data-a="15 728 640 B = 15 MiB">ver</span></li>
+    <li>Energía de un fotón de 0.02 nm. ¿Qué banda? <span class="reveal" data-a="≈ 62 000 eV (62 keV): rayos X">ver</span></li>
+    <li>$D_e$, $D_4$, $D_8$ entre (2,1) y (7,9). <span class="reveal" data-a="9.43, 13, 8">ver</span></li>
+    <li>Gris por luminancia de (100, 150, 200). <span class="reveal" data-a="140.75 → 141">ver</span></li>
+  </ol>
+</section>
+
+<!-- 8 Ejercicio conectividad -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · U1</div>
+  <h2>Cuenta objetos y elige fps</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto"><div id="g6" class="mg" style="grid-template-columns:repeat(6,40px)"></div></div>
+    <div class="col">
+      <ol class="ex" start="5">
+        <li>¿Cuántos objetos con 4- y con 8-conectividad? <span class="reveal" data-a="8 y 4">ver</span></li>
+        <li>fps mínimos para un pulso de 200 BPM. ¿Qué pasa con 3 fps? <span class="reveal" data-a="Más de 6.67 fps; con 3 fps hay aliasing">ver</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Ejercicios U2 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · U2</div>
+  <h2>Intensidad e histogramas</h2>
+  <ol class="ex" start="7">
+    <li>Gamma 2.5 de $r=128$. <span class="reveal" data-a="45.5">ver</span></li>
+    <li>Ventana W = 350, L = 50: gris de 120 HU. <span class="reveal" data-a="178.5">ver</span></li>
+    <li>Ecualiza $n=[4,8,16,20,8,4,2,2]$ (64 px, 8 niveles). <span class="reveal" data-a="s = [0, 1, 3, 5, 6, 7, 7, 7]">ver</span></li>
+  </ol>
+</section>
+
+<!-- 10 Ejercicios U2 b -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · U2</div>
+  <h2>Filtros y frecuencia</h2>
+  <ol class="ex" start="10">
+    <li>Vecindad [20 22 21; 19 255 20; 23 21 22]: caja 3×3 y mediana. <span class="reveal" data-a="47 y 21: la mediana ignora el 255">ver</span></li>
+    <li>MSE = 64. ¿PSNR? <span class="reveal" data-a="30.07 dB">ver</span></li>
+    <li>DFT de [1, 0, −1, 0]. <span class="reveal" data-a="[0, 2, 0, 2]">ver</span></li>
+    <li>Ruido sal y pimienta y además bordes finos: ¿qué filtro? ¿Por qué? <span class="reveal" data-a="Mediana: elimina impulsos y no promedia el borde">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 11 min -->
+<!-- 11 Errores frecuentes -->
+<section class="slide">
+  <h2>Errores que más puntos cuestan</h2>
+  <div class="row">
+    <div class="col card acc"><ul class="mini" style="gap:12px">
+      <li>Bits contra bytes: dividir entre 8.</li><li>12 bits se guardan en 2 bytes.</li>
+      <li>$D_4$ y $D_8$ al revés.</li><li>Promedio de canales en vez de luminancia.</li></ul></div>
+    <div class="col card acc"><ul class="mini" style="gap:12px">
+      <li>Ecualizar sin redondear al final.</li><li>Ventana: olvidar recortar a [0, 255].</li>
+      <li>PSNR contra la ruidosa.</li><li>«El ultrasonido es EM»: no lo es.</li></ul></div>
+  </div>
+</section>
+
+<!-- 12 Checklist desempeño -->
+<section class="slide">
+  <h2>Antes del examen de desempeño, comprueba que sabes…</h2>
+  <ul class="mini" style="gap:12px">
+    <li class="frag">Leer PNG y DICOM; reportar <code>shape</code>, <code>dtype</code>, <code>PixelSpacing</code>, HU.</li>
+    <li class="frag">Hacer figuras de 3 paneles (imagen, curva, histograma) con <code>vmin/vmax</code>.</li>
+    <li class="frag">Etiquetar con <code>connectivity=1</code> y <code>2</code> y contar.</li>
+    <li class="frag">Agregar ruido con semilla, filtrar y medir PSNR/SSIM contra la limpia.</li>
+    <li class="frag">Mostrar un espectro centrado en log, filtrar con $H$ y aplicar Canny.</li>
+  </ul>
+  <div class="card dep frag"><p class="mini"><b>Después del examen:</b> S8 empieza con 15 min de retroalimentación y luego modelos de ruido.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=9;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function show(cv,arr,N,auto){let lo=0,hi=255;if(auto){lo=Infinity;hi=-Infinity;for(const v of arr){if(v<lo)lo=v;if(v>hi)hi=v;}}
+  const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const q=Math.max(0,Math.min(255,(arr[i]-lo)/(hi-lo||1)*255));id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}
+  tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+
+// Cuadrícula 6×6
+const G6=[[1,1,0,0,1,0],[0,1,0,1,0,0],[0,0,0,0,0,1],[1,0,1,1,0,1],[0,1,0,1,0,0],[0,0,0,0,1,1]];
+$('g6').innerHTML=G6.flat().map(v=>`<div class="${v?'o':''}"></div>`).join('');
+
+// Juego
+(function(){const N=128,IMG=new Float32Array(N*N);
+  const EL=[[1,.69,.92,0,0,0],[-.8,.6624,.874,0,-.0184,0],[-.2,.11,.31,.22,0,-18],[-.2,.16,.41,-.22,0,18],[.1,.21,.25,0,.35,0],[.1,.046,.046,0,.1,0],[.1,.046,.046,0,-.1,0],[.1,.046,.023,-.08,-.605,0],[.1,.023,.023,0,-.606,0],[.1,.023,.046,.06,-.605,0]];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=(c+.5)/N*2-1,y=1-(r+.5)/N*2;let v=0;
+    for(const[A,a,b,x0,y0,ph]of EL){const t=ph*Math.PI/180,dx=x-x0,dy=y-y0,u=dx*Math.cos(t)+dy*Math.sin(t),w=-dx*Math.sin(t)+dy*Math.cos(t);if(u*u/(a*a)+w*w/(b*b)<=1)v+=A;}
+    IMG[r*N+c]=Math.max(0,Math.min(255,40+Math.min(v,.5)*300+3*gauss()));}
+  const P=(a,x,y)=>a[Math.min(N-1,Math.max(0,y))*N+Math.min(N-1,Math.max(0,x))];
+  const box=(a,k)=>{const h=(k-1)/2,o=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0;for(let i=-h;i<=h;i++)for(let j=-h;j<=h;j++)s+=P(a,x+j,y+i);o[y*N+x]=s/(k*k);}return o;};
+  const med=a=>{const o=new Float32Array(N*N),b=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){b.length=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)b.push(P(a,x+j,y+i));b.sort((p,q)=>p-q);o[y*N+x]=b[4];}return o;};
+  const sp=IMG.map(v=>{const u=rnd();return u<.04?0:u<.08?255:v;});
+  const eq=(()=>{const h=new Array(256).fill(0);IMG.forEach(v=>h[Math.round(v)]++);let s=0;const c=h.map(n=>(s+=n,255*s/(N*N)));return IMG.map(v=>c[Math.round(v)]);})();
+  const OPS={'negativo':()=>[IMG,IMG.map(v=>255-v)],'gamma < 1':()=>[IMG,IMG.map(v=>255*(v/255)**.4)],'gamma > 1':()=>[IMG,IMG.map(v=>255*(v/255)**2.5)],
+    'ecualización':()=>[IMG,eq],'promedio 7×7':()=>[IMG,box(IMG,7)],'mediana 3×3':()=>[sp,med(sp)],
+    'submuestreo':()=>[IMG,IMG.map((v,i)=>{const y=Math.floor(i/N),x=i%N;return IMG[(y-y%8)*N+x-x%8];})],'cuantización 2 bits':()=>[IMG,IMG.map(v=>Math.floor(v/64)*85)],
+    'pasa altas':()=>{const b=box(IMG,9);return[IMG,IMG.map((v,i)=>128+2*(v-b[i]))];},
+    'Sobel':()=>[IMG,IMG.map((v,i)=>{const y=Math.floor(i/N),x=i%N;const gx=P(IMG,x+1,y-1)+2*P(IMG,x+1,y)+P(IMG,x+1,y+1)-P(IMG,x-1,y-1)-2*P(IMG,x-1,y)-P(IMG,x-1,y+1),gy=P(IMG,x-1,y+1)+2*P(IMG,x,y+1)+P(IMG,x+1,y+1)-P(IMG,x-1,y-1)-2*P(IMG,x,y-1)-P(IMG,x+1,y-1);return Math.hypot(gx,gy)/2;})]};
+  const names=Object.keys(OPS),cache={};let cur=0,ok=0,tot=0,answered=false;
+  names.forEach(n=>{const b=document.createElement('button');b.className='btn';b.textContent=n;b.onclick=()=>{if(answered)return;answered=true;tot++;
+    if(n===names[cur]){ok++;b.classList.add('ok');$('q-msg').textContent='¡Correcto!';}else{b.classList.add('bad');$('q-msg').textContent='No: era «'+names[cur]+'».';}
+    $('q-sc').textContent=ok+' / '+tot;};$('q-opts').appendChild(b);});
+  function next(){cur=Math.floor(rnd()*names.length);answered=false;document.querySelectorAll('#q-opts .btn').forEach(b=>b.className='btn');$('q-msg').textContent='Elige una respuesta.';
+    const[a,b]=cache[cur]||(cache[cur]=OPS[names[cur]]());show($('q-a'),a,N);show($('q-b'),b,N);}
+  $('q-next').onclick=next;next();})();
+</script>
+</body>
+</html>

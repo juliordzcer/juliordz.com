@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 17 · Ecuaciones diferenciales separables</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+ol.ex li{padding:6px 0}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+table.nm td{font-variant-numeric:tabular-nums}
+.rule{font-size:34px;text-align:center}
+.step{display:inline-block;min-width:34px;height:34px;border-radius:50%;background:#2a2e3d;color:#FFD166;text-align:center;font-weight:800;line-height:34px;margin-right:10px;font-size:22px}
+pre.code{font:500 19px/1.5 "JetBrains Mono",monospace;background:#14161f;border:2px solid #2a2e3d;border-radius:14px;padding:16px 20px;margin:0;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}pre.code .n{color:#FFD166}
+table.fm td{padding:6px 12px;font-size:25px}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 17">
+<div id="stage">
+
+<!-- tiempo: 10 min · Bloque 1: inicio y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 17 · Unidad 4</div>
+  <h1>Ecuaciones que dicen<br>cómo <span class="ind">cambia</span> algo</h1>
+  <div class="line"></div>
+  <h3>Definición y orden · Solución general y particular · Separables · Campo de pendientes · Método de Euler</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Qué es una EDO y su orden</li><li>Solución general y particular</li><li>Campo de pendientes</li><li>Separables y $y'+ky=0$</li><li>Método de Euler · KWL</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N13</b> Euler en Colab</li><li>Contra la solución exacta</li><li>Un modelo sin solución a mano</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C15</b> EDO separables</li><li><b>Formulario</b> de EDO</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Repaso -->
+<section class="slide">
+  <h2>Repaso de la unidad 3 <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol class="ex">
+    <li>$\int\dfrac{dy}{y}$ <span class="reveal" data-a="ln|y| + C">ver</span></li>
+    <li>$\int e^{-0.2t}dt$ <span class="reveal" data-a="−5e^(−0.2t) + C">ver</span></li>
+    <li>$\int 2x\,e^{x^2}dx$ <span class="reveal" data-a="e^(x²) + C (sustitución)">ver</span></li>
+    <li>Si $\ln y=-0.2t+C$, despeja $y$. <span class="reveal" data-a="y = e^C e^(−0.2t) = A e^(−0.2t)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 4 Gancho -->
+<section class="slide">
+  <div class="kicker">Pregunta de hoy · expediente E4</div>
+  <h2>¿Por qué la cafeína baja justo como una exponencial?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>El hígado elimina una <b>fracción fija</b> por hora.</li>
+        <li class="frag">En símbolos: $\dfrac{dC}{dt}=-k\,C$.</li>
+        <li class="frag">Es una ecuación cuya incógnita es una <b>función</b>.</li>
+        <li class="frag dep">Hoy: resolverla y ver que sale $C_0e^{-kt}$.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-hook" width="620" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · Bloque 2: definiciones (4.1.1–4.1.3) -->
+<!-- 5 Definición -->
+<section class="slide">
+  <div class="kicker">4.1.1 Definición</div>
+  <h2>Una ecuación diferencial relaciona una función con sus derivadas</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p class="mini">Ecuación diferencial ordinaria (EDO): una sola variable independiente.</p>
+      <p class="frag">$\dfrac{dC}{dt}=-kC$ · $\ y'=3x^2$ · $\ y''+9y=0$</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Incógnita: una <b>función</b> $y(x)$, no un número.</li>
+        <li class="frag">Dice cómo <b>cambia</b> algo, no cuánto vale.</li>
+        <li class="frag soft">Parciales (varias variables): fuera del curso.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Orden -->
+<section class="slide">
+  <div class="kicker">4.1.3 Orden</div>
+  <h2>El orden es la derivada más alta que aparece</h2>
+  <table>
+    <tr><th>Ecuación</th><th>Orden</th><th>Dónde aparece</th></tr>
+    <tr class="frag"><td>$\dfrac{dN}{dt}=0.3N$</td><td class="dep">1</td><td>crecimiento bacteriano</td></tr>
+    <tr class="frag"><td>$\dfrac{dT}{dt}=-k(T-T_a)$</td><td class="dep">1</td><td>enfriamiento de Newton</td></tr>
+    <tr class="frag"><td>$x''+\omega^2x=0$</td><td class="dep">2</td><td>oscilador armónico (semana 18)</td></tr>
+    <tr class="frag"><td>$(y')^2+y=x$</td><td class="dep">1</td><td>el cuadrado no sube el orden</td></tr>
+  </table>
+</section>
+
+<!-- 7 Comprobar solución -->
+<section class="slide">
+  <div class="kicker">4.1.2 Solución</div>
+  <h2>Una solución es una función que, al sustituirla, cumple la ecuación</h2>
+  <div class="row">
+    <div class="col card">
+      <p>¿$C(t)=5e^{-0.2t}$ resuelve $C'=-0.2C$?</p>
+      <p class="frag">$C'=5(-0.2)e^{-0.2t}=-0.2\big(5e^{-0.2t}\big)=-0.2C$ ✓</p>
+    </div>
+    <div class="col card">
+      <p>¿$y=e^{2x}$ resuelve $y''-4y=0$?</p>
+      <p class="frag">$y''=4e^{2x}$ → $4e^{2x}-4e^{2x}=0$ ✓</p>
+      <p class="mini frag soft">¿Y $y=e^{3x}$? $9e^{3x}-4e^{3x}\ne0$ ✗</p>
+    </div>
+  </div>
+  <p class="frag mini" style="margin-top:12px">Comprobar es <b>derivar y sustituir</b>: lo que ya sabes de la unidad 2.</p>
+</section>
+
+<!-- 8 General y particular -->
+<section class="slide">
+  <div class="kicker">4.1.2 Solución general y particular</div>
+  <h2>La general trae una constante; un dato inicial la fija</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">$y'=6x^2$</p>
+      <p class="mini frag"><span class="step">1</span>General: $y=2x^3+C$ (una familia)</p>
+      <p class="mini frag"><span class="step">2</span>Dato: $y(0)=1$ → $C=1$</p>
+      <p class="mini frag"><span class="step">3</span>Particular: <span class="dep">$y=2x^3+1$</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">EDO + dato inicial = <b>problema de valor inicial</b> (PVI).</li>
+        <li class="frag">Orden $n$ → $n$ constantes → $n$ datos.</li>
+        <li class="frag soft">Es la familia $F+C$ de la semana 14.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Demo familia y dato -->
+<section class="slide" id="s-fa">
+  <div class="kicker">Demo · familia de soluciones de $C'=-kC$</div>
+  <h2>Ajusta $C_0$ y $k$ para que la curva pase por los datos</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-fa" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$C_0$ <input id="fa-c" type="range" min="100" max="350" value="200"><b id="fa-cv"></b></div>
+      <div class="ctrl">$k$ <input id="fa-k" type="range" min="50" max="300" value="100"><b id="fa-kv"></b></div>
+      <p class="mini" id="fa-out"></p>
+      <p class="mini soft">Puntos: fase de eliminación de la cafeína (4 a 24 h).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Tu turno definiciones -->
+<section class="slide">
+  <h2>Tu turno: orden y soluciones</h2>
+  <ol class="ex">
+    <li>Orden de $y''+3y'-y=\sin t$. <span class="reveal" data-a="2">ver</span></li>
+    <li>¿$y=Ce^{-3x}$ resuelve $y'+3y=0$? <span class="reveal" data-a="Sí: −3Ce^(−3x) + 3Ce^(−3x) = 0">ver</span></li>
+    <li>Resuelve $y'=4x-1$, $y(1)=3$. <span class="reveal" data-a="y = 2x² − x + 2">ver</span></li>
+    <li>¿$y=\sin3t$ resuelve $y''+9y=0$? <span class="reveal" data-a="Sí: −9 sin 3t + 9 sin 3t = 0">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 20 min · Bloque 3: campo de pendientes (puente) -->
+<!-- 11 Campo -->
+<section class="slide">
+  <div class="kicker">Puente · campo de pendientes</div>
+  <h2>La EDO dibuja una flechita de pendiente en cada punto</h2>
+  <div class="row">
+    <div class="col card"><canvas id="cv-cp" width="560" height="420"></canvas></div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$y'=f(x,y)$: en $(x,y)$ la solución tiene pendiente $f(x,y)$.</li>
+        <li class="frag">Ej.: $y'=x-y$ en $(2,0)$: pendiente 2.</li>
+        <li class="frag">Las soluciones siguen las flechas como hojas en un río.</li>
+        <li class="frag dep">Se ve la forma sin resolver nada.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Demo campo -->
+<section class="slide" id="s-cf">
+  <div class="kicker">Demo · campo de pendientes</div>
+  <h2>Haz clic en un punto: nace la solución que pasa por ahí</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-cf" width="820" height="560"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="btns" id="cf-b"></div>
+      <p class="mini" id="cf-out"></p>
+      <div class="btns"><button id="cf-clr">Borrar curvas</button></div>
+      <p class="mini soft">Cada clic es un dato inicial distinto: una solución particular.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Leer el campo -->
+<section class="slide">
+  <div class="kicker">Puente · leer el campo</div>
+  <h2>Donde las flechas son horizontales, la cantidad no cambia</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Logístico $N'=0.5N(1-N/10)$:</p>
+      <p class="mini frag">$N'=0$ en $N=0$ y $N=10$: <b>equilibrios</b>.</p>
+      <p class="mini frag">Entre 0 y 10, $N'>0$: sube hacia 10.</p>
+      <p class="mini frag">Arriba de 10, $N'<0$: baja hacia 10.</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$N=10$ es estable: atrae a las soluciones.</li>
+        <li class="frag">Es la capacidad de carga del cultivo (semana 5).</li>
+        <li class="frag soft">Ese modelo no se resuelve hoy a mano, pero el campo y Euler sí lo tratan.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · Bloque 4: separables y primer orden homogénea (4.2, 4.3) -->
+<!-- 14 Separables -->
+<section class="slide">
+  <div class="kicker">4.2 Ecuaciones separables</div>
+  <h2>Separar: cada variable a su lado, y luego integrar los dos</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p class="rule">$\dfrac{dy}{dx}=g(x)\,h(y)$</p>
+      <p class="rule frag">$\displaystyle\int\frac{dy}{h(y)}=\int g(x)\,dx$</p>
+    </div>
+    <div class="col">
+      <ol class="mini" style="padding-left:28px;line-height:1.6"><li class="frag">Pasa todo lo de $y$ con $dy$.</li>
+        <li class="frag">Pasa todo lo de $x$ con $dx$.</li>
+        <li class="frag">Integra ambos lados (una sola $C$).</li>
+        <li class="frag">Despeja $y$ y usa el dato inicial.</li></ol>
+    </div>
+  </div>
+</section>
+
+<!-- 15 y' = -ky -->
+<section class="slide">
+  <div class="kicker">4.3 Primer orden homogénea · respuesta al gancho</div>
+  <h2>$C'+kC=0$ da siempre una exponencial</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$\dfrac{dC}{C}=-k\,dt$</p>
+      <p class="mini frag"><span class="step">2</span>$\ln|C|=-kt+K$</p>
+      <p class="mini frag"><span class="step">3</span>$C=e^Ke^{-kt}=A\,e^{-kt}$</p>
+      <p class="mini frag"><span class="step">4</span>$C(0)=C_0$ → <span class="dep">$C(t)=C_0e^{-kt}$</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Tasa proporcional a la cantidad → exponencial.</li>
+        <li class="frag">$k>0$: decae (fármaco, radiactividad).</li>
+        <li class="frag">$k<0$ ($y'=ry$): crece (bacterias).</li>
+        <li class="frag soft">Cafeína: $C_0=2.38$ mg/L en bolo, $k=0.1386$ h⁻¹.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Ejemplo y'=2xy -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · separable</div>
+  <h2>$y'=2xy$, $y(0)=3$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$\dfrac{dy}{y}=2x\,dx$</p>
+      <p class="mini frag"><span class="step">2</span>$\ln|y|=x^2+K$</p>
+      <p class="mini frag"><span class="step">3</span>$y=Ae^{x^2}$; $y(0)=3$ → $A=3$</p>
+      <p class="mini frag"><span class="step">4</span><span class="dep">$y=3e^{x^2}$</span></p>
+    </div>
+    <div class="col card ok"><h3>Comprueba</h3>
+      <p class="mini frag">$y'=3e^{x^2}\cdot2x=2x\,y$ ✓ · $y(0)=3$ ✓</p></div>
+  </div>
+</section>
+
+<!-- 17 Ejemplo y'=x/y -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · separable con raíz</div>
+  <h2>$\dfrac{dy}{dx}=\dfrac{x}{y}$, $y(0)=2$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$y\,dy=x\,dx$</p>
+      <p class="mini frag"><span class="step">2</span>$\dfrac{y^2}{2}=\dfrac{x^2}{2}+K$ → $y^2=x^2+C$</p>
+      <p class="mini frag"><span class="step">3</span>$y(0)=2$ → $C=4$</p>
+      <p class="mini frag"><span class="step">4</span><span class="dep">$y=\sqrt{x^2+4}$</span> (raíz positiva porque $y(0)>0$)</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">No siempre se despeja como exponencial.</li>
+        <li class="frag acc">Pon la $C$ <b>antes</b> de despejar, no al final.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Newton -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · enfriamiento de Newton</div>
+  <h2>Un cultivo sale de la estufa a 90 °C en un cuarto a 20 °C</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">$\dfrac{dT}{dt}=-k(T-20)$, $k=0.1$ min⁻¹, $T(0)=90$</p>
+      <p class="mini frag"><span class="step">1</span>$\dfrac{dT}{T-20}=-0.1\,dt$ → $\ln|T-20|=-0.1t+K$</p>
+      <p class="mini frag"><span class="step">2</span>$T=20+Ae^{-0.1t}$; $A=70$</p>
+      <p class="mini frag"><span class="step">3</span>$T(10)=20+70e^{-1}\approx$ <span class="dep">45.8 °C</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">La <b>diferencia</b> con el ambiente decae exponencialmente.</li>
+        <li class="frag">Cuando $t\to\infty$: $T\to20$ °C (equilibrio).</li>
+        <li class="frag soft">Semana 18: misma forma que la infusión $C'=R-kC$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 18b Bacterias -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · crecimiento bacteriano</div>
+  <h2>$N'=0.3N$ con 500 células: ¿cuántas hay a las 5 h y cuándo se duplican?</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>Separable: $N=500e^{0.3t}$</p>
+      <p class="mini frag"><span class="step">2</span>$N(5)=500e^{1.5}\approx$ <span class="dep">2241 células</span></p>
+      <p class="mini frag"><span class="step">3</span>Duplicación: $e^{0.3t}=2$ → $t=\dfrac{\ln2}{0.3}\approx$ <span class="dep">2.31 h</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Mismo cálculo que la vida media, con signo contrario.</li>
+        <li class="frag">El tiempo de duplicación no depende de $N_0$.</li>
+        <li class="frag soft">Sin límite de recursos: vale solo al inicio del cultivo.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 18c k desde dos datos -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · expediente E4</div>
+  <h2>Dos mediciones bastan para hallar $k$ y la vida media</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Datos: $C(4)=1.39$ y $C(12)=0.46$ mg/L, con $C=Ae^{-kt}$.</p>
+      <p class="mini frag"><span class="step">1</span>Divide: $\dfrac{1.39}{0.46}=e^{8k}$</p>
+      <p class="mini frag"><span class="step">2</span>$k=\dfrac{\ln(1.39/0.46)}{8}=$ <span class="dep">0.138 h⁻¹</span></p>
+      <p class="mini frag"><span class="step">3</span>$t_{1/2}=\ln2/k=$ <span class="dep">5.0 h</span> ✓ (semana 4)</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$A=1.39e^{4k}\approx2.42$ mg/L: cerca de 2.47 del ajuste.</li>
+        <li class="frag">La EDO explica por qué funcionó la gráfica semilog.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Tu turno separables -->
+<section class="slide">
+  <h2>Tu turno: separables</h2>
+  <ol class="ex">
+    <li>$y'=3y$, $y(0)=2$ <span class="reveal" data-a="y = 2e^(3x)">ver</span></li>
+    <li>$y'=-2ty$, $y(0)=5$ <span class="reveal" data-a="y = 5e^(−t²)">ver</span></li>
+    <li>$y'=\dfrac{x^2}{y}$, $y(0)=1$ <span class="reveal" data-a="y = √(2x³/3 + 1)">ver</span></li>
+    <li>Newton: $T(0)=80$, $T_a=25$, $k=0.05$: $T(20)$ <span class="reveal" data-a="25 + 55e^(−1) ≈ 45.2 °C">ver</span></li>
+  </ol>
+</section>
+
+<!-- 20 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C15</div>
+  <h2>Problemas 1 a 8: definiciones y separables</h2>
+  <ul>
+    <li>Orden y comprobación de soluciones.</li>
+    <li>Solución general y particular (PVI).</li>
+    <li>Separables con exponencial y con raíz.</li>
+    <li>Crecimiento, decaimiento y enfriamiento.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 15 min · Bloque 5: método de Euler (puente) -->
+<!-- 21 Euler -->
+<section class="slide">
+  <div class="kicker">Puente · método de Euler</div>
+  <h2>Euler camina por el campo con pasos rectos de tamaño $h$</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p class="rule">$y_{n+1}=y_n+h\,f(x_n,y_n)$</p>
+      <p class="mini">$x_{n+1}=x_n+h$</p>
+      <p class="mini frag">Es la recta tangente de la semana 11: $\Delta y\approx f'\,\Delta x$.</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Solo necesita la EDO y el dato inicial.</li>
+        <li class="frag">Sirve aunque no sepas integrar.</li>
+        <li class="frag acc">Cada paso acumula error: $h$ chico es mejor.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Ejemplo Euler -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · Euler a mano</div>
+  <h2>$C'=-0.1386\,C$, $C(0)=2.38$, $h=2$ h</h2>
+  <table class="mini nm">
+    <tr><th>$n$</th><th>$t_n$</th><th>$C_n$</th><th>$C_{n+1}=C_n(1-0.2772)$</th><th>exacta $2.38e^{-0.1386t}$</th></tr>
+    <tr class="frag"><td>0</td><td>0</td><td>2.381</td><td>1.721</td><td>2.381</td></tr>
+    <tr class="frag"><td>1</td><td>2</td><td>1.721</td><td>1.244</td><td>1.804</td></tr>
+    <tr class="frag"><td>2</td><td>4</td><td>1.244</td><td>0.899</td><td>1.367</td></tr>
+    <tr class="frag"><td>3</td><td>6</td><td>0.899</td><td>0.650</td><td>1.036</td></tr>
+  </table>
+  <p class="frag mini">En $t=10$: Euler 0.470, exacta 0.595 → <span class="acc">−21 %</span>. Con $h=0.1$: −1 %.</p>
+</section>
+
+<!-- 23 Tu turno Euler -->
+<section class="slide">
+  <h2>Tu turno: Euler</h2>
+  <ol class="ex">
+    <li>$y'=y$, $y(0)=1$, $h=0.5$: $y(1)$ <span class="reveal" data-a="1 → 1.5 → 2.25 (exacta e ≈ 2.718)">ver</span></li>
+    <li>$y'=x+y$, $y(0)=1$, $h=0.1$: $y(0.2)$ <span class="reveal" data-a="1.1 → 1.22">ver</span></li>
+    <li>¿Por qué Euler se queda corto con $y'=y$? <span class="reveal" data-a="La curva es cóncava arriba: la tangente queda debajo">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 10 min · Bloque 6: concurso relámpago, formulario y KWL -->
+<!-- 24 Concurso -->
+<section class="slide">
+  <div class="kicker">Actividad · concurso relámpago · 5 min</div>
+  <h2>¿Separable? ¿Orden? Responde en 10 segundos</h2>
+  <ol class="ex" style="font-size:27px;line-height:1.5">
+    <li>$y'=xy^2$ <span class="reveal" data-a="Separable, orden 1">ver</span></li>
+    <li>$y'=x+y$ <span class="reveal" data-a="No separable, orden 1 (Euler o campo)">ver</span></li>
+    <li>$y''=-4y$ <span class="reveal" data-a="Orden 2: oscilador (semana 18)">ver</span></li>
+    <li>$\dfrac{dC}{dt}=5-0.2C$ <span class="reveal" data-a="Separable, orden 1: infusión (semana 18)">ver</span></li>
+    <li>$y'=e^{x-y}$ <span class="reveal" data-a="Separable: e^y dy = e^x dx">ver</span></li>
+  </ol>
+</section>
+
+<!-- 25 Formulario EDO -->
+<section class="slide">
+  <div class="kicker">Formulario de EDO · se entrega con C15</div>
+  <h2>Cinco resultados que usarás en la semana 18 y en el examen</h2>
+  <div class="card"><table class="fm">
+    <tr><td>$y'=ky$</td><td>$y=y_0e^{kt}$</td></tr>
+    <tr><td>$y'=-k(y-M)$</td><td>$y=M+(y_0-M)e^{-kt}$</td></tr>
+    <tr><td>$\frac{dy}{dx}=g(x)h(y)$</td><td>$\int\frac{dy}{h(y)}=\int g(x)\,dx$</td></tr>
+    <tr><td>Euler</td><td>$y_{n+1}=y_n+h\,f(x_n,y_n)$</td></tr>
+    <tr><td>Vida media</td><td>$t_{1/2}=\ln2/k$</td></tr>
+  </table></div>
+</section>
+
+<!-- 26 KWL -->
+<section class="slide">
+  <div class="kicker">Actividad · KWL · inicio de la unidad 4 · 5 min</div>
+  <h2>Abre un cuadro nuevo para las ecuaciones diferenciales</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">K · lo que sé</span><p class="mini">¿Qué procesos de tu carrera cambian a una tasa conocida?</p></div>
+    <div class="col card dep"><span class="tag dep">W · lo que quiero saber</span><p class="mini">Dos preguntas sobre modelar con EDO.</p></div>
+    <div class="col card ok"><span class="tag ok">L · semana 18</span><p class="mini">Se llena al terminar la unidad.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 60 min · Bloque 7: taller N13 -->
+<!-- 27 Taller N13 -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h</div>
+  <h2>N13 · Euler contra la solución exacta</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> programar (ejecutar y modificar) el método de Euler para la eliminación de la cafeína, medir su error con distintos $h$ y aplicarlo a un modelo que no se resuelve a mano.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Concepto (10 min)</b>: el ciclo de Euler.</li>
+        <li><b>Colab (15 min)</b>: bolo con cuatro $h$.</li>
+        <li><b>Saturable (15 min)</b>: Michaelis-Menten.</li>
+        <li><b>Entrega (20 min)</b>: tabla y gráficas.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">Cuenta de Google · notebook <b>N13_euler.ipynb</b> (enlace del docente) · calculadora</p>
+      <p class="mini soft">Entrega: tabla de errores, dos gráficas y respuestas.</p></div>
+  </div>
+</section>
+
+<!-- 28 Concepto: ciclo for -->
+<section class="slide">
+  <div class="kicker">Taller N13 · concepto nuevo</div>
+  <h2>Un ciclo repite el mismo paso de Euler muchas veces</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6">
+<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np
+k, C0 = <span class="n">0.1386, 2.381</span>
+h, T  = <span class="n">1.0</span>, 12                 <span class="c"># ← cambia h</span>
+t = np.arange(0, T + h, h, dtype=float)
+C = np.zeros_like(t); C[0] = C0
+<span class="k">for</span> i <span class="k">in</span> range(len(t) - 1):     <span class="c"># un paso por vuelta</span>
+    C[i+1] = C[i] + h * (-k * C[i])
+exacta = C0 * np.exp(-k * t)
+print(np.round(C, 3)); print(np.round(exacta, 3))</pre>
+    </div>
+    <div class="col">
+      <ul class="mini"><li><code>for</code>: repite el bloque con sangría.</li>
+        <li><code>C[i+1]</code> usa solo <code>C[i]</code>: el paso de Euler.</li>
+        <li>Para otro modelo, cambia solo <code>-k * C[i]</code>.</li>
+        <li class="acc">No borres la sangría de 4 espacios.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 29 Demo Euler -->
+<section class="slide" id="s-eu">
+  <div class="kicker">Taller N13 · demo</div>
+  <h2>Achica $h$: la poligonal de Euler se pega a la curva</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-eu" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="btns" id="eu-b"><button class="sel">Lineal (bolo)</button><button>Saturable (M-M)</button></div>
+      <div class="ctrl">$h$ <input id="eu-h" type="range" min="1" max="40" value="20"><b id="eu-hv"></b></div>
+      <p class="mini" id="eu-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 30 Pasos -->
+<section class="slide">
+  <div class="kicker">Taller N13 · paso a paso</div>
+  <h2>Cinco pasos en Colab</h2>
+  <ol class="ex" style="font-size:27px;line-height:1.6">
+    <li>Guarda una copia del notebook y ejecuta con $h=2$.</li>
+    <li>Repite con $h=1$, $0.5$ y $0.1$; anota $C(10)$.</li>
+    <li>Calcula el error relativo contra la exacta (0.595 mg/L).</li>
+    <li>Cambia la tasa a <code>-Vm * C[i] / (Km + C[i])</code> con <code>Vm = 0.5</code>, <code>Km = 1</code>.</li>
+    <li>Compara las dos curvas: ¿cuál baja más rápido al inicio?</li>
+  </ol>
+</section>
+
+<!-- 31 Saturable -->
+<section class="slide">
+  <div class="kicker">Taller N13 · un modelo sin solución a mano</div>
+  <h2>Con eliminación saturable, la vida media deja de ser fija</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="rule">$\dfrac{dC}{dt}=-\dfrac{V_mC}{K_m+C}$</p>
+      <p class="mini">Michaelis-Menten (semana 4): la enzima se satura.</p>
+      <p class="mini frag">Separable, pero no se despeja $C(t)$: Euler sí la resuelve.</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$C\gg K_m$: baja a ritmo casi constante $V_m$ (orden 0).</li>
+        <li class="frag">$C\ll K_m$: $C'\approx-(V_m/K_m)C$ (orden 1).</li>
+        <li class="frag soft">Pasa con el etanol y con dosis altas de algunos fármacos.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 32 Resultados -->
+<section class="slide">
+  <div class="kicker">Taller N13 · resultados esperados</div>
+  <h2>El error de Euler baja a la mitad cuando $h$ baja a la mitad</h2>
+  <table class="mini nm">
+    <tr><th>$h$ (h)</th><th>2</th><th>1</th><th>0.5</th><th>0.1</th></tr>
+    <tr><td>$C(10)$ Euler (mg/L)</td><td class="reveal" data-a="0.470">ver</td><td class="reveal" data-a="0.535">ver</td><td class="reveal" data-a="0.566">ver</td><td class="reveal" data-a="0.590">ver</td></tr>
+    <tr><td>Error relativo</td><td class="reveal" data-a="−21 %">ver</td><td class="reveal" data-a="−10 %">ver</td><td class="reveal" data-a="−4.9 %">ver</td><td class="reveal" data-a="−1.0 %">ver</td></tr>
+  </table>
+  <ul class="mini">
+    <li class="frag">Exacta: $C(10)=2.381e^{-1.386}=0.595$ mg/L.</li>
+    <li class="frag">Saturable con $h=0.1$: $C(10)\approx0.144$ mg/L (exacta numérica 0.149); la mitad se va en 3.8 h, no en 5.</li>
+  </ul>
+</section>
+
+<!-- 33 Cierre taller -->
+<section class="slide">
+  <div class="kicker">Taller N13 · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>Usar <code>C[i+1]</code> dentro de su propia fórmula.</li><li>Cambiar $h$ sin cambiar el índice de $t=10$.</li><li>Olvidar el signo menos.</li></ul></div>
+    <div class="col card vio"><h3>Reto</h3>
+      <p class="mini">¿Qué $h$ da error menor al 2 % en $t=10$? <span class="reveal" data-a="h ≈ 0.2 (error ≈ −1.9 %)">ver</span></p>
+      <p class="mini">¿Por qué Euler subestima aquí? <span class="reveal" data-a="La curva es cóncava arriba: la tangente baja más que la curva">ver</span></p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Tabla de $C(10)$ y errores.</li><li>Gráfica de los dos modelos.</li><li>Dos conclusiones.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<!-- 34 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Una EDO relaciona una función con sus derivadas; el orden es la más alta.</li>
+    <li class="frag">General: familia con $C$; particular: con el dato inicial.</li>
+    <li class="frag">Separables: $\int dy/h(y)=\int g(x)\,dx$. $y'=-ky$ → $y_0e^{-kt}$.</li>
+    <li class="frag">Campo de pendientes y Euler: ven y aproximan sin resolver.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> modelos con EDO (cinética, farmacocinética, oscilador) y la entrega <b>E4</b>: bolo contra infusión.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,60];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.iX=px=>o.x0+(px-m[0])/(W-m[0]-m[1])*(o.x1-o.x0);
+  P.iY=py=>o.y0+(H-m[3]-py)/(H-m[2]-m[3])*(o.y1-o.y0);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y,3),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]+46);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.path=(pts,col,lw=3)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y)));g.stroke();g.restore();};
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.dot=(x,y,col,r=7)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);g.fillStyle=col;g.fill();};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  P.field=(f,nx=20,ny=14,col='#5a6078')=>{const sx=(o.x1-o.x0)/nx,sy=(o.y1-o.y0)/ny,L=Math.min(P.X(o.x0+sx)-P.X(o.x0),P.Y(o.y0)-P.Y(o.y0+sy))*0.36;g.strokeStyle=col;g.lineWidth=2;
+    for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){const x=o.x0+i*sx,y=o.y0+j*sy,s=f(x,y);if(!isFinite(s))continue;const ax=P.X(o.x1)-P.X(o.x0),ay=P.Y(o.y0)-P.Y(o.y1),vx=ax/(o.x1-o.x0),vy=-s*ay/(o.y1-o.y0),n=Math.hypot(vx,vy);
+      g.beginPath();g.moveTo(P.X(x)-L*vx/n,P.Y(y)-L*vy/n);g.lineTo(P.X(x)+L*vx/n,P.Y(y)+L*vy/n);g.stroke();}};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const pick=(id,cb)=>{const bs=[...$(id).children];bs.forEach((b,k)=>b.onclick=()=>{bs.forEach((x,j)=>x.classList.toggle('sel',j===k));cb(k);});};
+const rk=(f,x0,y0,x1,n=400)=>{const h=(x1-x0)/n,pts=[[x0,y0]];let x=x0,y=y0;for(let i=0;i<n;i++){const a=f(x,y),b=f(x+h/2,y+h/2*a),c=f(x+h/2,y+h/2*b),d=f(x+h,y+h*c);y+=h/6*(a+2*b+2*c+d);x+=h;if(!isFinite(y)||Math.abs(y)>1e3)break;pts.push([x,y]);}return pts;};
+const KE=Math.log(2)/5,C0=100/42;
+const DT=[[4,1.39],[6,1.09],[8,0.86],[10,0.61],[12,0.46],[24,0.09]];
+
+// --- Gancho: tasa proporcional
+(function(){
+  const P=Plot($('cv-hook'),{x0:0,x1:20,y0:0,y1:2.6,dx:4,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  const f=t=>C0*Math.exp(-KE*t);P.clear();P.axes();P.fn(f,C.acc,4);
+  [4,8,12,16].forEach(t=>{const c=f(t),m=-KE*c;P.seg(t-1.2,c-1.2*m,t+1.2,c+1.2*m,C.dep,3);P.dot(t,c,C.dep,6);P.txt('C′ = '+m.toFixed(2),t+0.3,c+0.2,C.txt,16);});
+})();
+
+// --- Familia C0 e^{-kt} contra datos
+(function(){
+  function draw(){
+    const c0=$('fa-c').value/100,k=$('fa-k').value/1000;$('fa-cv').textContent=c0.toFixed(2);$('fa-kv').textContent=k.toFixed(3)+' h⁻¹';
+    const P=Plot($('cv-fa'),{x0:0,x1:24,y0:0,y1:3.6,dx:4,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});P.clear();P.axes();
+    [1,1.5,2,2.5,3,3.5].forEach(a=>P.fn(t=>a*Math.exp(-k*t),'#3a4058',2));
+    P.fn(t=>c0*Math.exp(-k*t),C.ok,4);DT.forEach(([t,c])=>P.dot(t,c,C.vio,7));
+    let s=0;DT.forEach(([t,c])=>s+=(Math.log(c)-Math.log(c0*Math.exp(-k*t)))**2);
+    $('fa-out').innerHTML='C(t) = '+c0.toFixed(2)+'e<sup>−'+k.toFixed(3)+'t</sup><br>t<sub>1/2</sub> = <b class="dep">'+(Math.log(2)/k).toFixed(2)+' h</b><br>desajuste = <b class="'+(s<0.05?'ok':'acc')+'">'+s.toFixed(3)+'</b><br><span class="soft">mejor ajuste: 2.47 y 0.138</span>';
+  }
+  on(['fa-c','fa-k'],draw);
+})();
+
+// --- Campo estático y' = x - y
+(function(){
+  const f=(x,y)=>x-y,P=Plot($('cv-cp'),{x0:-1,x1:4,y0:-1,y1:4,dx:1,dy:1,xl:'x',yl:'y'});P.clear();P.axes();P.field(f,12,10);
+  P.path(rk(f,-1,3,4),C.ok,3);P.path(rk(f,-1,-1,4),C.ind,3);P.seg(-1,-2,4,3,C.dep,2,[8,6]);P.dot(2,0,C.acc,7);P.txt('pendiente 2',2.1,-0.5,C.acc,18);
+})();
+
+// --- Campo interactivo
+(function(){
+  const F=[{n:"y′ = −0.5y",f:(x,y)=>-0.5*y,w:[0,8,-3,3]},{n:"y′ = x − y",f:(x,y)=>x-y,w:[-2,4,-2,4]},{n:"N′ = 0.5N(1 − N/10)",f:(x,y)=>0.5*y*(1-y/10),w:[0,16,-1,14]},{n:"y′ = −2xy",f:(x,y)=>-2*x*y,w:[-2.5,2.5,-3,3]}];
+  let cf=0,seeds=[];const cv=$('cv-cf');let P;
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;if(!k)b.className='sel';$('cf-b').appendChild(b);});
+  const S0=[[[0,2],[0,-1.5]],[[-2,3],[-2,-1]],[[0,1],[0,13]],[[0,2],[0,-1]]];pick('cf-b',k=>{cf=k;seeds=S0[k].map(p=>p.slice());draw();});
+  function draw(){
+    const q=F[cf],[x0,x1,y0,y1]=q.w;P=Plot(cv,{x0,x1,y0,y1,dx:(x1-x0)>10?2:(x1-x0)>6?1:0.5,dy:(y1-y0)>10?2:1,xl:cf===2?'t':'x',yl:cf===2?'N':'y'});P.clear();P.axes();P.field(q.f,20,14);
+    const cols=[C.ok,C.dep,C.ind,C.vio,C.acc];
+    seeds.forEach(([a,b],i)=>{const c=cols[i%5];P.path(rk(q.f,a,b,x1),c,3);P.path(rk(q.f,a,b,x0),c,3);P.dot(a,b,c,7);});
+    $('cf-out').innerHTML='<b>'+q.n+'</b><br>soluciones dibujadas: <b class="dep">'+seeds.length+'</b>'+(seeds.length?'<br>última: ('+seeds[seeds.length-1].map(v=>v.toFixed(2)).join(', ')+')':'');
+  }
+  cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;seeds.push([P.iX(px),P.iY(py)]);if(seeds.length>8)seeds.shift();draw();});
+  $('cf-clr').onclick=()=>{seeds=[];draw();};
+  seeds=[[0,2],[0,-1.5]];draw();
+})();
+
+// --- Euler
+(function(){
+  let cf=0;pick('eu-b',k=>{cf=k;draw();});
+  const M=[{f:c=>-KE*c,ex:t=>C0*Math.exp(-KE*t),n:'C′ = −0.1386 C'},{f:c=>-0.5*c/(1+c),ex:null,n:'C′ = −0.5C/(1 + C)'}];
+  function draw(){
+    const q=M[cf],h=$('eu-h').value/10;$('eu-hv').textContent=h.toFixed(1)+' h';
+    const P=Plot($('cv-eu'),{x0:0,x1:12,y0:0,y1:2.6,dx:2,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});P.clear();P.axes();
+    const ref=rk((t,c)=>q.f(c),0,C0,12,1200);P.path(ref,C.acc,4);
+    const pts=[[0,C0]];let c=C0,t=0;while(t<12-1e-9){c=c+h*q.f(c);t=t+h;pts.push([t,c]);}
+    P.path(pts,C.dep,3);pts.forEach(([a,b])=>P.dot(a,b,C.dep,5));
+    const e10=(()=>{let c=C0,t=0;while(t<10-1e-9){const hh=Math.min(h,10-t);c+=hh*q.f(c);t+=hh;}return c;})(),r10=ref[1000][1];
+    $('eu-out').innerHTML=q.n+'<br>Euler C(10) = <b class="dep">'+e10.toFixed(3)+'</b><br>exacta C(10) = <b class="acc">'+r10.toFixed(3)+'</b><br>error = '+(100*(e10/r10-1)).toFixed(1)+' %<br>pasos: '+Math.ceil(12/h-1e-9);
+  }
+  on(['eu-h'],draw);
+})();
+</script>
+</body>
+</html>

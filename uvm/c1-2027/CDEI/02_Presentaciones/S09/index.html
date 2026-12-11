@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 9 · Reglas de derivación</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+ol.ex li{padding:6px 0}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+table.nm td{font-variant-numeric:tabular-nums}
+.rule{font-size:34px;text-align:center}
+.pz{display:grid;grid-template-columns:1fr 1fr;gap:14px 60px}
+.pz div{font:600 26px Inter,sans-serif;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:10px 16px;cursor:pointer;text-align:center}
+.pz div.sel{border-color:#4CC9F0}.pz div.done{border-color:#06D6A0;color:#06D6A0;cursor:default}.pz div.bad{border-color:#EF476F}
+#ck-in{font:500 28px "JetBrains Mono",monospace;background:#14161f;color:#e9ebf2;border:2px solid #2a2e3d;border-radius:12px;padding:10px 14px;width:100%}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 9">
+<div id="stage">
+
+<!-- tiempo: 15 min · Bloque 1: inicio y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 9 · Unidad 2</div>
+  <h1>Derivar sin<br><span class="ok">cuatro pasos</span></h1>
+  <div class="line"></div>
+  <h3>Constante e identidad · Suma · Potencias, polinomios y raíces · Producto y cociente</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Constante, identidad y suma</li><li>Regla de la potencia</li><li>Polinomios y raíces</li><li>Producto y cociente</li><li>Rompecabezas y bola de nieve</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h (ABP)</span>
+      <ul><li>Ejercicios guiados</li><li>Verificar en GeoGebra CAS</li><li>Problema: superficie corporal</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C08</b> Reglas básicas</li><li><b>Formulario</b> de derivación (entrega)</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Repaso -->
+<section class="slide">
+  <h2>Repaso de la semana 8 <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol class="ex">
+    <li>Con cuatro pasos, deriva $f(x)=5x^2$. <span class="reveal" data-a="10x">ver</span></li>
+    <li>Tangente a $y=x^2$ en $x=-1$. <span class="reveal" data-a="y = −2x − 1">ver</span></li>
+    <li>Si $C'(t)<0$, ¿la concentración sube o baja? <span class="reveal" data-a="Baja">ver</span></li>
+    <li>Unidades de $dV/dt$ si $V$ está en mL y $t$ en min. <span class="reveal" data-a="mL/min">ver</span></li>
+  </ol>
+</section>
+
+<!-- 4 Gancho -->
+<section class="slide">
+  <div class="kicker">Pregunta de hoy</div>
+  <h2>¿Derivarías $x^{10}$ con cuatro pasos?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>$(x+\Delta x)^{10}$ tiene <b>11 términos</b>.</li>
+        <li class="frag">Pero ya hay un patrón en lo que derivamos:</li>
+        <li class="frag acc">Hoy: reglas que ahorran el límite cada vez.</li></ul>
+    </div>
+    <div class="col card">
+      <table class="nm">
+        <tr><th>$f(x)$</th><th>$f'(x)$</th></tr>
+        <tr class="frag"><td>$x$</td><td>$1$</td></tr>
+        <tr class="frag"><td>$x^2$</td><td>$2x$</td></tr>
+        <tr class="frag"><td>$x^3$</td><td>$3x^2$</td></tr>
+        <tr class="frag"><td>$x^{10}$</td><td><span class="reveal" data-a="10x⁹">¿adivinas?</span></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · Bloque 2: constante, identidad y suma (2.2.3) -->
+<!-- 5 Constante e identidad -->
+<section class="slide">
+  <div class="kicker">2.2.3 Constante e identidad</div>
+  <h2>Lo que no cambia tiene derivada cero</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p class="rule">$\dfrac{d}{dx}\,c=0$</p>
+      <p class="mini frag">$f(x+\Delta x)-f(x)=c-c=0$.</p>
+      <p class="mini frag soft">Infusión constante de 5 mL/min: su razón de cambio es 0.</p>
+    </div>
+    <div class="col card ind">
+      <p class="rule">$\dfrac{d}{dx}\,x=1$</p>
+      <p class="mini frag">La recta $y=x$ tiene pendiente 1 en todas partes.</p>
+      <p class="mini frag soft">Un termómetro perfecto: si la temperatura sube 1 °C, la lectura sube 1 °C.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Múltiplo y suma -->
+<section class="slide">
+  <div class="kicker">2.2.3 Múltiplo constante y suma</div>
+  <h2>Las constantes salen y las sumas se derivan por partes</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="rule">$(c\,f)'=c\,f'$</p>
+      <p class="rule frag">$(f\pm g)'=f'\pm g'$</p>
+      <p class="mini frag soft">Ambas salen directo de las propiedades de los límites (semana 6).</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">$(7x)'=7\cdot1=$ <span class="dep">7</span></li>
+        <li class="frag">$(x^2+3x+5)'=2x+3+0=$ <span class="dep">$2x+3$</span></li>
+        <li class="frag">$(4-6x^2)'=0-6(2x)=$ <span class="dep">$-12x$</span></li>
+        <li class="frag acc">La regla de la suma <b>no</b> vale para productos.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Demo suma -->
+<section class="slide" id="s-sum">
+  <div class="kicker">Demo · dos tazas de café</div>
+  <h2>Si las concentraciones se suman, sus pendientes también</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-sum" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$t$ <input id="sm-t" type="range" min="0" max="200" value="70"><b id="sm-tv"></b></div>
+      <p class="mini">Taza 1: $C(t)$ · Taza 2 (4 h después): $C(t-4)$</p>
+      <p class="mini" id="sm-out"></p>
+      <p class="mini soft">Es la suma de la semana 2, ahora con derivadas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Tu turno -->
+<section class="slide">
+  <h2>Tu turno: constante, identidad y suma</h2>
+  <ol class="ex">
+    <li>$\dfrac{d}{dx}(-12)$ <span class="reveal" data-a="0">ver</span></li>
+    <li>$\dfrac{d}{dx}(3x+\pi)$ <span class="reveal" data-a="3 (π es constante)">ver</span></li>
+    <li>$\dfrac{d}{dx}(5x^2-x)$ usando $(x^2)'=2x$ <span class="reveal" data-a="10x − 1">ver</span></li>
+    <li>Absorbancia $A=0.0499c+0.0046$. $\dfrac{dA}{dc}$ <span class="reveal" data-a="0.0499 L/mg: la sensibilidad">ver</span></li>
+  </ol>
+</section>
+
+<!-- 9 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C08</div>
+  <h2>Problemas 1 y 2: constante, identidad y suma</h2>
+  <ul>
+    <li>Derivadas de rectas y su significado (sensibilidad, velocidad).</li>
+    <li>Suma de dos funciones conocidas y pendiente total.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 30 min · Bloque 3: potencia, polinomios y raíces (2.2.4) -->
+<!-- 10 Regla potencia -->
+<section class="slide">
+  <div class="kicker">2.2.4 Potencias</div>
+  <h2>El exponente baja y se le resta uno</h2>
+  <div class="row">
+    <div class="col card dep" style="justify-content:center">
+      <p class="rule" style="font-size:46px">$\dfrac{d}{dx}\,x^n=n\,x^{n-1}$</p>
+      <p class="mini frag">Vale para <b>cualquier</b> exponente real $n$: entero, negativo o fracción.</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">$(x^{10})'=$ <span class="dep">$10x^9$</span></li>
+        <li class="frag">$(x^{-1})'=-1\cdot x^{-2}=$ <span class="dep">$-\dfrac1{x^2}$</span> ✓ semana 8</li>
+        <li class="frag">$(x^{1/2})'=\tfrac12x^{-1/2}=$ <span class="dep">$\dfrac{1}{2\sqrt x}$</span> ✓ semana 8</li>
+        <li class="frag soft">Las tres coinciden con los cuatro pasos.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Demo potencia -->
+<section class="slide" id="s-pow">
+  <div class="kicker">Demo · explorador de la potencia</div>
+  <h2>Mueve $n$: la regla siempre coincide con la pendiente</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-pow" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$n$ <input id="pw-n" type="range" min="0" max="12" value="9"><b id="pw-nv"></b></div>
+      <div class="ctrl">$x$ <input id="pw-x" type="range" min="20" max="300" value="150"><b id="pw-xv"></b></div>
+      <p class="mini" id="pw-out"></p>
+      <p class="mini soft">Verde: $x^n$ · violeta: $n\,x^{n-1}$ · punteada: tangente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Reescribir -->
+<section class="slide">
+  <div class="kicker">2.2.4 Raíces y recíprocos</div>
+  <h2>Antes de derivar, escribe todo como potencia</h2>
+  <table>
+    <tr><th>Se ve como</th><th>Reescribe</th><th>Deriva</th><th>Regresa</th></tr>
+    <tr class="frag"><td>$\sqrt x$</td><td>$x^{1/2}$</td><td>$\tfrac12x^{-1/2}$</td><td class="dep">$\dfrac{1}{2\sqrt x}$</td></tr>
+    <tr class="frag"><td>$\sqrt[3]{x}$</td><td>$x^{1/3}$</td><td>$\tfrac13x^{-2/3}$</td><td class="dep">$\dfrac{1}{3\sqrt[3]{x^2}}$</td></tr>
+    <tr class="frag"><td>$\dfrac{3}{x^2}$</td><td>$3x^{-2}$</td><td>$-6x^{-3}$</td><td class="dep">$-\dfrac{6}{x^3}$</td></tr>
+    <tr class="frag"><td>$x\sqrt x$</td><td>$x^{3/2}$</td><td>$\tfrac32x^{1/2}$</td><td class="dep">$\tfrac32\sqrt x$</td></tr>
+  </table>
+  <p class="frag acc mini">$\dfrac{3}{x^2}$ no es $3x^2$ ni $\dfrac{1}{3x^2}$: el exponente cambia de signo al subir.</p>
+</section>
+
+<!-- 13 Ejemplo polinomio -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · polinomio y raíces</div>
+  <h2>Término por término, con la regla de la suma</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$f(x)=4x^5-3x^3+7x-2$</p>
+      <p class="frag">$f'(x)=4(5x^4)-3(3x^2)+7-0$</p>
+      <p class="frag">$f'(x)=$ <span class="dep">$20x^4-9x^2+7$</span></p>
+    </div>
+    <div class="col card">
+      <p>$g(x)=\sqrt x+\dfrac{3}{x^2}-2\sqrt[3]{x}$</p>
+      <p class="frag">$=x^{1/2}+3x^{-2}-2x^{1/3}$</p>
+      <p class="frag">$g'(x)=\tfrac12x^{-1/2}-6x^{-3}-\tfrac23x^{-2/3}$</p>
+      <p class="frag">$=$ <span class="dep">$\dfrac{1}{2\sqrt x}-\dfrac{6}{x^3}-\dfrac{2}{3\sqrt[3]{x^2}}$</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Ejemplo Kleiber -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · biología</div>
+  <h2>Ley de Kleiber: cada kilo extra cuesta menos energía</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$B(m)=70\,m^{0.75}$ kcal/día ($m$ en kg)</p>
+      <p class="frag">1. $B'(m)=70(0.75)m^{-0.25}=$ <span class="dep">$52.5\,m^{-0.25}$</span></p>
+      <p class="frag">2. Humano, 70 kg: $B'(70)=52.5/70^{0.25}\approx$ <span class="dep">18.2 kcal/día por kg</span></p>
+      <p class="frag">3. Ratón, 0.025 kg: $B'(0.025)\approx$ <span class="dep">132 kcal/día por kg</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Exponente negativo: $B'$ baja cuando $m$ crece.</li>
+        <li class="frag">Por eso un ratón necesita más energía <b>por gramo</b>.</li>
+        <li class="frag soft">Modelo de la semana 5, ahora con su razón de cambio.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Ejemplo esfera -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · geometría celular</div>
+  <h2>La derivada del volumen de una esfera es su superficie</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$V(r)=\tfrac43\pi r^3$</p>
+      <p class="frag">$V'(r)=\tfrac43\pi(3r^2)=$ <span class="dep">$4\pi r^2$</span></p>
+      <p class="frag">Célula de 10 µm: $V'(10)=400\pi\approx$ <span class="dep">1257 µm³ por µm</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Semana 8: de 10 a 10.5 µm, $\Delta V\approx660$ µm³.</li>
+        <li class="frag">Con la derivada: $1257\times0.5\approx628$ µm³. ¡Cerca!</li>
+        <li class="frag">Al crecer, el volumen se agrega como una «capa» de área $4\pi r^2$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Tu turno potencia -->
+<section class="slide">
+  <h2>Tu turno: potencias, polinomios y raíces</h2>
+  <ol class="ex">
+    <li>$\dfrac{d}{dx}\,x^8$ <span class="reveal" data-a="8x⁷">ver</span></li>
+    <li>$\dfrac{d}{dx}(5x^3-2x+9)$ <span class="reveal" data-a="15x² − 2">ver</span></li>
+    <li>$\dfrac{d}{dx}\,6\sqrt x$ <span class="reveal" data-a="3x^(−1/2) = 3/√x">ver</span></li>
+    <li>$\dfrac{d}{dx}\,\dfrac{2}{x^4}$ <span class="reveal" data-a="−8x⁻⁵ = −8/x⁵">ver</span></li>
+  </ol>
+</section>
+
+<!-- 17 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C08</div>
+  <h2>Problemas 3 a 6: potencias</h2>
+  <ul>
+    <li>Polinomios término por término.</li>
+    <li>Raíces y recíprocos: reescribir como potencia.</li>
+    <li>Ley de potencia en biología (Kleiber) con interpretación.</li>
+    <li>Tangente a una curva con raíz.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 30 min · Bloque 4: producto y cociente (2.2.6) -->
+<!-- 18 Producto no -->
+<section class="slide">
+  <div class="kicker">2.2.6 Producto</div>
+  <h2>La derivada de un producto no es el producto de derivadas</h2>
+  <div class="row">
+    <div class="col card acc">
+      <p>Prueba con $x\cdot x^2=x^3$:</p>
+      <p class="frag">Correcto: $(x^3)'=$ <span class="ok">$3x^2$</span></p>
+      <p class="frag">Producto de derivadas: $(x)'(x^2)'=1\cdot2x=$ <span class="acc">$2x$</span> ✗</p>
+    </div>
+    <div class="col card ok">
+      <p class="rule">$(f\,g)'=f'\,g+f\,g'$</p>
+      <p class="mini frag">«La derivada del primero por el segundo, más el primero por la derivada del segundo».</p>
+      <p class="mini frag">Comprueba: $1\cdot x^2+x\cdot2x=3x^2$ ✓</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Demo rectángulo -->
+<section class="slide" id="s-rect">
+  <div class="kicker">Demo · masa = volumen × concentración</div>
+  <h2>Un biorreactor se llena y se concentra a la vez</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg id="sv-rc" viewBox="0 0 660 540" width="660" height="540"></svg></div>
+    <div class="col card" style="gap:12px">
+      <p class="mini">$V(t)=100+10t$ L · $c(t)=2+0.5t$ g/L</p>
+      <div class="ctrl">$t$ <input id="rc-t" type="range" min="0" max="40" value="20"><b id="rc-tv"></b></div>
+      <div class="ctrl">$\Delta t$ <input id="rc-d" type="range" min="1" max="30" value="15"><b id="rc-dv"></b></div>
+      <p class="mini" id="rc-out"></p>
+      <p class="mini soft">Las dos franjas son $c\,\Delta V$ y $V\,\Delta c$: la regla del producto.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Ejemplos producto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · producto</div>
+  <h2>Identifica $f$ y $g$, deriva cada una y combina</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$y=(x^2+1)(3x-2)$</p>
+      <p class="frag mini">$f=x^2+1$, $f'=2x$ · $g=3x-2$, $g'=3$</p>
+      <p class="frag">$y'=2x(3x-2)+3(x^2+1)$</p>
+      <p class="frag">$y'=$ <span class="dep">$9x^2-4x+3$</span></p>
+    </div>
+    <div class="col card">
+      <p>Biorreactor: $m(t)=V(t)\,c(t)$ (g)</p>
+      <p class="frag mini">$m'=V'c+Vc'=10(2+0.5t)+(100+10t)(0.5)$</p>
+      <p class="frag">$m'(2)=30+60=$ <span class="dep">90 g/h</span></p>
+      <p class="frag mini soft">30 g/h por el llenado + 60 g/h por la concentración.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 21 Cociente -->
+<section class="slide">
+  <div class="kicker">2.2.6 Cociente</div>
+  <h2>En el cociente importa el orden: primero el de abajo</h2>
+  <div class="row">
+    <div class="col card ok" style="justify-content:center">
+      <p class="rule" style="font-size:42px">$\left(\dfrac fg\right)'=\dfrac{f'g-f\,g'}{g^2}$</p>
+      <p class="mini frag">«Abajo por la derivada de arriba, menos arriba por la derivada de abajo, entre abajo al cuadrado».</p>
+    </div>
+    <div class="col card">
+      <p>$y=\dfrac{2x+1}{x-3}$</p>
+      <p class="frag">$y'=\dfrac{2(x-3)-(2x+1)(1)}{(x-3)^2}$</p>
+      <p class="frag">$y'=$ <span class="dep">$\dfrac{-7}{(x-3)^2}$</span></p>
+      <p class="mini frag acc">Si inviertes la resta, el signo sale al revés.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Ejemplo MM -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · Michaelis-Menten</div>
+  <h2>La sensibilidad de una enzima cae al saturarse</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$v(S)=\dfrac{V_{max}S}{K_m+S}$</p>
+      <p class="frag mini">$v'(S)=\dfrac{V_{max}(K_m+S)-V_{max}S(1)}{(K_m+S)^2}=$ <span class="dep">$\dfrac{V_{max}K_m}{(K_m+S)^2}$</span></p>
+      <p class="frag mini">Con $V_{max}=10$, $K_m=5$: $v'(S)=\dfrac{50}{(5+S)^2}$</p>
+    </div>
+    <div class="col">
+      <table class="mini nm frag">
+        <tr><th>$S$ (mM)</th><th>$v'(S)$ (µmol/min por mM)</th></tr>
+        <tr><td>0</td><td class="dep">2</td></tr>
+        <tr><td>5</td><td class="dep">0.5</td></tr>
+        <tr><td>20</td><td class="dep">0.08</td></tr>
+      </table>
+      <p class="mini frag">Siempre positiva (siempre sube), pero cada vez más plana: <b>saturación</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22b Ejemplo tanque -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · operaciones unitarias</div>
+  <h2>Un tanque se diluye: el cociente dice qué tan rápido</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Tanque con 100 L y 50 g de sal. Entran 5 L/min con 0.4 g/L (2 g/min); no sale nada.</p>
+      <p class="frag">$c(t)=\dfrac{50+2t}{100+5t}$ g/L</p>
+      <p class="frag mini">$c'(t)=\dfrac{2(100+5t)-5(50+2t)}{(100+5t)^2}=\dfrac{-50}{(100+5t)^2}$</p>
+      <p class="frag">$c'(0)=$ <span class="dep">−0.005 g/L por min</span> · $c'(20)=$ <span class="dep">−0.00125</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Siempre negativa: el tanque se diluye.</li>
+        <li class="frag">Cada vez más lento: $c(t)\to0.4$ g/L, la concentración que entra.</li>
+        <li class="frag soft">Los términos en $t$ del numerador se cancelaron: revisa siempre.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 23 Estrategia -->
+<section class="slide">
+  <div class="kicker">Estrategia</div>
+  <h2>¿Qué regla uso? A veces conviene simplificar antes</h2>
+  <table class="mini">
+    <tr><th>Función</th><th>Camino largo</th><th>Camino corto</th></tr>
+    <tr class="frag"><td>$x^3(2x+5)$</td><td>producto</td><td>$2x^4+5x^3\to$ <span class="dep">$8x^3+15x^2$</span></td></tr>
+    <tr class="frag"><td>$\dfrac{x^2+3x}{x}$</td><td>cociente</td><td>$x+3\to$ <span class="dep">1</span> ($x\ne0$)</td></tr>
+    <tr class="frag"><td>$\sqrt x\,(x+4)$</td><td>producto</td><td>$x^{3/2}+4x^{1/2}\to$ <span class="dep">$\tfrac32\sqrt x+\tfrac{2}{\sqrt x}$</span></td></tr>
+    <tr class="frag"><td>$\dfrac{5}{x^3}$</td><td>cociente</td><td>$5x^{-3}\to$ <span class="dep">$-15x^{-4}$</span></td></tr>
+    <tr class="frag"><td>$\dfrac{x+1}{x-1}$</td><td colspan="2">no se simplifica: <b>cociente</b> → $\dfrac{-2}{(x-1)^2}$</td></tr>
+  </table>
+</section>
+
+<!-- 24 Tu turno producto cociente -->
+<section class="slide">
+  <h2>Tu turno: producto y cociente</h2>
+  <ol class="ex">
+    <li>$\dfrac{d}{dx}\big[x^3(2x+5)\big]$ con la regla del producto <span class="reveal" data-a="3x²(2x+5) + 2x³ = 8x³ + 15x²">ver</span></li>
+    <li>$\dfrac{d}{dx}\,\dfrac{x+1}{x-1}$ <span class="reveal" data-a="−2/(x − 1)²">ver</span></li>
+    <li>$\dfrac{d}{dx}\,\dfrac{x}{x^2+1}$ <span class="reveal" data-a="(1 − x²)/(x² + 1)²">ver</span></li>
+    <li>$\text{IMC}=70/h^2$: $\dfrac{d\,\text{IMC}}{dh}$ en $h=1.75$ m <span class="reveal" data-a="−140/h³ ≈ −26.1 kg/m² por m">ver</span></li>
+  </ol>
+</section>
+
+<!-- 24b Tu turno mixto -->
+<section class="slide">
+  <h2>Tu turno: elige la regla antes de derivar</h2>
+  <ol class="ex">
+    <li>$\dfrac{x^2-1}{x+1}$ <span class="reveal" data-a="Simplifica: x − 1 → 1 (x ≠ −1)">ver</span></li>
+    <li>$4x^{3/2}-\dfrac2x$ <span class="reveal" data-a="6√x + 2/x²">ver</span></li>
+    <li>$(2x+3)(x^2-x)$ <span class="reveal" data-a="6x² + 2x − 3">ver</span></li>
+    <li>$\dfrac{3}{x^2+1}$ <span class="reveal" data-a="−6x/(x² + 1)²">ver</span></li>
+  </ol>
+</section>
+
+<!-- 25 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C08</div>
+  <h2>Problemas 7 a 12: producto y cociente</h2>
+  <ul>
+    <li>Producto con y sin desarrollar: comprobar que da lo mismo.</li>
+    <li>Cocientes con racionales y Michaelis-Menten.</li>
+    <li>Masa en un biorreactor ($V\cdot c$) y su razón de cambio.</li>
+    <li>Tangente a una función racional.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 15 min · Bloque 5: rompecabezas y bola de nieve -->
+<!-- 26 Rompecabezas -->
+<section class="slide" id="s-pz">
+  <div class="kicker">Actividad · rompecabezas de fórmulas · 8 min</div>
+  <h2>Toca una función y luego su derivada</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><div class="pz" id="pz"></div></div>
+    <div class="col card" style="justify-content:center">
+      <p class="big" style="text-align:center">Aciertos: <b id="pz-ok" class="ok">0</b> / 8</p>
+      <p class="mini" style="text-align:center">Errores: <b id="pz-bad" class="acc">0</b></p>
+      <div class="btns" style="justify-content:center"><button id="pz-r">Revolver</button></div>
+      <p class="mini soft">Por equipos: gana quien termine con menos errores.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 27 Bola de nieve -->
+<section class="slide">
+  <div class="kicker">Actividad · bola de nieve · 7 min</div>
+  <h2>Una derivada que crece de mano en mano</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="ex" style="font-size:26px;line-height:1.5">
+        <li>Cada quien escribe una razón de cambio de su carrera, con unidades.</li>
+        <li>Pasa la hoja: el siguiente propone una función que la modele.</li>
+        <li>Pasa otra vez: el siguiente la deriva con las reglas de hoy.</li>
+        <li>Última vuelta: interpreta $f'$ en un punto, con unidades.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.7"><h3>Ejemplo</h3>
+      <p class="mini">«Crecimiento de un cultivo» → $N=100+20t+3t^2$ → $N'=20+6t$ → $N'(5)=50$ células/h.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 60 min · Bloque 6: taller ABP con GeoGebra CAS -->
+<!-- 28 Taller -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h · aprendizaje basado en problemas</div>
+  <h2>Ejercicios guiados y comprobación con GeoGebra CAS</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> aplicar las reglas con seguridad y comprobar cada resultado con un sistema de álgebra.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>CAS (10 min)</b>: derivar y comparar formas.</li>
+        <li><b>Guiados (25 min)</b>: ocho ejercicios en pares.</li>
+        <li><b>Problema (15 min)</b>: superficie corporal de un niño.</li>
+        <li><b>Formulario y entrega (10 min)</b>.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">geogebra.org/classic → Vista CAS · cuadernillo C08 · formulario</p>
+      <p class="mini soft">Entrega: ocho derivadas a mano con su captura CAS + problema resuelto.</p></div>
+  </div>
+</section>
+
+<!-- 29 GeoGebra CAS -->
+<section class="slide">
+  <div class="kicker">Taller · concepto nuevo · CAS</div>
+  <h2>Dos respuestas distintas pueden ser la misma función</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="ex" style="font-size:25px;line-height:1.5">
+        <li>Menú ≡ → Vista → <b>CAS</b>.</li>
+        <li><code>Derivada(x^3 (2x + 5))</code> → $8x^3+15x^2$</li>
+        <li>Tu forma: <code>3x^2 (2x + 5) + 2x^3</code></li>
+        <li><code>Simplifica(tu_forma - Derivada(f))</code> → <b class="ok">0</b> ✓</li>
+        <li><code>Factoriza(...)</code> da la forma compacta.</li>
+      </ol>
+    </div>
+    <div class="col card acc" style="flex:.7">
+      <h3>Ojo</h3>
+      <p class="mini">El CAS no califica el procedimiento: úsalo solo para <b>comprobar</b>.</p>
+      <p class="mini soft">Si la resta no da 0, busca el error en tu álgebra, no en el CAS.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 30 Demo comprobador -->
+<section class="slide" id="s-ck">
+  <div class="kicker">Taller · demo · comprobador numérico</div>
+  <h2>Escribe tu derivada: la comparamos en cuatro puntos</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.3;gap:14px">
+      <div class="btns" id="ck-b"></div>
+      <p id="ck-f" class="big"></p>
+      <input id="ck-in" value="3*x^2*(2*x+5) + 2*x^3" spellcheck="false">
+      <p class="mini soft">Usa <code>*</code> para multiplicar, <code>^</code> para potencias, <code>sqrt( )</code> para raíces.</p>
+    </div>
+    <div class="col card" style="gap:10px">
+      <table class="mini nm" id="ck-t"></table>
+      <p class="mini" id="ck-v"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 31 Ejercicios guiados -->
+<section class="slide">
+  <div class="kicker">Taller · ejercicios guiados en pares</div>
+  <h2>Ocho derivadas, de menor a mayor dificultad</h2>
+  <div class="row">
+    <ol class="ex col" style="font-size:25px;line-height:1.5">
+      <li>$7x^4-2x^2+x-9$ <span class="reveal" data-a="28x³ − 4x + 1">ver</span></li>
+      <li>$\dfrac{5}{x^3}$ <span class="reveal" data-a="−15/x⁴">ver</span></li>
+      <li>$\sqrt[3]{x^2}$ <span class="reveal" data-a="(2/3)x^(−1/3)">ver</span></li>
+      <li>$(x^2+3)(x-1)$ <span class="reveal" data-a="3x² − 2x + 3">ver</span></li>
+    </ol>
+    <ol class="ex col" start="5" style="font-size:25px;line-height:1.5">
+      <li>$\dfrac{x}{x^2+1}$ <span class="reveal" data-a="(1 − x²)/(x² + 1)²">ver</span></li>
+      <li>$\dfrac{3x-1}{\sqrt x}$ <span class="reveal" data-a="(3x + 1)/(2x^(3/2))">ver</span></li>
+      <li>$\dfrac{t^3}{t+2}$ <span class="reveal" data-a="2t²(t + 3)/(t + 2)²">ver</span></li>
+      <li>Tangente a $y=\dfrac{x}{x+1}$ en $x=1$ <span class="reveal" data-a="y′(1) = 1/4: y = x/4 + 1/4">ver</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 32 Problema ABP -->
+<section class="slide">
+  <div class="kicker">Taller · problema ABP</div>
+  <h2>Quimioterapia pediátrica: la dosis va por m² de piel</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Fórmula de Mosteller: $SC(w)=\sqrt{\dfrac{h\,w}{3600}}$ (m²), $h$ en cm, $w$ en kg.</p>
+      <p class="mini">Niño de $h=120$ cm y $w=25$ kg.</p>
+      <ol class="mini" style="padding-left:30px;line-height:1.5">
+        <li>Calcula $SC(25)$.</li>
+        <li>Reescribe $SC=\sqrt{h/3600}\;w^{1/2}$ y deriva respecto a $w$.</li>
+        <li>Evalúa $SC'(25)$ e interprétalo.</li>
+        <li>Si sube 2 kg, ¿cuánto crece $SC$ aproximadamente?</li>
+      </ol>
+    </div>
+    <div class="col card dep">
+      <h3>Pistas</h3>
+      <p class="mini">$h$ es constante aquí: sale de la derivada.</p>
+      <p class="mini">«Aproximadamente» = pendiente × incremento.</p>
+      <p class="mini soft">Compara con $SC(27)-SC(25)$ calculado directo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 33 Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados</div>
+  <h2>La pendiente predice el cambio con error menor al 2 %</h2>
+  <table class="nm">
+    <tr><th>Paso</th><th>Resultado</th></tr>
+    <tr><td>1. $SC(25)$</td><td class="dep">0.913 m²</td></tr>
+    <tr><td>2. $SC'(w)$</td><td>$\sqrt{120/3600}\cdot\dfrac{1}{2\sqrt w}$</td></tr>
+    <tr><td>3. $SC'(25)$</td><td class="dep">0.0183 m² por kg</td></tr>
+    <tr><td>4. Estimación con 2 kg</td><td class="dep">≈ 0.0365 m²</td></tr>
+    <tr><td>Cálculo directo $SC(27)-SC(25)$</td><td class="ok">0.0358 m²</td></tr>
+  </table>
+  <p class="frag mini soft">Esta estimación tiene nombre: <b>diferencial</b> (semana 11).</p>
+</section>
+
+<!-- 34 Cierre del taller -->
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, formulario y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>$(fg)'=f'g'$.</li><li>Invertir la resta del cociente.</li><li>$\frac{3}{x^2}\to\frac{6x}{1}$: no reescribir.</li><li>Derivar la constante como 1.</li></ul></div>
+    <div class="col card vio"><h3>Formulario (entrega)</h3>
+      <ul class="mini"><li>Constante, identidad, múltiplo, suma.</li><li>Potencia con ejemplos de raíz y recíproco.</li><li>Producto y cociente con un ejemplo cada una.</li></ul></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Ocho derivadas + capturas CAS.</li><li>Problema de superficie corporal.</li><li>Formulario a mano.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<!-- 35 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$c'=0$, $x'=1$, $(cf)'=cf'$, $(f\pm g)'=f'\pm g'$.</li>
+    <li class="frag">$(x^n)'=nx^{n-1}$ para todo $n$: reescribe raíces y recíprocos.</li>
+    <li class="frag">$(fg)'=f'g+fg'$; $(f/g)'=(f'g-fg')/g^2$.</li>
+    <li class="frag">Simplifica antes de derivar si se puede.</li>
+    <li class="frag">Comprueba con CAS, pero escribe tu procedimiento.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> regla de la cadena para derivar $e^{-kt}$, $\ln$ y seno: ¡la velocidad de eliminación de la cafeína!</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,56];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]-10);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.line=(x0,y0,mm,col,lw=2,dash)=>P.seg(o.x0,y0+mm*(o.x0-x0),o.x1,y0+mm*(o.x1-x0),col,lw,dash);
+  P.dot=(x,y,col,r=7,hollow)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);if(hollow){g.fillStyle=o.bg||C.bg;g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();}else{g.fillStyle=col;g.fill();}};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const KA=3,KE=Math.log(2)/5,AC=100*KA/(42*(KA-KE));
+const Cf=t=>t<0?0:AC*(Math.exp(-KE*t)-Math.exp(-KA*t));
+const dCf=t=>t<0?0:AC*(-KE*Math.exp(-KE*t)+KA*Math.exp(-KA*t));
+
+// --- Dos tazas: suma de pendientes
+(function(){
+  const P=Plot($('cv-sum'),{x0:0,x1:16,y0:-0.2,y1:3.4,dx:2,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  function draw(){
+    const t=$('sm-t').value/200*16;$('sm-tv').textContent=t.toFixed(1)+' h';
+    const f=Cf,g=s=>Cf(s-4),S=s=>f(s)+g(s),m1=dCf(t),m2=dCf(t-4);
+    P.clear();P.axes();P.fn(f,C.acc,3);P.fn(g,C.ind,3);P.fn(S,C.dep,4);
+    [[f,m1,C.acc],[g,m2,C.ind],[S,m1+m2,C.dep]].forEach(([F,m,c])=>{P.seg(t-1.2,F(t)-1.2*m,t+1.2,F(t)+1.2*m,c,3,[6,5]);P.dot(t,F(t),c,7);});
+    P.txt('taza 1',12.5,3.1,C.acc,19);P.txt('taza 2',12.5,2.8,C.ind,19);P.txt('suma',12.5,2.5,C.dep,19);
+    $('sm-out').innerHTML='pendiente taza 1: <b class="acc">'+m1.toFixed(3)+'</b><br>pendiente taza 2: <b class="ind">'+m2.toFixed(3)+'</b><br>suma: <b class="dep">'+(m1+m2).toFixed(3)+'</b> mg/L/h';
+  }
+  on(['sm-t'],draw);
+})();
+
+// --- Potencia
+(function(){
+  const NS=[-3,-2,-1,-0.5,0,1/3,0.5,1,1.5,2,3,4,5],lab=['−3','−2','−1','−1/2','0','1/3','1/2','1','3/2','2','3','4','5'];
+  const P=Plot($('cv-pow'),{x0:0,x1:3,y0:-4,y1:8,dx:0.5,dy:2,xl:'x',yl:'y'});
+  function draw(){
+    const k=+$('pw-n').value,n=NS[k],x=$('pw-x').value/100;$('pw-nv').textContent=lab[k];$('pw-xv').textContent=x.toFixed(2);
+    const f=s=>Math.pow(s,n),d=s=>n*Math.pow(s,n-1);
+    P.clear();P.axes();P.fn(d,C.vio,3,0.02,3);P.fn(f,C.ok,4,0.02,3);
+    const y=f(x),m=d(x);P.line(x,y,m,C.dep,2,[8,6]);P.dot(x,y,C.txt,8);P.dot(x,m,C.vio,7);
+    const h=1e-5,num=(f(x+h)-f(x-h))/(2*h);
+    $('pw-out').innerHTML='f(x) = x<sup>'+lab[k]+'</sup><br>regla: n·x<sup>n−1</sup> = <b class="vio">'+m.toFixed(4)+'</b><br>pendiente medida: <b class="dep">'+num.toFixed(4)+'</b>'+(n===0?'<br><span class="soft">x⁰ = 1: constante</span>':'');
+  }
+  on(['pw-n','pw-x'],draw);
+})();
+
+// --- Rectángulo V·c
+(function(){
+  const sv=$('sv-rc'),V=t=>100+10*t,c=t=>2+0.5*t;
+  function draw(){
+    const t=$('rc-t').value/10,d=$('rc-d').value/10;$('rc-tv').textContent=t.toFixed(1)+' h';$('rc-dv').textContent=d.toFixed(1)+' h';
+    const sx=3.2,sy=75,o=[40,40],W=V(t)*sx,Hh=c(t)*sy,dW=(V(t+d)-V(t))*sx,dH=(c(t+d)-c(t))*sy,base=490;
+    sv.innerHTML=`<rect x="${o[0]}" y="${base-Hh}" width="${W}" height="${Hh}" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/>
+      <rect x="${o[0]+W}" y="${base-Hh}" width="${dW}" height="${Hh}" fill="#FFD16633" stroke="#FFD166" stroke-width="3"/>
+      <rect x="${o[0]}" y="${base-Hh-dH}" width="${W}" height="${dH}" fill="#06D6A033" stroke="#06D6A0" stroke-width="3"/>
+      <rect x="${o[0]+W}" y="${base-Hh-dH}" width="${dW}" height="${dH}" fill="#EF476F55" stroke="#EF476F" stroke-width="3"/>
+      <text x="${o[0]+W/2}" y="${base-Hh/2+10}" fill="#4CC9F0" font-size="28" text-anchor="middle">m = V·c</text>
+      <text x="${o[0]+W/2}" y="${base+30}" fill="#9aa0b4" font-size="20" text-anchor="middle">V = ${V(t).toFixed(0)} L</text>
+      <text x="${o[0]}" y="${base-Hh-dH-14}" fill="#9aa0b4" font-size="20">c = ${c(t).toFixed(2)} g/L</text>`;
+    const a=c(t)*(V(t+d)-V(t)),b=V(t)*(c(t+d)-c(t)),q=(V(t+d)-V(t))*(c(t+d)-c(t)),tot=V(t+d)*c(t+d)-V(t)*c(t);
+    $('rc-out').innerHTML='<span class="dep">c·ΔV = '+a.toFixed(1)+' g</span><br><span class="ok">V·Δc = '+b.toFixed(1)+' g</span><br><span class="acc">ΔV·Δc = '+q.toFixed(1)+' g</span><br>Δm = <b>'+tot.toFixed(1)+' g</b> · Δm/Δt = <b>'+(tot/d).toFixed(1)+'</b> g/h<br>m′(t) = <b class="dep">'+(10*c(t)+0.5*V(t)).toFixed(1)+' g/h</b>';
+  }
+  on(['rc-t','rc-d'],draw);
+})();
+
+// --- Rompecabezas
+(function(){
+  const PR=[['x⁵','5x⁴'],['√x','1/(2√x)'],['1/x','−1/x²'],['7','0'],['3x² − x','6x − 1'],['2x³','6x²'],['x⁻³','−3x⁻⁴'],['x²/2','x']];
+  const box=$('pz');let selL=null,ok=0,bad=0;
+  function deal(){
+    box.innerHTML='';ok=0;bad=0;selL=null;$('pz-ok').textContent=0;$('pz-bad').textContent=0;
+    const R=PR.map((p,k)=>k).sort(()=>Math.random()-0.5);
+    PR.forEach((p,k)=>{const L=document.createElement('div');L.textContent='f = '+p[0];L.dataset.k=k;L.dataset.s='L';
+      const Rr=document.createElement('div');Rr.textContent="f′ = "+PR[R[k]][1];Rr.dataset.k=R[k];Rr.dataset.s='R';box.append(L,Rr);});
+    box.querySelectorAll('div').forEach(d=>d.onclick=()=>{
+      if(d.classList.contains('done'))return;
+      if(d.dataset.s==='L'){box.querySelectorAll('div').forEach(e=>e.classList.remove('sel','bad'));d.classList.add('sel');selL=d;return;}
+      if(!selL)return;
+      if(selL.dataset.k===d.dataset.k){selL.classList.remove('sel');selL.classList.add('done');d.classList.add('done');ok++;$('pz-ok').textContent=ok;selL=null;}
+      else{d.classList.add('bad');bad++;$('pz-bad').textContent=bad;setTimeout(()=>d.classList.remove('bad'),500);}
+    });
+  }
+  $('pz-r').onclick=deal;deal();
+})();
+
+// --- Comprobador
+(function(){
+  const F=[{n:'x³(2x + 5)',f:x=>x**3*(2*x+5),d:x=>8*x**3+15*x*x,ini:'3*x^2*(2*x+5) + 2*x^3'},
+    {n:'(x + 1)/(x − 1)',f:x=>(x+1)/(x-1),d:x=>-2/(x-1)**2,ini:'((x-1) - (x+1))/(x-1)^2'},
+    {n:'√x (x + 4)',f:x=>Math.sqrt(x)*(x+4),d:x=>1.5*Math.sqrt(x)+2/Math.sqrt(x),ini:'1.5*sqrt(x) + 2/sqrt(x)'},
+    {n:'x/(x² + 1)',f:x=>x/(x*x+1),d:x=>(1-x*x)/(x*x+1)**2,ini:'(x^2+1 - 2*x^2)/(x^2+1)^2'}];
+  let cur=0;const XS=[0.7,1.3,2.1,3.4];
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;b.onclick=()=>{cur=k;$('ck-in').value=q.ini;sel();chk();};$('ck-b').appendChild(b);});
+  const sel=()=>[...$('ck-b').children].forEach((b,k)=>b.classList.toggle('sel',k===cur));
+  function parse(s){
+    const js=s.replace(/\^/g,'**').replace(/sqrt/g,'Math.sqrt').replace(/\bln\b/g,'Math.log').replace(/π|pi/g,'Math.PI');
+    if(/[^0-9x+\-*/().\s\w]/.test(js.replace(/Math\.\w+/g,'')))throw 0;
+    return new Function('x','return ('+js+');');
+  }
+  function chk(){
+    const q=F[cur];$('ck-f').innerHTML='f(x) = '+q.n;let g,rows='<tr><th>x</th><th>tu f′</th><th>correcta</th></tr>',good=true;
+    try{g=parse($('ck-in').value);XS.forEach(x=>{const a=g(x),b=q.d(x);if(!isFinite(a)||Math.abs(a-b)>1e-6*Math.max(1,Math.abs(b)))good=false;rows+='<tr><td>'+x+'</td><td class="'+(Math.abs(a-b)<1e-6*Math.max(1,Math.abs(b))?'ok':'acc')+'">'+(isFinite(a)?a.toFixed(4):'—')+'</td><td>'+b.toFixed(4)+'</td></tr>';});}
+    catch(e){good=false;rows+='<tr><td colspan="3" class="acc">No entiendo la expresión</td></tr>';}
+    $('ck-t').innerHTML=rows;$('ck-v').innerHTML=good?'<b class="ok">✓ Equivalente a la derivada correcta</b>':'<b class="acc">✗ No coincide: revisa tu álgebra</b>';
+  }
+  $('ck-in').addEventListener('input',chk);sel();chk();
+})();
+</script>
+</body>
+</html>

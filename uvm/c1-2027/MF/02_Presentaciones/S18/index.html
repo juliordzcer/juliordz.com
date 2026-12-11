@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 18 · Estimación y alta del paciente virtual</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:19px;line-height:1.42;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 22px Inter,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #2a2e3d;background:#14161f;color:#e9ebf2;cursor:pointer}
+.btn.on{border-color:#4CC9F0;color:#4CC9F0}
+.ilus{display:inline-block;font-size:19px;font-weight:700;color:#B392F0;border:2px solid #B392F0;border-radius:999px;padding:1px 12px;margin-left:12px;letter-spacing:0;text-transform:none;vertical-align:middle;line-height:1.3}
+.src{font-size:19px;color:#9aa0b4}
+.ctrl.sm{font-size:21px;gap:10px}.ctrl.sm b{min-width:96px}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 18">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 18 · Unidad 5</div>
+  <h1>El alta de Ramón:<br>estimar con <span class="dep">incertidumbre</span></h1>
+  <div class="line"></div>
+  <h3>5.2 Estimación (repaso 5.2.1–5.2.2) · 5.2.3 Máxima verosimilitud · 5.2.4 Estimación bayesiana</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Repaso: regresión lineal y no lineal</li><li>Máxima verosimilitud y modelo del error</li><li>Bayes: lo previo + los datos</li><li>Metropolis en 15 líneas</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>P16</b> Estimación integrada glucosa–insulina–cortisol</li><li>Alta del paciente virtual: plan de insulina</li><li>Exposición + repaso para el examen 3</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Verosimilitud gaussiana de 3 datos</li><li>Regla de Bayes con una tabla</li><li>Tiempo en rango de un registro</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana · el cierre del hilo</div>
+  <h2>Ramón se va a casa: ¿con cuánta insulina?</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>Después de 18 semanas, su simulador ya tiene:</p>
+      <ul><li class="frag">Glucosa–insulina (Bergman, P2–P6)</li><li class="frag">Cortisol con hidrocortisona (P9)</li><li class="frag">Insulina subcutánea y comidas</li><li class="frag">Un día de monitor continuo (CGM) para estimar</li></ul>
+    </div>
+    <div class="col card ind frag">
+      <h3>Lo que falta</h3>
+      <p>Estimar <b>sus</b> parámetros, con su incertidumbre, y probar un plan de insulina antes de dárselo.</p>
+      <p class="ok">Meta: más de 80 % del tiempo entre 70 y 180 mg/dL, sin hipoglucemia.</p>
+      <p class="src">Tiempo en rango: Battelino et al. (2019, <i>Diabetes Care</i> 42:1593).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">5.2 Problema de la estimación · repaso de la S10</div>
+  <h2>Hasta ahora: minimizar la suma de cuadrados</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px"><li class="frag"><b>5.2.1</b> Lineal en los parámetros: $\partial y/\partial p$ no depende de $p$</li><li class="frag"><b>5.2.2</b> Lineal: fórmula cerrada; no lineal: iterar desde $p_0$</li><li class="frag">EE de la matriz $(\mathbf J^T\mathbf J)^{-1}s^2$; IC con $t$</li><li class="frag">Pregunta pendiente: <b>¿por qué cuadrados?</b></li></ul>
+    </div>
+    <div class="col card ind frag">
+      <h3>Tres maneras de estimar</h3>
+      <table style="font-size:23px"><tr><td>Mínimos cuadrados</td><td>minimiza RSS</td></tr><tr><td>Máxima verosimilitud</td><td>datos más probables</td></tr><tr><td>Bayesiana</td><td>distribución del parámetro</td></tr></table>
+      <p class="src">Cobelli y Carson, 2019, §8.3–8.8.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">5.2.3 Estimación por máxima verosimilitud</div>
+  <h2>Elige los parámetros que hacen más probables los datos</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$L(\mathbf p)=\prod_i\frac{1}{\sigma_i\sqrt{2\pi}}\exp\!\left[-\frac{(y_i-f(t_i,\mathbf p))^2}{2\sigma_i^2}\right]$$</p>
+      <p class="frag">$$-\ln L=\sum_i\ln(\sigma_i\sqrt{2\pi})+\frac12\sum_i\frac{(y_i-f_i)^2}{\sigma_i^2}$$</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Consecuencias</h3>
+      <ul style="font-size:24px"><li>Error gaussiano con $\sigma$ constante → <b>MV = mínimos cuadrados</b></li><li>Error proporcional ($\sigma_i=c\,f_i$) → cuadrados <b>ponderados</b></li><li>Tienes que decidir el <b>modelo del error</b></li></ul>
+      <p class="src">Cobelli y Carson, 2019, §8.6.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · verosimilitud de 3 lecturas</div>
+  <h2>Glucómetro: 98, 104 y 101 mg/dL con $\sigma$ = 3</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> Constante: $3\ln(3\sqrt{2\pi})=6.053$</p>
+      <p class="frag"><b>2.</b> $\mu=101$: $\sum(y-\mu)^2=18$ → $\ln L=-6.053-18/18=$ <b class="ok">−7.053</b></p>
+      <p class="frag"><b>3.</b> $\mu=98$: $\sum=45$ → $\ln L=-6.053-45/18=$ <b class="acc">−8.553</b></p>
+      <p class="frag"><b>4.</b> $d\ln L/d\mu=0$ → $\hat\mu=\bar y=$ <b class="dep">101 mg/dL</b></p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Cuánto más probable</h3>
+      <p style="font-size:25px">$L(101)/L(98)=e^{1.5}=$ <b>4.5</b> veces.</p>
+      <p style="font-size:24px">La curva de $\ln L$ también da el IC: los $\mu$ con $\ln L$ a menos de 1.92 del máximo (IC 95 %).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide" id="s-mv">
+  <h2>Muévelo: la verosimilitud depende del modelo del error</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-mv" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="btns" id="mv-b"><span class="btn on" data-e="0">σ constante</span><span class="btn" data-e="1">σ proporcional</span></div>
+      <div class="ctrl sm">$k$ <input id="mv-k" type="range" min="0.1" max="0.35" step="0.005" value="0.15"><b id="mv-kv"></b></div>
+      <p style="font-size:22px">$\ln L$ <b class="dep" id="mv-l"></b><br>$\hat k$ (MV) <b class="ok" id="mv-h"></b></p>
+      <p class="src">$C=20e^{-kt}$ mg/L; datos con 10 % de error proporcional <span class="ilus">sintéticos</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide">
+  <div class="kicker">5.2.4 Estimación bayesiana</div>
+  <h2>Posterior ∝ verosimilitud × previa</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$p(\mathbf p\mid\mathbf y)=\frac{p(\mathbf y\mid\mathbf p)\,p(\mathbf p)}{p(\mathbf y)}$$</p>
+      <ul style="font-size:24px"><li class="frag">Previa: lo que se sabe de la población (literatura)</li><li class="frag">Resultado: una <b>distribución</b>, no un número</li><li class="frag">Con pocos datos manda la previa; con muchos, los datos</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Ejemplo con tabla</h3>
+      <table style="font-size:22px"><tr><th></th><th>$S_I$ baja</th><th>normal</th></tr><tr><td>previa (DM2)</td><td>0.6</td><td>0.4</td></tr><tr><td>$P$(curva &gt; 200 | ·)</td><td>0.7</td><td>0.1</td></tr><tr><td>producto</td><td>0.42</td><td>0.04</td></tr><tr><td>posterior</td><td class="dep">0.913</td><td>0.087</td></tr></table>
+      <p class="src">Probabilidades <span class="ilus">ilustrativas</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">5.2.4 · Metropolis (superficial)</div>
+  <h2>Una caminata al azar que visita más donde la posterior es alta</h2>
+  <div class="row">
+<pre class="code" style="flex:1.4;font-size:19px"><span class="k">def</span> log_post(k):
+    <span class="k">if</span> k &lt;= 0: <span class="k">return</span> -np.inf
+    f = 20*np.exp(-k*t)
+    loglik = -0.5*np.sum(((C - f)/(0.1*C))**2)
+    <span class="k">return</span> loglik + log_previa(k)
+
+k, lp, cadena = 0.3, log_post(0.3), []
+<span class="k">for</span> _ <span class="k">in</span> range(20000):
+    kn = k + 0.02*rng.standard_normal()   <span class="c"># propuesta</span>
+    lpn = log_post(kn)
+    <span class="k">if</span> np.log(rng.random()) &lt; lpn - lp:  <span class="c"># acepta</span>
+        k, lp = kn, lpn
+    cadena.append(k)
+post = np.array(cadena[2000:])           <span class="c"># sin calentamiento</span></pre>
+    <div class="col card ind"><ul style="font-size:23px"><li>Si la propuesta es mejor, se acepta</li><li>Si es peor, se acepta con probabilidad $e^{\Delta\ln p}$</li><li>El histograma de la cadena es la posterior</li><li>Aceptación sana: 20–50 %</li></ul>
+      <p class="src">Metropolis et al. (1953, <i>J Chem Phys</i> 21:1087); Cobelli y Carson, 2019, §8.8.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide" id="s-mh">
+  <h2>Muévelo: la posterior se dibuja muestra a muestra</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-mh" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl sm">paso <input id="mh-s" type="range" min="-3" max="0" step="0.25" value="-1.75"><b id="mh-sv"></b></div>
+      <div class="btns"><span class="btn" id="mh-p">previa: plana</span><span class="btn" id="mh-r">↺ reiniciar</span></div>
+      <p style="font-size:22px">aceptación <b class="dep" id="mh-a"></b><br>media <b class="ok" id="mh-m"></b><br>IC 95 % <b class="ok" id="mh-i"></b></p>
+      <p class="src">Previa informativa: $k\sim N(0.25,\,0.03)$ h⁻¹ <span class="ilus">ilustrativa</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">5.2 · ¿cuál uso?</div>
+  <h2>Tres métodos, tres respuestas a la misma pregunta</h2>
+  <table style="font-size:25px">
+    <tr><th>Método</th><th>Da</th><th>Úsalo cuando</th></tr>
+    <tr class="frag"><td>Mínimos cuadrados</td><td>$\hat p$ ± EE</td><td>error constante y modelo simple</td></tr>
+    <tr class="frag"><td>Máxima verosimilitud</td><td>$\hat p$ ± EE, IC por perfil</td><td>conoces el tipo de error</td></tr>
+    <tr class="frag"><td>Bayesiana</td><td>distribución completa</td><td>pocos datos y buena información previa</td></tr>
+  </table>
+  <p class="frag" style="font-size:25px">En la UCI casi siempre hay pocos datos: por eso los «gemelos digitales» clínicos usan previas de población.</p>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>Datos 4, 6, 5 con $\sigma$ = 1. ¿$\hat\mu$ y $\ln L(\hat\mu)$? <span class="reveal" data-a="5; −3·0.919 − 2/2 = −3.757">ver</span></li>
+    <li>Con error proporcional de 10 %, ¿qué pesa más: un residuo de 2 en $y$ = 10 o en $y$ = 100? <span class="reveal" data-a="En y = 10: (2/1)² = 4 contra (2/10)² = 0.04">ver</span></li>
+    <li>Previa 0.5/0.5; $P(E\mid A)$ = 0.8, $P(E\mid B)$ = 0.2. ¿Posterior de A? <span class="reveal" data-a="0.4/0.5 = 0.8">ver</span></li>
+    <li>Metropolis aceptó 95 % de las propuestas. ¿Qué cambias? <span class="reveal" data-a="Paso muy chico: auméntalo (la cadena casi no se mueve)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>$\ln L$ gaussiana de 3 datos</li><li>MV con error proporcional</li><li>Regla de Bayes con tabla</li><li>Leer una cadena de Metropolis</li><li>Tiempo en rango de un registro</li></ul></div>
+    <div class="col card ind"><p style="font-size:26px">Antes del taller: junta tus módulos de P2, P6 y P9 en <code>paciente_virtual.py</code>.</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P16 ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 16 · 2 h 30</div>
+  <h2>P16 · Estimación integrada de parámetros en un modelo complejo de glucosa–insulina–cortisol</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: alta del paciente virtual con plan de insulina personalizado</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Estimar $S_I$, $G_0$ y la ganancia del cortisol de Ramón con un día de datos, validarlos y diseñar su insulina para el alta.</p></div>
+    <div class="col card dep"><h3>POE · predice</h3>
+      <p style="font-size:27px">Si el segundo día hay estrés (dosis doble de hidrocortisona), ¿cuánto baja el tiempo en rango con el mismo plan?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">P16 · Concepto: el paciente virtual completo <span class="ilus">valores ilustrativos</span></div>
+  <h2>Cuatro módulos del semestre en un solo modelo</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:22px">$$\dot G=-(S_G+X)G+S_GG_0+\beta(C_o-1)+\frac{R_a(t)}{V_G}$$</p>
+      <p style="font-size:22px">$$\dot X=-p_2X+p_2\,\frac{S_I}{1+\alpha(C_o-1)}\,I,\qquad C_o=\frac{\text{cortisol}}{8}$$</p>
+      <ul style="font-size:21px"><li>Insulina: basal constante + bolo SC en 2 compartimentos ($k$ = 0.025 min⁻¹); $V_I$ = 12 L, $n$ = 0.14 min⁻¹</li><li>Comidas: 50, 70 y 50 g a las 8, 14 y 20 h; $R_a\propto te^{-t/40}$, $V_G$ = 128 dL</li><li>Cortisol: 2 + hidrocortisona 10/5/5 mg (P9), $b$ μg/dL por mg</li></ul>
+    </div>
+    <div class="col card dep"><h3>Parámetros</h3>
+      <table style="font-size:21px"><tr><td>De la literatura (fijos)</td><td>$S_G$ 0.01, $p_2$ 0.025, $\beta$ 0.3, $\alpha$ 0.5</td></tr><tr><td class="dep">De Ramón (estimar)</td><td>$S_I$, $G_0$, $b$</td></tr></table>
+      <p style="font-size:21px">$p_2$ se fija porque la P14 mostró que es poco identificable.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">P16 · Concepto: datos y estrategia</div>
+  <h2>Primero el cortisol, luego la glucosa (o todo junto)</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Datos del día 1 (plan de la UCI: basal 20 U, 1 U por 10 g)</h3>
+      <ul style="font-size:22px"><li>CGM cada 15 min: 96 datos, $\sigma$ ≈ 8 mg/dL</li><li>Cortisol (μg/dL) a las 6, 9, 13 y 18 h: <b>1.8, 13.8, 10.6, 8.4</b> (error 10 %)</li><li>Validación: día 2 con estrés (hidrocortisona × 1.5)</li></ul></div>
+    <div class="col card dep"><h3>Dos estrategias</h3>
+      <ul style="font-size:22px"><li><b>Secuencial</b>: $b$ con el cortisol → fijo → $S_I$, $G_0$ con el CGM</li><li><b>Simultánea</b>: los 3 a la vez, residuos divididos entre su $\sigma$</li><li>Compara valores, EE y tiempo de cálculo</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 14 min -->
+<section class="slide" id="s-pv">
+  <h2>Muévelo: monitor de 3 días y plan de insulina</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-pv" width="1040" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:10px">
+      <div class="ctrl sm">basal <input id="pv-b" type="range" min="0" max="50" step="5" value="20"><b id="pv-bv"></b></div>
+      <div class="ctrl sm">bolo <input id="pv-r" type="range" min="0" max="2.5" step="0.25" value="1"><b id="pv-rv"></b></div>
+      <div class="ctrl sm">estrés día 2 <input id="pv-s" type="range" min="1" max="3" step="0.5" value="1"><b id="pv-sv"></b></div>
+      <p style="font-size:22px">en rango <b class="ok" id="pv-t"></b> · &lt; 70 <b class="acc" id="pv-lo"></b><br>&gt; 180 <b class="dep" id="pv-hi"></b> · media <b id="pv-m"></b><br>insulina/día <b class="ind" id="pv-u"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P16 · Código base en Colab</div>
+  <h2>Estimación secuencial con tu <code>paciente_virtual.py</code></h2>
+  <div class="row">
+<pre class="code" style="flex:1.5;font-size:18px"><span class="k">from</span> paciente_virtual <span class="k">import</span> run, P      <span class="c"># run(basal, bolo, estres, dias, p)</span>
+rng = np.random.default_rng(18)
+G, I, Co = run(20, 1.0, 1.0, dias=1)            <span class="c"># minuto a minuto</span>
+tg = np.arange(15, 1441, 15) - 1; gd = G[tg] + 8*rng.standard_normal(96)
+tc = np.array([6, 9, 13, 18])*60 - 1; cd = np.array([1.8, 13.8, 10.6, 8.4])
+
+<span class="k">def</span> cort(_, b):                                  <span class="c"># paso 1</span>
+    <span class="k">return</span> run(20, 1, 1, dias=1, p={**P, <span class="c">'b'</span>: b})[2][tc]
+b, cb = curve_fit(cort, tc, cd, p0=[1.5], sigma=0.1*cd)
+
+<span class="k">def</span> gluc(_, SI4, G0):                            <span class="c"># paso 2</span>
+    p = {**P, <span class="c">'SI'</span>: SI4*1e-4, <span class="c">'G0'</span>: G0, <span class="c">'b'</span>: b[0]}
+    <span class="k">return</span> run(20, 1, 1, dias=1, p=p)[0][tg]
+pg, cg = curve_fit(gluc, tg, gd, p0=[3, 180])
+
+tir = <span class="k">lambda</span> G: 100*np.mean((G &gt;= 70) &amp; (G &lt;= 180))</pre>
+    <div class="col card" style="flex:.5"><ul style="font-size:22px"><li>Simultánea: concatena residuos / $\sigma$</li><li>Valida en el día 2</li><li>Plan: barre basal y bolo</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 97 min (lectura 5; el resto es trabajo en equipo) -->
+<section class="slide">
+  <div class="kicker">P16 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: MV, Bayes, tiempo en rango.</li>
+    <li><b>POE (15 min)</b>: estrés del día 2 en el monitor.</li>
+    <li><b>Estimar (40 min)</b>: secuencial contra simultánea; EE y CV.</li>
+    <li><b>Validar (20 min)</b>: RMSE en el día 2.</li>
+    <li><b>Plan de alta (60 min)</b>: basal y bolo con estrés; video o exposición.</li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P16 · Resultados esperados <span class="ilus">modelo ilustrativo</span></div>
+  <h2>Así deben salir tus números</h2>
+  <div class="row">
+    <div class="col"><h3>Estimación (real: $S_I$ 4.0, $G_0$ 200, $b$ 2.0)</h3>
+      <table style="font-size:21px"><tr><th></th><th>secuencial</th><th>simultánea</th></tr>
+        <tr><td>$b$</td><td>2.03 ± 0.18</td><td>1.99 ± 0.09</td></tr>
+        <tr><td>$S_I$ (10⁻⁴)</td><td>4.25 ± 0.10</td><td>4.21 ± 0.12</td></tr>
+        <tr><td>$G_0$</td><td>205.7 ± 2.8</td><td>205.6 ± 2.9</td></tr></table>
+      <p style="font-size:20px">RMSE: ajuste 7.5 mg/dL; validación (día 2) 8.9 mg/dL.</p></div>
+    <div class="col"><h3>Planes (3 días)</h3>
+      <table style="font-size:21px"><tr><th>basal / bolo</th><th>estrés</th><th>en rango</th><th>&gt; 180</th></tr>
+        <tr><td>20 U / 1.0</td><td>× 1</td><td class="acc">76.5 %</td><td>23.5 %</td></tr>
+        <tr><td>30 U / 1.5</td><td>× 1</td><td class="ok">88.1 %</td><td>11.9 %</td></tr>
+        <tr><td>30 U / 1.5</td><td>× 2</td><td>84.4 %</td><td>15.6 %</td></tr>
+        <tr><td>35 U / 2.0</td><td>× 2</td><td class="ok">89.8 %</td><td>10.2 %</td></tr></table>
+      <p style="font-size:20px">Ninguno baja de 70. Bolo en U por 10 g de carbohidrato.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P16 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:23px"><li>Estimar $p_2$ con un solo día (no identificable en la práctica)</li><li>Mezclar residuos de mg/dL y μg/dL sin dividir entre $\sigma$</li><li>Validar con los mismos datos del ajuste</li><li>Medir el tiempo en rango solo del día 1</li><li>Olvidar que $S_I$ viene en 10⁻⁴</li></ul></div>
+    <div class="col card ok"><h3>Reto</h3>
+      <p style="font-size:23px">Con estrés × 2 el día 2, encuentra un plan con más de 85 % en rango y nunca bajo 70. ¿Cuánta insulina al día usa? <span class="reveal" data-a="p. ej. 35 U basal + 2 U/10 g: 89.8 % en rango, mínima 81 mg/dL; 35 + 34 = 69 U/día">ver</span></p>
+      <h3>Entregable</h3>
+      <p style="font-size:23px">Parámetros ± EE, validación, plan de alta con % en rango y video de 2 min o exposición del monitor.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min (cierre del taller) -->
+<section class="slide">
+  <div class="kicker">Cierre del taller · 30 min</div>
+  <h2>Exposición y repaso para el examen 3</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Exposición (15 min)</h3>
+      <p style="font-size:25px">Cada equipo, 3 min: plan de alta de Ramón y qué tan seguro está de sus parámetros.</p>
+      <p style="font-size:23px">La semana 19 cada equipo presenta su <b>monitor completo</b>.</p></div>
+    <div class="col card ind"><h3>Repaso (15 min)</h3>
+      <ul style="font-size:24px"><li>S14: Fick, EDP, nodos, Krogh</li><li>S15: Nernst, HH, FHN, MM, $E(t)$</li><li>S16: Markov y Poisson</li><li>S17–S18: TF, MV, Bayes</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">MV: datos más probables; con error gaussiano constante = MC.</li>
+    <li class="frag">El modelo del error decide los pesos.</li>
+    <li class="frag">Bayes: previa × verosimilitud; da una distribución.</li>
+    <li class="frag">Metropolis: caminata al azar que dibuja la posterior.</li>
+    <li class="frag">Estimar → validar → decidir: el ciclo completo del modelado.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> examen 3 (Unidades 4 y 5) y presentación del monitor del paciente virtual.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const FNT='22px Inter,sans-serif';
+function frame(g,x0,y0,w,h,xl,yl){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();g.fillStyle=C.soft;g.font=FNT;g.fillText(xl,x0+w-110,y0+h+50);g.fillText(yl,x0+6,y0-10);}
+function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+function rng(s){return ()=>{s=(s*16807)%2147483647;return s/2147483647;};}
+function gauss(r){return (r()+r()+r()+r()+r()+r()-3)/Math.sqrt(0.5);}
+// datos comunes: C = 20 e^{-0.2 t} con 10 % proporcional
+const TD=[1,2,4,6,8,12],CD=(()=>{const r=rng(21);return TD.map(t=>20*Math.exp(-0.2*t)*(1+0.1*gauss(r)));})();
+
+// --- Máxima verosimilitud
+(function(){
+  const cv=$('cv-mv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let em=0;
+  const ll=(k,e)=>{let s=0;TD.forEach((t,i)=>{const f=20*Math.exp(-k*t),sg=e?0.1*f:1;s+=-Math.log(sg*Math.sqrt(2*Math.PI))-0.5*((CD[i]-f)/sg)**2;});return s;};
+  function draw(){const k=+$('mv-k').value;$('mv-kv').textContent=k.toFixed(3)+' h⁻¹';
+    const ks=[];for(let q=0.1;q<=0.35001;q+=0.0025)ks.push([q,ll(q,em)]);let best=ks[0];ks.forEach(p=>{if(p[1]>best[1])best=p;});
+    $('mv-l').textContent=ll(k,em).toFixed(2);$('mv-h').textContent=best[0].toFixed(3)+' h⁻¹';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=90,w=400,y0=40,h=400,X=t=>x0+t/12*w,Y=c=>y0+h-c/22*h;
+    frame(g,x0,y0,w,h,'t (h)','C (mg/L)');g.fillStyle=C.soft;g.font=FNT;[0,10,20].forEach(c=>g.fillText(c,x0-40,Y(c)+7));[0,6,12].forEach(t=>g.fillText(t,X(t)-8,y0+h+26));
+    const cur=[];for(let t=0;t<=12;t+=0.1)cur.push([X(t),Y(20*Math.exp(-k*t))]);line(g,cur,C.dep,3.5);
+    TD.forEach((t,i)=>{const f=20*Math.exp(-k*t),sg=em?0.1*f:1;g.strokeStyle=C.acc;g.lineWidth=2;g.beginPath();g.moveTo(X(t),Y(CD[i]));g.lineTo(X(t),Y(f));g.stroke();
+      g.strokeStyle=C.vio;g.beginPath();g.moveTo(X(t)+10,Y(f-sg));g.lineTo(X(t)+10,Y(f+sg));g.stroke();g.fillStyle=C.ind;g.beginPath();g.arc(X(t),Y(CD[i]),8,0,7);g.fill();});
+    g.fillStyle=C.vio;g.fillText('barra: ±σ',x0+w-110,y0+20);
+    const x1=600,w1=400,X1=q=>x1+(q-0.1)/0.25*w1,mx=best[1],Y1=v=>y0+h-Math.max(0,(v-mx+12))/12*h;
+    frame(g,x1,y0,w1,h,'k','ln L');[0.1,0.2,0.3].forEach(q=>g.fillText(q,X1(q)-14,y0+h+26));
+    g.setLineDash([6,6]);line(g,[[x1,Y1(mx-1.92)],[x1+w1,Y1(mx-1.92)]],C.vio,2);g.setLineDash([]);g.fillStyle=C.vio;g.fillText('IC 95 %',x1+w1-90,Y1(mx-1.92)-8);
+    line(g,ks.map(p=>[X1(p[0]),Y1(p[1])]),C.ok,3.5);g.fillStyle=C.dep;g.beginPath();g.arc(X1(k),Y1(ll(k,em)),9,0,7);g.fill();}
+  $('mv-b').querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>{$('mv-b').querySelectorAll('.btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');em=+b.dataset.e;draw();}));
+  $('mv-k').addEventListener('input',draw);draw();
+})();
+
+// --- Metropolis
+(function(){
+  const cv=$('cv-mh'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let prior=0,k=0.3,lp,ch=[],acc=0,tot=0,run=false,r=rng(9);
+  const logpost=q=>{if(q<=0)return -Infinity;let s=0;TD.forEach((t,i)=>{const f=20*Math.exp(-q*t);s+=-0.5*((CD[i]-f)/(0.1*CD[i]))**2;});if(prior)s+=-0.5*((q-0.25)/0.03)**2;return s;};
+  function reset(){k=0.3;lp=logpost(k);ch=[];acc=0;tot=0;}
+  function step(n){const st=Math.pow(10,+$('mh-s').value);for(let q=0;q<n;q++){const kn=k+st*gauss(r),ln=logpost(kn);tot++;if(Math.log(r())<ln-lp){k=kn;lp=ln;acc++;}ch.push(k);}}
+  function draw(){const st=Math.pow(10,+$('mh-s').value);$('mh-sv').textContent=st.toFixed(st<0.01?4:3);
+    $('mh-a').textContent=tot?(acc/tot*100).toFixed(0)+' %':'—';const post=ch.slice(Math.min(200,Math.floor(ch.length/5))).slice().sort((a,b)=>a-b);
+    if(post.length>20){const m=post.reduce((a,b)=>a+b,0)/post.length;$('mh-m').textContent=m.toFixed(3)+' h⁻¹';$('mh-i').textContent=post[Math.floor(0.025*post.length)].toFixed(3)+'–'+post[Math.floor(0.975*post.length)].toFixed(3);}else{$('mh-m').textContent='—';$('mh-i').textContent='—';}
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=90,w=880,y0=30,h=170,n=ch.length,X=i=>x0+i/Math.max(n,500)*w,Y=q=>y0+h-(q-0.1)/0.25*h;
+    frame(g,x0,y0,w,h,'iteración','k (cadena)');g.fillStyle=C.soft;g.font=FNT;[0.1,0.2,0.3].forEach(q=>g.fillText(q,x0-44,Y(q)+7));
+    const sk=Math.max(1,Math.floor(n/1500));const pts=[];for(let i=0;i<n;i+=sk)pts.push([X(i),Y(Math.min(0.35,Math.max(0.1,ch[i])))]);line(g,pts,C.ind,1.5);
+    const y1=270,h1=220,nb=50,hist=new Array(nb).fill(0);post.forEach(q=>{const b=Math.floor((q-0.1)/0.25*nb);if(b>=0&&b<nb)hist[b]++;});const mxh=Math.max(1,...hist);
+    frame(g,x0,y1,w,h1,'k (h⁻¹)','posterior');[0.1,0.15,0.2,0.25,0.3,0.35].forEach(q=>g.fillText(q,x0+(q-0.1)/0.25*w-18,y1+h1+26));
+    g.fillStyle=C.dep+'cc';hist.forEach((c,b)=>g.fillRect(x0+b*w/nb+1,y1+h1-c/mxh*h1,w/nb-2,c/mxh*h1));
+    if(prior){const pp=[];for(let q=0.1;q<=0.35;q+=0.002)pp.push([x0+(q-0.1)/0.25*w,y1+h1-Math.exp(-0.5*((q-0.25)/0.03)**2)*h1*0.9]);line(g,pp,C.vio,2.5);g.fillStyle=C.vio;g.fillText('previa',x0+w-100,y1+20);}}
+  function loop(){if(!$('s-mh').classList.contains('on')){run=false;return;}if(ch.length<20000)step(40);draw();requestAnimationFrame(loop);}
+  $('mh-s').addEventListener('input',()=>{reset();step(3000);draw();});
+  $('mh-p').addEventListener('click',()=>{prior=1-prior;$('mh-p').textContent='previa: '+(prior?'informativa':'plana');$('mh-p').classList.toggle('on',!!prior);reset();step(3000);draw();});
+  $('mh-r').addEventListener('click',()=>{reset();draw();});
+  reset();step(5000);draw();
+  $('s-mh').addEventListener('enter',()=>{if(!run&&!location.search.includes('pdf')){run=true;requestAnimationFrame(loop);}});
+})();
+
+// --- Paciente virtual: 3 días
+(function(){
+  const cv=$('cv-pv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let res=null,k=0,run=false;
+  const P={SG:0.01,G0:200,SI:4e-4,p2:0.025,be:0.3,al:0.5,VG:128,VI:12000,n:0.14,kab:0.025,tau:40,f:0.9,b:2.0,ke:Math.log(2)/90,ka:2/60,Cref:8,Cb:2};
+  const meals=[[480,50],[840,70],[1200,50]],hc=[[420,10],[720,5],[1020,5]];
+  function sim(basal,ratio,stress){const p=P,N=3*1440;let G=160,X=0,B1=0,B2=0,I=basal/1440*1e6/p.VI/p.n;const Gs=[],Cs=[],Bo=[];
+    for(let i=0;i<N;i++){const t=i,day=Math.floor(t/1440),tm=t%1440;let c=p.Cb,Ra=0,bol=0;
+      for(let d0=Math.max(0,day-1);d0<=day;d0++){const m=d0===1?stress:1;hc.forEach(([th,D])=>{const s=t-(d0*1440+th);if(s>0)c+=m*p.b*D*p.ka/(p.ka-p.ke)*(Math.exp(-p.ke*s)-Math.exp(-p.ka*s));});
+        meals.forEach(([th,CHO])=>{const s=t-(d0*1440+th);if(s>0)Ra+=CHO*1000*p.f*s/(p.tau*p.tau)*Math.exp(-s/p.tau);});}
+      meals.forEach(([th,CHO])=>{if(Math.abs(tm-th)<0.5)bol=ratio*CHO/10;});B1+=bol;if(bol)Bo.push([t,bol]);
+      const Co=c/p.Cref,dB1=-p.kab*B1,dB2=p.kab*(B1-B2),dI=-p.n*I+(basal/1440+p.kab*B2)*1e6/p.VI,
+            dG=-(p.SG+X)*G+p.SG*p.G0+p.be*(Co-1)+Ra/p.VG,dX=-p.p2*X+p.p2*p.SI/(1+p.al*(Co-1))*I;
+      B1+=dB1;B2+=dB2;I+=dI;G+=dG;X+=dX;G=Math.max(G,20);Gs.push(G);Cs.push(c);}
+    let tir=0,lo=0,hi=0,s=0;Gs.forEach(v=>{if(v<70)lo++;else if(v>180)hi++;else tir++;s+=v;});
+    return {Gs,Cs,Bo,tir:tir/N*100,lo:lo/N*100,hi:hi/N*100,m:s/N,u:basal+ratio*17};}
+  function calc(){const b=+$('pv-b').value,r=+$('pv-r').value,s=+$('pv-s').value;$('pv-bv').textContent=b+' U';$('pv-rv').textContent=r.toFixed(2)+' U/10 g';$('pv-sv').textContent='× '+s.toFixed(1);
+    res=sim(b,r,s);$('pv-t').textContent=res.tir.toFixed(1)+' %';$('pv-lo').textContent=res.lo.toFixed(1)+' %';$('pv-hi').textContent=res.hi.toFixed(1)+' %';$('pv-m').textContent=res.m.toFixed(0)+' mg/dL';$('pv-u').textContent=res.u.toFixed(0)+' U';}
+  function draw(j){g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=90,w=900,y0=30,h=300,N=4320,X=t=>x0+t/N*w,Y=v=>y0+h-(v-40)/300*h;
+    g.fillStyle=C.ok+'22';g.fillRect(x0,Y(180),w,Y(70)-Y(180));frame(g,x0,y0,w,h,'','glucosa (mg/dL)');g.fillStyle=C.soft;g.font=FNT;[70,180,300].forEach(v=>g.fillText(v,x0-48,Y(v)+7));
+    g.fillStyle=C.vio+'22';g.fillRect(X(1440),y0,X(2880)-X(1440),h);g.fillStyle=C.soft;['día 1','día 2','día 3'].forEach((d,i)=>g.fillText(d,X(i*1440+620),y0+h+28));
+    line(g,res.Gs.filter((v,i)=>i%5===0).map((v,i)=>[X(i*5),Y(Math.min(v,340))]),C.dep,3);
+    const jj=Math.min(N-1,j);g.fillStyle=C.txt;g.beginPath();g.arc(X(jj),Y(Math.min(res.Gs[jj],340)),8,0,7);g.fill();
+    const y1=420,h1=100,Y1=c=>y1+h1-c/40*h1;frame(g,x0,y1,w,h1,'','cortisol · bolos');[0,20,40].forEach(v=>g.fillText(v,x0-36,Y1(v)+7));
+    line(g,res.Cs.filter((v,i)=>i%10===0).map((v,i)=>[X(i*10),Y1(Math.min(v,40))]),C.vio,2.5);
+    g.fillStyle=C.ind;res.Bo.forEach(([t,u])=>g.fillRect(X(t)-4,y1+h1-u*6,8,u*6));
+    g.fillStyle='#0b0c12';g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.roundRect(x0+w-230,y0+8,220,90,12);g.fill();g.stroke();
+    const gv=res.Gs[jj];g.fillStyle=gv<70?C.acc:(gv>180?C.dep:C.ok);g.font='bold 40px Inter,sans-serif';g.fillText(gv.toFixed(0),x0+w-210,y0+62);g.font=FNT;g.fillStyle=C.soft;
+    const hh=Math.floor((jj%1440)/60),mm=jj%60;g.fillText('mg/dL · '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),x0+w-120,y0+60);}
+  function loop(){if(!$('s-pv').classList.contains('on')){run=false;return;}k=(k+12)%4320;draw(k);requestAnimationFrame(loop);}
+  ['pv-b','pv-r','pv-s'].forEach(i=>$(i).addEventListener('input',()=>{calc();draw(k);}));calc();k=1960;draw(k);
+  $('s-pv').addEventListener('enter',()=>{if(!run&&!location.search.includes('pdf')){run=true;requestAnimationFrame(loop);}});
+})();
+</script>
+</body>
+</html>

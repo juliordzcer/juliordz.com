@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 12 · Almacenamiento con JSON y SQLite: el juego final con puntajes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 12">
+<div id="stage">
+<!-- ===================== CLASE 1 h ===================== -->
+<!-- tiempo: 10 min · Apertura -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 12 · Unidad 4</div>
+  <h1>Que el récord<br><span class="ind">sobreviva</span> al cierre</h1>
+  <div class="line"></div>
+  <h3>Almacenamiento · JSON · SQLite y SQL · Otros módulos · N3 · Juego final</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>4.4 Manejo y almacenamiento de datos</li><li>JSON, SQLite y SQL básico</li><li>4.5 Otros módulos existentes</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><code>juego/puntajes.py</code> con <code>sqlite3</code></li><li><code>ajustes.json</code> con respaldo</li><li><b>N3</b> Almacenamiento con SQLite</li><li>Entregable: juego final + puntajes</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Ida y vuelta a JSON</li><li>Consultas SQL con resultado</li><li>Cuadro sinóptico de formatos</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 11</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>¿Qué gráfica responde «¿se relacionan dos variables?»? <span class="reveal" data-a="dispersión">ver</span></li>
+    <li><code>p.groupby("jugador")["puntos"].max()</code> para Ana <span class="reveal" data-a="9">ver</span></li>
+    <li>¿Por qué <code>guardar_partida</code> abre con <code>"a"</code>? <span class="reveal" data-a="para agregar sin borrar las partidas anteriores">ver</span></li>
+    <li>Correlación IMC–progresión en el registro de diabetes <span class="reveal" data-a="0.59">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Caso</div>
+  <h2>Hiciste 12 puntos… y al cerrar, el récord vuelve a 0</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+record = 0                 # vive en la RAM
+...
+if puntos > record:
+    record = puntos
+print("Récord:", record)
+# cerrar el programa → la RAM se libera</pre>
+      <p class="mini frag acc">Las variables mueren con el proceso.</p></div>
+    <div class="col card ok"><h3>Persistir = escribir en disco</h3><ul class="mini">
+      <li class="frag">Texto o CSV (S5, S11): tablas simples.</li>
+      <li class="frag">JSON: estructuras anidadas, ajustes.</li>
+      <li class="frag">SQLite: muchas filas, consultas, orden, filtros.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 50 min · 4.4 Almacenamiento, 4.5 Otros módulos -->
+<section class="slide">
+  <div class="kicker">4.4 Almacenamiento</div>
+  <h2>Cuatro formas de guardar, cuatro usos</h2>
+  <table style="font-size:24px">
+    <tr><th>Formato</th><th>Módulo</th><th>Bueno para</th><th>Malo para</th></tr>
+    <tr class="frag"><td class="dep">texto</td><td><code>open</code></td><td>bitácoras, un récord</td><td>datos con estructura</td></tr>
+    <tr class="frag"><td class="dep">CSV</td><td><code>csv</code>, pandas</td><td>tablas, Excel, gráficas</td><td>datos anidados, tipos</td></tr>
+    <tr class="frag"><td class="ind">JSON</td><td><code>json</code></td><td>ajustes, API web, anidados</td><td>buscar en miles de registros</td></tr>
+    <tr class="frag"><td class="ok">SQLite</td><td><code>sqlite3</code></td><td>muchos registros, consultas, orden</td><td>leerlo a simple vista</td></tr>
+  </table>
+  <p class="frag mini">Los cuatro vienen en la biblioteca estándar: nada que instalar.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.4 JSON</div>
+  <h2>JSON: el texto que hablan Python y la web</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><pre class="py xs">
+import json
+d = {"record": 9, "jugadores": ["Ana", "Luis"],
+     "sonido": True, "ultimo": None}
+texto = json.dumps(d)          # dict → str
+otra = json.loads(texto)       # str → dict
+with open("datos.json", "w", encoding="utf-8") as f:
+    json.dump(d, f, indent=2, ensure_ascii=False)
+with open("datos.json", encoding="utf-8") as f:
+    d2 = json.load(f)</pre>
+      <pre class="out xs frag" style="white-space:pre-wrap">{"record": 9, "jugadores": ["Ana", "Luis"], "sonido": true, "ultimo": null}</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>dumps</code>/<code>loads</code>: con texto; <code>dump</code>/<code>load</code>: con archivo.</li>
+      <li class="frag"><code>True</code> → <code>true</code>, <code>None</code> → <code>null</code>.</li>
+      <li class="frag"><code>indent=2</code>: legible para humanos.</li>
+      <li class="frag"><code>ensure_ascii=False</code>: guarda «fácil» y no <code>fácil</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.4 JSON</div>
+  <h2>Lo que cambia en el viaje de ida y vuelta</h2>
+  <table style="font-size:24px">
+    <tr><th>Python</th><th>JSON</th><th>De regreso</th></tr>
+    <tr><td><code>dict</code>, <code>list</code>, <code>str</code>, <code>int</code>, <code>float</code></td><td>objeto, arreglo, texto, número</td><td class="ok">igual</td></tr>
+    <tr class="frag"><td><code>tuple</code> <code>(370, 540)</code></td><td><code>[370, 540]</code></td><td class="dep"><code>list</code></td></tr>
+    <tr class="frag"><td>clave <code>int</code> <code>{1: "fácil"}</code></td><td><code>{"1": "fácil"}</code></td><td class="dep">clave <code>str</code>: <code>d[1]</code> → KeyError</td></tr>
+    <tr class="frag"><td><code>set</code>, objetos propios</td><td>—</td><td class="acc">TypeError: not JSON serializable</td></tr>
+  </table>
+  <p class="frag mini">Para objetos propios: guarda un <code>dict</code> con sus atributos y reconstruye con un <code>@classmethod</code> (S9).</p>
+</section>
+
+<section class="slide" id="s-json">
+  <h2>Tócalo: ida y vuelta a JSON</h2>
+  <div class="row">
+    <div class="col card" style="gap:10px">
+      <p class="lbl">Elige qué guardar (Python)</p><div id="js-sel" style="display:flex;flex-direction:column;gap:8px"></div>
+      <label class="ctrl"><input type="checkbox" id="js-ind"> <code>indent=2</code></label>
+      <label class="ctrl"><input type="checkbox" id="js-asc" checked> <code>ensure_ascii=False</code></label>
+    </div>
+    <div class="col" style="flex:1.5;gap:10px">
+      <p class="lbl">json.dumps(d) → archivo</p><pre class="out xs" id="js-txt" style="min-height:190px;white-space:pre-wrap"></pre>
+      <p class="lbl">json.loads(texto) → de regreso</p><pre class="py xs" id="js-back" style="min-height:80px;white-space:pre-wrap"></pre>
+      <p class="mini" id="js-msg"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.4 Bases de datos</div>
+  <h2>SQLite: una base de datos en un solo archivo</h2>
+  <div class="row">
+    <div class="col"><table class="mem" style="font-size:21px">
+      <tr><th>id</th><th>jugador</th><th>puntos</th><th>duracion</th><th>fecha</th></tr>
+      <tr><td>1</td><td>Ana</td><td>3</td><td>32</td><td>2027-03-01</td></tr>
+      <tr><td>2</td><td>Luis</td><td>6</td><td>48</td><td>2027-03-01</td></tr>
+      <tr><td>3</td><td>Ana</td><td>5</td><td>41</td><td>2027-03-01</td></tr>
+      <tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr></table>
+      <p class="lbl">tabla <code>puntajes</code> en <code>puntajes.db</code></p></div>
+    <div class="col"><ul class="mini">
+      <li><b>Tabla</b> = filas (registros) × columnas (campos con tipo).</li>
+      <li class="frag"><b>Llave primaria</b> <code>id</code>: identifica cada fila; SQLite la numera.</li>
+      <li class="frag"><b>SQL</b>: el lenguaje para crear, insertar y consultar.</li>
+      <li class="frag">Sin servidor: el mismo motor está en tu celular y en el navegador.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.4 SQL</div>
+  <h2>Cuatro órdenes de SQL bastan para empezar</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="py xs" style="font-size:19px">
+CREATE TABLE IF NOT EXISTS puntajes (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    jugador  TEXT NOT NULL,
+    puntos   INTEGER NOT NULL,
+    duracion REAL,
+    fecha    TEXT);
+
+INSERT INTO puntajes (jugador, puntos, duracion, fecha)
+VALUES ('Ana', 3, 32, '2027-03-01');
+
+SELECT jugador, puntos FROM puntajes
+WHERE puntos >= 6
+ORDER BY puntos DESC
+LIMIT 3;
+
+SELECT jugador, COUNT(*), AVG(puntos), MAX(puntos)
+FROM puntajes GROUP BY jugador;</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>CREATE</code>: la forma de la tabla.</li>
+      <li class="frag"><code>INSERT</code>: una fila nueva.</li>
+      <li class="frag"><code>SELECT … WHERE … ORDER BY … LIMIT</code>: preguntar.</li>
+      <li class="frag"><code>GROUP BY</code>: como el <code>groupby</code> de pandas (S11).</li>
+      <li class="frag">Palabras de SQL en MAYÚSCULAS por costumbre.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-sql">
+  <h2>Tócalo: arma una consulta sobre 12 partidas</h2>
+  <div class="row">
+    <div class="col card" style="gap:10px;flex:.85">
+      <label class="ctrl">WHERE <select id="sq-w" class="inp" style="width:260px"><option value="">(todas)</option><option value="Ana">jugador = 'Ana'</option><option value="Luis">jugador = 'Luis'</option><option value="p6">puntos &gt;= 6</option></select></label>
+      <label class="ctrl">ORDER BY <select id="sq-o" class="inp" style="width:260px"><option value="id">id</option><option value="pd">puntos DESC</option><option value="du">duracion</option></select></label>
+      <label class="ctrl">LIMIT <input type="range" id="sq-l" min="1" max="12" step="1" value="12"><b id="sq-lv"></b></label>
+      <label class="ctrl"><input type="checkbox" id="sq-g"> GROUP BY jugador</label>
+      <pre class="out xs" id="sq-sql" style="min-height:120px;white-space:pre-wrap"></pre>
+    </div>
+    <div class="col"><table class="mem" id="sq-t" style="font-size:20px"></table><p class="mini soft" id="sq-n"></p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.4 sqlite3 en Python</div>
+  <h2>Conectar, ejecutar, confirmar, leer</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><pre class="py xs">
+import sqlite3
+con = sqlite3.connect("puntajes.db")   # crea si no existe
+con.execute("CREATE TABLE IF NOT EXISTS ...")
+con.execute("INSERT INTO puntajes (jugador, puntos) "
+            "VALUES (?, ?)", ("Ana", 9))
+con.commit()                            # ¡guardar!
+filas = con.execute("SELECT jugador, puntos FROM puntajes "
+                    "ORDER BY puntos DESC LIMIT 3").fetchall()
+con.close()</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>?</code>: lugar para un dato; se pasa en una tupla.</li>
+      <li class="frag">Sin <code>commit()</code>, el <code>INSERT</code> se pierde al cerrar.</li>
+      <li class="frag"><code>fetchall()</code> → lista de tuplas; <code>fetchone()</code> → una tupla o <code>None</code>.</li>
+      <li class="frag">Ver el archivo: <b>DB Browser for SQLite</b> (libre).</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.4 Seguridad</div>
+  <h2>Nunca armes SQL con <code>f"..."</code></h2>
+  <div class="row">
+    <div class="col card acc"><h3>Vulnerable</h3><pre class="py xs">
+nombre = input("Jugador: ")
+con.execute(f"SELECT * FROM puntajes "
+            f"WHERE jugador = '{nombre}'")</pre>
+      <p class="mini">Con <code>x' OR '1'='1</code> devuelve <b>las 12 filas</b>.</p></div>
+    <div class="col card ok"><h3>Seguro</h3><pre class="py xs">
+con.execute("SELECT * FROM puntajes "
+            "WHERE jugador = ?", (nombre,))</pre>
+      <p class="mini">El mismo texto se busca como nombre: <b>0 filas</b>.</p></div>
+  </div>
+  <p class="frag mini">Inyección SQL: el dato se vuelve parte de la orden. En un expediente clínico, filtra datos de todos los pacientes.</p>
+</section>
+
+<section class="slide" id="s-inj">
+  <h2>Tócalo: escribe un nombre y mira la consulta</h2>
+  <div class="row">
+    <div class="col card" style="gap:14px">
+      <label class="ctrl">nombre <input id="ij-n" class="inp" style="width:420px;font-family:monospace" value="Ana"></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-v="Ana">Ana</button><button class="btn" data-v="Eva">Eva</button><button class="btn acc" data-v="x' OR '1'='1">x' OR '1'='1</button></div>
+      <p class="lbl">Con f-string, SQLite recibe:</p><pre class="out xs" id="ij-f" style="white-space:pre-wrap;min-height:60px"></pre>
+      <p class="mini" id="ij-fr"></p>
+    </div>
+    <div class="col card" style="gap:14px">
+      <p class="lbl">Con <code>?</code>, SQLite recibe la orden y el dato por separado:</p><pre class="out xs" id="ij-q" style="white-space:pre-wrap;min-height:90px"></pre>
+      <p class="mini" id="ij-qr"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.4 SQL</div>
+  <h2>Cambiar y borrar: <code>UPDATE</code> y <code>DELETE</code></h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py sm">
+con.execute("UPDATE puntajes SET jugador = ? "
+            "WHERE jugador = ?", ("Ana R.", "Ana"))
+con.execute("DELETE FROM puntajes "
+            "WHERE puntos &lt; ?", (3,))
+con.commit()
+con.execute("SELECT COUNT(*) FROM puntajes").fetchone()</pre>
+      <pre class="out sm frag">(11,)</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>UPDATE … SET … WHERE</code>: cambia las filas que cumplen.</li>
+      <li class="frag"><code>DELETE … WHERE</code>: borra; aquí sale la partida de 2 puntos.</li>
+      <li class="frag acc">Sin <code>WHERE</code>, cambian o se borran <b>todas</b>.</li>
+      <li class="frag">Prueba primero con un <code>SELECT</code> y el mismo <code>WHERE</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Guardar un objeto en JSON y reconstruirlo</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py xs">
+class Paciente:
+    def __init__(self, nombre, peso, talla):
+        self.nombre, self.peso, self.talla = nombre, peso, talla
+    def a_dict(self):
+        return {"nombre": self.nombre, "peso": self.peso,
+                "talla": self.talla}
+    @classmethod
+    def desde_dict(cls, d):
+        return cls(d["nombre"], d["peso"], d["talla"])
+
+texto = json.dumps([p.a_dict() for p in pacientes],
+                   ensure_ascii=False)
+copia = [Paciente.desde_dict(d) for d in json.loads(texto)]</pre></div>
+    <div class="col"><ol class="steps" style="padding-left:34px;display:flex;flex-direction:column;gap:10px">
+      <li class="frag"><code>json.dumps(ana)</code> falla: <code>Paciente</code> no es serializable.</li>
+      <li class="frag"><code>a_dict</code> lo convierte en datos simples.</li>
+      <li class="frag"><code>desde_dict</code> (S9) vuelve a crear el objeto.</li>
+      <li class="frag"><code>copia[0].nombre == "Ana"</code>, pero <code>copia[0] is ana</code> → False.</li></ol></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.5 Otros módulos</div>
+  <h2>Un vistazo a otros módulos útiles</h2>
+  <table style="font-size:23px">
+    <tr><th>Módulo</th><th>Para qué</th><th>¿Estándar?</th></tr>
+    <tr><td><code>pathlib</code></td><td>rutas que funcionan en Windows y Linux</td><td class="ok">sí</td></tr>
+    <tr><td><code>collections.Counter</code></td><td>contar: <code>Counter(["E", "M", "E"])</code></td><td class="ok">sí</td></tr>
+    <tr><td><code>time</code>, <code>logging</code></td><td>medir tiempos, bitácoras de errores</td><td class="ok">sí</td></tr>
+    <tr><td><code>tkinter</code></td><td>ventanas con botones (S14–S16)</td><td class="ok">sí</td></tr>
+    <tr><td><code>numpy</code>, <code>requests</code></td><td>cálculo con arreglos; pedir datos a una API</td><td class="dep">pip</td></tr>
+    <tr><td><code>pyserial</code>, <code>openpyxl</code></td><td>hablar con la ESP32 (S17); Excel</td><td class="dep">pip</td></tr>
+  </table>
+  <p class="frag mini">Antes de escribir algo largo, busca si ya existe un módulo: <code>docs.python.org/3/library</code> y <code>pypi.org</code>.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿Qué devuelven estas consultas sobre las 12 partidas?</h2>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+    <li class="frag"><code>SELECT COUNT(*) FROM puntajes WHERE puntos >= 6</code> → <span class="dep">6</span></li>
+    <li class="frag"><code>… ORDER BY puntos DESC, id LIMIT 3</code> → <span class="dep">Ana 9, Luis 8, Ana 7</span> (empate en 7: gana el <code>id</code> menor)</li>
+    <li class="frag"><code>GROUP BY jugador</code> con <code>AVG</code> → Ana <span class="dep">5.67</span>, Luis <span class="dep">5.33</span> (lo mismo que pandas)</li>
+    <li class="frag"><code>SELECT MAX(puntos) … WHERE jugador = 'Eva'</code> → <code>(None,)</code>: no hay filas</li>
+    <li class="frag">Por eso <code>record()</code> devuelve <code>fila[0] or 0</code> → <span class="dep">0</span>.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · JSON y SQL</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li><code>json.loads(json.dumps({"pos": (1, 2)}))</code> <span class="reveal" data-a="{'pos': [1, 2]}">ver</span></li>
+    <li><code>json.dumps({2: "a"})</code> <span class="reveal" data-a='{"2": "a"}'>ver</span></li>
+    <li>¿Cuántas filas da <code>WHERE puntos BETWEEN 4 AND 6</code>? <span class="reveal" data-a="6">ver</span></li>
+    <li>Insertas sin <code>commit()</code> y cierras. ¿Qué queda en el archivo? <span class="reveal" data-a="nada: la fila se pierde">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás de la clase</h2>
+  <ul>
+    <li>Predecir qué cambia al ir y volver de JSON.</li>
+    <li>Escribir y resolver 6 consultas SQL.</li>
+    <li>Detectar código vulnerable a inyección.</li>
+    <li>Cuadro sinóptico: texto, CSV, JSON, SQLite.</li>
+  </ul>
+</section>
+
+<!-- ===================== TALLER 3 h ===================== -->
+<!-- tiempo: 40 min · Puntajes y ajustes del juego -->
+<section class="slide">
+  <div class="kicker">Taller · Puntajes</div>
+  <h2><code>juego/puntajes.py</code>: toda la base de datos en un módulo</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><pre class="py xs" style="font-size:16.5px;line-height:1.34">
+import sqlite3
+from datetime import date
+RUTA = "puntajes.db"
+
+def conectar(ruta=RUTA):
+    con = sqlite3.connect(ruta)
+    con.execute("""CREATE TABLE IF NOT EXISTS puntajes (
+                       id       INTEGER PRIMARY KEY AUTOINCREMENT,
+                       jugador  TEXT NOT NULL,
+                       puntos   INTEGER NOT NULL,
+                       duracion REAL,
+                       fecha    TEXT)""")
+    return con
+def guardar(con, jugador, puntos, duracion):
+    con.execute("INSERT INTO puntajes (jugador, puntos, duracion, fecha) "
+                "VALUES (?, ?, ?, ?)",
+                (jugador, puntos, duracion, date.today().isoformat()))
+    con.commit()
+def top(con, n=5):
+    return con.execute("SELECT jugador, puntos FROM puntajes "
+                       "ORDER BY puntos DESC, id LIMIT ?", (n,)).fetchall()
+def record(con, jugador):
+    fila = con.execute("SELECT MAX(puntos) FROM puntajes WHERE jugador = ?",
+                       (jugador,)).fetchone()
+    return fila[0] or 0</pre></div>
+    <div class="col"><ul class="mini">
+      <li>El resto del juego no escribe SQL: llama funciones.</li>
+      <li class="frag"><code>":memory:"</code> como ruta: base temporal para pruebas.</li>
+      <li class="frag">Fecha en ISO (S10): se ordena bien como texto.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Pruebas</div>
+  <h2>Probar la base sin jugar: una base en memoria</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><pre class="py xs">
+from juego import puntajes as P
+con = P.conectar(":memory:")
+J = ["Ana", "Luis"] * 6
+pts = [3, 6, 5, 2, 4, 8, 7, 5, 6, 7, 9, 4]
+dur = [32, 48, 41, 25, 38, 60, 55, 44, 50, 52, 64, 36]
+for j, p, d in zip(J, pts, dur):
+    P.guardar(con, j, p, d)
+assert P.top(con, 3) == [("Ana", 9), ("Luis", 8), ("Ana", 7)]
+assert P.record(con, "Ana") == 9
+assert P.record(con, "Eva") == 0
+print("puntajes: pruebas OK")</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Las mismas 12 partidas de la S11.</li>
+      <li class="frag"><code>zip</code> recorre tres listas a la vez.</li>
+      <li class="frag">Cada prueba arranca de cero: no ensucia <code>puntajes.db</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Ajustes</div>
+  <h2><code>ajustes.json</code>: si falta o está dañado, valores por defecto</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><pre class="py xs">
+import json
+POR_DEFECTO = {"dificultad": "normal", "vidas": 3,
+               "sonido": True}
+
+def cargar_ajustes(ruta="ajustes.json"):
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            return {**POR_DEFECTO, **json.load(f)}
+    except FileNotFoundError:
+        return dict(POR_DEFECTO)
+    except json.JSONDecodeError:
+        print("ajustes.json dañado: uso valores por defecto")
+        return dict(POR_DEFECTO)</pre></div>
+    <div class="col"><table style="font-size:22px">
+      <tr><th>ajustes.json</th><th>vidas</th></tr>
+      <tr><td><code>{"vidas": 5}</code></td><td class="dep">5 (el resto por defecto)</td></tr>
+      <tr><td><code>{"vidas": 5</code></td><td class="dep">3 + aviso</td></tr>
+      <tr><td>no existe</td><td class="dep">3</td></tr></table>
+      <p class="mini frag"><code>{**a, **b}</code>: junta diccionarios; gana <code>b</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · taller</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li>Tras guardar Eva con 10 puntos, ¿<code>top(con, 3)</code>? <span class="reveal" data-a="[('Eva', 10), ('Ana', 9), ('Luis', 8)]">ver</span></li>
+    <li><code>{**{"a": 1, "b": 2}, **{"b": 5}}</code> <span class="reveal" data-a="{'a': 1, 'b': 5}">ver</span></li>
+    <li>¿Qué devuelve <code>fetchone()</code> si la consulta no tiene filas? <span class="reveal" data-a="None">ver</span></li>
+    <li>Promedio de <code>duracion</code> de las 12 partidas (2 decimales) <span class="reveal" data-a="45.42 s">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 125 min · Práctica N3 -->
+<section class="slide">
+  <div class="kicker">Práctica N3 · taller</div>
+  <h2>N3 · Almacenamiento con SQLite: el juego final</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3><p class="mini">Guardar puntajes en SQLite y ajustes en JSON, mostrar los mejores al terminar y entregar la versión final del juego.</p></div>
+    <div class="col card"><h3>Material</h3><p class="mini">PC con Python 3.12 y Pygame · juego de la P7 · DB Browser for SQLite (opcional) · equipo de 2</p></div>
+    <div class="col card dep"><h3>Entregable</h3><p class="mini"><code>S12/</code> con el juego final, <code>puntajes.db</code> con 10 partidas, README, video de 1 min y reporte</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N3 · Pasos y tiempos</div>
+  <h2>El plan de la práctica</h2>
+  <table>
+    <tr><th>Min</th><th>Paso</th><th>Evidencia</th></tr>
+    <tr><td class="dep">20</td><td>1. <code>puntajes.py</code> y sus pruebas en memoria</td><td>«pruebas OK»</td></tr>
+    <tr><td class="dep">15</td><td>2. <code>ajustes.py</code> con los tres casos de la tabla</td><td>capturas</td></tr>
+    <tr><td class="dep">25</td><td>3. Integrar: nombre, guardar al final, pantalla de mejores</td><td>partida guardada</td></tr>
+    <tr><td class="dep">20</td><td>4. Consultas en DB Browser o en Python</td><td>tabla de resultados</td></tr>
+    <tr><td class="dep">30</td><td>5. Pulir el juego final (reto)</td><td>commit</td></tr>
+    <tr><td class="dep">15</td><td>6. README, video y reporte</td><td>repo en GitHub</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">N3 · Código base (1/2)</div>
+  <h2>Pantalla de fin con los mejores puntajes</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="py sm">
+def pantalla_final(pantalla, fuente, puntos, mejores):
+    pantalla.fill(FONDO)
+    lineas = [f"Fin del juego: {puntos} puntos",
+              "Mejores puntajes:"]
+    lineas += [f"{i}. {j}  {p}"
+               for i, (j, p) in enumerate(mejores, 1)]
+    for k, texto in enumerate(lineas):
+        sup = fuente.render(texto, True, (233, 235, 242))
+        pantalla.blit(sup, (60, 60 + 45 * k))
+    pygame.display.flip()
+    pygame.time.wait(4000)        # 4 s</pre></div>
+    <div class="col"><svg viewBox="0 0 400 300" width="400" height="300">
+      <rect x="0" y="0" width="400" height="300" rx="10" fill="#14161f" stroke="#2a2e3d" stroke-width="3"/>
+      <g fill="#e9ebf2" font-size="17" font-family="sans-serif"><text x="30" y="40">Fin del juego: 2 puntos</text><text x="30" y="72">Mejores puntajes:</text>
+      <text x="30" y="104">1. Ana  9</text><text x="30" y="136">2. Luis  8</text><text x="30" y="168">3. Ana  7</text><text x="30" y="200">4. Luis  7</text><text x="30" y="232">5. Luis  6</text></g></svg>
+      <p class="mini frag"><code>enumerate(..., 1)</code> numera desde 1.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N3 · Código base (2/2)</div>
+  <h2><code>main.py</code>: pedir nombre, jugar, guardar, mostrar</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="py xs" style="font-size:18px">
+from juego import puntajes
+from juego.ajustes import cargar_ajustes
+
+def main(nombre, con, ajustes):
+    # ... igual que P7, con jugador.vidas = ajustes["vidas"]
+    while corriendo and jugador.vidas > 0:
+        ...
+    puntajes.guardar(con, nombre, puntos, round(cuadro / FPS, 1))
+    pantalla_final(pantalla, fuente, puntos, puntajes.top(con))
+    pygame.quit()
+
+if __name__ == "__main__":
+    nombre = input("Tu nombre: ").strip() or "anónimo"
+    con = puntajes.conectar()
+    main(nombre, con, cargar_ajustes())
+    con.close()</pre></div>
+    <div class="col"><ul class="mini">
+      <li>El nombre se pide en la terminal, antes de abrir la ventana.</li>
+      <li class="frag">La conexión se abre una vez y se pasa como argumento.</li>
+      <li class="frag">Probado: con <code>seed(1)</code> y sin tocar, guarda 2 puntos y 17.2 s.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N3 · Qué medir</div>
+  <h2>Resultados esperados con las 12 partidas de prueba</h2>
+  <table style="font-size:22px">
+    <tr><th>Consulta</th><th>Esperado</th></tr>
+    <tr><td><code>SELECT COUNT(*) FROM puntajes</code></td><td class="dep">12</td></tr>
+    <tr><td><code>… GROUP BY jugador</code>: COUNT, AVG, MAX, SUM</td><td class="dep">Ana 6, 5.67, 9, 34 · Luis 6, 5.33, 8, 32</td></tr>
+    <tr><td><code>top(con, 5)</code></td><td class="dep">Ana 9, Luis 8, Ana 7, Luis 7, Luis 6</td></tr>
+    <tr><td>Luis, <code>ORDER BY puntos DESC LIMIT 3</code> (id)</td><td class="dep">6, 10, 2 → 8, 7, 6 puntos</td></tr>
+    <tr><td><code>SELECT ROUND(AVG(duracion), 2)</code></td><td class="dep">45.42</td></tr>
+    <tr><td>Nombre <code>x' OR '1'='1</code> con f-string / con <code>?</code></td><td class="acc">12 filas / 0 filas</td></tr>
+  </table>
+  <p class="mini">Calculado con <code>sqlite3</code> de Python 3.12 sobre la base en memoria.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">N3 · Errores comunes</div>
+  <h2>Lo que más falla en esta práctica</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores</h3><ul class="mini">
+      <li>Olvidar <code>commit()</code>: la tabla siempre vacía</li><li><code>CREATE TABLE</code> sin <code>IF NOT EXISTS</code>: «table already exists»</li><li><code>"VALUES (?, ?)"</code> con un dato suelto: <code>(nombre,)</code> lleva coma</li><li>Dos <code>puntajes.db</code>: ejecutaste desde otra carpeta</li><li>Leer <code>ajustes["1"]</code> como <code>ajustes[1]</code></li></ul></div>
+    <div class="col card dep"><h3>Cómo probar</h3><ul class="mini">
+      <li>Pruebas en <code>":memory:"</code> antes de jugar</li><li>Abre <code>puntajes.db</code> en DB Browser</li><li>Juega dos veces: el top debe recordar la primera</li><li>Daña <code>ajustes.json</code> a propósito</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N3 · Reto final</div>
+  <h2>Versión final del juego (elige dos)</h2>
+  <ul>
+    <li>Pantalla de inicio con «Espacio para jugar» y el récord del jugador.</li>
+    <li>Niveles desde <code>ajustes.json</code>: <code>"dificultad": "difícil"</code> cambia <code>CADA</code>.</li>
+    <li>Exportar la tabla a CSV y graficar con lo de la S11.</li>
+    <li>Sonidos con <code>pygame.mixer.Sound</code>, respetando <code>"sonido": false</code>.</li>
+  </ul>
+  <div class="card ok frag"><p class="mini"><b>Reporte:</b> diagrama de módulos final, esquema de la tabla, 5 consultas con su resultado, video y reflexión del parcial.</p></div>
+</section>
+
+<!-- tiempo: 15 min · Cierre y preparación del examen -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás del taller</h2>
+  <ul>
+    <li>Pruebas <code>assert</code> sobre una base en memoria.</li>
+    <li>Combinar diccionarios de ajustes.</li>
+    <li>Escribir consultas para tu propio juego.</li>
+    <li>Repaso de las semanas 8 a 12 para el examen.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">Semana 13</div>
+  <h2>El examen 2 cubre las semanas 8 a 12</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Teórico</h3><ul class="mini"><li>Clases, herencia, propiedades, métodos</li><li>Módulos, paquetes, <code>import</code></li><li>Gráficas, JSON, SQL</li></ul></div>
+    <div class="col card ok"><h3>Práctico</h3><ul class="mini"><li>Clases con herencia en consola</li><li>Datos con pandas y una gráfica</li><li>Guardar y consultar con SQLite</li></ul></div>
+  </div>
+  <p class="frag">Repasa los cuadernillos S8–S12 y el código de tu juego.</p>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">RAM se borra; disco persiste: texto, CSV, JSON, SQLite.</li>
+    <li class="frag">JSON: tuplas → listas, claves → <code>str</code>.</li>
+    <li class="frag">SQL: <code>CREATE</code>, <code>INSERT</code>, <code>SELECT … WHERE … ORDER BY … LIMIT</code>, <code>GROUP BY</code>.</li>
+    <li class="frag">Siempre <code>?</code> y <code>commit()</code>.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> examen 2, teórico y práctico. Trae tu juego funcionando.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// --- JSON ida y vuelta (textos generados con json.dumps de Python 3.12)
+(function(){
+  const D=[{"src": "{\"record\": 9, \"sonido\": True, \"ultimo\": None}", "00": "{\"record\": 9, \"sonido\": true, \"ultimo\": null}", "01": "{\"record\": 9, \"sonido\": true, \"ultimo\": null}", "10": "{\n  \"record\": 9,\n  \"sonido\": true,\n  \"ultimo\": null\n}", "11": "{\n  \"record\": 9,\n  \"sonido\": true,\n  \"ultimo\": null\n}", "back": "{'record': 9, 'sonido': True, 'ultimo': None}"}, {"src": "{\"pos\": (370, 540)}", "00": "{\"pos\": [370, 540]}", "01": "{\"pos\": [370, 540]}", "10": "{\n  \"pos\": [\n    370,\n    540\n  ]\n}", "11": "{\n  \"pos\": [\n    370,\n    540\n  ]\n}", "back": "{'pos': [370, 540]}"}, {"src": "{\"niveles\": {1: \"fácil\", 2: \"difícil\"}}", "00": "{\"niveles\": {\"1\": \"f\\u00e1cil\", \"2\": \"dif\\u00edcil\"}}", "01": "{\"niveles\": {\"1\": \"fácil\", \"2\": \"difícil\"}}", "10": "{\n  \"niveles\": {\n    \"1\": \"f\\u00e1cil\",\n    \"2\": \"dif\\u00edcil\"\n  }\n}", "11": "{\n  \"niveles\": {\n    \"1\": \"fácil\",\n    \"2\": \"difícil\"\n  }\n}", "back": "{'niveles': {'1': 'fácil', '2': 'difícil'}}"}, {"src": "{\"nombre\": \"Sofía\", \"imc\": 21.0}", "00": "{\"nombre\": \"Sof\\u00eda\", \"imc\": 21.0}", "01": "{\"nombre\": \"Sofía\", \"imc\": 21.0}", "10": "{\n  \"nombre\": \"Sof\\u00eda\",\n  \"imc\": 21.0\n}", "11": "{\n  \"nombre\": \"Sofía\",\n  \"imc\": 21.0\n}", "back": "{'nombre': 'Sofía', 'imc': 21.0}"}, {"src": "{\"vistos\": {\"Ana\", \"Luis\"}}", "err": "TypeError: Object of type set is not JSON serializable"}];
+  const MSG=['<span class="ok">Todo regresa igual.</span> True → true, None → null.','<span class="dep">La tupla regresa como lista.</span>','<span class="dep">Las claves int regresan como str:</span> d["niveles"][1] → KeyError.','<span class="ok">Regresa igual.</span> Sin ensure_ascii=False, «í» se guarda como \\u00ed.','<span class="acc">Un set no se puede guardar:</span> conviértelo a lista.'];
+  let cur=0;
+  $('js-sel').innerHTML=D.map((d,i)=>`<button class="btn" data-i="${i}" style="font-family:monospace;font-size:17px;text-align:left">${esc(d.src)}</button>`).join('');
+  function draw(){const d=D[cur],k=($('js-ind').checked?'1':'0')+($('js-asc').checked?'1':'0');
+    if(d.err){$('js-txt').textContent=d.err;$('js-back').textContent='—';}else{$('js-txt').textContent=d[k];$('js-back').innerHTML=hlPy(d.back);}
+    $('js-msg').innerHTML=MSG[cur];document.querySelectorAll('#js-sel .btn').forEach(b=>b.style.background=+b.dataset.i===cur?'#2a3350':'');}
+  document.querySelectorAll('#js-sel .btn').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw();});
+  ['js-ind','js-asc'].forEach(i=>$(i).addEventListener('change',draw));draw();
+})();
+
+// --- Consulta SQL sobre 12 partidas (resultados iguales a sqlite3)
+const PART=(()=>{const J=['Ana','Luis'],p=[3,6,5,2,4,8,7,5,6,7,9,4],d=[32,48,41,25,38,60,55,44,50,52,64,36];return p.map((v,i)=>({id:i+1,jugador:J[i%2],puntos:v,duracion:d[i]}));})();
+(function(){
+  function run(){
+    const w=$('sq-w').value,o=$('sq-o').value,l=+$('sq-l').value,g=$('sq-g').checked;$('sq-lv').textContent=l;
+    let r=PART.filter(x=>w===''||(w==='p6'?x.puntos>=6:x.jugador===w));
+    const W=w===''?'':w==='p6'?'\nWHERE puntos >= 6':`\nWHERE jugador = '${w}'`;
+    let sql,cols,rows;
+    if(g){const m={};r.forEach(x=>{(m[x.jugador]=m[x.jugador]||[]).push(x.puntos);});
+      rows=Object.keys(m).sort().map(k=>[k,m[k].length,(Math.round(m[k].reduce((a,b)=>a+b)/m[k].length*100)/100).toString(),Math.max(...m[k])]);
+      if(o==='pd')rows.sort((a,b)=>b[2]-a[2]);rows=rows.slice(0,l);cols=['jugador','COUNT(*)','ROUND(AVG(puntos), 2)','MAX(puntos)'];
+      sql=`SELECT jugador, COUNT(*),\n  ROUND(AVG(puntos), 2), MAX(puntos)\nFROM puntajes${W}\nGROUP BY jugador${o==='pd'?'\nORDER BY AVG(puntos) DESC':''}\nLIMIT ${l};`;}
+    else{r=[...r];if(o==='pd')r.sort((a,b)=>b.puntos-a.puntos||a.id-b.id);if(o==='du')r.sort((a,b)=>a.duracion-b.duracion||a.id-b.id);r=r.slice(0,l);
+      cols=['id','jugador','puntos','duracion'];rows=r.map(x=>[x.id,x.jugador,x.puntos,x.duracion]);
+      sql=`SELECT id, jugador, puntos, duracion\nFROM puntajes${W}\nORDER BY ${o==='id'?'id':o==='pd'?'puntos DESC, id':'duracion, id'}\nLIMIT ${l};`;}
+    $('sq-sql').textContent=sql;
+    $('sq-t').innerHTML='<tr>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr>'+rows.map(x=>'<tr>'+x.map(v=>`<td>${v}</td>`).join('')+'</tr>').join('');
+    $('sq-n').textContent=`${rows.length} fila(s)`;
+  }
+  ['sq-w','sq-o','sq-l','sq-g'].forEach(i=>$(i).addEventListener(i==='sq-l'?'input':'change',run));run();
+})();
+
+// --- Inyección SQL: f-string contra ?
+(function(){
+  function evalWhere(cond){ // intérprete mínimo: jugador = '...' [OR '1'='1']
+    const m=cond.match(/^jugador = '([^']*)'(.*)$/);if(!m)return null;
+    const rest=m[2].trim();if(rest===''||rest===';')return PART.filter(x=>x.jugador===m[1]);
+    if(/^OR '1'='1'?$/.test(rest)||/^OR '1'='1$/.test(rest))return PART;return null;}
+  function run(){const n=$('ij-n').value;const fs=`SELECT * FROM puntajes\nWHERE jugador = '${n}'`;$('ij-f').textContent=fs;
+    const r=evalWhere(`jugador = '${n}'`);
+    $('ij-fr').innerHTML=r===null?'<span class="acc">sqlite3.OperationalError: error de sintaxis</span>':`→ <b class="${r.length===12&&!PART.some(x=>x.jugador===n)?'acc':'ok'}">${r.length} filas</b>${r.length===12&&!PART.some(x=>x.jugador===n)?' ¡todas!':''}`;
+    $('ij-q').textContent=`SELECT * FROM puntajes\nWHERE jugador = ?\n\ndato: ${JSON.stringify(n)}`;
+    $('ij-qr').innerHTML=`→ <b class="ok">${PART.filter(x=>x.jugador===n).length} filas</b> (busca ese texto exacto como nombre)`;}
+  $('ij-n').addEventListener('input',run);document.querySelectorAll('#s-inj [data-v]').forEach(b=>b.onclick=()=>{$('ij-n').value=b.dataset.v;run();});run();
+})();
+
+</script>
+</body>
+</html>

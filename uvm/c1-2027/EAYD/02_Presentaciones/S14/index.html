@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 14 · Números y compuertas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lnk{display:block;font-size:23px;padding:10px 16px;border:2px solid #2a2e3d;border-radius:12px;background:#1c1f2b;text-decoration:none;margin-bottom:10px}
+.lnk b{color:#e9ebf2}
+.mono{font-family:"JetBrains Mono","Consolas",monospace}
+.bitbox{width:96px;height:120px;border-radius:14px;border:3px solid #2a2e3d;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:#1c1f2b;transition:.2s}
+.bitbox .v{font-size:52px;font-weight:800}
+.bitbox .w{font-size:18px;color:#9aa0b4}
+.tt td,.tt th{padding:8px 14px;text-align:center}
+.tt tr.hi td{background:#4CC9F022;color:#FFD166;font-weight:700}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 14">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 14 · Unidades 5 y 6</div>
+  <h1>Del voltaje al <span class="ind">bit</span><br>y del bit a la compuerta</h1>
+  <div class="line"></div>
+  <h3>Conversión entre sistemas · Operaciones · Complemento a 2 · Compuertas y familias lógicas · Puente F: del BJT interruptor al inversor</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Binario, octal, hexadecimal y BCD</li><li>Sumar, restar y multiplicar en binario</li><li>Números con signo: complemento a 2</li><li>Del transistor a la compuerta</li><li>Familias TTL y CMOS</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li><b>N13a</b> Compuertas y familias lógicas</li><li>Tablas de verdad con DIP-switch y LEDs</li><li>Niveles medidos: $V_{OH}$, $V_{OL}$, umbral</li><li>Conversiones y C2 por parejas</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Ejercicios de conversión</li><li>Aritmética en C2 y desborde</li><li>Tablas de estado de las compuertas</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>El monitor serie dice <span class="mono dep">0x258</span>. ¿Hay fiebre?</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.1;justify-content:center">
+      <p class="mono" style="font-size:30px;line-height:1.6;color:#06D6A0">&gt; TEMP_RAW = 0x258<br>&gt; SPO2 &nbsp;&nbsp;&nbsp;&nbsp;= 0x62<br>&gt; TEMP_EXT = 0xF5E</p>
+      <p class="soft" style="font-size:22px">Sensor digital de temperatura: 12 bits, 0.0625 °C por escalón.</p>
+    </div>
+    <div class="col">
+      <ul style="font-size:28px">
+        <li>El monitor ya decide «fiebre sí/no» (S12).</li>
+        <li class="frag">Ahora guarda <b>números</b>: en binario y escritos en hexadecimal.</li>
+        <li class="frag">¿Y la temperatura exterior bajo cero? Necesita <span class="vio">signo</span>.</li>
+        <li class="frag">Al final de la clase sabrás leer las tres líneas.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min · 5.1 conversión y 5.2 operaciones -->
+<!-- 4 Sistemas posicionales -->
+<section class="slide">
+  <div class="kicker">5.1 Conversión entre sistemas numéricos</div>
+  <h2>Cada posición vale la base elevada a su lugar</h2>
+  <table style="font-size:26px">
+    <tr><th>Sistema</th><th>Base</th><th>Dígitos</th><th>Pesos (de derecha a izquierda)</th><th>Ejemplo</th></tr>
+    <tr><td>Decimal</td><td>10</td><td>0–9</td><td>1, 10, 100, 1000</td><td>$711_{10}$</td></tr>
+    <tr class="frag"><td>Binario</td><td>2</td><td>0, 1</td><td>1, 2, 4, 8, 16…</td><td>$1011_2=11$</td></tr>
+    <tr class="frag"><td>Octal</td><td>8</td><td>0–7</td><td>1, 8, 64, 512</td><td>$1307_8=711$</td></tr>
+    <tr class="frag"><td>Hexadecimal</td><td>16</td><td>0–9, A–F</td><td>1, 16, 256, 4096</td><td>$\text{2C7}_{16}=711$</td></tr>
+  </table>
+  <p class="frag big">$$N=\sum d_k\,b^k\qquad \text{2C7}_{16}=2\cdot256+12\cdot16+7=711$$</p>
+</section>
+
+<!-- 5 Agrupar -->
+<section class="slide">
+  <div class="kicker">5.1 Atajo: agrupar bits</div>
+  <h2>Un dígito hexadecimal son 4 bits; uno octal, 3</h2>
+  <div class="row">
+    <div class="col card ind">
+      <h3>Binario → hexadecimal</h3>
+      <p class="mono" style="font-size:34px">0110 0010<br><span class="dep">&nbsp;&nbsp;6&nbsp;&nbsp;&nbsp;&nbsp;2</span></p>
+      <p class="frag">$\text{0x62}=6\cdot16+2=$ <b class="dep">98</b> → SpO₂ = 98 %</p>
+    </div>
+    <div class="col card vio" style="border-color:#B392F0">
+      <h3>Binario → octal</h3>
+      <p class="mono" style="font-size:34px">001 100 010<br><span class="dep">&nbsp;1&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;2</span></p>
+      <p class="frag">$142_8=64+32+2=$ <b class="dep">98</b> ✓</p>
+    </div>
+  </div>
+  <p class="frag soft">«0x» antes del número = hexadecimal en C y en Arduino. Se agrupa desde la <b>derecha</b>.</p>
+</section>
+
+<!-- 6 Demo byte -->
+<section class="slide" id="s-byte">
+  <h2>Tócalo: un byte, cinco lecturas</h2>
+  <div id="byte" style="display:flex;gap:12px;justify-content:center"></div>
+  <div class="row" style="gap:30px">
+    <div class="col card" style="flex:1.2">
+      <table style="font-size:25px">
+        <tr><td>Sin signo</td><td><b id="by-u" class="dep"></b></td><td>Hexadecimal</td><td><b id="by-h" class="ind mono"></b></td></tr>
+        <tr><td>Con signo (C2)</td><td><b id="by-s" class="vio"></b></td><td>Octal</td><td><b id="by-o" class="mono"></b></td></tr>
+        <tr><td>BCD</td><td colspan="3"><b id="by-b"></b></td></tr>
+      </table>
+    </div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="bar3"><button class="btn" id="by-not">Invertir bits</button><button class="btn" id="by-inc">Sumar 1</button></div>
+      <div class="bar3"><button class="btn" id="by-shl">Desplazar ← (×2)</button><button class="btn" id="by-shr">Desplazar → (÷2)</button></div>
+      <p class="soft" style="font-size:21px">Reto: forma 98; luego «Invertir» y «Sumar 1». ¿Qué número queda con signo?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Decimal a hexadecimal -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 5.1</div>
+  <h2>De decimal a cualquier base: divide y junta residuos</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:27px;width:auto">
+        <tr><th>División</th><th>Cociente</th><th>Residuo</th></tr>
+        <tr class="frag"><td>711 ÷ 16</td><td>44</td><td class="dep">7</td></tr>
+        <tr class="frag"><td>44 ÷ 16</td><td>2</td><td class="dep">12 = C</td></tr>
+        <tr class="frag"><td>2 ÷ 16</td><td>0</td><td class="dep">2</td></tr>
+      </table>
+      <p class="frag big">$711_{10}=\text{2C7}_{16}$</p>
+    </div>
+    <div class="col card ok frag" style="justify-content:center">
+      <h3>Fracciones: multiplica por 2</h3>
+      <p style="font-size:26px">$0.625\times2=1.25$ → <b class="dep">1</b><br>$0.25\times2=0.5$ → <b class="dep">0</b><br>$0.5\times2=1.0$ → <b class="dep">1</b></p>
+      <p style="font-size:26px">$0.625_{10}=0.101_2$ · $0.1_{10}$ no termina: <span class="mono">0.000110011…</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 BCD -->
+<section class="slide">
+  <div class="kicker">5.1 Código BCD</div>
+  <h2>BCD guarda cada dígito decimal en 4 bits</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:27px">
+        <tr><th>Número</th><th>Binario puro</th><th>BCD</th></tr>
+        <tr><td>98</td><td class="mono">0110 0010</td><td class="mono">1001 1000</td></tr>
+        <tr class="frag"><td>75</td><td class="mono">0100 1011</td><td class="mono">0111 0101</td></tr>
+        <tr class="frag"><td>37</td><td class="mono">0010 0101</td><td class="mono">0011 0111</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>BCD gasta más bits: 1010 a 1111 no se usan.</li>
+        <li class="frag">Ventaja: cada grupo va directo a un display de 7 segmentos.</li>
+        <li class="frag">Por eso los relojes y básculas cuentan en BCD.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Suma binaria -->
+<section class="slide">
+  <div class="kicker">5.2 Operaciones básicas</div>
+  <h2>Sumar en binario: 1 + 1 = 0 y llevo 1</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.2;justify-content:center">
+      <p class="mono" style="font-size:36px;line-height:1.45;text-align:right;padding-right:30px">
+        <span class="frag soft">acarreos&nbsp; 0111 1110&nbsp;</span><br>
+        &nbsp;&nbsp;0101 1011 <span class="soft">&nbsp;(91)</span><br>
+        + 0011 0110 <span class="soft">&nbsp;(54)</span><br>
+        <span class="frag dep">&nbsp;&nbsp;1001 0001 <span class="soft">(145)</span></span></p>
+    </div>
+    <div class="col">
+      <table style="font-size:26px;width:auto">
+        <tr><th>$a+b+c_{in}$</th><th>Suma</th><th>Acarreo</th></tr>
+        <tr><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td></tr>
+        <tr><td>2</td><td>0</td><td>1</td></tr><tr><td>3</td><td>1</td><td>1</td></tr>
+      </table>
+      <p class="frag soft" style="font-size:23px">Esa tabla es el <b>sumador completo</b>: lo armas con compuertas en S15.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Resta y multiplicación -->
+<section class="slide">
+  <div class="kicker">5.2 Operaciones básicas</div>
+  <h2>Restar con préstamo; multiplicar es desplazar y sumar</h2>
+  <div class="row">
+    <div class="col card ind">
+      <h3>Resta: $12-5$</h3>
+      <p class="mono" style="font-size:32px;text-align:right;padding-right:20px">&nbsp;&nbsp;1100<br>− 0101<br><span class="frag dep">&nbsp;&nbsp;0111</span></p>
+      <p class="frag" style="font-size:24px">0 − 1: pide prestado 2 a la columna siguiente → $= 7$ ✓</p>
+    </div>
+    <div class="col card ok">
+      <h3>Multiplicación: $13\times5$</h3>
+      <p class="mono" style="font-size:30px;text-align:right;padding-right:20px">&nbsp;&nbsp;&nbsp;&nbsp;1101 <span class="soft">×1</span><br>&nbsp;&nbsp;000000 <span class="soft">×0, ←1</span><br>+ 110100 <span class="soft">×1, ←2</span><br><span class="frag dep">&nbsp;1000001</span></p>
+      <p class="frag" style="font-size:24px">$64+1=65$ ✓ · Desplazar a la izquierda = ×2</p>
+    </div>
+  </div>
+  <p class="frag soft">En hexadecimal igual: $\text{0x3A}+\text{0x2F}=\text{0x69}$ ($58+47=105$). Si una columna pasa de 15, llevas 1.</p>
+</section>
+
+<!-- 11 Cuadernillo 5.1-5.2 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 5.1 y 5.2</div>
+  <h2>Ejercicios de conversión y operaciones</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Tabla: 6 números en las 4 bases y en BCD</li>
+      <li>Fracciones binarias de 4 bits</li>
+      <li>Sumas y restas de 8 bits con acarreos</li>
+      <li>Lecturas hexadecimales de sensores</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué los programadores escriben en hexadecimal y no en binario, si la máquina usa binario?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · 5.3 binario con signo -->
+<!-- 12 Tres representaciones -->
+<section class="slide">
+  <div class="kicker">5.3 Binarios enteros con signo</div>
+  <h2>Tres formas de escribir $-3$ en 4 bits</h2>
+  <table style="font-size:26px">
+    <tr><th>Representación</th><th>Regla</th><th>$-3$</th><th>Rango con 4 bits</th></tr>
+    <tr class="frag"><td>Signo y magnitud</td><td>bit 3 = signo</td><td class="mono">1011</td><td>−7 a 7 (dos ceros)</td></tr>
+    <tr class="frag"><td>Complemento a 1</td><td>invertir todos los bits</td><td class="mono">1100</td><td>−7 a 7 (dos ceros)</td></tr>
+    <tr class="frag"><td class="ok">Complemento a 2</td><td>invertir y sumar 1</td><td class="mono dep">1101</td><td class="ok">−8 a 7 (un cero)</td></tr>
+  </table>
+  <ul style="font-size:26px">
+    <li class="frag">C2: el bit de la izquierda <b>pesa negativo</b>: $1101=-8+4+1=-3$.</li>
+    <li class="frag">Con $n$ bits: de $-2^{n-1}$ a $2^{n-1}-1$. 8 bits: −128 a 127.</li>
+  </ul>
+</section>
+
+<!-- 13 Ejemplo -45 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 5.3</div>
+  <h2>$-45$ en complemento a 2 de 8 bits</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $+45=$ <span class="mono">0010 1101</span></p>
+      <p class="frag">2. Invertir: <span class="mono">1101 0010</span></p>
+      <p class="frag">3. Sumar 1: <span class="mono dep">1101 0011</span> = <b class="dep">0xD3</b></p>
+      <p class="frag">4. Comprueba: $-128+64+16+2+1=-45$ ✓</p>
+    </div>
+    <div class="col card vio frag" style="flex:.8;justify-content:center;border-color:#B392F0">
+      <h3>Atajo</h3>
+      <p style="font-size:26px">Copia de derecha a izquierda hasta el primer 1 (inclusive); invierte el resto.</p>
+      <p class="mono" style="font-size:28px">0010 110<b class="dep">1</b> → 1101 001<b class="dep">1</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Demo rueda C2 -->
+<section class="slide" id="s-wheel">
+  <h2>Muévelo: la rueda del complemento a 2</h2>
+  <div class="row">
+    <div class="col" style="flex:1.25"><canvas id="cv-wh" width="700" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$A$ <input id="wh-a" type="range" min="-8" max="7" value="5"><b id="wh-av"></b></div>
+      <div class="ctrl">$B$ <input id="wh-b" type="range" min="-8" max="7" value="4"><b id="wh-bv"></b></div>
+      <p class="mono" style="font-size:26px;line-height:1.5" id="wh-sum"></p>
+      <p style="font-size:25px" id="wh-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Resta con C2 -->
+<section class="slide">
+  <div class="kicker">5.3 Aritmética con signo</div>
+  <h2>Restar es sumar el complemento a 2</h2>
+  <div class="row">
+    <div class="col card ok"><h3>$7-5=7+(-5)$</h3>
+      <p class="mono" style="font-size:30px">&nbsp;&nbsp;0111<br>+ 1011<br><span class="frag">&nbsp;<s class="soft">1</s>0010</span></p>
+      <p class="frag" style="font-size:24px">Se descarta el acarreo final: <b class="dep">+2</b> ✓</p></div>
+    <div class="col card ok"><h3>$5-7=5+(-7)$</h3>
+      <p class="mono" style="font-size:30px">&nbsp;&nbsp;0101<br>+ 1001<br><span class="frag">&nbsp;&nbsp;1110</span></p>
+      <p class="frag" style="font-size:24px">$1110=-8+4+2=$ <b class="dep">−2</b> ✓</p></div>
+    <div class="col card acc"><h3>$5+4$ (desborde)</h3>
+      <p class="mono" style="font-size:30px">&nbsp;&nbsp;0101<br>+ 0100<br><span class="frag">&nbsp;&nbsp;1001</span></p>
+      <p class="frag" style="font-size:24px">Da <b class="acc">−7</b>: 9 no cabe en 4 bits con signo.</p></div>
+  </div>
+  <p class="frag">Desborde: dos sumandos del mismo signo dan un resultado de signo contrario ($C_4\oplus C_3=1$).</p>
+</section>
+
+<!-- 16 Aplicación sensor -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · el termómetro del monitor</div>
+  <h2>Un sensor digital entrega la temperatura en C2</h2>
+  <p>12 bits con signo; cada escalón vale 0.0625 °C. Lee las líneas del gancho.</p>
+  <div class="row">
+    <div class="col card dep">
+      <p class="frag">1. <span class="mono">0x258</span> $=2\cdot256+5\cdot16+8=600$</p>
+      <p class="frag">2. Bit 11 = 0 → positivo</p>
+      <p class="frag">3. $600\times0.0625=$ <b class="dep">37.5 °C</b>: sin fiebre</p>
+    </div>
+    <div class="col card ind">
+      <p class="frag">1. <span class="mono">0xF5E</span> = <span class="mono">1111 0101 1110</span></p>
+      <p class="frag">2. Bit 11 = 1 → negativo: $3934-4096=-162$</p>
+      <p class="frag">3. $-162\times0.0625=$ <b class="ind">−10.125 °C</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Cuadernillo 5.3 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 5.3</div>
+  <h2>Complemento a 2, rango y desborde</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Escribir negativos en C2 de 4, 8 y 12 bits</li>
+      <li>Sumas y restas con signo; marcar el desborde</li>
+      <li>Rango de un registro de $n$ bits</li>
+      <li>Decodificar lecturas de un sensor en C2</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué el C2 permite usar el <b>mismo circuito</b> para sumar y para restar?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 40 min · puente F y 6.1 compuertas y familias -->
+<!-- 18 Puente F -->
+<section class="slide">
+  <div class="kicker">Puente F · Del BJT interruptor al inversor</div>
+  <h2>El interruptor de S6 ya era una compuerta NOT</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 620 460" width="620" height="460">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M60 250 H150 M250 250 H330 M380 210 V160 M380 60 V40 H200 M380 290 V400 M380 185 H520"/></g>
+      <rect x="150" y="232" width="100" height="36" rx="6" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="200" y="300" fill="#4CC9F0" font-size="22" text-anchor="middle">R_B 10 k</text>
+      <rect x="362" y="60" width="36" height="100" rx="6" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="410" y="118" fill="#EF476F" font-size="22">R_C 1 k</text>
+      <circle cx="370" cy="250" r="48" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/>
+      <path d="M342 222 V278 M342 236 L380 210 M342 264 L380 290" stroke="#e9ebf2" stroke-width="4" fill="none"/>
+      <text x="150" y="34" fill="#EF476F" font-size="24">+5 V</text>
+      <text x="20" y="240" fill="#4CC9F0" font-size="26">A</text>
+      <text x="530" y="194" fill="#FFD166" font-size="26">Y</text>
+      <path d="M360 400 H400 M366 410 H394 M374 420 H386" stroke="#9aa0b4" stroke-width="3"/>
+    </svg></div>
+    <div class="col">
+      <table style="font-size:26px">
+        <tr><th>A</th><th>Transistor</th><th>Y</th></tr>
+        <tr class="frag"><td>0 V</td><td>corte</td><td class="dep">5 V → 1</td></tr>
+        <tr class="frag"><td>5 V</td><td>saturación</td><td class="dep">0.2 V → 0</td></tr>
+      </table>
+      <p class="frag" style="font-size:25px">$I_B=4.3/10\text{ k}=0.43$ mA; $I_{C,sat}=4.8$ mA → basta $\beta\ge 11$.</p>
+      <p class="frag big ok">$Y=\overline{A}$</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Demo inversor BJT -->
+<section class="slide">
+  <h2>Muévelo: la curva de transferencia del inversor con BJT</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-inv" width="860" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$V_A$ <input id="inv-v" type="range" min="0" max="500" value="100"><b id="inv-vv"></b></div>
+      <div class="ctrl">$R_B$ <input id="inv-r" type="range" min="0" max="6" value="3"><b id="inv-rv"></b></div>
+      <p style="font-size:24px">Región: <b id="inv-reg"></b></p>
+      <p style="font-size:24px">$V_Y$ = <b id="inv-y" class="dep"></b> → <b id="inv-l"></b></p>
+      <p class="soft" style="font-size:20px">β = 100, $R_C$ = 1 kΩ. Bandas: lo que la <b>siguiente</b> compuerta TTL lee.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Compuertas básicas -->
+<section class="slide">
+  <div class="kicker">6.1 Compuertas básicas</div>
+  <h2>Seis compuertas, seis tablas de verdad</h2>
+  <table class="tt" style="font-size:26px">
+    <tr><th>A</th><th>B</th><th>AND $AB$</th><th>OR $A+B$</th><th>NAND $\overline{AB}$</th><th>NOR $\overline{A+B}$</th><th>XOR $A\oplus B$</th><th>NOT $\overline{A}$</th></tr>
+    <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+    <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+    <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+    <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+  </table>
+  <ul style="font-size:25px">
+    <li class="frag">AND: «todas en 1». OR: «al menos una en 1». XOR: «son distintas».</li>
+    <li class="frag">NAND y NOR son <b>universales</b>: con una sola de ellas armas cualquier circuito.</li>
+  </ul>
+</section>
+
+<!-- 21 Demo compuertas -->
+<section class="slide" id="s-gate">
+  <h2>Tócalo: elige la compuerta y mueve las entradas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3;gap:14px">
+      <div class="bar3" id="g-sel"></div>
+      <svg id="sv-gate" viewBox="0 0 720 360" width="720" height="360"></svg>
+      <div class="bar3"><button class="btn" id="g-a">A = 0</button><button class="btn" id="g-b">B = 0</button></div>
+    </div>
+    <div class="col card" style="justify-content:center">
+      <table class="tt" id="g-tab" style="font-size:26px"></table>
+      <p style="font-size:25px">Expresión: <b id="g-expr" class="ind"></b></p>
+      <p style="font-size:22px" class="soft" id="g-chip"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Familias -->
+<section class="slide">
+  <div class="kicker">6.1 Familias lógicas (solo niveles y conexión)</div>
+  <h2>TTL y CMOS leen distinto el mismo voltaje</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3">
+      <table style="font-size:25px">
+        <tr><th>A 5 V</th><th>74LS (TTL)</th><th>74HC (CMOS)</th></tr>
+        <tr><td>$V_{IH}$ mín / $V_{IL}$ máx</td><td>2.0 / 0.8 V</td><td>3.5 / 1.0 V</td></tr>
+        <tr><td>$V_{OH}$ mín / $V_{OL}$ máx</td><td>2.7 / 0.5 V</td><td>4.9 / 0.1 V</td></tr>
+        <tr class="frag"><td>Margen de ruido alto / bajo</td><td class="acc">0.7 / 0.3 V</td><td class="ok">1.4 / 0.9 V</td></tr>
+        <tr class="frag"><td>Entrada «al aire»</td><td>se lee 1 (con ruido)</td><td class="acc">indefinida: ¡nunca!</td></tr>
+        <tr class="frag"><td>Consumo en reposo</td><td>mA por chip</td><td class="ok">µA por chip</td></tr>
+      </table>
+    </div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center">
+      <h3>Márgenes de ruido</h3>
+      <p style="font-size:25px">$NM_H=V_{OH}-V_{IH}$<br>$NM_L=V_{IL}-V_{OL}$</p>
+      <p style="font-size:23px">L, H y S están descontinuadas; hoy se compran LS y HC.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 Reglas de conexión -->
+<section class="slide">
+  <div class="kicker">6.1 Reglas de conexión</div>
+  <h2>Antes de conectar dos chips, compara sus niveles</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">HC → LS</span><p style="font-size:25px">$V_{OH}=4.9\ge2.0$ y $V_{OL}=0.1\le0.8$: <b>funciona</b>.</p></div>
+    <div class="col card acc"><span class="tag acc">LS → HC</span><p style="font-size:25px">$V_{OH}=2.7<3.5$: el 1 puede leerse mal. Usa <b>74HCT</b> o pull-up.</p></div>
+    <div class="col card ind"><span class="tag ind">Entradas sin usar</span><p style="font-size:25px">A 5 V o a GND, nunca al aire (en CMOS, obligatorio).</p></div>
+  </div>
+  <p class="frag">No mezcles familias en un mismo diseño si no hace falta: en el laboratorio usamos <b>74LS</b>.</p>
+</section>
+
+<!-- 24 Ejemplo pull-down -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · la entrada del 74LS con un interruptor</div>
+  <h2>¿Por qué 470 Ω y no 10 kΩ para el pull-down?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Una entrada LS en 0 <b>entrega</b> hasta $I_{IL}=0.4$ mA.</p>
+      <p class="frag">2. Con 470 Ω: $0.4\text{ mA}\times470=$ <b class="ok">0.19 V</b> &lt; 0.8 V → lee 0</p>
+      <p class="frag">3. Con 10 kΩ: $0.4\text{ mA}\times10\text{ k}=$ <b class="acc">4 V</b> → lee 1</p>
+      <p class="frag">4. Interruptor cerrado: $5/470=$ <b class="dep">10.6 mA</b> por entrada (53 mW, ¼ W sobra)</p>
+    </div>
+    <div class="col card dep frag" style="flex:.75;justify-content:center">
+      <h3>Y la salida al LED</h3>
+      <p style="font-size:24px">Una salida LS solo garantiza 0.4 mA en alto.</p>
+      <p style="font-size:24px">LED + 1 kΩ a GND: ≈ <b class="dep">1.2 mA</b> (se ve tenue y $V_{OH}$ baja).</p>
+      <p style="font-size:24px">Con 74HC: LED + 330 Ω ≈ <b class="dep">6.7 mA</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 25 Cuadernillo 6.1 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · puente F y 6.1</div>
+  <h2>Tablas de estado y niveles lógicos</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Tablas de estado de las 6 compuertas</li>
+      <li>Inversor con BJT: $R_B$ mínima para saturar</li>
+      <li>Márgenes de ruido y compatibilidad LS/HC</li>
+      <li>Pull-down máximo para una entrada LS</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>Si una compuerta NAND es «universal», ¿cómo haces un NOT con ella?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · ejercicios y cierre -->
+<!-- 26 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>$\text{0xB7}$ en decimal y en binario. <span class="reveal" data-a="183 = 1011 0111">ver</span></li>
+    <li>200 en hexadecimal y en octal. <span class="reveal" data-a="0xC8 = 310₈">ver</span></li>
+    <li>$-20$ en C2 de 8 bits. <span class="reveal" data-a="1110 1100 = 0xEC">ver</span></li>
+    <li>$0110+0111$ en 4 bits con signo. ¿Hay desborde? <span class="reveal" data-a="1101 = −3: sí (13 no cabe)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 27 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li><span class="mono">1101 0110</span> en C2 de 8 bits: ¿qué número es? <span class="reveal" data-a="214 − 256 = −42">ver</span></li>
+    <li>75 en BCD y en binario puro. <span class="reveal" data-a="0111 0101 y 100 1011">ver</span></li>
+    <li>NAND con $A=B=1$; NOR con $A=B=0$. <span class="reveal" data-a="0 y 1">ver</span></li>
+    <li>Pull-down de 2.2 kΩ en una entrada LS: ¿lee 0? <span class="reveal" data-a="0.88 V > 0.8 V: no está garantizado">ver</span></li>
+  </ol>
+</section>
+
+<!-- 28 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Hexadecimal = grupos de 4 bits; octal = grupos de 3.</li>
+    <li class="frag">C2: invertir y sumar 1; restar es sumar el C2.</li>
+    <li class="frag">Desborde: mismo signo en las entradas, otro en la salida.</li>
+    <li class="frag">El BJT en corte/saturación es un NOT; con más transistores, todas las compuertas.</li>
+    <li class="frag">LS y HC: compara $V_{OH}$ con $V_{IH}$ antes de conectar.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:14px"><p><b>Próxima semana:</b> álgebra booleana, Karnaugh y el sumador de 4 bits. Trae 74LS283, 74LS86 y tus 74LS00/08/32.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N13a -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N13a (sub. P12; P10 oficial)</div>
+  <h2>N13a · Compuertas y familias lógicas</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Obtener la <b>tabla de verdad</b> de seis compuertas 74LS con DIP-switch y LED, y <b>medir</b> sus niveles: $V_{OH}$, $V_{OL}$ y el umbral de conmutación.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz + revisión de la simulación</td></tr>
+        <tr><td>0:15–0:50</td><td>Tablas de verdad de 6 chips</td></tr>
+        <tr><td>0:50–1:15</td><td>Niveles con el multímetro y umbral</td></tr>
+        <tr><td>1:15–1:45</td><td>Reto + conversiones y C2 por parejas</td></tr>
+        <tr><td>1:45–2:00</td><td>Cierre: calculado / simulado / medido</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Pinouts -->
+<section class="slide" id="s-pin">
+  <div class="kicker">Concepto para la práctica · leer el pinout</div>
+  <h2>Tócalo: mismo encapsulado, distinto orden de pines</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg id="sv-pin" viewBox="0 0 720 500" width="720" height="500"></svg></div>
+    <div class="col" style="gap:14px">
+      <div class="bar3" id="pin-sel"></div>
+      <p style="font-size:24px" id="pin-desc"></p>
+      <ul style="font-size:23px">
+        <li>Muesca arriba: pin 1 a su izquierda, se cuenta en «U».</li>
+        <li><span class="acc">14 = +5 V</span>, <span class="ok">7 = GND</span> en todos.</li>
+        <li>El <b>74LS02</b> tiene las salidas primero: ¡revísalo!</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montaje -->
+<section class="slide">
+  <div class="kicker">Montaje 1 · 0:15–0:50</div>
+  <h2>DIP-switch con pull-down a la entrada, LED a la salida</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 680 470" width="680" height="470">
+      <g stroke="#9aa0b4" stroke-width="3" fill="none">
+        <path d="M40 40 H600"/><path d="M40 440 H600"/>
+        <path d="M120 40 V90 M120 150 V200 H300 M120 200 V280 M120 340 V440"/>
+        <path d="M200 40 V110 M200 170 V240 H300 M200 240 V300 M200 360 V440"/>
+        <path d="M440 220 H520 V260 M520 320 V340 M520 400 V440"/>
+      </g>
+      <text x="610" y="48" fill="#EF476F" font-size="22">+5 V</text><text x="610" y="448" fill="#06D6A0" font-size="22">GND</text>
+      <g fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"><rect x="104" y="90" width="32" height="60" rx="6"/><rect x="184" y="110" width="32" height="60" rx="6"/></g>
+      <text x="70" y="128" fill="#4CC9F0" font-size="20">S1</text><text x="225" y="148" fill="#4CC9F0" font-size="20">S2</text>
+      <g fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"><rect x="104" y="280" width="32" height="60" rx="6"/><rect x="184" y="300" width="32" height="60" rx="6"/></g>
+      <text x="40" y="318" fill="#e9ebf2" font-size="20">470</text><text x="225" y="338" fill="#e9ebf2" font-size="20">470</text>
+      <path d="M300 180 V260 H360 A40 40 0 0 0 360 180 Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/>
+      <text x="335" y="228" fill="#B392F0" font-size="18">74LS</text>
+      <text x="260" y="192" fill="#4CC9F0" font-size="20">A</text><text x="260" y="262" fill="#4CC9F0" font-size="20">B</text>
+      <text x="450" y="210" fill="#FFD166" font-size="20">Y</text>
+      <rect x="504" y="260" width="32" height="60" rx="6" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="545" y="298" fill="#e9ebf2" font-size="20">1 k</text>
+      <path d="M500 340 H540 L520 380 Z M500 384 H540" fill="#FFD16633" stroke="#FFD166" stroke-width="3"/><text x="550" y="372" fill="#FFD166" font-size="20">LED</text>
+    </svg></div>
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.5;padding-left:32px">
+        <li>Fuente en 5.0 V, límite 100 mA, apagada.</li>
+        <li>Chip sobre el canal; pin 14 a +5 V y pin 7 a GND.</li>
+        <li>S1 → A y S2 → B, cada una con 470 Ω a GND.</li>
+        <li>Salida → 1 kΩ → LED → GND.</li>
+        <li>Recorre 00, 01, 10, 11 y anota el LED; cambia de chip.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Resultados esperados tablas -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados (1)</div>
+  <h2>Tabla de verdad de N13a: llénala chip por chip</h2>
+  <table class="tt" style="font-size:25px">
+    <tr><th>S1 (A)</th><th>S2 (B)</th><th>74LS08</th><th>74LS32</th><th>74LS00</th><th>74LS02</th><th>74LS86</th><th>74LS04 ($\overline{A}$)</th></tr>
+    <tr><td>0</td><td>0</td><td>○</td><td>○</td><td>●</td><td>●</td><td>○</td><td>●</td></tr>
+    <tr><td>0</td><td>1</td><td>○</td><td>●</td><td>●</td><td>○</td><td>●</td><td>●</td></tr>
+    <tr><td>1</td><td>0</td><td>○</td><td>●</td><td>●</td><td>○</td><td>●</td><td>○</td></tr>
+    <tr><td>1</td><td>1</td><td>●</td><td>●</td><td>○</td><td>○</td><td>○</td><td>○</td></tr>
+  </table>
+  <p class="soft" style="font-size:23px">● LED encendido (1) · ○ apagado (0). Prueba las 4 compuertas de cada chip: una puede venir dañada.</p>
+</section>
+
+<!-- L5 Niveles -->
+<section class="slide">
+  <div class="kicker">Montaje 2 · 0:50–1:15 · niveles medidos</div>
+  <h2>El multímetro dice cuánto vale un «1» y un «0»</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.5;padding-left:32px">
+        <li>74LS04: mide $V_{OH}$ sin carga y con LED + 1 kΩ.</li>
+        <li>Mide $V_{OL}$ con la entrada en 5 V.</li>
+        <li>Entrada al aire: mide la salida (¿qué lee?).</li>
+        <li>Potenciómetro de 10 kΩ a la entrada: súbelo despacio y anota $V_{in}$ cuando la salida cambia.</li>
+      </ol>
+    </div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>Magnitud</th><th>Esperado</th><th>Medido</th></tr>
+        <tr><td>$V_{OH}$ sin carga</td><td>≈ 3.4 V (mín. 2.7)</td><td></td></tr>
+        <tr><td>$V_{OH}$ con LED</td><td>≈ 3.0 V</td><td></td></tr>
+        <tr><td>$V_{OL}$</td><td>≈ 0.1–0.3 V (máx. 0.5)</td><td></td></tr>
+        <tr><td>Entrada al aire</td><td>lee 1 → salida ≈ 0.2 V</td><td></td></tr>
+        <tr><td>Umbral 74LS04</td><td>≈ 1.2–1.4 V</td><td></td></tr>
+        <tr><td>Umbral 74HC04 (opcional)</td><td>≈ 2.5 V</td><td></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Errores y seguridad -->
+<section class="slide">
+  <div class="kicker">Errores comunes y seguridad</div>
+  <h2>Casi todas las fallas de lógica son de cableado</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:23px">
+      <li>Olvidar pin 14 y pin 7: nada funciona</li><li>Usar el pinout del 74LS00 en el 74LS02</li><li>Entrada sin pull-down: «siempre 1»</li><li>LED sin resistencia o al revés</li></ul></div>
+    <div class="col card ind"><h3>Seguridad del chip</h3><ul style="font-size:23px">
+      <li>Nunca más de 5.5 V en $V_{CC}$</li><li>No unas dos salidas entre sí</li><li>Cambia chips con la fuente apagada</li><li>Si el chip quema al tacto: apaga y revisa</li></ul></div>
+  </div>
+</section>
+
+<!-- L7 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación previa (casa) · enlace en el reporte</div>
+  <h2>Ábrelo en Falstad y en Tinkercad antes del laboratorio</h2>
+  <div class="row">
+    <div class="col">
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%200.000005%2010.20027730826997%2050%205%2050%0Ar%20240%20224%20320%20224%200%2010000%0At%20320%20224%20368%20224%200%201%200.6%200.6%20100%0Ar%20368%20208%20368%20112%200%201000%0Aw%20368%20240%20368%20288%200%0AL%20240%20224%20192%20224%200%201%20false%205%200%0AR%20368%20112%20320%20112%200%200%2040%205%200%200%200.5%0AM%20368%20208%20448%20208%200%202.5%0Ag%20368%20288%20368%20320%200%0Ax%20200%20260%20330%20266%200%2018%20R_B%2010%20k%0Ax%20390%20160%20500%20166%200%2018%20R_C%201%20k%0Ax%20120%20190%20230%20196%200%2018%20entrada%20A%0Ax%20420%20190%20560%20196%200%2018%20salida%20Y%20%3D%20A%20negada%0A" target="_blank"><b>N13a-a</b> · Inversor con BJT (puente F): $R_B=10$ k, $R_C=1$ k</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%200.000005%2010.20027730826997%2050%205%2050%0AL%20128%2032%2064%2032%200%201%20false%205%200%0AL%20160%20560%2096%20560%200%200%20false%205%200%0Ax%2040%2020%20100%2026%200%2020%20A%0Ax%2072%20600%20132%20606%200%2020%20B%0A150%20224%2080%20320%2080%200%202%200%205%0Aw%20128%2032%20128%2064%200%0Aw%20128%2064%20224%2064%200%0Aw%20160%2096%20224%2096%200%0AM%20320%2080%20384%2080%200%202.5%0Ax%20400%2086%20560%2092%200%2018%20AND%2074LS08%0A152%20224%20168%20320%20168%200%202%200%205%0Aw%20128%2064%20128%20152%200%0Aw%20128%20152%20224%20152%200%0Aw%20160%20184%20224%20184%200%0AM%20320%20168%20384%20168%200%202.5%0Ax%20400%20174%20560%20180%200%2018%20OR%2074LS32%0A151%20224%20256%20320%20256%200%202%200%205%0Aw%20128%20152%20128%20240%200%0Aw%20128%20240%20224%20240%200%0Aw%20160%20272%20224%20272%200%0AM%20320%20256%20384%20256%200%202.5%0Ax%20400%20262%20560%20268%200%2018%20NAND%2074LS00%0A153%20224%20344%20320%20344%200%202%200%205%0Aw%20128%20240%20128%20328%200%0Aw%20128%20328%20224%20328%200%0Aw%20160%20360%20224%20360%200%0AM%20320%20344%20384%20344%200%202.5%0Ax%20400%20350%20560%20356%200%2018%20NOR%2074LS02%0A154%20224%20432%20320%20432%200%202%200%205%0Aw%20128%20328%20128%20416%200%0Aw%20128%20416%20224%20416%200%0Aw%20160%20448%20224%20448%200%0AM%20320%20432%20384%20432%200%202.5%0Ax%20400%20438%20560%20444%200%2018%20XOR%2074LS86%0Aw%20160%20560%20160%20448%200%0Aw%20160%20448%20160%20360%200%0Aw%20160%20360%20160%20272%200%0Aw%20160%20272%20160%20184%200%0Aw%20160%20184%20160%2096%200%0Aw%20128%20416%20128%20512%200%0AI%20128%20512%20320%20512%200%200.5%205%0AM%20320%20512%20384%20512%200%202.5%0Ax%20400%20518%20560%20524%200%2018%20NOT%20A%2074LS04%0A" target="_blank"><b>N13a-b</b> · Seis compuertas con las mismas entradas A y B</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?startCircuit=ttlinverter.txt" target="_blank"><b>Ejemplo de Falstad</b> · Inversor TTL por dentro</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/gFepwMyE9JY/editel" target="_blank"><b>Tinkercad</b> · «COMPUERTAS LÓGICAS»: DIP-switch, 74HCxx y LEDs</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/4Dq7czpIepj/editel" target="_blank"><b>Tinkercad</b> · «Amazing Curcan-Hillar»: 74HC00/04/08/32 por cablear</a>
+    </div>
+    <div class="col card ind" style="flex:.5;justify-content:center">
+      <ul style="font-size:22px">
+        <li>En N13a-a cambia $R_B$ a 100 k: ¿satura?</li>
+        <li>En N13a-b llena la tabla con las 4 combinaciones.</li>
+        <li>En Tinkercad agrega un multímetro a la salida.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L8 Reto y entrega -->
+<section class="slide">
+  <div class="kicker">Hora extendida · 1:15–1:45 y entrega</div>
+  <h2>Reto, ejercicios por parejas y entregable</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Reto</h3><ul style="font-size:23px">
+      <li>Haz un NOT, un AND y un OR solo con NAND (74LS00)</li>
+      <li>Comprueba sus tablas con el LED</li></ul></div>
+    <div class="col card ind"><h3>Por parejas</h3><ul style="font-size:23px">
+      <li>Uno dicta un número de −128 a 127; el otro lo escribe en C2 y hex</li>
+      <li>Cambien de rol: 5 números cada uno</li></ul></div>
+    <div class="col card ok"><h3>Entregable</h3><ul style="font-size:23px">
+      <li>Reporte N13a: tablas, niveles y umbrales</li>
+      <li>Enlaces de Falstad y Tinkercad</li>
+      <li>ABI: borrador del artículo</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+
+// --- Byte con cinco lecturas
+(function(){
+  const box=$('byte');let v=0;const els=[];
+  for(let k=7;k>=0;k--){const d=document.createElement('div');d.className='bitbox';
+    d.innerHTML=`<div class="v">0</div><div class="w">${k===7?'−128 / 128':2**k}</div>`;
+    d.onclick=()=>{v^=(1<<k);upd();};box.appendChild(d);els[k]=d;}
+  function upd(){
+    v&=255;for(let k=0;k<8;k++){const on=(v>>k)&1;els[k].firstChild.textContent=on;els[k].style.borderColor=on?(k===7?C.vio:C.ind):C.line;els[k].style.boxShadow=on?'0 0 18px '+(k===7?C.vio:C.ind)+'66':'none';}
+    $('by-u').textContent=v;$('by-s').textContent=v>127?v-256:v;
+    $('by-h').textContent='0x'+v.toString(16).toUpperCase().padStart(2,'0');$('by-o').textContent=v.toString(8)+'₈';
+    const hi=v>>4,lo=v&15;$('by-b').innerHTML=(hi<10&&lo<10)?`<span class="ok">válido: ${hi}${lo}</span>`:`<span class="acc">no es BCD (un grupo vale más de 9)</span>`;
+  }
+  $('by-not').onclick=()=>{v=(~v)&255;upd();};$('by-inc').onclick=()=>{v=(v+1)&255;upd();};
+  $('by-shl').onclick=()=>{v=(v<<1)&255;upd();};$('by-shr').onclick=()=>{v=v>>1;upd();};
+  v=0x62;upd();
+})();
+
+// --- Rueda de complemento a 2
+(function(){
+  const cv=$('cv-wh'),g=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2,cy=H/2-18,R=200;
+  const bits=x=>((x+16)%16).toString(2).padStart(4,'0');
+  const ang=x=>-Math.PI/2+((x+16)%16)*2*Math.PI/16;
+  function draw(){
+    const a=+$('wh-a').value,b=+$('wh-b').value,s=a+b,ov=s>7||s<-8,w=((s+8)%16+16)%16-8;
+    $('wh-av').textContent=a+' = '+bits(a);$('wh-bv').textContent=b+' = '+bits(b);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.line;g.lineWidth=26;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+    // frontera 7 | -8
+    const f=ang(7.5);g.strokeStyle=C.acc;g.lineWidth=4;g.beginPath();g.moveTo(cx+(R-40)*Math.cos(f),cy+(R-40)*Math.sin(f));g.lineTo(cx+(R+40)*Math.cos(f),cy+(R+40)*Math.sin(f));g.stroke();
+    // arco de la suma
+    if(b!==0){g.strokeStyle=ov?C.acc:C.ok;g.lineWidth=12;g.beginPath();const a0=ang(a),st=b*2*Math.PI/16;g.arc(cx,cy,R,a0,a0+st,b<0);g.stroke();}
+    g.font='18px Inter,sans-serif';g.textAlign='center';
+    for(let x=-8;x<8;x++){const t=ang(x),px=cx+R*Math.cos(t),py=cy+R*Math.sin(t);
+      const col=x===w?(ov?C.acc:C.dep):x===a?C.ind:C.soft;
+      g.fillStyle=x===a||x===w?col:C.panel;g.beginPath();g.arc(px,py,17,0,7);g.fill();g.strokeStyle=col;g.lineWidth=2;g.stroke();
+      g.fillStyle=x===a||x===w?C.bg:C.txt;g.font='bold 16px Inter,sans-serif';g.fillText(x,px,py+6);
+      const lx=cx+(R-62)*Math.cos(t),ly=cy+(R-62)*Math.sin(t);g.fillStyle=C.soft;g.font='16px monospace';g.fillText(bits(x),lx,ly+5);}
+    g.fillStyle=C.acc;g.font='18px Inter,sans-serif';g.fillText('entre 7 y −8 se desborda',cx,cy+R+52);
+    g.fillStyle=C.txt;g.font='bold 40px Inter,sans-serif';g.fillText(a+' + '+(b<0?'('+b+')':b),cx,cy-8);
+    g.fillStyle=ov?C.acc:C.dep;g.fillText('= '+w,cx,cy+44);
+    const ua=(a+16)%16,ub=(b+16)%16,c3=((ua&7)+(ub&7))>>3,c4=(ua+ub)>>4;
+    $('wh-sum').innerHTML=`&nbsp;&nbsp;${bits(a)}<br>+ ${bits(b)}<br>= <b class="${ov?'acc':'dep'}">${c4}${bits(w)}</b><br><span class="soft" style="font-size:21px">C4 = ${c4}, C3 = ${c3}</span>`;
+    $('wh-msg').innerHTML=ov?`<span class="acc">Desborde: ${s} no cabe en 4 bits (−8 a 7)</span>`:`<span class="ok">Correcto: ${s}</span>`;
+  }
+  ['wh-a','wh-b'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Inversor con BJT
+(function(){
+  const cv=$('cv-inv'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=70;
+  const RB=[1,2.2,4.7,10,22,47,100];
+  const X=v=>m+v/5*(W-1.5*m),Y=v=>H-m-v/5.2*(H-1.6*m);
+  function vy(v,rb){const ib=v>0.7?(v-0.7)/rb:0,ic=Math.min(100*ib,4.8);return Math.max(0.2,5-ic);}
+  function draw(){
+    const v=$('inv-v').value/100,rb=RB[$('inv-r').value];
+    $('inv-vv').textContent=v.toFixed(2)+' V';$('inv-rv').textContent=rb+' kΩ';
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.fillStyle=C.ok+'22';g.fillRect(X(0),Y(5.2),X(5)-X(0),Y(2)-Y(5.2));
+    g.fillStyle=C.acc+'22';g.fillRect(X(0),Y(2),X(5)-X(0),Y(0.8)-Y(2));
+    g.fillStyle=C.ind+'22';g.fillRect(X(0),Y(0.8),X(5)-X(0),Y(0)-Y(0.8));
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(5.2));g.lineTo(X(0),Y(0));g.lineTo(X(5),Y(0));g.stroke();
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.textAlign='left';
+    for(let k=0;k<=5;k++){g.fillText(k,X(k)-5,Y(0)+24);g.fillText(k,X(0)-24,Y(k)+6);}
+    g.fillText('V_A (V)',X(5)-70,Y(0)+50);g.fillText('V_Y (V)',X(0)-60,Y(5.2)-12);
+    g.fillStyle=C.ok;g.fillText('se lee 1 (≥ 2.0 V)',X(3.2),Y(4.6));g.fillStyle=C.acc;g.fillText('prohibida',X(3.2),Y(1.45));g.fillStyle=C.ind;g.fillText('se lee 0 (≤ 0.8 V)',X(3.2),Y(0.45));
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();for(let p=0;p<=500;p++){const x=p/100;p?g.lineTo(X(x),Y(vy(x,rb))):g.moveTo(X(x),Y(vy(x,rb)));}g.stroke();
+    const y=vy(v,rb);g.fillStyle=C.txt;g.beginPath();g.arc(X(v),Y(y),9,0,7);g.fill();
+    const ib=v>0.7?(v-0.7)/rb:0,reg=v<=0.7?['corte',C.ind]:100*ib>=4.8?['saturación',C.ok]:['activa',C.acc];
+    $('inv-reg').textContent=reg[0];$('inv-reg').style.color=reg[1];
+    $('inv-y').textContent=y.toFixed(2)+' V';
+    const l=y>=2?['1',C.ok]:y<=0.8?['0',C.ind]:['¿? (prohibida)',C.acc];$('inv-l').textContent=l[0];$('inv-l').style.color=l[1];
+  }
+  ['inv-v','inv-r'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Compuertas interactivas
+(function(){
+  const G={AND:[(a,b)=>a&b,'A·B','74LS08'],OR:[(a,b)=>a|b,'A + B','74LS32'],NAND:[(a,b)=>1-(a&b),'<span style="text-decoration:overline">A·B</span>','74LS00'],NOR:[(a,b)=>1-(a|b),'<span style="text-decoration:overline">A + B</span>','74LS02'],XOR:[(a,b)=>a^b,'A ⊕ B','74LS86'],NOT:[(a,b)=>1-a,'<span style="text-decoration:overline">A</span>','74LS04']};
+  let sel='AND',A=0,B=0;const sv=$('sv-gate');
+  const bar=$('g-sel');Object.keys(G).forEach(k=>{const b=document.createElement('button');b.className='btn';b.textContent=k;b.onclick=()=>{sel=k;draw();};bar.appendChild(b);});
+  function body(k){
+    const x=240,y=90,w=200,h=180;
+    if(k==='NOT')return `<path d="M${x} ${y} V${y+h} L${x+w-30} ${y+h/2} Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="5"/><circle cx="${x+w-16}" cy="${y+h/2}" r="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="5"/>`;
+    const bub=(k==='NAND'||k==='NOR')?`<circle cx="${x+w+14}" cy="${y+h/2}" r="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="5"/>`:'';
+    if(k==='AND'||k==='NAND')return `<path d="M${x} ${y} H${x+w-h/2} A${h/2} ${h/2} 0 0 1 ${x+w-h/2} ${y+h} H${x} Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="5"/>`+bub;
+    const or=`<path d="M${x} ${y} Q${x+55} ${y+h/2} ${x} ${y+h} Q${x+w*0.7} ${y+h} ${x+w} ${y+h/2} Q${x+w*0.7} ${y} ${x} ${y} Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="5"/>`;
+    const xo=k==='XOR'?`<path d="M${x-22} ${y} Q${x+33} ${y+h/2} ${x-22} ${y+h}" fill="none" stroke="#B392F0" stroke-width="5"/>`:'';
+    return or+xo+bub;
+  }
+  function draw(){
+    [...bar.children].forEach(b=>b.classList.toggle('sel',b.textContent===sel));
+    const f=G[sel][0],y=f(A,B),one=sel==='NOT';
+    const ca=A?C.ok:C.soft,cb=B?C.ok:C.soft,cy=y?C.dep:C.soft;
+    sv.innerHTML=(one?`<path d="M40 180 H240" stroke="${ca}" stroke-width="6"/>`:
+      `<path d="M40 130 H${sel==='AND'||sel==='NAND'?240:262}" stroke="${ca}" stroke-width="6"/><path d="M40 230 H${sel==='AND'||sel==='NAND'?240:262}" stroke="${cb}" stroke-width="6"/>`)+
+      body(sel)+`<path d="M${sel==='NOT'||sel==='NAND'||sel==='NOR'?468:440} 180 H600" stroke="${cy}" stroke-width="6"/>`+
+      `<circle cx="640" cy="180" r="38" fill="${y?C.dep:'#2a2e3d'}" style="filter:${y?'drop-shadow(0 0 14px #FFD166)':'none'}"/>`+
+      `<text x="20" y="${one?170:120}" fill="${ca}" font-size="28">A=${A}</text>`+(one?'':`<text x="20" y="220" fill="${cb}" font-size="28">B=${B}</text>`)+
+      `<text x="640" y="250" fill="${cy}" font-size="28" text-anchor="middle">Y=${y}</text><text x="340" y="320" fill="#9aa0b4" font-size="26" text-anchor="middle">${sel}</text>`;
+    const rows=one?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
+    $('g-tab').innerHTML=`<tr><th>A</th>${one?'':'<th>B</th>'}<th>Y</th></tr>`+rows.map(r=>{const hi=r[0]===A&&(one||r[1]===B);return `<tr class="${hi?'hi':''}"><td>${r[0]}</td>${one?'':`<td>${r[1]}</td>`}<td>${f(r[0],r[1]||0)}</td></tr>`;}).join('');
+    $('g-expr').innerHTML='Y = '+G[sel][1];$('g-chip').textContent='Chip: '+G[sel][2]+(one?' (seis inversores)':' (cuatro compuertas)');
+    $('g-a').textContent='A = '+A;$('g-b').textContent='B = '+B;$('g-b').style.visibility=one?'hidden':'visible';
+  }
+  $('g-a').onclick=()=>{A^=1;draw();};$('g-b').onclick=()=>{B^=1;draw();};draw();
+})();
+
+// --- Pinouts 74LS
+(function(){
+  const std=['1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC'];
+  const P={'74LS00':[std,'4 NAND de 2 entradas'],'74LS08':[std,'4 AND de 2 entradas'],'74LS32':[std,'4 OR de 2 entradas'],'74LS86':[std,'4 XOR de 2 entradas'],
+    '74LS02':[['1Y','1A','1B','2Y','2A','2B','GND','3A','3B','3Y','4A','4B','4Y','VCC'],'4 NOR de 2 entradas: <b class="acc">salidas en 1, 4, 10 y 13</b>'],
+    '74LS04':[['1A','1Y','2A','2Y','3A','3Y','GND','4Y','4A','5Y','5A','6Y','6A','VCC'],'6 inversores (NOT)']};
+  let sel='74LS00';const sv=$('sv-pin'),bar=$('pin-sel');
+  Object.keys(P).forEach(k=>{const b=document.createElement('button');b.className='btn';b.textContent=k;b.onclick=()=>{sel=k;draw();};bar.appendChild(b);});
+  const col=p=>p==='VCC'?C.acc:p==='GND'?C.ok:p.endsWith('Y')?C.dep:C.ind;
+  function draw(){
+    [...bar.children].forEach(b=>b.classList.toggle('sel',b.textContent===sel));
+    const pins=P[sel][0],x0=260,y0=30,w=200,h=440,dy=h/7;
+    let t=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="12" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/><path d="M${x0+w/2-26} ${y0} a26 26 0 0 0 52 0" fill="#14161f" stroke="#B392F0" stroke-width="3"/><text x="${x0+w/2}" y="${y0+h/2+10}" fill="#B392F0" font-size="30" text-anchor="middle">${sel}</text>`;
+    for(let k=0;k<7;k++){const y=y0+dy*(k+.5),pl=pins[k],pr=pins[13-k];
+      t+=`<rect x="${x0-34}" y="${y-12}" width="34" height="24" fill="#9aa0b4"/><text x="${x0+12}" y="${y+8}" font-size="20" fill="#9aa0b4">${k+1}</text><text x="${x0-46}" y="${y+9}" font-size="24" fill="${col(pl)}" text-anchor="end">${pl}</text>`;
+      t+=`<rect x="${x0+w}" y="${y-12}" width="34" height="24" fill="#9aa0b4"/><text x="${x0+w-12}" y="${y+8}" font-size="20" fill="#9aa0b4" text-anchor="end">${14-k}</text><text x="${x0+w+46}" y="${y+9}" font-size="24" fill="${col(pr)}">${pr}</text>`;}
+    sv.innerHTML=t;$('pin-desc').innerHTML=P[sel][1]+'. <span class="ind">A, B</span> entradas · <span class="dep">Y</span> salidas.';
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

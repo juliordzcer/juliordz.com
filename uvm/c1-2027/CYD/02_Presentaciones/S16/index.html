@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CYD · Semana 16 · Momento de inercia y cinética plana</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.sm li,.sm p{font-size:26px}
+.steps p{font-size:28px}
+select.sel{font:inherit;font-size:22px;background:#14161f;color:#e9ebf2;border:2px solid #2a2e3d;border-radius:10px;padding:6px 10px;flex:none}
+table.tc td,table.tc th{padding:8px 12px;font-size:23px}
+</style>
+</head>
+<body data-chip="Cinética y dinámica · Semana 16">
+<div id="stage">
+
+<!-- tiempo: 7 min · apertura y repaso -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 16 · Unidad 6</div>
+  <h1>Girar cuesta según<br>dónde está la <span class="vio">masa</span></h1>
+  <div class="line"></div>
+  <h3>6.1 Dinámica de cuerpos rígidos · 6.1.1 Momento de inercia de masa · 6.1.2 Ecuaciones de movimiento para cinética plana</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul class="sm"><li>Rotación: $\theta$, $\omega$, $\alpha$</li><li>Momento de inercia de masa y radio de giro</li><li>Ejes paralelos (como en la semana 9)</li><li>$\sum M=I\alpha$ y cinética plana</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul class="sm"><li><b>P13</b> Rueda de Maxwell</li><li>Con balanza y vernier</li><li>$I$ a partir del tiempo de caída</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo C14</span>
+      <ul class="sm"><li>Momento de inercia de segmentos corporales</li><li>Poleas con masa</li><li>Exposición por equipos</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 15 y de la 9 <span class="soft" style="font-size:30px">· 3 min</span></h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Carro de 0.2 kg a 0.5 m/s se pega a uno de 0.4 kg. Velocidad final. <span class="reveal" data-a="0.167 m/s">ver</span></li>
+    <li>Segundo momento de área de un rectángulo $b\times h$ respecto a su centroide. <span class="reveal" data-a="bh³/12">ver</span></li>
+    <li>Teorema de ejes paralelos para áreas. <span class="reveal" data-a="I = Ī + A d²">ver</span></li>
+  </ol>
+  <p class="frag">Hoy el mismo cálculo, pero con <b>masa</b> en lugar de área: así se mide qué tan difícil es hacer girar algo.</p>
+</section>
+
+<!-- tiempo: 5 min · gancho -->
+<section class="slide">
+  <div class="kicker">Caso · la pierna del corredor</div>
+  <h2>¿Por qué los velocistas llevan el talón al glúteo?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Al correr, la pierna gira hacia adelante desde la cadera.</li>
+        <li class="frag">Con la rodilla flexionada, la masa queda <b>cerca de la cadera</b>.</li>
+        <li class="frag">Misma masa, misma fuerza muscular… y la pierna gira mucho más rápido.</li>
+        <li class="frag">Pregunta: ¿qué cantidad cambió si la masa es la misma?</li></ul>
+    </div>
+    <div class="col card" style="flex:.6;align-items:center;justify-content:center">
+      <svg viewBox="0 0 340 360" width="340" height="360">
+        <circle cx="110" cy="40" r="12" fill="#9aa0b4"/>
+        <line x1="110" y1="40" x2="110" y2="190" stroke="#4CC9F0" stroke-width="16" stroke-linecap="round"/><line x1="110" y1="190" x2="110" y2="330" stroke="#4CC9F0" stroke-width="12" stroke-linecap="round"/>
+        <line x1="240" y1="40" x2="240" y2="190" stroke="#06D6A0" stroke-width="16" stroke-linecap="round"/><line x1="240" y1="190" x2="240" y2="60" stroke="#06D6A0" stroke-width="12" stroke-linecap="round" transform="translate(16 0)"/>
+        <circle cx="240" cy="40" r="12" fill="#9aa0b4"/>
+        <text x="110" y="355" fill="#4CC9F0" font-size="20" text-anchor="middle">estirada</text><text x="250" y="240" fill="#06D6A0" font-size="20" text-anchor="middle">flexionada</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min · 6.1 cinemática de rotación -->
+<section class="slide">
+  <div class="kicker">6.1 Dinámica de cuerpos rígidos · cinemática de rotación</div>
+  <h2>Las mismas ecuaciones del MRUA, con letras griegas</h2>
+  <div class="row">
+    <div class="col">
+      <table class="tc"><tr><th>Traslación</th><th>Rotación</th></tr>
+        <tr><td>$x$ (m)</td><td>$\theta$ (rad)</td></tr><tr><td>$v$ (m/s)</td><td>$\omega$ (rad/s)</td></tr><tr><td>$a$ (m/s²)</td><td>$\alpha$ (rad/s²)</td></tr>
+        <tr><td>$v=v_0+at$</td><td>$\omega=\omega_0+\alpha t$</td></tr><tr><td>$v^2=v_0^2+2a\Delta x$</td><td>$\omega^2=\omega_0^2+2\alpha\Delta\theta$</td></tr></table>
+    </div>
+    <div class="col card ind frag" style="flex:.8;justify-content:center">
+      <h3>Un punto a distancia $r$</h3>
+      <p style="font-size:27px">$v=\omega r$, $\;a_t=\alpha r$, $\;a_n=\omega^2r$</p>
+      <p style="font-size:23px" class="soft">Cuerpo rígido: todos sus puntos tienen el mismo $\omega$ y $\alpha$, no la misma $v$.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · arranque de la centrífuga</div>
+  <h2>De 0 a 3000 rpm en 20 s: ¿cuántas vueltas da?</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p class="frag">1. $\omega=2\pi(3000)/60=314.2$ rad/s</p>
+      <p class="frag">2. $\alpha=\omega/t=$ <b class="dep">15.7 rad/s²</b></p>
+      <p class="frag">3. $\Delta\theta=\omega^2/(2\alpha)=3142$ rad $=$ <b class="dep">500 vueltas</b></p>
+      <p class="frag">4. Tubo a 10 cm: $a_t=\alpha r=1.57$ m/s², mucho menor que $a_n$ final (9870 m/s²)</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 32 min · 6.1.1 momento de inercia de masa -->
+<section class="slide">
+  <div class="kicker">6.1.1 Momento de inercia de masa (puente desde 3.4)</div>
+  <h2>La inercia de rotación pesa la masa por su distancia al cuadrado</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$I=\sum m_ir_i^2=\int r^2\,dm$$</p>
+      <ul class="sm"><li class="frag">Unidad: kg·m². Depende del <b>eje</b> elegido.</li>
+        <li class="frag">La masa lejos del eje cuenta mucho más ($r^2$).</li>
+        <li class="frag">Radio de giro: $I=mk^2$ → $k$ es dónde «estaría» toda la masa.</li></ul>
+    </div>
+    <div class="col card vio frag" style="flex:.8;justify-content:center;border-color:var(--vio)">
+      <h3>No los confundas</h3>
+      <table class="tc"><tr><th></th><th>Semana 9</th><th>Hoy</th></tr>
+        <tr><td>Fórmula</td><td>$\int y^2dA$</td><td>$\int r^2dm$</td></tr>
+        <tr><td>Unidad</td><td>m⁴</td><td>kg·m²</td></tr>
+        <tr><td>Mide</td><td>rigidez a flexión</td><td>resistencia a girar</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">6.1.1 · Fórmulas de cuerpos comunes</div>
+  <h2>Misma masa, distinta forma, distinto $I$</h2>
+  <table class="tc">
+    <tr><th>Cuerpo (masa $m$)</th><th>Eje</th><th>$I$</th><th>Ejemplo</th></tr>
+    <tr><td>Varilla de largo $L$</td><td>centro</td><td>$\tfrac{1}{12}mL^2$</td><td>bastón girando</td></tr>
+    <tr><td>Varilla de largo $L$</td><td>extremo</td><td>$\tfrac13mL^2$</td><td>pierna desde la cadera (aprox.)</td></tr>
+    <tr><td>Disco o cilindro de radio $R$</td><td>su eje</td><td>$\tfrac12mR^2$</td><td>polea, rueda de Maxwell (aprox.)</td></tr>
+    <tr><td>Aro delgado</td><td>su eje</td><td>$mR^2$</td><td>llanta de silla de ruedas</td></tr>
+    <tr><td>Esfera maciza</td><td>diámetro</td><td>$\tfrac25mR^2$</td><td>balón medicinal</td></tr>
+  </table>
+  <p class="frag soft">Ejes paralelos, como en la semana 9: $I=\bar I+md^2$. Por eso $\tfrac13=\tfrac1{12}+\tfrac14$.</p>
+</section>
+
+<section class="slide" id="s-mi">
+  <h2>Muévelo: acerca o aleja las pesas del eje</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-mi" width="880" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px;padding:22px 24px">
+      <div class="ctrl">$r$ <input id="mi-r" type="range" min="5" max="50" value="40"><b id="mi-rv"></b></div>
+      <div class="ctrl">$m$ <input id="mi-m" type="range" min="0.2" max="2" step="0.1" value="1"><b id="mi-mv"></b></div>
+      <div class="ctrl">$\tau$ <input id="mi-t" type="range" min="1" max="10" step="0.5" value="2"><b id="mi-tv"></b></div>
+      <button class="btn" id="mi-go">Aplicar el par 2 s</button>
+      <p style="font-size:22px" id="mi-o"></p>
+      <p class="soft" style="font-size:19px">Barra de 1 m y 0.5 kg + dos pesas.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · ejes paralelos en el antebrazo</div>
+  <h2>El antebrazo gira en el codo, no en su centro de masa</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>Persona de 70 kg; antebrazo: 1.6 % de la masa, 27 cm, CM a 43 % desde el codo, $k_{CM}=0.303L$.</p>
+      <p class="frag">1. $m=0.016(70)=1.12$ kg; $\bar I=1.12(0.303\cdot0.27)^2=0.0075$ kg·m²</p>
+      <p class="frag">2. $d=0.43(0.27)=0.116$ m → $md^2=0.0151$</p>
+      <p class="frag">3. $I_{codo}=0.0075+0.0151=$ <b class="dep">0.0226 kg·m²</b></p>
+      <p class="frag soft" style="font-size:24px">Las tablas dan $k_{codo}=0.526L$: $1.12(0.142)^2=0.0226$ ✓</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Caso · tablas antropométricas</div>
+  <h2>Cada segmento del cuerpo tiene su masa y su radio de giro</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3">
+      <table class="tc"><tr><th>Segmento</th><th>Masa / $M$</th><th>CM desde proximal / $L$</th><th>$k_{CM}/L$</th><th>$k_{prox}/L$</th></tr>
+        <tr><td>Brazo</td><td>0.028</td><td>0.436</td><td>0.322</td><td>0.542</td></tr>
+        <tr><td>Antebrazo</td><td>0.016</td><td>0.430</td><td>0.303</td><td>0.526</td></tr>
+        <tr><td>Muslo</td><td>0.100</td><td>0.433</td><td>0.323</td><td>0.540</td></tr>
+        <tr><td>Pierna (rodilla–tobillo)</td><td>0.0465</td><td>0.433</td><td>0.302</td><td>0.528</td></tr>
+        <tr><td>Pierna y pie</td><td>0.061</td><td>0.606</td><td>0.416</td><td>0.735</td></tr></table>
+      <p class="soft" style="font-size:19px">Valores de Winter, <i>Biomechanics and Motor Control of Human Movement</i> (tabla de segmentos).</p>
+    </div>
+    <div class="col card dep frag" style="flex:.6;justify-content:center">
+      <p style="font-size:25px">Se comprueba con ejes paralelos: $k_{prox}^2=k_{CM}^2+d^2$.</p>
+      <p style="font-size:23px" class="soft">Muslo: $0.323^2+0.433^2=0.540^2$ ✓</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · segmento + masa puntual</div>
+  <h2>Una pesa de 2 kg en la mano duplica con creces el $I$ del brazo</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>Brazo completo extendido de 3.5 kg y 65 cm; tablas: $k_{hombro}=0.645L$. Pesa de 2 kg en la mano.</p>
+      <p class="frag">1. Brazo: $I=3.5(0.645\cdot0.65)^2=$ <b class="dep">0.615 kg·m²</b></p>
+      <p class="frag">2. Pesa como punto: $mr^2=2(0.65)^2=0.845$ kg·m²</p>
+      <p class="frag">3. Total: <b class="dep">1.46 kg·m²</b>, 2.4 veces el brazo solo</p>
+    </div>
+    <div class="col card ok frag" style="flex:.6;justify-content:center">
+      <p style="font-size:25px">Por eso en rehabilitación se empieza con el codo doblado: la pesa queda más cerca del hombro.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s-leg">
+  <h2>Muévelo: flexiona la rodilla y mira el $I$ de la pierna</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-leg" width="820" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px;padding:22px 24px">
+      <div class="ctrl">Flexión <input id="lg-f" type="range" min="0" max="160" value="0"><b id="lg-fv"></b></div>
+      <div class="ctrl">$M$ <input id="lg-m" type="range" min="40" max="110" step="5" value="70"><b id="lg-mv"></b></div>
+      <p style="font-size:22px" id="lg-o"></p>
+      <p class="soft" style="font-size:19px">Muslo 45 cm, pierna 43 cm; datos de Winter.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 6.1.1</div>
+  <h2>Problemas de momento de inercia</h2>
+  <div class="row">
+    <div class="col card dep"><ul class="sm">
+      <li>Cinemática de rotación: rpm, vueltas, $\alpha$.</li>
+      <li>$I$ de cuerpos simples y de sistemas de masas puntuales.</li>
+      <li>Ejes paralelos y radio de giro.</li>
+      <li>$I$ de segmentos corporales con la tabla.</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3><p style="font-size:27px">Un equilibrista lleva una pértiga larga. ¿Cómo le ayuda a no caerse si no cambia su peso?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min · 6.1.2 ecuaciones de cinética plana -->
+<section class="slide">
+  <div class="kicker">6.1.2 Ecuaciones de movimiento para cinética plana</div>
+  <h2>Tres ecuaciones: dos de traslación y una de rotación</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\textstyle\sum F_x=m\bar a_x\qquad\sum F_y=m\bar a_y$$</p>
+      <p class="big">$$\textstyle\sum M_G=\bar I\alpha$$</p>
+      <ul class="sm"><li class="frag">Si gira alrededor de un eje fijo $O$: $\sum M_O=I_O\alpha$.</li>
+        <li class="frag">Es la segunda ley para la rotación: el par causa la aceleración angular.</li></ul>
+    </div>
+    <div class="col card ind frag steps" style="flex:.8;justify-content:center">
+      <h3>Patada: la pierna desde la rodilla</h3>
+      <p style="font-size:24px">Pierna y pie de 4.27 kg, $I_{rodilla}=0.427$ kg·m². El cuádriceps da 60 N·m (sin contar el peso).</p>
+      <p>$\alpha=60/0.427=$ <b class="dep">141 rad/s²</b></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · polea con masa</div>
+  <h2>Una polea pesada roba aceleración</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>Polea: disco de 2 kg y $R=0.10$ m. Cuelga 1 kg de la cuerda enrollada.</p>
+      <p class="frag">1. Pesa: $mg-T=ma$. Polea: $TR=\tfrac12MR^2\alpha$, con $a=\alpha R$</p>
+      <p class="frag">2. $a=\dfrac{mg}{m+M/2}=\dfrac{9.81}{2}=$ <b class="dep">4.91 m/s²</b></p>
+      <p class="frag">3. $T=m(g-a)=$ <b class="dep">4.91 N</b>; $\alpha=a/R=49.1$ rad/s²</p>
+      <p class="frag soft" style="font-size:24px">Con polea sin masa: $a=g$ y $T=0$ (caída libre).</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · frenar un rotor</div>
+  <h2>El freno de la centrífuga: par, tiempo y vueltas</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>Rotor con $I=0.05$ kg·m² a 3000 rpm se detiene en 15 s con par constante.</p>
+      <p class="frag">1. $\alpha=314.2/15=$ <b class="dep">20.9 rad/s²</b> (frenando)</p>
+      <p class="frag">2. $\tau=I\alpha=0.05(20.9)=$ <b class="dep">1.05 N·m</b></p>
+      <p class="frag">3. $\Delta\theta=\tfrac12\omega_0t=2356$ rad $=$ <b class="dep">375 vueltas</b></p>
+      <p class="frag soft" style="font-size:24px">No abras la tapa antes: sigue girando casi 400 vueltas.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s-pol">
+  <h2>Muévelo: pesa que desenrolla una polea</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-pol" width="820" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px;padding:22px 24px">
+      <select id="po-s" class="sel"><option value="0.5">Disco (½MR²)</option><option value="1">Aro (MR²)</option><option value="0">Sin masa</option></select>
+      <div class="ctrl">$M$ <input id="po-M" type="range" min="0.5" max="5" step="0.5" value="2"><b id="po-Mv"></b></div>
+      <div class="ctrl">$m$ <input id="po-m" type="range" min="0.1" max="3" step="0.1" value="1"><b id="po-mv"></b></div>
+      <button class="btn" id="po-go">Soltar</button>
+      <p style="font-size:22px" id="po-o"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">6.1.2 · De la polea a la rueda de Maxwell</div>
+  <h2>La rueda que baja por su hilo es una polea que cae</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p class="frag">1. Traslación: $mg-T=ma$</p>
+      <p class="frag">2. Rotación en el CM: $T\,r=I\alpha$, con $a=\alpha r$ ($r$: radio del eje)</p>
+      <p class="frag">3. $a=\dfrac{g}{1+I/(mr^2)}$</p>
+      <p class="frag">4. Desde el reposo, $s=\tfrac12at^2$: $\;I=mr^2\left(\dfrac{gt^2}{2s}-1\right)$</p>
+    </div>
+    <div class="col card ok frag" style="flex:.6;justify-content:center">
+      <p style="font-size:25px">Esta fórmula falta en el manual de P13: con ella sacas $I$ de un tiempo y una distancia.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 6.1.2</div>
+  <h2>Problemas de $\sum M=I\alpha$</h2>
+  <div class="row">
+    <div class="col card dep"><ul class="sm">
+      <li>Par muscular y aceleración angular de un segmento.</li>
+      <li>Poleas con masa: $a$, $T$ y $\alpha$.</li>
+      <li>Rueda de Maxwell: $a$ e $I$ a partir de $t$ y $s$.</li>
+      <li>Frenar un rotor: par de freno y vueltas.</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3><p style="font-size:27px">Si la polea fuera un aro de la misma masa, ¿la pesa bajaría más rápido o más lento? ¿Por qué?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min · caso integrador -->
+<section class="slide">
+  <div class="kicker">Caso · la pierna del corredor, con números</div>
+  <h2>Doblar la rodilla reduce el $I$ de la pierna a la cuarta parte</h2>
+  <table class="tc">
+    <tr><th>Persona de 70 kg</th><th>$I_{cadera}$ (kg·m²)</th><th>Respecto a estirada</th></tr>
+    <tr class="frag"><td>Pierna estirada</td><td>2.71</td><td>100 %</td></tr>
+    <tr class="frag"><td>Rodilla a 90°</td><td>1.70</td><td>63 %</td></tr>
+    <tr class="frag"><td>Talón al glúteo (≈ 180°)</td><td class="ok">0.70</td><td class="ok">26 %</td></tr>
+  </table>
+  <p class="frag">Con el mismo par en la cadera, $\alpha=\tau/I$ es casi <b>cuatro veces mayor</b>: la pierna regresa antes y el paso es más rápido.</p>
+</section>
+
+<!-- tiempo: 26 min · tu turno, exposición y cierre -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.65;padding-left:40px">
+    <li>Varilla de 1 kg y 1.2 m. $I$ respecto al centro y a un extremo. <span class="reveal" data-a="0.12 y 0.48 kg·m²">ver</span></li>
+    <li>Disco de 2 kg y radio 15 cm respecto a su eje. <span class="reveal" data-a="0.0225 kg·m²">ver</span></li>
+    <li>Una rueda pasa de 0 a 120 rpm en 4 s. Aceleración angular. <span class="reveal" data-a="3.14 rad/s²">ver</span></li>
+    <li>Un par de 20 N·m actúa sobre $I=0.5$ kg·m². $\alpha$. <span class="reveal" data-a="40 rad/s²">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol style="font-size:28px;line-height:1.65;padding-left:40px">
+    <li>Cuerpo de 3 kg con $I=0.12$ kg·m². Radio de giro. <span class="reveal" data-a="0.20 m">ver</span></li>
+    <li>Antebrazo: $\bar I=0.0075$ kg·m², 1.12 kg, CM a 11.6 cm del codo. $I_{codo}$. <span class="reveal" data-a="0.0226 kg·m²">ver</span></li>
+    <li>Polea aro de 1 kg con 0.5 kg colgando. Aceleración de la pesa. <span class="reveal" data-a="3.27 m/s²">ver</span></li>
+    <li>Rueda de Maxwell de 0.5 kg, eje de 3 mm, baja 0.40 m en 5.5 s. $I$. <span class="reveal" data-a="1.66 × 10⁻³ kg·m²">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Producto de la semana · aprendizaje activo</div>
+  <h2>Exposición por equipos: la inercia de tu cuerpo</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Cada equipo</h3><ul class="sm">
+      <li>Mide la longitud de un segmento de un integrante</li><li>Calcula su $m$, $\bar I$ e $I_{proximal}$ con la tabla</li><li>Explica un movimiento: patada, lanzamiento, marcha, giro</li></ul></div>
+    <div class="col card dep"><h3>Criterios (5 min)</h3><ul class="sm">
+      <li>Tabla con datos medidos y citados</li><li>Ejes paralelos comprobados</li><li>Pregunta al grupo con respuesta numérica</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Rotación: $\omega=\omega_0+\alpha t$; $v=\omega r$, $a_t=\alpha r$.</li>
+    <li class="frag">$I=\sum mr^2$ (kg·m²); radio de giro $I=mk^2$; ejes paralelos $I=\bar I+md^2$.</li>
+    <li class="frag">Cinética plana: $\sum F=m\bar a$ y $\sum M_G=\bar I\alpha$.</li>
+    <li class="frag">Rueda de Maxwell: $I=mr^2(gt^2/2s-1)$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:16px"><p><b>Próxima semana:</b> energía de rotación, rodar sin deslizar y momento angular (la patinadora). Lab: P15 trabajo y potencia, y tu potencia al subir escaleras.</p></div>
+</section>
+
+<!-- laboratorio (bloque aparte, 2 h de laboratorio) · P13 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P13 · 2 h</div>
+  <h2>P13 · Rueda de Maxwell: el momento de inercia a partir de la caída</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:24px">Obtener el momento de inercia de una rueda que gira y baja, con la conservación de la energía y la cinética plana, y compararlo con la estimación geométrica.</p>
+      <p style="font-size:22px" class="soft">Material: rueda de Maxwell, soporte, 2 fotoceldas con cronómetro, flexómetro, <b>balanza</b> y <b>vernier</b> (faltan en el manual).</p></div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz de energía de rotación; montaje</td></tr>
+        <tr><td>0:15–0:30</td><td>Masa de la rueda; radio del eje y de la rueda</td></tr>
+        <tr><td>0:30–1:20</td><td>5 distancias × 3 tiempos</td></tr>
+        <tr><td>1:20–1:45</td><td>$v$, $\omega$, $I$ y gráfica $v$–$t$</td></tr>
+        <tr><td>1:45–2:00</td><td>Comparar con $\tfrac12mR^2$; debriefing</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · medir el eje con vernier</div>
+  <h2>El radio que importa es el del eje donde se enrolla el hilo</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.1;align-items:center;justify-content:center">
+      <svg viewBox="0 0 560 420" width="560" height="420">
+        <line x1="40" y1="30" x2="520" y2="30" stroke="#9aa0b4" stroke-width="8"/>
+        <line x1="200" y1="30" x2="200" y2="200" stroke="#e9ebf2" stroke-width="2"/><line x1="360" y1="30" x2="360" y2="200" stroke="#e9ebf2" stroke-width="2"/>
+        <rect x="130" y="196" width="300" height="10" fill="#FFD166"/>
+        <ellipse cx="280" cy="201" rx="40" ry="140" fill="#B392F033" stroke="#B392F0" stroke-width="4"/>
+        <line x1="440" y1="196" x2="440" y2="206" stroke="#FFD166" stroke-width="2"/><text x="450" y="210" fill="#FFD166" font-size="20">eje: r ≈ 2.5 mm</text>
+        <line x1="320" y1="61" x2="320" y2="201" stroke="#B392F0" stroke-width="2" stroke-dasharray="6 5"/><text x="330" y="130" fill="#B392F0" font-size="20">rueda: R ≈ 7 cm</text>
+        <path d="M120 300 H220 V330 H120 Z" fill="none" stroke="#EF476F" stroke-width="4"/><path d="M340 300 H440 V330 H340 Z" fill="none" stroke="#EF476F" stroke-width="4"/>
+        <text x="170" y="365" fill="#EF476F" font-size="20" text-anchor="middle">fotocelda</text><text x="390" y="365" fill="#EF476F" font-size="20" text-anchor="middle">a distancia s</text>
+      </svg>
+    </div>
+    <div class="col">
+      <ul class="sm">
+        <li>Mide el <b>diámetro</b> del eje con vernier (0.05 mm) en 3 lugares; $r=d/2$.</li>
+        <li class="frag">Error de 0.1 mm en $r=2.5$ mm cambia $I$ en 8 %: es la medida más delicada.</li>
+        <li class="frag">Masa de la rueda con su eje, en la balanza.</li>
+        <li class="frag">$s$: desde el centro de la rueda al soltar hasta que corta la fotocelda.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s-mx">
+  <div class="kicker">SimCyD · rueda de Maxwell</div>
+  <h2>Suelta la rueda y mira a dónde se va la energía</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-mx" width="840" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px;padding:20px 22px">
+      <div class="ctrl">$s$ <input id="mx-s" type="range" min="10" max="50" step="10" value="30"><b id="mx-sv"></b></div>
+      <div class="ctrl">$r$ eje <input id="mx-r" type="range" min="2" max="5" step="0.25" value="2.5"><b id="mx-rv"></b></div>
+      <button class="btn" id="mx-go">Soltar</button>
+      <p style="font-size:21px" id="mx-o"></p>
+      <p class="soft" style="font-size:18px">Rueda de 436 g, $I=1.21\times10^{-3}$ kg·m². Barras: <span class="dep">U</span> · <span class="ind">K tras.</span> · <span class="vio">K rot.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados</div>
+  <h2>$m=436$ g, $r=2.50$ mm, $I\approx1.21\times10^{-3}$ kg·m²</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3">
+      <table class="tc"><tr><th>$s$ (cm)</th><th>$t$ (s)</th><th>$v=2s/t$ (m/s)</th><th>$\omega=v/r$ (rad/s)</th><th>$I$ (kg·m²)</th></tr>
+        <tr><td>10</td><td>3.012</td><td>0.0664</td><td>26.6</td><td>1.21e−3</td></tr>
+        <tr><td>20</td><td>4.260</td><td>0.0939</td><td>37.6</td><td>1.21e−3</td></tr>
+        <tr><td>30</td><td>5.217</td><td>0.1150</td><td>46.0</td><td>1.21e−3</td></tr>
+        <tr><td>40</td><td>6.024</td><td>0.1328</td><td>53.1</td><td>1.21e−3</td></tr>
+        <tr><td>50</td><td>6.735</td><td>0.1485</td><td>59.4</td><td>1.21e−3</td></tr></table>
+    </div>
+    <div class="col card dep" style="flex:.7;justify-content:center">
+      <ul class="sm"><li>$a=0.022$ m/s²: ¡baja muy despacio!</li><li>Solo 0.2 % de la energía es traslación; el resto, rotación.</li><li>Disco ideal $\tfrac12mR^2$ (R = 7.1 cm): $1.10\times10^{-3}$; el borde grueso da más.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Laboratorio · antes de entregar</div>
+  <h2>Errores comunes, seguridad, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul class="sm">
+      <li>Usar el radio de la rueda en lugar del eje</li><li>Hilo enrollado encimado: cambia $r$</li><li>Soltar con impulso o con la rueda inclinada</li><li>Medir $s$ desde el borde, no desde el centro</li></ul></div>
+    <div class="col card ind"><h3>Análisis</h3><ul class="sm">
+      <li>Gráfica $v$–$t$: recta por el origen, pendiente $a$</li><li>$I$ promedio y su desviación</li><li>Energía: $mgs=\tfrac12mv^2+\tfrac12I\omega^2$</li></ul></div>
+    <div class="col card dep"><h3>Reto y entregable</h3><ul class="sm">
+      <li>Reto: ¿qué tiempo esperas para 60 cm? Mídelo</li>
+      <li>Entrega: tablas, $v$–$t$, $I$ medido contra $\tfrac12mR^2$, exposición por equipos</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);const G=9.81;
+function arrow(g,x1,y1,x2,y2,col,w){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w||4;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<4)return;const h=Math.min(16,L*.4);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));g.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));g.fill();}
+const rnd=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return (s-3)/Math.sqrt(0.5);};
+
+// --- Barra con pesas
+(function(){
+  const cv=$('cv-mi'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let th=0,w=0,anim=null;
+  function I(){const r=+$('mi-r').value/100,m=+$('mi-m').value;return 0.5*1/12+2*m*r*r;}
+  function draw(){
+    const r=+$('mi-r').value/100,m=+$('mi-m').value,t=+$('mi-t').value,Ii=I(),al=t/Ii;
+    $('mi-rv').textContent=(r*100)+' cm';$('mi-mv').textContent=m.toFixed(1)+' kg';$('mi-tv').textContent=t.toFixed(1)+' N·m';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const cx=W/2,cy=H/2-10,S=500;
+    g.save();g.translate(cx,cy);g.rotate(th);g.strokeStyle=C.soft;g.lineWidth=10;g.beginPath();g.moveTo(-S/2,0);g.lineTo(S/2,0);g.stroke();
+    [-1,1].forEach(s=>{g.fillStyle=C.vio;g.beginPath();g.arc(s*r*S,0,14+12*m,0,7);g.fill();});g.restore();
+    g.fillStyle=C.txt;g.beginPath();g.arc(cx,cy,10,0,7);g.fill();
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();g.arc(cx,cy,60,-2.4,-0.6);g.stroke();arrow(g,cx+60*Math.cos(-0.75),cy+60*Math.sin(-0.75),cx+60*Math.cos(-0.6),cy+60*Math.sin(-0.6),C.dep,4);
+    g.fillStyle=C.dep;g.font='20px Inter,sans-serif';g.fillText('τ',cx-10,cy-72);
+    g.fillStyle=C.soft;g.fillText('ω = '+w.toFixed(1)+' rad/s',30,H-30);
+    $('mi-o').innerHTML=`I = 0.0417 + 2m r² = <b class="dep">${Ii.toFixed(3)} kg·m²</b><br>α = τ/I = <b class="ind">${al.toFixed(1)} rad/s²</b><br>ω tras 2 s = ${(2*al).toFixed(1)} rad/s`;
+  }
+  $('mi-go').onclick=()=>{if(anim)cancelAnimationFrame(anim);th=0;w=0;let t0=null,last=null;const al=+$('mi-t').value/I();
+    const step=ts=>{if(t0===null){t0=ts;last=ts;}const t=(ts-t0)/1000,dt=(ts-last)/1000;last=ts;if(t<2)w=al*t;th+=w*dt*0.15;draw();if(t<4)anim=requestAnimationFrame(step);};anim=requestAnimationFrame(step);};
+  ['mi-r','mi-m','mi-t'].forEach(i=>$(i).addEventListener('input',()=>{w=0;draw();}));draw();
+})();
+
+// --- Pierna: I respecto a la cadera según la flexión
+(function(){
+  const cv=$('cv-leg'),g=cv.getContext('2d'),W=cv.width,H=cv.height,Lt=0.45,Ls=0.43;
+  function calc(){const f=+$('lg-f').value*Math.PI/180,M=+$('lg-m').value,mt=0.1*M,ms=0.061*M,It=mt*(0.54*Lt)**2,dc=0.606*Ls,Ic=ms*(0.416*Ls)**2;
+    const x=dc*Math.sin(f),y=-Lt-dc*Math.cos(f),I=It+Ic+ms*(x*x+y*y);
+    const I0=It+Ic+ms*(Lt+dc)**2;return{f,M,mt,ms,I,I0,x,y};}
+  function draw(){
+    const {f,M,I,I0,x,y}=calc();$('lg-fv').textContent=Math.round(f*180/Math.PI)+'°';$('lg-mv').textContent=M+' kg';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const hx=300,hy=70,S=520;
+    const kx=hx,ky=hy+Lt*S,ax=kx-Ls*S*Math.sin(f),ay=ky+Ls*S*Math.cos(f);
+    g.strokeStyle=C.ind;g.lineCap='round';g.lineWidth=34;g.beginPath();g.moveTo(hx,hy);g.lineTo(kx,ky);g.stroke();
+    g.strokeStyle=C.ok;g.lineWidth=24;g.beginPath();g.moveTo(kx,ky);g.lineTo(ax,ay);g.stroke();g.lineCap='butt';
+    g.fillStyle=C.txt;g.beginPath();g.arc(hx,hy,12,0,7);g.fill();g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText('cadera (eje)',hx+20,hy+6);
+    const cx=hx-x*S,cy=hy-y*S;g.fillStyle=C.dep;g.beginPath();g.arc(cx,cy,9,0,7);g.fill();g.setLineDash([6,6]);g.strokeStyle=C.dep;g.lineWidth=2;g.beginPath();g.moveTo(hx,hy);g.lineTo(cx,cy);g.stroke();g.setLineDash([]);
+    g.fillStyle=C.dep;g.fillText('CM pierna y pie: d = '+Math.hypot(x,y).toFixed(2)+' m',Math.min(cx+16,W-300),cy+30);
+    const bx=620,by=500,bh=380;g.fillStyle=C.soft;g.fillRect(bx,by-bh,60,bh);g.fillStyle=C.vio;g.fillRect(bx+80,by-bh*I/I0,60,bh*I/I0);
+    g.fillStyle=C.soft;g.fillText('estirada',bx-4,by+24);g.fillText('ahora',bx+86,by+24);g.fillStyle=C.vio;g.fillText(Math.round(100*I/I0)+' %',bx+86,by-bh*I/I0-10);
+    $('lg-o').innerHTML=`I<sub>cadera</sub> = <b class="vio">${I.toFixed(2)} kg·m²</b><br>estirada: ${I0.toFixed(2)} kg·m²<br>mismo par → α ×${(I0/I).toFixed(2)}`;
+  }
+  ['lg-f','lg-m'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Polea con masa
+(function(){
+  const cv=$('cv-pol'),g=cv.getContext('2d'),W=cv.width,H=cv.height,R=0.1;let y=0,th=0,anim=null;
+  function calc(){const c=+$('po-s').value,M=+$('po-M').value,m=+$('po-m').value,a=m*G/(m+c*M),T=m*(G-a);return{c,M,m,a,T,al:a/R};}
+  function draw(){
+    const {c,M,m,a,T,al}=calc();$('po-Mv').textContent=M.toFixed(1)+' kg';$('po-mv').textContent=m.toFixed(1)+' kg';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const cx=260,cy=110,Rp=70;g.fillStyle=C.soft;g.fillRect(cx-6,20,12,cy-20);
+    g.fillStyle=c?C.vio+'44':C.bg;g.strokeStyle=C.vio;g.lineWidth=c===1?12:4;g.beginPath();g.arc(cx,cy,Rp,0,7);g.fill();g.stroke();
+    g.save();g.translate(cx,cy);g.rotate(th);g.strokeStyle=C.txt;g.lineWidth=3;g.beginPath();g.moveTo(0,0);g.lineTo(Rp,0);g.stroke();g.restore();
+    const py=cy+120+Math.min(y,3)*100;g.strokeStyle=C.txt;g.lineWidth=2;g.beginPath();g.moveTo(cx+Rp,cy);g.lineTo(cx+Rp,py);g.stroke();
+    g.fillStyle=C.panel;g.strokeStyle=C.dep;g.lineWidth=3;g.fillRect(cx+Rp-25,py,50,50);g.strokeRect(cx+Rp-25,py,50,50);
+    arrow(g,cx+Rp+50,py+10,cx+Rp+50,py+10+a*8,C.ok,4);g.fillStyle=C.ok;g.font='18px Inter,sans-serif';g.fillText('a',cx+Rp+60,py+30);
+    const bx=520,by=480;[[a,C.ok,'a'],[G,C.soft,'g']].forEach(([v,col,n],i)=>{g.fillStyle=col;g.fillRect(bx+i*90,by-v*30,60,v*30);g.fillStyle=C.soft;g.fillText(n,bx+i*90+24,by+24);});
+    $('po-o').innerHTML=`a = <b class="ok">${a.toFixed(2)} m/s²</b><br>T = <b class="dep">${T.toFixed(2)} N</b> (mg = ${(m*G).toFixed(2)} N)<br>α = ${(a/R).toFixed(1)} rad/s² (R = 10 cm)`;
+  }
+  $('po-go').onclick=()=>{if(anim)cancelAnimationFrame(anim);y=0;th=0;let t0=null;const {a}=calc();const step=ts=>{if(t0===null)t0=ts;const t=(ts-t0)/1000;y=0.5*a*t*t;th=y/R;draw();if(y<3)anim=requestAnimationFrame(step);};anim=requestAnimationFrame(step);};
+  $('po-s').addEventListener('change',()=>{y=0;draw();});['po-M','po-m'].forEach(i=>$(i).addEventListener('input',()=>{y=0;draw();}));draw();
+})();
+
+// --- Rueda de Maxwell
+(function(){
+  const cv=$('cv-mx'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=0.436,I=1.21e-3;let p=0,th=0,anim=null;
+  function calc(){const s=+$('mx-s').value/100,r=+$('mx-r').value/1000,a=G/(1+I/(m*r*r));return{s,r,a,t:Math.sqrt(2*s/a)};}
+  function draw(res){
+    const {s,r,a,t}=calc();$('mx-sv').textContent=Math.round(s*100)+' cm';$('mx-rv').textContent=r*1000+' mm';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const cx=240,y0=60,S=800;g.fillStyle=C.soft;g.fillRect(60,20,360,12);
+    const y=y0+p*s*S,yb=y0+s*S;g.strokeStyle=C.txt;g.lineWidth=2;[cx-70,cx+70].forEach(x=>{g.beginPath();g.moveTo(x,32);g.lineTo(x,y);g.stroke();});
+    g.strokeStyle=C.acc;g.lineWidth=4;g.beginPath();g.moveTo(cx-140,yb+60);g.lineTo(cx-140,yb);g.lineTo(cx-110,yb);g.lineTo(cx-110,yb+60);g.stroke();g.fillStyle=C.acc;g.font='18px Inter,sans-serif';g.fillText('fotocelda',cx-200,yb+86);
+    g.fillStyle=C.dep;g.fillRect(cx-90,y-4,180,8);g.save();g.translate(cx,y);g.rotate(th);g.strokeStyle=C.vio;g.lineWidth=8;g.beginPath();g.arc(0,0,55,0,7);g.stroke();g.lineWidth=3;for(let k=0;k<4;k++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(0,0);g.lineTo(55,0);g.stroke();}g.restore();
+    // barras de energía
+    const E=m*G*s,v=a*Math.sqrt(2*p*s/a),Kt=0.5*m*v*v,Kr=0.5*I*(v/r)**2,U=E-Kt-Kr,bx=540,by=500,bh=380;
+    [[U,C.dep,'U'],[Kt,C.ind,'K tras.'],[Kr,C.vio,'K rot.']].forEach(([e,col,n],i)=>{const h=Math.max(0,e)/E*bh;g.fillStyle=col;g.fillRect(bx+i*90,by-h,60,h);g.fillStyle=C.soft;g.fillText(n,bx+i*90,by+24);});
+    let o=`a = g/(1 + I/mr²) = <b class="ind">${a.toFixed(4)} m/s²</b><br>t esperado = ${t.toFixed(3)} s`;
+    if(res)o+=`<br>Medido: t = <b class="dep">${res.toFixed(3)} s</b><br>I = mr²(gt²/2s − 1) = <b class="vio">${(m*r*r*(G*res*res/(2*s)-1)*1000).toFixed(3)}e−3</b>`;
+    $('mx-o').innerHTML=o;
+  }
+  $('mx-go').onclick=()=>{if(anim)cancelAnimationFrame(anim);const {t,r}=calc(),tm=Math.round((t+0.03+0.04*rnd())*1000)/1000;let t0=null;
+    const step=ts=>{if(t0===null)t0=ts;const tt=Math.min(t,(ts-t0)/1000*Math.max(1,t/3));p=(tt/t)**2;th=p*calc().s/r;draw();if(tt<t)anim=requestAnimationFrame(step);else draw(tm);};anim=requestAnimationFrame(step);};
+  ['mx-s','mx-r'].forEach(i=>$(i).addEventListener('input',()=>{p=0;th=0;draw();}));draw();
+})();
+</script>
+</body>
+</html>

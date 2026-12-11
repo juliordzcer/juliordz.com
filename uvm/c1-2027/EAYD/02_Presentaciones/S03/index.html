@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 3 · Semiconductores y diodos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 3">
+<div id="stage">
+
+<!-- tiempo: 8 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 3 · Unidad 2</div>
+  <h1>Una puerta que deja pasar<br>la corriente en <span class="ind">un solo sentido</span></h1>
+  <div class="line"></div>
+  <h3>Semiconductores tipo N y P · La unión PN · Tipos y funcionamiento de los diodos</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Silicio, dopado N y P</li><li>La unión PN y su barrera</li><li>Tres modelos del diodo</li><li>Rectificador, LED, Zener, fotodiodo</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li><b>N3</b> El diodo en CD</li><li>Curva I-V por puntos</li><li>LEDs de 3 colores y Zener</li><li>Falstad en modo X-Y</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Diagrama de la unión PN</li><li>Hoja de datos del 1N4007</li><li>Problemas de LED y Zener</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>El oxímetro mide tu sangre con dos LEDs y un fotodiodo</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>Un LED <span class="acc">rojo</span> (660 nm) y uno <span class="vio">infrarrojo</span> (940 nm) atraviesan tu dedo.</li>
+        <li class="frag">Un <b>fotodiodo</b> convierte la luz que sale en corriente.</li>
+        <li class="frag">La hemoglobina oxigenada absorbe distinto cada color → % SpO₂.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <p class="big">¿Por qué un LED rojo enciende con <b>1.9 V</b> y uno azul necesita <b>3 V</b>?</p>
+      <p class="soft">La respuesta está en el material. Hoy la encontramos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 32 min · 2.1 semiconductores N y P -->
+<!-- 4 Materiales -->
+<section class="slide">
+  <div class="kicker">2.1 Semiconductores</div>
+  <h2>Ni conductor ni aislante: depende de cuánta energía haya</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Conductor</span><p>Cobre: un electrón de valencia casi libre.</p><p class="soft" style="font-size:24px">Conduce siempre.</p></div>
+    <div class="col card ind"><span class="tag ind">Semiconductor</span><p>Silicio: <b>4 electrones</b> de valencia, todos en enlaces.</p><p class="soft" style="font-size:24px">Conduce poco; más con calor o luz.</p></div>
+    <div class="col card acc"><span class="tag acc">Aislante</span><p>Vidrio, plástico: electrones muy amarrados.</p><p class="soft" style="font-size:24px">Casi no conduce.</p></div>
+  </div>
+  <p class="frag big">La energía para liberar un electrón es la <span class="dep">banda prohibida</span> $E_g$: Si ≈ 1.1 eV.</p>
+</section>
+
+<!-- 5 Intrínseco -->
+<section class="slide">
+  <div class="kicker">2.1 Silicio puro</div>
+  <h2>El calor rompe enlaces y crea pares electrón-hueco</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>Cada átomo comparte sus 4 electrones con 4 vecinos: un <b>cristal</b>.</li>
+        <li class="frag">Con calor, un electrón escapa: queda <span class="ind">libre</span>.</li>
+        <li class="frag">Donde estaba queda un <span class="acc">hueco</span>: se comporta como carga positiva.</li>
+        <li class="frag">En silicio puro hay <b>tantos huecos como electrones</b>, y muy pocos.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <h3>Por eso</h3>
+      <p>Un termistor NTC baja su resistencia al calentarse: más pares, más corriente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Demo dopado -->
+<section class="slide">
+  <h2>Tócalo: dopar el silicio</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-dop" width="960" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="bar3"><button class="btn" data-t="i">Puro</button><button class="btn" data-t="n">Tipo N</button><button class="btn" data-t="p">Tipo P</button></div>
+      <div class="ctrl">Temperatura <input id="dop-t" type="range" min="0" max="100" value="30"><b id="dop-tv"></b></div>
+      <p style="font-size:24px"><span class="ind">●</span> electrón libre: <b id="dop-e"></b><br><span class="acc">○</span> hueco: <b id="dop-h"></b></p>
+      <p style="font-size:22px" id="dop-msg" class="soft"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 N y P -->
+<section class="slide">
+  <div class="kicker">2.1 Tipo N y tipo P</div>
+  <h2>Una impureza por millón cambia todo</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Tipo N</span>
+      <ul style="font-size:26px"><li>Impureza con <b>5</b> electrones: fósforo, arsénico</li><li>Sobra un electrón por átomo</li><li>Mayoritarios: <b>electrones</b></li></ul></div>
+    <div class="col card acc"><span class="tag acc">Tipo P</span>
+      <ul style="font-size:26px"><li>Impureza con <b>3</b> electrones: boro, galio</li><li>Falta un electrón: un hueco</li><li>Mayoritarios: <b>huecos</b></li></ul></div>
+  </div>
+  <p class="frag">Ambos siguen siendo <b>eléctricamente neutros</b>: el exceso de portadores lo compensan los iones de la impureza.</p>
+</section>
+
+<!-- 8 Unión PN -->
+<section class="slide">
+  <div class="kicker">2.1 La unión PN</div>
+  <h2>Al juntar P y N aparece una barrera de 0.7 V</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>Los electrones de N cruzan y llenan huecos de P.</li>
+        <li class="frag">Cerca de la unión quedan solo iones: la <span class="dep">zona de agotamiento</span>.</li>
+        <li class="frag">Esos iones crean un campo que frena el paso: la <b>barrera de potencial</b>.</li>
+        <li class="frag">Silicio ≈ <b class="dep">0.7 V</b>; germanio ≈ 0.3 V.</li>
+      </ul>
+    </div>
+    <div class="col"><svg viewBox="0 0 620 420" width="620" height="420">
+      <rect x="20" y="60" width="580" height="260" rx="12" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="3"/>
+      <rect x="250" y="60" width="120" height="260" fill="#FFD16622"/>
+      <line x1="310" y1="60" x2="310" y2="320" stroke="#9aa0b4" stroke-width="2" stroke-dasharray="6 6"/>
+      <text x="130" y="45" fill="#EF476F" font-size="28" text-anchor="middle">P</text><text x="490" y="45" fill="#4CC9F0" font-size="28" text-anchor="middle">N</text>
+      <g fill="none" stroke="#EF476F" stroke-width="3"><circle cx="70" cy="110" r="10"/><circle cx="150" cy="170" r="10"/><circle cx="90" cy="250" r="10"/><circle cx="200" cy="120" r="10"/><circle cx="190" cy="280" r="10"/><circle cx="120" cy="200" r="10"/></g>
+      <g fill="#4CC9F0"><circle cx="430" cy="110" r="10"/><circle cx="520" cy="170" r="10"/><circle cx="440" cy="250" r="10"/><circle cx="560" cy="120" r="10"/><circle cx="540" cy="280" r="10"/><circle cx="480" cy="200" r="10"/></g>
+      <g font-size="26" text-anchor="middle"><text x="280" y="130" fill="#EF476F">−</text><text x="280" y="200" fill="#EF476F">−</text><text x="280" y="270" fill="#EF476F">−</text>
+        <text x="340" y="130" fill="#4CC9F0">+</text><text x="340" y="200" fill="#4CC9F0">+</text><text x="340" y="270" fill="#4CC9F0">+</text></g>
+      <text x="310" y="360" fill="#FFD166" font-size="22" text-anchor="middle">zona de agotamiento</text>
+      <text x="310" y="395" fill="#9aa0b4" font-size="20" text-anchor="middle">iones fijos, sin portadores</text>
+    </svg></div>
+  </div>
+</section>
+
+<!-- 9 Demo polarización -->
+<section class="slide">
+  <h2>Muévelo: polarizar la unión PN</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-pn" width="960" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$V_D$ <input id="pn-v" type="range" min="-600" max="75" value="0"><b id="pn-vv"></b></div>
+      <p>Corriente: <b id="pn-i" class="dep"></b></p>
+      <p style="font-size:24px">Zona de agotamiento: <b id="pn-w" class="vio"></b></p>
+      <p style="font-size:22px" id="pn-msg" class="soft"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Directa e inversa -->
+<section class="slide">
+  <div class="kicker">2.1 Polarización</div>
+  <h2>Directa: la barrera baja; inversa: la barrera crece</h2>
+  <table>
+    <tr><th></th><th class="ok">Directa (P a +)</th><th class="acc">Inversa (P a −)</th></tr>
+    <tr class="frag"><td>Zona de agotamiento</td><td>se angosta</td><td>se ensancha</td></tr>
+    <tr class="frag"><td>Corriente</td><td>crece mucho después de ≈ 0.7 V</td><td>casi cero (nA a µA)</td></tr>
+    <tr class="frag"><td>Quién conduce</td><td>mayoritarios</td><td>solo minoritarios</td></tr>
+    <tr class="frag"><td>Si exageras</td><td>se calienta: límite $I_F$</td><td><b>ruptura</b> a $V_{BR}$</td></tr>
+  </table>
+  <p class="frag">La ruptura destruye un rectificador… pero es justo lo que <b>aprovecha</b> el Zener.</p>
+</section>
+
+<!-- 11 Ejemplo Eg -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · color y material</div>
+  <h2>El color del LED lo decide su banda prohibida</h2>
+  <div class="row">
+    <div class="col">
+      <p>Un fotón lleva la energía que pierde el electrón al cruzar la banda:</p>
+      <p class="big">$$\lambda\,[\text{nm}]\approx\frac{1240}{E_g\,[\text{eV}]}$$</p>
+      <p class="frag">LED rojo, $E_g\approx1.9$ eV → $\lambda\approx$ <b class="acc">653 nm</b></p>
+      <p class="frag">LED azul, $E_g\approx2.8$ eV → $\lambda\approx$ <b class="ind">443 nm</b></p>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <h3>Respuesta al gancho</h3>
+      <p>Más energía por fotón → banda más ancha → <b>más voltaje</b> para encender.</p>
+      <p class="soft" style="font-size:24px">$V_F$ en volts ≈ $E_g$ en eV.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Cuadernillo 2.1 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 2.1</div>
+  <h2>Lo que vas a resolver de semiconductores</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Diagrama de la unión PN: iones, portadores y barrera</li>
+      <li>Tabla N vs P: impureza, valencia, mayoritarios</li>
+      <li>Directa vs inversa en 4 renglones</li>
+      <li>Longitud de onda ↔ $E_g$ de 3 LEDs</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué un diodo de silicio conduce más corriente inversa cuando se calienta?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 65 min · 2.2 tipos y funcionamiento de los diodos -->
+<!-- 13 Símbolo -->
+<section class="slide">
+  <div class="kicker">2.2 El diodo rectificador</div>
+  <h2>La flecha apunta hacia donde sí pasa la corriente</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 380" width="640" height="380">
+      <line x1="40" y1="160" x2="230" y2="160" stroke="#9aa0b4" stroke-width="5"/><line x1="360" y1="160" x2="600" y2="160" stroke="#9aa0b4" stroke-width="5"/>
+      <path d="M230 95 L230 225 L350 160 Z" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="5"/><line x1="355" y1="95" x2="355" y2="225" stroke="#e9ebf2" stroke-width="7"/>
+      <text x="100" y="130" fill="#EF476F" font-size="26">ánodo (P)</text><text x="420" y="130" fill="#4CC9F0" font-size="26">cátodo (N)</text>
+      <line x1="120" y1="200" x2="220" y2="200" stroke="#06D6A0" stroke-width="4" marker-end="url(#a3)"/><text x="80" y="240" fill="#06D6A0" font-size="22">I directa</text>
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#06D6A0"/></marker></defs>
+      <rect x="180" y="290" width="280" height="56" rx="28" fill="#2b2b2b"/><rect x="400" y="290" width="26" height="56" fill="#cfcfcf"/>
+      <text x="300" y="370" fill="#9aa0b4" font-size="20" text-anchor="middle">La banda marca el cátodo</text>
+    </svg></div>
+    <div class="col">
+      <ul>
+        <li>1N4007: el rectificador de uso general.</li>
+        <li class="frag">Conduce si el ánodo está ≈ 0.7 V arriba del cátodo.</li>
+        <li class="frag">Invertido: bloquea hasta 1000 V.</li>
+        <li class="frag">Prueba de diodo del multímetro: ≈ 0.5–0.7 en un sentido, «OL» en el otro.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Tres aproximaciones -->
+<section class="slide">
+  <div class="kicker">2.2 Modelos del diodo</div>
+  <h2>Tres aproximaciones: elige la más simple que sirva</h2>
+  <div class="row">
+    <div class="col card"><span class="tag ind">1.ª Ideal</span><p>Interruptor: cerrado en directa, abierto en inversa.</p><p class="soft" style="font-size:24px">Sirve si $V_S\gg0.7$ V.</p></div>
+    <div class="col card"><span class="tag ok">2.ª Con 0.7 V</span><p>Interruptor + fuente de 0.7 V.</p><p class="soft" style="font-size:24px">La de todos los días.</p></div>
+    <div class="col card"><span class="tag dep">3.ª Con $r_B$</span><p>Además, una resistencia interna $r_B$ (≈ 0.2 Ω).</p><p class="soft" style="font-size:24px">Solo con corrientes grandes.</p></div>
+  </div>
+  <p class="frag big">$$I=\frac{V_S-0.7}{R}\quad\text{(2.ª aproximación)}$$</p>
+</section>
+
+<!-- 15 Demo aproximaciones -->
+<section class="slide">
+  <h2>Muévelo: recta de carga y punto de operación</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-ap" width="880" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$V_S$ <input id="ap-v" type="range" min="5" max="120" value="50"><b id="ap-vv"></b></div>
+      <div class="ctrl">$R$ <input id="ap-r" type="range" min="0" max="12" value="8"><b id="ap-rv"></b></div>
+      <table style="font-size:22px">
+        <tr><th>Modelo</th><th>$I$</th></tr>
+        <tr><td class="ind">Ideal</td><td id="ap-i1"></td></tr>
+        <tr><td class="ok">0.7 V</td><td id="ap-i2"></td></tr>
+        <tr><td class="dep">0.7 V + 0.23 Ω</td><td id="ap-i3"></td></tr>
+        <tr><td>Exponencial</td><td id="ap-i4"></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Ejemplo aproximaciones -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · ¿qué aproximación?</div>
+  <h2>Con 1 kΩ basta la segunda; con 10 Ω cuenta la tercera</h2>
+  <div class="row">
+    <div class="col card ind"><h3>10 V y 1 kΩ</h3>
+      <p class="frag">Ideal: $10/1000=$ <b>10 mA</b></p>
+      <p class="frag">2.ª: $9.3/1000=$ <b class="dep">9.30 mA</b></p>
+      <p class="frag">3.ª: $9.3/1000.23=$ <b>9.30 mA</b></p>
+      <p class="frag ok" style="font-size:24px">$r_B$ no cambia nada.</p></div>
+    <div class="col card acc"><h3>4 V y 10 Ω</h3>
+      <p class="frag">Ideal: $4/10=$ <b>400 mA</b></p>
+      <p class="frag">2.ª: $3.3/10=$ <b>330 mA</b></p>
+      <p class="frag">3.ª: $3.3/10.23=$ <b class="dep">323 mA</b></p>
+      <p class="frag acc" style="font-size:24px">La resistencia disipa ≈ 1 W.</p></div>
+  </div>
+</section>
+
+<!-- 17 Inversa -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · diodo invertido</div>
+  <h2>Invertido, todo el voltaje cae en el diodo</h2>
+  <div class="row">
+    <div class="col">
+      <p>10 V, 1 kΩ y el 1N4007 al revés.</p>
+      <p class="frag">$I\approx0$ (la hoja de datos: $I_R\le5\ \mu$A)</p>
+      <p class="frag">$V_R=I\,R\approx$ <b class="dep">0 V</b> (como mucho 5 mV)</p>
+      <p class="frag">Kirchhoff: $V_D=10-0=$ <b class="dep">10 V</b></p>
+    </div>
+    <div class="col card acc frag" style="flex:.8;justify-content:center">
+      <h3>Error típico en el lab</h3>
+      <p>«El diodo está quemado, mide 10 V». No: está <b>invertido</b> y bloqueando, como debe.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Hoja de datos -->
+<section class="slide">
+  <div class="kicker">2.2 Hoja de datos del 1N4007</div>
+  <h2>Cinco números que hay que buscar siempre</h2>
+  <table>
+    <tr><th>Símbolo</th><th>Significado</th><th>1N4007</th></tr>
+    <tr class="frag"><td class="dep">$V_{RRM}$</td><td>Voltaje inverso máximo repetitivo</td><td>1000 V</td></tr>
+    <tr class="frag"><td class="dep">$I_{F(AV)}$</td><td>Corriente directa promedio</td><td>1 A</td></tr>
+    <tr class="frag"><td class="dep">$I_{FSM}$</td><td>Pico de corriente no repetitivo</td><td>30 A</td></tr>
+    <tr class="frag"><td class="dep">$V_F$</td><td>Caída directa a 1 A</td><td>1.1 V máx.</td></tr>
+    <tr class="frag"><td class="dep">$I_R$</td><td>Corriente inversa a 25 °C</td><td>5 µA máx.</td></tr>
+  </table>
+  <p class="frag soft">El 1N4001 es igual pero solo aguanta 50 V en inversa.</p>
+</section>
+
+<!-- 19 LED -->
+<section class="slide">
+  <div class="kicker">2.2 El LED</div>
+  <h2>Un LED siempre necesita una resistencia en serie</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:25px">
+        <tr><th>Color</th><th>$V_F$ a 10 mA</th></tr>
+        <tr><td class="acc">Rojo</td><td>1.8 – 2.0 V</td></tr>
+        <tr><td class="dep">Amarillo</td><td>2.0 – 2.2 V</td></tr>
+        <tr><td class="ok">Verde</td><td>2.1 V (GaP) o 3 V (InGaN)</td></tr>
+        <tr><td class="ind">Azul / blanco</td><td>2.8 – 3.3 V</td></tr>
+      </table>
+      <p class="soft" style="font-size:24px">Pata larga = ánodo. Máximo típico: 20 mA.</p>
+    </div>
+    <div class="col card dep" style="justify-content:center">
+      <p class="big">$$R=\frac{V_S-V_F}{I_F}$$</p>
+      <p class="frag">Rojo desde 5 V a 10 mA: $R=3.1/0.01=$ <b class="dep">310 Ω</b></p>
+      <p class="frag">Comercial <b>330 Ω</b> → $I=$ <b class="dep">9.4 mA</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Zener -->
+<section class="slide">
+  <div class="kicker">2.2 El diodo Zener</div>
+  <h2>El Zener trabaja en inversa y fija el voltaje</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>Diseñado para la ruptura: en inversa mantiene ≈ $V_Z$.</li>
+        <li class="frag">Hasta $V_Z$ no conduce; después, la corriente sube y el voltaje casi no.</li>
+        <li class="frag">Siempre con resistencia en serie que limite $I_Z$.</li>
+        <li class="frag">Uso: voltaje de referencia y regulador sencillo (S4).</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="justify-content:center">
+      <h3>Ejemplo · 9 V, 220 Ω, Zener 5.1 V</h3>
+      <p>$I_Z=(9-5.1)/220=$ <b class="dep">17.7 mA</b></p>
+      <p>$P_Z=5.1\times17.7\text{ mA}=$ <b class="dep">90 mW</b></p>
+      <p class="ok" style="font-size:24px">Un Zener de ½ W va sobrado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 21 Fotodiodo y otros -->
+<section class="slide">
+  <div class="kicker">2.2 Fotodiodo y otros diodos</div>
+  <h2>La misma unión PN, cinco trabajos distintos</h2>
+  <table style="font-size:25px">
+    <tr><th>Diodo</th><th>Cómo trabaja</th><th>Uso biomédico</th></tr>
+    <tr><td>Rectificador</td><td>Directa / inversa</td><td>Fuente del equipo</td></tr>
+    <tr class="frag"><td class="acc">LED</td><td>Directa: emite luz</td><td>Oxímetro, indicadores</td></tr>
+    <tr class="frag"><td class="dep">Zener</td><td>Inversa: fija $V_Z$</td><td>Referencias, protección</td></tr>
+    <tr class="frag"><td class="ind">Fotodiodo</td><td>Inversa: la luz genera corriente</td><td>Oxímetro, pulso (PPG)</td></tr>
+    <tr class="frag"><td class="vio">Schottky</td><td>Directa con ≈ 0.3 V</td><td>Fuentes eficientes</td></tr>
+  </table>
+  <p class="frag" style="font-size:26px">Fotodiodo: 10 µA de luz en 100 kΩ → $V=$ <span class="reveal" data-a="1 V: ya lo puede leer un ADC">ver</span></p>
+</section>
+
+<!-- 22 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>12 V, 2.2 kΩ y un diodo de Si (2.ª aprox.). ¿$I$? <span class="reveal" data-a="5.14 mA">ver</span></li>
+    <li>Dos LEDs rojos (1.9 V) en serie desde 5 V a 10 mA. ¿$R$? <span class="reveal" data-a="120 Ω (valor E12)">ver</span></li>
+    <li>10 V, 1 kΩ y el diodo invertido. ¿$V_D$? <span class="reveal" data-a="≈ 10 V (I ≈ 0)">ver</span></li>
+    <li>LED infrarrojo de 940 nm. ¿$E_g$? <span class="reveal" data-a="≈ 1.32 eV">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 15 min · segunda ronda y cierre -->
+<!-- 23 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Tres LEDs azules (3.0 V) en serie a 20 mA desde 12 V. ¿$R$? <span class="reveal" data-a="150 Ω">ver</span></li>
+    <li>Zener 5.1 V con 12 V y 330 Ω, sin carga. ¿$I_Z$ y $P_Z$? <span class="reveal" data-a="20.9 mA; 107 mW">ver</span></li>
+    <li>1.5 V y 1 kΩ: ¿cuánto se equivoca el modelo ideal frente a la 2.ª? <span class="reveal" data-a="1.5 mA vs 0.8 mA: 88 % de error">ver</span></li>
+    <li>¿Qué diodo usarías para detectar el pulso con luz? <span class="reveal" data-a="Fotodiodo en inversa (con un LED como fuente)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 24 Cuadernillo 2.2 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 2.2</div>
+  <h2>Problemas de diodos</h2>
+  <ul>
+    <li>Circuito serie con las tres aproximaciones; cuándo usar cada una.</li>
+    <li>Resistencia limitadora para LEDs solos y en serie.</li>
+    <li>Zener sin carga: $I_Z$ y $P_Z$.</li>
+    <li>Leer la hoja de datos del 1N4007 y del Zener 1N4733A.</li>
+    <li>Mapa: qué diodo para qué tarea.</li>
+  </ul>
+</section>
+
+<!-- 25 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Dopar: <span class="ind">N</span> sobran electrones, <span class="acc">P</span> sobran huecos.</li>
+    <li class="frag">La unión PN tiene una barrera de ≈ <b>0.7 V</b> en silicio.</li>
+    <li class="frag">Directa conduce; inversa bloquea hasta la ruptura.</li>
+    <li class="frag">2.ª aproximación: $I=(V_S-0.7)/R$. LED: $R=(V_S-V_F)/I_F$.</li>
+    <li class="frag">LED emite, Zener regula, fotodiodo detecta.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> curvas características y rectificadores con capacitor. Trae 4 × 1N4007 y capacitores de 100, 470 y 2200 µF.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N3 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N3 (sub. P3)</div>
+  <h2>N3 · El diodo en CD: rectificador, LED y Zener</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Trazar por puntos la curva I-V del 1N4007, de tres LEDs y de un Zener de 5.1 V, y relacionar el voltaje de encendido con el material.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz + prueba de diodo</td></tr>
+        <tr><td>0:15–0:45</td><td>Curva del 1N4007 (directa e inversa)</td></tr>
+        <tr><td>0:45–1:15</td><td>LEDs a 10 mA y Zener</td></tr>
+        <tr><td>1:15–1:45</td><td>Reto + alta corriente (10 Ω)</td></tr>
+        <tr><td>1:45–2:00</td><td>Cierre: calculado vs simulado vs medido</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Cómo medir -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · medir corriente sin amperímetro</div>
+  <h2>Mide $V_R$ y divide entre $R$: eso es la corriente</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 660 460" width="660" height="460">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M100 150 V60 H240"/><path d="M380 60 H520 V170"/><path d="M520 300 V400 H100 V270"/></g>
+      <circle cx="100" cy="210" r="56" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="100" y="200" fill="#FFD166" font-size="28" text-anchor="middle">+</text><text x="100" y="240" fill="#FFD166" font-size="28" text-anchor="middle">−</text>
+      <text x="20" y="300" fill="#FFD166" font-size="22">0–10 V</text>
+      <rect x="240" y="40" width="140" height="40" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="310" y="118" fill="#e9ebf2" font-size="22" text-anchor="middle">1 kΩ</text>
+      <path d="M470 170 H570 L520 260 Z" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/><line x1="470" y1="262" x2="570" y2="262" stroke="#e9ebf2" stroke-width="6"/><line x1="520" y1="262" x2="520" y2="300" stroke="#9aa0b4" stroke-width="4"/>
+      <text x="590" y="225" fill="#e9ebf2" font-size="22">D</text>
+      <g stroke="#4CC9F0" stroke-width="3" stroke-dasharray="7 6" fill="none"><path d="M240 60 V150 H270"/><path d="M380 60 V150 H350"/></g>
+      <text x="310" y="160" fill="#4CC9F0" font-size="24" text-anchor="middle">V_R</text>
+      <g stroke="#06D6A0" stroke-width="3" stroke-dasharray="7 6" fill="none"><path d="M520 170 H620 V200"/><path d="M520 290 H620 V250"/></g>
+      <text x="630" y="232" fill="#06D6A0" font-size="24" text-anchor="end">V_D</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>Fuente en 10 V máx., límite 50 mA.</li>
+        <li class="frag">Voltímetro en la resistencia: $I_D=V_R/1\text{ k}\Omega$ (1 V = 1 mA).</li>
+        <li class="frag">Voltímetro en el diodo: $V_D$.</li>
+        <li class="frag">Comprueba: $V_R+V_D=V_S$.</li>
+        <li class="frag">Invertido: $V_R$ en mV → corriente en µA.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Demo trazador -->
+<section class="slide">
+  <h2>Muévelo: traza la curva por puntos, como en el lab</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-tz" width="920" height="560"></canvas></div>
+    <div class="col card" style="gap:14px;justify-content:center">
+      <div class="bar3" id="tz-dev"><button class="btn" data-d="si">1N4007</button><button class="btn" data-d="r">LED rojo</button><button class="btn" data-d="b">LED azul</button><button class="btn" data-d="z">Zener 5.1</button></div>
+      <div class="ctrl">$V_S$ <input id="tz-v" type="range" min="-100" max="100" value="20"><b id="tz-vv"></b></div>
+      <p style="font-size:22px">Multímetro: $V_R$ = <b id="tz-vr" class="ind"></b> · $V_D$ = <b id="tz-vd" class="ok"></b><br>$I_D$ = <b id="tz-id" class="dep"></b></p>
+      <div style="display:flex;gap:10px"><button class="btn" id="tz-m">Medir punto</button><button class="btn" id="tz-c">Borrar</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados (1 kΩ)</div>
+  <h2>Arriba de 2 V, el diodo se queda entre 0.57 y 0.66 V</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>$V_S$</th><th>$I_D$ 1N4007</th><th>$V_D$</th><th>Zener invertido $I_Z$</th></tr>
+        <tr><td>0.5 V</td><td>0.07 mA</td><td>0.43 V</td><td>0</td></tr>
+        <tr><td>1 V</td><td>0.48 mA</td><td>0.52 V</td><td>0</td></tr>
+        <tr><td>2 V</td><td>1.43 mA</td><td>0.57 V</td><td>0</td></tr>
+        <tr><td>4 V</td><td>3.39 mA</td><td>0.61 V</td><td>0</td></tr>
+        <tr><td>6 V</td><td>5.37 mA</td><td>0.63 V</td><td>0.9 mA</td></tr>
+        <tr><td>8 V</td><td>7.35 mA</td><td>0.65 V</td><td>2.9 mA</td></tr>
+        <tr><td>10 V</td><td>9.34 mA</td><td>0.66 V</td><td>4.9 mA</td></tr>
+      </table>
+    </div>
+    <div class="col card" style="flex:.6;justify-content:center">
+      <p style="font-size:24px">Modelo SPICE del 1N4007; tu medición puede variar ± 0.05 V.</p>
+      <p style="font-size:24px">LEDs a 10 mA: rojo ≈ 1.9 V, verde ≈ 2.1 o 3 V, azul ≈ 3 V.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Alta corriente -->
+<section class="slide">
+  <div class="kicker">Hora extendida · alta corriente con 10 Ω</div>
+  <h2>Con 10 Ω la resistencia se calienta: máximo 4 V</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:25px">
+        <tr><th>$V_S$</th><th>$I_D$</th><th>$V_D$</th><th>$P_R$</th></tr>
+        <tr><td>1 V</td><td>29 mA</td><td>0.71 V</td><td>8 mW</td></tr>
+        <tr><td>2 V</td><td>122 mA</td><td>0.78 V</td><td>0.15 W</td></tr>
+        <tr><td>3 V</td><td>219 mA</td><td>0.81 V</td><td>0.48 W</td></tr>
+        <tr><td>4 V</td><td>317 mA</td><td>0.83 V</td><td class="acc">1.0 W</td></tr>
+      </table>
+    </div>
+    <div class="col card acc" style="justify-content:center">
+      <h3>Seguridad</h3>
+      <p style="font-size:25px">Usa <b>4 × 10 Ω de ½ W</b> en serie-paralelo (= 10 Ω, 2 W). Una sola de ¼ W se quema.</p>
+      <p style="font-size:25px">Límite de la fuente: <b>0.5 A</b>. Mide rápido: el diodo se calienta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Falstad -->
+<section class="slide">
+  <div class="kicker">Simulación previa · Falstad X-Y</div>
+  <h2>El osciloscopio de Falstad dibuja la curva completa</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:26px;line-height:1.6;padding-left:34px">
+        <li>Fuente de CA (o «barrido») de 10 V<sub>p</sub>, 1 kΩ y el diodo.</li>
+        <li>Clic derecho en el diodo → «View in New Scope».</li>
+        <li>En el scope: «Plot X/Y», X = voltaje, Y = corriente.</li>
+        <li>Repite con LED rojo, azul y Zener 5.1 V.</li>
+        <li>Copia el enlace («Export as Link») para tu reporte.</li>
+      </ol>
+    </div>
+    <div class="col card ind" style="flex:.7;justify-content:center">
+      <p style="font-size:25px">Mira la animación: con el diodo invertido <b>no se mueven los puntos</b> de corriente, salvo en el Zener pasados 5.1 V.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:23px">
+      <li>LED sin resistencia: se funde al instante</li><li>Banda del diodo al revés</li><li>Zener en directa: da 0.7 V, no 5.1 V</li><li>Medir corriente con el amperímetro en paralelo</li></ul></div>
+    <div class="col card dep"><h3>Reto</h3><ul style="font-size:23px">
+      <li>Calcula la resistencia para que rojo, verde y azul den 10 mA desde 5 V</li>
+      <li>Compruébalo midiendo $V_R$</li></ul></div>
+    <div class="col card ok"><h3>Entregable</h3><ul style="font-size:23px">
+      <li>Curvas medidas y simuladas en la misma gráfica</li><li>Tabla color – $V_F$ – $E_g$ – λ</li><li>Enlace de Falstad</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const Vt=0.02585;
+function fmtI(i){const a=Math.abs(i),s=i<0?'−':'';return a>=1?s+a.toFixed(2)+' A':a>=1e-3?s+(a*1e3).toFixed(2)+' mA':a>=1e-6?s+(a*1e6).toFixed(2)+' µA':s+(a*1e9).toFixed(1)+' nA';}
+function axes(g,X,Y,x0,x1,y0,y1,lx,ly){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(x0),Y(0));g.lineTo(X(x1),Y(0));g.moveTo(X(0),Y(y0));g.lineTo(X(0),Y(y1));g.stroke();
+  g.fillStyle=C.soft;g.font='20px Inter,sans-serif';g.fillText(lx,X(x1)-70,Y(0)+30);g.fillText(ly,X(0)+10,Y(y1)+18);}
+
+// --- Dopado
+(function(){
+  const cv=$('cv-dop'),g=cv.getContext('2d'),W=cv.width,H=cv.height,nx=9,ny=5,dx=W/(nx+1),dy=H/(ny+1);
+  let type='i',parts=[];let seed=3;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const imp=[[2,1],[6,1],[4,3],[1,4],[7,3],[3,0]];
+  function build(){
+    const T=+$('dop-t').value,pairs=Math.round(T/25);parts=[];
+    if(type!=='i')imp.forEach(([i,j])=>parts.push({k:type==='n'?'e':'h',x:(i+1)*dx+20,y:(j+1)*dy-20,vx:0,vy:0}));
+    for(let p=0;p<pairs;p++){const i=Math.floor(r()*nx),j=Math.floor(r()*ny);parts.push({k:'e',x:(i+1)*dx,y:(j+1)*dy+30,vx:0,vy:0});parts.push({k:'h',x:(i+1)*dx+30,y:(j+1)*dy,vx:0,vy:0});}
+    const ne=parts.filter(p=>p.k==='e').length,nh=parts.length-ne;
+    $('dop-tv').textContent=T+' °C';$('dop-e').textContent=ne;$('dop-h').textContent=nh;
+    $('dop-msg').textContent=type==='i'?'Puro: los pares aparecen solo con el calor.':type==='n'?'Fósforo (P): cada uno regala un electrón. Mayoritarios: electrones.':'Boro (B): cada uno deja un hueco. Mayoritarios: huecos.';
+    document.querySelectorAll('#cv-dop~*,.bar3 .btn[data-t]').forEach(b=>b.classList&&b.classList.toggle('sel',b.dataset.t===type));
+  }
+  function frame(){
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.line;g.lineWidth=4;
+    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const x=(i+1)*dx,y=(j+1)*dy;if(i<nx-1){g.beginPath();g.moveTo(x,y);g.lineTo(x+dx,y);g.stroke();}if(j<ny-1){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+dy);g.stroke();}}
+    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const x=(i+1)*dx,y=(j+1)*dy,isImp=type!=='i'&&imp.some(([a,b])=>a===i&&b===j);
+      g.fillStyle=isImp?(type==='n'?'#2b5d70':'#6a2b3b'):'#30354a';g.beginPath();g.arc(x,y,24,0,7);g.fill();
+      g.fillStyle=C.txt;g.font='bold 18px Inter,sans-serif';g.textAlign='center';g.fillText(isImp?(type==='n'?'P':'B'):'Si',x,y+6);g.textAlign='left';}
+    parts.forEach(p=>{p.vx+=(Math.random()-.5)*.8;p.vy+=(Math.random()-.5)*.8;p.vx*=.95;p.vy*=.95;p.x+=p.vx;p.y+=p.vy;
+      if(p.x<20||p.x>W-20)p.vx*=-1;if(p.y<20||p.y>H-20)p.vy*=-1;
+      if(p.k==='e'){g.fillStyle=C.ind;g.beginPath();g.arc(p.x,p.y,9,0,7);g.fill();}else{g.strokeStyle=C.acc;g.lineWidth=3;g.beginPath();g.arc(p.x,p.y,9,0,7);g.stroke();}});
+    requestAnimationFrame(frame);
+  }
+  document.querySelectorAll('.btn[data-t]').forEach(b=>b.onclick=()=>{type=b.dataset.t;seed=3;build();});
+  $('dop-t').addEventListener('input',()=>{seed=3;build();});build();frame();
+})();
+
+// --- Unión PN polarizada
+(function(){
+  const cv=$('cv-pn'),g=cv.getContext('2d'),W=cv.width,H=cv.height,Is=7.03e-9,n=1.808;
+  const dots=[];for(let k=0;k<40;k++)dots.push({x:Math.random(),y:100+Math.random()*195,k:k%2});
+  function I(v){return Is*(Math.exp(v/(n*Vt))-1);}
+  function frame(){
+    const v=$('pn-v').value/100,i=I(v),w=40*Math.sqrt(Math.max(0.02,0.75-v)/0.75);
+    $('pn-vv').textContent=v.toFixed(2)+' V';$('pn-i').textContent=fmtI(i);$('pn-w').textContent=(w/40).toFixed(2)+' × la de equilibrio';
+    $('pn-msg').textContent=v>0.5?'Directa: la barrera casi desaparece y la corriente se dispara.':v>0?'Directa, pero aún debajo de ≈ 0.6 V: casi no hay corriente.':v<0?'Inversa: la zona se ensancha; solo pasa una corriente diminuta.':'Sin voltaje: equilibrio.';
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const cx=W/2,top=50,bot=310;
+    g.fillStyle='#3a2230';g.fillRect(40,top,cx-40,bot-top);g.fillStyle='#1f3340';g.fillRect(cx,top,W-40-cx,bot-top);
+    g.fillStyle=C.dep+'33';g.fillRect(cx-w*2,top,w*4,bot-top);
+    g.fillStyle=C.acc;g.font='bold 30px Inter,sans-serif';g.fillText('P',60,top+40);g.fillStyle=C.ind;g.fillText('N',W-80,top+40);
+    const rate=Math.min(1,Math.log10(1+Math.abs(i)/1e-6)/4.5)*(i>0?1:-1)*(i>0?1:0.05);
+    dots.forEach(d=>{d.x+=0.004*rate+(Math.random()-.5)*0.002;if(d.x>1)d.x=0;if(d.x<0)d.x=1;
+      const closed=rate<0.05,zl=cx-w*2-12,zr=cx+w*2+12;
+      if(d.k===0){let px=50+d.x*(W-100);if(closed)px=50+d.x*(zl-50);g.strokeStyle=C.acc;g.lineWidth=3;g.beginPath();g.arc(px,d.y,8,0,7);g.stroke();}
+      else{let px=W-50-d.x*(W-100);if(closed)px=W-50-d.x*(W-50-zr);g.fillStyle=C.ind;g.beginPath();g.arc(px,d.y,8,0,7);g.fill();}
+    });
+    // I-V inset
+    const X=x=>120+(x+6)/6.8*(W-200),Y=y=>H-40-Math.max(-0.002,Math.min(0.06,y))/0.06*180;
+    g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(100,H-230,W-160,210);
+    g.strokeStyle=C.soft;g.beginPath();g.moveTo(X(-6),Y(0));g.lineTo(X(0.8),Y(0));g.moveTo(X(0),H-225);g.lineTo(X(0),H-25);g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();for(let p=0;p<=400;p++){const x=-6+p/400*6.75;p?g.lineTo(X(x),Y(I(x))):g.moveTo(X(x),Y(I(x)));}g.stroke();
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(v),Y(i),8,0,7);g.fill();
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText('V_D',X(0.8)-34,Y(0)+22);g.fillText('I',X(0)+8,H-208);g.fillText('−6 V',X(-6),Y(0)+22);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// --- Recta de carga y aproximaciones
+(function(){
+  const cv=$('cv-ap'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=70,Is=7.03e-9,n=1.808;
+  const RS=[10,22,47,100,220,330,470,680,1000,2200,4700,6800,10000];
+  const fmtR=r=>r>=1000?r/1000+' kΩ':r+' Ω';
+  function exact(Vs,R){let lo=0,hi=Vs;for(let k=0;k<80;k++){const v=(lo+hi)/2;(v+R*Is*(Math.exp(v/(n*Vt))-1)-Vs<0)?lo=v:hi=v;}return[(lo+hi)/2,(Vs-(lo+hi)/2)/R];}
+  function draw(){
+    const Vs=$('ap-v').value/10,R=RS[$('ap-r').value];
+    $('ap-vv').textContent=Vs.toFixed(1)+' V';$('ap-rv').textContent=fmtR(R);
+    const i1=Vs/R,i2=Math.max(0,(Vs-0.7)/R),i3=Math.max(0,(Vs-0.7)/(R+0.23)),[vq,i4]=exact(Vs,R);
+    $('ap-i1').textContent=fmtI(i1);$('ap-i2').textContent=fmtI(i2);$('ap-i3').textContent=fmtI(i3);$('ap-i4').textContent=fmtI(i4)+' ('+vq.toFixed(2)+' V)';
+    const Imax=i1*1.1,Vmax=Math.max(1.2,Math.min(Vs,1.2));
+    const X=v=>m+v/Vmax*(W-m-30),Y=i=>H-m-i/Imax*(H-m-30);
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let k=1;k<=6;k++){g.beginPath();g.moveTo(X(k*0.2),Y(0));g.lineTo(X(k*0.2),30);g.stroke();}
+    axes(g,X,Y,0,Vmax,0,Imax,'V_D (V)','I_D');
+    g.fillStyle=C.soft;for(let k=0;k<=6;k++)g.fillText((k*0.2).toFixed(1),X(k*0.2)-14,Y(0)+24);
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();for(let p=0;p<=400;p++){const v=p/400*Vmax,i=Is*(Math.exp(v/(n*Vt))-1);if(i>Imax)break;p?g.lineTo(X(v),Y(i)):g.moveTo(X(v),Y(i));}g.stroke();
+    g.strokeStyle=C.ind;g.lineWidth=3;g.setLineDash([8,6]);g.beginPath();g.moveTo(X(0),Y(Vs/R));g.lineTo(X(Vmax),Y((Vs-Vmax)/R));g.stroke();g.setLineDash([]);
+    g.strokeStyle=C.ok;g.lineWidth=2;g.beginPath();g.moveTo(X(0.7),Y(0));g.lineTo(X(0.7),30);g.stroke();
+    g.fillStyle=C.ok;g.fillText('0.7 V',X(0.7)+6,48);
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(vq),Y(i4),10,0,7);g.fill();g.fillText('Q',X(vq)-30,Y(i4)-12);
+    g.fillStyle=C.ind;g.fillText('recta de carga',X(0)+14,Y(Vs/R)+26);
+  }
+  ['ap-v','ap-r'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Trazador de curva por puntos
+(function(){
+  const cv=$('cv-tz'),g=cv.getContext('2d'),W=cv.width,H=cv.height,R=1000;
+  const D={si:{Is:7.03e-9,n:1.808,c:C.dep,name:'1N4007'},r:{Is:1.095e-18,n:2,c:C.acc,name:'LED rojo'},b:{Is:6.3e-28,n:2,c:C.ind,name:'LED azul'},z:{Is:7.03e-9,n:1.808,z:5.1,c:C.vio,name:'Zener'}};
+  let dev='si';const pts={si:[],r:[],b:[],z:[]};
+  const Iof=(d,v)=>d.Is*(Math.exp(Math.min(v,4)/(d.n*Vt))-1)-(d.z?1e-3*Math.exp(Math.min(3,(-v-d.z)/0.05)):0);
+  function solve(Vs){const d=D[dev];let lo=-12,hi=12;for(let k=0;k<90;k++){const v=(lo+hi)/2;(v+R*Iof(d,v)-Vs<0)?lo=v:hi=v;}const v=(lo+hi)/2;return[v,(Vs-v)/R];}
+  const X=v=>60+(v+10)/14*(W-90),Y=i=>H-200-i/0.01*(H-240);
+  function draw(){
+    const Vs=$('tz-v').value/10,[vd,id]=solve(Vs);
+    $('tz-vv').textContent=Vs.toFixed(1)+' V';$('tz-vr').textContent=(id*R).toFixed(3)+' V';$('tz-vd').textContent=vd.toFixed(3)+' V';$('tz-id').textContent=fmtI(id);
+    document.querySelectorAll('#tz-dev .btn').forEach(b=>b.classList.toggle('sel',b.dataset.d===dev));
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let v=-10;v<=4;v++){g.beginPath();g.moveTo(X(v),30);g.lineTo(X(v),H-30);g.stroke();}
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(-10),Y(0));g.lineTo(X(4),Y(0));g.moveTo(X(0),30);g.lineTo(X(0),H-30);g.stroke();
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';[-10,-8,-6,-4,-2,2,4].forEach(v=>g.fillText(v,X(v)-10,Y(0)+22));g.fillText('V_D (V)',X(4)-70,Y(0)-10);g.fillText('I_D (mA)',X(0)+8,44);
+    [2,4,6,8,10].forEach(m=>g.fillText(m,X(0)-28,Y(m/1000)+6));g.fillText('−5',X(0)-30,Y(-0.005)+6);
+    Object.keys(pts).forEach(k=>{g.fillStyle=D[k].c;pts[k].forEach(([v,i])=>{g.beginPath();g.arc(X(v),Y(i),7,0,7);g.fill();});});
+    g.strokeStyle=D[dev].c;g.lineWidth=3;g.beginPath();g.arc(X(vd),Y(id),12,0,7);g.stroke();
+    let lx=W-190;Object.keys(D).forEach((k,j)=>{g.fillStyle=D[k].c;g.fillRect(lx,H-150+j*28,16,16);g.fillStyle=C.txt;g.fillText(D[k].name,lx+24,H-136+j*28);});
+  }
+  document.querySelectorAll('#tz-dev .btn').forEach(b=>b.onclick=()=>{dev=b.dataset.d;draw();});
+  $('tz-m').onclick=()=>{pts[dev].push(solve($('tz-v').value/10));draw();};
+  $('tz-c').onclick=()=>{Object.keys(pts).forEach(k=>pts[k]=[]);draw();};
+  // puntos de ejemplo para el PDF
+  [-8,-4,0.5,1,2,4,6,8,10].forEach(v=>{pts.si.push(solve(v));});dev='z';[-10,-8,-6,-5].forEach(v=>pts.z.push(solve(v)));dev='si';
+  $('tz-v').addEventListener('input',draw);draw();
+})();
+</script>
+</body>
+</html>

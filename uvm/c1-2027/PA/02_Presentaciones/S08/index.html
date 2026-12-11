@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 8 · Clases, objetos y la primera ventana de Pygame</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 8">
+<div id="stage">
+<!-- ===================== CLASE 1 h ===================== -->
+<!-- tiempo: 10 min · Apertura -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 8 · Unidad 3</div>
+  <h1>Del dato suelto<br>al <span class="ind">objeto</span></h1>
+  <div class="line"></div>
+  <h3>Clases · Construcción de objetos · Pygame · P5 Clases y objetos</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>3.2 Clases: atributos y métodos</li><li>3.4 Construcción de objetos: <code>__init__</code></li><li><code>self</code>, <code>__str__</code>, alias</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li>Pygame: ventana, ciclo, eventos</li><li><code>pygame.Rect</code> y coordenadas</li><li><b>P5</b> Clases y objetos</li><li>Entregable: jugador que se mueve</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Escribir y trazar clases</li><li>Predecir posiciones en pantalla</li><li>Análisis: dato contra objeto</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso: lo que ya sabes y vas a reusar</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li><code>p = {"nombre": "Ana", "peso": 68}</code>: ¿<code>p["peso"]</code>? <span class="reveal" data-a="68">ver</span></li>
+    <li>Una función sin <code>return</code> devuelve… <span class="reveal" data-a="None">ver</span></li>
+    <li><code>b = a</code> con listas: ¿copia o alias? <span class="reveal" data-a="alias: las dos ven la misma lista">ver</span></li>
+    <li>¿Qué cuatro pasos tiene el ciclo de un juego (S6)? <span class="reveal" data-a="mostrar, leer entrada, actualizar, ¿fin?">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Caso</div>
+  <h2>Cincuenta virus en pantalla, cuatro listas paralelas</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+xs   = [120, 340, 560]
+ys   = [0, -80, -40]
+vels = [3, 5, 4]
+vivos = [True, True, True]
+# borrar el virus 1
+xs.pop(1); ys.pop(1); vels.pop(1)
+# ¡olvidaste vivos.pop(1)!</pre>
+      <p class="frag mini acc">Ahora <code>vivos[1]</code> habla de otro virus: el error no avisa.</p></div>
+    <div class="col card ok"><h3>Con un objeto</h3><pre class="py xs">
+class Virus:
+    def __init__(self, x, y, vel):
+        self.x = x
+        self.y = y
+        self.vel = vel
+        self.vivo = True
+
+virus = [Virus(120, 0, 3), Virus(340, -80, 5)]
+virus.pop(1)    # se va completo</pre>
+      <p class="mini frag">Los datos de un virus viajan <b>juntos</b>.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 50 min · 3.2 Clases y 3.4 Construcción de objetos -->
+<section class="slide">
+  <div class="kicker">3.2 Clases</div>
+  <h2>Una clase es el formato; cada objeto, un expediente lleno</h2>
+  <svg viewBox="0 0 1420 470" width="1420" height="470">
+    <defs><marker id="ar8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="25" fill="#e9ebf2" stroke-width="3">
+      <rect x="30" y="90" width="400" height="290" rx="18" fill="#1c1f2b" stroke="#B392F0"/>
+      <text x="230" y="135" text-anchor="middle" fill="#B392F0" font-weight="700">class Paciente</text>
+      <line x1="50" y1="155" x2="410" y2="155" stroke="#2a2e3d"/>
+      <text x="60" y="195" fill="#9aa0b4" font-size="21">atributos</text><text x="60" y="230" font-family="monospace" font-size="22">nombre, peso, talla</text>
+      <line x1="50" y1="255" x2="410" y2="255" stroke="#2a2e3d"/>
+      <text x="60" y="295" fill="#9aa0b4" font-size="21">métodos</text><text x="60" y="330" font-family="monospace" font-size="22">imc(), __str__()</text>
+      <g class="frag">
+        <line x1="440" y1="180" x2="600" y2="80" stroke="#9aa0b4" marker-end="url(#ar8)"/>
+        <line x1="440" y1="235" x2="600" y2="235" stroke="#9aa0b4" marker-end="url(#ar8)"/>
+        <line x1="440" y1="290" x2="600" y2="390" stroke="#9aa0b4" marker-end="url(#ar8)"/>
+        <rect x="610" y="20" width="360" height="120" rx="14" fill="#1c1f2b" stroke="#4CC9F0"/><text x="630" y="60" fill="#FFD166" font-family="monospace" font-size="22">ana</text><text x="630" y="95" font-family="monospace" font-size="21">"Ana", 68, 1.65</text><text x="630" y="125" fill="#9aa0b4" font-size="19">imc() → 25.0</text>
+        <rect x="610" y="175" width="360" height="120" rx="14" fill="#1c1f2b" stroke="#4CC9F0"/><text x="630" y="215" fill="#FFD166" font-family="monospace" font-size="22">luis</text><text x="630" y="250" font-family="monospace" font-size="21">"Luis", 90, 1.80</text><text x="630" y="280" fill="#9aa0b4" font-size="19">imc() → 27.8</text>
+        <rect x="610" y="330" width="360" height="120" rx="14" fill="#1c1f2b" stroke="#4CC9F0"/><text x="630" y="370" fill="#FFD166" font-family="monospace" font-size="22">eva</text><text x="630" y="405" font-family="monospace" font-size="21">"Eva", 52, 1.60</text><text x="630" y="435" fill="#9aa0b4" font-size="19">imc() → 20.3</text>
+      </g>
+      <g class="frag" font-size="23">
+        <text x="1020" y="150" fill="#B392F0">Clase: se escribe una vez</text>
+        <text x="1020" y="200" fill="#4CC9F0">Objeto (instancia):</text>
+        <text x="1020" y="235" fill="#4CC9F0">se crean los que quieras</text>
+        <text x="1020" y="300" fill="#9aa0b4">Cada objeto guarda</text>
+        <text x="1020" y="335" fill="#9aa0b4">sus propios datos</text>
+      </g>
+    </g>
+  </svg>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.2 Clases</div>
+  <h2>Anatomía de una clase</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><pre class="py sm">
+class Paciente:
+    def __init__(self, nombre, peso, talla):
+        self.nombre = nombre
+        self.peso = peso        # kg
+        self.talla = talla      # m
+
+    def imc(self):
+        return round(self.peso / self.talla ** 2, 1)
+
+ana = Paciente("Ana", 68, 1.65)
+print(ana.nombre, ana.imc())</pre>
+      <pre class="out frag">Ana 25.0</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>class</code> + nombre en <b>CamelCase</b>.</li>
+      <li class="frag"><b>Atributos</b>: variables del objeto, <code>self.peso</code>.</li>
+      <li class="frag"><b>Métodos</b>: funciones dentro de la clase.</li>
+      <li class="frag">Punto para entrar: <code>ana.peso</code>, <code>ana.imc()</code>.</li>
+      <li class="frag">El primer parámetro de cada método es <code>self</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.2 Clases</div>
+  <h2><code>self</code> es el objeto que llamó al método</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+ana  = Paciente("Ana", 68, 1.65)
+luis = Paciente("Luis", 90, 1.80)
+
+ana.imc()               # 25.0
+Paciente.imc(ana)       # lo mismo
+luis.imc()              # 27.8: self es luis</pre>
+      <div class="card frag" style="gap:8px"><p class="mini">Python traduce <code class="ind">ana.imc()</code> a <code class="dep">Paciente.imc(ana)</code>.</p></div></div>
+    <div class="col"><ul class="mini">
+      <li>El método es <b>uno solo</b>, guardado en la clase.</li>
+      <li class="frag"><code>self</code> le dice <b>de quién</b> son los datos.</li>
+      <li class="frag">Sin <code>self.</code>, <code>peso</code> sería una variable local que no existe.</li>
+      <li class="frag">Olvidar <code>self</code> en el <code>def</code> → <code>TypeError</code>: «takes 1 positional argument but 2 were given».</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-fab">
+  <h2>Tócalo: fábrica de pacientes</h2>
+  <div class="row">
+    <div class="col card" style="flex:.9;gap:14px">
+      <pre class="py xs" style="font-size:18px">
+class Paciente:
+    def __init__(self, nombre, peso, talla): ...
+    def imc(self): ...</pre>
+      <label class="ctrl">nombre <select id="fb-n" class="inp" style="width:150px"><option>Ana</option><option>Luis</option><option>Eva</option><option>Juan</option><option>Sofía</option></select></label>
+      <label class="ctrl">peso <input type="range" id="fb-p" min="40" max="120" step="1" value="68"><b id="fb-pv"></b></label>
+      <label class="ctrl">talla <input type="range" id="fb-t" min="1.40" max="2.00" step="0.01" value="1.65"><b id="fb-tv"></b></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ok" id="fb-new">Crear objeto</button><button class="btn dep" id="fb-eat">seleccionado.peso += 5</button><button class="btn acc" id="fb-clr">Borrar</button></div>
+      <p class="lbl" id="fb-code" style="font-family:monospace"></p>
+    </div>
+    <div class="col" style="flex:1.2"><div id="fb-objs" style="display:grid;grid-template-columns:1fr 1fr;gap:14px"></div>
+      <p class="mini soft" id="fb-msg"></p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.4 Construcción de objetos</div>
+  <h2>¿Qué pasa al escribir <code>Paciente("Ana", 68, 1.65)</code>?</h2>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:16px">
+    <li class="frag">Python crea un objeto <b>vacío</b> de tipo <code>Paciente</code>.</li>
+    <li class="frag">Llama a <code>__init__(objeto, "Ana", 68, 1.65)</code>: el objeto entra como <code>self</code>.</li>
+    <li class="frag"><code>__init__</code> llena los atributos: <code>self.nombre = "Ana"</code>…</li>
+    <li class="frag">Devuelve el objeto ya listo y se guarda en <code>ana</code>.</li>
+  </ol>
+  <div class="card ind frag"><p class="mini"><code>__init__</code> es el <b>constructor</b>: no lleva <code>return</code>; su trabajo es dejar el objeto en un estado válido.</p></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.4 Construcción de objetos</div>
+  <h2>Valores por defecto y validación en el constructor</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="py sm">
+class Paciente:
+    def __init__(self, nombre, peso, talla, edad=None):
+        if talla &lt;= 0:
+            raise ValueError("talla debe ser positiva")
+        self.nombre = nombre
+        self.peso = peso
+        self.talla = talla
+        self.edad = edad
+        self.lecturas = []       # empieza vacía
+
+x = Paciente("Eva", 52, 1.60)    # edad = None
+y = Paciente("Error", 70, 0)</pre>
+      <pre class="out sm frag">ValueError: talla debe ser positiva</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Parámetro con <code>=</code>: opcional.</li>
+      <li class="frag">Un atributo puede nacer con un valor fijo: <code>[]</code>, <code>0</code>, <code>True</code>.</li>
+      <li class="frag"><code>raise</code> detiene la creación de un objeto inválido.</li>
+      <li class="frag">Mejor fallar al construir que dividir entre cero después.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.4 Construcción de objetos</div>
+  <h2><code>__str__</code>: cómo se imprime tu objeto</h2>
+  <div class="row">
+    <div class="col"><p class="lbl">Sin <code>__str__</code></p><pre class="py sm">
+print(Paciente("Ana", 68, 1.65))</pre>
+      <pre class="out sm">&lt;__main__.Paciente object at 0x7f3a…&gt;</pre>
+      <p class="lbl frag">Con <code>__str__</code></p><pre class="py sm frag">
+def __str__(self):
+    return f"{self.nombre}: IMC {self.imc()}"</pre>
+      <pre class="out sm frag">Ana: IMC 25.0</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Los métodos con doble guion bajo son <b>especiales</b>: Python los llama solo.</li>
+      <li class="frag"><code>print(x)</code> y <code>str(x)</code> usan <code>__str__</code>.</li>
+      <li class="frag">Debe <b>devolver</b> un <code>str</code>, no imprimirlo.</li>
+      <li class="frag">El número <code>0x7f3a…</code> es la dirección del objeto: cambia en cada corrida.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.4 Construcción de objetos</div>
+  <h2>Dos objetos, dos estados; dos nombres, un objeto</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+a = Paciente("Luis", 90, 1.80)
+b = Paciente("Luis", 90, 1.80)
+print(a == b, a is b)      # False False
+
+c = a                      # alias, no copia
+c.peso = 80
+print(a.peso, a.imc())     # 80 24.7</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>a</code> y <code>b</code> tienen los mismos datos, pero son <b>dos</b> objetos.</li>
+      <li class="frag">Sin <code>__eq__</code>, <code>==</code> se comporta como <code>is</code>.</li>
+      <li class="frag"><code>c = a</code> no crea un paciente: es otra etiqueta (como las listas en S5).</li>
+      <li class="frag">Cambiar por <code>c</code> se ve por <code>a</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.2 Clases</div>
+  <h2>¿Diccionario o clase?</h2>
+  <div class="row">
+    <div class="col card"><h3>Diccionario (S5)</h3><pre class="py xs">
+p = {"nombre": "Ana",
+     "peso": 68, "talla": 1.65}
+def imc(p):
+    return round(p["peso"] / p["talla"] ** 2, 1)
+imc(p)</pre>
+      <ul class="mini"><li>Datos y funciones separados</li><li>Nada impide un diccionario incompleto</li></ul></div>
+    <div class="col card ok"><h3>Clase</h3><pre class="py xs">
+ana = Paciente("Ana", 68, 1.65)
+ana.imc()</pre>
+      <ul class="mini"><li>Datos y comportamiento <b>juntos</b></li><li>El constructor obliga a dar todo</li><li>Se puede heredar (semana 9)</li></ul></div>
+  </div>
+  <p class="frag mini">Regla práctica: si una cosa tiene <b>datos y acciones</b>, hazla clase.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Clase <code>Medicamento</code> con dosis por peso</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2"><pre class="py sm">
+class Medicamento:
+    def __init__(self, nombre, mg_kg, tope_mg):
+        self.nombre = nombre
+        self.mg_kg = mg_kg
+        self.tope_mg = tope_mg
+
+    def dosis(self, peso):
+        return min(self.mg_kg * peso, self.tope_mg)
+
+para = Medicamento("paracetamol", 15, 1000)</pre>
+      <p class="lbl">Valores didácticos, no indicación clínica.</p></div>
+    <div class="col"><ol class="steps" style="padding-left:34px;display:flex;flex-direction:column;gap:10px">
+      <li class="frag">Atributos: lo que <b>es</b> el medicamento.</li>
+      <li class="frag">Método: lo que <b>hace</b>, con el peso como dato extra.</li>
+      <li class="frag"><code>para.dosis(20)</code> → 15 × 20 = <span class="dep">300</span></li>
+      <li class="frag"><code>para.dosis(80)</code> → 1200, tope → <span class="dep">1000</span></li>
+      <li class="frag">El tope se alcanza desde 1000 / 15 ≈ <span class="dep">66.7 kg</span></li></ol></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Traza la memoria de dos contadores</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+class Contador:
+    def __init__(self):
+        self.n = 0
+    def sumar(self, k=1):
+        self.n += k
+
+a = Contador()
+b = Contador()
+a.sumar()
+a.sumar(5)
+b.sumar()
+print(a.n, b.n)</pre></div>
+    <div class="col"><table class="mem">
+      <tr><th>Línea</th><th>a.n</th><th>b.n</th></tr>
+      <tr class="frag"><td><code>a = Contador()</code></td><td>0</td><td>—</td></tr>
+      <tr class="frag"><td><code>b = Contador()</code></td><td>0</td><td>0</td></tr>
+      <tr class="frag"><td><code>a.sumar()</code></td><td>1</td><td>0</td></tr>
+      <tr class="frag"><td><code>a.sumar(5)</code></td><td>6</td><td>0</td></tr>
+      <tr class="frag"><td><code>b.sumar()</code></td><td>6</td><td>1</td></tr></table>
+      <pre class="out frag">6 1</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · clases</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px">
+    <li><code>Paciente("Juan", 110, 1.75).imc()</code> <span class="reveal" data-a="35.9">ver</span></li>
+    <li>Con <code>para</code> del ejemplo: <code>para.dosis(50)</code> <span class="reveal" data-a="750">ver</span></li>
+    <li><code>p = Paciente("Luis", 90, 1.80); q = p; q.peso = 80; print(p.imc())</code> <span class="reveal" data-a="24.7 (q es alias de p)">ver</span></li>
+    <li>Escribes <code>def sumar(k):</code> sin <code>self</code> y llamas <code>a.sumar(5)</code>. ¿Qué pasa? <span class="reveal" data-a="TypeError: takes 1 positional argument but 2 were given">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás de la clase</h2>
+  <ul>
+    <li>Escribir clases con constructor, métodos y <code>__str__</code>.</li>
+    <li>Trazar la memoria de objetos y alias.</li>
+    <li>Validar datos en <code>__init__</code> con <code>raise</code>.</li>
+    <li>Análisis: ¿cuándo diccionario y cuándo clase?</li>
+  </ul>
+</section>
+
+<!-- ===================== TALLER 3 h ===================== -->
+<!-- tiempo: 40 min · Pygame -->
+<section class="slide">
+  <div class="kicker">Taller · Pygame</div>
+  <h2>Un juego es una ventana que se redibuja 60 veces por segundo</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="sh sm">
+python -m venv .venv
+source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+pip install pygame
+python -c "import pygame; print(pygame.version.ver)"</pre>
+      <pre class="out frag">pygame 2.6.1 (SDL 2.28.4, Python 3.12.3)
+2.6.1</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Pygame: biblioteca libre (LGPL) sobre SDL.</li>
+      <li class="frag">Dibuja rectángulos, imágenes y texto; lee teclado y ratón.</li>
+      <li class="frag">No corre en Colab: necesita una ventana real.</li>
+      <li class="frag">Instálalo en el <code>venv</code> del portafolio (S5).</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Coordenadas</div>
+  <h2>En pantalla, <span class="dep">y</span> crece hacia abajo</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg viewBox="0 0 700 520" width="700" height="520">
+      <defs><marker id="ar8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#4CC9F0"/></marker></defs>
+      <rect x="40" y="40" width="600" height="450" fill="#0f1118" stroke="#2a2e3d" stroke-width="3"/>
+      <line x1="40" y1="40" x2="660" y2="40" stroke="#4CC9F0" stroke-width="3" marker-end="url(#ar8b)"/>
+      <line x1="40" y1="40" x2="40" y2="510" stroke="#4CC9F0" stroke-width="3" marker-end="url(#ar8b)"/>
+      <text x="645" y="30" fill="#4CC9F0" font-size="24">x</text><text x="12" y="512" fill="#4CC9F0" font-size="24">y</text>
+      <text x="48" y="68" fill="#9aa0b4" font-size="20">(0, 0)</text><text x="545" y="514" fill="#9aa0b4" font-size="20">(800, 600)</text>
+      <rect x="317.5" y="445" width="45" height="30" rx="6" fill="#4CC9F0" opacity=".85"/>
+      <text x="230" y="432" fill="#FFD166" font-size="20" font-family="monospace">topleft (370, 540)</text>
+      <circle cx="317.5" cy="445" r="5" fill="#FFD166"/><circle cx="340" cy="460" r="5" fill="#EF476F"/>
+      <text x="372" y="466" fill="#EF476F" font-size="18" font-family="monospace">center (400, 560)</text>
+    </svg></div>
+    <div class="col"><ul class="mini">
+      <li>Origen en la esquina <b>superior izquierda</b>.</li>
+      <li class="frag">Subir = <b>restar</b> a <code>y</code>.</li>
+      <li class="frag">Ventana 800 × 600: <code>x</code> de 0 a 799, <code>y</code> de 0 a 599.</li>
+      <li class="frag">Colores en RGB: <code>(76, 201, 240)</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Ciclo del juego</div>
+  <h2>El mismo ciclo de la S6, ahora 60 veces por segundo</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2"><pre class="py sm">
+pygame.init()
+pantalla = pygame.display.set_mode((800, 600))
+reloj = pygame.time.Clock()
+corriendo = True
+while corriendo:
+    for evento in pygame.event.get():    # 1 eventos
+        if evento.type == pygame.QUIT:
+            corriendo = False
+    # 2 actualizar posiciones
+    pantalla.fill((20, 22, 31))          # 3 dibujar
+    pygame.display.flip()                # mostrar
+    reloj.tick(60)                       # esperar
+pygame.quit()</pre></div>
+    <div class="col"><ul class="mini">
+      <li><b>Eventos</b>: cerrar, teclas, ratón.</li>
+      <li class="frag"><b>Actualizar</b>: mover objetos, revisar choques.</li>
+      <li class="frag"><b>Dibujar</b>: borrar con <code>fill</code> y pintar todo de nuevo.</li>
+      <li class="frag"><code>flip</code> muestra el cuadro; <code>tick(60)</code> limita a 60 FPS.</li>
+      <li class="frag">Un cuadro dura 1000 / 60 ≈ <span class="dep">16.7 ms</span>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Eventos</div>
+  <h2>Tecla que se presiona contra tecla que se mantiene</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Evento <code>KEYDOWN</code>: una vez</h3><pre class="py xs">
+for evento in pygame.event.get():
+    if evento.type == pygame.KEYDOWN:
+        if evento.key == pygame.K_SPACE:
+            disparar()</pre>
+      <p class="mini">Para acciones sueltas: saltar, pausar, disparar.</p></div>
+    <div class="col card dep"><h3>Estado del teclado: cada cuadro</h3><pre class="py xs">
+teclas = pygame.key.get_pressed()
+if teclas[pygame.K_RIGHT]:
+    rect.x += vel</pre>
+      <p class="mini">Para movimiento continuo: mientras la mantengas.</p></div>
+  </div>
+  <p class="frag mini">Ratón: <code>MOUSEBUTTONDOWN</code> trae <code>evento.pos</code> = <code>(x, y)</code> del clic.</p>
+</section>
+
+<section class="slide" id="s-loop">
+  <h2>Tócalo: el ciclo del juego en cámara lenta</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6;align-items:center"><canvas id="lp-cv" width="640" height="480" style="border-radius:12px;cursor:crosshair"></canvas>
+      <p class="lbl">Teclas W A S D (las flechas cambian de diapositiva) · clic = <code>rect.center = evento.pos</code></p></div>
+    <div class="col card" style="gap:12px;flex:.9;padding:20px">
+      <div id="lp-ph" style="display:flex;gap:6px;flex-wrap:wrap;font-size:18px;white-space:nowrap"></div>
+      <label class="ctrl">FPS <input type="range" id="lp-fps" min="2" max="60" step="1" value="10"><b id="lp-fpsv"></b></label>
+      <label class="ctrl">vel <input type="range" id="lp-vel" min="1" max="12" step="1" value="6"><b id="lp-velv"></b></label>
+      <label class="ctrl"><input type="checkbox" id="lp-fill" checked> <code>pantalla.fill(FONDO)</code></label>
+      <div style="display:flex;gap:8px"><button class="btn" data-k="a">◀</button><button class="btn" data-k="w">▲</button><button class="btn" data-k="s">▼</button><button class="btn" data-k="d">▶</button></div>
+      <pre class="out xs" id="lp-st" style="min-height:190px"></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Rect</div>
+  <h2><code>pygame.Rect</code>: posición y tamaño en un objeto</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="py sm">
+r = pygame.Rect(370, 540, 60, 40)
+# x, y, ancho, alto
+print(r.center, r.right, r.bottom)
+r.x += 6                # mover
+r.center = (400, 300)   # por el centro
+ventana = pygame.Rect(0, 0, 800, 600)
+r.clamp_ip(ventana)     # no salir</pre>
+      <pre class="out sm frag">(400, 560) 430 580</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>Rect</code> ya es una clase: tiene atributos y métodos.</li>
+      <li class="frag">Cambiar <code>center</code> mueve <code>x</code> y <code>y</code> solos.</li>
+      <li class="frag"><code>clamp_ip</code> lo regresa dentro de la ventana (<i>in place</i>).</li>
+      <li class="frag">Semana 9: <code>colliderect</code> para choques.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿Dónde queda el jugador tras 1 s y 2 s a la derecha?</h2>
+  <p class="mini">Ventana 800 × 600 · <code>Rect(370, 540, 60, 40)</code> · <code>vel = 6</code> px por cuadro · 60 FPS</p>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+    <li class="frag">1 s = 60 cuadros → avanza 60 × 6 = 360 px.</li>
+    <li class="frag"><code>x</code> = 370 + 360 = <span class="dep">730</span>; borde derecho 790 &lt; 800: cabe.</li>
+    <li class="frag">2 s = 720 px → <code>x</code> = 1090: se saldría.</li>
+    <li class="frag"><code>clamp_ip</code>: <code>x</code> máximo = 800 − 60 = <span class="dep">740</span>.</li>
+    <li class="frag">Velocidad real: 6 × 60 = 360 px/s; a 30 FPS sería la mitad.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · Pygame</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px">
+    <li>Desde <code>(370, 540)</code>, 30 cuadros a la derecha con <code>vel = 6</code>: ¿<code>x</code>? <span class="reveal" data-a="550">ver</span></li>
+    <li>Desde <code>(370, 540)</code>, 60 cuadros hacia arriba: ¿<code>y</code>? <span class="reveal" data-a="180">ver</span></li>
+    <li>45 cuadros en diagonal (derecha y arriba): ¿<code>topleft</code>? <span class="reveal" data-a="(640, 270)">ver</span></li>
+    <li>¿<code>y</code> máxima de un <code>Rect</code> de alto 40 en ventana de 600? <span class="reveal" data-a="560">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 125 min · Práctica P5 -->
+<section class="slide">
+  <div class="kicker">Práctica P5 · taller</div>
+  <h2>P5 · Clases y objetos</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3><p class="mini">Crear y usar clases propias: primero en consola, luego un <code>Jugador</code> que se mueve en una ventana de Pygame.</p></div>
+    <div class="col card"><h3>Material</h3><p class="mini">PC con Python 3.12, VS Code y Pygame · repositorio del portafolio · equipo de 2</p></div>
+    <div class="col card dep"><h3>Entregable</h3><p class="mini"><code>S08/personas.py</code>, <code>S08/juego.py</code>, video corto o GIF del jugador y reporte</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P5 · Pasos y tiempos</div>
+  <h2>El plan de la práctica</h2>
+  <table>
+    <tr><th>Min</th><th>Paso</th><th>Evidencia</th></tr>
+    <tr><td class="dep">10</td><td>1. Elegir tema del juego del equipo (esquivar o atrapar)</td><td>nombre y boceto</td></tr>
+    <tr><td class="dep">30</td><td>2. Parte A: <code>Persona</code> y <code>CuentaBancaria</code> en consola</td><td><code>assert</code> que pasan</td></tr>
+    <tr><td class="dep">15</td><td>3. Instalar Pygame y abrir la ventana vacía</td><td>captura</td></tr>
+    <tr><td class="dep">30</td><td>4. Clase <code>Jugador</code>: mover, limitar, dibujar</td><td>tabla de posiciones</td></tr>
+    <tr><td class="dep">25</td><td>5. Reto: elige dos mejoras</td><td>commit</td></tr>
+    <tr><td class="dep">15</td><td>6. README, GIF y reporte</td><td>repo en GitHub</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">P5 · Parte A</div>
+  <h2>Clase <code>Persona</code> en consola</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="py xs" style="font-size:17px">
+class Persona:
+    def __init__(self, nombre, edad, altura, peso):
+        self.nombre = nombre
+        self.edad = edad
+        self.altura = altura
+        self.peso = peso
+
+    def saludar(self):
+        print(f"Hola, soy {self.nombre} y tengo {self.edad} años")
+
+    def cumpleanos(self):
+        self.edad += 1
+
+    def imc(self):
+        return round(self.peso / self.altura ** 2, 1)
+
+p = Persona("Sofía", 19, 1.62, 55)
+p.saludar(); p.cumpleanos(); p.saludar()
+assert p.edad == 20 and p.imc() == 21.0</pre></div>
+    <div class="col"><pre class="out sm">
+Hola, soy Sofía y tengo 19 años
+Hola, soy Sofía y tengo 20 años</pre>
+      <ul class="mini"><li class="frag"><code>cumpleanos</code> <b>cambia</b> el estado; <code>imc</code> solo lo lee.</li>
+      <li class="frag">Luego: <code>CuentaBancaria</code> con <code>depositar</code> y <code>retirar</code> (sin saldo negativo).</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P5 · Parte A</div>
+  <h2><code>CuentaBancaria</code>: un método que se niega</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="py xs">
+class CuentaBancaria:
+    def __init__(self, titular, numero, saldo=0):
+        self.titular = titular
+        self.numero = numero
+        self.saldo = saldo
+
+    def depositar(self, monto):
+        if monto &lt;= 0:
+            raise ValueError("monto inválido")
+        self.saldo += monto
+
+    def retirar(self, monto):
+        if monto > self.saldo:
+            return False          # no alcanza
+        self.saldo -= monto
+        return True
+
+c = CuentaBancaria("Ana", "001")
+c.depositar(500)
+print(c.retirar(800), c.retirar(200), c.saldo)</pre></div>
+    <div class="col"><pre class="out sm frag">False True 300</pre>
+      <ul class="mini"><li class="frag">El objeto <b>protege</b> su saldo: nadie retira de más.</li>
+      <li class="frag">Escribe 3 <code>assert</code>: depósito, retiro válido, retiro rechazado.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P5 · Código base (1/2)</div>
+  <h2>La clase <code>Jugador</code></h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py xs" style="font-size:16.5px;line-height:1.36">
+import pygame
+
+ANCHO, ALTO = 800, 600
+FPS = 60
+FONDO = (20, 22, 31)
+
+class Jugador:
+    def __init__(self, x, y):
+        self.rect = pygame.Rect(x, y, 60, 40)
+        self.vel = 6
+        self.color = (76, 201, 240)
+
+    def mover(self, teclas):
+        if teclas[pygame.K_LEFT]:
+            self.rect.x -= self.vel
+        if teclas[pygame.K_RIGHT]:
+            self.rect.x += self.vel
+        if teclas[pygame.K_UP]:
+            self.rect.y -= self.vel
+        if teclas[pygame.K_DOWN]:
+            self.rect.y += self.vel
+        self.rect.clamp_ip(pygame.Rect(0, 0, ANCHO, ALTO))
+
+    def dibujar(self, pantalla):
+        pygame.draw.rect(pantalla, self.color, self.rect, border_radius=8)</pre></div>
+    <div class="col"><ul class="mini">
+      <li>El jugador <b>tiene</b> un <code>Rect</code>: un objeto dentro de otro.</li>
+      <li class="frag"><code>mover</code> recibe el teclado; no lo lee él solo.</li>
+      <li class="frag"><code>dibujar</code> recibe dónde pintar.</li>
+      <li class="frag">Ningún número mágico: constantes arriba.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P5 · Código base (2/2)</div>
+  <h2>El programa principal</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py sm">
+pygame.init()
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Nanobot")
+reloj = pygame.time.Clock()
+jugador = Jugador(370, 540)
+corriendo = True
+while corriendo:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            corriendo = False
+        elif evento.type == pygame.MOUSEBUTTONDOWN:
+            jugador.rect.center = evento.pos
+    jugador.mover(pygame.key.get_pressed())
+    pantalla.fill(FONDO)
+    jugador.dibujar(pantalla)
+    pygame.display.flip()
+    reloj.tick(FPS)
+pygame.quit()</pre></div>
+    <div class="col"><ul class="mini">
+      <li>El ciclo solo <b>pide</b> a los objetos que actúen.</li>
+      <li class="frag">Agregar un segundo jugador = una línea más.</li>
+      <li class="frag">Probado con Pygame 2.6.1 y Python 3.12.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P5 · Qué medir</div>
+  <h2>Tabla de posiciones esperadas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><table class="mem">
+      <tr><th>Tecla(s)</th><th>Cuadros</th><th>topleft</th><th>¿Por qué?</th></tr>
+      <tr><td>→</td><td>30</td><td>(550, 540)</td><td>370 + 180</td></tr>
+      <tr><td>→</td><td>60</td><td>(730, 540)</td><td>370 + 360</td></tr>
+      <tr><td>→</td><td>120</td><td class="dep">(740, 540)</td><td>tope 800 − 60</td></tr>
+      <tr><td>←</td><td>70</td><td class="dep">(0, 540)</td><td>tope 0</td></tr>
+      <tr><td>↑</td><td>60</td><td>(370, 180)</td><td>540 − 360</td></tr>
+      <tr><td>↓</td><td>30</td><td class="dep">(370, 560)</td><td>tope 600 − 40</td></tr></table></div>
+    <div class="col"><p class="mini">Para medir, imprime cada segundo:</p><pre class="py xs">
+cuadro = 0              # antes del while
+...
+cuadro += 1
+if cuadro % 60 == 0:
+    print(cuadro, jugador.rect.topleft,
+          round(reloj.get_fps()))</pre>
+      <p class="mini frag">Calculado con Pygame 2.6.1 en modo sin ventana.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P5 · Errores comunes</div>
+  <h2>Lo que más falla en esta práctica</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores</h3><ul class="mini">
+      <li>Olvidar <code>fill</code>: el jugador deja rastro</li><li>Olvidar <code>flip</code>: ventana negra</li><li>Sin <code>tick</code>: corre a miles de FPS</li><li><code>rect.y += vel</code> para subir (es <code>-=</code>)</li><li>Ventana que no cierra: falta <code>QUIT</code></li></ul></div>
+    <div class="col card dep"><h3>Cómo probar</h3><ul class="mini">
+      <li>Compara con la tabla de posiciones</li><li>Haz clic: el centro debe ir al ratón</li><li>Mantén → 3 s: se detiene en 740</li><li>Imprime <code>reloj.get_fps()</code>: ≈ 60</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P5 · Reto final</div>
+  <h2>Mejora tu jugador (elige dos)</h2>
+  <ul>
+    <li>Imagen en vez de rectángulo: <code>pygame.image.load("nave.png")</code>.</li>
+    <li>Atributo <code>vidas</code> y método <code>__str__</code> que se vea en consola.</li>
+    <li>Turbo: con <code>K_LSHIFT</code> la velocidad se duplica.</li>
+    <li>Una segunda clase <code>Moneda</code> en posición al azar (sin choques aún).</li>
+  </ul>
+  <div class="card ok frag"><p class="mini"><b>Reporte:</b> diagrama de tus clases (atributos y métodos), tabla de posiciones medidas contra esperadas y una reflexión de 5 líneas.</p></div>
+</section>
+
+<!-- tiempo: 15 min · Cierre -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás del taller</h2>
+  <ul>
+    <li>Predecir <code>topleft</code>, <code>center</code> y topes de un <code>Rect</code>.</li>
+    <li>Convertir velocidad px/cuadro ↔ px/s.</li>
+    <li>Diferenciar <code>KEYDOWN</code> de <code>get_pressed</code>.</li>
+    <li>Diagrama de clases de tu juego.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Clase = plantilla; objeto = instancia con su propio estado.</li>
+    <li class="frag"><code>__init__</code> construye y valida; <code>self</code> es «este objeto».</li>
+    <li class="frag"><code>c = a</code> es alias; <code>Paciente(...)</code> crea uno nuevo.</li>
+    <li class="frag">Pygame: eventos → actualizar → dibujar → <code>flip</code> → <code>tick</code>.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> herencia. <code>Enemigo</code> y <code>Moneda</code> heredan de <code>pygame.sprite.Sprite</code> y aparecen los choques: el juego ya se puede ganar o perder.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// --- Fábrica de pacientes: clase → objetos con estado propio
+(function(){
+  let objs=[],sel=-1,nid=0;
+  const imc=o=>(o.peso/o.talla**2).toFixed(1);
+  const hex=()=>'0x7f'+(Math.floor(Math.random()*0xffff)).toString(16).padStart(4,'0')+'…';
+  function vals(){$('fb-pv').textContent=$('fb-p').value+' kg';$('fb-tv').textContent=(+$('fb-t').value).toFixed(2)+' m';
+    $('fb-code').textContent=`${$('fb-n').value.toLowerCase().replace('í','i')} = Paciente("${$('fb-n').value}", ${$('fb-p').value}, ${(+$('fb-t').value).toFixed(2)})`;}
+  function draw(){
+    $('fb-objs').innerHTML=objs.map((o,i)=>`<div class="card" data-i="${i}" style="padding:14px 18px;gap:4px;cursor:pointer;border-color:${i===sel?C.dep:C.ind}">
+      <div style="font-family:monospace;font-size:22px;color:${C.dep}">${o.var} <span style="color:${C.soft};font-size:17px">id ${o.id}</span></div>
+      <div style="font-family:monospace;font-size:20px">nombre = "${o.nombre}"</div>
+      <div style="font-family:monospace;font-size:20px">peso = ${o.peso}</div>
+      <div style="font-family:monospace;font-size:20px">talla = ${o.talla.toFixed(2)}</div>
+      <div style="font-family:monospace;font-size:20px;color:${C.ok}">imc() → ${imc(o)}</div></div>`).join('');
+    $('fb-objs').querySelectorAll('[data-i]').forEach(d=>d.onclick=()=>{sel=+d.dataset.i;draw();});
+  }
+  ['fb-n','fb-p','fb-t'].forEach(i=>$(i).addEventListener('input',vals));
+  $('fb-new').onclick=()=>{
+    if(objs.length>=4){$('fb-msg').textContent='Hay 4 objetos: borra para crear más (en Python no hay límite).';return;}
+    const n=$('fb-n').value;nid++;
+    objs.push({var:n.toLowerCase().replace('í','i')+(objs.some(o=>o.nombre===n)?nid:''),nombre:n,peso:+$('fb-p').value,talla:+$('fb-t').value,id:hex()});
+    sel=objs.length-1;$('fb-msg').innerHTML='Mismo método <code>imc</code> para todos; cada uno con sus datos.';draw();};
+  $('fb-eat').onclick=()=>{if(sel<0||!objs[sel]){$('fb-msg').textContent='Primero crea y selecciona un objeto.';return;}
+    objs[sel].peso+=5;$('fb-msg').innerHTML=`Solo cambió <code>${objs[sel].var}</code>: los demás objetos no se enteran.`;draw();};
+  $('fb-clr').onclick=()=>{objs=[];sel=-1;$('fb-msg').textContent='';draw();};
+  vals();
+  objs.push({var:'ana',nombre:'Ana',peso:68,talla:1.65,id:'0x7f3a91c0…'},{var:'luis',nombre:'Luis',peso:90,talla:1.80,id:'0x7f3a9a10…'});sel=0;draw();
+})();
+
+// --- Ciclo del juego en cámara lenta
+(function(){
+  const cv=$('lp-cv'),g=cv.getContext('2d'),K=0.8,W=800,H=600;
+  const r={x:370,y:540,w:60,h:40};let keys={},frame=0,acc=0,last=0,ph=0,evs=[],trail=true;
+  const PH=['1 eventos','2 actualizar','3 dibujar','flip + tick'];
+  $('lp-ph').innerHTML=PH.map((p,i)=>`<span id="lp-p${i}" style="padding:4px 10px;border-radius:8px;border:2px solid ${C.line}">${p}</span>`).join('');
+  function lab(){$('lp-fpsv').textContent=$('lp-fps').value;$('lp-velv').textContent=$('lp-vel').value+' px';}
+  ['lp-fps','lp-vel'].forEach(i=>$(i).addEventListener('input',lab));lab();
+  function log(t){evs.push(`[${frame+1}] ${t}`);if(evs.length>3)evs.shift();}
+  function clamp(){r.x=Math.max(0,Math.min(W-r.w,r.x));r.y=Math.max(0,Math.min(H-r.h,r.y));}
+  function paint(clear){
+    if(clear){g.fillStyle='#1c1f2b';g.fillRect(0,0,cv.width,cv.height);
+      g.strokeStyle=C.line;g.lineWidth=1;for(let x=0;x<=W;x+=100){g.beginPath();g.moveTo(x*K,0);g.lineTo(x*K,H*K);g.stroke();}
+      for(let y=0;y<=H;y+=100){g.beginPath();g.moveTo(0,y*K);g.lineTo(W*K,y*K);g.stroke();}
+      g.fillStyle=C.soft;g.font='15px monospace';g.fillText('(0, 0)',6,16);g.fillText('(800, 600)',W*K-92,H*K-8);}
+    g.fillStyle=C.ind;g.beginPath();g.roundRect(r.x*K,r.y*K,r.w*K,r.h*K,7);g.fill();
+    g.fillStyle=C.dep;g.beginPath();g.arc(r.x*K,r.y*K,4,0,7);g.fill();
+  }
+  function step(){
+    frame++;const v=+$('lp-vel').value;
+    const dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0);
+    r.x+=dx*v;r.y+=dy*v;clamp();
+    paint($('lp-fill').checked);
+    $('lp-st').textContent=`cuadro ${frame}\nrect.topleft = (${r.x}, ${r.y})\nrect.center  = (${r.x+r.w/2}, ${r.y+r.h/2})\núltimos eventos:\n${evs.join('\n')||'—'}`;
+  }
+  function hl(){for(let i=0;i<4;i++){const e=$('lp-p'+i);e.style.borderColor=i===ph?C.dep:C.line;e.style.color=i===ph?C.dep:C.txt;}}
+  function loop(t){
+    const fps=+$('lp-fps').value,dt=1000/fps;
+    if(!last)last=t;acc+=t-last;last=t;
+    if(acc>=dt){acc%=dt;step();}
+    ph=Math.min(3,Math.floor(acc/dt*4));hl();
+    if($('s-loop').classList.contains('on'))requestAnimationFrame(loop);else last=0;
+  }
+  $('s-loop').addEventListener('enter',()=>{last=0;requestAnimationFrame(loop);});
+  addEventListener('keydown',e=>{if(!$('s-loop').classList.contains('on'))return;const k=e.key.toLowerCase();if('wasd'.includes(k)&&k.length===1){if(!keys[k])log('KEYDOWN '+k);keys[k]=true;}});
+  addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(keys[k]){keys[k]=false;log('KEYUP '+k);}});
+  document.querySelectorAll('#s-loop [data-k]').forEach(b=>{const k=b.dataset.k;
+    b.addEventListener('pointerdown',()=>{keys[k]=true;log('KEYDOWN '+k);});
+    ['pointerup','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(keys[k]){keys[k]=false;log('KEYUP '+k);}}));});
+  cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),x=Math.round((e.clientX-b.left)/b.width*W),y=Math.round((e.clientY-b.top)/b.height*H);
+    r.x=x-r.w/2;r.y=y-r.h/2;clamp();log(`MOUSEBUTTONDOWN pos=(${x}, ${y})`);});
+  $('lp-fill').addEventListener('change',()=>paint(true));
+  paint(true);step();frame=0;$('lp-st').textContent=`cuadro 0\nrect.topleft = (370, 540)\nrect.center  = (400, 560)\núltimos eventos:\n—`;hl();
+})();
+
+</script>
+</body>
+</html>

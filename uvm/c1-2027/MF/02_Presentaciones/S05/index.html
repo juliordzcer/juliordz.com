@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 5 · El modelo fisiológico</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:20px;line-height:1.42;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 22px Inter,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #2a2e3d;background:#14161f;color:#e9ebf2;cursor:pointer}
+.btn.on{border-color:#4CC9F0;color:#4CC9F0}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 5">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 5 · Unidad 2</div>
+  <h1>Del dato al <span class="ok">modelo</span>:<br>formular, ajustar, validar</h1>
+  <div class="line"></div>
+  <h3>2. Modelo fisiológico · 2.1 Definición · 2.2 Planteamiento · 2.3 Proceso de modelado · Puente: mínimos cuadrados</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>¿Qué es un modelo y para qué sirve?</li><li>Plantear: hipótesis y diagrama</li><li>El ciclo del modelado</li><li><b>Puente</b>: mínimos cuadrados y <code>curve_fit</code></li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>P5</b> Teofilina oral con <b>datos reales</b></li><li>Ajuste a mano contra el algoritmo</li><li>Mesa redonda: ¿qué es un buen modelo?</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Diagrama compartimental + hipótesis</li><li>RSS a mano con 4 puntos</li><li>Pendiente de $\ln C$</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana</div>
+  <h2>Broncoespasmo: ¿cuánta teofilina le damos?</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>La teofilina abre los bronquios, pero su ventana es <b>estrecha</b>: ~10 a 20 mg/L.</p>
+      <ul><li class="frag">Debajo: no sirve. Arriba: arritmias y convulsiones.</li><li class="frag">Se metaboliza en el hígado (CYP1A2).</li><li class="frag">Fumar <b>acelera</b> su eliminación.</li></ul>
+    </div>
+    <div class="col card ind frag">
+      <h3>Tenemos datos reales</h3>
+      <p>12 voluntarios, una dosis oral, 11 muestras de sangre en 24 h.</p>
+      <p class="ok">Con un modelo ajustado a esos datos, calculamos la dosis.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">2. Modelo fisiológico · 2.1 Definición</div>
+  <h2>Un modelo representa un sistema para un propósito</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">No es el sistema: es una <b>simplificación útil</b>.</li>
+        <li class="frag">Puede ser <b class="ind">conceptual</b> (diagrama) o <b class="dep">matemático</b> (ecuaciones).</li>
+        <li class="frag"><b class="vio">Modelo de los datos</b>: describe la curva (U3).</li>
+        <li class="frag"><b class="ok">Modelo del sistema</b>: explica el mecanismo (U4).</li></ul>
+    </div>
+    <div class="col card frag">
+      <h3>¿Para qué sirve?</h3>
+      <table style="font-size:24px"><tr><td class="ind">Describir</td><td>resumir datos con pocos números</td></tr>
+        <tr><td class="vio">Interpretar</td><td>¿qué parámetro cambió?</td></tr>
+        <tr><td class="dep">Predecir</td><td>¿qué pasa con otra dosis?</td></tr>
+        <tr><td class="ok">Controlar</td><td>elegir la terapia</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">2.2 Planteamiento del modelo</div>
+  <h2>Primero el diagrama y las hipótesis</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2"><svg viewBox="0 0 720 360" width="720" height="360">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+      <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+        <text x="130" y="40" fill="#4CC9F0">dosis oral D</text><line x1="130" y1="55" x2="130" y2="105" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="30" y="110" width="200" height="120" rx="18" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="130" y="165">Intestino</text><text x="130" y="200" font-size="20" fill="#9aa0b4">cantidad A</text>
+        <line x1="230" y1="170" x2="390" y2="170" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><text x="310" y="155" fill="#B392F0">k_a</text>
+        <rect x="395" y="110" width="220" height="120" rx="18" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="505" y="165">Sangre</text><text x="505" y="200" font-size="20" fill="#9aa0b4">volumen V, conc. C</text>
+        <line x1="505" y1="230" x2="505" y2="320" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><text x="560" y="290" fill="#EF476F">k_e</text><text x="420" y="300" font-size="19" fill="#9aa0b4">hígado</text>
+        <text x="660" y="160" font-size="20" fill="#06D6A0">muestra</text><line x1="615" y1="170" x2="700" y2="170" stroke="#06D6A0" stroke-width="3" stroke-dasharray="6 5"/>
+      </g></svg></div>
+    <div class="col card dep">
+      <h3>Hipótesis</h3>
+      <ul style="font-size:25px"><li class="frag">El cuerpo es <b>1 compartimento</b> bien mezclado</li><li class="frag">Absorción y eliminación de <b>1er orden</b></li><li class="frag">Parámetros constantes (LTI)</li><li class="frag">Medimos solo $C$ en sangre</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">2.2 Planteamiento · del diagrama a las ecuaciones</div>
+  <h2>Dos tanques en serie: la ecuación de Bateman</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">Intestino: $\dfrac{dA}{dt}=-k_a\,A$, $\;A(0)=D$</p>
+      <p class="frag">Sangre: $\dfrac{dC}{dt}=\dfrac{k_a\,A}{V}-k_e\,C$, $\;C(0)=0$</p>
+      <p class="frag">Solución (cascada de la S2, entrada exponencial):</p>
+      <p class="big frag">$$C(t)=\frac{D\,k_a}{V(k_a-k_e)}\left(e^{-k_e t}-e^{-k_a t}\right)$$</p>
+    </div>
+    <div class="col card ok frag">
+      <h3>Qué dice cada parámetro</h3>
+      <ul style="font-size:25px"><li>$k_a$: qué tan rápido <b>sube</b></li><li>$k_e$: qué tan rápido <b>baja</b> (cola)</li><li>$V$: qué tan <b>alto</b> llega</li><li>Pico en $t_{max}=\dfrac{\ln(k_a/k_e)}{k_a-k_e}$</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">2.3 Proceso de modelado</div>
+  <h2>Modelar es un ciclo, no una línea</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <g class="frag"><rect x="20" y="90" width="230" height="110" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="135" y="138">Propósito</text><text x="135" y="172" font-size="19" fill="#9aa0b4">¿qué pregunta?</text></g>
+      <g class="frag"><line x1="250" y1="145" x2="300" y2="145" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><rect x="305" y="90" width="250" height="110" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="430" y="138">Formulación</text><text x="430" y="172" font-size="19" fill="#9aa0b4">diagrama + ecuaciones</text></g>
+      <g class="frag"><line x1="555" y1="145" x2="605" y2="145" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><rect x="610" y="90" width="250" height="110" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="735" y="138">Identificación</text><text x="735" y="172" font-size="19" fill="#9aa0b4">ajustar parámetros</text></g>
+      <g class="frag"><line x1="860" y1="145" x2="910" y2="145" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><rect x="915" y="90" width="230" height="110" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1030" y="138">Validación</text><text x="1030" y="172" font-size="19" fill="#9aa0b4">¿predice datos nuevos?</text></g>
+      <g class="frag"><line x1="1145" y1="145" x2="1195" y2="145" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><rect x="1200" y="90" width="200" height="110" rx="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="1300" y="138">Simulación</text><text x="1300" y="172" font-size="19" fill="#9aa0b4">usar: dosis</text></g>
+      <g class="frag"><path d="M1030 205 V280 H430 V205" fill="none" stroke="#EF476F" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ar2)"/><text x="730" y="315" font-size="22" fill="#EF476F">si no valida: regresa a formular (otra hipótesis)</text></g>
+    </g>
+  </svg>
+  <p class="frag soft">Esta semana: propósito → formulación → identificación → validación. La S6 profundiza cada paso.</p>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Puente · mínimos cuadrados</div>
+  <h2>El mejor ajuste minimiza la suma de errores al cuadrado</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">Residuo de cada dato: $r_i=y_i-\hat y(t_i;\,\theta)$</p>
+      <p class="big frag">$$\text{RSS}(\theta)=\sum_{i=1}^{N} r_i^2$$</p>
+      <p class="frag">Buscamos los parámetros $\theta$ que hacen RSS <b class="dep">mínima</b>.</p>
+    </div>
+    <div class="col card frag">
+      <h3>¿Por qué al cuadrado?</h3>
+      <ul style="font-size:25px"><li>Positivos y negativos no se cancelan</li><li>Castiga más los errores grandes</li><li>Para una recta tiene fórmula exacta</li><li>Para Bateman: búsqueda numérica (<code>curve_fit</code>)</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide" id="s-ls">
+  <h2>Muévelo: los cuadrados de verdad</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.6;align-items:center"><canvas id="cv-ls" width="760" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">ordenada $a$ <input id="ls-a" type="range" min="-1" max="4" step="0.05" value="0"><b id="ls-av"></b></div>
+      <div class="ctrl">pendiente $b$ <input id="ls-b" type="range" min="0" max="3" step="0.05" value="2"><b id="ls-bv"></b></div>
+      <p class="big">RSS = <b class="dep" id="ls-r"></b></p>
+      <p style="font-size:24px">Área total de los cuadrados = RSS. Hazla mínima.</p>
+      <p class="frag" style="font-size:24px">Óptimo: $a=1.1$, $b=1.6$, RSS = <b class="ok">0.20</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · RSS a mano</div>
+  <h2>¿Qué $k$ explica mejor estos 4 datos?</h2>
+  <p class="soft">Modelo $\hat y=10\,e^{-kt}$. Datos: $t=0,1,2,3$ h → $y=10.2,\;7.9,\;6.1,\;4.6$ mg/L.</p>
+  <table style="font-size:25px">
+    <tr><th>$t$</th><th>$y$</th><th>$\hat y$ ($k$=0.25)</th><th>$r$</th><th>$\hat y$ ($k$=0.30)</th><th>$r$</th></tr>
+    <tr class="frag"><td>0</td><td>10.2</td><td>10.000</td><td>0.200</td><td>10.000</td><td>0.200</td></tr>
+    <tr class="frag"><td>1</td><td>7.9</td><td>7.788</td><td>0.112</td><td>7.408</td><td>0.492</td></tr>
+    <tr class="frag"><td>2</td><td>6.1</td><td>6.065</td><td>0.035</td><td>5.488</td><td>0.612</td></tr>
+    <tr class="frag"><td>3</td><td>4.6</td><td>4.724</td><td>−0.124</td><td>4.066</td><td>0.534</td></tr>
+    <tr class="frag"><td colspan="2"><b>RSS</b></td><td colspan="2" class="ok"><b>0.069</b></td><td colspan="2" class="acc"><b>0.942</b></td></tr>
+  </table>
+  <p class="frag">Gana $k=0.25$: su RSS es 14 veces menor.</p>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Puente · linealizar y <code>curve_fit</code></div>
+  <h2>Dos caminos para estimar parámetros</h2>
+  <div class="row">
+    <div class="col card ind"><h3>1. Linealizar (a mano)</h3>
+      <p style="font-size:26px">En la cola, $C\approx B\,e^{-k_e t}$ → $\ln C=\ln B-k_e t$.</p>
+      <p style="font-size:26px">Pendiente de la recta = $-k_e$.</p>
+      <p class="soft" style="font-size:22px">Rápido, pero usa solo parte de los datos.</p></div>
+    <div class="col">
+<pre class="code" style="font-size:19px"><span class="k">from</span> scipy.optimize <span class="k">import</span> curve_fit
+
+<span class="k">def</span> bateman(t, ka, ke, V, D=4.02):
+    <span class="k">return</span> D*ka/(V*(ka-ke))*(np.exp(-ke*t)-np.exp(-ka*t))
+
+p, cov = curve_fit(bateman, t, C, p0=[1.5, 0.08, 0.5])
+ee = np.sqrt(np.diag(cov))     <span class="c"># error estándar</span></pre>
+      <p class="soft" style="font-size:22px">2. Numérico: usa todos los datos y da el error estándar.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · cola del sujeto 1 (datos Theoph)</div>
+  <h2>La pendiente de $\ln C$ da la vida media</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:25px"><tr><th>$t$ (h)</th><th>$C$ (mg/L)</th><th>$\ln C$</th></tr>
+        <tr><td>9.05</td><td>6.89</td><td>1.930</td></tr><tr><td>12.12</td><td>5.94</td><td>1.782</td></tr><tr><td>24.37</td><td>3.28</td><td>1.188</td></tr></table>
+    </div>
+    <div class="col">
+      <p class="frag">Con los extremos: $k_e=\dfrac{\ln(6.89/3.28)}{24.37-9.05}=\dfrac{0.742}{15.32}$</p>
+      <p class="frag">$k_e=$ <b class="dep">0.0484 h⁻¹</b> (recta con los 3 puntos: igual)</p>
+      <p class="frag">$t_{1/2}=0.693/0.0484=$ <b class="dep">14.3 h</b></p>
+      <p class="frag soft">El ajuste completo de Bateman da 0.054 h⁻¹ (12.8 h): usa todos los puntos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>Con los 4 datos del ejemplo, ¿RSS con $k=0.20$? <span class="reveal" data-a="1.275 (peor que 0.25)">ver</span></li>
+    <li>Puntos (0, 1), (1, 3), (2, 4), (3, 6): ¿RSS de la recta $y=1+1.5x$? <span class="reveal" data-a="0² + 0.5² + 0² + 0.5² = 0.5">ver</span></li>
+    <li>Con $k_a=1.59$, $k_e=0.083$ h⁻¹, ¿en qué tiempo es el pico? <span class="reveal" data-a="t_max = ln(1.59/0.083)/(1.59−0.083) = 1.96 h">ver</span></li>
+    <li>¿Formular, identificar o validar? «Predigo 6 sujetos nuevos con los parámetros de otros 6». <span class="reveal" data-a="Validar">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 1 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>Diagrama compartimental de la teofilina + 4 hipótesis</li><li>RSS a mano con 4 puntos y dos modelos</li><li>Recta de mínimos cuadrados con fórmula</li><li>$k_e$ y $t_{1/2}$ con la cola en $\ln$</li><li>Clasificar pasos del proceso de modelado</li></ul></div>
+    <div class="col card"><p style="font-size:26px">Recta: $b=\dfrac{\sum(x-\bar x)(y-\bar y)}{\sum(x-\bar x)^2}$, $\;a=\bar y-b\,\bar x$.</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P5 ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 5 · 2 h 30</div>
+  <h2>P5 · Identificación y validación de un modelo fisiológico metabólico</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: teofilina oral con datos reales (Theoph)</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Recorrer el proceso completo: formular Bateman, identificar $k_a$, $k_e$, $V$ con datos reales, validar con sujetos nuevos y proponer una dosis.</p></div>
+    <div class="col card dep"><h3>POE · predice</h3>
+      <p style="font-size:27px">¿Los 12 voluntarios tendrán casi la misma $k_e$, o habrá alguno con el doble que otro?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P5 · Concepto: los datos Theoph</div>
+  <h2>Un archivo, 12 sujetos, 132 filas</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:23px"><tr><th>Columna</th><th>Significado</th></tr>
+        <tr><td><code>Subject</code></td><td>sujeto 1 a 12</td></tr><tr><td><code>Wt</code></td><td>peso (kg)</td></tr>
+        <tr><td><code>Dose</code></td><td>dosis oral (mg/kg)</td></tr><tr><td><code>Time</code></td><td>horas desde la dosis</td></tr><tr><td><code>conc</code></td><td>teofilina en plasma (mg/L)</td></tr></table>
+      <p class="soft" style="font-size:21px">Conjunto público del paquete <code>datasets</code> de R (Boeckmann, Sheiner y Beal).</p>
+    </div>
+    <div class="col card">
+<pre class="code" style="font-size:18px">url = ('https://vincentarelbundock.github.io/'
+       'Rdatasets/csv/datasets/Theoph.csv')
+df = pd.read_csv(url)
+s1 = df[df.Subject == 1]
+t, C = s1.Time.values, s1.conc.values
+D = s1.Dose.iloc[0]          <span class="c"># 4.02 mg/kg</span></pre>
+      <p style="font-size:23px">Como la dosis va en mg/kg, $V$ sale en <b>L/kg</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide" id="s-fit">
+  <h2>Muévelo: ajusta a mano contra <code>curve_fit</code></h2>
+  <div class="row">
+    <div class="col card" style="flex:2.1;align-items:center"><canvas id="cv-fit" width="1000" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="btns" id="ft-b"><span class="btn on" data-s="0">sujeto 1</span><span class="btn" data-s="1">sujeto 3</span><span class="btn" data-s="2">sujeto 7</span></div>
+      <div class="ctrl">$k_a$ <input id="ft-ka" type="range" min="0.2" max="4" step="0.001" value="1"><b id="ft-kav"></b></div>
+      <div class="ctrl">$k_e$ <input id="ft-ke" type="range" min="0.02" max="0.2" step="0.001" value="0.1"><b id="ft-kev"></b></div>
+      <div class="ctrl">$V$ <input id="ft-v" type="range" min="0.2" max="0.8" step="0.001" value="0.5"><b id="ft-vv"></b></div>
+      <p style="font-size:24px">Tu RSS <b class="dep" id="ft-r"></b><br>RSS de <code>curve_fit</code> <b class="ok" id="ft-opt"></b></p>
+      <span class="btn" id="ft-go" style="align-self:flex-start">ver el óptimo</span>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P5 · Concepto: validar es predecir lo que no viste</div>
+  <h2>Ajusta con 6 sujetos y predice los otros 6</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag"><b class="ind">Entrenamiento</b>: sujetos 1–6, un solo juego de parámetros.</li>
+        <li class="frag"><b class="ok">Validación</b>: sujetos 7–12, sin volver a ajustar.</li>
+        <li class="frag">Error: $\text{RMSE}=\sqrt{\tfrac1N\sum r_i^2}$, en mg/L.</li>
+        <li class="frag">Si RMSE de validación ≫ entrenamiento: <b class="acc">sobreajuste</b>.</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Revisa también los residuos</h3>
+      <p style="font-size:25px">Deben verse como <b>ruido sin forma</b>. Si todos son positivos al inicio y negativos al final, el modelo tiene un <b>error de estructura</b> (¿hace falta un 2.º compartimento?).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P5 · Código base en Colab</div>
+  <h2>Ajuste por sujeto, ajuste conjunto y validación</h2>
+  <div class="row">
+<pre class="code" style="flex:1.5;font-size:18px"><span class="k">for</span> s, g <span class="k">in</span> df.groupby('Subject'):
+    f = <span class="k">lambda</span> t, ka, ke, V: bateman(t, ka, ke, V, g.Dose.iloc[0])
+    p, cov = curve_fit(f, g.Time, g.conc, p0=[1.5, 0.08, 0.5])
+    print(s, p.round(3), np.sqrt(np.diag(cov)).round(3))
+
+ent, val = df[df.Subject &lt;= 6], df[df.Subject &gt; 6]
+g2 = <span class="k">lambda</span> X, ka, ke, V: bateman(X[0], ka, ke, V, X[1])
+p, cov = curve_fit(g2, (ent.Time, ent.Dose), ent.conc, p0=[1.5, 0.08, 0.5])
+rmse = <span class="k">lambda</span> d: np.sqrt(np.mean((d.conc - g2((d.Time, d.Dose), *p))**2))
+print(p, rmse(ent), rmse(val))</pre>
+    <div class="col card" style="flex:.5"><ul style="font-size:24px"><li>Grafica datos + curva por sujeto</li><li>Grafica residuos contra $t$</li><li class="frag">Reto: dosis con $C_{ss,prom}=\dfrac{D}{k_e V\,\tau}$</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<section class="slide">
+  <div class="kicker">P5 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: definición, hipótesis, RSS.</li>
+    <li><b>Formular (15 min)</b>: diagrama, hipótesis y ecuaciones en el cuaderno.</li>
+    <li><b>Juego de ajuste (25 min)</b>: RSS mínima a mano; tabla del equipo.</li>
+    <li><b>curve_fit (35 min)</b>: 12 sujetos con parámetros ± EE.</li>
+    <li><b>Validar (30 min)</b>: 6 + 6, RMSE y residuos.</li>
+    <li><b>Reto (30 min)</b>: dosis para un fumador.</li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P5 · Resultados esperados</div>
+  <h2>Así deben salir tus números</h2>
+  <div class="row">
+    <div class="col"><h3>Algunos sujetos (± EE)</h3>
+      <table style="font-size:22px"><tr><th>Suj.</th><th>$k_a$ (h⁻¹)</th><th>$k_e$ (h⁻¹)</th><th>$V$ (L/kg)</th><th>RSS</th></tr>
+        <tr><td>1</td><td>1.78 ± 0.31</td><td>0.054 ± 0.009</td><td>0.369</td><td>4.29</td></tr>
+        <tr><td>3</td><td>2.45 ± 0.17</td><td>0.081 ± 0.005</td><td>0.486</td><td>0.44</td></tr>
+        <tr><td>7</td><td>0.68 ± 0.09</td><td>0.102 ± 0.014</td><td>0.505</td><td>1.00</td></tr>
+        <tr><td>9</td><td class="acc">8.9 ± 3.9</td><td>0.087 ± 0.011</td><td>0.377</td><td>2.49</td></tr></table>
+      <p class="soft" style="font-size:20px">$k_e$ de 0.054 a 0.106 h⁻¹ entre los 12: casi el doble.</p></div>
+    <div class="col"><h3>Conjunto y validación</h3>
+      <table style="font-size:22px"><tr><td>$k_a$</td><td>1.59 ± 0.23 h⁻¹</td></tr><tr><td>$k_e$</td><td>0.083 ± 0.011 h⁻¹</td></tr><tr><td>$V$</td><td>0.458 ± 0.027 L/kg</td></tr>
+        <tr><td>RMSE entrenamiento</td><td>1.29 mg/L</td></tr><tr><td>RMSE validación</td><td class="dep">1.66 mg/L</td></tr></table>
+      <p class="soft" style="font-size:20px">Sujeto 9: absorbe tan rápido que $k_a$ casi no se puede estimar (EE enorme).</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P5 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:23px"><li>Valor inicial malo: <code>curve_fit</code> no converge</li><li>$k_a=k_e$: división entre cero</li><li>Usar la dosis de otro sujeto</li><li>Validar con los mismos datos del ajuste</li><li>Olvidar que $V$ está en L/kg</li></ul></div>
+    <div class="col card ok"><h3>Reto: el fumador</h3>
+      <p style="font-size:23px">Meta $C_{ss,prom}=10$ mg/L cada 12 h, 79.6 kg. No fumador: <b>4.56 mg/kg</b> (363 mg). Fumador ($k_e\times1.5$): <span class="reveal" data-a="6.84 mg/kg ≈ 545 mg">¿cuánto?</span></p>
+      <h3>Entregable</h3>
+      <p style="font-size:23px">Parámetros ± EE, RMSE de validación, figura de residuos y dosis justificada.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min (cierre del taller) -->
+<section class="slide">
+  <div class="kicker">Cierre del taller · 30 min</div>
+  <h2>Mesa redonda: ¿qué es un buen modelo?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>¿El de menor RSS siempre es el mejor?</li>
+        <li>¿Uno que ajusta perfecto pero no predice sirve?</li>
+        <li>¿Qué hipótesis cambiarías para el sujeto 1?</li>
+        <li>¿Cuándo basta 1 compartimento?</li></ul>
+    </div>
+    <div class="col card dep"><h3>Tarea: infografía</h3>
+      <p style="font-size:25px">«El ciclo del modelado con la teofilina»: propósito, diagrama, ajuste, validación y dosis, en una página.</p>
+      <p class="soft" style="font-size:22px">Se evalúa con lista de cotejo.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Modelo = representación de un sistema <b>para un propósito</b>.</li>
+    <li class="frag">Plantear: diagrama + hipótesis explícitas → ecuaciones.</li>
+    <li class="frag">Ciclo: propósito → formular → identificar → validar → usar.</li>
+    <li class="frag">Identificar = minimizar RSS (a mano, linealizando o con <code>curve_fit</code>).</li>
+    <li class="frag">Validar = predecir datos que <b>no</b> se usaron.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> el estrés de la cirugía. Modelo de Bergman con cortisol, sensibilidad y validación.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function frame(g,x0,y0,w,h,xl,yl){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText(xl,x0+w-60,y0+h+44);g.fillText(yl,x0+6,y0-8);}
+function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+function btns(id,cb){const b=[...$(id).children];b.forEach(e=>e.addEventListener('click',()=>{b.forEach(x=>x.classList.remove('on'));e.classList.add('on');cb(e.dataset);}));}
+
+// --- Mínimos cuadrados con cuadrados
+(function(){
+  const cv=$('cv-ls'),g=cv.getContext('2d'),W=cv.width,H=cv.height,x0=70,y0=20,s=100;
+  const xs=[0,1,2,3],ys=[1,3,4,6],X=x=>x0+40+x*s*1.5,Y=y=>y0+440-y*s*0.6;
+  function draw(){
+    const a=+$('ls-a').value,b=+$('ls-b').value;$('ls-av').textContent=a.toFixed(2);$('ls-bv').textContent=b.toFixed(2);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);frame(g,x0,y0,640,440,'x','y');
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';xs.forEach(x=>g.fillText(x,X(x)-4,y0+462));[0,2,4,6].forEach(y=>g.fillText(y,x0-24,Y(y)+5));
+    let rss=0;
+    xs.forEach((x,i)=>{const yh=a+b*x,r=ys[i]-yh;rss+=r*r;const side=Math.abs(Y(ys[i])-Y(yh));
+      g.fillStyle=(r>0?C.acc:C.vio)+'44';g.strokeStyle=r>0?C.acc:C.vio;g.lineWidth=2;const top=Math.min(Y(ys[i]),Y(yh));g.fillRect(X(x),top,side,side);g.strokeRect(X(x),top,side,side);});
+    line(g,[[X(-0.25),Y(a-0.25*b)],[X(3.6),Y(a+3.6*b)]],C.dep,4);
+    g.fillStyle=C.ind;xs.forEach((x,i)=>{g.beginPath();g.arc(X(x),Y(ys[i]),9,0,7);g.fill();});
+    $('ls-r').textContent=rss.toFixed(2);
+  }
+  ['ls-a','ls-b'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Ajuste Theoph
+(function(){
+  const S=[{D:4.02,t:[0,0.25,0.57,1.12,2.02,3.82,5.1,7.03,9.05,12.12,24.37],c:[0.74,2.84,6.57,10.5,9.66,8.58,8.36,7.47,6.89,5.94,3.28],p:[1.777,0.054,0.369],r:4.29},
+           {D:4.53,t:[0,0.27,0.58,1.02,2.02,3.62,5.08,7.07,9.0,12.15,24.17],c:[0,4.4,6.9,8.2,7.8,7.5,6.2,5.3,4.9,3.7,1.05],p:[2.454,0.081,0.486],r:0.44},
+           {D:4.95,t:[0,0.25,0.5,1.02,2.02,3.48,5.0,6.98,9.0,12.05,24.22],c:[0.15,0.85,2.35,5.02,6.58,7.09,6.66,5.25,4.39,3.53,1.15],p:[0.68,0.102,0.505],r:1.00}];
+  let k=0;const cv=$('cv-fit'),g=cv.getContext('2d'),W=cv.width,H=cv.height,x0=80,w=880,X=t=>x0+t/25*w,Y=c=>30+(1-c/12)*300,YR=r=>440-r/3*50;
+  const bat=(t,ka,ke,V,D)=>Math.abs(ka-ke)<1e-6?D*ka/V*t*Math.exp(-ke*t):D*ka/(V*(ka-ke))*(Math.exp(-ke*t)-Math.exp(-ka*t));
+  function draw(){
+    const s=S[k],ka=+$('ft-ka').value,ke=+$('ft-ke').value,V=+$('ft-v').value;
+    $('ft-kav').textContent=ka.toFixed(2);$('ft-kev').textContent=ke.toFixed(3);$('ft-vv').textContent=V.toFixed(3);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);frame(g,x0,30,w,300,'','C (mg/L)');
+    g.strokeStyle=C.soft;g.lineWidth=1;g.beginPath();g.moveTo(x0,440);g.lineTo(x0+w,440);g.stroke();
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';[0,4,8,12].forEach(c=>g.fillText(c,x0-28,Y(c)+5));[0,6,12,18,24].forEach(t=>g.fillText(t,X(t)-6,510));g.fillText('t (h)',x0+w-40,510);g.fillText('residuos',x0+6,385);
+    const P=[];for(let t=0;t<=25;t+=0.05)P.push([X(t),Y(bat(t,ka,ke,V,s.D))]);line(g,P,C.dep,4);
+    let rss=0;s.t.forEach((t,i)=>{const r=s.c[i]-bat(t,ka,ke,V,s.D);rss+=r*r;g.fillStyle=r>0?C.acc:C.vio;const y=YR(Math.max(-3,Math.min(3,r)));g.fillRect(X(t)-7,Math.min(y,440),14,Math.abs(y-440));
+      g.fillStyle=C.ind;g.beginPath();g.arc(X(t),Y(s.c[i]),8,0,7);g.fill();});
+    $('ft-r').textContent=rss.toFixed(2);$('ft-opt').textContent=s.r.toFixed(2);
+  }
+  btns('ft-b',d=>{k=+d.s;draw();});['ft-ka','ft-ke','ft-v'].forEach(i=>$(i).addEventListener('input',draw));
+  $('ft-go').addEventListener('click',()=>{const p=S[k].p;$('ft-ka').value=p[0];$('ft-ke').value=p[1];$('ft-v').value=p[2];draw();});draw();
+})();
+</script>
+</body>
+</html>

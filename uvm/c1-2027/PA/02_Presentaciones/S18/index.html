@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 18 · Compilación y generación de ejecutables de instalación: el monitor en un doble clic</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 18">
+<div id="stage">
+<!-- ===================== CLASE 1 h ===================== -->
+<!-- tiempo: 10 min · Apertura -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 18 · Unidad 5</div>
+  <h1>Doble clic<br>y <span class="ind">funciona</span></h1>
+  <div class="line"></div>
+  <h3>Compilación y ejecutables · PyInstaller · Rutas y datos · Instalador · Pruebas y entrega · P10</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>5.7 Compilación y generación de ejecutables de instalación</li><li>Qué hay dentro de un <code>.exe</code> de Python</li><li>Rutas, datos e instaladores</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li>Pruebas antes de empaquetar</li><li>Versión, etiqueta y <i>release</i></li><li><b>P10</b> Ejecutables de instalación</li><li>Entregable: <code>.exe</code> + repositorio</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Elegir opciones de PyInstaller</li><li>Resolver rutas congeladas</li><li>Lista de entrega del proyecto</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 17</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>¿Cuántos bits viajan por byte en 8N1? <span class="reveal" data-a="10">ver</span></li>
+    <li><code>interpretar(b"T,3")</code> y por qué es peligroso <span class="reveal" data-a="3.0: media línea parece una lectura válida">ver</span></li>
+    <li>¿Por qué <code>sondear</code> lee <b>todas</b> las líneas pendientes? <span class="reveal" data-a="para que la cola no crezca y la pantalla no se atrase">ver</span></li>
+    <li>¿Qué URL de pyserial sirve para pruebas sin placa? <span class="reveal" data-a="loop://">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Caso</div>
+  <h2>«python no se reconoce como un comando»</h2>
+  <div class="row">
+    <div class="col"><pre class="sh sm">
+C:\Users\enfermeria&gt; python -m monitor
+'python' no se reconoce como un comando
+interno o externo, programa o archivo
+por lotes ejecutable.</pre>
+      <p class="mini frag acc">La PC de la estación de enfermería no tiene Python y sistemas no deja instalar paquetes.</p></div>
+    <div class="col card ok"><h3>Lo que necesitamos</h3><ul class="mini">
+      <li class="frag">Un archivo que abra con <b>doble clic</b>.</li>
+      <li class="frag">Que traiga Python, Tkinter, matplotlib y pyserial adentro.</li>
+      <li class="frag">Un instalador con acceso directo en el menú Inicio.</li>
+      <li class="frag">Que los datos sobrevivan a una reinstalación.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 50 min · 5.7 Compilación y generación de ejecutables de instalación -->
+<section class="slide">
+  <div class="kicker">5.7 Compilación</div>
+  <h2>¿Python se compila? Se «congela»</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><svg viewBox="0 0 660 430" width="660" height="430">
+      <g font-size="19" text-anchor="middle" fill="#e9ebf2" stroke-width="3">
+        <text x="330" y="30" fill="#FFD166">C++ (S4)</text>
+        <rect x="20" y="45" width="170" height="60" rx="10" fill="#1c1f2b" stroke="#9aa0b4"/><text x="105" y="82">blink.cpp</text>
+        <path d="M190 75 H250" stroke="#9aa0b4"/><rect x="250" y="45" width="160" height="60" rx="10" fill="#1c1f2b" stroke="#FFD166"/><text x="330" y="82">compilador</text>
+        <path d="M410 75 H470" stroke="#9aa0b4"/><rect x="470" y="45" width="170" height="60" rx="10" fill="#1c1f2b" stroke="#06D6A0"/><text x="555" y="74">código</text><text x="555" y="96">máquina</text>
+        <text x="330" y="160" fill="#4CC9F0">Python con PyInstaller</text>
+        <rect x="20" y="175" width="170" height="60" rx="10" fill="#1c1f2b" stroke="#9aa0b4"/><text x="105" y="212">monitor/*.py</text>
+        <path d="M190 205 H250" stroke="#9aa0b4"/><rect x="250" y="175" width="160" height="60" rx="10" fill="#1c1f2b" stroke="#4CC9F0"/><text x="330" y="212">bytecode .pyc</text>
+        <path d="M410 205 H470" stroke="#9aa0b4"/><rect x="470" y="175" width="170" height="230" rx="10" fill="#1c1f2b" stroke="#06D6A0"/><text x="555" y="205">monitor.exe</text>
+        <text x="555" y="250" font-size="16" fill="#9aa0b4">arrancador</text><text x="555" y="280" font-size="16" fill="#9aa0b4">+ tus .pyc</text><text x="555" y="310" font-size="16" fill="#9aa0b4">+ intérprete</text><text x="555" y="340" font-size="16" fill="#9aa0b4">+ Tk, numpy, …</text>
+        <text x="215" y="300" font-size="17" fill="#9aa0b4">el .exe sigue interpretando:</text><text x="215" y="328" font-size="17" fill="#9aa0b4">lleva su propio Python adentro</text>
+      </g></svg></div>
+    <div class="col"><ul class="mini">
+      <li><b>Compilar</b> (S4): traducir a código máquina.</li>
+      <li class="frag"><b>Congelar</b>: empacar programa + intérprete + bibliotecas.</li>
+      <li class="frag">No es más rápido; es más fácil de <b>distribuir</b>.</li>
+      <li class="frag">Nuitka sí traduce a C; PyInstaller, cx_Freeze y Briefcase congelan.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.7 PyInstaller</div>
+  <h2>De un script a <code>dist/</code> con un comando</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="sh xs">
+(.venv) pip install pyinstaller
+(.venv) pyinstaller --windowed --name monitor lanzador.py
+...
+INFO: Build complete! The results are available in: dist</pre>
+      <pre class="out xs frag">
+monitor-biomedico/
+├── build/            ← intermedios (se puede borrar)
+├── dist/
+│   └── monitor/
+│       ├── monitor.exe
+│       └── _internal/  ← Python, Tk, numpy… (642 archivos)
+└── monitor.spec      ← la «receta» editable</pre></div>
+    <div class="col"><ul class="mini">
+      <li>PyInstaller <b>sigue los import</b> desde <code>lanzador.py</code>.</li>
+      <li class="frag">Copia cada módulo y biblioteca que encuentra.</li>
+      <li class="frag"><code>build/</code> y <code>dist/</code> van al <code>.gitignore</code> (S14).</li>
+      <li class="frag">Para repetir: <code>pyinstaller monitor.spec</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.7 Opciones</div>
+  <h2>Las opciones que vas a usar</h2>
+  <table style="font-size:22px">
+    <tr><th>Opción</th><th>Qué hace</th></tr>
+    <tr class="frag"><td><code>--onedir</code> (por omisión)</td><td>carpeta con el <code>.exe</code> y <code>_internal/</code></td></tr>
+    <tr class="frag"><td><code>--onefile</code></td><td>un solo archivo que se descomprime al abrir</td></tr>
+    <tr class="frag"><td><code>--windowed</code></td><td>sin la ventana negra de consola (apps Tkinter)</td></tr>
+    <tr class="frag"><td><code>--name monitor</code></td><td>nombre del ejecutable y de la carpeta</td></tr>
+    <tr class="frag"><td><code>--icon icono.ico</code></td><td>icono del archivo (Windows: <code>.ico</code>)</td></tr>
+    <tr class="frag"><td><code>--add-data "recursos:recursos"</code></td><td>copia archivos que no son código</td></tr>
+    <tr class="frag"><td><code>--hidden-import modulo</code></td><td>incluye un módulo que no se detectó</td></tr>
+  </table>
+</section>
+
+<section class="slide" id="s-cmd">
+  <h2>Tócalo: arma el comando y mira lo que sale</h2>
+  <div class="row">
+    <div class="col card" style="gap:10px;flex:.8">
+      <label class="ctrl"><input type="checkbox" id="pi-one"> <code>--onefile</code></label>
+      <label class="ctrl"><input type="checkbox" id="pi-win" checked> <code>--windowed</code></label>
+      <label class="ctrl"><input type="checkbox" id="pi-ico"> <code>--icon recursos/icono.ico</code></label>
+      <label class="ctrl"><input type="checkbox" id="pi-dat" checked> <code>--add-data</code> recursos</label>
+      <label class="ctrl">programa <select id="pi-app" class="inp" style="width:290px"><option value="mon">monitor (con matplotlib)</option><option value="reg">solo registro (Tkinter)</option></select></label>
+    </div>
+    <div class="col" style="gap:10px;flex:1.4">
+      <pre class="sh xs" id="pi-cmd" style="white-space:pre-wrap;min-height:70px"></pre>
+      <pre class="out xs" id="pi-tree" style="min-height:200px"></pre>
+      <p class="mini" id="pi-msg" style="min-height:120px"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s-peso">
+  <h2>Tócalo: ¿qué pesa dentro del ejecutable?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><svg id="pe-svg" viewBox="0 0 700 430" width="900" height="553"></svg></div>
+    <div class="col card" style="gap:12px">
+      <label class="ctrl">programa <select id="pe-app" class="inp" style="width:290px"><option value="mon">monitor completo</option><option value="reg">solo registro</option></select></label>
+      <label class="ctrl"><input type="checkbox" id="pe-one"> comprimido (<code>--onefile</code>)</label>
+      <p class="mini" id="pe-msg"></p>
+      <p class="mini soft">Medido con PyInstaller 6.22 y Python 3.12 en Linux; en Windows el orden de magnitud es el mismo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.7 Carpeta o un archivo</div>
+  <h2><code>--onedir</code> contra <code>--onefile</code>, medido</h2>
+  <table style="font-size:23px">
+    <tr><th></th><th>--onedir</th><th>--onefile</th></tr>
+    <tr class="frag"><td>Tamaño del monitor</td><td>120 MB en 642 archivos</td><td class="ok">48 MB, un archivo</td></tr>
+    <tr class="frag"><td>Arranque (hasta ver la ventana)</td><td class="ok">≈ 2.0 s</td><td>≈ 2.3 s: primero descomprime</td></tr>
+    <tr class="frag"><td>Dónde corre</td><td>junto al <code>.exe</code></td><td class="dep">carpeta temporal <code>_MEIxxxxx</code></td></tr>
+    <tr class="frag"><td>Antivirus</td><td>casi nunca protesta</td><td class="acc">falsos positivos frecuentes</td></tr>
+    <tr class="frag"><td>Para instalar con Inno Setup</td><td class="ok">ideal</td><td>posible</td></tr>
+  </table>
+  <p class="frag mini">Regla práctica: <b>onefile</b> para mandar por correo; <b>onedir</b> + instalador para la estación de trabajo.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.7 Rutas congeladas</div>
+  <h2>¿Dónde está <code>ajustes.json</code> cuando no hay carpeta del proyecto?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><p class="lbl">monitor/rutas.py</p><pre class="py xs" style="font-size:17px">
+import sys
+from pathlib import Path
+
+def recurso(relativa):
+    """Archivo empaquetado: icono, ajustes de fábrica."""
+    base = getattr(sys, "_MEIPASS",
+                   Path(__file__).resolve().parent.parent)
+    return Path(base) / relativa
+
+def ruta_datos():
+    """La base vive en la carpeta del usuario."""
+    carpeta = Path.home() / "MonitorBiomedico"
+    carpeta.mkdir(exist_ok=True)
+    return carpeta / "pacientes.db"</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>sys._MEIPASS</code> solo existe dentro del ejecutable.</li>
+      <li class="frag">En desarrollo: la raíz del proyecto (dos <code>parent</code> arriba de <code>rutas.py</code>).</li>
+      <li class="frag acc">Una ruta relativa depende de la carpeta desde donde se abrió.</li>
+      <li class="frag">Lo que el programa <b>escribe</b> va en la carpeta del usuario.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-rutas">
+  <h2>Tócalo: la misma línea, tres formas de correr</h2>
+  <div class="row">
+    <div class="col card" style="gap:12px;flex:.85">
+      <label class="ctrl">cómo corre <select id="ru-m" class="inp" style="width:330px"><option value="dev">python lanzador.py</option><option value="dir">dist\monitor\monitor.exe</option><option value="one">monitor.exe (--onefile)</option></select></label>
+      <label class="ctrl">abierto desde <select id="ru-c" class="inp" style="width:330px"><option value="proy">la carpeta del proyecto</option><option value="esc">un acceso directo del Escritorio</option></select></label>
+      <label class="ctrl">código <select id="ru-f" class="inp" style="width:330px"><option value="rel">open("recursos/ajustes.json")</option><option value="rec">open(recurso("recursos/ajustes.json"))</option><option value="db">sqlite3.connect(ruta_datos())</option></select></label>
+    </div>
+    <div class="col" style="gap:10px">
+      <pre class="py xs" id="ru-vars" style="white-space:pre-wrap;min-height:150px"></pre>
+      <p class="lbl">ruta que se abre</p><pre class="out xs" id="ru-out" style="white-space:pre-wrap;min-height:70px"></pre>
+      <p class="mini" id="ru-msg" style="min-height:90px"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.7 Datos del usuario</div>
+  <h2>El programa se instala; los datos viven aparte</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Programa (solo lectura)</h3><pre class="out xs">
+C:\Program Files\MonitorBiomedico\
+    monitor.exe
+    _internal\recursos\ajustes.json</pre><ul class="mini"><li>Lo instala el administrador</li><li>Se reemplaza en cada versión</li></ul></div>
+    <div class="col card ok"><h3>Datos (lectura y escritura)</h3><pre class="out xs">
+C:\Users\enfermeria\MonitorBiomedico\
+    pacientes.db</pre><ul class="mini"><li>Sobrevive a desinstalar y actualizar</li><li>Respaldo: copiar un archivo</li></ul></div>
+  </div>
+  <p class="frag mini acc">Escribir en <code>Program Files</code> sin permisos de administrador falla; en <code>_MEIxxxxx</code>, se borra al cerrar.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Del repositorio al ejecutable, paso a paso</h2>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+    <li class="frag"><code>python -m pytest -q</code> → <span class="ok">10 passed</span>: no empaquetes algo roto.</li>
+    <li class="frag"><code>pyinstaller --windowed --name monitor --add-data "recursos:recursos" lanzador.py</code></li>
+    <li class="frag">Salen <code>dist/monitor/</code> (120 MB, 642 archivos) y <code>monitor.spec</code>; ≈ 10 s en una laptop actual.</li>
+    <li class="frag">Doble clic en <code>monitor.exe</code>: ventana en ≈ 2 s; crea <code>~/MonitorBiomedico/pacientes.db</code>.</li>
+    <li class="frag">Copiar <code>dist/monitor/</code> a otra PC <b>sin Python</b> y repetir: esa es la prueba que vale.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.7 Instaladores</div>
+  <h2>Inno Setup: un <code>setup.exe</code> con menú Inicio y desinstalador</h2>
+  <div class="row">
+    <div class="col" style="flex:2.3"><p class="lbl">instalador/monitor.iss</p><pre class="out xs" style="font-size:15px">
+[Setup]
+AppName=Monitor biomédico
+AppVersion=1.0
+DefaultDirName={autopf}\MonitorBiomedico
+DefaultGroupName=Monitor biomédico
+OutputBaseFilename=monitor-1.0-instalador
+Compression=lzma2
+SolidCompression=yes
+
+[Files]
+Source: "..\dist\monitor\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+
+[Icons]
+Name: "{group}\Monitor biomédico"; Filename: "{app}\monitor.exe"
+Name: "{autodesktop}\Monitor biomédico"; Filename: "{app}\monitor.exe"</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Inno Setup (libre, Windows) compila el <code>.iss</code>.</li>
+      <li class="frag"><code>{autopf}</code>: Program Files; <code>{app}</code>: donde se instaló.</li>
+      <li class="frag">Toma la carpeta de <code>--onedir</code> completa.</li>
+      <li class="frag">Agrega «Desinstalar» en Configuración solo.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.7 Plataformas</div>
+  <h2>Un ejecutable por sistema operativo</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:23px">
+      <tr><th>Construyes en</th><th>Obtienes</th></tr>
+      <tr><td>Windows</td><td><code>monitor.exe</code></td></tr>
+      <tr><td>macOS</td><td><code>monitor.app</code></td></tr>
+      <tr><td>Linux</td><td><code>monitor</code> (ELF)</td></tr></table>
+      <p class="mini frag acc">PyInstaller <b>no</b> cruza plataformas: el <code>.exe</code> se construye en Windows.</p></div>
+    <div class="col"><ul class="mini">
+      <li class="frag">Construye con la versión de Windows más vieja que vayas a soportar.</li>
+      <li class="frag">GitHub Actions puede construir en los tres sistemas.</li>
+      <li class="frag">Sin firma digital, Windows muestra «Editor desconocido».</li>
+      <li class="frag">El <code>.exe</code> va en un <i>Release</i> de GitHub, no en el repositorio.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · ejecutables</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li>Tu app Tkinter abre además una ventana negra. ¿Qué opción falta? <span class="reveal" data-a="--windowed">ver</span></li>
+    <li>¿Qué vale <code>getattr(sys, "_MEIPASS", None)</code> al correr <code>python lanzador.py</code>? <span class="reveal" data-a="None">ver</span></li>
+    <li>Guardas <code>pacientes.db</code> junto a <code>recurso(...)</code> en un <i>onefile</i>. ¿Qué pasa al cerrar? <span class="reveal" data-a="se borra con la carpeta temporal _MEI…">ver</span></li>
+    <li>¿Por qué el instalador usa la carpeta de <code>--onedir</code>? <span class="reveal" data-a="arranca más rápido y no se descomprime en cada uso; el instalador ya comprime">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás de la clase</h2>
+  <ul>
+    <li>Elegir opciones de PyInstaller para cuatro escenarios.</li>
+    <li>Predecir la ruta que abre cada línea en desarrollo y congelado.</li>
+    <li>Leer un <code>.iss</code> y decir qué instala y dónde.</li>
+    <li>Análisis (syllabus): compilar, interpretar y congelar.</li>
+  </ul>
+</section>
+
+<!-- ===================== TALLER 3 h ===================== -->
+<!-- tiempo: 40 min · Pruebas, versión y receta de empaquetado -->
+<section class="slide">
+  <div class="kicker">Taller · Pruebas</div>
+  <h2>Antes de empaquetar: todo en verde y una lista a mano</h2>
+  <div class="row">
+    <div class="col"><pre class="sh xs">
+(.venv) python -m pytest -q
+..........                               [100%]
+10 passed in 0.01s</pre>
+      <table style="font-size:20px;margin-top:10px">
+        <tr><th>Archivo de pruebas</th><th>Pruebas</th></tr>
+        <tr><td><code>test_alertas.py</code> (S14)</td><td>3</td></tr>
+        <tr><td><code>test_validacion.py</code> (S15)</td><td>4</td></tr>
+        <tr><td><code>test_datos.py</code> (S16)</td><td>1</td></tr>
+        <tr><td><code>test_serial.py</code>, <code>test_integracion.py</code> (S17)</td><td>2</td></tr></table></div>
+    <div class="col card dep"><h3>Prueba de sistema</h3><ul class="mini">
+      <li>Sin placa: el programa abre y avisa</li>
+      <li>Con placa: lecturas y LED</li>
+      <li>Registrar, exportar, cerrar con confirmación</li>
+      <li>Cerrar y abrir: los pacientes siguen ahí</li>
+      <li>En otra PC sin Python</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Receta</div>
+  <h2><code>lanzador.py</code> y <code>monitor.spec</code></h2>
+  <div class="row">
+    <div class="col"><p class="lbl">lanzador.py (raíz del proyecto)</p><pre class="py xs">
+from monitor import datos
+from monitor.app import App
+from monitor.rutas import ruta_datos
+
+if __name__ == "__main__":
+    App(datos.conectar(ruta_datos())).mainloop()</pre>
+      <ul class="mini" style="margin-top:10px"><li class="frag">PyInstaller necesita un <b>script</b>, no <code>-m monitor</code>.</li><li class="frag">Desde la raíz, <code>import monitor</code> se encuentra.</li></ul></div>
+    <div class="col"><p class="lbl">monitor.spec (fragmento que genera PyInstaller)</p><pre class="py xs">
+a = Analysis(
+    ['lanzador.py'],
+    datas=[('recursos', 'recursos')],
+    hiddenimports=[],
+)
+exe = EXE(pyz, a.scripts, [],
+          name='monitor',
+          console=False)       # = --windowed</pre>
+      <p class="mini frag">Es Python: se versiona y se reconstruye con <code>pyinstaller monitor.spec</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Versión</div>
+  <h2>Versión 1.0: etiqueta y <i>release</i></h2>
+  <div class="row">
+    <div class="col"><pre class="sh xs">
+# monitor/__init__.py
+__version__ = "1.0.0"
+
+git add -A
+git commit -m "Monitor 1.0: ejecutable e instalador"
+git tag v1.0.0
+git push origin main --tags</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Versión semántica: <code>MAYOR.MENOR.PARCHE</code>.</li>
+      <li class="frag">GitHub → Releases → <i>Draft a new release</i> con la etiqueta.</li>
+      <li class="frag">Adjunta <code>monitor-1.0-instalador.exe</code> como archivo del <i>release</i>.</li>
+      <li class="frag">«Acerca de» muestra <code>__version__</code>: el usuario sabe qué tiene.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · taller</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li>Arreglaste un error sin cambiar funciones. ¿Qué versión sigue a 1.0.0? <span class="reveal" data-a="1.0.1">ver</span></li>
+    <li>¿Qué línea del <code>.spec</code> equivale a <code>--add-data "recursos:recursos"</code>? <span class="reveal" data-a="datas=[('recursos', 'recursos')]">ver</span></li>
+    <li>¿Por qué no se hace <code>commit</code> de <code>dist/</code>? <span class="reveal" data-a="es generado, pesa ≈ 120 MB y depende del sistema; va en el release">ver</span></li>
+    <li>¿Cuántas pruebas pasan si borras <code>test_datos.py</code>? <span class="reveal" data-a="9">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 125 min · Práctica P10 -->
+<section class="slide">
+  <div class="kicker">Práctica P10 · taller</div>
+  <h2>P10 · Compilación y generación de ejecutables de instalación</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3><p class="mini">Compilar el monitor en un ejecutable con PyInstaller, generar un instalador con Inno Setup y probarlo en una computadora sin Python.</p></div>
+    <div class="col card"><h3>Material</h3><p class="mini">PC con Windows, Python 3.12 y el repositorio del monitor · <code>pip install pyinstaller</code> · Inno Setup 6 · una segunda PC (o cuenta) sin Python · ESP32 con el firmware de la N6</p></div>
+    <div class="col card dep"><h3>Entregable</h3><p class="mini"><i>Release</i> v1.0.0 con el instalador, <code>monitor.spec</code> y <code>monitor.iss</code> en el repositorio, tabla de mediciones y reporte (40 %)</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P10 · Pasos y tiempos</div>
+  <h2>El plan de la práctica</h2>
+  <table>
+    <tr><th>Min</th><th>Paso</th><th>Evidencia</th></tr>
+    <tr><td class="dep">15</td><td>1. <code>rutas.py</code>, <code>lanzador.py</code>; pruebas en verde</td><td>«10 passed»</td></tr>
+    <tr><td class="dep">20</td><td>2. Programa mínimo del manual con <code>--onefile</code> y ejecutarlo</td><td>captura</td></tr>
+    <tr><td class="dep">25</td><td>3. Monitor con <code>--onedir --windowed --add-data</code>; medir</td><td>tabla</td></tr>
+    <tr><td class="dep">25</td><td>4. Instalador con Inno Setup; instalar y desinstalar</td><td>capturas</td></tr>
+    <tr><td class="dep">20</td><td>5. Probar en otra PC sin Python, con la ESP32</td><td>video</td></tr>
+    <tr><td class="dep">20</td><td>6. Etiqueta, <i>release</i> y reporte</td><td>enlace</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">P10 · Código base</div>
+  <h2>El programa mínimo del manual y su ejecutable</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><p class="lbl">mi_programa.py</p><pre class="py xs">
+import tkinter as tk
+from tkinter import messagebox
+
+v = tk.Tk()
+v.title("Mi primer ejecutable")
+def saludar():
+    messagebox.showinfo("Hola", "Funciona sin Python")
+
+b = tk.Button(v, text="Hola", command=saludar)
+b.pack(padx=40, pady=30)
+v.mainloop()</pre></div>
+    <div class="col"><pre class="sh xs">
+(.venv) pyinstaller --onefile --windowed ^
+            mi_programa.py
+(.venv) dist\mi_programa.exe</pre>
+      <ul class="mini" style="margin-top:12px"><li class="frag">Solo Tkinter: ≈ 12 MB en <i>onefile</i>.</li><li class="frag">Cópialo a una USB y ábrelo en otra PC.</li><li class="frag">Después, el monitor completo con <code>--onedir</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P10 · Qué medir</div>
+  <h2>Resultados esperados (referencia medida en Linux)</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:21px">
+      <tr><th>Construcción</th><th>Tamaño</th><th>Archivos</th><th>Ventana en</th></tr>
+      <tr><td>Monitor <code>--onedir</code></td><td class="dep">120 MB</td><td>642</td><td>≈ 2.0 s</td></tr>
+      <tr><td>Monitor <code>--onefile</code></td><td class="dep">48 MB</td><td>1</td><td>≈ 2.3 s</td></tr>
+      <tr><td>Solo registro <code>--onedir</code></td><td class="dep">33 MB</td><td>359</td><td>—</td></tr>
+      <tr><td>Solo registro <code>--onefile</code></td><td class="dep">13 MB</td><td>1</td><td>—</td></tr></table>
+      <p class="mini">Tu tabla: las mismas columnas en Windows + tamaño del instalador.</p></div>
+    <div class="col card ok"><h3>Comprobaciones</h3><ul class="mini">
+      <li><code>recurso("recursos/ajustes.json")</code> existe en los tres modos</li>
+      <li>La base aparece en <code>C:\Users\…\MonitorBiomedico</code></li>
+      <li>Desinstalar no borra los pacientes</li>
+      <li>«Acerca de» dice 1.0.0</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P10 · Errores comunes</div>
+  <h2>Lo que más falla en esta práctica</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores</h3><ul class="mini">
+      <li><code>ModuleNotFoundError</code> solo en el <code>.exe</code>: falta <code>--hidden-import</code></li>
+      <li><code>FileNotFoundError: recursos/…</code>: falta <code>--add-data</code> o usaste ruta relativa</li>
+      <li>Empaquetaste con el Python global: no trae <code>pyserial</code></li>
+      <li>El antivirus borra el <i>onefile</i>: usa <i>onedir</i> o agrega excepción</li>
+      <li>Ventana que se cierra sola: prueba sin <code>--windowed</code> para ver el error</li></ul></div>
+    <div class="col card dep"><h3>Cómo depurar</h3><ul class="mini">
+      <li>Construye primero <b>con</b> consola</li>
+      <li>Lee <code>build/monitor/warn-monitor.txt</code></li>
+      <li><code>pyinstaller --clean</code> si cambiaste dependencias</li>
+      <li>Activa el <code>.venv</code> antes de <code>pyinstaller</code></li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Entrega del proyecto</div>
+  <h2>Lo que se entrega del monitor biomédico (presentación en la S19)</h2>
+  <table style="font-size:21px">
+    <tr><th>Criterio</th><th>Evidencia</th><th>Puntos</th></tr>
+    <tr><td>Estructura y pruebas</td><td>árbol de la S14, <code>pytest</code> en verde, README que funciona</td><td class="dep">15</td></tr>
+    <tr><td>Interfaz</td><td>registro, menús, controles, diálogos, gráfica</td><td class="dep">20</td></tr>
+    <tr><td>ESP32 y serial</td><td>firmware, protocolo escrito, lectura en vivo, LED</td><td class="dep">20</td></tr>
+    <tr><td>Datos</td><td>SQLite en la carpeta del usuario, exportar CSV</td><td class="dep">15</td></tr>
+    <tr><td>Ejecutable e instalador</td><td><i>release</i> v1.0.0 probado en una PC sin Python</td><td class="dep">15</td></tr>
+    <tr><td>Presentación</td><td>demo en vivo de 7 min + preguntas</td><td class="dep">15</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">P10 · Reto final</div>
+  <h2>Reto (elige uno)</h2>
+  <ul>
+    <li>Icono propio (<code>.ico</code>) en el ejecutable, el instalador y la ventana (<code>iconbitmap</code>).</li>
+    <li>Construir el ejecutable de Windows con GitHub Actions al crear una etiqueta.</li>
+    <li>Comparar el tamaño con <code>--exclude-module</code> de lo que no usas.</li>
+    <li>Pantalla de «Acerca de» con versión, equipo y licencia.</li>
+  </ul>
+  <div class="card ok frag"><p class="mini"><b>Reporte (anexo 1):</b> comandos usados, tabla de tamaños y tiempos, capturas del instalador, prueba en la PC sin Python y análisis: ventajas y costos de congelar Python.</p></div>
+</section>
+
+<!-- tiempo: 15 min · Cierre -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás del taller</h2>
+  <ul>
+    <li>Diagnosticar errores típicos de un ejecutable.</li>
+    <li>Escribir la lista de verificación de tu entrega.</li>
+    <li>Preparar el guion de 7 minutos de la presentación.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">PyInstaller congela: tu código + intérprete + bibliotecas.</li>
+    <li class="frag"><i>onedir</i> para instalar; <i>onefile</i> para mandar; <code>--windowed</code> para GUI.</li>
+    <li class="frag">Recursos con <code>sys._MEIPASS</code>; datos en la carpeta del usuario.</li>
+    <li class="frag">Probar antes (pytest) y después (otra PC sin Python).</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> examen 3 (semanas 14 a 18) y presentación del monitor en equipo. Trae la ESP32 y el instalador.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// Mediciones reales (PyInstaller 6.22, Python 3.12, Linux): monitor onedir 119.8 MB/642 archivos, onefile 47.7 MB;
+// registro onedir 32.6 MB/359 archivos, onefile 13.3 MB; arranque onedir ≈ 2.0 s, onefile ≈ 2.3 s.
+const PESO={mon:{dir:119.8,one:47.7,n:642,g:[['numpy',38.5,C.ind],['matplotlib',23.0,C.vio],['Pillow',16.0,'#e07a5f'],['Python',12.8,C.dep],['Tcl/Tk',10.5,C.ok],['otros (ssl, sqlite…)',11.5,C.soft],['ejecutable + tus .pyc',7.5,C.acc]]},
+  reg:{dir:32.6,one:13.3,n:359,g:[['Python',12.2,C.dep],['Tcl/Tk',10.5,C.ok],['otros (ssl, sqlite…)',8.4,C.soft],['ejecutable + tus .pyc',1.5,C.acc]]}};
+
+// --- Constructor del comando de PyInstaller
+(function(){
+  function draw(){const one=$('pi-one').checked,win=$('pi-win').checked,ico=$('pi-ico').checked,dat=$('pi-dat').checked,app=$('pi-app').value,P=PESO[app];
+    const nm=app==='mon'?'monitor':'registro',scr=app==='mon'?'lanzador.py':'registro_solo.py';
+    $('pi-cmd').textContent='pyinstaller '+[one?'--onefile':'',win?'--windowed':'','--name '+nm,ico?'--icon recursos/icono.ico':'',dat?'--add-data "recursos:recursos"':'',scr].filter(Boolean).join(' ');
+    $('pi-tree').textContent=one?`dist/\n└── ${nm}.exe            ${P.one} MB, un archivo\n\n(al abrir se descomprime en %TEMP%\\_MEIxxxxx)`
+      :`dist/\n└── ${nm}/\n    ├── ${nm}.exe\n    └── _internal/       ${P.n} archivos, ${P.dir} MB\n        ├── python312.dll, tcl, tk${app==='mon'?', numpy, matplotlib…':''}\n        ${dat?'└── recursos/ajustes.json':'└── (sin recursos/)'}`;
+    const m=[];
+    if(!win)m.push('<span class="dep">Sin --windowed se abre también una consola negra (útil para ver errores).</span>');
+    if(!dat)m.push('<span class="acc">Sin --add-data, recurso("recursos/ajustes.json") → FileNotFoundError.</span>');
+    if(one)m.push('Un archivo: fácil de mandar; arranca ≈ 0.3 s más lento y algunos antivirus lo marcan.');else m.push('Carpeta: arranca más rápido; ideal para el instalador.');
+    if(ico)m.push('Icono en el archivo; para la ventana usa iconbitmap().');
+    $('pi-msg').innerHTML=m.join('<br>');}
+  ['pi-one','pi-win','pi-ico','pi-dat','pi-app'].forEach(i=>$(i).addEventListener('change',draw));draw();
+})();
+
+// --- ¿Qué pesa? barras apiladas
+(function(){
+  function draw(){const app=$('pe-app').value,one=$('pe-one').checked,P=PESO[app],tot=P.g.reduce((a,x)=>a+x[1],0);
+    const x0=20,x1=680,mx=122,X=v=>x0+v/mx*(x1-x0);let h='',x=x0;
+    h+=`<text x="${x0}" y="40" fill="#9aa0b4" font-size="20">carpeta --onedir: ${P.dir} MB · ${P.n} archivos</text>`;
+    P.g.forEach(([n,v,c],i)=>{const w=X(v)-x0;h+=`<rect x="${x}" y="60" width="${w}" height="80" fill="${c}" opacity=".85"/>`;
+      const ly=190+i*30;h+=`<rect x="${x0}" y="${ly-16}" width="18" height="18" fill="${c}"/><text x="${x0+28}" y="${ly}" fill="#e9ebf2" font-size="19">${n}</text><text x="${x0+330}" y="${ly}" fill="#FFD166" font-size="19" text-anchor="end">${v.toFixed(1)} MB</text><text x="${x0+420}" y="${ly}" fill="#9aa0b4" font-size="19" text-anchor="end">${Math.round(100*v/tot)} %</text>`;x+=w;});
+    if(one){h+=`<rect x="${x0}" y="60" width="${X(P.one)-x0}" height="80" fill="none" stroke="#e9ebf2" stroke-width="4" stroke-dasharray="10 6"/><text x="${X(P.one)+10}" y="160" fill="#e9ebf2" font-size="19">--onefile comprimido: ${P.one} MB</text>`;}
+    $('pe-svg').innerHTML=h;
+    $('pe-msg').innerHTML=app==='mon'?`numpy + matplotlib + Pillow = <b class="dep">${(38.5+23+16).toFixed(1)} MB</b> (65 %): la gráfica es lo que más pesa.`:`Sin matplotlib: <b class="ok">${P.dir} MB</b>, casi 4 veces menos. Tus .pyc pesan ${P.g[3][1]} MB.`;
+    if(one)$('pe-msg').innerHTML+=`<br>Comprimido: ${Math.round(100*P.one/P.dir)} % del tamaño de la carpeta.`;}
+  ['pe-app','pe-one'].forEach(i=>$(i).addEventListener('change',draw));draw();
+})();
+
+// --- Rutas: desarrollo, onedir y onefile (rutas de Windows equivalentes a las medidas en Linux)
+(function(){
+  const PROY='C:\\Users\\ana\\monitor-biomedico',ESC='C:\\Users\\ana\\Desktop';
+  function draw(){const m=$('ru-m').value,c=$('ru-c').value,f=$('ru-f').value;
+    const exe=m==='dev'?'C:\\Python312\\python.exe':m==='dir'?PROY+'\\dist\\monitor\\monitor.exe':(c==='proy'?PROY+'\\dist':ESC)+'\\monitor.exe';
+    const mei=m==='dev'?null:m==='dir'?PROY+'\\dist\\monitor\\_internal':'C:\\Users\\ana\\AppData\\Local\\Temp\\_MEI41362';
+    const cwd=c==='proy'?(m==='one'?PROY+'\\dist':m==='dir'?PROY+'\\dist\\monitor':PROY):ESC;
+    $('ru-vars').innerHTML=hlPy(`sys.frozen      # ${m==='dev'?'(no existe)':'True'}\nsys._MEIPASS    # ${mei?'"'+mei+'"':'(no existe)'}\nsys.executable  # "${exe}"\nPath.cwd()      # "${cwd}"`);
+    let p,ok,msg;
+    if(f==='rel'){p=cwd+'\\recursos\\ajustes.json';ok=(m==='dev'&&cwd===PROY);
+      msg=ok?'<span class="ok">Funciona… solo porque abriste desde la raíz del proyecto.</span>':'<span class="acc">FileNotFoundError: la ruta relativa depende de la carpeta actual.</span>';}
+    else if(f==='rec'){p=(mei||PROY)+'\\recursos\\ajustes.json';ok=true;msg='<span class="ok">Existe en los tres modos</span>: recurso() usa _MEIPASS o la raíz del proyecto.'+(m==='one'?'<br><span class="dep">En onefile esa carpeta se borra al cerrar: solo para leer.</span>':'');}
+    else{p='C:\\Users\\ana\\MonitorBiomedico\\pacientes.db';ok=true;msg='<span class="ok">Siempre la misma base</span>, se abra como se abra; sobrevive a reinstalar.';}
+    $('ru-out').textContent=p+(ok?'   ✓':'   ✗');$('ru-msg').innerHTML=msg;}
+  ['ru-m','ru-c','ru-f'].forEach(i=>$(i).addEventListener('change',draw));draw();
+})();
+
+</script>
+</body>
+</html>

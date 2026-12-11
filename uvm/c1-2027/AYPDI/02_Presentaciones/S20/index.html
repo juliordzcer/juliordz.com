@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 20 · Repaso general y examen final</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+table.mini{font-size:22px} table.mini td,table.mini th{padding:6px 11px}
+.btn{font:inherit;font-size:19px;padding:6px 11px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.r{border-color:#EF476F}
+ol.ex{font-size:26px;line-height:1.55;padding-left:44px;display:flex;flex-direction:column;gap:12px}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 20">
+<div id="stage">
+
+<!-- tiempo: 4 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 20 · Repaso general del semestre</div>
+  <h1>Del píxel al <span class="ok">diagnóstico</span><br>en ocho unidades</h1>
+  <div class="line"></div>
+  <h3>U1 La imagen como dato · U2 Mejorar · U3 Restaurar · U4 Color · U5 Morfología · U6 Segmentar · U7 Wavelets · U8 Compresión</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Mapa del semestre</li><li>Fórmulas por unidad</li><li>Juego: arma el pipeline</li><li>10 ejercicios tipo examen final</li></ul></div>
+    <div class="col card acc"><span class="tag acc">Examen final · 3 h</span>
+      <ul><li>Integra las 8 unidades</li><li>Teórico + desempeño en Colab</li><li>50 % de la calificación final</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Para estudiar</span>
+      <ul><li>Guías de repaso S7, S13 y S19</li><li>Cuadernillos S1–S18</li><li>Tu <code>mi_pipeline.py</code> completo</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Formato -->
+<section class="slide">
+  <h2>Cómo es el examen final</h2>
+  <div class="row">
+    <div class="col card"><h3>Teórico</h3>
+      <ul class="mini" style="gap:10px"><li>Un cálculo a mano por unidad: bytes, distancias, transformaciones, filtros, color, morfología, medición, Haar, entropía, PSNR.</li>
+        <li>Dos preguntas de criterio: qué método y en qué orden.</li>
+        <li>Calculadora sí; celular no.</li></ul></div>
+    <div class="col card"><h3>Desempeño en Colab</h3>
+      <ul class="mini" style="gap:10px"><li>Una imagen nueva (frotis, radiografía o RM).</li>
+        <li>Diagnostica qué le pasa, restaura, segmenta, mide y valida.</li>
+        <li>Justifica cada paso con un número (PSNR, conteo, Dice).</li>
+        <li>Puedes usar tus notebooks y <code>mi_pipeline.py</code>.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<!-- 4 Mapa del semestre -->
+<section class="slide">
+  <div class="kicker">Mapa del semestre</div>
+  <h2>Ocho unidades, una sola cadena de análisis</h2>
+  <svg viewBox="0 0 1420 520" width="1420" height="520">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="21" text-anchor="middle" fill="#e9ebf2">
+      <g class="frag"><rect x="20" y="40" width="310" height="110" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="175" y="82">U1 La imagen como dato</text><text x="175" y="116" font-size="17" fill="#9aa0b4">muestreo, bits, vecindad, RGB</text></g>
+      <g class="frag"><line x1="330" y1="95" x2="370" y2="95" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="375" y="40" width="310" height="110" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="530" y="82">U2 Mejorar</text><text x="530" y="116" font-size="17" fill="#9aa0b4">punto · vecindad · frecuencia</text></g>
+      <g class="frag"><line x1="685" y1="95" x2="725" y2="95" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="730" y="40" width="310" height="110" rx="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="885" y="82">U3 Restaurar</text><text x="885" y="116" font-size="17" fill="#9aa0b4">ruido, notch, Wiener</text></g>
+      <g class="frag"><line x1="1040" y1="95" x2="1080" y2="95" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="1085" y="40" width="310" height="110" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="1240" y="82">U4 Color</text><text x="1240" y="116" font-size="17" fill="#9aa0b4">HSV, Lab, H&amp;E, umbral</text></g>
+      <g class="frag"><path d="M1240 150 V200 H1240" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)" fill="none"/><rect x="1085" y="205" width="310" height="110" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1240" y="247">U5 Morfología</text><text x="1240" y="281" font-size="17" fill="#9aa0b4">apertura, cierre, top-hat</text></g>
+      <g class="frag"><line x1="1085" y1="260" x2="1045" y2="260" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="730" y="205" width="310" height="110" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="885" y="247">U6 Segmentar y medir</text><text x="885" y="281" font-size="17" fill="#9aa0b4">umbral, watershed, µm</text></g>
+      <g class="frag"><line x1="730" y1="260" x2="690" y2="260" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="375" y="205" width="310" height="110" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="530" y="247">U7 Wavelets</text><text x="530" y="281" font-size="17" fill="#9aa0b4">Haar, multirresolución</text></g>
+      <g class="frag"><line x1="375" y1="260" x2="335" y2="260" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="20" y="205" width="310" height="110" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="175" y="247">U8 Compresión</text><text x="175" y="281" font-size="17" fill="#9aa0b4">entropía, JPEG, PSNR, SSIM</text></g>
+      <g class="frag"><rect x="160" y="370" width="1100" height="120" rx="16" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+        <text x="710" y="415" font-size="20" fill="#9aa0b4">Hilo conductor: Laboratorio clínico digital</text>
+        <text x="710" y="458" font-size="20">cargar → restaurar → a_espacio → segmentar → limpiar → separar → medir → validar → app</text></g>
+    </g>
+  </svg>
+</section>
+
+<!-- tiempo: 8 min -->
+<!-- 5 Fórmulas U1–U4 -->
+<section class="slide">
+  <div class="kicker">Fórmulas por unidad · 1 de 2</div>
+  <h2>U1 a U4: dato, mejora, restauración y color</h2>
+  <div class="row">
+    <div class="col"><table class="mini">
+      <tr><td>U1 Tamaño</td><td>$M\cdot N\cdot b/8$ bytes; $2^b$ niveles</td></tr>
+      <tr><td>U1 Distancias</td><td>$D_4=|\Delta x|+|\Delta y|$, $D_8=\max$, $D_e$</td></tr>
+      <tr><td>U2 Gamma</td><td>$s=c\,r^{\gamma}$; negativo $L-1-r$</td></tr>
+      <tr><td>U2 Ecualizar</td><td>$s_k=(L-1)\,\text{CDF}(r_k)$</td></tr>
+      <tr><td>U2 Frecuencia</td><td>$G=H\cdot F$; Butterworth, gauss</td></tr></table></div>
+    <div class="col"><table class="mini">
+      <tr><td>U3 Modelo</td><td>$g=h\star f+\eta$</td></tr>
+      <tr><td>U3 Wiener</td><td>$H^*/(|H|^2+K)$</td></tr>
+      <tr><td>U4 Luma</td><td>$Y=0.299R+0.587G+0.114B$</td></tr>
+      <tr><td>U4 HSV</td><td>$V=\max$, $S=\Delta/\max$</td></tr>
+      <tr><td>U4 Otsu</td><td>máx. $\omega_0\omega_1(\mu_0-\mu_1)^2$</td></tr></table></div>
+  </div>
+</section>
+
+<!-- 6 Fórmulas U5–U8 -->
+<section class="slide">
+  <div class="kicker">Fórmulas por unidad · 2 de 2</div>
+  <h2>U5 a U8: forma, medida, escala y bits</h2>
+  <div class="row">
+    <div class="col"><table class="mini">
+      <tr><td>U5 Apertura</td><td>$(A\ominus B)\oplus B$; cierre al revés</td></tr>
+      <tr><td>U5 Top-hat</td><td>$f-(f\circ b)$ · $(f\bullet b)-f$</td></tr>
+      <tr><td>U6 Circularidad</td><td>$4\pi A/P^2$; calibración $s$, $s^2$</td></tr>
+      <tr><td>U6 Watershed</td><td>sobre $-D$, marcadores $h$</td></tr>
+      <tr><td>U6 Dice</td><td>$2|A\cap B|/(|A|+|B|)$</td></tr></table></div>
+    <div class="col"><table class="mini">
+      <tr><td>U7 Haar</td><td>$(x_0\pm x_1)/2$</td></tr>
+      <tr><td>U7 Umbral</td><td>$T=\hat\sigma\sqrt{2\ln N}$</td></tr>
+      <tr><td>U8 Entropía</td><td>$H=-\sum p\log_2p$</td></tr>
+      <tr><td>U8 Razón</td><td>$C=b_1/b_2$, $R=1-1/C$</td></tr>
+      <tr><td>U8 PSNR</td><td>$10\log_{10}(255^2/\text{MSE})$</td></tr></table></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 7 Demo arma el pipeline -->
+<section class="slide" id="s-pipe">
+  <h2>Juego: arma el pipeline que cuenta bien las 14 células</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="ap-a" width="400" height="400"></canvas><p class="mini soft" id="ap-st">imagen original</p></div>
+    <div class="col card" style="gap:12px">
+      <p class="mini">Ruido impulsivo, luz desigual y células pegadas. Elige los pasos en orden:</p>
+      <div class="bts" id="ap-ops" style="display:flex;gap:7px;flex-wrap:wrap"></div>
+      <p class="mini" id="ap-h">Pasos: —</p>
+      <p class="mini" id="ap-msg"></p>
+      <button class="btn r" id="ap-r" style="align-self:flex-start">empezar de nuevo</button>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min -->
+<!-- 8 Ejercicios U1–U3 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen final · U1–U3</div>
+  <h2>Dato, mejora y restauración</h2>
+  <ol class="ex">
+    <li>Bytes de una imagen de 512×512 a 12 bits. <span class="reveal" data-a="512·512·12/8 = 393 216 B (384 kB)">ver</span></li>
+    <li>$D_4$, $D_8$ y $D_e$ entre (2, 3) y (7, 9). <span class="reveal" data-a="11, 6 y √61 = 7.81">ver</span></li>
+    <li>Gamma $\gamma=0.5$ a $r=0.25$; negativo de 200 en 8 bits. <span class="reveal" data-a="0.5; 55">ver</span></li>
+    <li>Vecindad [10, 200, 12, 11, 13, 0, 12, 14, 11]: media y mediana; ¿cuál usas? <span class="reveal" data-a="31.4 y 12; la mediana: es ruido sal y pimienta">ver</span></li>
+  </ol>
+</section>
+
+<!-- 9 Ejercicios U3–U5 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen final · U3–U5</div>
+  <h2>Wiener, color y morfología</h2>
+  <ol class="ex" start="5">
+    <li>Ganancia de Wiener con $H=0.5$, $K=0.05$; ¿y la del inverso? <span class="reveal" data-a="0.5/0.30 = 1.667; inverso 2">ver</span></li>
+    <li>HSV y $Y$ de (200, 100, 50). <span class="reveal" data-a="H = 20°, S = 0.75, V = 0.784; Y = 124.2">ver</span></li>
+    <li>Cuadrado de 6×6 con EE 3×3: erosión y apertura (lejos del borde). <span class="reveal" data-a="erosión 4×4 = 16 px; apertura 6×6 = 36 px (no cambia)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 10 Ejercicios U6–U8 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen final · U6–U8</div>
+  <h2>Medida, wavelets y compresión</h2>
+  <ol class="ex" start="8">
+    <li>$A=400$ px, $P=75$ px, $s=0.5$ µm/px: $C$ y área en µm². <span class="reveal" data-a="C = 0.894; 100 µm²">ver</span></li>
+    <li>Haar (promedios), dos niveles, de $[4, 8, 6, 2]$. <span class="reveal" data-a="a1 = [6, 4], d1 = [−2, 2]; a2 = [5], d2 = [1]">ver</span></li>
+    <li>$H$ con $p=[0.5, 0.25, 0.125, 0.125]$ y PSNR con MSE 10. <span class="reveal" data-a="1.75 bits/px; 38.1 dB">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<!-- 11 Cierre del curso -->
+<section class="slide">
+  <h2>Para llevar del semestre</h2>
+  <ul>
+    <li class="frag">Una imagen médica es un dato: tiene unidades (µm, HU, bits) y ruido.</li>
+    <li class="frag">Cada operación se elige por un número: PSNR, SSIM, conteo, Dice.</li>
+    <li class="frag">El orden importa: restaurar → segmentar → limpiar → separar → medir.</li>
+    <li class="frag">Un resultado sin validación contra una referencia no es un resultado.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Examen final:</b> trae calculadora, tus notebooks y <code>mi_pipeline.py</code> funcionando en Colab.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let seed=20;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const N=112,PAL=[[76,201,240],[6,214,160],[179,146,240],[255,209,102],[239,71,111],[255,140,66]];
+const cl=v=>Math.max(0,Math.min(255,v));
+function show(cv,a){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const c=typeof a[i]==='number'?[a[i],a[i],a[i]]:a[i];for(let k=0;k<3;k++)id.data[4*i+k]=cl(c[k]);id.data[4*i+3]=255;}tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+const P=(a,x,y)=>a[Math.min(N-1,Math.max(0,y))*N+Math.min(N-1,Math.max(0,x))];
+function boxMean(a,r){const I=new Float64Array((N+1)*(N+1));for(let y=0;y<N;y++)for(let x=0;x<N;x++)I[(y+1)*(N+1)+x+1]=a[y*N+x]+I[y*(N+1)+x+1]+I[(y+1)*(N+1)+x]-I[y*(N+1)+x];
+  const o=new Float64Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const y0=Math.max(0,y-r),y1=Math.min(N,y+r+1),x0=Math.max(0,x-r),x1=Math.min(N,x+r+1);o[y*N+x]=(I[y1*(N+1)+x1]-I[y0*(N+1)+x1]-I[y1*(N+1)+x0]+I[y0*(N+1)+x0])/((y1-y0)*(x1-x0));}return o;}
+function median(a){const o=new Float64Array(N*N),b=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){b.length=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)b.push(P(a,x+j,y+i));b.sort((p,q)=>p-q);o[y*N+x]=b[4];}return o;}
+function morph(m,op){const o=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let r=op==='e'?1:0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx,v=(yy<0||xx<0||yy>=N||xx>=N)?0:m[yy*N+xx];if(op==='e'&&!v)r=0;if(op==='d'&&v)r=1;}o[y*N+x]=r;}return o;}
+function label(m){const lb=new Int32Array(N*N);let n=0;const reg=[];for(let i=0;i<N*N;i++){if(!m[i]||lb[i])continue;n++;const st=[i],px=[];lb[i]=n;while(st.length){const j=st.pop();px.push(j);const y=Math.floor(j/N),x=j%N;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=N||xx>=N)continue;const k=yy*N+xx;if(m[k]&&!lb[k]){lb[k]=n;st.push(k);}}}reg.push(px);}return{lb,n,reg};}
+function edt(m){const bd=[];for(let i=0;i<N*N;i++){if(m[i])continue;const y=Math.floor(i/N),x=i%N;if([[0,1],[1,0],[0,-1],[-1,0]].some(([dy,dx])=>{const yy=y+dy,xx=x+dx;return yy>=0&&xx>=0&&yy<N&&xx<N&&m[yy*N+xx];}))bd.push([y,x]);}
+  const D=new Float64Array(N*N);for(let i=0;i<N*N;i++){if(!m[i])continue;const y=Math.floor(i/N),x=i%N;let b=1e9;for(const[a,c]of bd){const d=(a-y)**2+(c-x)**2;if(d<b)b=d;}D[i]=Math.sqrt(b);}return D;}
+function wshed(m){const D=edt(m),L=new Int32Array(N*N);let n=0;for(let i=0;i<N*N;i++){if(!m[i]||D[i]<3)continue;const y=Math.floor(i/N),x=i%N;let mx=true;for(let dy=-4;dy<=4&&mx;dy++)for(let dx=-4;dx<=4;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=N||xx>=N)continue;if(D[yy*N+xx]>D[i]){mx=false;break;}}
+    if(mx){let near=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const yy=y+dy,xx=x+dx;if(yy>=0&&xx>=0&&yy<N&&xx<N&&L[yy*N+xx])near=L[yy*N+xx];}L[i]=near||++n;}}
+  const order=[];for(let i=0;i<N*N;i++)if(m[i]&&!L[i])order.push(i);order.sort((a,b)=>D[b]-D[a]);let ch=true;while(ch){ch=false;for(const i of order){if(L[i])continue;const y=Math.floor(i/N),x=i%N;for(let dy=-1;dy<=1&&!L[i];dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=N||xx>=N)continue;const k=yy*N+xx;if(L[k]){L[i]=L[k];ch=true;break;}}}}
+  for(let y=0;y<N;y++)for(let x=0;x<N-1;x++){const a=L[y*N+x],b=L[y*N+x+1];if(a&&b&&a!==b)L[y*N+x]=0;}for(let y=0;y<N-1;y++)for(let x=0;x<N;x++){const a=L[y*N+x],b=L[(y+1)*N+x];if(a&&b&&a!==b)L[y*N+x]=0;}return L;}
+const otsu=a=>{const h=new Array(256).fill(0);a.forEach(v=>h[Math.round(cl(v))]++);let s=0;for(let k=0;k<256;k++)s+=k*h[k];let w0=0,s0=0,b=-1,T=0;for(let k=0;k<255;k++){w0+=h[k];s0+=k*h[k];if(!w0||w0===N*N)continue;const m0=s0/w0,m1=(s-s0)/(N*N-w0),sb=w0*(N*N-w0)*(m0-m1)**2;if(sb>b){b=sb;T=k;}}return T;};
+// Imagen del juego: 14 células, 3 pares pegados, luz desigual, sal y pimienta
+const CS=[[20,20],[22,55],[20,90],[55,18],[52,52],[55,90],[90,22],[88,55],[90,90],[40,75]];[[0,11],[4,12],[8,12],[6,11]].forEach(([k,d])=>CS.push([CS[k][0]+d*0.6,CS[k][1]+d*0.8]));
+const TRUE=CS.length;
+const G0=new Float64Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,inC=CS.some(([a,b])=>Math.hypot(x-b,y-a)<7.5);let v=210-90*x/N-(inC?65:0)+4*gauss();const u=rnd();if(u<.04)v=0;else if(u<.08)v=255;G0[i]=v;}
+let st,hist;
+function count(m){return label(m).reg.filter(p=>p.length>=20).length;}
+function render(){if(st.kind==='gray')show($('ap-a'),st.a);else if(st.kind==='bin')show($('ap-a'),Array.from(st.m,v=>v?[233,235,242]:[28,31,43]));else show($('ap-a'),Array.from(st.L,v=>v?PAL[(v-1)%PAL.length]:[28,31,43]));
+  $('ap-h').innerHTML='Pasos: '+(hist.length?hist.join(' → '):'—');
+  $('ap-st').textContent=st.kind==='gray'?'imagen en gris':st.kind==='bin'?'máscara binaria':'regiones etiquetadas';
+  if(st.kind!=='gray'){const n=st.kind==='lab'?(()=>{const c={};st.L.forEach(v=>{if(v)c[v]=(c[v]||0)+1;});return Object.values(c).filter(k=>k>=20).length;})():count(st.m);
+    $('ap-msg').innerHTML='Objetos: <b class="'+(n===TRUE?'ok':'acc')+'">'+n+'</b> de '+TRUE+(n===TRUE?' · <span class="ok">¡conteo correcto!</span>':'');}}
+const OPS={
+  'mediana 3×3':()=>{if(st.kind!=='gray')return'La mediana va antes de binarizar.';st.a=median(st.a);},
+  'suavizado gaussiano':()=>{if(st.kind!=='gray')return'El suavizado va antes de binarizar.';st.a=boxMean(boxMean(st.a,1),1);},
+  'umbral global (Otsu)':()=>{if(st.kind!=='gray')return'Ya es binaria.';const T=otsu(st.a);st={kind:'bin',m:Uint8Array.from(st.a,v=>v<=T?1:0)};},
+  'umbral local':()=>{if(st.kind!=='gray')return'Ya es binaria.';const mu=boxMean(st.a,12),a=st.a;st={kind:'bin',m:Uint8Array.from(a,(v,i)=>v<mu[i]-12?1:0)};},
+  'apertura 3×3':()=>{if(st.kind!=='bin')return'La apertura necesita una máscara binaria.';st.m=morph(morph(st.m,'e'),'d');},
+  'cierre 3×3':()=>{if(st.kind!=='bin')return'El cierre necesita una máscara binaria.';st.m=morph(morph(st.m,'d'),'e');},
+  'watershed (distancia)':()=>{if(st.kind!=='bin')return'Watershed por distancia necesita una máscara binaria.';st={kind:'lab',L:wshed(st.m)};}};
+function reset(){st={kind:'gray',a:Float64Array.from(G0)};hist=[];$('ap-msg').innerHTML='Objetos: aún no hay máscara.';render();}
+Object.keys(OPS).forEach(n=>{const b=document.createElement('button');b.className='btn';b.textContent=n;b.onclick=()=>{const e=OPS[n]();if(e){$('ap-msg').innerHTML='<span class="acc">'+e+'</span>';return;}hist.push(n);render();};$('ap-ops').appendChild(b);});
+$('ap-r').onclick=reset;reset();
+</script>
+</body>
+</html>

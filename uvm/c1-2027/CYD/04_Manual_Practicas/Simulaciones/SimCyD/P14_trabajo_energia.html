@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14161f">
+<title>SimCyD · P14 · Trabajo y energía</title>
+<style>
+:root{--bg:#14161f;--panel:#1c1f2b;--line:#2a2e3d;--txt:#e9ebf2;--soft:#9aa0b4;--dep:#FFD166;--ind:#4CC9F0;--acc:#EF476F;--ok:#06D6A0;--vio:#B392F0}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,1.05vw,19px)}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"Inter","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#stage{max-width:1760px;margin:0 auto;padding:12px 16px 20px}
+.slide{display:flex;flex-direction:column;gap:12px}
+header.top{display:flex;align-items:center;gap:14px}
+.home{color:var(--ind);text-decoration:none;font-weight:700;border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:48px;display:inline-flex;align-items:center;white-space:nowrap}
+.kicker{font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ind)}
+h1{font-size:clamp(1.15rem,2.1vw,1.9rem);margin:2px 0 0;font-weight:800;line-height:1.15}
+.sub{color:var(--soft);font-size:.9rem;margin:2px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);gap:12px;align-items:start}
+.vis,.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+.card h2{font-size:.85rem;margin:0 0 6px;color:var(--soft);font-weight:700;letter-spacing:.5px}
+canvas{display:block;width:100%;border-radius:10px}
+canvas.drag{touch-action:none;cursor:pointer}
+.ctrl{display:grid;grid-template-columns:6.2em 1fr 5.6em;align-items:center;gap:8px;margin:2px 0;font-size:.95rem}
+.ctrl b{text-align:right;font-variant-numeric:tabular-nums;color:var(--dep)}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:100%;height:44px;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--ind);margin-top:-11px;border:3px solid var(--bg)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--ind);border:3px solid var(--bg)}
+.btn{font:inherit;font-weight:700;font-size:.95rem;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--ind);background:#232737;color:var(--txt);cursor:pointer;touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--ind);color:#0b0c12}
+.btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.seg .btn{flex:1;min-width:7em;border-color:var(--line)}
+.seg .btn.on{background:var(--ind);border-color:var(--ind);color:#0b0c12}
+.lcds{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lcd{flex:1;min-width:7.5em;background:#0b0c12;border:2px solid var(--line);border-radius:12px;padding:4px 10px}
+.lcd span{display:block;font-size:.75rem;color:var(--soft);white-space:nowrap}
+.lcd b{font-family:"DejaVu Sans Mono",ui-monospace,Menlo,monospace;font-size:1.45rem;color:var(--ok);font-weight:700}
+.lcd i{font-style:normal;color:var(--soft);margin-left:4px;font-size:.85rem}
+table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--soft);font-weight:600;position:sticky;top:0;background:var(--panel)}
+td:first-child,th:first-child{text-align:left}
+.tbl{max-height:16em;overflow:auto}
+.chk{display:inline-flex;align-items:center;gap:10px;min-height:48px;font-size:.95rem;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--ind)}
+.status{color:var(--soft);font-size:.85rem;min-height:1.2em;margin-top:4px}
+.out{font-size:.95rem;line-height:1.5;margin-top:6px}
+.cmpi{display:grid;grid-template-columns:1fr 7.5em;gap:8px;align-items:center;margin:6px 0}
+.cmpi input{font:inherit;font-size:1.05rem;width:100%;min-height:48px;background:#0b0c12;color:var(--txt);border:2px solid var(--line);border-radius:10px;padding:6px 8px}
+.cmpi input:focus{border-color:var(--ind);outline:none}
+.cmpo{grid-column:1/-1;font-size:.85rem;color:var(--soft);margin-top:-2px}
+.cmpo b{color:var(--txt)}
+details.card summary{cursor:pointer;color:var(--soft);font-weight:700;font-size:.85rem;min-height:32px;display:flex;align-items:center}
+.ok{color:var(--ok)} .acc{color:var(--acc)} .dep{color:var(--dep)} .ind{color:var(--ind)} .vio{color:var(--vio)} .soft{color:var(--soft)}
+footer{color:var(--soft);font-size:.8rem;text-align:center;padding-top:4px}
+@media (max-width:899px){
+  #stage{padding:8px 10px 18px}
+  .grid{display:flex;flex-direction:column}
+  .vis,.side{display:contents}
+  .scene{order:1}.ctrls{order:2}.reads{order:3}.graph{order:4}.cmp{order:5}.ref{order:6}
+  .card{width:100%}
+  .home{padding:6px 10px;min-height:44px}
+  header.top{flex-direction:column;align-items:flex-start;gap:6px}
+}
+@media (min-width:900px){.side{max-height:calc(100vh - 92px);overflow:auto;padding-right:2px}}
+
+</style>
+</head>
+<body>
+<div id="stage"><section class="slide on">
+<header class="top"><a class="home" href="index.html">← SimCyD</a><div><div class="kicker">P14 · Semana 12 · Práctica virtual (cinta de chispas)</div><h1>Trabajo y energía cinética con la cinta de chispas</h1><p class="sub">Carro de 200 g en el riel inclinado 10°, una chispa cada 0.05 s (20 Hz), cinta de 110 cm. Toca las marcas para medirlas con la regla.</p></div></header>
+<main class="grid">
+<div class="vis">
+  <div class="card scene"><canvas id="cv-s" class="drag"></canvas><div class="lcds" id="lcds"></div></div>
+  <div class="card graph"><h2 id="g-title">ΔK contra W (pendiente esperada = 1)</h2><div id="g-ctl"></div><canvas id="cv-g"></canvas><div class="out" id="g-out"></div></div>
+</div>
+<div class="side">
+  <div class="card ctrls"><h2>Montaje y controles</h2><div id="ctl"></div><div class="btns" id="act"></div><div class="out" id="out"></div></div>
+  <div class="card reads"><h2>Tabla de mediciones</h2><div class="tbl"><table id="tb"></table></div><div id="sc-tools"></div></div>
+  <div class="card cmp"><h2>Compara con tu medición</h2><div id="sc-cmp"></div></div>
+  <details class="card ref" id="ref"></details>
+</div>
+</main>
+<footer>SimCyD · Cinética y Dinámica · UVM C1-2027 · Complemento de la práctica: no sustituye el laboratorio.</footer>
+</section></div>
+<script>
+// SimCyD · núcleo común (se incrusta en cada PNN_*.html)
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',txt:'#e9ebf2',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',wood:'#9b6a3c',dark:'#0b0c12'};
+const G=9.81,D=Math.PI/180,$=id=>document.getElementById(id);
+const SC={_cv:[],_cmp:[]};
+SC.gauss=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return (s-3)/Math.sqrt(0.5);};
+SC.noisy=()=>{const n=$('sc-noise');return !n||n.checked;};
+SC.j=sd=>SC.noisy()?sd*SC.gauss():0;
+SC.q=(x,r)=>Math.round(x/r)*r;
+SC.f=(x,d=3)=>(x==null||!isFinite(x))?'—':(+x).toFixed(d);
+SC.mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:NaN;
+SC.sd=a=>{if(a.length<2)return 0;const m=SC.mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1));};
+SC.fit=(X,Y)=>{const n=X.length;if(n<2)return null;const mx=SC.mean(X),my=SC.mean(Y);let sxy=0,sxx=0,syy=0;
+  for(let i=0;i<n;i++){sxy+=(X[i]-mx)*(Y[i]-my);sxx+=(X[i]-mx)**2;syy+=(Y[i]-my)**2;}
+  if(!sxx)return null;const m=sxy/sxx,b=my-m*mx;return {m,b,r2:syy?sxy*sxy/(sxx*syy):1};};
+SC.fit0=(X,Y)=>{let sxy=0,sxx=0;X.forEach((x,i)=>{sxy+=x*Y[i];sxx+=x*x;});return sxx?sxy/sxx:NaN;};
+SC.pct=(a,b)=>100*(a-b)/b;
+
+// ---- lienzos que se adaptan al ancho (celular vertical y proyector)
+SC.canvas=(id,ar,arN,draw)=>{const cv=$(id),g=cv.getContext('2d'),o={cv,g,W:600,H:300,fs:14,draw};
+  o.resize=nd=>{const w=cv.clientWidth||600,a=(innerWidth<900?arN:ar)||ar,h=Math.round(w/a);cv.style.height=h+'px';
+    const d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(h*d);g.setTransform(d,0,0,d,0,0);
+    o.W=w;o.H=h;o.fs=Math.max(12,Math.min(18,w/46));if(o.draw&&nd!==false)o.draw();};
+  o.pos=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)*o.W/b.width,(e.clientY-b.top)*o.H/b.height];};
+  SC._cv.push(o);o.resize(false);return o;};
+let _rz=null;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>SC._cv.forEach(o=>o.resize()),60);});
+SC.speed=+((location.search.match(/speed=(\d+)/)||[0,1])[1]);
+SC.loop=fn=>{let t0=null,id=0,on=true;const st=ts=>{if(!on)return;if(t0===null)t0=ts;if(fn((ts-t0)/1000*SC.speed)!==false)id=requestAnimationFrame(st);else on=false;};
+  id=requestAnimationFrame(st);return {stop(){on=false;cancelAnimationFrame(id);},get on(){return on;}};};
+
+// ---- dibujo
+SC.t=(g,s,x,y,col,size,align,bold)=>{size=Math.max(10.5,size||14);g.fillStyle=col||C.txt;g.font=(bold?'700 ':'')+(size||14)+'px Inter,"Segoe UI",system-ui,sans-serif';g.textAlign=align||'left';g.textBaseline='middle';g.fillText(s,x,y);g.textAlign='left';};
+SC.arrow=(g,x1,y1,x2,y2,col,w,lab,fs)=>{const L=Math.hypot(x2-x1,y2-y1);if(L<2)return;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w||3;g.lineCap='round';
+  const a=Math.atan2(y2-y1,x2-x1),h=Math.min(14,L*.45);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-h*.6*Math.cos(a),y2-h*.6*Math.sin(a));g.stroke();
+  g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-.42),y2-h*Math.sin(a-.42));g.lineTo(x2-h*Math.cos(a+.42),y2-h*Math.sin(a+.42));g.closePath();g.fill();
+  if(lab)SC.t(g,lab,x2+8*Math.cos(a)+(Math.abs(Math.cos(a))<.3?10:0),y2+8*Math.sin(a)+(Math.abs(Math.sin(a))<.3?-10:0),col,fs||14,'center',true);};
+SC.rrect=(g,x,y,w,h,r,fill,stroke,lw)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
+  if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2;g.stroke();}};
+SC.clear=(o,col)=>{o.g.fillStyle=col||C.bg;o.g.fillRect(0,0,o.W,o.H);};
+SC.nice=(lo,hi,n)=>{const sp=(hi-lo)||1,s0=sp/(n||5),p=10**Math.floor(Math.log10(s0)),m=s0/p,st=(m<1.5?1:m<3?2:m<7?5:10)*p,tk=[];
+  for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+st*1e-6;v+=st)tk.push(+v.toFixed(10));return {tk,st,d:Math.max(0,-Math.floor(Math.log10(st)+1e-9))};};
+// s:{x:[a,b],y:[a,b],xl,yl,series:[{pts,col,type:'line'|'dots',dash,w,r,lab}]}
+SC.plot=(o,s)=>{const {g,W,H}=o,fs=Math.max(11,o.fs*.85),L=fs*3.9,R=14,T=fs*1.7,B=fs*2.9,[X0,X1]=s.x,[Y0,Y1]=s.y;
+  const px=x=>L+(x-X0)/(X1-X0)*(W-L-R),py=y=>H-B-(y-Y0)/(Y1-Y0)*(H-T-B);
+  g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.lineWidth=1;
+  const nx=SC.nice(X0,X1,Math.max(3,Math.round(W/110))),ny=SC.nice(Y0,Y1,Math.max(3,Math.round(H/60)));
+  nx.tk.forEach(v=>{if(v<X0-1e-9||v>X1+1e-9)return;g.strokeStyle=C.line;g.beginPath();g.moveTo(px(v),py(Y0));g.lineTo(px(v),py(Y1));g.stroke();SC.t(g,v.toFixed(nx.d),px(v),H-B+fs*.9,C.soft,fs,'center');});
+  ny.tk.forEach(v=>{if(v<Y0-1e-9||v>Y1+1e-9)return;g.strokeStyle=C.line;g.beginPath();g.moveTo(px(X0),py(v));g.lineTo(px(X1),py(v));g.stroke();SC.t(g,v.toFixed(ny.d),L-6,py(v),C.soft,fs,'right');});
+  g.strokeStyle=C.soft;g.beginPath();g.moveTo(px(X0),py(Y1));g.lineTo(px(X0),py(Y0));g.lineTo(px(X1),py(Y0));g.stroke();
+  if(Y0<0&&Y1>0){g.strokeStyle=C.soft;g.beginPath();g.moveTo(px(X0),py(0));g.lineTo(px(X1),py(0));g.stroke();}
+  SC.t(g,s.xl||'',W-R,H-fs*.7,C.soft,fs,'right');SC.t(g,s.yl||'',4,fs*.75,C.soft,fs);
+  g.save();g.beginPath();g.rect(px(X0),py(Y1),px(X1)-px(X0),py(Y0)-py(Y1));g.clip();
+  (s.series||[]).forEach(se=>{const P=se.pts||[];if(!P.length)return;g.strokeStyle=se.col;g.fillStyle=se.col;g.lineWidth=se.w||2.5;g.setLineDash(se.dash||[]);
+    if(se.type==='dots'){P.forEach(p=>{g.beginPath();g.arc(px(p[0]),py(p[1]),se.r||4.5,0,7);g.fill();});}
+    else if(se.type==='bars'){const bw=se.bw||((px(X1)-px(X0))/P.length*.6);P.forEach(p=>{g.fillRect(px(p[0])-bw/2,py(Math.max(0,p[1])),bw,Math.abs(py(p[1])-py(0)));});}
+    else{g.beginPath();P.forEach((p,i)=>i?g.lineTo(px(p[0]),py(p[1])):g.moveTo(px(p[0]),py(p[1])));g.stroke();}
+    g.setLineDash([]);});
+  g.restore();
+  let ly=T+fs*.4;(s.series||[]).filter(se=>se.lab).forEach(se=>{g.fillStyle=se.col;g.fillRect(W-R-fs*.9,ly-fs*.35,fs*.7,fs*.7);SC.t(g,se.lab,W-R-fs*1.3,ly,C.txt,fs,'right');ly+=fs*1.35;});
+  return {px,py};};
+SC.curve=(f,a,b,n)=>{const P=[];n=n||120;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x);if(isFinite(y))P.push([x,y]);}return P;};
+SC.max=(a,d)=>a.length?Math.max(...a):d;
+
+// ---- interfaz
+SC.slider=(parent,s)=>{const d=document.createElement('div');d.className='ctrl';
+  d.innerHTML=`<label for="${s.id}">${s.lab}</label><input type="range" id="${s.id}" min="${s.min}" max="${s.max}" step="${s.step||1}" value="${s.val}"><b id="${s.id}-v"></b>`;
+  $(parent).appendChild(d);const i=$(s.id),out=$(s.id+'-v');const upd=()=>{out.textContent=s.fmt?s.fmt(+i.value):i.value;};
+  i.addEventListener('input',()=>{upd();if(s.on)s.on(+i.value);});upd();i.sync=upd;return i;};
+SC.seg=(parent,opts,val,on)=>{const d=document.createElement('div');d.className='seg';$(parent).appendChild(d);
+  opts.forEach(([v,lab])=>{const b=document.createElement('button');b.className='btn'+(v===val?' on':'');b.textContent=lab;b.dataset.v=v;
+    b.onclick=()=>{d.querySelectorAll('.btn').forEach(x=>x.classList.toggle('on',x===b));on(v);};d.appendChild(b);});return d;};
+SC.btn=(parent,lab,cls,on)=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.textContent=lab;b.onclick=on;$(parent).appendChild(b);return b;};
+SC.lcd=(parent,items)=>{$(parent).innerHTML=items.map(([id,lab,unit])=>`<div class="lcd"><span>${lab}</span><b id="${id}">—</b><i>${unit||''}</i></div>`).join('');};
+SC.table=(id,head,rows)=>{$(id).innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+(rows.length?rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${head.length}" class="soft" style="text-align:left">Sin mediciones todavía.</td></tr>`);};
+SC.status=s=>{const e=$('sc-st');if(e)e.textContent=s;};
+// herramientas: ruido, exportar CSV, borrar
+SC.tools=o=>{const el=$('sc-tools');el.innerHTML=`<label class="chk"><input type="checkbox" id="sc-noise" checked> Ruido del instrumento (${o.noise||'incertidumbre realista'})</label>
+  <div class="btns"><button class="btn ok" id="sc-csv">Exportar CSV</button><button class="btn acc" id="sc-clr">Borrar datos</button></div><div class="status" id="sc-st"></div>`;
+  $('sc-noise').addEventListener('change',()=>{SC.status($('sc-noise').checked?'Ruido activado: cada medición varía como en el laboratorio.':'Sin ruido: valores ideales del modelo.');if(o.onNoise)o.onNoise();});
+  $('sc-csv').onclick=()=>{const c=o.csv();SC.csv(c.name,c.head,c.rows);};
+  $('sc-clr').onclick=()=>{o.clear();SC.status('Datos borrados.');SC.cmpUpdate();};};
+SC.csv=(name,head,rows)=>{if(!rows.length){SC.status('Sin datos todavía: haz una medición.');return;}
+  const esc=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const txt='﻿'+[head,...rows].map(r=>r.map(esc).join(',')).join('\r\n');
+  if(!/HeadlessChrome/.test(navigator.userAgent)){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}
+  SC.status('CSV exportado: '+rows.length+' filas → '+name);};
+// recuadro «Compara con tu medición»: items {k,lab,unit,d,th:()=>teoría,sim:()=>promedio simulado}
+SC.compare=items=>{SC._cmp=items;$('sc-cmp').innerHTML=items.map(it=>`<div class="cmpi"><label for="cmp-${it.k}">${it.lab}${it.unit?' ('+it.unit+')':''}</label><input id="cmp-${it.k}" type="number" step="any" inputmode="decimal" placeholder="tu valor"><div class="cmpo" id="cmpo-${it.k}"></div></div>`).join('')+
+  '<p class="status">Escribe lo que mediste en el laboratorio. Si la diferencia pasa de 5 %, explícala en el reporte: fricción, resolución, paralaje o tiempo de reacción.</p>';
+  items.forEach(it=>$('cmp-'+it.k).addEventListener('input',SC.cmpUpdate));SC.cmpUpdate();};
+SC.cmpUpdate=()=>{SC._cmp.forEach(it=>{const o=$('cmpo-'+it.k);if(!o)return;const d=it.d==null?3:it.d,th=it.th(),sm=it.sim?it.sim():NaN,v=parseFloat($('cmp-'+it.k).value);
+  let s=`Teoría <b>${SC.f(th,d)}</b>`+(it.sim?` · SimCyD <b>${SC.f(sm,d)}</b>`:'');
+  if(isFinite(v)){const e=SC.pct(v,th),cl=Math.abs(e)<=5?'ok':Math.abs(e)<=15?'dep':'acc';s+=` · tu valor difiere <b class="${cl}">${e>=0?'+':''}${e.toFixed(1)} %</b> de la teoría`;
+    if(isFinite(sm))s+=` y ${(SC.pct(v,sm)>=0?'+':'')+SC.pct(v,sm).toFixed(1)} % de SimCyD`;}
+  o.innerHTML=s;});};
+SC.ref=(head,rows,note)=>{$('ref').innerHTML='<summary>Valores esperados de la práctica</summary><table><tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</table>'+(note?`<p class="status">${note}</p>`:'');};
+// prueba automática: ?test escribe JSON con los valores del modelo sin ruido
+SC.test=fn=>{if(!/[?&]test/.test(location.search))return;addEventListener('load',()=>{const p=document.createElement('pre');p.id='simtest';p.textContent=JSON.stringify(fn());document.body.appendChild(p);});};
+
+// ---- piezas del riel (P5, P6, P9, P10, P12, P14)
+// o: lienzo; X(x) da el pixel a lo largo del riel; y0: cara superior del riel (en coords locales)
+SC.track=(g,x1,x2,y0,th,wood)=>{if(wood){g.fillStyle=C.wood;g.fillRect(x1,y0,x2-x1,th);g.strokeStyle='#6d4524';g.lineWidth=1;g.strokeRect(x1,y0,x2-x1,th);return;}
+  g.fillStyle='#8a90a6';g.beginPath();g.moveTo(x1,y0+th);g.lineTo((x1+x2)/2,y0-th*.15);g.lineTo(x2,y0+th);g.closePath();g.fill();
+  g.fillStyle=C.soft;g.fillRect(x1,y0,x2-x1,th);g.fillStyle='#5d6276';for(let x=x1+8;x<x2-4;x+=14){g.beginPath();g.arc(x,y0+th*.5,1.4,0,7);g.fill();}};
+SC.gate=(g,x,y0,h,lab,lit,fs)=>{const w=Math.max(10,h*.22);g.strokeStyle=C.acc;g.lineWidth=Math.max(3,w*.35);g.lineCap='round';
+  g.beginPath();g.moveTo(x-w,y0+4);g.lineTo(x-w,y0-h);g.lineTo(x+w,y0-h);g.lineTo(x+w,y0+4);g.stroke();
+  g.strokeStyle=lit?C.dep:C.acc+'66';g.lineWidth=lit?3:1.5;g.setLineDash(lit?[]:[3,3]);g.beginPath();g.moveTo(x-w,y0-h*.62);g.lineTo(x+w,y0-h*.62);g.stroke();g.setLineDash([]);
+  SC.t(g,lab,x,y0-h-(fs||14)*.8,C.acc,fs||14,'center',true);};
+SC.cart=(g,xf,len,y0,h,col,flag,lab,fs)=>{SC.rrect(g,xf-len,y0-h,len,h,4,C.panel,col,3);
+  if(flag){g.fillStyle=C.dep;g.fillRect(xf-flag,y0-h-h*1.1,flag,h*1.1-2);}
+  if(lab)SC.t(g,lab,xf-len/2,y0-h/2,col,fs||13,'center',true);};
+SC.ruler=(g,X,a,b,y,fs,step,lab)=>{g.strokeStyle=C.soft;g.lineWidth=1;g.beginPath();g.moveTo(X(a),y);g.lineTo(X(b),y);g.stroke();
+  for(let v=a;v<=b+1e-9;v+=step/10){const big=Math.abs(v/step-Math.round(v/step))<1e-6;g.beginPath();g.moveTo(X(v),y);g.lineTo(X(v),y+(big?8:4));g.stroke();
+    if(big)SC.t(g,lab?lab(v):Math.round(v*100)+'',X(v),y+8+fs*.7,C.soft,fs*.85,'center');}};
+// ?auto=N pulsa N veces el botón principal al cargar (capturas y demostración en el proyector)
+addEventListener('load',()=>{const m=location.search.match(/auto=(\d+)/);if(!m)return;const b=document.querySelector('#act .btn.pri');if(!b)return;
+  let n=+m[1];const f=()=>{b.click();if(--n>0)setTimeout(f,n>1?50:300);};f();});
+
+</script>
+<script>
+// P14 · cinta de chispas en el riel inclinado: W = F (x − x₀) contra ΔK
+const DT=0.05,TAPE=1.10;
+const st={m:0.200,th:10,mu:0,marks:[],shown:0,meas:{},x0:4,loupe:null,run:null,gen:0};
+const accel=()=>G*(Math.sin(st.th*D)-st.mu*Math.cos(st.th*D)),Fd=()=>st.m*G*Math.sin(st.th*D);
+function gen(){const a=accel();st.marks=[];if(a<=0)return;for(let k=0;;k++){const x=0.5*a*(k*DT)**2;if(x>TAPE)break;st.marks.push(k?x+SC.j(0.0004):0);}st.meas={};st.gen++;}
+const read=i=>SC.q(st.marks[i]+SC.j(0.0004),0.001);// lectura con regla de 1 mm
+SC.slider('ctl',{id:'s-m',lab:'Masa m',min:100,max:500,step:50,val:200,fmt:v=>v+' g',on:v=>{st.m=v/1000;refresh();}});
+SC.slider('ctl',{id:'s-th',lab:'Ángulo θ',min:5,max:30,step:1,val:10,fmt:v=>v+'°',on:v=>{st.th=v;fresh();}});
+SC.slider('ctl',{id:'s-mu',lab:'Fricción μ',min:0,max:0.10,step:0.01,val:0,fmt:v=>v.toFixed(2),on:v=>{st.mu=v;fresh();}});
+SC.slider('ctl',{id:'s-x0',lab:'Marca X₀',min:1,max:8,step:1,val:4,fmt:v=>'n.º '+v,on:v=>{st.x0=v;refresh();}});
+SC.btn('act','Generar cinta','pri',()=>run());
+SC.btn('act','Medir 12 marcas','',()=>{finish();for(let i=st.x0-1;i<=Math.min(st.marks.length-1,st.x0+13);i++)st.meas[i]=read(i);SC.status('Medidas las marcas '+(st.x0-1)+' a '+Math.min(st.marks.length-1,st.x0+13)+' con la regla (1 mm).');refresh();});
+SC.lcd('lcds',[['lc-n','Marcas en la cinta',''],['lc-x','Última lectura','cm'],['lc-F','F = mg sen θ','N']]);
+SC.tools({noise:'dispersión de la chispa y regla de 1 mm',csv:()=>({name:'SimCyD_P14_cinta.csv',head:['i','t_s','x_m','v_m_s','K_J','dK_J','W_J'],rows:rowsII().map(r=>[r.i,(r.i*DT).toFixed(2),r.x.toFixed(3),SC.f(r.v,4),SC.f(r.K,5),SC.f(r.dK,5),SC.f(r.W,5)])}),
+  clear:()=>{finish();st.meas={};refresh();}});
+function rowsII(){const ms=st.meas,v=i=>(ms[i+1]!=null&&ms[i-1]!=null)?(ms[i+1]-ms[i-1])/(2*DT):NaN,K=i=>.5*st.m*v(i)**2,K0=K(st.x0),x0=ms[st.x0],F=Fd();
+  return Object.keys(ms).map(Number).sort((a,b)=>a-b).map(i=>({i,x:ms[i],v:v(i),K:K(i),dK:K(i)-K0,W:x0!=null?F*(ms[i]-x0):NaN})).filter(r=>r.i>=st.x0);}
+const S=SC.canvas('cv-s',2.1,1.15,drawS);
+function tapeGeo(){const {W,H}=S,mL=W*.03;return {mL,y:H*.62,h:Math.max(30,H*.13),X:x=>mL+x/TAPE*(W-2*mL)};}
+function drawS(){const {g,W,H,fs}=S;SC.clear(S);
+  // riel inclinado con carro
+  const th=st.th*D,x0=W*.06,y0=H*.10,Lp=W*.62,ex=x0+Lp*Math.cos(th),ey=y0+Lp*Math.sin(th)*1.0;
+  g.save();g.translate(x0,y0);g.rotate(th);SC.track(g,0,Lp,0,8,false);const shown=st.run?st.shown:st.marks.length,xc=shown?st.marks[Math.max(0,shown-1)]:0;
+  SC.cart(g,30+xc/TAPE*(Lp-60)+30,40,0,16,C.vio,0,'',fs);g.strokeStyle='#e9ebf2';g.lineWidth=3;g.beginPath();g.moveTo(0,-4);g.lineTo(30+xc/TAPE*(Lp-60)+30,-4);g.stroke();
+  if(st.run&&Math.random()<.6){g.fillStyle=C.dep;g.beginPath();g.arc(30+xc/TAPE*(Lp-60),-8,4,0,7);g.fill();}g.restore();
+  g.fillStyle='#3a3f52';g.fillRect(x0-6,y0,12,H*.38);g.fillStyle=C.panel;g.strokeStyle=C.acc;g.lineWidth=2;g.fillRect(x0-W*.045,y0-H*.06,W*.06,H*.05);g.strokeRect(x0-W*.045,y0-H*.06,W*.06,H*.05);
+  SC.t(g,'generador 20 Hz',x0-W*.045,y0-H*.085,C.acc,fs*.75);SC.t(g,'θ = '+st.th+'°',ex-W*.02,ey+H*.06,C.soft,fs*.85,'right');
+  SC.arrow(g,W*.75,H*.18,W*.75+W*.08*Math.cos(th),H*.18+W*.08*Math.sin(th),C.ind,3,'F',fs*.9);SC.t(g,'F = '+SC.f(Fd(),3)+' N',W*.75,H*.32,C.ind,fs*.85);
+  // cinta + regla
+  const T=tapeGeo();g.fillStyle='#e9ebf2';g.fillRect(T.mL,T.y,W-2*T.mL,T.h);
+  for(let i=0;i<shown;i++){const x=T.X(st.marks[i]);g.fillStyle=st.meas[i]!=null?C.acc:'#14161f';g.beginPath();g.arc(x,T.y+T.h/2,Math.max(2.5,T.h*.09),0,7);g.fill();
+    if(i===st.x0){g.strokeStyle=C.ok;g.lineWidth=2;g.beginPath();g.moveTo(x,T.y-4);g.lineTo(x,T.y+T.h+4);g.stroke();SC.t(g,'X₀',x,T.y-fs*.7,C.ok,fs*.8,'center',true);}}
+  SC.ruler(g,T.X,0,1.10,T.y+T.h+3,fs,0.1);SC.t(g,'cm',W-T.mL,T.y+T.h+fs*2.2,C.soft,fs*.75,'right');
+  SC.t(g,'Toca una marca para medirla con la regla (rojo = medida).',T.mL,H*.96,C.soft,fs*.8);
+  if(st.loupe!=null&&st.loupe<shown){const i=st.loupe,xm=st.marks[i],cx=Math.min(W-90,Math.max(90,T.X(xm))),bw=Math.min(170,W*.4),bh=T.h*1.4,by=T.y-bh-14,z=bw/0.02;// 2 cm de cinta
+    SC.rrect(g,cx-bw/2,by,bw,bh,8,'#f4f5f8',C.dep,3);g.save();g.beginPath();g.rect(cx-bw/2,by,bw,bh);g.clip();
+    g.strokeStyle='#14161f';g.lineWidth=1;const base=Math.floor((xm-0.01)*1000);for(let mm=base;mm<=base+21;mm++){const px=cx+(mm/1000-xm)*z;g.beginPath();g.moveTo(px,by+bh);g.lineTo(px,by+bh-(mm%10===0?bh*.45:mm%5===0?bh*.3:bh*.18));g.stroke();if(mm%10===0)SC.t(g,(mm/10).toFixed(0),px,by+bh*.38,'#14161f',fs*.75,'center');}
+    g.fillStyle=C.acc;g.beginPath();g.arc(cx,by+bh*.18+4,4,0,7);g.fill();g.restore();SC.t(g,'n.º '+i+': '+SC.f(st.meas[i]*100,1)+' cm',cx,by-fs*.7,C.dep,fs*.85,'center',true);}}
+S.cv.addEventListener('pointerdown',e=>{if(st.run)return;const [x,y]=S.pos(e),T=tapeGeo();if(y<T.y-T.h*1.5||y>T.y+T.h*2.2)return;let best=-1,bd=1e9;st.marks.forEach((m,i)=>{const d=Math.abs(T.X(m)-x);if(d<bd){bd=d;best=i;}});
+  if(best<0||bd>18)return;st.meas[best]=read(best);st.loupe=best;$('lc-x').textContent=SC.f(st.meas[best]*100,1);SC.status('Marca n.º '+best+' medida.');refresh();});
+const Gp=SC.canvas('cv-g',2.6,1.4,drawG);
+function drawG(){const R=rowsII().filter(r=>isFinite(r.dK)&&isFinite(r.W)),wm=Math.max(0.05,...R.map(r=>r.W*1.1)),f=SC.fit(R.map(r=>r.W),R.map(r=>r.dK)),sl=1-st.mu/Math.tan(st.th*D);
+  const se=[{pts:[[0,0],[wm,wm]],col:C.soft,dash:[6,6],lab:'pendiente 1'},{pts:R.map(r=>[r.W,r.dK]),col:C.dep,type:'dots',r:5,lab:'tus marcas'}];if(f)se.push({pts:[[0,f.b],[wm,f.b+f.m*wm]],col:C.vio,w:2,lab:'ajuste'});
+  SC.plot(Gp,{x:[0,wm],y:[Math.min(0,...R.map(r=>r.dK)),wm*1.05],xl:'W = F (x − x₀) (J)',yl:'ΔK (J)',series:se});
+  $('g-out').innerHTML=f?`Pendiente ΔK/W = <b class="vio">${SC.f(f.m,3)}</b> (esperada ${SC.f(sl,3)})`+(st.mu>0?' · con fricción, parte de W se va en calor':''):'<span class="soft">Genera la cinta y mide al menos 4 marcas seguidas desde X₀.</span>';}
+function refresh(){SC.table('tb',['i','x (cm)','v (m/s)','K (J)','ΔK (J)','W (J)'],rowsII().map(r=>[r.i,SC.f(r.x*100,1),SC.f(r.v,3),SC.f(r.K,4),SC.f(r.dK,4),SC.f(r.W,4)]));
+  $('lc-n').textContent=st.run?st.shown:st.marks.length;$('lc-F').textContent=SC.f(Fd(),3);
+  $('out').innerHTML=`a = g(sen θ − μ cos θ) = <b class="ind">${SC.f(accel(),3)} m/s²</b> · ${st.marks.length} marcas en 110 cm`;drawS();drawG();SC.cmpUpdate();}
+function fresh(){finish();gen();st.shown=st.marks.length;st.loupe=null;refresh();}
+function finish(){if(st.run){st.run.stop();st.run=null;st.shown=st.marks.length;}}
+function run(){finish();gen();st.loupe=null;st.shown=0;SC.status('Generando la cinta: una chispa cada 0.05 s.');const n=st.marks.length;
+  st.run=SC.loop(t=>{st.shown=Math.min(n,Math.floor(t/DT)+1);$('lc-n').textContent=st.shown;drawS();if(st.shown>=n){st.run=null;SC.status('Cinta lista: '+n+' marcas. Mide desde X₀.');refresh();return false;}});refresh();}
+SC.compare([{k:'sl',lab:'Pendiente ΔK contra W',unit:'',th:()=>1-st.mu/Math.tan(st.th*D),sim:()=>{const R=rowsII().filter(r=>isFinite(r.dK)&&isFinite(r.W)),f=SC.fit(R.map(r=>r.W),R.map(r=>r.dK));return f?f.m:NaN;}},
+  {k:'g',lab:'g calculada con tu cinta (reto)',unit:'m/s²',th:()=>G,sim:()=>{const R=rowsII().filter(r=>isFinite(r.v));if(R.length<3)return NaN;const f=SC.fit(R.map(r=>r.i*DT),R.map(r=>r.v));return f?f.m/(Math.sin(st.th*D)-st.mu*Math.cos(st.th*D)):NaN;}}]);
+SC.ref(['Dato','Valor'],[['m','200 g'],['θ','10°'],['Frecuencia','20 Hz (Δt = 0.05 s)'],['a = g sen θ',SC.f(G*Math.sin(10*D),3)+' m/s²'],['F = mg sen θ',SC.f(0.2*G*Math.sin(10*D),3)+' N'],['Pendiente ΔK/W','1']],'v_i = (x_{i+1} − x_{i−1})/(2Δt); no uses x_i/t_i. X₀: una marca clara, no la primera.');
+fresh();
+SC.test(()=>{const a=G*Math.sin(10*D),xs=[];for(let k=0;;k++){const x=.5*a*(k*DT)**2;if(x>TAPE)break;xs.push(x);}const v=i=>(xs[i+1]-xs[i-1])/(2*DT),K=i=>.1*v(i)**2,F=.2*G*Math.sin(10*D);
+  return {a,F,n:xs.length,ratio:[6,10,14].map(i=>(K(i)-K(4))/(F*(xs[i]-xs[4])))};});
+
+</script>
+</body>
+</html>

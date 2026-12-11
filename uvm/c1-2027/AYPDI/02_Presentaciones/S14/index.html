@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 14 · Discontinuidades, umbral y medición</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:20px;padding:6px 12px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.bts{display:flex;gap:7px;flex-wrap:wrap}
+.k3{display:grid;grid-template-columns:repeat(3,46px);gap:3px;font-size:21px;text-align:center}
+.k3 div{background:#1c1f2b;border-radius:6px;padding:4px 0}
+.k3 div.c{background:#4CC9F0;color:#14161f;font-weight:700}
+ol.ex{font-size:27px;line-height:1.6;padding-left:44px;display:flex;flex-direction:column;gap:12px}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 14">
+<div id="stage">
+
+<!-- tiempo: 2 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 14 · Unidad 6</div>
+  <h1>Del umbral a la <span class="dep">medida</span><br>en micrómetros</h1>
+  <div class="line"></div>
+  <h3>Retro del examen 2 · 6.1 Bordes · 6.2 Discontinuidades · 6.3 Umbral · briefing de P11</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Retro del examen 2 (15 min)</li><li>Puntos, líneas y LoG</li><li>Umbral global iterativo, Otsu y local</li><li>Medir regiones: área, perímetro, circularidad</li><li>Briefing y quiz de P11</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+      <ul><li><b>P11</b> Detección de formas y medición</li><li><code>regionprops_table</code></li><li>Calibrar µm/píxel con el eritrocito</li><li>Filtros por área y circularidad</li><li>Pipeline: <code>medir()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Respuesta a máscaras de punto y línea</li><li>Umbral iterativo y Otsu a mano</li><li>Área, perímetro y circularidad</li><li>Conversión píxel → µm</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min -->
+<!-- 3 Retro 1 -->
+<section class="slide">
+  <div class="kicker">Retroalimentación · examen 2</div>
+  <h2>Tres reactivos que más puntos costaron, otra vez</h2>
+  <ol class="ex">
+    <li>Contraarmónica con $Q=1.5$ sobre una vecindad con dos ceros (pimienta). ¿Sube o baja el resultado respecto a la media? <span class="reveal" data-a="Sube: Q > 0 elimina pimienta (0); con Q < 0 se elimina la sal">ver</span></li>
+    <li>Otsu con $n=[4, 6, 3, 1, 1, 3, 6, 4]$: ¿qué clase incluye el nivel $k^*$? <span class="reveal" data-a="k* = 3 pertenece a la clase 0 (niveles 0–3); la clase 1 es 4–7">ver</span></li>
+    <li>Polvo y huecos en la máscara: ¿por qué falla «cierre y luego apertura»? <span class="reveal" data-a="El cierre pega el polvo a las células y la apertura ya no lo separa">ver</span></li>
+  </ol>
+  <p class="mini soft">Corrige en tu cuadernillo con otro color: la corrección vale para el portafolio.</p>
+</section>
+
+<!-- 4 Retro 2 -->
+<section class="slide">
+  <div class="kicker">Retroalimentación · desempeño</div>
+  <h2>En el Colab faltó justificar, no programar</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Lo que restó</span>
+      <ul class="mini" style="gap:10px"><li>Elegir el filtro sin medir PSNR contra la limpia.</li>
+        <li>Notch en un solo pico: faltó el simétrico.</li>
+        <li>Máscara invertida: contaron el fondo.</li>
+        <li>Conteo sin filtro de área: el polvo contó como célula.</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Lo que sumó</span>
+      <ul class="mini" style="gap:10px"><li>Una figura antes/después con su número.</li>
+        <li>Parámetros en una celda al inicio.</li>
+        <li>Usar <code>mi_pipeline.py</code> en vez de copiar código.</li>
+        <li>Una frase de conclusión por cada tabla.</li></ul></div>
+  </div>
+  <p class="frag mini">Hoy el conteo da un paso más: además de <b>cuántas</b>, <span class="dep">qué tamaño</span> y <span class="dep">qué forma</span>.</p>
+</section>
+
+<!-- tiempo: 3 min -->
+<!-- 5 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>¿Cuánto mide un píxel? El eritrocito es la regla</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="hk" width="380" height="380"></canvas><p class="mini soft">frotis sintético: 30 células</p></div>
+    <div class="col">
+      <ul><li class="frag">Un eritrocito normal mide ≈ <b>7.5 µm</b> de diámetro.</li>
+        <li class="frag">En la imagen mide 20 px → <span class="dep">0.375 µm/px</span>.</li>
+        <li class="frag">Microcitosis: diámetro &lt; 6 µm. Macrocitosis: &gt; 9 µm.</li>
+        <li class="frag acc">El conteo de P10 dio 23 objetos donde hay 30.</li>
+        <li class="frag ok">La <b>forma</b> dice cuáles objetos son 2 o 3 células pegadas.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<!-- 6 Bordes repaso -->
+<section class="slide">
+  <div class="kicker">6.1 Detección de bordes · repaso de S6</div>
+  <h2>Un borde es un cambio brusco de intensidad</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Primera derivada</span>
+      <p class="mini">$M=\sqrt{g_x^2+g_y^2}$, $\;\alpha=\operatorname{atan2}(g_y,g_x)$</p>
+      <p class="mini">Sobel, Prewitt: máximo en el borde.</p>
+      <p class="mini soft">Canny: suaviza, gradiente, NMS, histéresis.</p></div>
+    <div class="col card vio"><span class="tag vio">Segunda derivada</span>
+      <p class="mini">$\nabla^2 f=\dfrac{\partial^2 f}{\partial x^2}+\dfrac{\partial^2 f}{\partial y^2}$</p>
+      <p class="mini">Cruce por cero en el borde.</p>
+      <p class="mini soft">Doble respuesta y muy sensible al ruido.</p></div>
+  </div>
+  <p class="frag mini">Perfil $[10, 10, 10, 12, 30, 70, 90, 90, 90]$ con $[1, -2, 1]$: $[0, 2, 16, 22,$ <span class="dep">$-20$</span>$, -20, 0]$ → el cero está entre 30 y 70.</p>
+</section>
+
+<!-- 7 Puntos y líneas -->
+<section class="slide">
+  <div class="kicker">6.2 Detección de discontinuidades · puntos y líneas</div>
+  <h2>Un punto aislado salta en el laplaciano; una línea, en su máscara</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col card"><h3>Punto</h3>
+      <div class="k3"><div>−1</div><div>−1</div><div>−1</div><div>−1</div><div class="c">8</div><div>−1</div><div>−1</div><div>−1</div><div>−1</div></div>
+      <p class="mini frag">Centro 50, vecinos 20: $R=8(50)-8(20)=$ <span class="dep">240</span>.</p>
+      <p class="mini frag">Zona plana: $R=0$. Punto si $|R|\ge T$.</p></div>
+    <div class="col card"><h3>Línea horizontal</h3>
+      <div class="k3"><div>−1</div><div>−1</div><div>−1</div><div class="c">2</div><div class="c">2</div><div class="c">2</div><div>−1</div><div>−1</div><div>−1</div></div>
+      <p class="mini frag">Las 4 máscaras (—, |, ↘, ↗) suman cero.</p>
+      <p class="mini frag">Gana la dirección con mayor $|R|$.</p></div>
+    <div class="col card frag"><h3>Ejemplo</h3>
+      <div class="k3"><div>90</div><div>40</div><div>40</div><div>40</div><div>90</div><div>40</div><div>40</div><div>40</div><div>90</div></div>
+      <p class="mini">—: 0 · |: 0 · ↘: <span class="dep">300</span> · ↗: 0</p>
+      <p class="mini soft">Línea diagonal ↘ de 1 px.</p></div>
+  </div>
+  <p class="mini soft frag">Uso: microcalcificaciones en mamografía (puntos), capilares y fibras (líneas).</p>
+</section>
+
+<!-- 8 LoG -->
+<section class="slide">
+  <div class="kicker">6.2 Laplaciano del gaussiano (Marr-Hildreth)</div>
+  <h2>LoG: suaviza con $\sigma$ y busca cruces por cero</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\nabla^2 G(x,y)=\frac{x^2+y^2-2\sigma^2}{\sigma^4}\,e^{-\frac{x^2+y^2}{2\sigma^2}}$$</p>
+      <ul><li class="frag">El gaussiano quita el ruido que el laplaciano amplifica.</li>
+        <li class="frag">$\sigma$ elige la <b>escala</b>: chico → detalle; grande → contornos gruesos.</li>
+        <li class="frag">Tamaño de la máscara: entero impar ≥ $6\sigma$.</li>
+        <li class="frag">Cruce por cero con salto $&gt;T$: evita bordes falsos de zonas planas.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 auto;align-items:center">
+      <svg viewBox="0 0 420 260" width="420" height="260">
+        <line x1="20" y1="150" x2="400" y2="150" stroke="#2a2e3d" stroke-width="2"/>
+        <path id="logc" fill="none" stroke="#FFD166" stroke-width="4"/>
+        <text x="210" y="245" font-size="20" fill="#9aa0b4" text-anchor="middle">«sombrero mexicano» invertido (σ = 1)</text>
+      </svg></div>
+  </div>
+</section>
+
+<!-- 9 Demo detectores -->
+<section class="slide" id="s-det">
+  <h2>Muévelo: punto, línea o LoG sobre la misma imagen</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="dt-a" width="340" height="340"></canvas><p class="mini soft">imagen: puntos, líneas y células</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="dt-r" width="340" height="340"></canvas><p class="mini soft">$|R|$ del detector</p></div>
+    <div class="col card" style="gap:12px;justify-content:center">
+      <div class="bts"><button class="btn on" data-k="pt">punto</button><button class="btn" data-k="h">línea —</button><button class="btn" data-k="v">línea |</button><button class="btn" data-k="d">línea ↘</button><button class="btn" data-k="log">LoG</button></div>
+      <div class="ctrl">$T$ (% del máx.) <input id="dt-t" type="range" min="5" max="95" value="45"><b id="dt-tv"></b></div>
+      <div class="ctrl">$\sigma$ del LoG <input id="dt-s" type="range" min="1" max="4" step="0.5" value="2"><b id="dt-sv"></b></div>
+      <p class="mini">Detecciones: <b id="dt-n" class="dep"></b></p>
+      <p class="mini soft" id="dt-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 13 min -->
+<!-- 10 Umbral formal -->
+<section class="slide">
+  <div class="kicker">6.3 Segmentación por umbral</div>
+  <h2>Umbral global, variable o múltiple</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$g(x,y)=\begin{cases}1 & f(x,y)&gt;T\\ 0 & f(x,y)\le T\end{cases}$$</p>
+      <ul class="mini"><li class="frag"><b>Global</b>: un $T$ para toda la imagen.</li>
+        <li class="frag"><b>Variable o local</b>: $T(x,y)$ depende de la vecindad.</li>
+        <li class="frag"><b>Múltiple</b>: $T_1&lt;T_2$ → tres clases (multi-Otsu).</li></ul>
+    </div>
+    <div class="col card ind"><span class="tag ind">Algoritmo global iterativo</span>
+      <ol class="mini" style="padding-left:28px;display:flex;flex-direction:column;gap:6px">
+        <li>Elige $T_0$ (p. ej. la media).</li>
+        <li>Separa: $G_1$ con $f&gt;T$ y $G_2$ con $f\le T$.</li>
+        <li>Calcula sus medias $m_1$ y $m_2$.</li>
+        <li>$T=\tfrac12(m_1+m_2)$.</li>
+        <li>Repite hasta que $T$ ya no cambie.</li></ol></div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo resuelto umbral -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 6.3</div>
+  <h2>Iterativo con $T_0=5.5$ en un histograma de 8 niveles</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">$n=[2, 6, 8, 4, 1, 3, 7, 5]$, niveles 0–7, 36 píxeles.</p>
+      <table class="mini"><tr><th>iter.</th><th>$m_2$ (≤ T)</th><th>$m_1$ (&gt; T)</th><th>nuevo $T$</th></tr>
+        <tr class="frag"><td>1</td><td>2.208</td><td>6.417</td><td>4.312</td></tr>
+        <tr class="frag"><td>2</td><td>1.810</td><td>6.133</td><td>3.971</td></tr>
+        <tr class="frag"><td>3</td><td>1.700</td><td>6.000</td><td class="dep">3.850</td></tr>
+        <tr class="frag"><td>4</td><td>1.700</td><td>6.000</td><td class="ok">3.850 ✓</td></tr></table>
+    </div>
+    <div class="col card frag"><h3>¿Y Otsu?</h3>
+      <p class="mini">$\sigma_B^2(k)$ para $k=0\ldots6$:</p>
+      <p class="mini">0.77, 2.34, 4.00, <span class="dep">4.57</span>, 4.54, 3.94, 1.85</p>
+      <p class="mini">$k^*=3$: la misma partición (0–3 contra 4–7).</p>
+      <p class="mini soft">Coinciden cuando las dos modas pesan parecido; si una clase es muy pequeña, Otsu es más estable.</p></div>
+  </div>
+</section>
+
+<!-- 12 Demo umbral -->
+<section class="slide" id="s-thr">
+  <h2>Muévelo: iterativo, Otsu y local con luz desigual</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="th-a" width="300" height="300"></canvas><p class="mini soft">imagen</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="th-m" width="300" height="300"></canvas><p class="mini soft">máscara (objetos oscuros)</p></div>
+    <div class="col" style="gap:10px">
+      <canvas id="th-h" width="440" height="190"></canvas>
+      <div class="bts"><button class="btn on" data-m="it">iterativo</button><button class="btn" data-m="ot">Otsu</button><button class="btn" data-m="lo">local 31×31</button><button class="btn" id="th-step">paso ▸</button></div>
+      <div class="ctrl">Iluminación desigual <input id="th-g" type="range" min="0" max="120" value="0"><b id="th-gv"></b></div>
+      <div class="ctrl">Ruido σ <input id="th-n" type="range" min="2" max="30" value="8"><b id="th-nv"></b></div>
+      <p class="mini" id="th-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Métodos y cuadernillo -->
+<section class="slide">
+  <div class="kicker">6.3 Cuándo usar cada umbral</div>
+  <h2>El histograma decide: dos modas separadas → global</h2>
+  <table class="mini">
+    <tr><th>método</th><th>funciona cuando…</th><th>falla cuando…</th><th>scikit-image</th></tr>
+    <tr><td>iterativo</td><td>dos modas claras</td><td>una clase es muy chica</td><td><code>threshold_isodata</code></td></tr>
+    <tr><td>Otsu</td><td>clases de tamaño distinto</td><td>iluminación desigual</td><td><code>threshold_otsu</code></td></tr>
+    <tr><td>multi-Otsu</td><td>tres tejidos o fases</td><td>modas encimadas</td><td><code>threshold_multiotsu</code></td></tr>
+    <tr><td>local</td><td>fondo que cambia</td><td>ventana menor que el objeto</td><td><code>threshold_local</code></td></tr>
+    <tr><td>histéresis</td><td>bordes débiles conectados</td><td>ruido tipo puntos</td><td><code>apply_hysteresis_threshold</code></td></tr></table>
+  <div class="card dep frag" style="margin-top:14px"><p class="mini"><b>En el cuadernillo:</b> respuestas de las máscaras de punto y línea, cruce por cero en 1D, umbral iterativo y Otsu sobre histogramas de 8 niveles.</p></div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 14 Descriptores -->
+<section class="slide">
+  <div class="kicker">Briefing de P11 · medir regiones (G&amp;W cap. 11)</div>
+  <h2>Cada región etiquetada se resume en unos cuantos números</h2>
+  <div class="row">
+    <div class="col"><table class="mini">
+      <tr><td>Área $A$</td><td>número de píxeles</td></tr>
+      <tr><td>Perímetro $P$</td><td>recorre la frontera: 1 recto, $\sqrt2$ diagonal</td></tr>
+      <tr><td>Circularidad</td><td>$C=4\pi A/P^2$ (1 = círculo)</td></tr>
+      <tr><td>Diámetro equivalente</td><td>$d=\sqrt{4A/\pi}$</td></tr>
+      <tr><td>Excentricidad</td><td>$e=\sqrt{1-(b/a)^2}$ de la elipse</td></tr>
+      <tr><td>Centroide</td><td>media de filas y columnas</td></tr></table></div>
+    <div class="col card dep"><span class="tag dep">Calibración</span>
+      <p class="mini">$s$ [µm/px] $=\dfrac{\text{tamaño real}}{\text{tamaño en px}}$</p>
+      <p class="mini">Longitudes × $s$; áreas × $s^2$.</p>
+      <p class="mini frag acc">En objetos de pocos píxeles $C$ puede pasar de 1: el perímetro digital se subestima. Compara objetos, no contra 1.</p></div>
+  </div>
+</section>
+
+<!-- 15 Ejemplo resuelto medición -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · medición</div>
+  <h2>¿Una célula o dos? La circularidad lo dice</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Objeto 12</span>
+      <p class="mini">$A=314$ px, $P=63.1$ px</p>
+      <p class="mini frag">$C=4\pi(314)/63.1^2=$ <span class="dep">0.991</span></p>
+      <p class="mini frag">$d=\sqrt{4(314)/\pi}=$ 20.0 px</p>
+      <p class="mini frag">$s=7.5/20.0=$ <span class="dep">0.375 µm/px</span></p>
+      <p class="mini frag">$A=314(0.375)^2=$ 44.2 µm²</p></div>
+    <div class="col card acc"><span class="tag acc">Objeto 2</span>
+      <p class="mini">$A=612$ px, $P=108.6$ px</p>
+      <p class="mini frag">$C=4\pi(612)/108.6^2=$ <span class="dep">0.652</span></p>
+      <p class="mini frag">Excentricidad 0.88: alargado.</p>
+      <p class="mini frag">$612/314=1.95$ → <span class="dep">2 células</span> pegadas.</p>
+      <p class="mini frag soft">Separarlas de verdad: watershed (S15).</p></div>
+  </div>
+</section>
+
+<!-- 16 Demo medición -->
+<section class="slide" id="s-med">
+  <h2>Muévelo: filtra por área y circularidad; haz clic en un objeto</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="md-a" width="420" height="420"></canvas><p class="mini soft">verde: célula sola · rojo: grupo · gris: descartado</p></div>
+    <div class="col" style="gap:10px">
+      <div class="ctrl">Área mínima <input id="md-amin" type="range" min="5" max="150" value="60"><b id="md-av"></b></div>
+      <div class="ctrl">Circularidad mín. <input id="md-c" type="range" min="0.5" max="1" step="0.01" value="0.85"><b id="md-cv"></b></div>
+      <p class="mini" id="md-cnt"></p>
+      <canvas id="md-h" width="440" height="160"></canvas>
+      <p class="mini" id="md-info">Haz clic en un objeto.</p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> área y perímetro de regiones en cuadrícula, circularidad, calibración y error del conteo.</p></div>
+</section>
+
+<!-- tiempo: 5 min -->
+<!-- 17 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Máscara de punto (centro 8) en un 3×3 con centro 95 y vecinos 30, 32, 31, 29, 30, 33, 30, 30. <span class="reveal" data-a="R = 760 − 245 = 515">ver</span></li>
+    <li>Iterativo con $T_0=2$, $n=[4, 8, 5, 1, 1, 3, 6, 4]$. <span class="reveal" data-a="3.396 → 3.548 → 3.548 (Otsu también da k* = 3)">ver</span></li>
+    <li>$A=450$ px y $P=80$ px. $C$ y área a 0.5 µm/px. <span class="reveal" data-a="C = 0.884; 112.5 µm²">ver</span></li>
+    <li>Contaste 23 objetos y hay 30 células. Error del conteo. <span class="reveal" data-a="(23 − 30)/30 = −23.3 %">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 0 min -->
+<!-- 18 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Puntos y líneas: máscaras que suman cero; LoG con cruces por cero.</li>
+    <li class="frag">Umbral iterativo ≈ Otsu con dos modas; luz desigual → local.</li>
+    <li class="frag">Medir: área, perímetro, $C=4\pi A/P^2$, diámetro equivalente.</li>
+    <li class="frag">El eritrocito calibra: $s=7.5\ \mu\text{m}/d_{px}$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P11. <b>Próxima semana:</b> crecimiento de regiones y watershed para separar las células pegadas.</p></div>
+</section>
+
+<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- P11-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P11 · 3 h</div>
+  <h2>P11 · Detección de formas y medición de estructuras</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p>Segmentar, etiquetar y medir células (área, perímetro, centroide, orientación, circularidad) en micrómetros, y separar células sueltas de grupos pegados.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · frotis sintético de 30 células · BCCD y BBBC039 del Drive · ImageJ.JS (ij.imjoy.io) · <code>mi_pipeline.py</code>.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>measure.label</code>, <code>measure.regionprops_table</code></li>
+        <li><code>pandas.DataFrame</code> para la tabla</li>
+        <li><code>filters.threshold_local</code>, <code>ndi.binary_opening</code>, <code>binary_fill_holes</code></li>
+        <li><code>matplotlib.patches.Ellipse</code> para la orientación</li>
+        <li>ImageJ.JS: <i>Set Scale</i>, <i>Analyze Particles</i></li></ul></div>
+  </div>
+</section>
+
+<!-- P11-b Concepto previo: regionprops -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2><code>regionprops_table</code> devuelve una tabla: una fila por objeto</h2>
+  <div class="row">
+    <div class="col"><table class="mini">
+      <tr><th>propiedad</th><th>qué es</th><th>unidad</th></tr>
+      <tr><td><code>area</code></td><td>píxeles de la región</td><td>px → ×$s^2$</td></tr>
+      <tr><td><code>perimeter</code></td><td>longitud de la frontera</td><td>px → ×$s$</td></tr>
+      <tr><td><code>equivalent_diameter_area</code></td><td>diámetro del círculo de igual área</td><td>px → ×$s$</td></tr>
+      <tr><td><code>eccentricity</code></td><td>0 círculo, → 1 línea</td><td>sin unidad</td></tr>
+      <tr><td><code>orientation</code></td><td>ángulo del eje mayor (rad)</td><td>rad</td></tr>
+      <tr><td><code>centroid-0</code>, <code>-1</code></td><td>fila y columna del centro</td><td>px</td></tr></table></div>
+    <div class="col card acc"><span class="tag acc">Cuidado</span>
+      <ul class="mini" style="gap:8px"><li>Etiqueta la máscara <b>limpia</b> (P10), no la cruda.</li>
+        <li>Objetos que tocan el borde de la imagen: mídelos aparte o quítalos (<code>clear_border</code>).</li>
+        <li><code>orientation</code> se mide desde el eje de filas.</li></ul></div>
+  </div>
+</section>
+
+<!-- P11-c Concepto previo: ImageJ.JS -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>La misma medición en ImageJ.JS, sin instalar nada</h2>
+  <div class="row">
+    <div class="col">
+      <svg viewBox="0 0 680 330" width="680" height="330">
+        <g font-size="19" fill="#e9ebf2" text-anchor="middle">
+          <rect x="10" y="20" width="200" height="70" rx="12" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="110" y="52">File › Open</text><text x="110" y="76" font-size="15" fill="#9aa0b4">máscara PNG de Colab</text>
+          <rect x="240" y="20" width="200" height="70" rx="12" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="340" y="52">Analyze › Set Scale</text><text x="340" y="76" font-size="15" fill="#9aa0b4">20 px = 7.5 µm</text>
+          <rect x="470" y="20" width="200" height="70" rx="12" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="570" y="52">Set Measurements</text><text x="570" y="76" font-size="15" fill="#9aa0b4">área, perímetro, forma</text>
+          <rect x="125" y="150" width="430" height="80" rx="12" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="340" y="185">Analyze › Analyze Particles</text><text x="340" y="212" font-size="15" fill="#9aa0b4">Size 20–Infinity µm² · Circularity 0.85–1.00</text>
+          <rect x="125" y="260" width="430" height="60" rx="12" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="340" y="297">Results → guardar CSV y comparar</text>
+          <path d="M210 55 H236 M440 55 H466 M570 92 V120 H340 V146 M340 232 V256" stroke="#9aa0b4" stroke-width="3" fill="none"/>
+        </g></svg></div>
+    <div class="col card"><h3>Diferencias esperadas</h3>
+      <ul class="mini" style="gap:8px"><li>Mismo conteo si usas la misma máscara.</li>
+        <li>ImageJ recorta la circularidad a 1.</li>
+        <li>Su perímetro sigue el polígono del contorno: decimales distintos.</li></ul></div>
+  </div>
+</section>
+
+<!-- P11-d Código base 1 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Frotis de 30 células, máscara limpia y tabla de medidas</h2>
+<pre class="code">import numpy as np, pandas as pd, matplotlib.pyplot as plt
+from scipy import ndimage as ndi
+from skimage import filters, measure, morphology
+rng = np.random.default_rng(1); M = 256
+y, x = np.mgrid[:M, :M]
+im = 200 - 100 * x / M                                 <span class="cm"># iluminación desigual (P9)</span>
+cs = []
+while len(cs) &lt; 30:
+    c = rng.uniform(15, M - 15, 2)
+    if all(np.hypot(*(c - d)) &gt; 15 for d in cs): cs.append(c)   <span class="cm"># &gt;15: algunas se tocan</span>
+for cy, cx in cs: im[np.hypot(y - cy, x - cx) &lt; 10] -= 60
+im = np.clip(im + rng.normal(0, 5, im.shape), 0, 255)
+
+m = im &lt; filters.threshold_local(im, 51, offset=10)
+m = ndi.binary_fill_holes(ndi.binary_opening(m, structure=morphology.disk(2)))   <span class="cm"># limpiar() de P10</span>
+lab = measure.label(m)
+t = pd.DataFrame(measure.regionprops_table(lab, properties=(
+    'label', 'area', 'perimeter', 'centroid', 'eccentricity',
+    'equivalent_diameter_area', 'orientation', 'major_axis_length', 'minor_axis_length')))
+t['C'] = 4 * np.pi * t.area / t.perimeter**2</pre>
+</section>
+
+<!-- P11-e Código base 2 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Calibrar, filtrar, estimar y dibujar elipses</h2>
+<pre class="code">sola = t.C &gt; 0.85                                       <span class="cm"># TODO: prueba 0.80 y 0.90</span>
+s = 7.5 / t.equivalent_diameter_area[sola].median()   <span class="cm"># µm/px con la regla interna</span>
+t['area_um2'] = t.area * s**2
+t['d_um'] = t.equivalent_diameter_area * s
+a_med = t.area[sola].median()
+estim = sola.sum() + np.round(t.area[~sola] / a_med).sum()
+print(len(t), sola.sum(), round(s, 3), estim)
+
+from matplotlib.patches import Ellipse
+fig, ax = plt.subplots(1, 2, figsize=(11, 5)); ax[0].imshow(im, cmap='gray')
+for _, r in t.iterrows():
+    ax[0].add_patch(Ellipse((r['centroid-1'], r['centroid-0']), r.minor_axis_length,
+        r.major_axis_length, angle=-np.degrees(r.orientation), fill=False,
+        color='lime' if r.C &gt; 0.85 else 'red'))
+ax[1].hist(t.d_um[sola], bins=10); ax[1].set_xlabel('diámetro (µm)')
+
+def medir(mascara, s_um):                              <span class="cm"># TODO: módulo para mi_pipeline.py</span>
+    ...</pre>
+</section>
+
+<!-- P11-f Pasos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · pasos</div>
+  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Corre el código base; revisa la tabla y las elipses verdes/rojas</td><td>20 min</td></tr>
+    <tr><td>2</td><td>Calibra con la mediana del diámetro; tabla en µm y µm²</td><td>15 min</td></tr>
+    <tr><td>3</td><td>Gráfica con cursor (plotly <code>hover_data</code>): área, $P$, $C$, $e$ por célula</td><td>25 min</td></tr>
+    <tr><td>4</td><td>Sliders de área y circularidad (<code>ipywidgets</code>): histograma de diámetros en vivo</td><td>25 min</td></tr>
+    <tr><td>5</td><td>BCCD: misma cadena con tu <code>segmentar_color()</code> y <code>limpiar()</code>; error contra las cajas</td><td>30 min</td></tr>
+    <tr><td>6</td><td>ImageJ.JS: exporta la máscara, <i>Set Scale</i> y <i>Analyze Particles</i>; compara tablas</td><td>25 min</td></tr>
+    <tr><td>7</td><td>Conclusiones + <code>medir(mascara, s_um)</code> en el Drive</td><td>40 min</td></tr>
+  </table>
+</section>
+
+<!-- P11-g Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Laboratorio · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien (frotis sintético)</h2>
+  <div class="row">
+    <div class="col card"><h3>Objetos</h3>
+      <table class="mini"><tr><th>grupo</th><th>n</th><th>área (px)</th><th>$C$</th></tr>
+        <tr><td>etiquetados</td><td class="acc">23</td><td>303–852</td><td>0.38–1.02</td></tr>
+        <tr><td>sueltas ($C&gt;0.85$)</td><td class="ok">17</td><td>303–317</td><td>0.95–1.02</td></tr>
+        <tr><td>grupos</td><td class="acc">6</td><td>526–852</td><td>0.38–0.65</td></tr></table>
+      <p class="mini soft">El grupo de 852 px son 3 células; los otros 5, pares.</p></div>
+    <div class="col card"><h3>Calibración y conteo</h3>
+      <table class="mini"><tr><td>diámetro mediano</td><td>20.0 px</td></tr>
+        <tr><td>$s$</td><td class="dep">0.375 µm/px</td></tr>
+        <tr><td>área mediana</td><td>314 px = 44.2 µm²</td></tr>
+        <tr><td>conteo directo</td><td class="acc">23 (−23 %)</td></tr>
+        <tr><td>estimado por área</td><td class="ok">30 (0 %)</td></tr></table></div>
+  </div>
+</section>
+
+<!-- P11-h Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Laboratorio · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Medir la máscara sin limpiar: el polvo entra a la tabla.</li>
+        <li>Multiplicar el área por $s$ y no por $s^2$.</li>
+        <li>Calibrar con la media: los grupos la inflan; usa la mediana de las sueltas.</li>
+        <li>Ángulo de <code>orientation</code> en radianes y desde las filas.</li>
+        <li>Contar células cortadas por el borde como enteras.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto</span>
+      <p class="mini">Malaria NLM: compara diámetro y circularidad de eritrocitos sanos y parasitados. ¿Alguna medida los distingue?</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Tabla en µm · histograma de diámetros · error del conteo contra la referencia · comparación Python/ImageJ.JS · <code>medir()</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function mkRnd(s){let seed=s;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;r.g=()=>{let u=r()||1e-9,v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};return r;}
+function showGray(cv,a,N,lo,hi){if(lo===undefined){lo=Infinity;hi=-Infinity;for(const v of a){if(v<lo)lo=v;if(v>hi)hi=v;}}const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const q=(a[i]-lo)/(hi-lo||1)*255;id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+function overlay(cv,a,m,N,col){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);let lo=Infinity,hi=-Infinity;for(const v of a){if(v<lo)lo=v;if(v>hi)hi=v;}
+  for(let i=0;i<N*N;i++){const q=(a[i]-lo)/(hi-lo||1)*200;if(m[i]){id.data[4*i]=col[0];id.data[4*i+1]=col[1];id.data[4*i+2]=col[2];}else{id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;}id.data[4*i+3]=255;}
+  tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+function label(m,N){const lb=new Int32Array(N*N);let n=0;for(let i=0;i<N*N;i++){if(!m[i]||lb[i])continue;n++;const st=[i];lb[i]=n;
+  while(st.length){const j=st.pop();const y=Math.floor(j/N),x=j%N;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=N||xx>=N)continue;const k=yy*N+xx;if(m[k]&&!lb[k]){lb[k]=n;st.push(k);}}}}return{lb,n};}
+function conv(a,N,K){const r=(Math.sqrt(K.length)-1)/2,w=2*r+1,o=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0;for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const yy=Math.min(N-1,Math.max(0,y+i)),xx=Math.min(N-1,Math.max(0,x+j));s+=K[(i+r)*w+j+r]*a[yy*N+xx];}o[y*N+x]=s;}return o;}
+
+// Curva LoG (SVG)
+(function(){let d='';for(let i=0;i<=380;i++){const x=(i-190)/45,v=-(x*x-1)*Math.exp(-x*x/2);d+=(i?'L':'M')+(20+i)+' '+(150-v*95).toFixed(1);}$('logc').setAttribute('d',d);})();
+
+// Gancho: frotis sintético con pegadas
+const NG=128,GK=(function(){const r=mkRnd(21),im=new Float32Array(NG*NG),cs=[];while(cs.length<30){const c=[8+r()*(NG-16),8+r()*(NG-16)];if(cs.every(d=>Math.hypot(c[0]-d[0],c[1]-d[1])>7.6))cs.push(c);}
+  for(let y=0;y<NG;y++)for(let x=0;x<NG;x++){const i=y*NG+x;im[i]=200-100*x/NG-(cs.some(([a,b])=>Math.hypot(x-a,y-b)<5)?60:0)+5*r.g();}return im;})();
+showGray($('hk'),GK,NG);
+
+// Demo detectores
+(function(){const N=128,r=mkRnd(7),A=new Float32Array(N*N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)A[y*N+x]=70+15*Math.sin(x/30)+4*r.g();
+  const pts=[[20,100],[40,85],[64,110],[100,20],[110,60],[90,108],[30,30],[75,75]];pts.forEach(([y,x])=>A[y*N+x]+=90);
+  for(let x=10;x<60;x++)A[50*N+x]+=50;for(let y=62;y<120;y++)A[y*N+18]+=50;for(let k=0;k<45;k++)A[(70+k)*N+40+k]+=50;
+  const bl=[[20,60],[95,85],[28,108]];for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(const[cy,cx]of bl){const d=Math.hypot(x-cx,y-cy);if(d<7)A[y*N+x]+=45;}
+  showGray($('dt-a'),A,N);
+  const K={pt:[-1,-1,-1,-1,8,-1,-1,-1,-1],h:[-1,-1,-1,2,2,2,-1,-1,-1],v:[-1,2,-1,-1,2,-1,-1,2,-1],d:[2,-1,-1,-1,2,-1,-1,-1,2]};
+  const MSG={pt:'Laplaciano 3×3: los 8 puntos salen primero; bordes y líneas responden menos.',h:'Solo la línea horizontal (fila 50) responde fuerte.',v:'Solo la línea vertical responde fuerte.',d:'Solo la diagonal ↘ responde fuerte.',log:'Cruces por cero del LoG con salto > T: contornos de las células y líneas.'};
+  let k='pt';
+  function logk(s){const r2=Math.ceil(3*s),w=2*r2+1,k2=[];let sm=0;for(let i=-r2;i<=r2;i++)for(let j=-r2;j<=r2;j++){const q=i*i+j*j,v=(q-2*s*s)/s**4*Math.exp(-q/(2*s*s));k2.push(v);sm+=v;}const mean=sm/(w*w);return k2.map(v=>v-mean);}
+  function draw(){const T=+$('dt-t').value/100,s=+$('dt-s').value;$('dt-tv').textContent=Math.round(T*100)+' %';$('dt-sv').textContent=s.toFixed(1);
+    let R,M=new Uint8Array(N*N);
+    if(k==='log'){R=conv(A,N,logk(s));let mx=0;const Z=new Float32Array(N*N);for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const i=y*N+x,a=R[i],b=R[i+1],c=R[i+N];let z=0;if(a*b<0)z=Math.max(z,Math.abs(a-b));if(a*c<0)z=Math.max(z,Math.abs(a-c));Z[i]=z;if(z>mx)mx=z;}
+      for(let i=0;i<N*N;i++)M[i]=Z[i]>T*mx*0.5?1:0;showGray($('dt-r'),R.map(Math.abs),N);}
+    else{R=conv(A,N,K[k]).map(Math.abs);let mx=0;for(const v of R)if(v>mx)mx=v;for(let i=0;i<N*N;i++)M[i]=R[i]>=T*mx?1:0;showGray($('dt-r'),R,N);}
+    overlay($('dt-a'),A,M,N,[255,209,102]);const L=label(M,N);$('dt-n').textContent=L.n+(k==='log'?' contornos':' grupos de píxeles');$('dt-msg').textContent=MSG[k];}
+  document.querySelectorAll('#s-det .btn').forEach(b=>b.onclick=()=>{k=b.dataset.k;document.querySelectorAll('#s-det .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('dt-t').addEventListener('input',draw);$('dt-s').addEventListener('input',draw);draw();})();
+
+// Demo umbral
+(function(){const N=96;let meth='it',steps=0;const cs=(function(){const r=mkRnd(33),c=[];while(c.length<14){const p=[8+r()*(N-16),8+r()*(N-16)];if(c.every(d=>Math.hypot(p[0]-d[0],p[1]-d[1])>15))c.push(p);}return c;})();
+  const IN=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)IN[y*N+x]=cs.some(([a,b])=>Math.hypot(x-a,y-b)<5.5)?1:0;
+  let A=new Float32Array(N*N);
+  function build(){const g=+$('th-g').value,s=+$('th-n').value,r=mkRnd(5);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;A[i]=Math.max(0,Math.min(255,170+g/2-g*x/N-(IN[i]?70:0)+s*r.g()));}}
+  function hist(){const h=new Array(256).fill(0);A.forEach(v=>h[Math.round(v)]++);return h;}
+  function iterT(h,n){let T=0,c=0;for(let k=0;k<256;k++){T+=k*h[k];c+=h[k];}T/=c;const tr=[T];for(let it=0;it<n;it++){let s1=0,c1=0,s2=0,c2=0;for(let k=0;k<256;k++){if(k>T){s1+=k*h[k];c1+=h[k];}else{s2+=k*h[k];c2+=h[k];}}const Tn=(s1/(c1||1)+s2/(c2||1))/2;tr.push(Tn);if(Math.abs(Tn-T)<.01)break;T=Tn;}return tr;}
+  function otsu(h){let tot=0,sAll=0;for(let k=0;k<256;k++){tot+=h[k];sAll+=k*h[k];}let w0=0,s0=0,best=-1,T=0;for(let k=0;k<255;k++){w0+=h[k];s0+=k*h[k];if(!w0||w0===tot)continue;const m0=s0/w0,m1=(sAll-s0)/(tot-w0),sb=w0*(tot-w0)*(m0-m1)**2;if(sb>best){best=sb;T=k;}}return T;}
+  function local(B,Cc){const I=new Float64Array((N+1)*(N+1));for(let y=0;y<N;y++)for(let x=0;x<N;x++)I[(y+1)*(N+1)+x+1]=A[y*N+x]+I[y*(N+1)+x+1]+I[(y+1)*(N+1)+x]-I[y*(N+1)+x];
+    const r=(B-1)/2,m=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const y0=Math.max(0,y-r),y1=Math.min(N,y+r+1),x0=Math.max(0,x-r),x1=Math.min(N,x+r+1);const s=I[y1*(N+1)+x1]-I[y0*(N+1)+x1]-I[y1*(N+1)+x0]+I[y0*(N+1)+x0];m[y*N+x]=A[y*N+x]<s/((y1-y0)*(x1-x0))-Cc?1:0;}return m;}
+  function draw(){$('th-gv').textContent=$('th-g').value;$('th-nv').textContent=$('th-n').value;build();showGray($('th-a'),A,N,0,255);const h=hist();
+    const tr=iterT(h,meth==='it'?steps:50),To=otsu(h);let m,txt;
+    if(meth==='lo'){m=local(31,10);txt='Local: cada píxel contra la media de su ventana 31×31 menos 10.';}
+    else{const T=meth==='it'?tr[tr.length-1]:To;m=A.map(v=>v<=T?1:0);txt=meth==='it'?('Iterativo ($T_0$ = media; pulsa «paso»): '+tr.map(v=>v.toFixed(1)).join(' → ')+(steps>0&&tr.length<steps+1?' ✓':'')):('Otsu: T = '+To);}
+    showGray($('th-m'),m,N,0,1);
+    let ok=0,fp=0;for(let i=0;i<N*N;i++){if(m[i]&&IN[i])ok++;else if(m[i]&&!IN[i])fp++;}let tin=0;IN.forEach(v=>tin+=v);
+    $('th-msg').innerHTML=txt.replace('$T_0$','T₀')+'<br>Objetos detectados: <b class="dep">'+(ok/tin*100).toFixed(0)+' %</b> · fondo marcado como objeto: <b class="'+(fp>tin*.2?'acc':'ok')+'">'+fp+' px</b>';
+    const g=$('th-h').getContext('2d'),W=440,H=190;g.fillStyle=C.panel;g.fillRect(0,0,W,H);let mx=0;h.forEach(v=>{if(v>mx)mx=v;});g.fillStyle=C.soft;for(let k=0;k<256;k++){const hh=h[k]/mx*(H-30);g.fillRect(10+k*1.65,H-20-hh,1.4,hh);}
+    const line=(T,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(10+T*1.65,8);g.lineTo(10+T*1.65,H-20);g.stroke();};
+    if(meth!=='lo'){tr.forEach((T,i)=>line(T,i===tr.length-1?C.dep:'rgba(255,209,102,.35)',i===tr.length-1?3:2));line(To,C.ok,2);}
+    g.fillStyle=C.soft;g.font='15px sans-serif';g.fillText('0',8,H-3);g.fillText('255',405,H-3);g.fillStyle=C.dep;g.fillText('T iterativo',60,H-3);g.fillStyle=C.ok;g.fillText('T Otsu',170,H-3);}
+  document.querySelectorAll('#s-thr .btn[data-m]').forEach(b=>b.onclick=()=>{meth=b.dataset.m;steps=meth==='it'?0:steps;document.querySelectorAll('#s-thr .btn[data-m]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('th-step').onclick=()=>{meth='it';document.querySelectorAll('#s-thr .btn[data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m==='it'));steps++;draw();};
+  $('th-g').addEventListener('input',draw);$('th-n').addEventListener('input',draw);draw();})();
+
+// Demo medición
+(function(){const N=140,S=420/N,r=mkRnd(11),M=new Uint8Array(N*N);const cs=[];
+  while(cs.length<16){const c=[12+r()*(N-24),12+r()*(N-24)];if(cs.every(d=>Math.hypot(c[0]-d[0],c[1]-d[1])>22))cs.push(c);}
+  const all=cs.slice();[[0,13],[3,12],[6,14],[9,13]].forEach(([k,d])=>{const a=r()*6.28;all.push([cs[k][0]+d*Math.cos(a),cs[k][1]+d*Math.sin(a)]);});
+  const a2=r()*6.28;all.push([cs[6][0]+13*Math.cos(a2+2),cs[6][1]+13*Math.sin(a2+2)]);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(all.some(([a,b])=>Math.hypot(x-a,y-b)<7.5))M[y*N+x]=1;
+  for(let k=0;k<10;k++){const y=Math.floor(r()*N),x=Math.floor(r()*N),w=1+Math.floor(r()*3);for(let i=0;i<w;i++)for(let j=0;j<w;j++)if(y+i<N&&x+j<N)M[(y+i)*N+x+j]=1;}
+  const L=label(M,N),R=[];for(let k=1;k<=L.n;k++)R.push({k,a:0,sy:0,sx:0,n0:0,n90:0,n45:0,n135:0});
+  const at=(y,x)=>(y<0||x<0||y>=N||x>=N)?0:L.lb[y*N+x];
+  for(let y=-1;y<N;y++)for(let x=-1;x<N;x++){const p=at(y,x),q=at(y,x+1),u=at(y+1,x),d=at(y+1,x+1),e=at(y+1,x-1);
+    if(p){R[p-1].a++;R[p-1].sy+=y;R[p-1].sx+=x;}
+    if(p!==q){if(p)R[p-1].n0++;if(q)R[q-1].n0++;}if(p!==u){if(p)R[p-1].n90++;if(u)R[u-1].n90++;}
+    if(p!==d){if(p)R[p-1].n45++;if(d)R[d-1].n45++;}if(p!==e){if(p)R[p-1].n135++;if(e)R[e-1].n135++;}}
+  R.forEach(o=>{o.P=Math.PI/8*(o.n0+o.n90+(o.n45+o.n135)/Math.SQRT2);o.C=4*Math.PI*o.a/o.P**2;o.d=Math.sqrt(4*o.a/Math.PI);o.cy=o.sy/o.a;o.cx=o.sx/o.a;});
+  let sel=null;
+  function draw(){const amin=+$('md-amin').value,cmin=+$('md-c').value;$('md-av').textContent=amin+' px';$('md-cv').textContent=cmin.toFixed(2);
+    const sing=R.filter(o=>o.a>=amin&&o.C>=cmin),grp=R.filter(o=>o.a>=amin&&o.C<cmin);const ds=sing.map(o=>o.d).sort((a,b)=>a-b),dm=ds.length?ds[Math.floor(ds.length/2)]:1,s=7.5/dm;
+    const as=sing.map(o=>o.a).sort((a,b)=>a-b),am=as.length?as[Math.floor(as.length/2)]:1;const est=sing.length+grp.reduce((p,o)=>p+Math.max(1,Math.round(o.a/am)),0);
+    const g=$('md-a').getContext('2d');g.fillStyle=C.panel;g.fillRect(0,0,420,420);
+    for(let i=0;i<N*N;i++){const l=L.lb[i];if(!l)continue;const o=R[l-1];g.fillStyle=o.a<amin?'#555b70':o.C>=cmin?C.ok:C.acc;if(sel===o)g.fillStyle=C.dep;g.fillRect((i%N)*S,Math.floor(i/N)*S,S+.5,S+.5);}
+    $('md-cnt').innerHTML='Sueltas <b class="ok">'+sing.length+'</b> · grupos <b class="acc">'+grp.length+'</b> · estimado <b class="dep">'+est+'</b> células (hay 21) · $s$ = '+s.toFixed(3)+' µm/px';
+    if(window.renderMathInElement)renderMathInElement($('md-cnt'),{delimiters:[{left:'$',right:'$',display:false}]});
+    const h=$('md-h').getContext('2d');h.fillStyle=C.panel;h.fillRect(0,0,440,160);const bins=new Array(12).fill(0);sing.forEach(o=>{const b=Math.floor((o.d*s-5)/0.4);if(b>=0&&b<12)bins[b]++;});const mx=Math.max(1,...bins);
+    bins.forEach((v,i)=>{h.fillStyle=C.ok;h.fillRect(30+i*33,130-v/mx*110,28,v/mx*110);});h.fillStyle=C.soft;h.font='15px sans-serif';h.fillText('5 µm',20,150);h.fillText('9.8 µm',380,150);h.fillText('diámetro de las sueltas',150,150);
+    if(sel)$('md-info').innerHTML='Objeto: $A$ = '+sel.a+' px ('+(sel.a*s*s).toFixed(1)+' µm²) · $P$ = '+sel.P.toFixed(1)+' px · $C$ = <b class="dep">'+sel.C.toFixed(2)+'</b> · $d$ = '+(sel.d*s).toFixed(2)+' µm';
+    if(sel&&window.renderMathInElement)renderMathInElement($('md-info'),{delimiters:[{left:'$',right:'$',display:false}]});}
+  $('md-a').addEventListener('click',e=>{const b=$('md-a').getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/b.width*N),y=Math.floor((e.clientY-b.top)/b.height*N);
+    let l=0,best=1e9;for(let i=0;i<N*N;i++){if(!L.lb[i])continue;const dd=Math.hypot(i%N-x,Math.floor(i/N)-y);if(dd<best){best=dd;l=L.lb[i];}}if(best<6){sel=R[l-1];draw();}});
+  $('md-amin').addEventListener('input',draw);$('md-c').addEventListener('input',draw);draw();})();
+</script>
+</body>
+</html>

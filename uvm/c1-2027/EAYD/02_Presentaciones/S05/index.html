@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 5 · El transistor</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.btn.red{border-color:#EF476F;color:#EF476F}.btn.red.sel{background:#EF476F;color:#14161f}
+.btn.blk{border-color:#9aa0b4;color:#9aa0b4}.btn.blk.sel{background:#9aa0b4;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lcd{font-family:"DejaVu Sans Mono",monospace;font-size:64px;background:#9fb59a;color:#1d2a1b;border-radius:12px;padding:10px 24px;text-align:right}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 5">
+<div id="stage">
+
+<!-- tiempo: 8 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 5 · Unidad 2</div>
+  <h1>Una corriente pequeña<br>que <span class="ind">controla</span> una grande</h1>
+  <div class="line"></div>
+  <h3>Estructura del transistor · BJT NPN y PNP · Regiones de operación · FET y MOSFET</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Dos uniones PN en sándwich</li><li>$I_C=\beta I_B$ y $I_E=I_C+I_B$</li><li>Corte, activa y saturación</li><li>NPN, PNP; FET y MOSFET</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li><b>N5</b> El BJT en CD</li><li>Terminales con prueba de diodo</li><li>Medir β</li><li>Recorrer las tres regiones</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Diagrama de la estructura</li><li>Hoja de datos del 2N3904</li><li>Problemas de β y regiones</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>Tu comparador entrega 0.2 mA; la alarma necesita 30 mA</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>Un comparador o un microcontrolador da poca corriente.</li>
+        <li class="frag">Un zumbador, un relevador o un LED potente piden mucho más.</li>
+        <li class="frag">Hace falta una «llave» que se abra con <b>poca</b> corriente y deje pasar <b>mucha</b>.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <p class="big">El transistor: con $\beta\approx150$,</p>
+      <p class="big">$0.2\text{ mA}\times150=$ <b class="dep">30 mA</b></p>
+      <p class="soft">Es el bloque «driver» del monitor (S6).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 40 min · 2.5 estructura del transistor -->
+<!-- 4 Estructura -->
+<section class="slide">
+  <div class="kicker">2.5 Estructura del transistor</div>
+  <h2>Tres capas, dos uniones: NPN o PNP</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg viewBox="0 0 760 420" width="760" height="420">
+      <rect x="40" y="90" width="300" height="200" fill="#1f3340" stroke="#4CC9F0" stroke-width="3"/>
+      <rect x="340" y="90" width="60" height="200" fill="#3a2230" stroke="#EF476F" stroke-width="3"/>
+      <rect x="400" y="90" width="320" height="200" fill="#1f3340" stroke="#4CC9F0" stroke-width="3"/>
+      <text x="190" y="180" fill="#4CC9F0" font-size="44" text-anchor="middle">N⁺</text><text x="190" y="225" fill="#9aa0b4" font-size="22" text-anchor="middle">muy dopado</text>
+      <text x="370" y="200" fill="#EF476F" font-size="40" text-anchor="middle">P</text>
+      <text x="560" y="180" fill="#4CC9F0" font-size="44" text-anchor="middle">N</text><text x="560" y="225" fill="#9aa0b4" font-size="22" text-anchor="middle">el más grande</text>
+      <text x="190" y="70" fill="#e9ebf2" font-size="28" text-anchor="middle">Emisor (E)</text><text x="370" y="340" fill="#e9ebf2" font-size="28" text-anchor="middle">Base (B)</text><text x="560" y="70" fill="#e9ebf2" font-size="28" text-anchor="middle">Colector (C)</text>
+      <line x1="370" y1="290" x2="370" y2="310" stroke="#e9ebf2" stroke-width="4"/>
+      <text x="370" y="385" fill="#9aa0b4" font-size="22" text-anchor="middle">delgada y poco dopada</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:27px">
+        <li class="frag"><b>Emisor</b>: inyecta portadores.</li>
+        <li class="frag"><b>Base</b>: tan delgada que casi todos la cruzan.</li>
+        <li class="frag"><b>Colector</b>: los recoge y disipa el calor.</li>
+        <li class="frag">PNP: las mismas capas con P y N intercambiadas.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Símbolos -->
+<section class="slide">
+  <div class="kicker">2.5 Símbolos</div>
+  <h2>La flecha del emisor marca el sentido de la corriente</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 420" width="640" height="420">
+      <defs><marker id="m5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#06D6A0"/></marker></defs>
+      <g stroke="#e9ebf2" stroke-width="5" fill="none">
+        <line x1="60" y1="210" x2="150" y2="210"/><line x1="150" y1="140" x2="150" y2="280"/><line x1="150" y1="175" x2="240" y2="100"/><line x1="240" y1="100" x2="240" y2="50"/>
+        <line x1="150" y1="245" x2="240" y2="320"/><line x1="240" y1="320" x2="240" y2="370"/>
+        <line x1="380" y1="210" x2="470" y2="210"/><line x1="470" y1="140" x2="470" y2="280"/><line x1="470" y1="175" x2="560" y2="100"/><line x1="560" y1="100" x2="560" y2="50"/>
+        <line x1="470" y1="245" x2="560" y2="320"/><line x1="560" y1="320" x2="560" y2="370"/></g>
+      <path d="M215 299 L240 320 L208 312 Z" fill="#06D6A0" stroke="#06D6A0" stroke-width="3"/>
+      <path d="M478 168 L507 156 L495 142 Z" fill="#06D6A0" stroke="#06D6A0" stroke-width="3"/>
+      <g font-size="24" fill="#9aa0b4"><text x="70" y="195">B</text><text x="252" y="70">C</text><text x="252" y="365">E</text><text x="390" y="195">B</text><text x="572" y="70">E</text><text x="572" y="365">C</text></g>
+      <text x="150" y="410" fill="#4CC9F0" font-size="28" text-anchor="middle">NPN</text><text x="470" y="410" fill="#EF476F" font-size="28" text-anchor="middle">PNP</text>
+    </svg></div>
+    <div class="col">
+      <ul>
+        <li><span class="ind">NPN</span>: la flecha <b>sale</b>; la corriente entra por C y B y sale por E.</li>
+        <li class="frag"><span class="acc">PNP</span>: la flecha <b>entra</b>; todo al revés.</li>
+        <li class="frag">Regla para recordar: NPN = «No Pincha».</li>
+        <li class="frag">En este curso usamos sobre todo el NPN.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Ecuaciones -->
+<section class="slide">
+  <div class="kicker">2.5 Funcionamiento</div>
+  <h2>De cada 100 electrones del emisor, ≈ 99 llegan al colector</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>Con $V_{BE}\approx0.7$ V, el emisor inyecta electrones en la base.</li>
+        <li class="frag">Unos pocos se recombinan y salen por la base: $I_B$.</li>
+        <li class="frag">El resto llega al colector: $I_C$.</li>
+        <li class="frag">La proporción es fija (más o menos): <b>β</b>.</li>
+      </ul>
+    </div>
+    <div class="col card dep" style="flex:.8;justify-content:center;gap:10px">
+      <p class="big">$$I_C=\beta\,I_B$$</p>
+      <p class="big">$$I_E=I_C+I_B$$</p>
+      <p class="big">$$\alpha=\frac{I_C}{I_E}=\frac{\beta}{\beta+1}$$</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Demo dentro del NPN -->
+<section class="slide">
+  <h2>Muévelo: lo que pasa dentro de un NPN</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-in" width="960" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$V_{BE}$ <input id="in-v" type="range" min="500" max="750" value="680"><b id="in-vv"></b></div>
+      <div class="ctrl">Base <input id="in-b" type="range" min="0" max="100" value="60"><b id="in-bv"></b></div>
+      <table style="font-size:22px">
+        <tr><td class="vio">$I_B$</td><td id="in-ib"></td></tr>
+        <tr><td class="ok">$I_C$</td><td id="in-ic"></td></tr>
+        <tr><td class="ind">$I_E$</td><td id="in-ie"></td></tr>
+        <tr><td class="dep">β</td><td id="in-beta"></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Ejemplo β -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · β y α</div>
+  <h2>Con β = 150 e $I_B=40$ µA</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$I_C=150\times40\ \mu\text{A}=$ <b class="ok">6.00 mA</b></p>
+      <p class="frag">$I_E=6.00+0.04=$ <b class="ind">6.04 mA</b></p>
+      <p class="frag">$\alpha=150/151=$ <b class="dep">0.9934</b></p>
+      <p class="frag soft">$I_C\approx I_E$: casi siempre se pueden tratar como iguales.</p>
+    </div>
+    <div class="col card ok frag" style="flex:.8;justify-content:center">
+      <h3>Al revés</h3>
+      <p>Mido $I_C=9$ mA e $I_B=50$ µA:</p>
+      <p>$\beta=9/0.05=$ <span class="reveal" data-a="180">ver</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Prueba de diodo -->
+<section class="slide">
+  <div class="kicker">2.5 La estructura con el multímetro</div>
+  <h2>Un BJT se mide como dos diodos espalda con espalda</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 620 400" width="620" height="400">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M60 200 H220"/><path d="M220 200 V90 H330"/><path d="M220 200 V310 H330"/><path d="M430 90 H560"/><path d="M430 310 H560"/></g>
+      <path d="M330 60 V120 L420 90 Z" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/><line x1="425" y1="60" x2="425" y2="120" stroke="#e9ebf2" stroke-width="6"/>
+      <path d="M330 280 V340 L420 310 Z" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/><line x1="425" y1="280" x2="425" y2="340" stroke="#e9ebf2" stroke-width="6"/>
+      <text x="40" y="190" fill="#EF476F" font-size="26">B (P)</text><text x="570" y="100" fill="#4CC9F0" font-size="26">C</text><text x="570" y="320" fill="#4CC9F0" font-size="26">E</text>
+      <text x="300" y="215" fill="#9aa0b4" font-size="22">NPN</text>
+    </svg></div>
+    <div class="col">
+      <table style="font-size:25px">
+        <tr><th>Roja en</th><th>Negra en</th><th>NPN lee</th></tr>
+        <tr><td>B</td><td>E</td><td class="ok">≈ 0.7 V</td></tr>
+        <tr><td>B</td><td>C</td><td class="ok">≈ 0.7 V</td></tr>
+        <tr><td>E o C</td><td>B</td><td class="acc">OL</td></tr>
+        <tr><td>C</td><td>E</td><td class="acc">OL (ambos sentidos)</td></tr>
+      </table>
+      <p class="frag" style="font-size:25px">La base es la terminal común. B–E suele leer unos mV <b>más</b> que B–C.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Pinout -->
+<section class="slide">
+  <div class="kicker">2.5 Encapsulado TO-92</div>
+  <h2>Cara plana al frente: el orden cambia según el modelo</h2>
+  <div class="row">
+    <div class="col"><svg id="sv-to" viewBox="0 0 1420 380" width="1420" height="380"></svg></div>
+  </div>
+  <p class="frag acc">El BC547 no es «el mismo» que el 2N3904 puesto en la protoboard: sus patas están al revés.</p>
+</section>
+
+<!-- 11 Hoja de datos -->
+<section class="slide">
+  <div class="kicker">2.5 Hoja de datos del 2N3904</div>
+  <h2>Los límites que no debes pasar y el β que puedes esperar</h2>
+  <table>
+    <tr><th>Parámetro</th><th>Significado</th><th>2N3904</th></tr>
+    <tr class="frag"><td class="dep">$V_{CEO}$</td><td>Voltaje C-E máximo</td><td>40 V</td></tr>
+    <tr class="frag"><td class="dep">$I_C$ máx.</td><td>Corriente de colector</td><td>200 mA</td></tr>
+    <tr class="frag"><td class="dep">$P_D$</td><td>Potencia a 25 °C</td><td>625 mW</td></tr>
+    <tr class="frag"><td class="dep">$h_{FE}$ (= β)</td><td>Ganancia a 10 mA</td><td>100 – 300</td></tr>
+    <tr class="frag"><td class="dep">$V_{CE(sat)}$</td><td>En saturación, 10 mA</td><td>≤ 0.2 V</td></tr>
+  </table>
+  <p class="frag">β puede ser 100 o 300 en dos piezas iguales: <b>no se diseña con un β exacto</b>.</p>
+</section>
+
+<!-- 12 Cuadernillo 2.5 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 2.5</div>
+  <h2>Lo que vas a resolver de la estructura</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Diagrama NPN y PNP: capas, dopado, terminales</li>
+      <li>$I_C$, $I_E$, β y α con datos medidos</li>
+      <li>Tabla de la prueba de diodo de un PNP</li>
+      <li>Hoja de datos del 2N3904: 5 parámetros</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué un transistor no se puede armar con dos diodos 1N4007 espalda con espalda?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 50 min · 2.6 tipos y funcionamiento -->
+<!-- 13 NPN vs PNP -->
+<section class="slide">
+  <div class="kicker">2.6 NPN y PNP</div>
+  <h2>Mismo funcionamiento, polaridades opuestas</h2>
+  <table>
+    <tr><th></th><th class="ind">NPN</th><th class="acc">PNP</th></tr>
+    <tr class="frag"><td>Para conducir</td><td>$V_{BE}\approx+0.7$ V</td><td>$V_{EB}\approx+0.7$ V (base más baja)</td></tr>
+    <tr class="frag"><td>$I_C$</td><td>entra por el colector</td><td>sale por el colector</td></tr>
+    <tr class="frag"><td>Típico</td><td>emisor a tierra, carga arriba</td><td>emisor a $V_{CC}$, carga abajo</td></tr>
+    <tr class="frag"><td>Complementos</td><td>2N3904, BC547</td><td>2N3906, BC557</td></tr>
+  </table>
+  <p class="frag soft">Mayoritarios: electrones en el NPN (más rápidos); huecos en el PNP.</p>
+</section>
+
+<!-- 14 Regiones -->
+<section class="slide">
+  <div class="kicker">2.6 Regiones de operación</div>
+  <h2>Corte, activa y saturación</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Corte</span><p>$V_{BE}<0.6$ V</p><p>$I_B\approx0$, $I_C\approx0$</p><p>$V_{CE}\approx V_{CC}$</p><p class="soft" style="font-size:24px">Interruptor abierto</p></div>
+    <div class="col card ok"><span class="tag ok">Activa</span><p>$V_{BE}\approx0.7$ V</p><p>$I_C=\beta I_B$</p><p>$0.2&lt;V_{CE}&lt;V_{CC}$</p><p class="soft" style="font-size:24px">Amplificador</p></div>
+    <div class="col card dep"><span class="tag dep">Saturación</span><p>$\beta I_B>I_{C(sat)}$</p><p>$I_C=I_{C(sat)}$</p><p>$V_{CE}\approx0.2$ V</p><p class="soft" style="font-size:24px">Interruptor cerrado</p></div>
+  </div>
+  <p class="frag big">$$I_{C(sat)}=\frac{V_{CC}-V_{CE(sat)}}{R_C}$$</p>
+</section>
+
+<!-- 15 Demo regiones -->
+<section class="slide">
+  <h2>Muévelo: recorre las tres regiones</h2>
+  <div class="row">
+    <div class="col" style="flex:1"><svg id="sv-rg" viewBox="0 0 600 540" width="600" height="540"></svg></div>
+    <div class="col" style="flex:1.2;gap:12px">
+      <canvas id="cv-rg" width="720" height="380"></canvas>
+      <div class="ctrl">$V_{BB}$ <input id="rg-v" type="range" min="0" max="500" value="200"><b id="rg-vv"></b></div>
+      <div class="ctrl">$R_B$ <input id="rg-r" type="range" min="0" max="4" value="1"><b id="rg-rv"></b></div>
+      <div class="ctrl">β <input id="rg-b" type="range" min="50" max="300" value="150"><b id="rg-bv"></b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Ejemplo activa -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · región activa</div>
+  <h2>$V_{BB}=5$ V, $R_B=100$ kΩ, $R_C=1$ kΩ, $V_{CC}=10$ V, β = 150</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $I_B=(5-0.7)/100\text{ k}=$ <b class="vio">43 µA</b></p>
+      <p class="frag">2. $I_C=150\times43\ \mu\text{A}=$ <b class="ok">6.45 mA</b></p>
+      <p class="frag">3. $V_{CE}=10-6.45\times1=$ <b class="dep">3.55 V</b></p>
+      <p class="frag">4. ¿$0.2<3.55<10$? Sí → <b class="ok">activa</b> ✓</p>
+    </div>
+    <div class="col card frag" style="flex:.7;justify-content:center">
+      <h3>Comprobación</h3>
+      <p>$I_{C(sat)}=9.8/1\text{ k}=9.8$ mA</p>
+      <p>$6.45<9.8$ ✓</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Ejemplo saturación -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · saturación</div>
+  <h2>El mismo circuito con $R_B=10$ kΩ</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $I_B=4.3/10\text{ k}=$ <b class="vio">430 µA</b></p>
+      <p class="frag">2. «$\beta I_B$» $=64.5$ mA … pero $I_{C(sat)}=9.8$ mA</p>
+      <p class="frag">3. Como $64.5>9.8$: <b class="dep">saturado</b></p>
+      <p class="frag">4. $I_C=9.8$ mA, $V_{CE}\approx$ <b class="dep">0.2 V</b></p>
+    </div>
+    <div class="col card acc frag" style="flex:.8;justify-content:center">
+      <h3>Error típico</h3>
+      <p>Escribir $V_{CE}=10-64.5=-54.5$ V. Un voltaje negativo dice: <b>estás en saturación</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 β variable -->
+<section class="slide">
+  <div class="kicker">2.6 β no es una constante</div>
+  <h2>Diseña para que funcione con cualquier β de la hoja de datos</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>Cambia de pieza a pieza (100 a 300).</li>
+        <li class="frag">Sube con la temperatura y cambia con $I_C$.</li>
+        <li class="frag">En activa, $V_{CE}$ depende de β: un circuito así es <b>frágil</b>.</li>
+        <li class="frag">En saturación no importa β si $I_B$ sobra: interruptor <b>robusto</b> (S6).</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.85;justify-content:center">
+      <h3>Mismo circuito (43 µA)</h3>
+      <p>β = 100: $V_{CE}=$ <span class="reveal" data-a="5.70 V">ver</span></p>
+      <p>β = 200: $V_{CE}=$ <span class="reveal" data-a="1.40 V">ver</span></p>
+      <p>β = 300: $V_{CE}=$ <span class="reveal" data-a="0.2 V (saturado)">ver</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 PNP ejemplo -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · PNP</div>
+  <h2>Un PNP enciende cuando su base baja</h2>
+  <p>2N3906: emisor a 5 V, LED + 330 Ω del colector a tierra, $R_B=10$ kΩ a la salida de un Arduino.</p>
+  <div class="row">
+    <div class="col card"><h3>Salida en 5 V</h3><p class="frag">$V_{EB}=0$ → <b class="acc">corte</b>, LED apagado</p></div>
+    <div class="col card"><h3>Salida en 0 V</h3><p class="frag">$I_B=(5-0.7)/10\text{ k}=$ <b class="vio">0.43 mA</b></p><p class="frag">$I_{C(sat)}\approx(5-0.2-1.9)/330=$ <b class="ok">8.8 mA</b> → LED encendido</p></div>
+  </div>
+  <p class="frag soft">Uso: «encender por lo bajo» o conmutar la alimentación positiva de un sensor.</p>
+</section>
+
+<!-- 20 FET y MOSFET -->
+<section class="slide">
+  <div class="kicker">2.6 FET y MOSFET (mención)</div>
+  <h2>El MOSFET se controla con voltaje, no con corriente</h2>
+  <table>
+    <tr><th></th><th class="ind">BJT</th><th class="vio">MOSFET</th></tr>
+    <tr class="frag"><td>Terminales</td><td>base, colector, emisor</td><td>compuerta, drenador, fuente</td></tr>
+    <tr class="frag"><td>Control</td><td>corriente de base</td><td>voltaje $V_{GS}$; compuerta aislada</td></tr>
+    <tr class="frag"><td>Corriente de control</td><td>µA a mA</td><td>≈ 0 en CD</td></tr>
+    <tr class="frag"><td>Ejemplos</td><td>2N3904, BC547</td><td>2N7000, IRLZ44N</td></tr>
+  </table>
+  <p class="frag">Los chips CMOS (S14) son millones de MOSFET. En el curso usamos BJT.</p>
+</section>
+
+<!-- 21 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>β = 200, $I_B=25$ µA. ¿$I_C$ e $I_E$? <span class="reveal" data-a="5 mA; 5.025 mA">ver</span></li>
+    <li>$I_C=12$ mA, $I_E=12.08$ mA. ¿β? <span class="reveal" data-a="150">ver</span></li>
+    <li>$V_{CC}=12$ V, $R_C=2.2$ kΩ. ¿$I_{C(sat)}$? <span class="reveal" data-a="5.36 mA">ver</span></li>
+    <li>Roja en la terminal 2 y negra en 1 y 3 leen 0.7 V. ¿Tipo y base? <span class="reveal" data-a="NPN; base = 2">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 22 min · segunda ronda, cuadernillo y cierre -->
+<!-- 22 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>$V_{BB}=2$ V, $R_B=100$ kΩ, β = 150, 10 V y 1 kΩ. ¿$V_{CE}$? <span class="reveal" data-a="8.05 V (activa)">ver</span></li>
+    <li>Igual, con $V_{BB}=5$ V y $R_B=47$ kΩ. ¿Región? <span class="reveal" data-a="Saturación: βI_B = 13.7 mA > 9.8 mA">ver</span></li>
+    <li>¿Qué $V_{BB}$ satura justo, con 47 kΩ? <span class="reveal" data-a="≈ 3.77 V">ver</span></li>
+    <li>Negra en la terminal 2 y roja en 1 y 3 leen 0.7 V. ¿Tipo? <span class="reveal" data-a="PNP; base = 2">ver</span></li>
+  </ol>
+</section>
+
+<!-- 23 Ejemplo inverso -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · diseño</div>
+  <h2>¿Qué $R_B$ deja el punto a la mitad, con $V_{CE}=5$ V?</h2>
+  <p>$V_{CC}=10$ V, $R_C=1$ kΩ, $V_{BB}=5$ V, β = 150.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $I_C=(10-5)/1\text{ k}=$ <b class="ok">5 mA</b></p>
+      <p class="frag">2. $I_B=5\text{ mA}/150=$ <b class="vio">33.3 µA</b></p>
+      <p class="frag">3. $R_B=(5-0.7)/33.3\ \mu\text{A}=$ <b class="dep">129 kΩ</b> → E12: 120 kΩ</p>
+      <p class="frag">4. Con 120 kΩ: $I_C=5.38$ mA, $V_{CE}=$ <b class="dep">4.63 V</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 24 Cuadernillo 2.6 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 2.6</div>
+  <h2>Problemas de regiones y tipos</h2>
+  <ul>
+    <li>Calcular $I_B$, $I_C$ y $V_{CE}$ y decir la región (5 circuitos).</li>
+    <li>Diseñar $R_B$ para un $V_{CE}$ dado.</li>
+    <li>Efecto de β = 100, 200, 300 en el mismo circuito.</li>
+    <li>Tabla BJT vs MOSFET.</li>
+    <li>Prueba de diodo: identificar tipo y base.</li>
+  </ul>
+</section>
+
+<!-- 25 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">BJT = dos uniones; base delgada; $I_C=\beta I_B$, $I_E=I_C+I_B$.</li>
+    <li class="frag">Corte: $I_C=0$; activa: $I_C=\beta I_B$; saturación: $V_{CE}\approx0.2$ V.</li>
+    <li class="frag">Si te da $V_{CE}<0$, está saturado.</li>
+    <li class="frag">β varía mucho: no confíes en un valor exacto.</li>
+    <li class="frag">Identifica las patas con la prueba de diodo.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> recta de carga y el BJT como interruptor y amplificador. Trae 1N4007, LED, capacitores de 10 y 100 µF.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N5 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N5 (sub. P5)</div>
+  <h2>N5 · El BJT en CD: terminales, β y regiones</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Identificar tipo y terminales de tres transistores, medir β en tres corrientes y recorrer corte → activa → saturación midiendo $V_{BE}$, $V_{CE}$ e $I_C$.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz</td></tr>
+        <tr><td>0:15–0:35</td><td>Prueba de diodo de 3 transistores</td></tr>
+        <tr><td>0:35–1:15</td><td>β en 3 puntos y recorrido de regiones</td></tr>
+        <tr><td>1:15–1:45</td><td>Reto + histograma de β del grupo</td></tr>
+        <tr><td>1:45–2:00</td><td>Cierre y entrega</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Demo multímetro -->
+<section class="slide">
+  <h2>Tócalo: identifica el transistor misterioso</h2>
+  <div class="row">
+    <div class="col" style="flex:1;gap:20px;justify-content:center">
+      <svg id="sv-mx" viewBox="0 0 420 380" width="420" height="380"></svg>
+    </div>
+    <div class="col card" style="flex:1.2;gap:16px;justify-content:center">
+      <div class="bar3"><span style="font-size:24px;width:150px">Punta roja</span><button class="btn red" data-r="1">1</button><button class="btn red" data-r="2">2</button><button class="btn red" data-r="3">3</button></div>
+      <div class="bar3"><span style="font-size:24px;width:150px">Punta negra</span><button class="btn blk" data-k="1">1</button><button class="btn blk" data-k="2">2</button><button class="btn blk" data-k="3">3</button></div>
+      <div class="lcd" id="mx-l">OL</div>
+      <div class="bar3"><button class="btn" id="mx-new">Otro transistor</button><button class="btn" id="mx-show">Revelar</button></div>
+      <p id="mx-ans" style="font-size:24px" class="soft">¿NPN o PNP? ¿Cuál es la base?</p>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montaje -->
+<section class="slide">
+  <div class="kicker">Montaje · 0:35–1:15</div>
+  <h2>Mide voltajes en las resistencias, no corrientes</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 470" width="640" height="470">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M80 160 V60 H130"/><path d="M230 60 H330 V215 H380"/><path d="M450 40 H520 V90"/><path d="M520 170 V200 L460 230"/><path d="M460 290 L520 320 V420 H80 V260"/></g>
+      <circle cx="80" cy="210" r="50" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="80" y="218" fill="#FFD166" font-size="22" text-anchor="middle">V_BB</text>
+      <rect x="130" y="42" width="100" height="36" rx="6" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="180" y="110" fill="#B392F0" font-size="22" text-anchor="middle">R_B</text>
+      <rect x="502" y="90" width="36" height="80" rx="6" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="550" y="138" fill="#06D6A0" font-size="22">R_C 1 kΩ</text>
+      <line x1="380" y1="170" x2="380" y2="260" stroke="#e9ebf2" stroke-width="6"/><line x1="380" y1="195" x2="460" y2="230" stroke="#e9ebf2" stroke-width="4"/><line x1="380" y1="235" x2="460" y2="290" stroke="#e9ebf2" stroke-width="4"/>
+      <text x="460" y="30" fill="#EF476F" font-size="22">+10 V</text>
+      <text x="330" y="300" fill="#9aa0b4" font-size="20">2N3904</text>
+      <text x="200" y="460" fill="#9aa0b4" font-size="20">GND común</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>$I_B=V_{R_B}/R_B$; $I_C=V_{R_C}/1\text{ k}$ (1 V = 1 mA).</li>
+        <li>β: $R_B=100$ kΩ con $V_{BB}=2$, 3.5 y 5 V.</li>
+        <li>Regiones: $R_B=47$ kΩ y $V_{BB}$ de 0 a 5 V con el potenciómetro.</li>
+        <li>Anota $V_{BE}$ y $V_{CE}$ en cada punto.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Esperados -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados (β ≈ 150)</div>
+  <h2>Satura cerca de $V_{BB}=3.8$ V con 47 kΩ</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th colspan="4">β con $R_B$ = 100 kΩ</th></tr>
+        <tr><th>$V_{BB}$</th><th>$I_B$</th><th>$I_C$</th><th>$V_{CE}$</th></tr>
+        <tr><td>2 V</td><td>13 µA</td><td>1.95 mA</td><td>8.05 V</td></tr>
+        <tr><td>3.5 V</td><td>28 µA</td><td>4.20 mA</td><td>5.80 V</td></tr>
+        <tr><td>5 V</td><td>43 µA</td><td>6.45 mA</td><td>3.55 V</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th colspan="4">Regiones con $R_B$ = 47 kΩ</th></tr>
+        <tr><th>$V_{BB}$</th><th>$I_B$</th><th>$I_C$</th><th>$V_{CE}$</th></tr>
+        <tr><td>0.5 V</td><td>0</td><td>0</td><td class="acc">10 V</td></tr>
+        <tr><td>1 V</td><td>6.4 µA</td><td>0.96 mA</td><td class="ok">9.04 V</td></tr>
+        <tr><td>2 V</td><td>27.7 µA</td><td>4.15 mA</td><td class="ok">5.85 V</td></tr>
+        <tr><td>3 V</td><td>48.9 µA</td><td>7.34 mA</td><td class="ok">2.66 V</td></tr>
+        <tr><td>4 V</td><td>70.2 µA</td><td>9.8 mA</td><td class="dep">0.2 V</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Falstad -->
+<section class="slide">
+  <div class="kicker">Simulación previa · Falstad</div>
+  <h2>La familia de curvas $I_C$–$V_{CE}$ en X-Y</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:26px;line-height:1.6;padding-left:34px">
+        <li>NPN con fuente de corriente en la base (10, 20, 30, 40, 50 µA).</li>
+        <li>Colector a una fuente «barrido» de 0 a 10 V.</li>
+        <li>Scope del transistor: «Plot X/Y», X = $V_{CE}$, Y = $I_C$.</li>
+        <li>Cambia $I_B$ y deja la traza: obtienes 5 curvas.</li>
+        <li>Coloca tus 3 puntos medidos sobre la familia.</li>
+      </ol>
+    </div>
+    <div class="col card ind" style="flex:.6;justify-content:center">
+      <p style="font-size:24px">Las curvas son casi horizontales: en activa, $I_C$ casi no depende de $V_{CE}$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:23px">
+      <li>Pinout del BC547 tomado como el del 2N3904</li><li>Base sin $R_B$: el transistor se quema</li><li>Amperímetro en µA dentro del circuito: cambia $I_B$</li><li>Sin tierra común entre las dos fuentes</li></ul></div>
+    <div class="col card dep"><h3>Reto</h3><ul style="font-size:23px">
+      <li>Con tu β medido, predice $V_{CE}$ con $R_B=22$ kΩ y $V_{BB}=2$ V; compruébalo</li>
+      <li>Con β = 150: $I_C=8.86$ mA, $V_{CE}=1.14$ V</li></ul></div>
+    <div class="col card ok"><h3>Entregable</h3><ul style="font-size:23px">
+      <li>Familia simulada + 3 puntos medidos</li><li>Tabla de regiones</li><li>Histograma de β del grupo</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fI=i=>i>=1e-3?(i*1e3).toFixed(2)+' mA':(i*1e6).toFixed(1)+' µA';
+
+// --- Dentro del NPN
+(function(){
+  const cv=$('cv-in'),g=cv.getContext('2d'),W=cv.width,H=cv.height;const parts=[];let acc=0;
+  function vals(){const v=$('in-v').value/1000,b=+$('in-b').value,beta=Math.round(300-2.5*b),IE=1e-14*Math.exp(v/0.02585);return{v,beta,IE,IC:IE*beta/(beta+1),IB:IE/(beta+1),bw:20+b*1.2};}
+  function frame(){
+    const s=vals();
+    $('in-vv').textContent=s.v.toFixed(3)+' V';$('in-bv').textContent=s.b>50?'gruesa':'delgada';
+    $('in-bv').textContent=($('in-b').value>60?'gruesa':$('in-b').value>30?'media':'delgada');
+    $('in-ib').textContent=fI(s.IB);$('in-ic').textContent=fI(s.IC);$('in-ie').textContent=fI(s.IE);$('in-beta').textContent=s.beta;
+    const xb=W/2-s.bw/2,xc=W/2+s.bw/2,top=60,bot=420;
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.fillStyle='#1f3340';g.fillRect(40,top,xb-40,bot-top);g.fillRect(xc,top,W-40-xc,bot-top);g.fillStyle='#3a2230';g.fillRect(xb,top,s.bw,bot-top);
+    g.fillStyle=C.txt;g.font='bold 26px Inter,sans-serif';g.fillText('Emisor N⁺',60,top+36);g.fillText('Colector N',W-200,top+36);g.fillStyle=C.acc;g.fillText('B',W/2-8,bot+36);
+    g.strokeStyle=C.acc;g.lineWidth=4;g.beginPath();g.moveTo(W/2,bot);g.lineTo(W/2,bot+10);g.stroke();
+    const rate=Math.min(3,s.IE/2e-3*1.2);acc+=rate;
+    while(acc>=1){acc-=1;parts.push({x:50,y:top+20+Math.random()*(bot-top-40),rec:Math.random()<1/(s.beta+1)*6,vx:3+Math.random()*2});}
+    for(let k=parts.length-1;k>=0;k--){const p=parts[k];
+      if(p.rec&&p.x>W/2-4){p.vx=0;p.y+=5;if(p.y>bot+60){parts.splice(k,1);continue;}}else p.x+=p.vx;
+      if(p.x>W-50){parts.splice(k,1);continue;}
+      g.fillStyle=p.rec&&p.x>W/2-4?C.vio:C.ind;g.beginPath();g.arc(p.x,p.y,6,0,7);g.fill();}
+    if(parts.length>400)parts.splice(0,parts.length-400);
+    g.fillStyle=C.soft;g.font='20px Inter,sans-serif';g.fillText('● electrones que llegan al colector',60,H-60);g.fillStyle=C.vio;g.fillText('● se recombinan y salen por la base (exagerado ×6)',60,H-30);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// --- Pinout TO-92
+(function(){
+  const sv=$('sv-to');const M=[['2N3904','NPN',['E','B','C'],C.ind],['BC547','NPN',['C','B','E'],C.ok],['2N3906','PNP',['E','B','C'],C.acc]];let t='';
+  M.forEach(([n,ty,p,c],k)=>{const x=60+k*470;
+    t+=`<path d="M${x} 150 H${x+260} V110 A130 90 0 0 0 ${x} 110 Z" fill="#1c1f2b" stroke="${c}" stroke-width="4"/>
+     <text x="${x+130}" y="95" fill="${c}" font-size="28" text-anchor="middle">${n}</text><text x="${x+130}" y="135" fill="#9aa0b4" font-size="20" text-anchor="middle">${ty} · cara plana</text>`;
+    p.forEach((q,j)=>{const xx=x+50+j*80;t+=`<line x1="${xx}" y1="150" x2="${xx}" y2="290" stroke="#9aa0b4" stroke-width="8"/><text x="${xx}" y="330" fill="#e9ebf2" font-size="32" text-anchor="middle">${q}</text><text x="${xx}" y="365" fill="#9aa0b4" font-size="20" text-anchor="middle">${j+1}</text>`;});});
+  sv.innerHTML=t;
+})();
+
+// --- Regiones
+(function(){
+  const sv=$('sv-rg'),cv=$('cv-rg'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const RB=[10e3,47e3,100e3,220e3,470e3],VCC=10,RC=1000;
+  sv.innerHTML=`<g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M70 300 V200 H120"/><path d="M220 200 H300 V250"/><path d="M300 330 V350 M390 120 V110 H470 V60 M390 230 V250 L330 270 M330 310 L390 330 V480 H70 V380"/><path d="M390 190 V230"/></g>
+    <circle cx="70" cy="340" r="42" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="70" y="348" fill="#FFD166" font-size="20" text-anchor="middle">V_BB</text>
+    <rect x="120" y="182" width="100" height="36" rx="6" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="170" y="170" fill="#B392F0" font-size="20" text-anchor="middle">R_B</text>
+    <rect x="372" y="120" width="36" height="70" rx="6" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="420" y="160" fill="#06D6A0" font-size="20">R_C 1 kΩ</text>
+    <line x1="300" y1="240" x2="300" y2="340" stroke="#e9ebf2" stroke-width="6"/><line x1="300" y1="265" x2="390" y2="230" stroke="#e9ebf2" stroke-width="4"/><line x1="300" y1="315" x2="390" y2="350" stroke="#e9ebf2" stroke-width="4"/>
+    <text x="440" y="50" fill="#EF476F" font-size="22">+10 V</text>
+    <text id="rg-t1" x="20" y="40" fill="#B392F0" font-size="24"></text><text id="rg-t2" x="20" y="75" fill="#06D6A0" font-size="24"></text><text id="rg-t3" x="20" y="110" fill="#FFD166" font-size="24"></text>
+    <text id="rg-reg" x="300" y="530" font-size="34" font-weight="700" text-anchor="middle"></text>`;
+  const fR=r=>r/1000+' kΩ';
+  function draw(){
+    const vbb=$('rg-v').value/100,rb=RB[$('rg-r').value],b=+$('rg-b').value;
+    $('rg-vv').textContent=vbb.toFixed(2)+' V';$('rg-rv').textContent=fR(rb);$('rg-bv').textContent=b;
+    const ib=Math.max(0,(vbb-0.7)/rb),icsat=(VCC-0.2)/RC;let ic=b*ib,reg='activa',col=C.ok;
+    if(vbb<0.7){ic=0;reg='corte';col=C.acc;}else if(ic>=icsat){ic=icsat;reg='saturación';col=C.dep;}
+    const vce=VCC-ic*RC;
+    $('rg-t1').textContent='I_B = '+fI(ib);$('rg-t2').textContent='I_C = '+fI(ic);$('rg-t3').textContent='V_CE = '+vce.toFixed(2)+' V';
+    const r=$('rg-reg');r.textContent=reg.toUpperCase();r.setAttribute('fill',col);
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const m=60,X=v=>m+v/11*(W-m-20),Y=i=>H-40-i/0.012*(H-70);
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(11),Y(0));g.moveTo(X(0),Y(0));g.lineTo(X(0),20);g.stroke();
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText('V_CE (V)',X(11)-80,Y(0)-8);g.fillText('I_C',X(0)+8,30);
+    [0,2,4,6,8,10].forEach(v=>g.fillText(v,X(v)-5,Y(0)+22));[4,8,12].forEach(i=>g.fillText(i+' mA',4,Y(i/1000)+6));
+    [10,20,30,40,50,60,70].forEach(ua=>{const icx=b*ua*1e-6;g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();
+      for(let p=0;p<=200;p++){const v=p/200*11,i=icx*(1+v/100)*(1-Math.exp(-v/0.15));p?g.lineTo(X(v),Y(Math.min(i,0.0125))):g.moveTo(X(v),Y(i));}g.stroke();});
+    g.strokeStyle=C.ind;g.lineWidth=3;g.setLineDash([8,6]);g.beginPath();g.moveTo(X(0),Y(VCC/RC));g.lineTo(X(VCC),Y(0));g.stroke();g.setLineDash([]);
+    g.fillStyle=col;g.beginPath();g.arc(X(vce),Y(ic),10,0,7);g.fill();
+    g.fillStyle=C.ind;g.fillText('recta de carga',X(5.5),Y(0.0052)-10);
+  }
+  ['rg-v','rg-r','rg-b'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Multímetro misterioso
+(function(){
+  const T=[['2N3904','NPN',['E','B','C']],['BC547','NPN',['C','B','E']],['2N3906','PNP',['E','B','C']]];
+  let cur=0,red=2,blk=1,show=false;
+  const sv=$('sv-mx');
+  function drawPkg(){const p=T[cur][2];
+    sv.innerHTML=`<path d="M70 150 H350 V110 A140 95 0 0 0 70 110 Z" fill="#1c1f2b" stroke="#9aa0b4" stroke-width="4"/><text x="210" y="120" fill="#9aa0b4" font-size="26" text-anchor="middle">${show?T[cur][0]:'¿ ? ?'}</text>`+
+      [0,1,2].map(j=>{const x=130+j*80;return `<line x1="${x}" y1="150" x2="${x}" y2="300" stroke="${j+1===red?'#EF476F':j+1===blk?'#e9ebf2':'#9aa0b4'}" stroke-width="9"/><text x="${x}" y="340" fill="#e9ebf2" font-size="30" text-anchor="middle">${j+1}</text>${show?`<text x="${x}" y="375" fill="#FFD166" font-size="24" text-anchor="middle">${p[j]}</text>`:''}`;}).join('');}
+  function read(){const [n,ty,p]=T[cur];const a=p[red-1],k=p[blk-1];
+    if(red===blk)return '0.000';
+    const pn=ty==='NPN'?(a==='B'&&k!=='B'):(k==='B'&&a!=='B');
+    if(!pn)return 'OL';
+    const other=a==='B'?k:a;return other==='E'?'0.684':'0.671';}
+  function upd(){document.querySelectorAll('.btn[data-r]').forEach(b=>b.classList.toggle('sel',+b.dataset.r===red));document.querySelectorAll('.btn[data-k]').forEach(b=>b.classList.toggle('sel',+b.dataset.k===blk));
+    $('mx-l').textContent=read();drawPkg();$('mx-ans').innerHTML=show?`<span class="ok">${T[cur][0]}: ${T[cur][1]}, base = ${T[cur][2].indexOf('B')+1}</span> (${T[cur][2].join('-')})`:'¿NPN o PNP? ¿Cuál es la base?';}
+  document.querySelectorAll('.btn[data-r]').forEach(b=>b.onclick=()=>{red=+b.dataset.r;upd();});
+  document.querySelectorAll('.btn[data-k]').forEach(b=>b.onclick=()=>{blk=+b.dataset.k;upd();});
+  $('mx-new').onclick=()=>{cur=(cur+1+Math.floor(Math.random()*2))%3;show=false;upd();};
+  $('mx-show').onclick=()=>{show=true;upd();};
+  upd();
+})();
+</script>
+</body>
+</html>

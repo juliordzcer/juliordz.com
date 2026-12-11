@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 4 · Compilador, intérprete y funciones</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 4">
+<div id="stage">
+<!-- ===================== CLASE 1 h ===================== -->
+<!-- tiempo: 13 min · Apertura -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 4 · Unidad 2</div>
+  <h1>¿Quién <span class="ind">traduce</span><br>tu programa?</h1>
+  <div class="line"></div>
+  <h3>Compiladores e intérpretes · Uso de lenguajes · Funciones · Blink en Arduino</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>2.1 Compilador e intérprete</li><li>Fases de un compilador</li><li>2.2 Uso de lenguajes</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li>Funciones y <code>return</code></li><li>Pruebas con <code>assert</code></li><li><b>P3</b> Uso de lenguajes: C++ contra Python</li><li>Blink en Arduino de Tinkercad</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Mapa conceptual de traductores</li><li>Árboles de expresiones</li><li>Funciones con pruebas</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 3</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li><code>list(range(6, 0, -2))</code> <span class="reveal" data-a="[6, 4, 2]">ver</span></li>
+    <li>¿Qué pasa si en un <code>while</code> nunca cambia la condición? <span class="reveal" data-a="Ciclo infinito">ver</span></li>
+    <li>¿Qué nivel tiene <code>add r24, r25</code>? <span class="reveal" data-a="Ensamblador (bajo nivel)">ver</span></li>
+    <li>¿La GPL permite vender software? <span class="reveal" data-a="Sí, pero entregando el código con la misma licencia">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 32 min · 2.1 Compilador e intérprete -->
+<section class="slide">
+  <div class="kicker">Caso</div>
+  <h2>Una bomba de insulina no puede «esperar al intérprete»</h2>
+  <div class="row">
+    <div class="col"><ul>
+      <li>Su firmware se <b>compila</b> una vez y se graba en el chip.</li>
+      <li class="frag">El análisis de las glucosas del mes se hace en Python, <b>interpretado</b>.</li>
+      <li class="frag">Mismo paciente, dos traductores distintos.</li></ul></div>
+    <div class="col card dep"><p class="big">¿Qué gana y qué pierde cada uno?</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.1 Compilador e intérprete</div>
+  <h2>Dos formas de traducir a código máquina</h2>
+  <svg viewBox="0 0 1420 400" width="1420" height="400">
+    <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2" stroke-width="3">
+      <text x="20" y="40" text-anchor="start" fill="#FFD166" font-size="26">Compilado (C, C++)</text>
+      <rect x="20" y="60" width="220" height="90" rx="14" fill="#1c1f2b" stroke="#9aa0b4"/><text x="130" y="112">fuente .cpp</text>
+      <line x1="245" y1="105" x2="315" y2="105" stroke="#9aa0b4" marker-end="url(#ar4)"/>
+      <rect x="320" y="60" width="230" height="90" rx="14" fill="#1c1f2b" stroke="#FFD166"/><text x="435" y="112">compilador</text>
+      <line x1="555" y1="105" x2="625" y2="105" stroke="#9aa0b4" marker-end="url(#ar4)"/>
+      <rect x="630" y="60" width="260" height="90" rx="14" fill="#1c1f2b" stroke="#06D6A0"/><text x="760" y="100">ejecutable</text><text x="760" y="130" font-size="19" fill="#9aa0b4">.exe, .hex</text>
+      <line x1="895" y1="105" x2="965" y2="105" stroke="#9aa0b4" marker-end="url(#ar4)"/>
+      <rect x="970" y="60" width="200" height="90" rx="14" fill="#1c1f2b" stroke="#B392F0"/><text x="1070" y="112">CPU</text>
+      <text x="1200" y="100" text-anchor="start" font-size="20" fill="#9aa0b4">traduce una vez,</text><text x="1200" y="128" text-anchor="start" font-size="20" fill="#9aa0b4">corre muchas</text>
+      <g class="frag">
+      <text x="20" y="235" text-anchor="start" fill="#4CC9F0" font-size="26">Interpretado (Python)</text>
+      <rect x="20" y="255" width="220" height="90" rx="14" fill="#1c1f2b" stroke="#9aa0b4"/><text x="130" y="307">fuente .py</text>
+      <line x1="245" y1="300" x2="315" y2="300" stroke="#9aa0b4" marker-end="url(#ar4)"/>
+      <rect x="320" y="255" width="230" height="90" rx="14" fill="#1c1f2b" stroke="#4CC9F0"/><text x="435" y="295">bytecode</text><text x="435" y="325" font-size="19" fill="#9aa0b4">.pyc</text>
+      <line x1="555" y1="300" x2="625" y2="300" stroke="#9aa0b4" marker-end="url(#ar4)"/>
+      <rect x="630" y="255" width="260" height="90" rx="14" fill="#1c1f2b" stroke="#4CC9F0"/><text x="760" y="295">intérprete</text><text x="760" y="325" font-size="19" fill="#9aa0b4">máquina virtual</text>
+      <line x1="895" y1="300" x2="965" y2="300" stroke="#9aa0b4" marker-end="url(#ar4)"/>
+      <rect x="970" y="255" width="200" height="90" rx="14" fill="#1c1f2b" stroke="#B392F0"/><text x="1070" y="307">CPU</text>
+      <text x="1200" y="295" text-anchor="start" font-size="20" fill="#9aa0b4">traduce cada vez</text><text x="1200" y="323" text-anchor="start" font-size="20" fill="#9aa0b4">que se ejecuta</text></g>
+    </g>
+  </svg>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.1 Compilador e intérprete</div>
+  <h2>Cara a cara</h2>
+  <table>
+    <tr><th></th><th>Compilador</th><th>Intérprete</th></tr>
+    <tr class="frag"><td>Traduce</td><td>todo el programa, antes</td><td>instrucción por instrucción, al correr</td></tr>
+    <tr class="frag"><td>Velocidad al correr</td><td class="ok">alta</td><td class="acc">menor (10–50× en ciclos)</td></tr>
+    <tr class="frag"><td>Probar un cambio</td><td class="acc">recompilar</td><td class="ok">correr de inmediato</td></tr>
+    <tr class="frag"><td>Errores de tipo</td><td class="ok">antes de correr</td><td class="acc">al llegar a esa línea</td></tr>
+    <tr class="frag"><td>Distribuir</td><td>un ejecutable por sistema</td><td>el código + el intérprete</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.1 Fases de un compilador</div>
+  <h2>Del texto al código máquina en cinco pasos</h2>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+    <li class="frag"><span class="ind">Léxico</span>: corta el texto en <b>tokens</b> (nombres, números, operadores).</li>
+    <li class="frag"><span class="dep">Sintáctico</span>: arma un <b>árbol</b> según la gramática y la precedencia.</li>
+    <li class="frag"><span class="vio">Semántico</span>: revisa tipos y que las variables existan.</li>
+    <li class="frag"><span class="ok">Optimización</span>: simplifica (p. ej. <code>2*3</code> → <code>6</code>).</li>
+    <li class="frag"><span class="acc">Generación</span>: produce instrucciones de máquina y las enlaza.</li>
+  </ol>
+  <p class="frag soft">Python hace las tres primeras cuando generas el bytecode.</p>
+</section>
+
+<section class="slide" id="s-ast">
+  <h2>Escríbelo: léxico y árbol sintáctico</h2>
+  <div class="ctrl" style="font-size:26px"><input id="ast-in" class="inp" style="width:100%;font-family:monospace" value="imc = peso / estatura ** 2"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;min-height:46px" id="ast-tok"></div>
+  <div class="row">
+    <div class="col" style="flex:2"><svg id="sv-ast" viewBox="0 0 1000 420" width="1000" height="420"></svg></div>
+    <div class="col card"><p class="mini">Prueba:<br><code>(a + b) * c</code><br><code>a + b * c</code><br><code>2 ** 3 ** 2</code><br><code>x = 3 +</code></p><p class="mini" id="ast-msg"></p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.1 Errores</div>
+  <h2>¿Cuándo aparece el error?</h2>
+  <div class="row">
+    <div class="col"><p class="lbl">C++: el compilador se niega</p><pre class="py cpp sm">
+int edad = 20;
+string msg = "Edad: " + edad * 1.5;
+// error: invalid operands ... al compilar</pre>
+      <p class="mini">No hay ejecutable hasta que lo corrijas.</p></div>
+    <div class="col"><p class="lbl">Python: falla al llegar a esa línea</p><pre class="py sm">
+print("Inicio")
+edad = 20
+if edad > 65:
+    print("Edad: " + edad)   # TypeError
+print("Fin")</pre>
+      <p class="mini">Con 20 corre «bien»: el error <span class="acc">se esconde</span> hasta que alguien tenga 70.</p></div>
+  </div>
+  <p class="frag">Por eso en Python <b>probar cada rama</b> es obligatorio: lo harás con <code>assert</code>.</p>
+</section>
+
+<section class="slide" id="s-race">
+  <h2>Muévelo: ¿cuándo conviene compilar?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-race" width="880" height="500"></canvas></div>
+    <div class="col card" style="gap:16px;justify-content:center">
+      <div class="ctrl">Compilar <input id="rc-c" type="range" min="1" max="20" value="3"><b id="rc-cv"></b></div>
+      <div class="ctrl">Correr C++ <input id="rc-tc" type="range" min="1" max="20" value="1"><b id="rc-tcv"></b></div>
+      <div class="ctrl">Correr Python <input id="rc-ti" type="range" min="5" max="60" value="25"><b id="rc-tiv"></b></div>
+      <p class="mini">Empate en <b id="rc-n" class="dep"></b> ejecuciones.</p>
+      <p class="mini soft">$T_c = C + n\,t_c$ &nbsp; $T_i = n\,t_i$</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿Desde cuántas ejecuciones gana el compilado?</h2>
+  <p>Compilar: $C = 3$ s · correr C++: $t_c = 0.01$ s · correr Python: $t_i = 0.25$ s.</p>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+    <li class="frag">Igualamos: $3 + 0.01n = 0.25n$</li>
+    <li class="frag">$3 = 0.24n \Rightarrow n = 12.5$</li>
+    <li class="frag">Desde la ejecución <span class="dep">13</span>, el compilado gana.</li>
+    <li class="frag">Un firmware corre millones de veces: siempre se compila.</li>
+  </ol>
+</section>
+
+<!-- tiempo: 15 min · 2.2 Uso de lenguajes -->
+<section class="slide">
+  <div class="kicker">2.2 Uso de lenguajes</div>
+  <h2>Cinco preguntas para elegir lenguaje</h2>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+    <li class="frag">¿Dónde corre? Microcontrolador → C/C++; PC o nube → casi cualquiera.</li>
+    <li class="frag">¿Necesita tiempo real? Sí → compilado.</li>
+    <li class="frag">¿Qué bibliotecas hay? Señales e IA → Python.</li>
+    <li class="frag">¿Quién lo mantendrá? El lenguaje que conoce el equipo.</li>
+    <li class="frag">¿Debe certificarse? Herramientas validadas y pruebas.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.2 Uso de lenguajes</div>
+  <h2>Un monitor biomédico usa varios a la vez</h2>
+  <table>
+    <tr><th>Parte</th><th>Lenguaje</th><th>Traductor</th></tr>
+    <tr class="frag"><td>Lectura del sensor en la ESP32</td><td class="dep">C++ (Arduino)</td><td>compilador g++ para Xtensa</td></tr>
+    <tr class="frag"><td>Recepción y gráfica en la PC</td><td class="ok">Python</td><td>intérprete CPython</td></tr>
+    <tr class="frag"><td>Base de datos de lecturas</td><td class="acc">SQL</td><td>motor SQLite</td></tr>
+    <tr class="frag"><td>Página de resultados</td><td class="ind">HTML + JavaScript</td><td>navegador (compilación JIT)</td></tr>
+  </table>
+  <p class="frag">Es el proyecto del 3er parcial: lo construirás pieza por pieza.</p>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · traductores</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Compilar 5 s, C++ 0.02 s, Python 0.3 s. ¿Empate? <span class="reveal" data-a="5/(0.3 − 0.02) = 17.9 → desde 18 ejecuciones">ver</span></li>
+    <li>¿Qué fase detecta <code>x = 3 +</code>? <span class="reveal" data-a="Sintáctica: falta un operando">ver</span></li>
+    <li>Árbol de <code>a + b * c</code>: ¿qué operación queda en la raíz? <span class="reveal" data-a="+ (la multiplicación se hace primero, más abajo)">ver</span></li>
+    <li>¿<code>2 ** 3 ** 2</code> vale 64 o 512? <span class="reveal" data-a="512: ** asocia por la derecha, 3**2 = 9 primero">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás de la clase</h2>
+  <ul>
+    <li>Mapa conceptual: compilador, intérprete, bytecode, fases.</li>
+    <li>Árboles sintácticos de 4 expresiones.</li>
+    <li>Punto de empate entre compilado e interpretado.</li>
+    <li>Elegir lenguaje para 4 sistemas biomédicos y justificar.</li>
+  </ul>
+</section>
+
+<!-- ===================== TALLER 3 h ===================== -->
+<!-- tiempo: 50 min · Funciones -->
+<section class="slide">
+  <div class="kicker">Taller · Funciones</div>
+  <h2>Una función es una receta con nombre</h2>
+  <div class="row">
+    <div class="col"><pre class="py">
+def imc(peso, estatura):
+    """Índice de masa corporal."""
+    return peso / estatura ** 2
+
+v = imc(58, 1.60)
+print(f"{v:.1f}")
+print(round(imc(72, 1.68), 1))</pre>
+      <pre class="out frag">
+22.7
+25.5</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>def</code> define; los <b>parámetros</b> van entre paréntesis.</li>
+      <li class="frag"><code>return</code> devuelve el resultado y termina la función.</li>
+      <li class="frag">Al llamarla, los <b>argumentos</b> ocupan los parámetros.</li>
+      <li class="frag">Escribe una vez, usa muchas: menos errores.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Funciones</div>
+  <h2><code>print</code> no es <code>return</code></h2>
+  <div class="row">
+    <div class="col"><p class="lbl acc">Solo imprime</p><pre class="py sm">
+def doble_mal(x):
+    print(x * 2)
+
+r = doble_mal(5)
+print(r + 1)</pre>
+      <pre class="out sm frag">
+10
+TypeError: unsupported operand type(s)
+for +: 'NoneType' and 'int'</pre></div>
+    <div class="col"><p class="lbl ok">Devuelve</p><pre class="py sm">
+def doble(x):
+    return x * 2
+
+r = doble(5)
+print(r + 1)</pre>
+      <pre class="out sm frag">11</pre></div>
+  </div>
+  <p class="frag">Sin <code>return</code>, una función devuelve <code>None</code>.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Funciones</div>
+  <h2>Valores por omisión, nombres y varios resultados</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+def potencia(x, y=2):
+    return x ** y
+
+print(potencia(3))          # 9
+print(potencia(2, 10))      # 1024
+print(potencia(y=3, x=2))   # 8
+
+def extremos(lecturas):
+    return min(lecturas), max(lecturas)
+
+bajo, alto = extremos([82, 90, 77])
+print(bajo, alto)           # 77 90</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>y=2</code>: si no lo das, vale 2.</li>
+      <li class="frag">Por nombre, el orden no importa.</li>
+      <li class="frag"><code>return a, b</code> devuelve una tupla.</li>
+      <li class="frag">Se «desempaca» en dos variables.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-stack">
+  <h2>Paso a paso: la pila de llamadas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="py xs" id="cs-code"></pre>
+      <div style="display:flex;gap:14px"><button class="btn ok" id="cs-next">Siguiente ▶</button><button class="btn" id="cs-reset">Reiniciar</button></div></div>
+    <div class="col card"><h3>Pila (la de arriba está activa)</h3><div id="cs-stack" style="display:flex;flex-direction:column-reverse;gap:10px;flex:1;justify-content:flex-end"></div>
+      <pre class="out xs" id="cs-out" style="min-height:60px"></pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Alcance</div>
+  <h2>Las variables de una función son locales</h2>
+  <div class="row">
+    <div class="col"><pre class="py">
+fc = 70
+def taquicardia(fc):
+    limite = 100
+    return fc > limite
+
+print(taquicardia(120))
+print(fc)
+print(limite)</pre>
+      <pre class="out sm frag">
+True
+70
+NameError: name 'limite' is not defined</pre></div>
+    <div class="col"><ul class="mini">
+      <li>El parámetro <code>fc</code> es otra variable que la de afuera.</li>
+      <li class="frag"><code>limite</code> nace y muere dentro de la función.</li>
+      <li class="frag">Regla: entra por parámetros, sale por <code>return</code>.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · Pruebas con assert -->
+<section class="slide">
+  <div class="kicker">Taller · Pruebas</div>
+  <h2><code>assert</code>: el programa se revisa solo</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+def c_a_f(c):
+    return c * 9 / 5 + 32
+
+assert c_a_f(0) == 32
+assert c_a_f(100) == 212
+assert abs(c_a_f(37) - 98.6) &lt; 1e-9
+print("Todas las pruebas pasaron")</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Si la condición es falsa: <code>AssertionError</code>.</li>
+      <li class="frag">Prueba casos normales <b>y</b> bordes.</li>
+      <li class="frag">Con decimales no uses <code>==</code>: <code>0.1 + 0.2 == 0.3</code> es <span class="acc">False</span>.</li>
+      <li class="frag">Usa tolerancia: <code>abs(a - b) &lt; 1e-9</code> o <code>round</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Del triage de la S3 a una función probada</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="py xs">
+def triage(fc, spo2, temp, pas):
+    if spo2 &lt; 90 or fc > 130 or fc &lt; 40 or pas &lt; 90:
+        return "ROJO"
+    if spo2 &lt; 94 or fc > 100 or temp >= 38.5 or pas >= 180:
+        return "AMARILLO"
+    return "VERDE"
+
+assert triage(82, 97, 36.8, 120) == "VERDE"
+assert triage(110, 96, 37.2, 130) == "AMARILLO"
+assert triage(88, 88, 37.0, 115) == "ROJO"
+assert triage(95, 94, 38.4, 179) == "VERDE"     # bordes
+assert triage(95, 93, 38.4, 179) == "AMARILLO"  # cruza un borde</pre></div>
+    <div class="col"><ol class="steps" style="padding-left:34px;display:flex;flex-direction:column;gap:10px">
+      <li class="frag"><code>return</code> sale: ya no hace falta <code>elif</code>.</li>
+      <li class="frag">Cada <code>assert</code> es un caso de la tabla.</li>
+      <li class="frag">Los bordes atrapan <code>&lt;</code> contra <code>&lt;=</code>.</li></ol></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · funciones</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li><code>potencia(5, 0)</code> <span class="reveal" data-a="1">ver</span></li>
+    <li>¿Qué imprime <code>print(doble_mal(3))</code>? <span class="reveal" data-a="6 y luego None">ver</span></li>
+    <li>¿Pasa <code>assert 0.1 + 0.2 == 0.3</code>? <span class="reveal" data-a="No: AssertionError (0.30000000000000004)">ver</span></li>
+    <li>Escribe <code>f_a_c(f)</code>. ¿Cuánto da <code>f_a_c(98.6)</code>? <span class="reveal" data-a="(98.6 − 32) · 5/9 = 37.0">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 25 min · Blink en Tinkercad -->
+<section class="slide">
+  <div class="kicker">Taller · Arduino en Tinkercad</div>
+  <h2>Blink: el «hola mundo» del hardware</h2>
+  <div class="row">
+    <div class="col"><p class="lbl">C++ de Arduino (compilado)</p><pre class="py cpp sm">
+void setup() {
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(13, HIGH);
+  delay(500);
+  digitalWrite(13, LOW);
+  delay(500);
+}</pre></div>
+    <div class="col"><p class="lbl">Python (interpretado), solo simula</p><pre class="py sm">
+import time
+for i in range(10):
+    print("LED encendido")
+    time.sleep(0.5)
+    print("LED apagado")
+    time.sleep(0.5)</pre>
+      <ul class="mini"><li class="frag"><code>setup</code> corre una vez; <code>loop</code>, para siempre.</li><li class="frag"><code>delay</code> en ms; <code>sleep</code> en s.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Tinkercad</div>
+  <h2>Montaje en Tinkercad Circuits</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 440" width="640" height="440">
+      <g font-size="20" fill="#e9ebf2" text-anchor="middle">
+        <rect x="20" y="60" width="300" height="320" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="170" y="100" font-size="24">Arduino UNO</text>
+        <circle cx="300" cy="170" r="9" fill="#FFD166"/><text x="260" y="176">13</text>
+        <circle cx="300" cy="300" r="9" fill="#9aa0b4"/><text x="255" y="306">GND</text>
+        <path d="M309 170 H400" stroke="#FFD166" stroke-width="4" fill="none"/>
+        <rect x="400" y="155" width="90" height="30" rx="6" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="445" y="145" font-size="18">220 Ω</text>
+        <path d="M490 170 H560 V210" stroke="#FFD166" stroke-width="4" fill="none"/>
+        <polygon points="540,210 580,210 560,245" fill="#EF476F"/><line x1="540" y1="248" x2="580" y2="248" stroke="#EF476F" stroke-width="4"/><text x="610" y="235" font-size="18">LED</text>
+        <path d="M560 250 V300 H309" stroke="#9aa0b4" stroke-width="4" fill="none"/>
+        <text x="470" y="290" font-size="18" fill="#9aa0b4">cátodo (pata corta)</text>
+      </g></svg></div>
+    <div class="col"><ol class="steps mini" style="padding-left:34px;display:flex;flex-direction:column;gap:10px">
+      <li>Circuitos → Crear → arrastra Arduino UNO.</li>
+      <li>LED + resistencia 220 Ω del pin 13 a GND.</li>
+      <li>Código → Texto → pega el Blink.</li>
+      <li>«Iniciar simulación»: Tinkercad <b>compila</b> primero.</li>
+      <li>Cambia los <code>delay</code> y observa.</li></ol></div>
+  </div>
+</section>
+
+<section class="slide" id="s-blink">
+  <h2>Muévelo: los <code>delay</code> definen la señal</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-blink" width="940" height="440"></canvas></div>
+    <div class="col card" style="gap:16px;justify-content:center">
+      <div class="ctrl">HIGH <input id="bk-h" type="range" min="50" max="1000" step="50" value="500"><b id="bk-hv"></b></div>
+      <div class="ctrl">LOW <input id="bk-l" type="range" min="50" max="1000" step="50" value="500"><b id="bk-lv"></b></div>
+      <p class="mini">Periodo <b id="bk-T" class="dep"></b><br>Frecuencia <b id="bk-f" class="dep"></b><br>Ciclo útil <b id="bk-d" class="dep"></b></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · Blink</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>HIGH 200 ms, LOW 800 ms: ¿frecuencia y ciclo útil? <span class="reveal" data-a="1 Hz, 20 %">ver</span></li>
+    <li>HIGH 100, LOW 150: ¿frecuencia? <span class="reveal" data-a="T = 250 ms → 4 Hz (40 %)">ver</span></li>
+    <li>Un LED que late a 72 lpm con HIGH 100 ms. ¿LOW? <span class="reveal" data-a="60000/72 − 100 = 733 ms">ver</span></li>
+    <li>¿Por qué Tinkercad tarda un poco al iniciar la simulación? <span class="reveal" data-a="Primero compila el programa a código máquina del ATmega328P">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 70 min · Práctica P3 -->
+<section class="slide">
+  <div class="kicker">Práctica 3 · taller</div>
+  <h2>P3 · Uso de lenguajes de programación</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3><p class="mini">Escribir el mismo algoritmo en C++ y en Python, compilar y ejecutar, y comparar tiempos y proceso.</p></div>
+    <div class="col card"><h3>Material</h3><p class="mini">PC con g++ (MinGW-w64) y Python 3.12 · VS Code · cuenta de Tinkercad · repo del portafolio</p></div>
+    <div class="col card dep"><h3>Entregable</h3><p class="mini"><code>primos.cpp</code>, <code>primos.py</code>, Blink de Tinkercad (enlace) · tabla de tiempos · reporte</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P3 · Pasos y tiempos</div>
+  <h2>El plan de la práctica</h2>
+  <table>
+    <tr><th>Min</th><th>Paso</th><th>Evidencia</th></tr>
+    <tr><td class="dep">10</td><td>1. Quiz previo; verificar <code>g++ --version</code> y <code>python --version</code></td><td>captura de versiones</td></tr>
+    <tr><td class="dep">15</td><td>2. Escribir y correr <code>primos.py</code></td><td>resultado y tiempo</td></tr>
+    <tr><td class="dep">15</td><td>3. Escribir, compilar y correr <code>primos.cpp</code></td><td>ejecutable y tiempo</td></tr>
+    <tr><td class="dep">15</td><td>4. Repetir 3 veces cada uno; promedio y razón</td><td>tabla</td></tr>
+    <tr><td class="dep">15</td><td>5. Reto y commit</td><td>commit en <code>S04/</code></td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">P3 · Código base Python</div>
+  <h2>Contar primos menores que un millón</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="py xs">
+import time
+
+def es_primo(n):
+    if n &lt; 2:
+        return False
+    d = 2
+    while d * d &lt;= n:
+        if n % d == 0:
+            return False
+        d += 1
+    return True
+
+N = 1000000
+t0 = time.perf_counter()
+cuenta = 0
+for n in range(N):
+    if es_primo(n):
+        cuenta += 1
+t = time.perf_counter() - t0
+print(f"Primos menores que {N}: {cuenta}")
+print(f"Tiempo: {t:.3f} s")</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>d * d &lt;= n</code>: basta probar hasta $\sqrt{n}$.</li>
+      <li class="frag"><code>n % d == 0</code>: <code>d</code> divide a <code>n</code>.</li>
+      <li class="frag"><code>perf_counter</code>: reloj de alta resolución.</li>
+      <li class="frag">Correr: <code>python primos.py</code></li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P3 · Código base C++</div>
+  <h2>El mismo algoritmo, compilado</h2>
+  <div class="row">
+    <div class="col" style="flex:1.45"><pre class="py cpp xs">
+#include &lt;iostream>
+#include &lt;chrono>
+using namespace std;
+
+bool es_primo(int n) {
+    if (n &lt; 2) return false;
+    for (int d = 2; d * d &lt;= n; d++)
+        if (n % d == 0) return false;
+    return true;
+}
+
+int main() {
+    const int N = 1000000;
+    auto t0 = chrono::steady_clock::now();
+    int cuenta = 0;
+    for (int n = 0; n &lt; N; n++)
+        if (es_primo(n)) cuenta++;
+    double t = chrono::duration&lt;double>(
+        chrono::steady_clock::now() - t0).count();
+    cout &lt;&lt; "Primos menores que " &lt;&lt; N &lt;&lt; ": " &lt;&lt; cuenta &lt;&lt; endl;
+    cout &lt;&lt; "Tiempo: " &lt;&lt; t &lt;&lt; " s" &lt;&lt; endl;
+}</pre></div>
+    <div class="col"><pre class="sh xs">
+g++ primos.cpp -o primos
+./primos       (Windows: primos.exe)</pre>
+      <ul class="mini"><li class="frag">Tipos declarados: <code>int</code>, <code>bool</code>.</li><li class="frag">Llaves <code>{ }</code> en vez de sangría; <code>;</code> al final.</li><li class="frag"><code>main</code> es el punto de entrada.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P3 · Resultados esperados</div>
+  <h2>Mismo resultado, distinto tiempo</h2>
+  <table>
+    <tr><th>Versión</th><th>Primos &lt; 10⁶</th><th>Tiempo (laptop i7, dic-2026)</th></tr>
+    <tr><td class="ok">Python 3.12</td><td class="dep">78 498</td><td>≈ 2.2 s</td></tr>
+    <tr><td class="dep">C++ (g++, sin optimizar)</td><td class="dep">78 498</td><td>≈ 0.09 s</td></tr>
+    <tr class="frag"><td>Razón</td><td></td><td class="acc">≈ 25 veces</td></tr>
+  </table>
+  <ul class="mini">
+    <li class="frag">En el laboratorio tus tiempos serán distintos; la razón suele quedar entre 10 y 50.</li>
+    <li class="frag">Comprueba con $N = 200\,000$: deben salir <span class="dep">17 984</span> primos.</li>
+    <li class="frag">Si el conteo no coincide entre lenguajes, hay un error de algoritmo.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">P3 · Errores comunes</div>
+  <h2>Lo que más falla en esta práctica</h2>
+  <div class="row">
+    <div class="col card acc"><h3>C++</h3><ul class="mini">
+      <li><code>g++</code> no se reconoce: falta en el PATH</li><li>Falta un <code>;</code> o una llave</li><li>Correr el <code>.exe</code> viejo sin recompilar</li><li><code>d * d</code> desborda con <code>int</code> si N es enorme</li></ul></div>
+    <div class="col card dep"><h3>Python</h3><ul class="mini">
+      <li>Sangría mezclada (tabuladores y espacios)</li><li>Usar <code>time.time</code> con tiempos muy cortos</li><li>Dejar <code>print</code> dentro del ciclo: lo vuelve lentísimo</li><li>Comparar tiempos con otros programas abiertos</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P3 · Reto final</div>
+  <h2>¿Dónde está el tiempo?</h2>
+  <ul>
+    <li>Compila con <code>g++ -O2</code>: ¿mejora? Anota el tiempo.</li>
+    <li>Mide Python con $N$ = 10⁵, 2·10⁵, 5·10⁵ y 10⁶. ¿El tiempo crece en proporción?</li>
+    <li>En Tinkercad: haz que el LED parpadee el número de primos menores que 20 (8 destellos) y pause 2 s.</li>
+    <li class="frag">Reporte: tabla de tiempos, gráfica tiempo contra N, y cuándo elegirías cada lenguaje.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 10 min · Cierre -->
+<section class="slide">
+  <div class="kicker">Entregable del taller</div>
+  <h2>Funciones con pruebas <code>assert</code></h2>
+  <div class="row">
+    <div class="col"><ul class="mini">
+      <li><code>S04/salud.py</code> con 4 funciones: <code>imc</code>, <code>c_a_f</code>, <code>f_a_c</code>, <code>triage</code>.</li>
+      <li>Al menos 3 <code>assert</code> por función, incluidos bordes.</li>
+      <li>Al final: <code>print("Todas las pruebas pasaron")</code>.</li></ul></div>
+    <div class="col"><p class="lbl">Salida esperada</p><pre class="out">Todas las pruebas pasaron</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás del taller</h2>
+  <ul>
+    <li>Escribir 4 funciones con sus pruebas.</li>
+    <li>Distinguir <code>print</code> de <code>return</code> en 3 programas.</li>
+    <li>Periodo, frecuencia y ciclo útil de 3 Blink.</li>
+    <li>Tabla de tiempos C++ contra Python de tu práctica.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Compilador: traduce una vez, corre rápido; intérprete: corre de inmediato.</li>
+    <li class="frag">Léxico → sintáctico → semántico → optimización → código.</li>
+    <li class="frag">Una función recibe parámetros y <b>devuelve</b> con <code>return</code>.</li>
+    <li class="frag"><code>assert</code> convierte tus casos de prueba en código.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> ambiente de programación y tipos de datos: listas, diccionarios, tuplas, conjuntos y archivos CSV.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// --- Léxico y árbol sintáctico
+(function(){
+  function lex(s){const re=/\s*(?:(\d+\.?\d*)|([A-Za-z_]\w*)|(\*\*|\/\/|[-+*\/%=()]))/y;const t=[];let m;re.lastIndex=0;
+    while(re.lastIndex<s.length){if(/^\s*$/.test(s.slice(re.lastIndex)))break;const p=re.lastIndex;m=re.exec(s);if(!m)throw `Error léxico: carácter inesperado «${s.slice(p).trim()[0]}»`;
+      t.push(m[1]?{k:'número',v:m[1]}:m[2]?{k:'nombre',v:m[2]}:{k:m[3]==='='?'asignación':'operador',v:m[3]});}return t;}
+  function parse(t){let i=0;const pk=()=>t[i]&&t[i].v,nx=()=>t[i++];
+    const need=()=>{if(i>=t.length)throw 'Error sintáctico: la expresión termina antes de tiempo';};
+    function atom(){need();const x=nx();if(x.v==='('){const e=expr();if(pk()!==')')throw 'Error sintáctico: falta «)»';nx();return e;}
+      if(x.k==='número'||x.k==='nombre')return{v:x.v,c:[],k:x.k};throw `Error sintáctico: no se esperaba «${x.v}»`;}
+    function power(){const a=atom();if(pk()==='**'){nx();return{v:'**',c:[a,factor()],k:'op'};}return a;}
+    function factor(){if(pk()==='-'){nx();return{v:'−',c:[factor()],k:'op'};}return power();}
+    function term(){let a=factor();while(['*','/','//','%'].includes(pk())){const o=nx().v;a={v:o,c:[a,factor()],k:'op'};}return a;}
+    function expr(){let a=term();while(['+','-'].includes(pk())){const o=nx().v;a={v:o,c:[a,term()],k:'op'};}return a;}
+    let root;if(t.length>1&&t[0].k==='nombre'&&t[1].v==='='){i=2;root={v:'=',c:[{v:t[0].v,c:[],k:'nombre'},expr()],k:'asig'};}else root=expr();
+    if(i<t.length)throw `Error sintáctico: sobra «${t[i].v}»`;return root;}
+  const col={número:C.dep,nombre:C.ind,operador:C.vio,asignación:C.ok};
+  function upd(){
+    const s=$('ast-in').value,sv=$('sv-ast');sv.innerHTML='';$('ast-msg').textContent='';$('ast-msg').className='mini';
+    let t;try{t=lex(s);}catch(e){$('ast-tok').innerHTML='';$('ast-msg').textContent=e;$('ast-msg').className='mini acc';return;}
+    $('ast-tok').innerHTML=t.map(x=>`<span style="font-family:monospace;font-size:24px;padding:4px 12px;border-radius:10px;border:2px solid ${col[x.k]}">${esc(x.v)} <span style="font-size:15px;color:${C.soft}">${x.k}</span></span>`).join('');
+    let r;try{r=parse(t);}catch(e){$('ast-msg').textContent=e;$('ast-msg').className='mini acc';return;}
+    let leaf=0,depth=0,ord=0;
+    (function lay(n,d){depth=Math.max(depth,d);n.d=d;if(!n.c.length){n.x=leaf++;return;}n.c.forEach(c=>lay(c,d+1));n.x=n.c.reduce((a,c)=>a+c.x,0)/n.c.length;})(r,0);
+    (function post(n){n.c.forEach(post);if(n.k==='op'||n.k==='asig')n.o=++ord;})(r);
+    const W=1000,H=420,X=x=>leaf<=1?W/2:50+x*(W-100)/(leaf-1),Y=d=>40+d*Math.min(90,(H-80)/Math.max(1,depth));
+    let s2='';(function edges(n){n.c.forEach(c=>{s2+=`<line x1="${X(n.x)}" y1="${Y(n.d)}" x2="${X(c.x)}" y2="${Y(c.d)}" stroke="#9aa0b4" stroke-width="3"/>`;edges(c);});})(r);
+    (function nodes(n){const c=n.k==='op'?C.vio:n.k==='asig'?C.ok:n.k==='número'?C.dep:C.ind;
+      s2+=`<circle cx="${X(n.x)}" cy="${Y(n.d)}" r="30" fill="#1c1f2b" stroke="${c}" stroke-width="3"/><text x="${X(n.x)}" y="${Y(n.d)+8}" fill="#e9ebf2" font-size="${n.v.length>4?16:22}" text-anchor="middle" font-family="monospace">${esc(n.v.slice(0,8))}</text>`;
+      if(n.o)s2+=`<circle cx="${X(n.x)+30}" cy="${Y(n.d)-26}" r="13" fill="${C.dep}"/><text x="${X(n.x)+30}" y="${Y(n.d)-20}" font-size="16" text-anchor="middle" fill="#14161f">${n.o}</text>`;
+      n.c.forEach(nodes);})(r);
+    sv.innerHTML=s2;$('ast-msg').innerHTML='<span class="dep">●</span> número = orden en que se evalúa cada operación.';
+  }
+  $('ast-in').addEventListener('input',upd);upd();
+})();
+
+// --- Carrera compilado contra interpretado
+(function(){
+  const cv=$('cv-race'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=70;
+  function upd(){
+    const Cc=+$('rc-c').value,tc=$('rc-tc').value/100,ti=$('rc-ti').value/100;
+    $('rc-cv').textContent=Cc+' s';$('rc-tcv').textContent=tc.toFixed(2)+' s';$('rc-tiv').textContent=ti.toFixed(2)+' s';
+    const ns=ti>tc?Cc/(ti-tc):Infinity;$('rc-n').textContent=isFinite(ns)?ns.toFixed(1)+' → desde '+(Math.floor(ns)+1):'nunca';
+    const N=Math.max(20,isFinite(ns)?Math.ceil(ns*1.8):40),T=Math.max(Cc+N*tc,N*ti)*1.05;
+    const X=n=>m+n/N*(W-1.4*m),Y=t=>H-m-t/T*(H-1.6*m);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(m,m/2);g.lineTo(m,H-m);g.lineTo(W-m/3,H-m);g.stroke();
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.textAlign='right';g.fillText('ejecuciones n',W-20,H-m+36);g.textAlign='left';g.fillText('tiempo total (s)',m+8,m/2+8);
+    g.textAlign='center';for(let k=0;k<=4;k++){const n=Math.round(N*k/4);g.fillText(n,X(n),H-m+24);}
+    g.textAlign='right';for(let k=0;k<=4;k++){const t=T*k/4;g.fillText(t.toFixed(t<10?1:0),m-8,Y(t)+6);}
+    g.lineWidth=4;g.strokeStyle=C.dep;g.beginPath();g.moveTo(X(0),Y(Cc));g.lineTo(X(N),Y(Cc+N*tc));g.stroke();
+    g.strokeStyle=C.ind;g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(N),Y(N*ti));g.stroke();
+    g.textAlign='left';g.fillStyle=C.dep;g.fillText('compilado',X(N)-110,Y(Cc+N*tc)+(Cc+N*tc>N*ti?-12:26));
+    g.fillStyle=C.ind;g.fillText('interpretado',X(N)-130,Y(N*ti)+(N*ti>=Cc+N*tc?-12:26));
+    if(isFinite(ns)){g.fillStyle=C.ok;g.beginPath();g.arc(X(ns),Y(ns*ti),9,0,7);g.fill();}
+  }
+  ['rc-c','rc-tc','rc-ti'].forEach(i=>$(i).addEventListener('input',upd));upd();
+})();
+
+// --- Pila de llamadas
+(function(){
+  const L=['def imc(peso, estatura):','    return peso / estatura ** 2','','def clasificar(v):','    if v < 18.5:','        return "bajo"','    elif v < 25:','        return "normal"','    return "alto"','','def reporte(nombre, peso, est):','    v = imc(peso, est)','    c = clasificar(v)','    return f"{nombre}: {v:.1f} {c}"','','print(reporte("Ana", 58, 1.60))'];
+  const G={n:'global',v:'imc, clasificar, reporte = funciones'};
+  const R0={n:'reporte',v:"nombre='Ana' peso=58 est=1.6"},V="v=22.656249999999996";
+  const S=[[15,[G],'Se definieron 3 funciones. Se llama a reporte.'],
+    [11,[G,R0],'reporte recibe sus argumentos y llama a imc.'],
+    [1,[G,R0,{n:'imc',v:'peso=58 estatura=1.6'}],'imc calcula 58 / 1.6**2.'],
+    [12,[G,{n:'reporte',v:R0.v+' '+V}],'imc devolvió 22.656… y desapareció de la pila.'],
+    [4,[G,{n:'reporte',v:R0.v+' '+V},{n:'clasificar',v:V}],'clasificar: ¿v < 18.5? False'],
+    [6,[G,{n:'reporte',v:R0.v+' '+V},{n:'clasificar',v:V}],'¿v < 25? True'],
+    [7,[G,{n:'reporte',v:R0.v+' '+V},{n:'clasificar',v:V}],'return "normal"'],
+    [13,[G,{n:'reporte',v:R0.v+' '+V+" c='normal'"}],'reporte arma el texto con f-string.'],
+    [15,[G],"reporte devolvió 'Ana: 22.7 normal'; print lo muestra."]];
+  let k=0;
+  function draw(){const [ln,st,msg]=S[k];
+    $('cs-code').innerHTML=L.map((l,i)=>`<span class="${i===ln?'hl-line':''}">${hlPy(l)||' '}</span>`).join('\n');
+    $('cs-stack').innerHTML=st.map((f,i)=>`<div style="border:2px solid ${i===st.length-1?C.dep:C.line};border-radius:12px;padding:8px 14px;background:#14161f"><div style="font-size:22px;font-weight:700;color:${i===st.length-1?C.dep:C.soft}">${f.n}</div><div style="font-family:monospace;font-size:18px;color:${C.txt}">${esc(f.v)}</div></div>`).join('');
+    $('cs-out').textContent=msg+(k===S.length-1?'\n>>> Ana: 22.7 normal':'');}
+  $('cs-next').onclick=()=>{if(k<S.length-1){k++;draw();}};$('cs-reset').onclick=()=>{k=0;draw();};draw();
+})();
+
+// --- Blink
+(function(){
+  const cv=$('cv-blink'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let t0=performance.now();
+  function upd(){const h=+$('bk-h').value,l=+$('bk-l').value,T=h+l;
+    $('bk-hv').textContent=h+' ms';$('bk-lv').textContent=l+' ms';$('bk-T').textContent=T+' ms';
+    $('bk-f').textContent=(1000/T).toFixed(2)+' Hz';$('bk-d').textContent=(100*h/T).toFixed(0)+' %';}
+  function frame(now){
+    const h=+$('bk-h').value,l=+$('bk-l').value,T=h+l,t=(now-t0)%3000,on=((now-t0)%T)<h;
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    g.fillStyle=on?C.acc:'#3a1d27';g.beginPath();g.arc(110,140,60,0,7);g.fill();if(on){g.fillStyle=C.acc+'44';g.beginPath();g.arc(110,140,90,0,7);g.fill();}
+    g.fillStyle=C.soft;g.font='22px Inter,sans-serif';g.textAlign='center';g.fillText('pin 13',110,240);
+    const x0=270,x1=W-30,yH=110,yL=320,X=ms=>x0+ms/3000*(x1-x0);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let s=0;s<=3000;s+=500){g.beginPath();g.moveTo(X(s),80);g.lineTo(X(s),yL+10);g.stroke();g.fillStyle=C.soft;g.font='17px Inter,sans-serif';g.fillText((s/1000)+' s',X(s),yL+40);}
+    g.fillText('5 V',x0-30,yH+6);g.fillText('0 V',x0-30,yL+6);
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();let y=yH;g.moveTo(X(0),y);
+    for(let s=0;s<3000;s+=T){g.lineTo(X(s),yH);g.lineTo(X(Math.min(s+h,3000)),yH);if(s+h<3000){g.lineTo(X(s+h),yL);g.lineTo(X(Math.min(s+T,3000)),yL);}}
+    g.stroke();g.strokeStyle=C.ok;g.lineWidth=2;g.beginPath();g.moveTo(X(t),80);g.lineTo(X(t),yL+10);g.stroke();
+    if(T<=3000){g.strokeStyle=C.ind;g.lineWidth=2;g.beginPath();g.moveTo(X(0),370);g.lineTo(X(T),370);g.stroke();g.fillStyle=C.ind;g.fillText('T = '+T+' ms',X(T/2),400);}
+    requestAnimationFrame(frame);
+  }
+  ['bk-h','bk-l'].forEach(i=>$(i).addEventListener('input',upd));upd();requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 6 · Formular, identificar, validar, simular</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:19px;line-height:1.42;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
+.ilus{display:inline-block;font-size:19px;font-weight:700;color:#B392F0;border:2px solid #B392F0;border-radius:999px;padding:1px 12px;margin-left:12px;letter-spacing:0;text-transform:none;vertical-align:middle;line-height:1.3}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 6">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 6 · Unidad 2</div>
+  <h1>¿Qué parámetro <span class="dep">manda</span>?<br>Sensibilidad y validación</h1>
+  <div class="line"></div>
+  <h3>2.4 Formulación · 2.5 Identificación · 2.6 Validación · 2.7 Simulación del modelo</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Formular: decisiones y parsimonia</li><li>Identificar: estimar con precisión</li><li>Validar: el sobreajuste engaña</li><li>Simular: sensibilidad $\partial G/\partial p$</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>P6</b> Bergman con estrés (cortisol)</li><li>Diagrama de tornado</li><li>Mapa mental + repaso para el examen</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Derivar $\partial G/\partial p$ de un 1er orden</li><li>Leer un tornado</li><li>Coeficiente de variación</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana</div>
+  <h2>Tras la cirugía, la glucosa de don Ramón no baja</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>El estrés quirúrgico sube el <b>cortisol</b>:</p>
+      <ul><li class="frag">el hígado libera más glucosa;</li><li class="frag">los tejidos responden menos a la insulina.</li></ul>
+      <p class="frag">Además ya tenía resistencia a la insulina (DM2).</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Pregunta del equipo médico</h3>
+      <p>¿Qué pesa más en su glucosa a las 2 h: el <b>cortisol doble</b> o la <b>sensibilidad a la mitad</b>?</p>
+      <p class="ok">Un análisis de sensibilidad lo responde.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">2.4 Formulación del modelo</div>
+  <h2>Formular es decidir y escribir esas decisiones</h2>
+  <table style="font-size:25px">
+    <tr><th>Decisión</th><th>Opción simple</th><th>Opción compleja</th></tr>
+    <tr class="frag"><td>Espacio</td><td>concentrado (compartimentos)</td><td>distribuido (EDP)</td></tr>
+    <tr class="frag"><td>Forma</td><td>lineal</td><td>no lineal</td></tr>
+    <tr class="frag"><td>Tiempo</td><td>invariante</td><td>variable (ritmo, fármaco)</td></tr>
+    <tr class="frag"><td>Azar</td><td>determinista</td><td>estocástico</td></tr>
+  </table>
+  <p class="frag"><b class="ok">Parsimonia</b>: la opción simple, salvo que los datos o la pregunta exijan la compleja.</p>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">2.4 Formulación · el modelo mínimo de Bergman</div>
+  <h2>La insulina actúa desde un compartimento «remoto»</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\frac{dG}{dt}=-(S_G+X)\,G+S_G\,G_b$$</p>
+      <p>$$\frac{dX}{dt}=-p_2\,X+p_2\,S_I\,(I-I_b)$$</p>
+      <ul style="font-size:25px"><li class="frag">$S_G$: la glucosa se baja a sí misma</li><li class="frag">$X$: efecto de la insulina, con retraso $1/p_2$</li><li class="frag">$S_I$: <b class="dep">sensibilidad a la insulina</b></li><li class="frag">$I(t)$ medida: es una <b>entrada</b> conocida</li></ul>
+    </div>
+    <div class="col card frag">
+      <h3>Por qué es «mínimo»</h3>
+      <p style="font-size:25px">3 parámetros, 2 estados. Es lo menos que explica una IVGTT y aún se puede identificar con ~13 muestras.</p>
+      <p class="soft" style="font-size:22px">Es <b>no lineal</b>: el término $X\cdot G$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">2.5 Identificación del modelo</div>
+  <h2>Identificar responde dos preguntas</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">¿Se puede?</span>
+      <p>¿Los datos determinan <b>un solo</b> valor de cada parámetro?</p>
+      <p class="soft" style="font-size:24px">Identificabilidad: Unidad 5.</p></div>
+    <div class="col card dep"><span class="tag dep">¿Cuánto vale y con qué precisión?</span>
+      <p>Estimación: mínimos cuadrados (S5).</p>
+      <p>Precisión: $\text{CV}=\dfrac{\text{EE}}{\hat p}\times100\,\%$</p>
+      <p class="soft" style="font-size:24px">CV &lt; 20 %: aceptable · CV &gt; 50 %: el dato casi no lo determina.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · precisión</div>
+  <h2>IVGTT de 13 muestras con ruido de ±3 mg/dL</h2>
+  <table style="font-size:26px">
+    <tr><th>Parámetro</th><th>Real</th><th>Estimado ± EE</th><th>CV</th></tr>
+    <tr class="frag"><td>$S_G$ (min⁻¹)</td><td>0.025</td><td>0.0246 ± 0.0016</td><td class="ok">6.5 %</td></tr>
+    <tr class="frag"><td>$S_I$ (10⁻⁴ min⁻¹ por μU/mL)</td><td>5.0</td><td>4.92 ± 0.49</td><td class="ok">10.0 %</td></tr>
+    <tr class="frag"><td>$p_2$ (min⁻¹)</td><td>0.025</td><td>0.0257 ± 0.0050</td><td class="dep">19.5 %</td></tr>
+  </table>
+  <p class="frag">$p_2$ es el menos preciso: solo se «ve» por el <b>retraso</b> de la insulina.</p>
+  <p class="frag soft">Cálculo: $\text{CV}(p_2)=0.0050/0.0257\times100=19.5\,\%$.</p>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">2.6 Validación del modelo</div>
+  <h2>Validar es juntar evidencia, no un solo número</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag"><b>Plausibilidad</b>: ¿parámetros con sentido fisiológico?</li>
+        <li class="frag"><b>Residuos</b>: ¿ruido sin forma?</li>
+        <li class="frag"><b>Precisión</b>: ¿CV razonables?</li>
+        <li class="frag"><b>Predicción</b>: ¿acierta en datos nuevos?</li>
+        <li class="frag"><b>Parsimonia</b>: ¿sobra algún parámetro?</li></ul>
+    </div>
+    <div class="col card acc frag">
+      <h3>La trampa</h3>
+      <p>Más parámetros <b>siempre</b> bajan la RSS de ajuste.</p>
+      <p>Pero el error con datos nuevos <b class="acc">vuelve a subir</b>: sobreajuste.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide" id="s-of">
+  <h2>Muévelo: el sobreajuste en vivo</h2>
+  <div class="row">
+    <div class="col card" style="flex:2;align-items:center"><canvas id="cv-of" width="960" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">grado <input id="of-d" type="range" min="0" max="8" value="1"><b id="of-dv"></b></div>
+      <p style="font-size:24px"><span class="ind">●</span> ajuste (9) · <span class="ok">■</span> validación (8)</p>
+      <p style="font-size:24px">RMSE ajuste <b class="ind" id="of-t"></b><br>RMSE validación <b class="ok" id="of-v"></b></p>
+      <canvas id="cv-of2" width="320" height="170"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">2.7 Simulación del modelo · sensibilidad</div>
+  <h2>Sensibilidad: cuánto cambia la salida si muevo un parámetro</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">Absoluta: $\;s_p(t)=\dfrac{\partial G(t)}{\partial p}$</p>
+      <p class="frag">Relativa (sin unidades): $\;\bar s_p(t)=\dfrac{p}{G}\,\dfrac{\partial G}{\partial p}$</p>
+      <p class="frag">Práctica: cambia $p$ ±10 % y mide $\Delta G$.</p>
+      <p class="frag"><b class="dep">Tornado</b>: barras de $\Delta G$ ordenadas de mayor a menor.</p>
+    </div>
+    <div class="col card ok frag">
+      <h3>Para qué sirve</h3>
+      <ul style="font-size:25px"><li>Saber qué parámetro <b>medir bien</b></li><li>Saber <b>cuándo</b> muestrear</li><li>Elegir la <b>terapia</b> con más efecto</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · sensibilidad de un 1er orden</div>
+  <h2>¿Cuándo importa más $K_G$?</h2>
+  <p class="soft">$G(t)=G_b+\Delta G_0\,e^{-K_G t}$, con $\Delta G_0=200$ mg/dL, $K_G=0.02$ min⁻¹.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> Derivo: $\dfrac{\partial G}{\partial K_G}=-t\,\Delta G_0\,e^{-K_G t}$</p>
+      <p class="frag"><b>2.</b> Máximo en $t=1/K_G=$ <b class="dep">50 min</b> (deriva e iguala a 0)</p>
+      <p class="frag"><b>3.</b> En $t=50$: $-50\cdot200\cdot e^{-1}=$ <b class="dep">−3679</b> mg/dL por min⁻¹</p>
+    </div>
+    <div class="col">
+      <p class="frag"><b>4.</b> $K_G$ +10 % (0.002): $\Delta G\approx-3679\cdot0.002=$ <b class="dep">−7.4</b> mg/dL</p>
+      <p class="frag">Exacto: $200(e^{-1.1}-e^{-1})=$ <b class="ok">−7.0</b> mg/dL ✓</p>
+      <p class="frag ok">Para estimar $K_G$, muestrea cerca de $t=\tau$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide" id="s-sens">
+  <h2>Muévelo: la sensibilidad cambia con el tiempo</h2>
+  <div class="row">
+    <div class="col card" style="flex:2;align-items:center"><canvas id="cv-sens" width="960" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$K_G$ <input id="sn-k" type="range" min="0.005" max="0.05" step="0.001" value="0.02"><b id="sn-kv"></b></div>
+      <div class="ctrl">cambio <input id="sn-p" type="range" min="5" max="30" value="10"><b id="sn-pv"></b></div>
+      <p style="font-size:23px">Mayor efecto en <b class="dep" id="sn-tm"></b><br>$\Delta G$ ahí <b class="acc" id="sn-dg"></b></p>
+      <p class="soft" style="font-size:20px">Banda: $K_G$ ± cambio. Abajo: $\partial G/\partial K_G$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>$\hat p=0.08$ con EE = 0.02. ¿CV? ¿Bien determinado? <span class="reveal" data-a="25 %: regular, mejorar el muestreo">ver</span></li>
+    <li>Con $K_G=0.01$ min⁻¹, ¿cuándo es máxima la sensibilidad a $K_G$? <span class="reveal" data-a="t = 1/K_G = 100 min">ver</span></li>
+    <li>Grado 2: RMSE 0.11 / 0.10; grado 7: 0.002 / 0.23. ¿Cuál eliges? <span class="reveal" data-a="Grado 2: predice mejor; el 7 sobreajusta">ver</span></li>
+    <li>Tornado a 2 h: $\beta$ ±10 % → ±0.5; $S_G$ ±10 % → +2.0 / −1.4 mg/dL. ¿Qué medirías mejor? <span class="reveal" data-a="S_G: mueve más la glucosa a esa hora">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>Derivar $\partial G/\partial p$ de un 1er orden y su máximo</li><li>Aproximar $\Delta G$ con la derivada</li><li>CV de parámetros estimados</li><li>Leer y ordenar un tornado</li><li>Elegir modelo: ajuste contra validación</li></ul></div>
+    <div class="col card ind"><p style="font-size:26px"><b>Examen 1 (semana 7):</b> Unidades 1 y 2. Teórico (1 h) + desempeño en Colab (1 h).</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P6 ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 6 · 2 h 30</div>
+  <h2>P6 · Identificación, sensibilidad y validación: glucosa, insulina y cortisol</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: Bergman con estrés (cortisol) y tornado</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Identificar $S_G$, $S_I$, $p_2$ de una IVGTT, hacer análisis de sensibilidad (tornado), validar en otro escenario y ajustar la insulina en estrés.</p></div>
+    <div class="col card dep"><h3>POE · predice</h3>
+      <p style="font-size:27px">A las 2 h, ¿qué sube más la glucosa: <b>duplicar el cortisol</b> o <b>bajar $S_I$ a la mitad</b>?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P6 · Concepto: el cortisol en el modelo<span class="ilus">valores ilustrativos</span></div>
+  <h2>Dos efectos del cortisol $C_o$ (1 = normal)</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\frac{dG}{dt}=-(S_G+X)G+S_G G_b+\beta\,(C_o-1)$$</p>
+      <p>$$\frac{dX}{dt}=-p_2X+p_2\,\frac{S_I}{1+\alpha(C_o-1)}\,(I-I_b)$$</p>
+      <p class="soft" style="font-size:22px">$\beta=0.3$ mg/dL por min (hígado) · $\alpha=0.5$ (resistencia) · $I=I_b+90e^{-0.08t}$ μU/mL</p>
+    </div>
+    <div class="col card dep">
+      <h3>Cómo se lee un tornado</h3>
+      <svg viewBox="0 0 560 230" width="560" height="230"><g font-size="20" fill="#e9ebf2">
+        <line x1="280" y1="10" x2="280" y2="220" stroke="#9aa0b4" stroke-width="2"/>
+        <rect x="150" y="25" width="130" height="34" fill="#EF476F"/><rect x="280" y="25" width="120" height="34" fill="#4CC9F0"/><text x="20" y="48">S_G</text>
+        <rect x="210" y="80" width="70" height="34" fill="#EF476F"/><rect x="280" y="80" width="68" height="34" fill="#4CC9F0"/><text x="20" y="103">S_I</text>
+        <rect x="250" y="135" width="30" height="34" fill="#EF476F"/><rect x="280" y="135" width="30" height="34" fill="#4CC9F0"/><text x="20" y="158">β</text>
+        <text x="130" y="205" font-size="17" fill="#9aa0b4">−10 % / +10 % del parámetro → ΔG</text></g></svg>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide" id="s-tor">
+  <h2>Muévelo: Bergman con cortisol y su tornado<span class="ilus">valores ilustrativos</span></h2>
+  <div class="row">
+    <div class="col card" style="flex:2.2;align-items:center"><canvas id="cv-tor" width="1040" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">cortisol <input id="tr-c" type="range" min="1" max="3" step="0.1" value="1.5"><b id="tr-cv"></b></div>
+      <div class="ctrl">$S_I$ <input id="tr-s" type="range" min="1" max="8" step="0.1" value="5"><b id="tr-sv"></b></div>
+      <div class="ctrl">hora <input id="tr-t" type="range" min="10" max="180" step="5" value="120"><b id="tr-tv"></b></div>
+      <p style="font-size:23px">$G$ en esa hora <b class="dep" id="tr-g"></b></p>
+      <p class="soft" style="font-size:19px">$S_I$ en 10⁻⁴ min⁻¹ por μU/mL. Tornado: ±10 %.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P6 · Concepto: los datos de la IVGTT</div>
+  <h2>13 muestras sintéticas con ruido de ±3 mg/dL</h2>
+  <table style="font-size:22px">
+    <tr><th>$t$ (min)</th><td>2</td><td>4</td><td>6</td><td>8</td><td>10</td><td>15</td><td>20</td><td>30</td><td>40</td><td>60</td><td>90</td><td>120</td><td>180</td></tr>
+    <tr><th>$G$ (mg/dL)</th><td>290.2</td><td>280.3</td><td>267.4</td><td>251.1</td><td>246.6</td><td>219.1</td><td>193.3</td><td>160.8</td><td>135.5</td><td>107.7</td><td>91.8</td><td>89.7</td><td>86.2</td></tr>
+  </table>
+  <div class="row">
+    <div class="col card"><p style="font-size:25px">Generados con $S_G=0.025$, $S_I=5$, $p_2=0.025$ y $G(0)=300$. Tú no los conoces: ¡estímalos!</p></div>
+    <div class="col card ok"><p style="font-size:25px"><b>Validación:</b> otra prueba con una inyección extra de insulina a los 20 min (IVGTT modificada).</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P6 · Código base en Colab</div>
+  <h2><code>solve_ivp</code> dentro de <code>curve_fit</code></h2>
+  <div class="row">
+<pre class="code" style="flex:1.45;font-size:18px"><span class="k">from</span> scipy.integrate <span class="k">import</span> solve_ivp
+Gb, Ib = 90, 10
+ts = np.array([2,4,6,8,10,15,20,30,40,60,90,120,180.])
+Ins = <span class="k">lambda</span> t: Ib + 90*np.exp(-0.08*t)
+
+<span class="k">def</span> bergman(t, SG, SI, p2, Co=1, al=0.5, be=0.3):
+    <span class="k">def</span> f(tt, y):
+        G, X = y
+        return [-(SG+X)*G + SG*Gb + be*(Co-1),
+                -p2*X + p2*SI*1e-4/(1+al*(Co-1))*(Ins(tt)-Ib)]
+    <span class="k">return</span> solve_ivp(f, (0, 180), [300, 0], t_eval=t, max_step=1).y[0]
+
+p, cov = curve_fit(bergman, ts, Gdat, p0=[0.02, 3, 0.03])
+cv = 100*np.sqrt(np.diag(cov))/p                 <span class="c"># CV en %</span>
+<span class="k">for</span> k <span class="k">in</span> range(3):                                <span class="c"># tornado a 120 min</span>
+    q = p.copy(); q[k] *= 1.1
+    print(k, bergman([120], *q)[0] - bergman([120], *p)[0])</pre>
+    <div class="col card" style="flex:.5"><ul style="font-size:23px"><li><code>Gdat</code>: la tabla anterior</li><li>Agrega $\beta$ y $\alpha$ al tornado</li><li>Grafica el tornado con <code>plt.barh</code></li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<section class="slide">
+  <div class="kicker">P6 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: formulación, CV, sensibilidad.</li>
+    <li><b>POE (20 min)</b>: cortisol ×2 contra $S_I$/2 en el simulador.</li>
+    <li><b>Identificar (35 min)</b>: $S_G$, $S_I$, $p_2$ ± EE y CV.</li>
+    <li><b>Sensibilidad (30 min)</b>: tornado a 30, 60 y 120 min.</li>
+    <li><b>Validar (20 min)</b>: RMSE en la IVGTT modificada.</li>
+    <li><b>Reto (30 min)</b>: insulina extra con cortisol alto.</li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P6 · Resultados esperados<span class="ilus">valores ilustrativos</span></div>
+  <h2>Así deben salir tus números</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:23px"><tr><th>Escenario</th><th>$G(120)$ mg/dL</th></tr>
+        <tr><td>Normal ($C_o$=1, $S_I$=5)</td><td>88.1</td></tr>
+        <tr><td>Cortisol ×2</td><td class="acc">102.6</td></tr>
+        <tr><td>$S_I$ a la mitad</td><td class="dep">93.7</td></tr></table>
+      <p class="soft" style="font-size:21px">POE: gana el cortisol (+14.5 contra +5.6 mg/dL).</p>
+      <p style="font-size:23px">Identificación: CV 6.5 / 10 / 19.5 %. RMSE ajuste 1.8, validación 3.3 mg/dL.</p>
+    </div>
+    <div class="col"><h3>Tornado con $C_o=1.5$ (ΔG por +10 %)</h3>
+      <table style="font-size:22px"><tr><th></th><th>30 min</th><th>60 min</th><th>120 min</th></tr>
+        <tr><td>$S_G$</td><td>−5.9</td><td>−4.3</td><td>−1.4</td></tr>
+        <tr><td>$S_I$</td><td>−2.3</td><td>−2.2</td><td>−0.9</td></tr>
+        <tr><td>$p_2$</td><td>−1.6</td><td>−0.9</td><td>+0.2</td></tr>
+        <tr><td>$\beta$</td><td>+0.3</td><td>+0.4</td><td class="dep">+0.5</td></tr>
+        <tr><td>$\alpha$</td><td>+0.5</td><td>+0.4</td><td>+0.2</td></tr></table></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P6 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:23px"><li>$S_I$ sin escalar (10⁻⁴): <code>curve_fit</code> no se mueve</li><li><code>solve_ivp</code> sin <code>max_step</code>: salta el pico de insulina</li><li>Tornado con cambios absolutos, no %</li><li>Validar con la misma IVGTT</li><li>Leer el tornado a una sola hora</li></ul></div>
+    <div class="col card ok"><h3>Reto</h3>
+      <p style="font-size:23px">Con cortisol ×2, ¿por cuánto multiplicas la insulina para que $G(120)\le100$ mg/dL? <span class="reveal" data-a="× 1.32 (32 % más insulina)">ver</span></p>
+      <h3>Entregable</h3>
+      <p style="font-size:23px">Parámetros ± EE (CV), tornado a 3 horas, RMSE de validación y recomendación de insulina.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min (cierre del taller) -->
+<section class="slide">
+  <div class="kicker">Cierre del taller · 30 min</div>
+  <h2>Mapa mental y repaso para el examen 1</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Mapa mental (15 min)</h3>
+      <p style="font-size:25px">Centro: «proceso de modelado». Ramas: formular, identificar, validar, simular; con un ejemplo del curso en cada una.</p></div>
+    <div class="col card ind"><h3>Repaso (15 min)</h3>
+      <ul style="font-size:24px"><li>U1: 1er orden, $\tau$, Euler, lazos, redundancia</li><li>U2: hipótesis, RSS, CV, validación, sensibilidad</li><li>Trae calculadora; Colab con tus prácticas</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Formular: elige lo simple salvo que la pregunta pida más.</li>
+    <li class="frag">Identificar: estimar + medir precisión (CV).</li>
+    <li class="frag">Validar: residuos, plausibilidad y predicción de datos nuevos.</li>
+    <li class="frag">Más parámetros ajustan mejor, pero pueden predecir peor.</li>
+    <li class="frag">Sensibilidad: qué parámetro manda y <b>a qué hora</b>.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> examen 1 (Unidades 1 y 2) y recuperación de prácticas.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function frame(g,x0,y0,w,h,xl,yl){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText(xl,x0+w-70,y0+h+40);g.fillText(yl,x0+6,y0-8);}
+function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+
+// --- Sobreajuste polinomial
+(function(){
+  const xt=[0,0.125,0.25,0.375,0.5,0.625,0.75,0.875,1],yt=[2.463,1.559,1.404,1.038,0.837,0.702,0.445,0.506,0.395];
+  const xv=[0.0625,0.1875,0.3125,0.4375,0.5625,0.6875,0.8125,0.9375],yv=[2.277,1.57,1.187,0.947,0.737,0.574,0.531,0.53];
+  function fit(d){const n=d+1,A=[],b=[];const z=x=>2*x-1;
+    for(let i=0;i<n;i++){A.push(new Array(n).fill(0));b.push(0);}
+    xt.forEach((x,k)=>{const p=[];for(let i=0;i<n;i++)p.push(Math.pow(z(x),i));for(let i=0;i<n;i++){b[i]+=p[i]*yt[k];for(let j=0;j<n;j++)A[i][j]+=p[i]*p[j];}});
+    for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;[A[c],A[m]]=[A[m],A[c]];[b[c],b[m]]=[b[m],b[c]];
+      for(let r=0;r<n;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let j=c;j<n;j++)A[r][j]-=f*A[c][j];b[r]-=f*b[c];}}
+    const co=b.map((v,i)=>v/A[i][i]);return x=>co.reduce((s,c,i)=>s+c*Math.pow(z(x),i),0);}
+  const rm=(f,xs,ys)=>Math.sqrt(xs.reduce((s,x,i)=>s+(ys[i]-f(x))**2,0)/xs.length);
+  const tab=[];for(let d=0;d<=8;d++){const f=fit(d);tab.push([rm(f,xt,yt),rm(f,xv,yv)]);}
+  const cv=$('cv-of'),g=cv.getContext('2d'),W=cv.width,H=cv.height,x0=70,y0=30,w=850,h=420,X=x=>x0+x*w,Y=y=>y0+h-(y+0.2)/3.0*h;
+  const c2=$('cv-of2'),g2=c2.getContext('2d');
+  function draw(){
+    const d=+$('of-d').value,f=fit(d);$('of-dv').textContent=d;$('of-t').textContent=tab[d][0].toFixed(3);$('of-v').textContent=tab[d][1].toFixed(3);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);frame(g,x0,y0,w,h,'x','y');
+    g.save();g.beginPath();g.rect(x0,y0,w,h);g.clip();const P=[];for(let x=0;x<=1.0001;x+=0.004)P.push([X(x),Y(f(x))]);line(g,P,C.dep,4);g.restore();
+    g.fillStyle=C.ind;xt.forEach((x,i)=>{g.beginPath();g.arc(X(x),Y(yt[i]),9,0,7);g.fill();});
+    g.fillStyle=C.ok;xv.forEach((x,i)=>g.fillRect(X(x)-7,Y(yv[i])-7,14,14));
+    g2.fillStyle=C.bg;g2.fillRect(0,0,320,170);const bx=d0=>30+d0*33,by=v=>150-Math.min(v,0.4)/0.4*130;
+    g2.strokeStyle=C.soft;g2.lineWidth=1;g2.beginPath();g2.moveTo(25,150);g2.lineTo(310,150);g2.stroke();
+    line(g2,tab.map((r,i)=>[bx(i),by(r[0])]),C.ind,2);line(g2,tab.map((r,i)=>[bx(i),by(r[1])]),C.ok,2);
+    g2.fillStyle=C.txt;g2.beginPath();g2.arc(bx(d),by(tab[d][1]),5,0,7);g2.fill();g2.fillStyle=C.soft;g2.font='14px Inter,sans-serif';g2.fillText('RMSE contra grado',30,18);
+  }
+  $('of-d').addEventListener('input',draw);draw();
+})();
+
+// --- Sensibilidad de 1er orden
+(function(){
+  const cv=$('cv-sens'),g=cv.getContext('2d'),W=cv.width,H=cv.height,x0=80,w=840,TF=240,X=t=>x0+t/TF*w,Y=v=>30+(1-(v-80)/230)*270,YS=v=>480-v/8000*110;
+  function draw(){
+    const k=+$('sn-k').value,pc=+$('sn-p').value/100;$('sn-kv').textContent=k.toFixed(3);$('sn-pv').textContent='± '+Math.round(pc*100)+' %';
+    const G=(t,kk)=>90+200*Math.exp(-kk*t),S=t=>t*200*Math.exp(-k*t);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);frame(g,x0,30,w,270,'','G (mg/dL)');frame(g,x0,370,w,110,'t (min)','|∂G/∂K_G|');
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';[0,60,120,180,240].forEach(t=>g.fillText(t,X(t)-8,502));[100,200,300].forEach(v=>g.fillText(v,x0-40,Y(v)+5));
+    g.fillStyle=C.dep+'33';g.beginPath();for(let t=0;t<=TF;t+=1)g.lineTo(X(t),Y(G(t,k*(1-pc))));for(let t=TF;t>=0;t-=1)g.lineTo(X(t),Y(G(t,k*(1+pc))));g.closePath();g.fill();
+    const P=[];for(let t=0;t<=TF;t+=1)P.push([X(t),Y(G(t,k))]);line(g,P,C.dep,4);
+    const Q=[];for(let t=0;t<=TF;t+=1)Q.push([X(t),YS(Math.min(8000,S(t)))]);line(g,Q,C.acc,3);
+    const tm=1/k;if(tm<=TF){g.setLineDash([6,6]);line(g,[[X(tm),30],[X(tm),480]],C.vio,2);g.setLineDash([]);g.fillStyle=C.vio;g.font='18px Inter,sans-serif';g.fillText('t = 1/K_G',X(tm)+6,50);}
+    $('sn-tm').textContent=tm.toFixed(0)+' min';$('sn-dg').textContent='± '+(200*Math.abs(Math.exp(-k*(1+pc)*tm)-Math.exp(-k*tm))).toFixed(1)+' mg/dL';
+  }
+  ['sn-k','sn-p'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Bergman + cortisol + tornado
+(function(){
+  const Gb=90,Ib=10,cv=$('cv-tor'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function sim(P){const h=0.5,n=360;let G=300,X=0;const out=[G];
+    const f=(t,G,X)=>[-(P.SG+X)*G+P.SG*Gb+P.be*(P.Co-1),-P.p2*X+P.p2*P.SI*1e-4/(1+P.al*(P.Co-1))*(90*Math.exp(-0.08*t))];
+    for(let i=0;i<n;i++){const t=i*h,a=f(t,G,X),b=f(t+h/2,G+h/2*a[0],X+h/2*a[1]),c=f(t+h/2,G+h/2*b[0],X+h/2*b[1]),d=f(t+h,G+h*c[0],X+h*c[1]);
+      G+=h/6*(a[0]+2*b[0]+2*c[0]+d[0]);X+=h/6*(a[1]+2*b[1]+2*c[1]+d[1]);out.push(G);}return out;}
+  const names={SG:'S_G',SI:'S_I',p2:'p₂',be:'β (hígado)',al:'α (resistencia)'};
+  function draw(){
+    const Co=+$('tr-c').value,SI=+$('tr-s').value,tq=+$('tr-t').value;$('tr-cv').textContent='× '+Co.toFixed(1);$('tr-sv').textContent=SI.toFixed(1);$('tr-tv').textContent=tq+' min';
+    const B={SG:0.025,SI:SI,p2:0.025,Co:Co,al:0.5,be:0.3},G0=sim(B),N=sim({SG:0.025,SI:5,p2:0.025,Co:1,al:0.5,be:0.3}),i=tq*2;
+    $('tr-g').textContent=G0[i].toFixed(1)+' mg/dL';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    const x0=70,w=460,X=t=>x0+t/180*w,Y=v=>30+(1-(v-60)/250)*420;frame(g,x0,30,w,420,'t (min)','G (mg/dL)');
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';[0,60,120,180].forEach(t=>g.fillText(t,X(t)-8,472));[100,200,300].forEach(v=>g.fillText(v,x0-40,Y(v)+5));
+    line(g,N.map((v,k)=>[X(k/2),Y(v)]),C.soft,2);line(g,G0.map((v,k)=>[X(k/2),Y(v)]),C.dep,4);
+    g.setLineDash([6,6]);line(g,[[X(tq),30],[X(tq),450]],C.vio,2);g.setLineDash([]);
+    g.fillStyle=C.soft;g.fillText('gris: paciente sin estrés',x0+200,50);
+    const rows=Object.keys(names).map(k=>{const lo=Object.assign({},B),hi=Object.assign({},B);lo[k]*=0.9;hi[k]*=1.1;return [k,sim(lo)[i]-G0[i],sim(hi)[i]-G0[i]];}).sort((a,b)=>Math.max(Math.abs(b[1]),Math.abs(b[2]))-Math.max(Math.abs(a[1]),Math.abs(a[2])));
+    const tx=790,tw=210,mx=Math.max(1,...rows.map(r=>Math.max(Math.abs(r[1]),Math.abs(r[2]))));
+    g.fillStyle=C.txt;g.font='bold 20px Inter,sans-serif';g.fillText('Tornado a los '+tq+' min',610,40);g.font='15px Inter,sans-serif';g.fillStyle=C.soft;g.fillText('rojo −10 %, azul +10 %  (ΔG en mg/dL)',610,64);
+    line(g,[[tx,80],[tx,440]],C.soft,1);
+    rows.forEach((r,k)=>{const y=108+k*68;g.fillStyle=C.txt;g.font='18px Inter,sans-serif';g.fillText(names[r[0]],600,y-6);
+      [[r[1],C.acc],[r[2],C.ind]].forEach(([v,c])=>{const L=v/mx*tw*0.9;g.fillStyle=c;g.fillRect(Math.min(tx,tx+L),y,Math.abs(L),34);});
+      g.fillStyle=C.soft;g.font='14px Inter,sans-serif';g.fillText((r[2]>0?'+':'')+r[2].toFixed(1),tx+tw-20,y+24);});
+  }
+  ['tr-c','tr-s','tr-t'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+</script>
+</body>
+</html>

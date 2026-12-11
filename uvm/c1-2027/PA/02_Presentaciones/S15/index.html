@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 15 · Etiquetas, cajas de texto y botones: formulario de paciente con SQLite y primera ESP32</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 15">
+<div id="stage">
+<!-- ===================== CLASE 1 h ===================== -->
+<!-- tiempo: 10 min · Apertura -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 15 · Unidad 5</div>
+  <h1>Una ventana que<br><span class="ind">pregunta</span> y guarda</h1>
+  <div class="line"></div>
+  <h3>Interfaz gráfica · Etiquetas, cajas de texto y botones · grid · SQLite · ESP32 · N5</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>5.3 Interfaz gráfica de usuario</li><li>5.4 Etiquetas, cajas de texto y botones</li><li><code>grid</code>, variables de control, validación</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><code>monitor/datos.py</code> con SQLite</li><li>Primer programa en la ESP32</li><li><b>N5</b> Formulario con Tkinter</li><li>Entregable: app de registro</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Dibujar la ventana de un código</li><li>Validar entradas a mano</li><li>Pines de la ESP32</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 14</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>¿Qué archivo corre <code>python -m monitor</code>? <span class="reveal" data-a="monitor/__main__.py">ver</span></li>
+    <li>¿Por qué <code>.venv/</code> va en <code>.gitignore</code>? <span class="reveal" data-a="se reconstruye con requirements.txt y pesa ≈ 200 MB">ver</span></li>
+    <li>¿Qué pasa si un <i>callback</i> tarda 3 s? <span class="reveal" data-a="la ventana se congela: mainloop no atiende la cola">ver</span></li>
+    <li>Resolución del TMP36 en el Arduino UNO <span class="reveal" data-a="0.49 °C por paso del ADC">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Caso</div>
+  <h2>La enfermera escribió «37,5» y el programa se cayó</h2>
+  <div class="row">
+    <div class="col"><pre class="sh sm">
+Temperatura: 37,5
+Traceback (most recent call last):
+  File "registro.py", line 3, in &lt;module&gt;
+    t = float(input("Temperatura: "))
+ValueError: could not convert string
+to float: '37,5'</pre>
+      <p class="mini frag acc">En consola, un error de dedo termina el programa y pierde lo capturado.</p></div>
+    <div class="col card ok"><h3>Lo que hace una buena GUI</h3><ul class="mini">
+      <li class="frag">Muestra los campos que faltan, todos a la vez.</li>
+      <li class="frag">Acepta «37,5» y «37.5».</li>
+      <li class="frag">Explica el error junto al formulario y no se cierra.</li>
+      <li class="frag">Guarda solo datos válidos en la base.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 50 min · 5.3 Interfaz gráfica y 5.4 Etiquetas, cajas de texto y botones -->
+<section class="slide">
+  <div class="kicker">5.3 Interfaz gráfica de usuario</div>
+  <h2>Consola, ventana y web: tres formas de hablar con el usuario</h2>
+  <table style="font-size:24px">
+    <tr><th></th><th>Consola (CLI)</th><th>Ventana (GUI)</th><th>Web</th></tr>
+    <tr class="frag"><td>Quién manda</td><td>el programa pregunta en orden</td><td class="ind">el usuario, con eventos</td><td>el usuario, por peticiones</td></tr>
+    <tr class="frag"><td>En Python</td><td><code>input</code>, <code>print</code></td><td>Tkinter, Qt, wxPython</td><td>Flask, Django</td></tr>
+    <tr class="frag"><td>Ventaja</td><td>simple, se automatiza</td><td>fácil para no programadores</td><td>sin instalar nada</td></tr>
+    <tr class="frag"><td>Para el monitor</td><td>pruebas</td><td class="ok">sí: junto a la ESP32 por USB</td><td>después (WiFi)</td></tr>
+  </table>
+  <p class="frag mini">Una GUI es un árbol de <b>widgets</b>: la ventana contiene marcos, que contienen etiquetas, cajas y botones.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.3 Árbol de widgets</div>
+  <h2>Cada widget nace dentro de su «padre»</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py xs">
+v = tk.Tk()
+marco = tk.Frame(v, padx=10, pady=10)
+marco.pack()
+tk.Label(marco, text="Nombre").grid(row=0, column=0)
+tk.Entry(marco).grid(row=0, column=1)
+tk.Button(v, text="Guardar").pack()</pre>
+      <ul class="mini"><li class="frag">Primer argumento = el padre.</li><li class="frag">Si se destruye el padre, se van sus hijos.</li></ul></div>
+    <div class="col"><svg viewBox="0 0 560 360" width="560" height="360">
+      <g font-size="20" text-anchor="middle" fill="#e9ebf2" stroke-width="3">
+        <rect x="190" y="20" width="180" height="56" rx="12" fill="#1c1f2b" stroke="#4CC9F0"/><text x="280" y="55">Tk (v)</text>
+        <path d="M250 76 L150 140 M310 76 L420 140" stroke="#9aa0b4"/>
+        <rect x="60" y="140" width="180" height="56" rx="12" fill="#1c1f2b" stroke="#B392F0"/><text x="150" y="175">Frame</text>
+        <rect x="330" y="140" width="180" height="56" rx="12" fill="#1c1f2b" stroke="#06D6A0"/><text x="420" y="175">Button</text>
+        <path d="M120 196 L80 270 M180 196 L230 270" stroke="#9aa0b4"/>
+        <rect x="10" y="270" width="140" height="56" rx="12" fill="#1c1f2b" stroke="#FFD166"/><text x="80" y="305">Label</text>
+        <rect x="170" y="270" width="140" height="56" rx="12" fill="#1c1f2b" stroke="#FFD166"/><text x="240" y="305">Entry</text>
+        <text x="430" y="250" font-size="17" fill="#9aa0b4">en el Frame: grid</text><text x="430" y="278" font-size="17" fill="#9aa0b4">en la ventana: pack</text>
+      </g></svg></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.3 Acomodar widgets</div>
+  <h2>Tres gestores de geometría</h2>
+  <table style="font-size:24px">
+    <tr><th>Gestor</th><th>Cómo acomoda</th><th>Úsalo para</th></tr>
+    <tr class="frag"><td><code>pack()</code></td><td>apila en un lado: <code>side="top"</code>, <code>"left"</code></td><td>barras, columnas simples</td></tr>
+    <tr class="frag"><td class="dep"><code>grid(row, column)</code></td><td>tabla de filas y columnas</td><td class="ok">formularios</td></tr>
+    <tr class="frag"><td><code>place(x, y)</code></td><td>coordenadas fijas en píxeles</td><td>casi nunca: no se adapta</td></tr>
+  </table>
+  <ul class="mini" style="margin-top:16px">
+    <li class="frag"><code>sticky="ew"</code>: el widget se estira de este (e) a oeste (w) en su celda.</li>
+    <li class="frag"><code>columnconfigure(1, weight=1)</code>: la columna 1 se queda con el espacio extra.</li>
+    <li class="frag acc">No mezcles <code>pack</code> y <code>grid</code> en el mismo padre: <code>TclError</code>.</li>
+  </ul>
+</section>
+
+<section class="slide" id="s-grid">
+  <h2>Tócalo: <code>grid</code> en un formulario</h2>
+  <div class="row">
+    <div class="col card" style="gap:10px;flex:.95">
+      <label class="ctrl">ancho de ventana <input type="range" id="gr-w" min="340" max="620" step="10" value="460"><b id="gr-wv"></b></label>
+      <label class="ctrl">sticky de Entry <select id="gr-st" class="inp" style="width:140px"><option value="">""</option><option value="w">"w"</option><option value="ew" selected>"ew"</option></select></label>
+      <label class="ctrl">padx <input type="range" id="gr-px" min="0" max="20" step="2" value="8"><b id="gr-pxv"></b></label>
+      <label class="ctrl"><input type="checkbox" id="gr-wt" checked> <code>columnconfigure(1, weight=1)</code></label>
+      <label class="ctrl"><input type="checkbox" id="gr-cs" checked> botón con <code>columnspan=2</code></label>
+      <pre class="py xs" id="gr-code" style="white-space:pre-wrap;font-size:16px;min-height:170px"></pre>
+    </div>
+    <div class="col" style="gap:10px"><div id="gr-win" style="height:470px"></div><p class="mini" id="gr-msg"></p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.4 Etiquetas</div>
+  <h2><code>Label</code>: texto que el programa cambia, el usuario no</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="py sm">
+lbl = tk.Label(v, text="-- °C",
+               font=("Arial", 32), fg="#1a7f37")
+lbl.pack()
+lbl.config(text="38.2 °C", fg="red")   # cambiar
+
+estado = tk.StringVar(value="sin lectura")
+tk.Label(v, textvariable=estado).pack()
+estado.set("fiebre")                  # se actualiza sola</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>text</code>, <code>font</code>, <code>fg</code> (color de letra), <code>bg</code> (fondo).</li>
+      <li class="frag"><code>.config(...)</code> cambia cualquier opción después.</li>
+      <li class="frag"><code>textvariable</code>: la etiqueta sigue a una variable.</li>
+      <li class="frag"><code>wraplength=300</code>: parte textos largos.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.4 Cajas de texto</div>
+  <h2><code>Entry</code> para una línea, <code>Text</code> para varias</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="py sm">
+e = tk.Entry(v, width=20)
+e.insert(0, "Ana")            # escribir
+nombre = e.get()              # leer: siempre str
+e.delete(0, tk.END)           # borrar todo
+
+clave = tk.Entry(v, show="*") # contraseña
+
+notas = tk.Text(v, height=4, width=30)
+texto = notas.get("1.0", "end-1c")</pre></div>
+    <div class="col"><ul class="mini">
+      <li class="acc"><code>get()</code> devuelve <b>texto</b>: <code>"37"</code>, no <code>37</code>.</li>
+      <li class="frag">Índices de <code>Text</code>: <code>"1.0"</code> = línea 1, carácter 0.</li>
+      <li class="frag"><code>"end-1c"</code>: hasta el final, sin el salto de línea extra.</li>
+      <li class="frag"><code>show="*"</code> oculta lo que se escribe.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.4 Botones</div>
+  <h2><code>Button</code>: una función que se llama al hacer clic</h2>
+  <div class="row">
+    <div class="col" style="flex:1.35"><pre class="py sm">
+def guardar():
+    print("guardando", e.get())
+
+b = tk.Button(v, text="Guardar", command=guardar)
+b.config(state="disabled")      # gris, no responde
+b.config(state="normal")
+
+for t in (36.5, 38.0):          # con argumento
+    tk.Button(v, text=str(t),
+              command=lambda t=t: probar(t)).pack()
+v.bind("&lt;Return&gt;", lambda evento: guardar())</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>command=guardar</code>: la función, sin <code>()</code>.</li>
+      <li class="frag">Con argumento: <code>lambda</code> que la llama después.</li>
+      <li class="frag acc">Sin <code>t=t</code>, los dos botones usan el último <code>t</code> (38.0).</li>
+      <li class="frag"><code>bind</code>: Enter también guarda; el <i>callback</i> recibe el evento.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.4 Variables de control</div>
+  <h2><code>StringVar</code>, <code>IntVar</code>, <code>DoubleVar</code>: datos que se ven</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+v_temp = tk.StringVar()
+tk.Entry(v, textvariable=v_temp).pack()
+v_temp.set("36.8")      # aparece en la caja
+v_temp.get()            # '36.8'
+
+v_n = tk.DoubleVar(value=36.8)
+v_n.get()               # 36.8 (float)</pre></div>
+    <div class="col"><ul class="mini">
+      <li>El widget y la variable se mantienen iguales en los dos sentidos.</li>
+      <li class="frag"><code>DoubleVar.get()</code> con «abc» en la caja → <span class="acc"><code>TclError</code></span>.</li>
+      <li class="frag">Por eso el formulario usa <code>StringVar</code> y valida con Python.</li>
+      <li class="frag">Limpiar el formulario: <code>v_temp.set("")</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.4 Validar entradas</div>
+  <h2>La validación es lógica pura: va fuera de la ventana</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><p class="lbl">monitor/validacion.py</p><pre class="py xs" style="font-size:17.5px">
+def validar(nombre, edad, temp):
+    """Devuelve (valores, errores); valores es None si hay errores."""
+    errores = []
+    nombre = nombre.strip()
+    if not nombre:
+        errores.append("Falta el nombre")
+    try:
+        edad = int(edad)
+        if not 0 &lt;= edad &lt;= 120:
+            errores.append("Edad fuera de 0–120")
+    except ValueError:
+        errores.append("Edad debe ser un entero")
+    try:
+        temp = float(temp.replace(",", "."))
+        if not 30 &lt;= temp &lt;= 45:
+            errores.append("Temperatura fuera de 30–45 °C")
+    except ValueError:
+        errores.append("Temperatura debe ser un número")
+    if errores:
+        return None, errores
+    return (nombre, edad, temp), []</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Junta <b>todos</b> los errores, no solo el primero.</li>
+      <li class="frag"><code>replace(",", ".")</code> acepta la coma decimal.</li>
+      <li class="frag">Rangos fisiológicos: atrapa «375» por «37.5».</li>
+      <li class="frag">Se prueba con <code>pytest</code>, como <code>alertas.py</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-form">
+  <h2>Tócalo: el formulario valida, clasifica y guarda</h2>
+  <div class="row">
+    <div class="col card" style="gap:10px;flex:.9">
+      <label class="ctrl" style="justify-content:space-between">Nombre <input id="fm-n" class="inp" style="width:260px"></label>
+      <label class="ctrl" style="justify-content:space-between">Edad <input id="fm-e" class="inp" style="width:260px"></label>
+      <label class="ctrl" style="justify-content:space-between">Temperatura °C <input id="fm-t" class="inp" style="width:260px"></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ok" id="fm-g">Guardar</button><button class="btn" id="fm-ej">Llenar ejemplo ▸</button><button class="btn acc" id="fm-b">Vaciar tabla</button></div>
+      <p class="mini" id="fm-msg" style="min-height:70px"></p>
+    </div>
+    <div class="col" style="gap:8px">
+      <p class="lbl">Lo que recibe SQLite</p><pre class="out xs" id="fm-sql" style="white-space:pre-wrap;min-height:120px"></pre>
+      <p class="lbl">SELECT id, nombre, edad, temp, estado FROM pacientes</p><table class="mem" id="fm-tab" style="font-size:19px"></table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿Qué responde <code>validar</code> a cada captura?</h2>
+  <table style="font-size:23px">
+    <tr><th>nombre, edad, temp</th><th>Resultado</th></tr>
+    <tr class="frag"><td><code>"Ana López", "34", "36.7"</code></td><td class="ok">(("Ana López", 34, 36.7), []) → #1 normal</td></tr>
+    <tr class="frag"><td><code>"Luis Pérez", "abc", "38.2"</code></td><td class="acc">Edad debe ser un entero</td></tr>
+    <tr class="frag"><td><code>"Luis Pérez", "61", "38,2"</code></td><td class="ok">la coma se acepta → #2 fiebre</td></tr>
+    <tr class="frag"><td><code>"Marta Gil", "130", "36.5"</code></td><td class="acc">Edad fuera de 0–120</td></tr>
+    <tr class="frag"><td><code>"  ", "", ""</code></td><td class="acc">los tres errores a la vez</td></tr>
+  </table>
+  <p class="frag mini"><code>"  ".strip()</code> es <code>""</code>; <code>int("")</code> y <code>float("")</code> lanzan <code>ValueError</code>.</p>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · widgets y validación</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li><code>e.get()</code> cuando la caja dice <code>36.6</code>: ¿tipo? <span class="reveal" data-a="str: '36.6'">ver</span></li>
+    <li><code>validar("Eva", "25", "50")</code> <span class="reveal" data-a="(None, ['Temperatura fuera de 30–45 °C'])">ver</span></li>
+    <li>Contenido de un <code>Text</code> sin el salto final: ¿qué índices? <span class="reveal" data-a='get("1.0", "end-1c")'>ver</span></li>
+    <li>Formulario que crece con la ventana: ¿qué dos cosas pides a <code>grid</code>? <span class="reveal" data-a='sticky="ew" en la Entry y columnconfigure(1, weight=1)'>ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás de la clase</h2>
+  <ul>
+    <li>Dibujar la ventana que produce un código con <code>grid</code>.</li>
+    <li>Predecir <code>validar(...)</code> para 6 capturas.</li>
+    <li>Corregir el error del <code>lambda</code> en un ciclo.</li>
+    <li>Ensayo corto (syllabus): ¿cuándo conviene GUI y cuándo consola?</li>
+  </ul>
+</section>
+
+<!-- ===================== TALLER 3 h ===================== -->
+<!-- tiempo: 40 min · Datos en SQLite y primera ESP32 -->
+<section class="slide">
+  <div class="kicker">Taller · Datos</div>
+  <h2><code>monitor/datos.py</code>: la base de pacientes (S12)</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><pre class="py xs" style="font-size:17px">
+import sqlite3
+from datetime import datetime
+
+def conectar(ruta="pacientes.db"):
+    con = sqlite3.connect(ruta)
+    con.execute("""CREATE TABLE IF NOT EXISTS pacientes (
+                       id     INTEGER PRIMARY KEY AUTOINCREMENT,
+                       nombre TEXT NOT NULL,
+                       edad   INTEGER,
+                       temp   REAL,
+                       estado TEXT,
+                       fecha  TEXT)""")
+    return con
+
+def guardar(con, nombre, edad, temp, estado):
+    cur = con.execute(
+        "INSERT INTO pacientes (nombre, edad, temp, estado, fecha) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (nombre, edad, temp, estado,
+         datetime.now().isoformat(timespec="seconds")))
+    con.commit()
+    return cur.lastrowid</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>lastrowid</code>: el <code>id</code> que SQLite asignó.</li>
+      <li class="frag">Siempre <code>?</code>: el nombre lo escribe un usuario.</li>
+      <li class="frag"><code>listar(con)</code>: <code>SELECT ... ORDER BY id</code>.</li>
+      <li class="frag">Pruebas con <code>conectar(":memory:")</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · ESP32</div>
+  <h2>ESP32 DevKit V1 contra Arduino UNO</h2>
+  <table style="font-size:24px">
+    <tr><th></th><th>Arduino UNO</th><th>ESP32 DevKit V1</th></tr>
+    <tr><td>Procesador</td><td>ATmega328P, 8 bits, 16 MHz</td><td class="ok">Xtensa doble núcleo, 32 bits, 240 MHz</td></tr>
+    <tr class="frag"><td>Memoria</td><td>2 KB RAM · 32 KB flash</td><td class="ok">520 KB RAM · 4 MB flash</td></tr>
+    <tr class="frag"><td>Voltaje de los pines</td><td>5 V</td><td class="acc">3.3 V (5 V lo daña)</td></tr>
+    <tr class="frag"><td>ADC</td><td>10 bits (0–1023)</td><td class="dep">12 bits (0–4095)</td></tr>
+    <tr class="frag"><td>Comunicación</td><td>USB serial</td><td class="ok">USB serial + WiFi + Bluetooth</td></tr>
+    <tr class="frag"><td>Se programa con</td><td colspan="2" style="text-align:center">Arduino IDE: el mismo <code>setup()</code> y <code>loop()</code></td></tr>
+  </table>
+</section>
+
+<section class="slide" id="s-pines">
+  <h2>Tócalo: no todos los pines de la ESP32 son iguales</h2>
+  <div class="row">
+    <div class="col" style="flex:1.25"><svg id="pn-svg" viewBox="0 0 700 600" width="700" height="600"></svg></div>
+    <div class="col card" style="gap:12px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="pn-f">
+        <button class="btn" data-f="adc1">ADC1</button><button class="btn" data-f="adc2">ADC2</button><button class="btn" data-f="in">solo entrada</button><button class="btn acc" data-f="ev">evitar</button><button class="btn" data-f="">todos</button></div>
+      <label class="ctrl">pin <select id="pn-sel" class="inp" style="width:200px"></select></label>
+      <p class="mini" id="pn-info" style="min-height:200px"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · ESP32</div>
+  <h2>Preparar Arduino IDE para la ESP32</h2>
+  <div class="row">
+    <div class="col"><ol class="steps mini" style="padding-left:34px;display:flex;flex-direction:column;gap:10px">
+      <li>Herramientas → Placa → Gestor de placas → busca <b>esp32</b> → instala «esp32 by Espressif Systems».</li>
+      <li class="frag">Placa: <b>ESP32 Dev Module</b>.</li>
+      <li class="frag">Conecta el USB: aparece <code>COM3</code> (Windows) o <code>/dev/ttyUSB0</code> (Linux).</li>
+      <li class="frag">Si no aparece: driver <b>CP210x</b> o <b>CH340</b> (mira el chip junto al USB) o cable solo de carga.</li>
+      <li class="frag">Subir; si se queda en «Connecting…», mantén <b>BOOT</b> hasta que empiece.</li></ol></div>
+    <div class="col card ind"><h3>Sin placa: Wokwi</h3><ul class="mini">
+      <li><code>wokwi.com</code> → New project → ESP32.</li>
+      <li>Mismo código; el LED, botones y potenciómetro se agregan con «+».</li>
+      <li>Monitor serie integrado.</li>
+      <li class="dep">No habla con tu Python por USB: para la S17 hace falta la placa.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · ESP32</div>
+  <h2>Primer programa: LED, botón BOOT y monitor serie</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py cpp xs">
+const int LED = 2;       // LED azul de la placa
+const int BOTON = 0;     // botón BOOT
+int cuenta = 0;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  pinMode(BOTON, INPUT_PULLUP);
+  Serial.begin(115200);
+  Serial.println("ESP32 lista");
+}
+
+void loop() {
+  digitalWrite(LED, (millis() / 500) % 2);   // parpadeo
+  if (digitalRead(BOTON) == LOW) {           // presionado
+    cuenta++;
+    Serial.printf("boton,%d\n", cuenta);
+    delay(250);                              // antirrebote
+  }
+}</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Parpadea sin <code>delay</code>: el botón se atiende siempre.</li>
+      <li class="frag"><code>INPUT_PULLUP</code>: suelto = HIGH, presionado = LOW.</li>
+      <li class="frag">Monitor serie a <b>115200</b> baudios, igual que <code>begin</code>.</li>
+      <li class="frag"><code>Serial.printf</code> existe en la ESP32, no en el UNO.</li></ul>
+      <pre class="out xs frag">
+ESP32 lista
+boton,1
+boton,2</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · datos y ESP32</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li>Tras guardar 4 pacientes en una base nueva, ¿qué <code>lastrowid</code> da el quinto? <span class="reveal" data-a="5">ver</span></li>
+    <li>Un potenciómetro a 1.65 V en la ESP32: lectura aproximada <span class="reveal" data-a="≈ 2048 (la mitad de 4095)">ver</span></li>
+    <li>¿Sirve GPIO 34 para el LED? <span class="reveal" data-a="no: 34–39 son solo entrada">ver</span></li>
+    <li>Monitor serie muestra símbolos raros: causa probable <span class="reveal" data-a="baudios distintos: el monitor no está en 115200">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 125 min · Práctica N5 -->
+<section class="slide">
+  <div class="kicker">Práctica N5 · taller</div>
+  <h2>N5 · Formulario con Tkinter: app de registro</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3><p class="mini">Capturar pacientes en un formulario que valida, clasifica la temperatura y guarda en SQLite; hacer el primer programa en la ESP32.</p></div>
+    <div class="col card"><h3>Material</h3><p class="mini">PC con Python 3.12 y el repositorio de la N4 · ESP32 DevKit V1 y cable USB de datos (o Wokwi) · Arduino IDE · DB Browser for SQLite</p></div>
+    <div class="col card dep"><h3>Entregable</h3><p class="mini"><code>registro.py</code>, <code>validacion.py</code>, <code>datos.py</code> con pruebas; <code>firmware/hola_esp32/</code>; captura con 4 pacientes y reporte</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N5 · Pasos y tiempos</div>
+  <h2>El plan de la práctica</h2>
+  <table>
+    <tr><th>Min</th><th>Paso</th><th>Evidencia</th></tr>
+    <tr><td class="dep">20</td><td>1. <code>validacion.py</code> y 6 pruebas (las del ejemplo resuelto)</td><td>«passed»</td></tr>
+    <tr><td class="dep">15</td><td>2. <code>datos.py</code>; prueba con <code>":memory:"</code></td><td>«passed»</td></tr>
+    <tr><td class="dep">30</td><td>3. <code>registro.py</code>: formulario con <code>grid</code> y <code>StringVar</code></td><td>captura</td></tr>
+    <tr><td class="dep">15</td><td>4. Capturar los 8 casos de prueba; abrir la base</td><td>tabla</td></tr>
+    <tr><td class="dep">30</td><td>5. ESP32: instalar placa, LED + BOOT + monitor serie</td><td>video corto</td></tr>
+    <tr><td class="dep">15</td><td>6. Reto, commit y reporte</td><td>repositorio</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">N5 · Código base (1/3)</div>
+  <h2>Pruebas de <code>validacion.py</code> antes de la ventana</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><p class="lbl">tests/test_validacion.py</p><pre class="py xs">
+from monitor.validacion import validar
+
+def test_valido():
+    esperado = (("Ana López", 34, 36.7), [])
+    assert validar("Ana López", "34", "36.7") == esperado
+
+def test_coma_decimal():
+    assert validar("Luis", "61", "38,2")[0] == ("Luis", 61, 38.2)
+
+def test_todos_los_errores():
+    valores, errores = validar("  ", "", "")
+    assert valores is None
+    assert len(errores) == 3
+
+def test_rangos():
+    errores = validar("Eva", "25", "50")[1]
+    assert errores == ["Temperatura fuera de 30–45 °C"]</pre>
+      <pre class="sh xs frag">
+(.venv) python -m pytest -q
+.......                                  [100%]
+7 passed in 0.01s</pre></div>
+    <div class="col"><ul class="mini">
+      <li>3 pruebas de la N4 + 4 nuevas = 7.</li>
+      <li class="frag">Comparar tuplas completas detecta tipos: <code>34</code> no es <code>"34"</code>.</li>
+      <li class="frag">Si una falla, pytest muestra los dos valores.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N5 · Código base (2/3)</div>
+  <h2><code>monitor/registro.py</code>: construir el formulario</h2>
+  <div class="row">
+    <div class="col" style="flex:2"><pre class="py xs" style="font-size:16px">
+import tkinter as tk
+from monitor import datos
+from monitor.alertas import clasificar_temp
+from monitor.validacion import validar
+
+class Registro(tk.Tk):
+    def __init__(self, con):
+        super().__init__()
+        self.con = con
+        self.title("Registro de pacientes")
+        self.columnconfigure(1, weight=1)
+        self.v_nombre, self.v_edad, self.v_temp = (tk.StringVar() for _ in range(3))
+        campos = [("Nombre", self.v_nombre), ("Edad", self.v_edad),
+                  ("Temperatura °C", self.v_temp)]
+        for fila, (texto, var) in enumerate(campos):
+            tk.Label(self, text=texto).grid(row=fila, column=0, sticky="w", padx=8, pady=4)
+            tk.Entry(self, textvariable=var).grid(row=fila, column=1, sticky="ew", padx=8)
+        tk.Button(self, text="Guardar", command=self.guardar).grid(
+            row=3, column=0, columnspan=2, pady=8)
+        self.msg = tk.Label(self, text="")
+        self.msg.grid(row=4, column=0, columnspan=2)
+        self.bind("&lt;Return&gt;", lambda e: self.guardar())</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Tres filas con un <code>for</code>: <code>enumerate</code> da la fila.</li>
+      <li class="frag">La conexión llega como argumento: se prueba con <code>":memory:"</code>.</li>
+      <li class="frag">En <code>__main__.py</code>:<br><code>Registro(datos.conectar())</code><br><code>.mainloop()</code></li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N5 · Código base (3/3)</div>
+  <h2><code>guardar()</code>: validar, clasificar, insertar, avisar</h2>
+  <div class="row">
+    <div class="col" style="flex:2"><pre class="py xs" style="font-size:16.5px">
+    def guardar(self):
+        valores, errores = validar(self.v_nombre.get(),
+                                   self.v_edad.get(),
+                                   self.v_temp.get())
+        if errores:
+            self.msg.config(text="; ".join(errores), fg="red")
+            return
+        nombre, edad, temp = valores
+        estado = clasificar_temp(temp)
+        pid = datos.guardar(self.con, nombre, edad, temp, estado)
+        self.msg.config(text=f"Guardado #{pid}: {nombre} · {estado}",
+                        fg="green")
+        for v in (self.v_nombre, self.v_edad, self.v_temp):
+            v.set("")</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Error: mensaje rojo; los datos se quedan para corregir.</li>
+      <li class="frag">Éxito: guarda, avisa en verde y limpia.</li>
+      <li class="frag">El método no sabe SQL ni reglas: llama a tres módulos.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N5 · Qué medir</div>
+  <h2>Resultados esperados con los 8 casos de prueba</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><table style="font-size:20px">
+      <tr><th>Captura</th><th>Mensaje</th></tr>
+      <tr><td>Ana López, 34, 36.7</td><td class="ok">Guardado #1 · normal</td></tr>
+      <tr><td>(vacío), 50, 37</td><td class="acc">Falta el nombre</td></tr>
+      <tr><td>Luis Pérez, abc, 38.2</td><td class="acc">Edad debe ser un entero</td></tr>
+      <tr><td>Luis Pérez, 61, 38,2</td><td class="ok">Guardado #2 · fiebre</td></tr>
+      <tr><td>Sofía Ruiz, 8, 37.6</td><td class="ok">Guardado #3 · febrícula</td></tr>
+      <tr><td>Marta Gil, 130, 36.5</td><td class="acc">Edad fuera de 0–120</td></tr>
+      <tr><td>Marta Gil, 79, 34.6</td><td class="ok">Guardado #4 · hipotermia</td></tr>
+      <tr><td>Eva, 25, 50</td><td class="acc">Temperatura fuera de 30–45 °C</td></tr></table></div>
+    <div class="col card ok"><h3>En la base</h3><ul class="mini">
+      <li><code>SELECT COUNT(*)</code> → <b>4</b></li>
+      <li>Un paciente por estado: normal, fiebre, febrícula, hipotermia</li>
+      <li><code>ROUND(AVG(temp), 2)</code> → <b>36.78</b></li>
+      <li>ESP32: <code>boton,1</code>, <code>boton,2</code>… una línea por pulsación</li></ul>
+      <p class="mini soft">Probado con Tkinter 8.6 y <code>":memory:"</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N5 · Errores comunes y seguridad</div>
+  <h2>Lo que más falla en esta práctica</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores</h3><ul class="mini">
+      <li>Mezclar <code>pack</code> y <code>grid</code> en la ventana: <code>TclError</code></li>
+      <li><code>x = tk.Entry(...).grid(...)</code>: <code>x</code> queda en <code>None</code></li>
+      <li>Puerto ocupado: cierra el monitor serie antes de subir</li>
+      <li>Cable USB solo de carga: no aparece el puerto</li>
+      <li>Conectar 5 V a un pin de la ESP32: la daña</li></ul></div>
+    <div class="col card dep"><h3>Cómo probar</h3><ul class="mini">
+      <li><code>python -m pytest -q</code> antes de abrir la ventana</li>
+      <li>Captura los 8 casos y compara mensajes</li>
+      <li>Abre <code>pacientes.db</code> en DB Browser</li>
+      <li>Presiona BOOT 5 veces: <code>boton,5</code></li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">N5 · Reto final</div>
+  <h2>Reto (elige dos)</h2>
+  <ul>
+    <li>Lista de pacientes debajo del formulario (<code>Listbox</code>) que se actualiza al guardar.</li>
+    <li>Botón «Guardar» deshabilitado mientras falte el nombre.</li>
+    <li>Campo «Notas» con <code>Text</code> y una columna nueva en la tabla.</li>
+    <li>ESP32: que cada pulsación de BOOT cambie la velocidad del parpadeo.</li>
+  </ul>
+  <div class="card ok frag"><p class="mini"><b>Reporte:</b> captura del formulario con un error y con un éxito, salida de pytest, tabla de la base, foto o video de la ESP32 y caso práctico: ¿qué otra validación clínica agregarías?</p></div>
+</section>
+
+<!-- tiempo: 15 min · Cierre -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás del taller</h2>
+  <ul>
+    <li>Consultas sobre la tabla <code>pacientes</code>.</li>
+    <li>Elegir pines de la ESP32 para un LED, un botón y un sensor.</li>
+    <li>Leer un programa de ESP32 y predecir su monitor serie.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">GUI = árbol de widgets + eventos; formularios con <code>grid</code>.</li>
+    <li class="frag"><code>Label</code> muestra, <code>Entry</code> captura (texto), <code>Button</code> llama una función.</li>
+    <li class="frag">Validar fuera de la ventana, probar con <code>pytest</code>, guardar con <code>?</code>.</li>
+    <li class="frag">ESP32: 3.3 V, ADC de 12 bits; usa ADC1 y evita los pines de arranque.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> menús, barras, controles y diálogos, con una gráfica dentro de la ventana (<b>P9</b>). Trae un potenciómetro de 10 kΩ.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// --- grid: sticky, padx, weight y columnspan en un formulario (modelo simplificado del gestor grid de Tk)
+(function(){
+  function draw(){
+    const W=+$('gr-w').value,st=$('gr-st').value,px=+$('gr-px').value,wt=$('gr-wt').checked,cs=$('gr-cs').checked;
+    $('gr-wv').textContent=W+' px';$('gr-pxv').textContent=px;
+    const c0=150+2*px,nat1=180+2*px,extra=Math.max(0,W-c0-nat1),c1=nat1+(wt?extra:0);
+    const ew=st==='ew'?c1-2*px:180,left=st===''?px+(c1-2*px-180)/2:px;
+    const H=40,y0=58,sc=Math.min(1.45,660/W);
+    let h=`<div style="transform:scale(${sc});transform-origin:0 0;width:${W}px;height:${y0+5*H+40}px;background:#e9ebf2;border-radius:8px;position:relative;font:17px sans-serif;color:#14161f;overflow:hidden">
+      <div style="height:34px;background:#2a2e3d;color:#e9ebf2;padding:7px 12px;font-size:16px">Registro de pacientes</div>`;
+    const lab=['Nombre','Edad','Temperatura °C'];
+    lab.forEach((t,r)=>{const y=y0+r*H;
+      h+=`<div style="position:absolute;left:${px}px;top:${y}px;width:150px;height:30px;line-height:30px;outline:1px dashed #4CC9F0">${t}</div>`;
+      h+=`<div style="position:absolute;left:${c0+left}px;top:${y}px;width:${ew}px;height:28px;background:#fff;border:1px solid #9aa0b4"></div>`;});
+    const bw=90,bx=cs?(c0+c1)/2-bw/2:c0/2-bw/2;
+    h+=`<div style="position:absolute;left:${bx}px;top:${y0+3*H+6}px;width:${bw}px;height:30px;background:#d6d8de;border:1px solid #9aa0b4;text-align:center;line-height:30px">Guardar</div>`;
+    h+=`<div style="position:absolute;left:0;top:34px;width:${c0}px;height:${4*H+30}px;border-right:2px dotted #EF476F"></div><div style="position:absolute;left:${c0}px;top:34px;width:${c1}px;height:${4*H+30}px;border-right:2px dotted #EF476F"></div>`;
+    h+=`<div style="position:absolute;left:4px;bottom:4px;font-size:14px;color:#EF476F">col 0: ${c0} px · col 1: ${c1} px${!wt&&extra?' · sobran '+extra+' px':''}</div></div>`;
+    $('gr-win').innerHTML=h;
+    $('gr-code').innerHTML=hlPy(`${wt?'v.columnconfigure(1, weight=1)\n':''}for fila, texto in enumerate(campos):
+    tk.Label(v, text=texto).grid(row=fila, column=0,
+                     sticky="w", padx=${px})
+    tk.Entry(v).grid(row=fila, column=1,
+                     sticky="${st}", padx=${px})
+tk.Button(v, text="Guardar").grid(row=3, column=0${cs?', columnspan=2':''})`);
+    $('gr-msg').innerHTML=!wt&&extra?'<span class="dep">Sin weight, el espacio extra queda vacío a la derecha.</span>':st==='ew'?'<span class="ok">La caja se estira con su columna.</span>':'<span class="dep">Sin sticky="ew" la caja conserva su ancho natural.</span>';
+  }
+  ['gr-w','gr-px'].forEach(i=>$(i).addEventListener('input',draw));['gr-st','gr-wt','gr-cs'].forEach(i=>$(i).addEventListener('change',draw));draw();
+})();
+
+// --- Formulario: validar (misma lógica que validacion.py), clasificar y guardar
+(function(){
+  const EJ=[['Ana López','34','36.7'],['','50','37'],['Luis Pérez','abc','38.2'],['Luis Pérez','61','38,2'],['Sofía Ruiz','8','37.6'],['Marta Gil','130','36.5'],['Marta Gil','79','34.6'],['Eva','25','50'],['  ','','']];
+  let ej=0,rows=[],nid=1;
+  const clas=t=>t<35?'hipotermia':t<37.5?'normal':t<38?'febrícula':'fiebre';
+  function validar(n,e,t){const er=[];n=n.trim();if(!n)er.push('Falta el nombre');
+    let E=NaN;if(/^\s*[+-]?\d+\s*$/.test(e)){E=parseInt(e,10);if(!(E>=0&&E<=120))er.push('Edad fuera de 0–120');}else er.push('Edad debe ser un entero');
+    const ts=t.replace(',','.').trim();let T=NaN;if(ts!==''&&!isNaN(Number(ts))){T=Number(ts);if(!(T>=30&&T<=45))er.push('Temperatura fuera de 30–45 °C');}else er.push('Temperatura debe ser un número');
+    return er.length?[null,er]:[[n,E,T],[]];}
+  function tab(){$('fm-tab').innerHTML='<tr><th>id</th><th>nombre</th><th>edad</th><th>temp</th><th>estado</th></tr>'+(rows.length?rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]}</td><td>${r[3]}</td><td class="${r[4]==='normal'?'ok':r[4]==='fiebre'?'acc':'dep'}">${r[4]}</td></tr>`).join(''):'<tr><td colspan="5" class="soft">(sin filas)</td></tr>');}
+  function guardar(){const [v,er]=validar($('fm-n').value,$('fm-e').value,$('fm-t').value);
+    if(er.length){$('fm-msg').innerHTML='<span class="acc">'+er.map(esc).join('; ')+'</span>';$('fm-sql').textContent='(no se envía nada: hay errores)';return;}
+    const [n,E,T]=v,es=clas(T),id=nid++;rows.push([id,n,E,T,es]);
+    $('fm-sql').textContent=`INSERT INTO pacientes (nombre, edad, temp, estado, fecha)\nVALUES (?, ?, ?, ?, ?)\ndatos: (${JSON.stringify(n)}, ${E}, ${T}, "${es}", "2027-…")\ncommit() → lastrowid = ${id}`;
+    $('fm-msg').innerHTML=`<span class="ok">Guardado #${id}: ${esc(n)} · ${es}</span>`;['fm-n','fm-e','fm-t'].forEach(i=>$(i).value='');tab();}
+  $('fm-g').onclick=guardar;
+  $('fm-ej').onclick=()=>{const [n,e,t]=EJ[ej++%EJ.length];$('fm-n').value=n;$('fm-e').value=e;$('fm-t').value=t;$('fm-msg').textContent='Ejemplo '+((ej-1)%EJ.length+1)+' de '+EJ.length+': pulsa Guardar';};
+  $('fm-b').onclick=()=>{rows=[];nid=1;tab();$('fm-msg').textContent='Base nueva (DROP + CREATE): los id vuelven a 1.';$('fm-sql').textContent='';};
+  ['fm-n','fm-e','fm-t'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')guardar();}));
+  tab();$('fm-sql').textContent='(esperando)';
+})();
+
+// --- Pines de la ESP32 DevKit V1 (30 pines)
+(function(){
+  const L=['EN','36','39','34','35','32','33','25','26','27','14','12','13','GND','VIN'];
+  const R=['23','22','1','3','21','19','18','5','17','16','4','2','15','GND','3V3'];
+  const I={EN:['reset: en LOW reinicia la placa','ev'],GND:['tierra común','x'],VIN:['5 V del USB (entrada/salida de alimentación); no va a ningún GPIO','x'],'3V3':['3.3 V regulados: alimenta sensores de 3.3 V','x'],
+    '36':['VP · solo entrada · ADC1_0 · sin pull-up interno','adc1 in'],'39':['VN · solo entrada · ADC1_3 · sin pull-up','adc1 in'],'34':['solo entrada · ADC1_6 · ideal para el sensor (S17)','adc1 in'],'35':['solo entrada · ADC1_7','adc1 in'],
+    '32':['entrada/salida · ADC1_4 · táctil','adc1'],'33':['entrada/salida · ADC1_5 · táctil','adc1'],'25':['DAC1 (salida analógica real) · ADC2','adc2'],'26':['DAC2 · ADC2','adc2'],'27':['ADC2 · táctil','adc2'],'14':['ADC2 · táctil · da pulsos al arrancar','adc2'],
+    '12':['ADC2 · pin de arranque (MTDI): en HIGH al encender, la placa no arranca','adc2 ev'],'13':['ADC2 · táctil · buen pin de salida','adc2'],
+    '23':['entrada/salida · MOSI de SPI','x'],'22':['SCL de I²C (pantallas, sensores)','x'],'1':['TX0: es el USB serie. No lo uses','ev'],'3':['RX0: es el USB serie. No lo uses','ev'],'21':['SDA de I²C','x'],'19':['MISO de SPI','x'],'18':['SCK de SPI','x'],
+    '5':['pin de arranque, pero seguro como salida','x'],'17':['TX2 (segundo puerto serie)','x'],'16':['RX2','x'],'4':['ADC2 · táctil','adc2'],'2':['LED azul de la placa · ADC2 · arranque: déjalo libre al subir','adc2 ev'],'15':['ADC2 · pin de arranque (silencia mensajes)','adc2 ev']};
+  let f='',sel='34';
+  const nm=p=>/^\d+$/.test(p)?'GPIO '+p:p;
+  $('pn-sel').innerHTML=[...L,...R].filter((p,i,a)=>a.indexOf(p)===i).map(p=>`<option value="${p}">${nm(p)}</option>`).join('');
+  function hit(p){return f===''?true:(I[p][1].split(' ').includes(f));}
+  function draw(){let h=`<rect x="210" y="20" width="280" height="560" rx="18" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/>
+    <rect x="270" y="40" width="160" height="120" rx="6" fill="#2a2e3d" stroke="#9aa0b4"/><text x="350" y="108" text-anchor="middle" fill="#e9ebf2" font-size="20">ESP32-WROOM</text>
+    <rect x="315" y="520" width="70" height="50" rx="6" fill="#2a2e3d" stroke="#9aa0b4"/><text x="350" y="551" text-anchor="middle" fill="#9aa0b4" font-size="16">USB</text>
+    <rect x="235" y="530" width="56" height="34" rx="6" fill="#2a2e3d" stroke="#FFD166"/><text x="263" y="553" text-anchor="middle" fill="#FFD166" font-size="14">EN</text>
+    <rect x="410" y="530" width="62" height="34" rx="6" fill="#2a2e3d" stroke="#FFD166"/><text x="441" y="553" text-anchor="middle" fill="#FFD166" font-size="14">BOOT</text>
+    <circle cx="420" cy="200" r="9" fill="#4CC9F0"/><text x="400" y="206" text-anchor="end" fill="#9aa0b4" font-size="14">LED 2</text>`;
+    [[L,230,'end',190],[R,470,'start',510]].forEach(([A,x,anc,tx])=>A.forEach((p,i)=>{const y=190+i*23,on=hit(p),s=p===sel;
+      const col=s?C.dep:I[p][1].includes('ev')?C.acc:I[p][1].includes('adc1')?C.ok:I[p][1].includes('adc2')?C.vio:C.soft;
+      h+=`<g data-p="${p}" style="cursor:pointer;opacity:${on?1:.25}"><circle cx="${x}" cy="${y}" r="${s?10:8}" fill="${col}"/><text x="${tx}" y="${y+6}" text-anchor="${anc}" fill="${s?C.dep:'#e9ebf2'}" font-size="17">${nm(p)}</text></g>`;}));
+    $('pn-svg').innerHTML=h;
+    $('pn-svg').querySelectorAll('[data-p]').forEach(g=>g.addEventListener('click',()=>{sel=g.dataset.p;$('pn-sel').value=sel;draw();}));
+    const k=I[sel][1];
+    $('pn-info').innerHTML=`<b class="dep">${nm(sel)}</b><br>${I[sel][0]}`+(k.includes('adc2')?'<br><span class="vio">ADC2 no se puede leer con el WiFi encendido.</span>':'')+(k.includes('adc1')?'<br><span class="ok">ADC1: funciona aun con WiFi.</span>':'')+(k.includes('ev')?'<br><span class="acc">Evítalo para tus montajes.</span>':'');
+    document.querySelectorAll('#pn-f .btn').forEach(b=>b.style.background=b.dataset.f===f?'#2a3350':'');}
+  document.querySelectorAll('#pn-f .btn').forEach(b=>b.onclick=()=>{f=b.dataset.f;draw();});
+  $("pn-sel").value=sel;$('pn-sel').addEventListener('change',()=>{sel=$('pn-sel').value;draw();});draw();
+})();
+
+</script>
+</body>
+</html>

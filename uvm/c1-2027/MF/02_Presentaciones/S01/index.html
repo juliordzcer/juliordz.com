@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 1 · Complejidad y sistemas dinámicos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:22px;line-height:1.45;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}.k{color:#B392F0}
+.ctrl label{display:flex;align-items:center;gap:10px;font-size:24px}
+.ctrl input[type=checkbox]{width:26px;height:26px;accent-color:#EF476F}
+.ilus{display:inline-block;font-size:19px;font-weight:700;color:#B392F0;border:2px solid #B392F0;border-radius:999px;padding:1px 12px;margin-left:12px;letter-spacing:0;text-transform:none;vertical-align:middle;line-height:1.3}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 1">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 2 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 1 · Unidad 1</div>
+  <h1>El cuerpo es complejo:<br>por eso lo <span class="dep">modelamos</span></h1>
+  <div class="line"></div>
+  <h3>1. Complejidad fisiológica · 1.1 Complejidad numérica · 1.2 Sistemas dinámicos</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Encuadre, diagnóstico y expectativas</li><li>¿Qué hace complejo al cuerpo?</li><li>Complejidad numérica</li><li>Sistemas dinámicos: estado y tasa de cambio</li><li>Modelo de 1 compartimento</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>Puente</b>: Colab, numpy, matplotlib</li><li><b>Puente</b>: método de Euler a mano</li><li><b>P1</b> Fármaco IV y bomba con control P</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Euler a mano: 3 pasos con h = 1 y h = 0.5</li><li>Comparar con la solución exacta</li><li>Vida media y dosis repetidas</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <h2>¿Cómo se evalúa cada parcial?</h2>
+  <div class="row">
+    <div class="col card"><h3>Práctica en taller</h3>
+      <table><tr><td>Prueba de desempeño (examen)</td><td class="dep">40 %</td></tr><tr><td>Investigación previa</td><td class="dep">5 %</td></tr><tr><td>Quiz previo</td><td class="dep">5 %</td></tr><tr><td>Desarrollo de la práctica</td><td class="dep">20 %</td></tr><tr><td>Reporte</td><td class="dep">30 %</td></tr></table></div>
+    <div class="col card"><h3>Calificación final</h3>
+      <table><tr><td>Cada parcial (× 3)</td><td class="ok">16.66 %</td></tr><tr><td>Examen final</td><td class="ok">50 %</td></tr></table>
+      <p class="soft frag" style="font-size:26px">Exámenes: semanas 7, 13 y 19 · Final: semana 20.</p>
+      <p class="frag" style="font-size:26px">Todo se programa en <b class="ind">Google Colab</b>: no instalas nada.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Hilo del semestre</div>
+  <h2>Un paciente virtual en la UCI</h2>
+  <svg viewBox="0 0 1420 340" width="1420" height="340">
+    <g font-size="22" text-anchor="middle" fill="#e9ebf2">
+      <rect x="10" y="20" width="300" height="300" rx="22" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/>
+      <text x="160" y="80" font-size="30" fill="#FFD166">Don Ramón</text>
+      <text x="160" y="125">58 años</text><text x="160" y="165">DM2 e hipertensión</text><text x="160" y="205">ingresa tras</text><text x="160" y="240">un accidente</text>
+      <g class="frag"><rect x="350" y="30" width="250" height="80" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="475" y="68">S1 · analgésico IV</text><text x="475" y="96" font-size="18" fill="#9aa0b4">fármaco en sangre</text></g>
+      <g class="frag"><rect x="620" y="30" width="250" height="80" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="745" y="68">S2 · glucosa alta</text><text x="745" y="96" font-size="18" fill="#9aa0b4">glucosa e insulina</text></g>
+      <g class="frag"><rect x="890" y="30" width="250" height="80" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="1015" y="68">S3 · respiración</text><text x="1015" y="96" font-size="18" fill="#9aa0b4">lazos de control</text></g>
+      <g class="frag"><rect x="1160" y="30" width="250" height="80" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="1285" y="68">S4 · hemorragia</text><text x="1285" y="96" font-size="18" fill="#9aa0b4">presión arterial</text></g>
+      <g class="frag"><rect x="350" y="140" width="1060" height="80" rx="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="880" y="188">… teofilina, estrés, fiebre, nitroprusiato, oxígeno, arritmia … hasta el alta (S18)</text></g>
+      <g class="frag"><rect x="350" y="250" width="1060" height="70" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="880" y="294">Cada práctica agrega una señal a <tspan fill="#06D6A0">tu monitor de UCI</tspan> en Python</text></g>
+    </g>
+  </svg>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <h2>Diagnóstico rápido <span class="soft" style="font-size:30px">· sin calificación</span></h2>
+  <ol style="font-size:28px;line-height:1.6;padding-left:40px;margin:0">
+    <li>Si $x(t)=5t^2$, ¿cuánto vale $dx/dt$ en $t=2$? <span class="reveal" data-a="20">ver</span></li>
+    <li>¿Cuánto vale $e^{-1}$ (aprox.)? <span class="reveal" data-a="0.368">ver</span></li>
+    <li>Despeja $t$ de $e^{-kt}=\tfrac12$. <span class="reveal" data-a="t = ln 2 / k ≈ 0.693/k">ver</span></li>
+    <li>1000 mg disueltos en 50 L. ¿Concentración? <span class="reveal" data-a="20 mg/L">ver</span></li>
+    <li>¿Qué órganos eliminan la mayoría de los fármacos? <span class="reveal" data-a="Hígado (metabolismo) y riñón (excreción)">ver</span></li>
+  </ol>
+  <div class="card ind frag"><p style="font-size:26px"><b>Expectativas</b> (papelito anónimo): ¿qué quieres saber hacer al final? ¿Has programado en Python? ¿Qué te da miedo de esta materia?</p></div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana</div>
+  <h2>A don Ramón le ponen un analgésico IV</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>Bolo de <b>1000 mg</b> en la vena. Enfermería pregunta:</p>
+      <ul><li class="frag">¿Cuánto fármaco hay en sangre a las 6 h?</li><li class="frag">¿Cuándo toca la siguiente dosis?</li><li class="frag">Su riñón funciona a la mitad: ¿cambia algo?</li></ul>
+    </div>
+    <div class="col card acc frag">
+      <h3>Lo que no podemos hacer</h3>
+      <ul><li>Probar dosis en el paciente «a ver qué pasa»</li><li>Tomarle sangre cada 10 minutos</li></ul>
+      <p class="ok" style="margin-top:14px">Lo que sí: un <b>modelo</b> que prediga la concentración.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">1. Complejidad fisiológica</div>
+  <h2>Lo complejo no es solo «tener muchas piezas»</h2>
+  <table>
+    <tr><th>Fuente de complejidad</th><th>Ejemplo fisiológico</th></tr>
+    <tr class="frag"><td><b class="ind">Muchos elementos</b></td><td>~86 mil millones de neuronas</td></tr>
+    <tr class="frag"><td><b class="ind">Muchas conexiones</b></td><td>cada neurona con miles de sinapsis</td></tr>
+    <tr class="frag"><td><b class="vio">No linealidad</b></td><td>la hemoglobina se satura (curva en S)</td></tr>
+    <tr class="frag"><td><b class="vio">Asimetría</b></td><td>una célula se diferencia en hígado, piel, neurona</td></tr>
+    <tr class="frag"><td><b class="dep">Control local</b> (no holonómico)</td><td>el metabolismo se regula sin pasar por el cerebro</td></tr>
+    <tr class="frag"><td><b class="acc">Azar y cambio en el tiempo</b></td><td>canales iónicos, ritmo circadiano</td></tr>
+  </table>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">1. Complejidad fisiológica</div>
+  <h2>El cuerpo es un sistema de control con muchas entradas y salidas</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="26" text-anchor="middle" fill="#e9ebf2">
+      <rect x="20" y="100" width="230" height="110" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="135" y="150">Sensores</text><text x="135" y="184" font-size="19" fill="#9aa0b4">barorreceptores, ojos</text>
+      <line x1="255" y1="155" x2="330" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <rect x="335" y="100" width="260" height="110" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="465" y="150">Decisión</text><text x="465" y="184" font-size="17" fill="#9aa0b4">cerebro, médula, hormonas</text>
+      <line x1="600" y1="155" x2="675" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <rect x="680" y="100" width="260" height="110" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="810" y="150">Actuadores</text><text x="810" y="184" font-size="17" fill="#9aa0b4">músculo, corazón, glándulas</text>
+      <line x1="945" y1="155" x2="1020" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <rect x="1025" y="100" width="260" height="110" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1155" y="150">Planta</text><text x="1155" y="184" font-size="19" fill="#9aa0b4">circulación, metabolismo</text>
+      <path d="M1155 215 V290 H135 V215" fill="none" stroke="#EF476F" stroke-width="3" marker-end="url(#ar)" class="frag"/>
+      <text x="645" y="280" font-size="22" fill="#EF476F" class="frag">retroalimentación</text>
+      <text x="1155" y="70" font-size="22" fill="#9aa0b4">perturbaciones ↓</text>
+      <text x="1355" y="160" font-size="22" fill="#9aa0b4">salidas →</text>
+    </g>
+  </svg>
+  <p class="frag">Ningún modelo incluye todo: <b class="dep">modelar es elegir qué simplificar</b> según la pregunta.</p>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide" id="s-net">
+  <div class="kicker">1.1 Complejidad numérica</div>
+  <h2>Las conexiones crecen mucho más rápido que las piezas</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.4;align-items:center"><canvas id="cv-net" width="760" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center">
+      <div class="ctrl">Elementos <input id="net-n" type="range" min="2" max="40" value="6"><b id="net-nv"></b></div>
+      <div class="ctrl">Conectados <input id="net-p" type="range" min="5" max="100" value="100" step="5"><b id="net-pv"></b></div>
+      <p style="font-size:26px">Conexiones posibles: <b class="dep" id="net-c"></b></p>
+      <p style="font-size:26px">Parámetros de un modelo lineal: <b class="vio" id="net-q"></b></p>
+      <p class="soft" style="font-size:22px">$\tfrac{n(n-1)}{2}$ conexiones · $n^2$ coeficientes</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">1.1 Complejidad numérica</div>
+  <h2>Un modelo es una simplificación con propósito</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">40 elementos → 780 conexiones: imposible medirlas todas.</li>
+        <li class="frag">Agrupamos lo parecido en <b class="ind">compartimentos</b>: «sangre», «hígado».</li>
+        <li class="frag">Ignoramos lo que no cambia la respuesta a <b>nuestra</b> pregunta.</li>
+        <li class="frag">El mejor modelo es el <b class="ok">más simple</b> que responde bien.</li></ul>
+    </div>
+    <div class="col card vio frag" style="border-color:#B392F0">
+      <h3>Para el analgésico</h3>
+      <p>Todo el cuerpo → <b>1 compartimento</b> de volumen $V$.</p>
+      <p>Hígado + riñón → <b>1 constante</b> de eliminación $k$.</p>
+      <p class="soft" style="font-size:24px">Dos parámetros en vez de miles.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">1.2 Sistemas dinámicos</div>
+  <h2>En un sistema dinámico, el presente depende del pasado</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li><b class="dep">Estado</b> $x(t)$: lo que el sistema «recuerda» (concentración, volumen).</li>
+        <li><b class="ind">Entrada</b> $u(t)$: lo que le hacemos (dosis, comida).</li>
+        <li><b class="ok">Salida</b> $y(t)$: lo que medimos (muestra de sangre).</li>
+        <li class="frag">La regla dice <b>cómo cambia</b> el estado, no cuánto vale.</li></ul>
+    </div>
+    <div class="col card dep frag" style="justify-content:center">
+      <p class="big">$$\frac{dx}{dt}=f\big(x(t),\,u(t)\big)$$</p>
+      <p class="soft" style="font-size:24px">Estático: $y=g(u)$, responde al instante. Dinámico: tarda, acumula, recuerda.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">1.2 Sistemas dinámicos</div>
+  <h2>Un tanque que se vacía = un compartimento que elimina</h2>
+  <svg viewBox="0 0 1420 360" width="1420" height="360">
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <rect x="120" y="60" width="240" height="240" fill="none" stroke="#9aa0b4" stroke-width="4"/>
+      <rect x="122" y="150" width="236" height="148" fill="#4CC9F0" opacity=".45"/>
+      <path d="M240 10 V55" stroke="#FFD166" stroke-width="6"/><text x="240" y="40" dx="70" fill="#FFD166">entrada q</text>
+      <path d="M360 285 H450" stroke="#EF476F" stroke-width="6"/><text x="470" y="275" fill="#EF476F" text-anchor="start">salida ∝ altura</text>
+      <text x="240" y="335" fill="#9aa0b4">tanque: A·dh/dt = q − h/R</text>
+      <g class="frag">
+        <ellipse cx="1000" cy="180" rx="190" ry="120" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/>
+        <text x="1000" y="170">sangre</text><text x="1000" y="205" fill="#9aa0b4">volumen V · conc. C</text>
+        <path d="M1000 15 V55" stroke="#FFD166" stroke-width="6"/><text x="1000" y="40" dx="95" fill="#FFD166">dosis u(t)</text>
+        <path d="M1190 180 H1300" stroke="#EF476F" stroke-width="6"/><text x="1300" y="160" fill="#EF476F">k·V·C</text><text x="1300" y="220" fill="#9aa0b4" font-size="20">hígado + riñón</text>
+        <text x="1000" y="335" fill="#9aa0b4">compartimento: V·dC/dt = u − k·V·C</text>
+      </g>
+      <text x="680" y="190" font-size="60" fill="#B392F0" class="frag">≈</text>
+    </g>
+  </svg>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">1.2 Sistemas dinámicos · balance de masa</div>
+  <h2>De la idea a la ecuación en 3 pasos</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> Masa en sangre: $m=V\,C$.</p>
+      <p class="frag"><b>2.</b> Cambio de masa = entra − sale: $\;\dfrac{d(VC)}{dt}=u(t)-k\,V\,C$</p>
+      <p class="frag"><b>3.</b> Con $V$ constante, dividimos entre $V$:</p>
+      <p class="big frag">$$\frac{dC}{dt}=-k\,C+\frac{u(t)}{V}$$</p>
+    </div>
+    <div class="col card frag" style="justify-content:center">
+      <table><tr><th>Símbolo</th><th>Unidades</th></tr>
+        <tr><td>$C$ concentración</td><td>mg/L</td></tr><tr><td>$u$ velocidad de dosis</td><td>mg/h</td></tr>
+        <tr><td>$V$ volumen de distribución</td><td>L</td></tr><tr><td>$k$ constante de eliminación</td><td>1/h</td></tr></table>
+      <p class="soft" style="font-size:24px">Revisa: cada término queda en mg/(L·h).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">1.2 Sistemas dinámicos</div>
+  <h2>Tras un bolo, la concentración cae exponencialmente</h2>
+  <div class="row">
+    <div class="col">
+      <p>Sin entrada después del bolo ($u=0$), con $C(0)=C_0=D/V$:</p>
+      <p class="big frag">$$C(t)=C_0\,e^{-kt}$$</p>
+      <p class="frag">Constante de tiempo: $\tau=1/k$ → cae al <b>37 %</b>.</p>
+      <p class="frag">Vida media: $t_{1/2}=\dfrac{\ln 2}{k}\approx\dfrac{0.693}{k}$ → cae al <b>50 %</b>.</p>
+    </div>
+    <div class="col card"><canvas id="cv-exp" width="620" height="420"></canvas></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>El analgésico de don Ramón</h2>
+  <p class="soft">Datos: $D=1000$ mg, $V=50$ L, $k=0.2$ h⁻¹. Ventana terapéutica: 5 a 30 mg/L.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>a)</b> $C_0=D/V=1000/50=$ <b class="dep">20 mg/L</b></p>
+      <p class="frag"><b>b)</b> $t_{1/2}=0.693/0.2=$ <b class="dep">3.47 h</b></p>
+      <p class="frag"><b>c)</b> $C(6)=20\,e^{-0.2\cdot 6}=20\,e^{-1.2}=$ <b class="dep">6.02 mg/L</b></p>
+    </div>
+    <div class="col">
+      <p class="frag"><b>d)</b> ¿Cuándo baja a 5 mg/L? $\;20e^{-0.2t}=5$</p>
+      <p class="frag">$t=\dfrac{\ln(20/5)}{0.2}=\dfrac{1.386}{0.2}=$ <b class="dep">6.93 h</b></p>
+      <p class="frag ok">→ La siguiente dosis, antes de ~7 h.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide" id="s-dose">
+  <h2>Muévelo: dosis repetidas y ventana terapéutica<span class="ilus">valores ilustrativos</span></h2>
+  <div class="row">
+    <div class="col card" style="flex:2.1;align-items:center"><canvas id="cv-dose" width="1000" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">Dosis <input id="ds-d" type="range" min="250" max="2000" step="250" value="1000"><b id="ds-dv"></b></div>
+      <div class="ctrl">Cada <input id="ds-t" type="range" min="2" max="24" value="8"><b id="ds-tv"></b></div>
+      <div class="ctrl">$k$ <input id="ds-k" type="range" min="0.05" max="0.5" step="0.05" value="0.2"><b id="ds-kv"></b></div>
+      <p style="font-size:24px">$C_{max}$ <b class="acc" id="ds-max"></b><br>$C_{min}$ <b class="ind" id="ds-min"></b><br>En ventana <b class="ok" id="ds-pct"></b></p>
+      <p class="soft" style="font-size:20px">$V$ = 50 L · ventana 5–30 mg/L · 48 h</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px;margin:0">
+    <li>Un fármaco tiene $k=0.1$ h⁻¹. ¿Su vida media? <span class="reveal" data-a="6.93 h">ver</span></li>
+    <li>Bolo de 600 mg con $V=40$ L y $k=0.35$ h⁻¹. ¿$C$ a las 3 h? <span class="reveal" data-a="C₀ = 15 mg/L; C(3) = 5.25 mg/L">ver</span></li>
+    <li>Si $t_{1/2}=5$ h, ¿cuánto valen $k$ y $\tau$? <span class="reveal" data-a="k = 0.139 h⁻¹; τ = 7.21 h">ver</span></li>
+    <li>Con el riñón a la mitad ($k=0.1$), 1000 mg cada 8 h y $V=50$ L: ¿$C_{max}$ estable? ¿Es tóxico? <span class="reveal" data-a="36.3 mg/L > 30: sí, tóxico">ver</span></li>
+  </ol>
+  <p class="soft frag">Pista del 4: en estado estable $C_{max}=\dfrac{C_0}{1-e^{-k\,T}}$, con $T$ el intervalo.</p>
+</section>
+
+<!-- tiempo: 1 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>Concentración inicial, $k$, $\tau$ y $t_{1/2}$</li>
+      <li>Tiempo para bajar a un umbral</li>
+      <li>Euler a mano: 3 pasos con $h=1$ y $h=0.5$</li>
+      <li>Error contra la solución exacta</li>
+      <li>Dosis repetidas y paciente renal</li></ul></div>
+    <div class="col card"><p style="font-size:26px">Se resuelve <b>a mano</b>, con calculadora. Se entrega en el portafolio de evidencias.</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: puente (45 min) ===================== -->
+<!-- tiempo: 15 min -->
+<section class="slide">
+  <div class="kicker">Taller · Puente 1 · Colab</div>
+  <h2>Tu primera simulación en 10 líneas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5">
+<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">import</span> matplotlib.pyplot <span class="k">as</span> plt
+
+D, V, k = 1000, 50, 0.2        <span class="c"># mg, L, 1/h</span>
+t = np.linspace(0, 24, 241)    <span class="c"># 0 a 24 h</span>
+C = D/V * np.exp(-k*t)         <span class="c"># solución exacta</span>
+
+plt.plot(t, C)
+plt.axhline(5, ls='--')        <span class="c"># mínimo eficaz</span>
+plt.xlabel('t (h)'); plt.ylabel('C (mg/L)')
+plt.show()</pre>
+    </div>
+    <div class="col card">
+      <ul><li>colab.research.google.com → Nuevo cuaderno</li><li><b>numpy</b>: vectores y funciones</li><li><b>matplotlib</b>: gráficas</li><li class="frag">Reto: dibuja también $k=0.1$</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">Taller · Puente 2 · Método de Euler</div>
+  <h2>Si sé la pendiente, puedo dar un paso</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">La derivada dice hacia dónde va $C$ <b>ahora</b>.</p>
+      <p class="frag">Avanzo un paso $h$ en línea recta:</p>
+      <p class="big frag">$$C_{n+1}=C_n+h\,f(C_n)$$</p>
+      <p class="frag">Para la eliminación $f(C)=-kC$:</p>
+      <p class="big frag">$$C_{n+1}=(1-kh)\,C_n$$</p>
+    </div>
+    <div class="col">
+<pre class="code frag">C = [20.0]
+h, k = 1.0, 0.2
+<span class="k">for</span> n <span class="k">in</span> range(24):
+    C.append(C[-1] + h*(-k*C[-1]))</pre>
+      <p class="soft frag" style="font-size:24px">Funciona para <b>cualquier</b> $f$, aunque no tenga solución exacta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide" id="s-eul">
+  <h2>Muévelo: el tamaño del paso importa</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.1;align-items:center"><canvas id="cv-eul" width="1000" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$h$ <input id="eu-h" type="range" min="0.25" max="12" step="0.25" value="1"><b id="eu-hv"></b></div>
+      <div class="ctrl">$k$ <input id="eu-k" type="range" min="0.05" max="0.5" step="0.05" value="0.2"><b id="eu-kv"></b></div>
+      <p style="font-size:24px">Factor por paso $1-kh$: <b class="dep" id="eu-f"></b></p>
+      <p style="font-size:24px">Error máximo: <b class="acc" id="eu-e"></b></p>
+      <p style="font-size:22px" id="eu-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · Euler a mano</div>
+  <h2>Tres pasos con $h=1$ contra la solución exacta</h2>
+  <div class="row">
+    <div class="col">
+      <p class="soft">$C_0=20$ mg/L, $k=0.2$ h⁻¹ → factor $1-0.2\cdot1=0.8$</p>
+      <table>
+        <tr><th>$t$ (h)</th><th>Euler</th><th>Exacta $20e^{-0.2t}$</th></tr>
+        <tr class="frag"><td>1</td><td>16.00</td><td>16.37</td></tr>
+        <tr class="frag"><td>2</td><td>12.80</td><td>13.41</td></tr>
+        <tr class="frag"><td>3</td><td class="dep">10.24</td><td class="ok">10.98</td></tr>
+      </table>
+    </div>
+    <div class="col card">
+      <p class="frag">Error en $t=3$ con $h=1$: <b class="acc">0.74</b> mg/L</p>
+      <p class="frag">Con $h=0.5$ (factor 0.9, 6 pasos): $20\cdot0.9^6=$ <b class="dep">10.63</b></p>
+      <p class="frag">Error con $h=0.5$: <b class="acc">0.35</b> mg/L</p>
+      <p class="frag ok">Paso a la mitad → error a la mitad: Euler es de <b>primer orden</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P1 (2 h 15) ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 1 · 2 h 15</div>
+  <h2>P1 · Simulación computacional de la respuesta glucémica en DM1</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: fármaco IV de 1 compartimento y bomba con control P</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Simular con Euler un modelo de 1er orden, elegir un esquema de dosis dentro de la ventana terapéutica y controlar una bomba de infusión.</p></div>
+    <div class="col card dep"><h3>POE · predice antes de simular</h3>
+      <p style="font-size:27px">Si el riñón funciona a la mitad ($k/2$), con la misma dosis cada 8 h, ¿el pico <b>sube</b>, <b>baja</b> o solo <b>tarda más</b> en bajar?</p>
+      <p class="soft" style="font-size:22px">Escríbelo en tu hoja. Luego lo compruebas.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide" id="s-pump">
+  <div class="kicker">P1 · Bomba de infusión con control P</div>
+  <h2>La bomba corrige según cuánto le falta</h2>
+  <div class="row">
+    <div class="col card" style="flex:2;align-items:center"><canvas id="cv-pump" width="960" height="470"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <p style="font-size:24px">$\dfrac{u}{V}=K_p\,(C_{obj}-C)$</p>
+      <div class="ctrl">$K_p$ <input id="pp-k" type="range" min="0" max="3" step="0.1" value="0.8"><b id="pp-kv"></b></div>
+      <div class="ctrl">$C_{obj}$ <input id="pp-c" type="range" min="5" max="25" value="15"><b id="pp-cv"></b></div>
+      <div class="ctrl"><label><input id="pp-r" type="checkbox"> riñón a la mitad</label></div>
+      <p style="font-size:23px">$C$ estable <b class="dep" id="pp-ss"></b><br>Error <b class="acc" id="pp-er"></b><br>Llega al 90 % en <b class="ok" id="pp-t"></b></p>
+    </div>
+  </div>
+</section>
+
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P1 · Código base en Colab</div>
+  <h2>Euler con dosis repetidas y bomba: el esqueleto</h2>
+  <div class="row">
+<pre class="code" style="font-size:20px;flex:1.35">h, TF = 0.01, 48                 <span class="c"># paso y duración (h)</span>
+D, T, V, k = 1000, 8, 50, 0.2     <span class="c"># mg, h, L, 1/h</span>
+Kp, Cobj, bomba = 0.8, 15, False
+t = np.arange(0, TF+h, h); C = np.zeros_like(t)
+C[0] = 0 <span class="k">if</span> bomba <span class="k">else</span> D/V
+<span class="k">for</span> n <span class="k">in</span> range(len(t)-1):
+    u = max(0, Kp*(Cobj-C[n]))*V <span class="k">if</span> bomba <span class="k">else</span> 0
+    C[n+1] = C[n] + h*(-k*C[n] + u/V)
+    <span class="k">if not</span> bomba <span class="k">and</span> round(t[n+1]/T, 6) % 1 == 0:
+        C[n+1] += D/V               <span class="c"># nuevo bolo</span>
+ok = (C &gt;= 5) &amp; (C &lt;= 30)
+print('Cmax', C.max(), '% ventana', 100*ok.mean())</pre>
+    <div class="col card" style="flex:.65">
+      <ul style="font-size:26px"><li>Tú completas la línea de Euler</li><li>Cambias D, T y k</li><li>Activas <code>bomba=True</code> para el reto</li><li class="frag">Compara con la exacta usando $h=1$ y $h=0.5$</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min (lectura de pasos; el resto es trabajo de los equipos) -->
+<section class="slide">
+  <div class="kicker">P1 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: 5 preguntas de la clase.</li>
+    <li><b>POE (20 min)</b>: escribe tu predicción; mueve el simulador; explica.</li>
+    <li><b>Euler (35 min)</b>: 3 pasos con $h=1$ y $h=0.5$; error contra la exacta.</li>
+    <li><b>Ventana (35 min)</b>: llena la tabla de dosis; elige el mejor esquema.</li>
+    <li><b>Reto (30 min)</b>: bomba con $K_p$ = 0.1, 0.5, 1, 2 en paciente normal y renal.</li>
+  </ol>
+  <p class="soft frag">El reto que no termines se completa como trabajo independiente.</p>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P1 · Resultados esperados<span class="ilus">valores ilustrativos</span></div>
+  <h2>Así deben salir tus tablas</h2>
+  <div class="row">
+    <div class="col"><h3>Dosis de 1000 mg, $V=50$ L (estado estable)</h3>
+      <table style="font-size:23px"><tr><th>$k$ (1/h)</th><th>Cada</th><th>$C_{max}$</th><th>$C_{min}$</th><th>% ventana*</th></tr>
+        <tr><td>0.2</td><td>6 h</td><td>28.6</td><td>8.6</td><td class="ok">100</td></tr>
+        <tr><td>0.2</td><td>8 h</td><td>25.1</td><td>5.1</td><td class="ok">97</td></tr>
+        <tr><td>0.2</td><td>12 h</td><td>22.0</td><td class="ind">2.0</td><td>61</td></tr>
+        <tr><td>0.1</td><td>8 h</td><td class="acc">36.3</td><td>16.3</td><td>87</td></tr>
+        <tr><td>0.1</td><td>12 h</td><td>28.6</td><td>8.6</td><td class="ok">100</td></tr></table>
+      <p class="soft" style="font-size:20px">* en las primeras 48 h; ventana 5–30 mg/L (didáctica, no de un fármaco real).</p></div>
+    <div class="col"><h3>Bomba, $C_{obj}=15$ mg/L</h3>
+      <table style="font-size:23px"><tr><th>$K_p$</th><th>$C_{ss}$ ($k$=0.2)</th><th>$t_{90}$</th><th>$C_{ss}$ ($k$=0.1)</th></tr>
+        <tr><td>0.1</td><td>5.0</td><td>7.7 h</td><td>7.5</td></tr>
+        <tr><td>0.5</td><td>10.7</td><td>3.3 h</td><td>12.5</td></tr>
+        <tr><td>1</td><td>12.5</td><td>1.9 h</td><td>13.6</td></tr>
+        <tr><td>2</td><td>13.6</td><td>1.0 h</td><td>14.3</td></tr></table>
+      <p class="frag" style="font-size:24px">$C_{ss}=\dfrac{K_p\,C_{obj}}{k+K_p}$: nunca llega a 15.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P1 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:24px"><li>Mezclar minutos y horas en $k$ y $h$</li><li>Sumar la dosis en mg y no en mg/L ($D/V$)</li><li>$h$ grande: $C$ negativa o que oscila</li><li>Comparar el bolo con $t$ desfasado un paso</li><li>Bomba con $u&lt;0$: una bomba no «saca» fármaco</li></ul></div>
+    <div class="col card ok"><h3>Reto</h3>
+      <p style="font-size:24px">Paciente renal ($k=0.1$): propón dosis e intervalo con ≥ 95 % en ventana. ¿Qué $K_p$ deja el error &lt; 1 mg/L?</p>
+      <p class="soft" style="font-size:20px">Pista: mira el producto $k\,T$.</p>
+      <h3>Entregable</h3>
+      <p style="font-size:24px">Tabla dosis / intervalo / $k$ → $C_{max}$, $C_{min}$, % en ventana + gráfica + recomendación para el paciente renal.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">La fisiología es compleja: <b>modelar = simplificar con propósito</b>.</li>
+    <li class="frag">Sistema dinámico: la ecuación dice <span class="dep">cómo cambia</span> el estado.</li>
+    <li class="frag">1 compartimento: $dC/dt=-kC+u/V$; tras un bolo, $C_0e^{-kt}$.</li>
+    <li class="frag">Euler: $C_{n+1}=C_n+h\,f(C_n)$; con $h$ grande, falla.</li>
+    <li class="frag">Control P: se acerca a la meta, pero deja un error.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> sistemas de 1er orden a fondo y la prueba IV de tolerancia a la glucosa de don Ramón.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function axes(g,W,H,m,xl,yl){g.fillStyle=C.bg;g.fillRect(0,0,W,H);g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(m.l,m.t);g.lineTo(m.l,H-m.b);g.lineTo(W-m.r,H-m.b);g.stroke();g.fillStyle=C.soft;g.font='20px Inter,sans-serif';g.fillText(xl,W-m.r-80,H-m.b+38);g.save();g.translate(m.l-50,m.t+120);g.rotate(-Math.PI/2);g.fillText(yl,0,0);g.restore();}
+function ticks(g,X,Y,xs,ys,m,H){g.fillStyle=C.soft;g.font='17px Inter,sans-serif';g.strokeStyle=C.line;g.lineWidth=1;xs.forEach(x=>{g.fillText(x,X(x)-8,H-m.b+22);});ys.forEach(y=>{g.beginPath();g.moveTo(X(xs[0]),Y(y));g.lineTo(X(xs[xs.length-1]),Y(y));g.stroke();g.fillText(y,m.l-34,Y(y)+6);});}
+
+// --- Red: complejidad numérica
+(function(){
+  const cv=$('cv-net'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function rnd(i,j){const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s);}
+  function draw(){
+    const n=+$('net-n').value,p=+$('net-p').value/100;
+    $('net-nv').textContent=n;$('net-pv').textContent=Math.round(p*100)+' %';
+    const tot=n*(n-1)/2;$('net-c').textContent=tot;$('net-q').textContent=n*n;
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    const P=[];for(let i=0;i<n;i++){const a=2*Math.PI*i/n-Math.PI/2;P.push([W/2+220*Math.cos(a),H/2+220*Math.sin(a)]);}
+    g.lineWidth=1.2;let c=0;
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(rnd(i,j)<p){c++;g.strokeStyle='rgba(179,146,240,'+(n>20?0.25:0.6)+')';g.beginPath();g.moveTo(...P[i]);g.lineTo(...P[j]);g.stroke();}
+    P.forEach(q=>{g.fillStyle=C.ind;g.beginPath();g.arc(q[0],q[1],n>25?6:10,0,7);g.fill();});
+    g.fillStyle=C.txt;g.font='22px Inter,sans-serif';g.fillText('dibujadas: '+c,16,H-16);
+  }
+  ['net-n','net-p'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Exponencial con tau y t1/2
+(function(){
+  const cv=$('cv-exp'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:70,r:20,t:20,b:60},k=0.2;
+  const X=t=>m.l+t/20*(W-m.l-m.r),Y=c=>H-m.b-c/22*(H-m.t-m.b);
+  axes(g,W,H,m,'t (h)','C (mg/L)');ticks(g,X,Y,[0,5,10,15,20],[0,5,10,15,20],m,H);
+  g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();for(let i=0;i<=200;i++){const t=i/10;i?g.lineTo(X(t),Y(20*Math.exp(-k*t))):g.moveTo(X(t),Y(20*Math.exp(-k*t)));}g.stroke();
+  const mark=(t,col,lab)=>{const c=20*Math.exp(-k*t);g.setLineDash([6,6]);g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(X(t),Y(0));g.lineTo(X(t),Y(c));g.lineTo(X(0),Y(c));g.stroke();g.setLineDash([]);g.fillStyle=col;g.font='20px Inter,sans-serif';g.fillText(lab,X(t)+8,Y(c)-10);};
+  mark(Math.log(2)/k,C.ok,'t½ = 3.47 h → 10');mark(1/k,C.ind,'τ = 5 h → 7.4');
+})();
+
+// --- Dosis repetidas con tanque animado
+(function(){
+  const cv=$('cv-dose'),g=cv.getContext('2d'),W=cv.width,H=cv.height,V=50,TF=48,LO=5,HI=30;
+  const m={l:300,r:20,t:20,b:60},X=t=>m.l+t/TF*(W-m.l-m.r),Y=c=>H-m.b-Math.min(c,45)/45*(H-m.t-m.b);
+  let D,T,k,cur=0;
+  const Cf=t=>{let s=0;for(let td=0;td<=t+1e-9;td+=T)s+=D/V*Math.exp(-k*(t-td));return s;};
+  function stats(){D=+$('ds-d').value;T=+$('ds-t').value;k=+$('ds-k').value;
+    $('ds-dv').textContent=D+' mg';$('ds-tv').textContent=T+' h';$('ds-kv').textContent=k.toFixed(2)+' /h';
+    let mx=0,mn=1e9,inn=0,N=4800,t0=TF-T;
+    for(let i=0;i<=N;i++){const t=i/N*TF,c=Cf(t);if(c>=LO&&c<=HI)inn++;if(t>=t0){mx=Math.max(mx,c);mn=Math.min(mn,Cf(Math.min(t,TF-1e-6)));}}
+    const nT=Math.floor((TF-1e-9)/T);mn=Math.min(mn,Cf(nT*T-1e-9>0?nT*T-1e-6:TF));
+    $('ds-max').textContent=mx.toFixed(1)+' mg/L';$('ds-min').textContent=mn.toFixed(1)+' mg/L';$('ds-pct').textContent=Math.round(100*inn/(N+1))+' %';}
+  function draw(){
+    axes(g,W,H,m,'t (h)','C (mg/L)');
+    g.fillStyle=C.ok+'22';g.fillRect(X(0),Y(HI),X(TF)-X(0),Y(LO)-Y(HI));
+    g.fillStyle=C.acc+'22';g.fillRect(X(0),Y(45),X(TF)-X(0),Y(HI)-Y(45));
+    ticks(g,X,Y,[0,12,24,36,48],[0,10,20,30,40],m,H);
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();for(let i=0;i<=960;i++){const t=i/960*TF;i?g.lineTo(X(t),Y(Cf(t))):g.moveTo(X(t),Y(Cf(t)));}g.stroke();
+    const c=Cf(cur);g.fillStyle=C.txt;g.beginPath();g.arc(X(cur),Y(c),8,0,7);g.fill();
+    // tanque
+    const tx=40,tw=180,ty=40,th=380;g.strokeStyle=C.soft;g.lineWidth=3;g.strokeRect(tx,ty,tw,th);
+    const lv=Math.min(c,45)/45*th,col=c<LO?C.ind:c>HI?C.acc:C.ok;
+    g.fillStyle=col+'aa';g.fillRect(tx+2,ty+th-lv,tw-4,lv);
+    g.fillStyle=C.txt;g.font='24px Inter,sans-serif';g.fillText(c.toFixed(1)+' mg/L',tx+20,ty+th+40);
+    g.font='18px Inter,sans-serif';g.fillStyle=C.soft;g.fillText('t = '+cur.toFixed(1)+' h',tx+40,ty-12);
+    g.strokeStyle=C.acc;g.setLineDash([5,5]);g.beginPath();g.moveTo(tx,ty+th-HI/45*th);g.lineTo(tx+tw,ty+th-HI/45*th);g.stroke();
+    g.strokeStyle=C.ind;g.beginPath();g.moveTo(tx,ty+th-LO/45*th);g.lineTo(tx+tw,ty+th-LO/45*th);g.stroke();g.setLineDash([]);
+  }
+  ['ds-d','ds-t','ds-k'].forEach(i=>$(i).addEventListener('input',()=>{stats();draw();}));stats();cur=20;draw();
+  let last=0;(function loop(ts){if($('s-dose').classList.contains('on')&&ts-last>40){cur=(cur+0.12)%TF;draw();last=ts;}requestAnimationFrame(loop);})(0);
+})();
+
+// --- Euler vs exacta
+(function(){
+  const cv=$('cv-eul'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:80,r:20,t:20,b:60},TF=24;
+  const X=t=>m.l+t/TF*(W-m.l-m.r),Y=c=>H-m.b-(Math.max(-22,Math.min(22,c))+22)/44*(H-m.t-m.b);
+  function draw(){
+    const h=+$('eu-h').value,k=+$('eu-k').value,f=1-k*h;
+    $('eu-hv').textContent=h+' h';$('eu-kv').textContent=k.toFixed(2)+' /h';$('eu-f').textContent=f.toFixed(2);
+    axes(g,W,H,m,'t (h)','C (mg/L)');ticks(g,X,Y,[0,6,12,18,24],[-20,-10,0,10,20],m,H);
+    g.strokeStyle=C.ok;g.lineWidth=4;g.beginPath();for(let i=0;i<=480;i++){const t=i/20;i?g.lineTo(X(t),Y(20*Math.exp(-k*t))):g.moveTo(X(t),Y(20));}g.stroke();
+    let c=20,t=0,err=0;g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();g.moveTo(X(0),Y(20));
+    const pts=[[0,20]];while(t+h<=TF+1e-9){c=c*f;t+=h;pts.push([t,c]);g.lineTo(X(t),Y(c));err=Math.max(err,Math.abs(c-20*Math.exp(-k*t)));}g.stroke();
+    g.fillStyle=C.dep;pts.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),7,0,7);g.fill();});
+    g.font='20px Inter,sans-serif';g.fillStyle=C.ok;g.fillText('exacta',X(TF)-90,Y(20*Math.exp(-k*TF))-14);
+    $('eu-e').textContent=err.toFixed(2)+' mg/L';
+    const msg=$('eu-msg');
+    if(f>=0){msg.textContent='kh < 1: baja sin oscilar.';msg.className='ok';}
+    else if(f>-1){msg.textContent='1 < kh < 2: oscila (¡C negativa!).';msg.className='dep';}
+    else{msg.textContent='kh ≥ 2: inestable, explota.';msg.className='acc';}
+  }
+  ['eu-h','eu-k'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Bomba con control P
+(function(){
+  const cv=$('cv-pump'),g=cv.getContext('2d'),W=cv.width,H=cv.height,TF=24,V=50;
+  const m={l:80,r:20,t:20,b:200},X=t=>m.l+t/TF*(W-m.l-m.r),Y=c=>H-m.b-c/30*(H-m.t-m.b);
+  const Yu=u=>H-40-Math.min(u,2000)/2000*110;
+  function draw(){
+    const Kp=+$('pp-k').value,Co=+$('pp-c').value,k=$('pp-r').checked?0.1:0.2;
+    $('pp-kv').textContent=Kp.toFixed(1)+' /h';$('pp-cv').textContent=Co+' mg/L';
+    axes(g,W,H,m,'','C (mg/L)');ticks(g,X,Y,[0,6,12,18,24],[0,10,20,30],m,H);
+    g.fillStyle=C.ok+'22';g.fillRect(X(0),Y(30),X(TF)-X(0),Y(5)-Y(30));
+    g.strokeStyle=C.ind;g.setLineDash([8,6]);g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(Co));g.lineTo(X(TF),Y(Co));g.stroke();g.setLineDash([]);
+    let c=0,dt=0.01,css=Kp*Co/(k+Kp),t90=null;const P=[],U=[];
+    for(let i=0;i<=TF/dt;i++){const t=i*dt,u=Math.max(0,Kp*(Co-c))*V;P.push([t,c]);U.push([t,u]);if(t90===null&&css>0&&c>=0.9*css)t90=t;c+=dt*(-k*c+u/V);}
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();P.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();
+    g.strokeStyle=C.soft;g.lineWidth=1;g.beginPath();g.moveTo(m.l,H-40);g.lineTo(W-m.r,H-40);g.stroke();
+    g.strokeStyle=C.vio;g.lineWidth=3;g.beginPath();U.forEach((p,i)=>i?g.lineTo(X(p[0]),Yu(p[1])):g.moveTo(X(p[0]),Yu(p[1])));g.stroke();
+    g.fillStyle=C.vio;g.font='19px Inter,sans-serif';g.fillText('bomba u(t), mg/h (0–2000)',m.l+10,H-160);
+    g.fillStyle=C.soft;g.fillText('t (h) →',W-m.r-80,H-12);g.fillStyle=C.ind;g.fillText('C objetivo',X(TF)-110,Y(Co)-10);
+    $('pp-ss').textContent=css.toFixed(1)+' mg/L';$('pp-er').textContent=(Co-css).toFixed(1)+' mg/L';
+    $('pp-t').textContent=Kp>0?(Math.log(10)/(k+Kp)).toFixed(1)+' h':'—';
+  }
+  ['pp-k','pp-c','pp-r'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+</script>
+</body>
+</html>

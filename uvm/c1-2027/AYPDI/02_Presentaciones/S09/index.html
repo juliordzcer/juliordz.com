@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 9 · Restauración en frecuencia</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:20px;padding:6px 12px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.bts{display:flex;gap:7px;flex-wrap:wrap}
+canvas.click{cursor:crosshair}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 9">
+<div id="stage">
+
+<!-- tiempo: 3 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 9 · Unidad 3</div>
+  <h1>Deshacer el daño<br>en <span class="vio">frecuencia</span></h1>
+  <div class="line"></div>
+  <h3>3.3 Restauración con filtrado en frecuencia · 3.4 Función inversa y filtro de Wiener</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Ruido periódico y filtros notch</li><li>Modelo $G=HF+N$ y la PSF</li><li>Filtro inverso: por qué explota</li><li>Wiener y Richardson-Lucy</li><li>Briefing y quiz de P7</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+      <ul><li><b>P7</b> Restauración en frecuencia</li><li>Borrar rayas con notch</li><li>Desenfoque por movimiento</li><li>Inverso vs Wiener vs RL</li><li>Pipeline: <code>deconvolucionar()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Ubicar picos de interferencia</li><li>Valores de un notch Butterworth</li><li>Filtro inverso 1D con ruido</li><li>Ganancia de Wiener</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>Rayas que ningún filtro de S8 puede quitar</h2>
+  <div style="display:flex;gap:30px;justify-content:center;align-items:center">
+    <div style="text-align:center"><canvas id="hk-0" width="340" height="340"></canvas><p class="mini soft">radiografía con interferencia</p></div>
+    <div style="text-align:center"><canvas id="hk-1" width="340" height="340"></canvas><p class="mini soft">mediana 3×3</p></div>
+    <div style="text-align:center"><canvas id="hk-2" width="340" height="340"></canvas><p class="mini soft">su espectro</p></div>
+  </div>
+  <p class="frag">La mediana no ve las rayas: ningún píxel es «raro». En el espectro son <b class="dep">dos estrellas</b>.</p>
+</section>
+
+<!-- tiempo: 20 min -->
+<!-- 4 Ruido periódico -->
+<section class="slide">
+  <div class="kicker">3.3 Restauración con filtrado en frecuencia</div>
+  <h2>Ruido periódico = un par de picos en el espectro</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\eta(x,y)=A\sin\!\Big(2\pi\big(\tfrac{u_0x}{M}+\tfrac{v_0y}{N}\big)\Big)$$</p>
+      <ul><li class="frag">Viene de la red eléctrica, motores o un sensor mal blindado.</li>
+        <li class="frag">Su DFT: dos impulsos en $(u_0,v_0)$ y $(-u_0,-v_0)$.</li>
+        <li class="frag">En el espacio afecta a <b>todos</b> los píxeles; en frecuencia, a dos.</li>
+        <li class="frag ok">Se borran esos dos puntos y lo demás queda intacto.</li></ul>
+    </div>
+    <div class="col card"><h3>Filtros para esto</h3>
+      <p class="mini"><b class="ind">Rechaza banda</b>: anillo $D\approx D_0$; quita todas las direcciones.</p>
+      <p class="mini"><b class="vio">Pasa banda</b>: $1-H_{RB}$; muestra solo el ruido.</p>
+      <p class="mini"><b class="dep">Notch</b>: discos en $(\pm u_0,\pm v_0)$; quita solo los picos.</p>
+      <p class="mini soft">Siempre en pares simétricos: la imagen es real.</p></div>
+  </div>
+</section>
+
+<!-- 5 Notch Butterworth -->
+<section class="slide">
+  <div class="kicker">3.3 Filtro notch</div>
+  <h2>Un notch es un pasa altas centrado en cada pico</h2>
+  <p>$$H_{NR}(u,v)=\prod_{k}\frac{1}{1+\left(D_0/D_k\right)^{2n}}\cdot\frac{1}{1+\left(D_0/D_{-k}\right)^{2n}}$$</p>
+  <div class="row">
+    <div class="col"><ul>
+      <li class="frag">$D_k$: distancia de $(u,v)$ al pico $k$; $D_{-k}$: a su simétrico.</li>
+      <li class="frag">En el pico, $D_k=0$ → $H=0$: se borra.</li>
+      <li class="frag">En $D_k=D_0$: $\frac{1}{1+1}=0.5$ (con el otro factor ≈ 1).</li>
+      <li class="frag">Lejos del pico, $H\to1$: la imagen no se toca.</li></ul></div>
+    <div class="col card acc"><span class="tag acc">Cuidado</span>
+      <p class="mini">$D_0$ grande quita también información de la imagen.</p>
+      <p class="mini">Nunca pongas un notch en el centro: borrarías el promedio.</p></div>
+  </div>
+</section>
+
+<!-- 6 Ejemplo resuelto: ubicar picos -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.3</div>
+  <h2>¿Dónde aparecen las estrellas?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Imagen 512×512 con $\eta=0.2\sin\big(2\pi(\tfrac{40x}{512}+\tfrac{30y}{512})\big)$</p>
+      <ul><li class="frag">Picos en $(u,v)=$ <span class="dep">(40, 30)</span> y <span class="dep">(−40, −30)</span> respecto al centro.</li>
+        <li class="frag">En el espectro centrado: columna 296, fila 286 y columna 216, fila 226.</li>
+        <li class="frag">Ciclos totales: $\sqrt{40^2+30^2}=$ <span class="dep">50</span> → periodo $512/50=$ <span class="dep">10.24 px</span>.</li>
+        <li class="frag">La onda avanza a $\arctan(30/40)=$ <span class="dep">36.9°</span>; las rayas son perpendiculares.</li></ul>
+    </div>
+    <div class="col card"><h3>Notch con $D_0=5$, $n=2$</h3>
+      <p class="mini frag">En el pico: <span class="dep">0</span> · a $D=5$: <span class="dep">0.5</span></p>
+      <p class="mini frag">A $D=10$: $\frac{1}{1+(5/10)^4}=$ <span class="dep">0.941</span></p>
+      <p class="mini frag">En P7: PSNR de <b>17.45</b> a <b class="ok">46.5 dB</b> con $D_0=5$.</p></div>
+  </div>
+</section>
+
+<!-- 7 Demo notch -->
+<section class="slide" id="s-notch">
+  <h2>Haz clic en las estrellas: borra la interferencia</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="nt-sp" class="click" width="380" height="380"></canvas><p class="mini soft">espectro × notch (clic cerca de una estrella = notch)</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="nt-out" width="380" height="380"></canvas><p class="mini soft">resultado</p></div>
+    <div class="col card" style="gap:14px;justify-content:center">
+      <div class="ctrl">$D_0$ <input id="nt-d" type="range" min="1" max="12" value="4"><b id="nt-dv"></b></div>
+      <div class="bts"><button class="btn on" data-t="bw">Butterworth</button><button class="btn" data-t="id">ideal</button><button class="btn" id="nt-r">borrar notch</button></div>
+      <p class="mini">PSNR: <b id="nt-p" class="dep"></b></p>
+      <p class="mini soft">Prueba un notch donde no hay estrella: ¿qué pasa? ¿Y uno en el centro?</p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> ubicar picos y periodo de 3 interferencias; valores de $H$ de un notch.</p></div>
+</section>
+
+<!-- tiempo: 25 min -->
+<!-- 8 Modelo y PSF -->
+<section class="slide">
+  <div class="kicker">3.4 Degradación por un sistema</div>
+  <h2>El desenfoque es una convolución con la PSF</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$g=h\star f+\eta\quad\Longleftrightarrow\quad G=H\,F+N$$</p>
+      <ul><li class="frag"><b>PSF</b> $h$: la imagen de un punto. <b>OTF</b> $H$: su DFT.</li>
+        <li class="frag">Movimiento horizontal de $L$ px: una línea de $L$ unos ÷ $L$.</li>
+        <li class="frag">Fuera de foco: un disco. Turbulencia, óptica: casi gaussiana.</li>
+        <li class="frag">En microscopía la PSF se <b>mide</b> con microesferas.</li></ul>
+    </div>
+    <div class="col card" style="align-items:center"><h3>Tres PSF</h3>
+      <svg viewBox="0 0 520 205" width="620" height="244">
+        <g fill="#1c1f2b" stroke="#2a2e3d"><rect x="10" y="20" width="150" height="150"/><rect x="185" y="20" width="150" height="150"/><rect x="360" y="20" width="150" height="150"/></g>
+        <rect x="40" y="90" width="90" height="10" fill="#FFD166"/>
+        <circle cx="260" cy="95" r="40" fill="#4CC9F0"/>
+        <circle cx="435" cy="95" r="45" fill="#B392F0" opacity=".35"/><circle cx="435" cy="95" r="28" fill="#B392F0" opacity=".6"/><circle cx="435" cy="95" r="12" fill="#B392F0"/>
+        <g font-size="21" fill="#9aa0b4" text-anchor="middle"><text x="85" y="196">movimiento</text><text x="260" y="196">fuera de foco</text><text x="435" y="196">gaussiana</text></g>
+      </svg></div>
+  </div>
+</section>
+
+<!-- 9 Filtro inverso -->
+<section class="slide">
+  <div class="kicker">3.4 Función inversa</div>
+  <h2>El filtro inverso divide entre $H$… y ahí explota</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\hat F=\frac{G}{H}=F+\frac{N}{H}$$</p>
+      <ul><li class="frag">Sin ruido ($N=0$) recupera $F$ exacto.</li>
+        <li class="frag acc">Donde $|H|\approx0$, el término $N/H$ es enorme.</li>
+        <li class="frag">Los ceros de $H$ son información <b>perdida</b>: nada la regresa.</li>
+        <li class="frag">Parche: invertir solo dentro de un radio $R$ (bajas frecuencias).</li></ul>
+    </div>
+    <div class="col card"><h3>En P7 (<code>camera()</code>, $L=15$)</h3>
+      <table class="mini"><tr><th></th><th>sin ruido</th><th>σ = 0.01</th></tr>
+        <tr><td>desenfocada</td><td>22.59</td><td>22.51</td></tr>
+        <tr><td>inverso</td><td class="ok">51.68</td><td class="acc">6.80</td></tr></table>
+      <p class="mini soft">PSNR en dB. Un ruido de 1 % destruye el inverso.</p></div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo resuelto: inverso 1D -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4</div>
+  <h2>Por qué explota, con 8 muestras</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Promedio de 3 (centrado), $N=8$: $\;H(u)=\frac{1+2\cos(2\pi u/8)}{3}$</p>
+      <table class="mini frag"><tr><th>$u$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+        <tr><th>$H$</th><td>1</td><td>0.805</td><td>0.333</td><td class="acc">−0.138</td><td>−0.333</td></tr>
+        <tr><th>$1/|H|$</th><td>1</td><td>1.24</td><td>3</td><td class="acc">7.24</td><td>3</td></tr></table>
+      <p class="mini frag">Ruido $|N|=0.1$ en $u=3$ → error $0.1\times7.24=$ <span class="dep">0.72</span>.</p>
+    </div>
+    <div class="col card"><h3>Promedio de 4</h3>
+      <p class="mini frag">$|H(u)|=1,\ 0.653,\ \mathbf{0},\ 0.271,\ \mathbf{0},\dots$</p>
+      <p class="mini frag acc">En $u=2$ y $u=4$: $H=0$ → no se puede dividir.</p>
+      <p class="mini frag">Esas frecuencias se borraron al desenfocar: no hay forma de saber cuánto valían.</p></div>
+  </div>
+</section>
+
+<!-- 11 Wiener -->
+<section class="slide">
+  <div class="kicker">3.4 Filtro de Wiener</div>
+  <h2>Wiener: invierte donde hay señal, frena donde hay ruido</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\hat F=\frac{H^{*}}{|H|^2+K}\,G\qquad K\approx\frac{S_\eta}{S_f}$$</p>
+      <ul><li class="frag">$K=0$: es el inverso.</li>
+        <li class="frag">$|H|^2\gg K$: ganancia ≈ $1/H$ (invierte).</li>
+        <li class="frag">$|H|^2\ll K$: ganancia ≈ $H/K\to0$ (no amplifica).</li>
+        <li class="frag">$K$ se ajusta: más ruido, $K$ más grande.</li></ul>
+    </div>
+    <div class="col card"><h3>Ganancia con $K=0.01$</h3>
+      <table class="mini"><tr><th>$H$</th><th>inverso</th><th>Wiener</th></tr>
+        <tr class="frag"><td>1</td><td>1</td><td class="dep">0.990</td></tr>
+        <tr class="frag"><td>0.5</td><td>2</td><td class="dep">1.923</td></tr>
+        <tr class="frag"><td>0.1</td><td>10</td><td class="dep">5.000</td></tr>
+        <tr class="frag"><td>0.01</td><td class="acc">100</td><td class="ok">0.990</td></tr></table></div>
+  </div>
+</section>
+
+<!-- 12 Demo deconvolución -->
+<section class="slide" id="s-dec">
+  <h2>Muévelo: inverso contra Wiener</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="dc-g" width="300" height="300"></canvas><p class="mini soft">degradada · <b id="dc-p0"></b></p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="dc-f" width="300" height="300"></canvas><p class="mini soft">restaurada · <b id="dc-p1" class="dep"></b></p></div>
+    <div class="col card" style="gap:9px;justify-content:center">
+      <div class="ctrl">$L$ <input id="dc-l" type="range" min="3" max="21" step="2" value="11"><b id="dc-lv"></b></div>
+      <div class="ctrl">Ruido σ <input id="dc-n" type="range" min="0" max="8" value="2"><b id="dc-nv"></b></div>
+      <div class="bts"><button class="btn" data-m="inv">inverso</button><button class="btn" data-m="cut">inverso, R = 24</button><button class="btn on" data-m="wie">Wiener</button></div>
+      <div class="ctrl">$\log_{10}K$ <input id="dc-k" type="range" min="-50" max="0" value="-20"><b id="dc-kv"></b></div>
+      <canvas id="dc-h" width="440" height="150"></canvas>
+      <p class="mini soft" style="margin:0">$K$ solo actúa en Wiener; el inverso no lo usa.</p>
+      <p class="mini soft" style="margin:0"><span class="ind">—</span> $|H(u)|$ &nbsp;<span class="dep">—</span> ganancia del filtro (tope 5)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Richardson-Lucy -->
+<section class="slide">
+  <div class="kicker">3.4 Deconvolución iterativa</div>
+  <h2>Richardson-Lucy: corrige poco a poco y sin negativos</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\hat f_{k+1}=\hat f_k\cdot\left(h^{\top}\star\frac{g}{h\star\hat f_k}\right)$$</p>
+      <ul><li class="frag">Supone ruido Poisson: ideal para microscopía y PET.</li>
+        <li class="frag">Multiplica, nunca resta: no hay valores negativos.</li>
+        <li class="frag acc">Pocas iteraciones: borrosa. Demasiadas: amplifica ruido.</li></ul>
+    </div>
+    <div class="col card"><h3>En P7 (PSNR, interior de la imagen)</h3>
+      <table class="mini"><tr><th>iteraciones</th><th>σ = 0.01</th></tr>
+        <tr><td>0 (desenfocada)</td><td>22.51</td></tr><tr><td>10</td><td>25.04</td></tr><tr><td>30</td><td class="ok">25.96</td></tr><tr><td>100</td><td class="acc">22.48</td></tr></table>
+      <p class="mini soft">El número de iteraciones hace el papel de $K$.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> filtro inverso 1D con ruido, ceros de $H$ y ganancias de Wiener para varios $K$.</p></div>
+</section>
+
+<!-- tiempo: 5 min -->
+<!-- 14 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Imagen 256×256 con picos en $(u,v)=(\pm24,\pm7)$ del centro. Periodo de las rayas. <span class="reveal" data-a="√(24²+7²) = 25 ciclos → 256/25 = 10.24 px">ver</span></li>
+    <li>Notch Butterworth $n=1$, $D_0=4$: $H$ a distancia 8 del pico. <span class="reveal" data-a="1/(1+(4/8)²) = 0.8">ver</span></li>
+    <li>Ganancia de Wiener con $H=0.2$ y $K=0.04$. ¿Y la del inverso? <span class="reveal" data-a="0.2/(0.04+0.04) = 2.5; inverso 5">ver</span></li>
+    <li>Promedio de 2 con $N=4$: $|H(u)|$ y qué frecuencia se pierde. <span class="reveal" data-a="1, 0.707, 0, 0.707: se pierde u = 2">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 3 min -->
+<!-- 15 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Ruido periódico: dos estrellas en el espectro → notch.</li>
+    <li class="frag">Desenfoque: $G=HF+N$; la PSF manda.</li>
+    <li class="frag">Inverso: perfecto sin ruido, inútil con ruido.</li>
+    <li class="frag">Wiener ($K$) y RL (iteraciones): balance entre nitidez y ruido.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P7. <b>Próxima semana:</b> unidad 4, color: HSV, YCbCr, Lab y deconvolución H&amp;E.</p></div>
+</section>
+
+<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- P7-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P7 · 3 h</div>
+  <h2>P7 · Restauración en el dominio de la frecuencia y función inversa</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p>Quitar interferencia periódica con un notch y recuperar una imagen desenfocada comparando inverso, Wiener y Richardson-Lucy.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · <code>camera()</code> · radiografía Montgomery con interferencia simulada · <code>human_mitosis()</code> para RL.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>np.fft.fft2</code>, <code>fftshift</code>, <code>ifftshift</code>, <code>ifft2</code></li>
+        <li><code>ndi.convolve(img, psf, mode='wrap')</code></li>
+        <li><code>restoration.wiener(img, psf, balance)</code></li>
+        <li><code>restoration.richardson_lucy(img, psf, num_iter)</code></li></ul></div>
+  </div>
+</section>
+
+<!-- P7-b Concepto previo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>De la PSF pequeña a la OTF del tamaño de la imagen</h2>
+  <div class="row">
+    <div class="col">
+      <svg viewBox="0 0 640 330" width="780" height="402">
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+        <rect x="5" y="70" width="140" height="44" rx="8" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="75" y="99" font-size="20" fill="#e9ebf2" text-anchor="middle">psf 1×15</text>
+        <line x1="150" y1="92" x2="205" y2="92" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><text x="177" y="130" font-size="17" fill="#9aa0b4" text-anchor="middle">rellenar</text>
+        <rect x="210" y="10" width="180" height="180" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/><rect x="210" y="10" width="64" height="9" fill="#FFD166"/>
+        <text x="300" y="108" font-size="19" fill="#9aa0b4" text-anchor="middle">M×N con ceros</text>
+        <line x1="395" y1="100" x2="445" y2="100" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><text x="420" y="135" font-size="17" fill="#9aa0b4" text-anchor="middle">roll</text>
+        <rect x="450" y="10" width="180" height="180" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/><rect x="450" y="10" width="34" height="9" fill="#FFD166"/><rect x="600" y="10" width="30" height="9" fill="#FFD166"/>
+        <text x="540" y="108" font-size="19" fill="#9aa0b4" text-anchor="middle">centro en (0, 0)</text>
+        <text x="320" y="250" font-size="23" fill="#e9ebf2" text-anchor="middle">H = fft2(psf rellenada y girada)</text>
+        <text x="320" y="292" font-size="19" fill="#EF476F" text-anchor="middle">si no se gira, la restaurada sale desplazada L/2 px</text>
+      </svg>
+    </div>
+    <div class="col card"><h3>Bordes</h3>
+      <p class="mini">La DFT supone que la imagen se repite: degrada con <code>mode='wrap'</code> para que el modelo sea exacto.</p>
+      <p class="mini">RL usa otra convolución: mide su PSNR en el <b>interior</b> (<code>[32:-32, 32:-32]</code>).</p></div>
+  </div>
+</section>
+
+<!-- P7-c Código base 1 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Interferencia periódica y notch Butterworth</h2>
+<pre class="code">import numpy as np, matplotlib.pyplot as plt
+from scipy import ndimage as ndi
+from skimage import data, img_as_float, restoration
+from skimage.metrics import peak_signal_noise_ratio as psnr
+
+img = img_as_float(data.camera()); M, N = img.shape
+y, x = np.mgrid[:M, :N]
+ray = img + 0.2 * np.sin(2 * np.pi * (40 * x / N + 30 * y / M))
+F = np.fft.fftshift(np.fft.fft2(ray))
+plt.imshow(np.log1p(np.abs(F)), cmap='gray'); plt.show()       <span class="cm"># busca las estrellas</span>
+
+V, U = np.mgrid[:M, :N]; V, U = V - M // 2, U - N // 2
+def notch(uk, vk, D0, n=2):
+    H = np.ones((M, N))
+    for s in (1, -1):                                          <span class="cm"># el pico y su simétrico</span>
+        D = np.hypot(U - s * uk, V - s * vk)
+        H *= 1 / (1 + (D0 / np.maximum(D, 1e-9)) ** (2 * n))
+    return H
+g = np.fft.ifft2(np.fft.ifftshift(F * notch(40, 30, 5))).real</pre>
+</section>
+
+<!-- P7-d Código base 2 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Desenfoque, inverso, Wiener y Richardson-Lucy</h2>
+<pre class="code">L = 15; psf = np.ones((1, L)) / L                           <span class="cm"># movimiento horizontal</span>
+b = ndi.convolve(img, psf, mode='wrap')
+g = b + 0.01 * np.random.default_rng(0).standard_normal(img.shape)
+
+pad = np.zeros((M, N)); pad[0, :L] = 1 / L
+H = np.fft.fft2(np.roll(pad, -(L // 2), axis=1))           <span class="cm"># OTF</span>
+G = np.fft.fft2(g)
+inv = np.fft.ifft2(G / np.where(np.abs(H) &lt; 1e-3, 1e-3, H)).real
+K = 0.01
+wie = np.fft.ifft2(G * np.conj(H) / (np.abs(H)**2 + K)).real
+rl = restoration.richardson_lucy(np.clip(g, 0, 1), psf, num_iter=30)
+
+c = slice(32, -32)                                         <span class="cm"># interior</span>
+for n, r in [('inverso', inv), ('Wiener', wie), ('RL', rl)]:
+    print(n, round(psnr(img[c, c], np.clip(r, 0, 1)[c, c], data_range=1), 2))</pre>
+</section>
+
+<!-- P7-e Pasos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · pasos</div>
+  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Repaso: pasa bajas ideal, Butterworth y gauss con $D_0$ y $n$; busca el <i>ringing</i></td><td>15 min</td></tr>
+    <tr><td>2</td><td>Interferencia en <code>camera()</code> y en la radiografía; ubica los picos en el espectro</td><td>20 min</td></tr>
+    <tr><td>3</td><td>Notch con $D_0$ = 3, 5, 10: PSNR y figura del ruido quitado (pasa banda)</td><td>20 min</td></tr>
+    <tr><td>4</td><td>Desenfoque $L=15$ sin ruido y con σ = 0.01; filtro inverso</td><td>20 min</td></tr>
+    <tr><td>5</td><td>Wiener con $K$ = 10⁻⁴ … 10⁻¹: curva PSNR contra $K$</td><td>25 min</td></tr>
+    <tr><td>6</td><td>Richardson-Lucy con 10, 30, 100 iteraciones; repite en <code>human_mitosis()</code></td><td>25 min</td></tr>
+    <tr><td>7</td><td>Conclusiones + <code>deconvolucionar(img, psf, K)</code> en el Drive</td><td>15 + 40 min</td></tr>
+  </table>
+</section>
+
+<!-- P7-f Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Laboratorio · resultados esperados</div>
+  <h2>PSNR (dB) en <code>camera()</code>: compara con tus números</h2>
+  <div class="row">
+    <div class="col card"><h3>Notch (imagen completa)</h3>
+      <table class="mini"><tr><td>con rayas</td><td class="acc">17.45</td></tr><tr><td>$D_0=3$</td><td class="ok">50.68</td></tr><tr><td>$D_0=5$</td><td>46.50</td></tr><tr><td>$D_0=10$</td><td>40.85</td></tr></table>
+      <p class="mini soft">Picos en (±40, ±30) del centro.</p></div>
+    <div class="col card"><h3>Desenfoque $L=15$ (interior)</h3>
+      <table class="mini"><tr><th>método</th><th>sin ruido</th><th>σ = 0.01</th></tr>
+        <tr><td>desenfocada</td><td>22.59</td><td>22.51</td></tr>
+        <tr><td>inverso</td><td class="ok">51.68</td><td class="acc">6.80</td></tr>
+        <tr><td>Wiener $K$=10⁻³</td><td>33.25</td><td>19.45</td></tr>
+        <tr><td>Wiener $K$=10⁻²</td><td>28.16</td><td class="ok">25.30</td></tr>
+        <tr><td>RL 30 it.</td><td>26.80</td><td>25.96</td></tr></table>
+      <p class="mini soft"><code>restoration.wiener(g, psf, balance=0.01)</code>: 27.53.</p></div>
+  </div>
+</section>
+
+<!-- P7-g Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Laboratorio · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Notch en un solo pico: la imagen sale compleja.</li>
+        <li>Multiplicar $H$ centrado por un espectro sin <code>fftshift</code>.</li>
+        <li>PSF sin girar: resultado desplazado $L/2$ px.</li>
+        <li>Dividir entre $H$ sin proteger los ceros: <code>inf</code> y <code>nan</code>.</li>
+        <li>Comparar RL con PSNR de toda la imagen (bordes).</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto</span>
+      <p class="mini">Te damos una imagen desenfocada con $L$ y ángulo desconocidos. Estímalos por las líneas oscuras del espectro (ceros de $H$) y restaura con Wiener.</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Figura degradada–espectro–inverso–Wiener–RL · tabla de $D_0$ y $K$ óptimos con PSNR · <code>deconvolucionar()</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=9;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function show(cv,arr,N,auto){let lo=0,hi=255;if(auto){lo=Infinity;hi=-Infinity;for(const v of arr){if(v<lo)lo=v;if(v>hi)hi=v;}}
+  const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const q=Math.max(0,Math.min(255,(arr[i]-lo)/(hi-lo||1)*255));id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}
+  tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+const psnr=(a,b)=>{let m=0;for(let i=0;i<a.length;i++)m+=(a[i]-Math.max(0,Math.min(255,b[i])))**2;m/=a.length;return 10*Math.log10(255*255/m);};
+function fft1(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}}
+  for(let len=2;len<=n;len<<=1){const a=2*Math.PI/len*(inv?1:-1),wr=Math.cos(a),wi=Math.sin(a);
+    for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const ur=re[i+k],ui=im[i+k],vr=re[i+k+len/2]*cr-im[i+k+len/2]*ci,vi=re[i+k+len/2]*ci+im[i+k+len/2]*cr;
+      re[i+k]=ur+vr;im[i+k]=ui+vi;re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t;}}}
+  if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n;}}
+function fft2(re,im,N,inv){const r=new Float64Array(N),i_=new Float64Array(N);
+  for(let y=0;y<N;y++){for(let x=0;x<N;x++){r[x]=re[y*N+x];i_[x]=im[y*N+x];}fft1(r,i_,inv);for(let x=0;x<N;x++){re[y*N+x]=r[x];im[y*N+x]=i_[x];}}
+  for(let x=0;x<N;x++){for(let y=0;y<N;y++){r[y]=re[y*N+x];i_[y]=im[y*N+x];}fft1(r,i_,inv);for(let y=0;y<N;y++){re[y*N+x]=r[y];im[y*N+x]=i_[y];}}}
+const sh=(k,N)=>(k+N/2)%N;
+
+// Fantoma 128
+const N=128,IMG=new Float64Array(N*N);
+const EL=[[1,.69,.92,0,0,0],[-.8,.6624,.874,0,-.0184,0],[-.2,.11,.31,.22,0,-18],[-.2,.16,.41,-.22,0,18],[.1,.21,.25,0,.35,0],[.1,.046,.046,0,.1,0],[.1,.046,.046,0,-.1,0],[.1,.046,.023,-.08,-.605,0],[.1,.023,.023,0,-.606,0],[.1,.023,.046,.06,-.605,0]];
+for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=(c+.5)/N*2-1,y=1-(r+.5)/N*2;let v=0;
+  for(const[A,a,b,x0,y0,ph]of EL){const t=ph*Math.PI/180,dx=x-x0,dy=y-y0,u=dx*Math.cos(t)+dy*Math.sin(t),w=-dx*Math.sin(t)+dy*Math.cos(t);if(u*u/(a*a)+w*w/(b*b)<=1)v+=A;}
+  IMG[r*N+c]=Math.max(0,Math.min(255,20+Math.min(v,.5)*400));}
+function specImg(R,I){const o=new Float64Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)o[sh(y,N)*N+sh(x,N)]=Math.log1p(Math.hypot(R[y*N+x],I[y*N+x]));return o;}
+
+// Interferencia: u0=20, v0=12 ciclos
+const U0=20,V0=12,RAY=IMG.map((v,i)=>{const y=Math.floor(i/N),x=i%N;return v+45*Math.sin(2*Math.PI*(U0*x+V0*y)/N);});
+const RR=Float64Array.from(RAY),RI=new Float64Array(N*N);fft2(RR,RI,N,false);
+
+// Gancho
+(function(){show($('hk-0'),RAY,N);const P=(x,y)=>RAY[Math.min(N-1,Math.max(0,y))*N+Math.min(N-1,Math.max(0,x))];
+  const m=new Float64Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const b=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)b.push(P(x+j,y+i));b.sort((p,q)=>p-q);m[y*N+x]=b[4];}
+  show($('hk-1'),m,N);show($('hk-2'),specImg(RR,RI),N,true);})();
+
+// Demo notch
+(function(){let pts=[],typ='bw';const cv=$('nt-sp'),S=cv.width/N;
+  function draw(){const D0=+$('nt-d').value;$('nt-dv').textContent=D0;
+    const R=new Float64Array(N*N),I=new Float64Array(N*N);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const cu=sh(x,N)-N/2,cv_=sh(y,N)-N/2;let h=1;
+      for(const[pu,pv]of pts)for(const s of[1,-1]){const D=Math.hypot(cu-s*pu,cv_-s*pv);h*=typ==='id'?(D<=D0?0:1):1/(1+(D0/Math.max(D,1e-9))**4);}
+      R[y*N+x]=RR[y*N+x]*h;I[y*N+x]=RI[y*N+x]*h;}
+    show(cv,specImg(R,I),N,true);const sr=Float64Array.from(R),si=Float64Array.from(I);fft2(sr,si,N,true);show($('nt-out'),sr,N);
+    $('nt-p').textContent=psnr(IMG,sr).toFixed(1)+' dB';
+    const g=cv.getContext('2d');g.strokeStyle=C.dep;g.lineWidth=2;for(const[pu,pv]of pts)for(const s of[1,-1]){g.beginPath();g.arc((N/2+s*pu+.5)*S,(N/2+s*pv+.5)*S,D0*S,0,7);g.stroke();}}
+  cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width;const u=Math.floor((e.clientX-r.left)*k/S)-N/2,v=Math.floor((e.clientY-r.top)*k/S)-N/2;let bu=u,bv=v,bm=-1;for(let dv=-7;dv<=7;dv++)for(let du=-7;du<=7;du++){const uu=u+du,vv=v+dv;if(Math.abs(uu)<3&&Math.abs(vv)<3)continue;const ix=((vv%N)+N)%N*N+((uu%N)+N)%N,m=Math.hypot(RR[ix],RI[ix]);if(m>bm){bm=m;bu=uu;bv=vv;}}if(Math.abs(u)<3&&Math.abs(v)<3){bu=u;bv=v;}pts.push([bu,bv]);draw();});
+  document.querySelectorAll('#s-notch .btn[data-t]').forEach(b=>b.onclick=()=>{typ=b.dataset.t;document.querySelectorAll('#s-notch .btn[data-t]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('nt-r').onclick=()=>{pts=[];draw();};$('nt-d').addEventListener('input',draw);
+  if(location.search.includes('pdf'))pts=[[U0,V0]];draw();})();
+
+// Demo deconvolución
+(function(){let mode='wie';const FR=Float64Array.from(IMG),FI=new Float64Array(N*N);fft2(FR,FI,N,false);
+  const G0=new Float64Array(N*N);seed=31;for(let i=0;i<N*N;i++)G0[i]=gauss();
+  function draw(){const L=+$('dc-l').value,sn=+$('dc-n').value,K=10**($('dc-k').value/10);$('dc-lv').textContent=L;$('dc-nv').textContent=sn;$('dc-kv').textContent=K.toExponential(0);
+    const hr=new Float64Array(N*N),hi=new Float64Array(N*N);for(let k=-(L-1)/2;k<=(L-1)/2;k++)hr[(k+N)%N]=1/L;fft2(hr,hi,N,false);
+    const gr=new Float64Array(N*N),gi=new Float64Array(N*N);for(let i=0;i<N*N;i++){gr[i]=FR[i]*hr[i]-FI[i]*hi[i];gi[i]=FR[i]*hi[i]+FI[i]*hr[i];}
+    fft2(gr,gi,N,true);for(let i=0;i<N*N;i++){gr[i]+=sn*G0[i];gi[i]=0;}const deg=Float64Array.from(gr);show($('dc-g'),deg,N);$('dc-p0').textContent=psnr(IMG,deg).toFixed(1)+' dB';
+    fft2(gr,gi,N,false);const W=(r,i,u,v)=>{const m2=r*r+i*i;if(mode==='wie')return[r/(m2+K),-i/(m2+K)];
+      if(mode==='cut'&&Math.hypot(u,v)>24)return[1,0];const d=Math.max(m2,1e-6);return[r/d,-i/d];};
+    const fr=new Float64Array(N*N),fi=new Float64Array(N*N);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,[wr,wi]=W(hr[i],hi[i],sh(x,N)-N/2,sh(y,N)-N/2);fr[i]=gr[i]*wr-gi[i]*wi;fi[i]=gr[i]*wi+gi[i]*wr;}
+    fft2(fr,fi,N,true);show($('dc-f'),fr,N);$('dc-p1').textContent='PSNR '+psnr(IMG,fr).toFixed(1)+' dB';
+    const g=$('dc-h').getContext('2d'),Wd=440,Hd=150;g.fillStyle=C.panel;g.fillRect(0,0,Wd,Hd);g.strokeStyle=C.line;g.beginPath();g.moveTo(10,Hd-15);g.lineTo(Wd-5,Hd-15);g.stroke();
+    const Y=v=>Hd-15-Math.min(5,v)/5*(Hd-25);
+    [[u=>Math.hypot(hr[u],hi[u]),C.ind],[u=>{const[a,b]=W(hr[u],hi[u],u,0);return Math.hypot(a,b);},C.dep]].forEach(([f,col])=>{g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();for(let u=0;u<=N/2;u++){const X=10+u/(N/2)*(Wd-20);u?g.lineTo(X,Y(f(u))):g.moveTo(X,Y(f(u)));}g.stroke();});
+    g.fillStyle=C.soft;g.font='13px Inter,sans-serif';g.fillText('u = 0',10,Hd-2);g.fillText('N/2',Wd-35,Hd-2);g.fillText('1',0,Y(1)+4);}
+  document.querySelectorAll('#s-dec .btn').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#s-dec .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  ['dc-l','dc-n','dc-k'].forEach(i=>$(i).addEventListener('input',draw));const kc=$('dc-k').closest('.ctrl'),kN=()=>{const w=mode==='wie';$('dc-k').disabled=!w;kc.style.opacity=w?1:.35;kc.title=w?'':'K solo aplica a Wiener';};document.querySelectorAll('#s-dec .btn').forEach(b=>b.addEventListener('click',kN));kN();draw();})();
+</script>
+</body>
+</html>

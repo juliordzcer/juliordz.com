@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 17 · Compresión de imágenes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:20px;padding:6px 12px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.bts{display:flex;gap:7px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;font-size:21px}
+.chips span{background:#1c1f2b;border:2px solid #4CC9F0;border-radius:10px;padding:4px 10px}
+.chips span.n{border-color:#FFD166;color:#FFD166}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 17">
+<div id="stage">
+
+<!-- tiempo: 2 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 17 · Unidad 8</div>
+  <h1>Guardar menos bits<br>sin perder el <span class="dep">diagnóstico</span></h1>
+  <div class="line"></div>
+  <h3>8.1 Introducción a la compresión · 8.2 Modelos sin pérdida (RLE, Huffman, LZW) y con pérdida (DCT/JPEG)</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Tres redundancias y la entropía</li><li>Razón de compresión</li><li>RLE, Huffman y LZW</li><li>DCT 8×8, cuantización y zigzag</li><li>Briefing y quiz de P14</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+      <ul><li><b>P14</b> Compresión con DCT y JPEG</li><li>JPEG a mano por bloques</li><li>PNG, JPEG, JPEG 2000, WebP</li><li>¿A qué calidad cambia el conteo?</li><li>Pipeline: <code>probar_compresion()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Entropía de un histograma</li><li>Huffman y RLE a mano</li><li>LZW de una cadena corta</li><li>Razón de compresión</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>Una TC de tórax pesa ≈ 150 MB; ¿cuánto cabe en WhatsApp?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">300 cortes × 512 × 512 × 2 bytes = <span class="dep">157 MB</span>.</li>
+        <li class="frag">El médico la manda como foto JPEG: unos 100 kB por corte.</li>
+        <li class="frag">¿Se perdió algo? ¿El conteo de células de P11 sigue dando 30?</li>
+        <li class="frag ok">Hoy: comprimir sin perder (archivo) y con pérdida controlada (envío).</li></ul>
+    </div>
+    <div class="col card dep"><span class="tag dep">Recuerda de S3</span>
+      <p class="mini">Un video de 20 s, 1080p, 30 fps sin comprimir: $1920\cdot1080\cdot3\cdot600$ ≈ 3.7 GB.</p>
+      <p class="mini">El del celular pesaba ≈ 40 MB: <b>≈ 90:1</b>.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<!-- 4 Redundancias -->
+<section class="slide">
+  <div class="kicker">8.1 Introducción a la compresión</div>
+  <h2>Se comprime quitando tres tipos de redundancia</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">De codificación</span>
+      <p class="mini">Usar 8 bits para un nivel que casi siempre es el mismo.</p>
+      <p class="mini soft">→ Huffman (códigos cortos a lo frecuente).</p></div>
+    <div class="col card ok"><span class="tag ok">Espacial y temporal</span>
+      <p class="mini">El vecino (o el cuadro siguiente) casi siempre vale lo mismo.</p>
+      <p class="mini soft">→ RLE, LZW, predicción, DCT, wavelets; códecs de video.</p></div>
+    <div class="col card vio"><span class="tag vio">Irrelevante</span>
+      <p class="mini">Detalle que el ojo (o el diagnóstico) no usa.</p>
+      <p class="mini soft">→ cuantización: <b>con pérdida</b>.</p></div>
+  </div>
+  <p class="frag mini">Razón $C=\dfrac{b_{\text{original}}}{b_{\text{comprimido}}}$ · redundancia relativa $R=1-\dfrac1C$. Con $C=8$: $R=0.875$.</p>
+</section>
+
+<!-- 5 Entropía -->
+<section class="slide">
+  <div class="kicker">8.1 Entropía</div>
+  <h2>La entropía es el mínimo de bits por píxel sin perder nada</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$H=-\sum_k p_k\log_2 p_k\quad[\text{bits/píxel}]$$</p>
+      <ul class="mini"><li class="frag">Todos los niveles igual de probables (256): $H=8$.</li>
+        <li class="frag">Un solo nivel: $H=0$ (todo es predecible).</li>
+        <li class="frag">RM de P13 en 8 bits: $H=3.29$ → sin pérdida, hasta ≈ 2.4:1 por histograma.</li>
+        <li class="frag soft">Con vecinos (contexto) se baja más: por eso PNG logra 4.2:1.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo</h3>
+      <p class="mini">Imagen de 64 px y 6 niveles: $n=[24, 12, 10, 8, 6, 4]$.</p>
+      <p class="mini frag">$p=[0.375, 0.188, 0.156, 0.125, 0.094, 0.063]$</p>
+      <p class="mini frag">$H=$ <span class="dep">2.347 bits/px</span></p>
+      <p class="mini frag">Código fijo: 3 bits/px. Lo mejor posible: $3/2.347=1.28{:}1$.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 18 min -->
+<!-- 6 RLE -->
+<section class="slide">
+  <div class="kicker">8.2 Modelos sin pérdida · RLE</div>
+  <h2>RLE: guarda «qué valor» y «cuántas veces seguidas»</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Fila binaria: <code>0000011111111000</code> (16 bits)</p>
+      <p class="mini frag">Corridas: $(0,5)\,(1,8)\,(0,3)$</p>
+      <p class="mini frag">Si empieza en 0 y alterna, basta $[5, 8, 3]$ con 4 bits c/u → <span class="dep">12 bits</span>.</p>
+      <ul class="mini"><li class="frag ok">Excelente en máscaras, fax, dibujos.</li>
+        <li class="frag acc">En imágenes con ruido las corridas miden 1: el archivo crece.</li></ul>
+    </div>
+    <div class="col card"><h3>¿Dónde está?</h3>
+      <ul class="mini"><li>DICOM <i>RLE Lossless</i>.</li><li>TIFF PackBits, BMP RLE.</li><li>JPEG: corridas de ceros tras el zigzag.</li></ul></div>
+  </div>
+</section>
+
+<!-- 7 Huffman -->
+<section class="slide">
+  <div class="kicker">8.2 Modelos sin pérdida · Huffman</div>
+  <h2>Huffman: une los dos menos probables, una y otra vez</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="mini" style="padding-left:28px;display:flex;flex-direction:column;gap:8px">
+        <li>Ordena los símbolos por probabilidad.</li>
+        <li class="frag">Une los dos más chicos en un nodo con su suma.</li>
+        <li class="frag">Repite hasta que quede uno: el árbol.</li>
+        <li class="frag">Rama izquierda 0, derecha 1: el código es el camino.</li></ol>
+      <p class="mini frag">Longitud media $\bar L=\sum p_k\ell_k$ · $H\le\bar L&lt;H+1$.</p></div>
+    <div class="col card frag"><h3>Ejemplo de 64 px</h3>
+      <table class="mini"><tr><th>nivel</th><th>$n$</th><th>bits</th></tr>
+        <tr><td>a0</td><td>24</td><td>1</td></tr><tr><td>a1</td><td>12</td><td>3</td></tr><tr><td>a2</td><td>10</td><td>3</td></tr>
+        <tr><td>a3</td><td>8</td><td>3</td></tr><tr><td>a4</td><td>6</td><td>4</td></tr><tr><td>a5</td><td>4</td><td>4</td></tr></table>
+      <p class="mini">$\bar L=154/64=$ <span class="dep">2.406</span> · eficiencia $H/\bar L=0.975$</p></div>
+  </div>
+</section>
+
+<!-- 8 Demo Huffman -->
+<section class="slide" id="s-huf">
+  <h2>Muévelo: arma el código de Huffman paso a paso</h2>
+  <div class="row">
+    <div class="col" style="gap:14px">
+      <div class="bts"><button class="btn on" data-p="0">ejemplo de clase</button><button class="btn" data-p="1">máscara (casi todo 0)</button><button class="btn" data-p="2">uniforme</button></div>
+      <p class="mini soft">Nodos actuales (amarillo = recién unido):</p>
+      <div class="chips" id="hf-f"></div>
+      <div class="bts"><button class="btn" id="hf-s">paso ▸</button><button class="btn" id="hf-all">completar</button><button class="btn" id="hf-r">reiniciar</button></div>
+    </div>
+    <div class="col card" style="flex:0 0 420px"><h3>Códigos</h3>
+      <table class="mini" id="hf-t"></table>
+      <p class="mini" id="hf-msg"></p></div>
+  </div>
+</section>
+
+<!-- 9 LZW -->
+<section class="slide">
+  <div class="kicker">8.2 Modelos sin pérdida · LZW</div>
+  <h2>LZW: un diccionario que aprende las secuencias repetidas</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Diccionario inicial: A = 0, B = 1. Cadena: <code>ABABABA</code></p>
+      <table class="mini"><tr><th>lee</th><th>emite</th><th>agrega</th></tr>
+        <tr class="frag"><td>A</td><td>0</td><td>AB = 2</td></tr>
+        <tr class="frag"><td>B</td><td>1</td><td>BA = 3</td></tr>
+        <tr class="frag"><td>AB</td><td>2</td><td>ABA = 4</td></tr>
+        <tr class="frag"><td>ABA</td><td>4</td><td>—</td></tr></table>
+      <p class="mini frag">7 símbolos → 4 códigos: <span class="dep">[0, 1, 2, 4]</span>.</p>
+    </div>
+    <div class="col card"><h3>¿Dónde está?</h3>
+      <ul class="mini"><li>GIF y TIFF-LZW.</li><li>PNG usa DEFLATE (LZ77 + Huffman), primo cercano.</li><li>No necesita conocer las probabilidades antes.</li></ul></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> entropía de histogramas, Huffman con $\bar L$ y eficiencia, RLE de filas binarias y LZW de una cadena corta.</p></div>
+</section>
+
+<!-- tiempo: 17 min -->
+<!-- 10 DCT -->
+<section class="slide">
+  <div class="kicker">8.2 Modelo con pérdida · transformada por bloques</div>
+  <h2>JPEG: DCT de bloques 8×8, cuantizar y codificar</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">$$F(u,v)=\alpha_u\alpha_v\sum_{x,y}f(x,y)\cos\tfrac{(2x+1)u\pi}{16}\cos\tfrac{(2y+1)v\pi}{16}$$</p>
+      <ol class="mini" style="padding-left:28px;display:flex;flex-direction:column;gap:6px">
+        <li class="frag">Resta 128 y parte en bloques de 8×8.</li>
+        <li class="frag">DCT: la energía se junta arriba a la izquierda.</li>
+        <li class="frag">Divide entre la tabla $Q$ y redondea: <span class="acc">aquí se pierde</span>.</li>
+        <li class="frag">Zigzag → corridas de ceros (RLE) → Huffman.</li></ol></div>
+    <div class="col card"><h3>Calidad</h3>
+      <p class="mini">$Q$ de referencia ($q=50$): 16 en DC, hasta 121 en altas frecuencias.</p>
+      <p class="mini">$q&lt;50$: $Q\times\frac{50}{q}$ · $q&gt;50$: $Q\times\frac{100-q}{50}$</p>
+      <p class="mini soft">Las altas frecuencias se cuantizan más fuerte: el ojo las nota menos.</p></div>
+  </div>
+</section>
+
+<!-- 11 Demo bases DCT -->
+<section class="slide" id="s-dct">
+  <h2>Muévelo: las 64 bases y un bloque con $k$ coeficientes</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="dc-g" width="330" height="330"></canvas><p class="mini soft">clic en una base $(u, v)$</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="dc-b" width="200" height="200"></canvas><p class="mini soft" id="dc-bl">base</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="dc-r" width="200" height="200"></canvas><p class="mini soft">bloque con los primeros $k$</p></div>
+    <div class="col card" style="gap:12px;justify-content:center">
+      <div class="bts"><button class="btn on" data-b="r">rampa</button><button class="btn" data-b="e">borde</button><button class="btn" data-b="t">textura</button></div>
+      <div class="ctrl">$k$ (zigzag) <input id="dc-k" type="range" min="1" max="64" value="6"><b id="dc-kv"></b></div>
+      <p class="mini" id="dc-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Ejemplo resuelto DCT -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 8.2</div>
+  <h2>Un bloque en rampa: 64 números → 2 coeficientes</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Cada fila: $[100, 104, 108, \ldots, 128]$ (igual en las 8 filas).</p>
+      <ul class="mini"><li class="frag">Restar 128 y DCT: $F(0,0)=-112$, $F(0,1)=-72.9$; el resto ≈ 0.</li>
+        <li class="frag">Cuantizar con $q=50$: $-112/16=-7$, $-72.9/11=-6.6\to-7$.</li>
+        <li class="frag"><span class="dep">2 de 64</span> coeficientes ≠ 0.</li>
+        <li class="frag">Reconstruida: $[100.7, 102.7, 106.4, \ldots, 127.4]$; error máx. 1.6, RMS 1.1.</li></ul></div>
+    <div class="col card acc frag"><span class="tag acc">Con un borde</span>
+      <p class="mini">Suma 40 a las columnas 4–7: quedan 4 coeficientes.</p>
+      <p class="mini">Fila real: 100, 104, 108, 112, <b>156</b>, 160, 164, 168</p>
+      <p class="mini">Fila JPEG: 99, 107, 103, 116, <b>152</b>, 165, 161, 169</p>
+      <p class="mini soft">Oscilaciones junto al borde: el artefacto de «mosquito».</p></div>
+  </div>
+</section>
+
+<!-- 13 Demo calidad JPEG -->
+<section class="slide" id="s-jpg">
+  <h2>Muévelo: calidad de JPEG sobre una radiografía sintética</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="jp-a" width="330" height="330"></canvas><p class="mini soft">JPEG (hecho aquí, por bloques)</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="jp-d" width="330" height="330"></canvas><p class="mini soft">|error| × 8</p></div>
+    <div class="col card" style="gap:12px;justify-content:center">
+      <div class="ctrl">Calidad $q$ <input id="jp-q" type="range" min="1" max="100" value="50"><b id="jp-qv"></b></div>
+      <p class="mini" id="jp-msg"></p>
+      <p class="mini soft">Baja $q$ hasta ver los bloques: ¿desde qué calidad cambiarías el diagnóstico?</p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> tabla de cuantización por calidad, coeficientes de un bloque, razón de compresión y PSNR.</p></div>
+</section>
+
+<!-- tiempo: 5 min -->
+<!-- 14 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Huffman y $H$ con $n=[8, 4, 2, 2]$. ¿Razón contra 2 bits fijos? <span class="reveal" data-a="códigos de 1, 2, 3, 3 bits; L = H = 1.75; C = 2/1.75 = 1.14">ver</span></li>
+    <li>RLE de <code>1110000000011</code> empezando en 1. <span class="reveal" data-a="[3, 8, 2]">ver</span></li>
+    <li>Imagen 512×512 de 8 bits guardada en 32 kB: $C$ y $R$. <span class="reveal" data-a="256 kB / 32 kB = 8; R = 0.875">ver</span></li>
+    <li>DC de $Q$ a calidad 25 (DC de referencia 16). <span class="reveal" data-a="16 × 50/25 = 32">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 3 min -->
+<!-- 15 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Redundancias: de código, espacial/temporal e irrelevante.</li>
+    <li class="frag">$H$ es el piso sin pérdida; Huffman llega a menos de 1 bit de él.</li>
+    <li class="frag">RLE y LZW aprovechan repeticiones; PNG combina LZ77 + Huffman.</li>
+    <li class="frag">JPEG = DCT 8×8 + cuantización (pérdida) + zigzag + RLE + Huffman.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P14. <b>Próxima semana:</b> MSE, PSNR y SSIM, y el pipeline completo con su app (P16).</p></div>
+</section>
+
+<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- P14-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P14 · 3 h</div>
+  <h2>P14 · Compresión con DCT y modelo JPEG</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p>Implementar JPEG por bloques (DCT, cuantización), comparar formatos por tamaño y calidad, y encontrar la calidad mínima a la que el resultado clínico del pipeline no cambia.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · <code>data.brain()</code> · frotis de P11 · radiografías Kermany/Montgomery del Drive · video del pulso de P15 · <i>Unraveling the JPEG</i> (parametric.press).</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>scipy.fft.dctn</code>, <code>idctn</code> con <code>norm='ortho'</code></li>
+        <li><code>PIL.Image.save(..., quality=q)</code> a un <code>io.BytesIO</code></li>
+        <li>Formatos: PNG, JPEG, JPEG2000, WEBP</li>
+        <li><code>metrics.peak_signal_noise_ratio</code>, <code>structural_similarity</code></li>
+        <li><code>ffmpeg -crf</code> para el video</li></ul></div>
+  </div>
+</section>
+
+<!-- P14-b Concepto previo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>Medir el tamaño sin escribir archivos y leer el CRF del video</h2>
+  <div class="row">
+    <div class="col">
+<pre class="code" style="font-size:18px">import io
+from PIL import Image
+def guarda(img, fmt, **kw):
+    b = io.BytesIO()
+    Image.fromarray(img).save(b, fmt, **kw)
+    n = b.tell(); b.seek(0)
+    im2 = Image.open(b).convert('L')
+    return n, np.array(im2)
+<span class="cm"># bytes e imagen decodificada:</span>
+n, r = guarda(f, 'JPEG', quality=50)</pre></div>
+    <div class="col card"><h3>Cierre de P15: video</h3>
+      <ul class="mini" style="gap:8px"><li>Entre cuadros cambia poco: se codifica la <b>diferencia</b> (cuadros P y B).</li>
+        <li><code>ffmpeg -i pulso.mp4 -c:v libx264 -crf 28 out.mp4</code></li>
+        <li>CRF 18 ≈ sin pérdida visible; 28 = más chico.</li>
+        <li>¿Cambia el BPM de P15 con CRF 35?</li></ul></div>
+  </div>
+</section>
+
+<!-- P14-c Código base 1 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>JPEG a mano: DCT por bloques y tabla escalada</h2>
+<pre class="code">import numpy as np
+from scipy.fft import dctn, idctn
+from skimage import data, metrics
+f = data.brain()[5].astype(float); f = np.round(255 * f / f.max()).astype(np.uint8)
+Q50 = np.array([[16,11,10,16,24,40,51,61], [12,12,14,19,26,58,60,55], [14,13,16,24,40,57,69,56],
+    [14,17,22,29,51,87,80,62], [18,22,37,56,68,109,103,77], [24,35,55,64,81,104,113,92],
+    [49,64,78,87,103,121,120,101], [72,92,95,98,112,100,103,99]])
+def qtab(q):
+    s = 5000 / q if q &lt; 50 else 200 - 2 * q
+    return np.clip(np.floor((Q50 * s + 50) / 100), 1, 255)
+def jpeg_bloques(img, q):
+    x = img.astype(float) - 128; Q = qtab(q); out = np.zeros_like(x); ceros = 0
+    for i in range(0, x.shape[0], 8):
+        for j in range(0, x.shape[1], 8):
+            c = np.round(dctn(x[i:i+8, j:j+8], norm='ortho') / Q)   <span class="cm"># TODO: guarda c en zigzag</span>
+            ceros += (c == 0).sum()
+            out[i:i+8, j:j+8] = idctn(c * Q, norm='ortho')
+    return np.clip(out + 128, 0, 255), ceros / x.size
+P = lambda r: metrics.peak_signal_noise_ratio(f, np.asarray(r).astype(float), data_range=255)</pre>
+</section>
+
+<!-- P14-d Código base 2 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Formatos, curva tasa-distorsión y la pregunta clínica</h2>
+<pre class="code">for q in (90, 50, 20, 10, 5):
+    r, z = jpeg_bloques(f, q); n, rj = guarda(f, 'JPEG', quality=q)
+    print(q, P(r), 100 * z, n, f.size / n, P(rj))   <span class="cm"># redondea al reportar</span>
+n, _ = guarda(f, 'PNG'); print('PNG', n, f.size / n)
+for q in (90, 50, 20): print('WEBP', q, guarda(f, 'WEBP', quality=q)[0])
+for cr in (10, 20, 40):
+    print('J2K', cr, guarda(f, 'JPEG2000', quality_mode='rates', quality_layers=[cr])[0])
+
+im8 = im.astype(np.uint8)                    <span class="cm"># frotis de P11 (30 células)</span>
+for q in (90, 50, 20, 10, 5, 2):
+    n, r = guarda(im8, 'JPEG', quality=q)
+    print(q, round(im8.size / n, 1), contar(r))   <span class="cm"># contar(): objetos y estimado de P11</span>
+
+def probar_compresion(img, q, pipeline):        <span class="cm"># TODO: mi_pipeline.py</span>
+    ...</pre>
+</section>
+
+<!-- P14-e Pasos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · pasos</div>
+  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td><i>Unraveling the JPEG</i>: edita coeficientes de un bloque y describe qué pasa</td><td>15 min</td></tr>
+    <tr><td>2</td><td>Bases DCT 8×8 con <code>idctn</code> de un 1; figura de las 64</td><td>15 min</td></tr>
+    <tr><td>3</td><td>JPEG a mano: completa el zigzag; PSNR y % de ceros contra $q$</td><td>30 min</td></tr>
+    <tr><td>4</td><td>PNG, JPEG, JPEG 2000, WebP: curva tasa-distorsión (bytes contra PSNR)</td><td>25 min</td></tr>
+    <tr><td>5</td><td>Pregunta clínica: conteo del frotis y área pulmonar contra $q$</td><td>30 min</td></tr>
+    <tr><td>6</td><td>Video de P15 con CRF 18, 28 y 35: tamaño y BPM</td><td>25 min</td></tr>
+    <tr><td>7</td><td>Conclusiones + <code>probar_compresion()</code> en el Drive; exposición del syllabus</td><td>40 min</td></tr>
+  </table>
+</section>
+
+<!-- P14-f Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Laboratorio · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>RM 256×256 (65 536 bytes)</h3>
+      <table class="mini"><tr><th>formato</th><th>bytes</th><th>$C$</th><th>PSNR</th></tr>
+        <tr><td>PNG</td><td>15 464</td><td>4.2</td><td class="ok">∞</td></tr>
+        <tr><td>JPEG 90</td><td>6 247</td><td>10.5</td><td>48.2</td></tr>
+        <tr><td>JPEG 50</td><td>3 042</td><td>21.5</td><td>41.2</td></tr>
+        <tr><td>JPEG 10</td><td>1 747</td><td>37.5</td><td>34.3</td></tr>
+        <tr><td>WebP 50</td><td>1 326</td><td>49.4</td><td>40.4</td></tr>
+        <tr><td>J2K 20:1</td><td>3 283</td><td>20.0</td><td>44.7</td></tr></table>
+      <p class="mini soft">A mano: 48.3 / 41.2 / 34.3 dB; ceros 89 / 95 / 97 %.</p></div>
+    <div class="col card"><h3>Frotis de P11: conteo contra $q$</h3>
+      <table class="mini"><tr><th>$q$</th><th>$C$</th><th>objetos</th><th>estimado</th></tr>
+        <tr><td>original</td><td>1</td><td>23</td><td class="ok">30</td></tr>
+        <tr><td>90</td><td>3.4</td><td>24</td><td>29</td></tr>
+        <tr><td>50</td><td>13.1</td><td>25</td><td class="ok">30</td></tr>
+        <tr><td>10</td><td>36.6</td><td>25</td><td>29</td></tr>
+        <tr><td>5</td><td>45.8</td><td>27</td><td>31</td></tr>
+        <tr><td>2</td><td>53.2</td><td class="acc">32</td><td class="acc">37</td></tr></table>
+      <p class="mini soft">El polvo de los bloques suma objetos: ±1 célula hasta $q=5$.</p></div>
+  </div>
+</section>
+
+<!-- P14-g Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Laboratorio · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Olvidar restar 128 antes de la DCT.</li>
+        <li><code>dctn</code> sin <code>norm='ortho'</code>: los coeficientes no coinciden con $Q$.</li>
+        <li>WebP regresa RGB: conviértelo a <code>'L'</code> antes del PSNR.</li>
+        <li>Comparar tamaños de PNG en 16 bits contra JPEG en 8 bits.</li>
+        <li>Juzgar «se ve bien» sin medir el resultado clínico.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto</span>
+      <p class="mini">Completa el zigzag + RLE de ceros y estima los bits con la entropía de los coeficientes. ¿Qué tan cerca quedas del tamaño de PIL?</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Curva tasa-distorsión · «calidad mínima aceptable» con argumento clínico (y la regla de DICOM sobre compresión con pérdida) · <code>probar_compresion()</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function mkRnd(s){let seed=s;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;r.g=()=>{let u=r()||1e-9,v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};return r;}
+function blit(cv,W,H,fn){const t=document.createElement('canvas');t.width=W;t.height=H;const tg=t.getContext('2d'),id=tg.createImageData(W,H);
+  for(let i=0;i<W*H;i++){const c=fn(i);id.data[4*i]=c[0];id.data[4*i+1]=c[1];id.data[4*i+2]=c[2];id.data[4*i+3]=255;}tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+const cl=v=>Math.max(0,Math.min(255,Math.round(v)));
+const al=u=>u?Math.sqrt(2/8):Math.sqrt(1/8);
+const COS=[];for(let u=0;u<8;u++){COS.push([]);for(let x=0;x<8;x++)COS[u].push(al(u)*Math.cos((2*x+1)*u*Math.PI/16));}
+function dct8(b){const o=new Float64Array(64);for(let u=0;u<8;u++)for(let v=0;v<8;v++){let s=0;for(let x=0;x<8;x++)for(let y=0;y<8;y++)s+=b[x*8+y]*COS[u][x]*COS[v][y];o[u*8+v]=s;}return o;}
+function idct8(F){const o=new Float64Array(64);for(let x=0;x<8;x++)for(let y=0;y<8;y++){let s=0;for(let u=0;u<8;u++)for(let v=0;v<8;v++)s+=F[u*8+v]*COS[u][x]*COS[v][y];o[x*8+y]=s;}return o;}
+const ZZ=(()=>{const z=[];for(let s=0;s<15;s++){const c=[];for(let i=0;i<=s;i++){const j=s-i;if(i<8&&j<8)c.push(i*8+j);}if(s%2===0)c.reverse();z.push(...c);}return z;})();
+const Q50=[16,11,10,16,24,40,51,61,12,12,14,19,26,58,60,55,14,13,16,24,40,57,69,56,14,17,22,29,51,87,80,62,18,22,37,56,68,109,103,77,24,35,55,64,81,104,113,92,49,64,78,87,103,121,120,101,72,92,95,98,112,100,103,99];
+const qtab=q=>{const s=q<50?5000/q:200-2*q;return Q50.map(v=>Math.min(255,Math.max(1,Math.floor((v*s+50)/100))));};
+
+// Huffman
+(function(){const P=[[['a0',24],['a1',12],['a2',10],['a3',8],['a4',6],['a5',4]],[['0',52],['1',4],['2',3],['3',3],['4',2]],[['a',8],['b',8],['c',8],['d',8]]];
+  let src=0,forest,last;
+  function reset(){forest=P[src].map(([s,n])=>({n,sy:[s],code:{[s]:''}}));last=null;draw();}
+  function step(){if(forest.length<2)return;forest.sort((a,b)=>a.n-b.n);const a=forest.shift(),b=forest.shift();const code={};
+    for(const s in a.code)code[s]='0'+a.code[s];for(const s in b.code)code[s]='1'+b.code[s];last={n:a.n+b.n,sy:[...a.sy,...b.sy],code};forest.push(last);draw();}
+  function draw(){forest.sort((a,b)=>b.n-a.n);$('hf-f').innerHTML=forest.map(t=>`<span class="${t===last?'n':''}">${t.sy.join('')} : ${t.n}</span>`).join('');
+    const tot=P[src].reduce((p,q)=>p+q[1],0);const codes={};forest.forEach(t=>Object.assign(codes,t.code));
+    $('hf-t').innerHTML='<tr><th>símbolo</th><th>$p$</th><th>código</th></tr>'+P[src].map(([s,n])=>`<tr><td>${s}</td><td>${(n/tot).toFixed(3)}</td><td>${forest.length===1?(codes[s]||'0'):(codes[s]||'…')}</td></tr>`).join('');
+    const H=-P[src].reduce((p,[,n])=>p+n/tot*Math.log2(n/tot),0);
+    if(forest.length===1){const L=P[src].reduce((p,[s,n])=>p+n/tot*Math.max(1,codes[s].length),0),fx=Math.ceil(Math.log2(P[src].length));
+      $('hf-msg').innerHTML='$H$ = '+H.toFixed(3)+' · $\\bar L$ = <b class="dep">'+L.toFixed(3)+'</b> bits · fijo '+fx+' bits → $C$ = '+(fx/L).toFixed(2);}
+    else $('hf-msg').innerHTML='$H$ = '+H.toFixed(3)+' bits/símbolo · faltan '+(forest.length-1)+' uniones';
+    if(window.renderMathInElement)renderMathInElement($('s-huf'),{delimiters:[{left:'$',right:'$',display:false}]});}
+  document.querySelectorAll('#s-huf .btn[data-p]').forEach(b=>b.onclick=()=>{src=+b.dataset.p;document.querySelectorAll('#s-huf .btn[data-p]').forEach(x=>x.classList.toggle('on',x===b));reset();});
+  $('hf-s').onclick=step;$('hf-all').onclick=()=>{while(forest.length>1)step();};$('hf-r').onclick=reset;reset();})();
+
+// Bases DCT
+(function(){let sel=[0,1],blk='r';
+  const B={r:Array.from({length:64},(_,i)=>100+4*(i%8)),e:Array.from({length:64},(_,i)=>100+4*(i%8)+(i%8>=4?40:0)),t:Array.from({length:64},(_,i)=>128+50*Math.sin(i%8*1.9)*Math.cos(Math.floor(i/8)*1.3))};
+  function grid(){const g=$('dc-g').getContext('2d'),c=45;g.fillStyle=C.bg;g.fillRect(0,0,360,360);g.setTransform(330/360,0,0,330/360,0,0);for(let u=0;u<8;u++)for(let v=0;v<8;v++){
+      for(let x=0;x<8;x++)for(let y=0;y<8;y++){const q=cl(128+127*COS[u][x]*COS[v][y]/(al(u)*al(v)));g.fillStyle=`rgb(${q},${q},${q})`;g.fillRect(v*c+2+y*5.1,u*c+2+x*5.1,5.2,5.2);}
+      if(u===sel[0]&&v===sel[1]){g.strokeStyle=C.dep;g.lineWidth=3;g.strokeRect(v*c+1,u*c+1,c-2,c-2);}}}
+  function draw(){grid();const[u,v]=sel;blit($('dc-b'),8,8,i=>{const x=Math.floor(i/8),y=i%8,q=cl(128+127*COS[u][x]*COS[v][y]/(al(u)*al(v)));return[q,q,q];});$('dc-bl').innerHTML='base (u, v) = ('+u+', '+v+')';
+    const k=+$('dc-k').value;$('dc-kv').textContent=k;const b=B[blk],F=dct8(b.map(v=>v-128)),G=new Float64Array(64);for(let i=0;i<k;i++)G[ZZ[i]]=F[ZZ[i]];const r=idct8(G);
+    blit($('dc-r'),8,8,i=>{const q=cl(r[i]+128);return[q,q,q];});let e=0,E=0,Ek=0;for(let i=0;i<64;i++){e+=(r[i]+128-b[i])**2;E+=F[i]**2;}for(let i=0;i<k;i++)Ek+=F[ZZ[i]]**2;
+    $('dc-msg').innerHTML='Energía en los primeros '+k+': <b class="dep">'+(100*Ek/E).toFixed(1)+' %</b><br>error RMS: '+Math.sqrt(e/64).toFixed(1)+' niveles';}
+  $('dc-g').addEventListener('click',e=>{const r=$('dc-g').getBoundingClientRect();sel=[Math.min(7,Math.floor((e.clientY-r.top)/r.height*8)),Math.min(7,Math.floor((e.clientX-r.left)/r.width*8))];draw();});
+  document.querySelectorAll('#s-dct .btn').forEach(b=>b.onclick=()=>{blk=b.dataset.b;document.querySelectorAll('#s-dct .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('dc-k').addEventListener('input',draw);draw();})();
+
+// Demo JPEG
+(function(){const N=128,r=mkRnd(3),X=new Float64Array(N*N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=40+50*Math.exp(-(((x-64)/70)**2));const l1=((x-38)/22)**2+((y-62)/40)**2,l2=((x-90)/22)**2+((y-62)/40)**2;if(l1<1||l2<1)v=30+15*Math.exp(-l1*l2);
+    for(let k=0;k<6;k++){const yc=28+k*14+0.004*(x-64)**2;if(Math.abs(y-yc)<2.2)v+=60;}if(Math.abs(x-64)<7)v=Math.max(v,150);if(Math.hypot(x-80,y-70)<4)v+=40;X[y*N+x]=cl(v+3*r.g());}
+  function draw(){const q=+$('jp-q').value;$('jp-qv').textContent=q;const Q=qtab(q),R=new Float64Array(N*N);let zeros=0,hist={};
+    for(let by=0;by<N;by+=8)for(let bx=0;bx<N;bx+=8){const b=new Float64Array(64);for(let i=0;i<64;i++)b[i]=X[(by+Math.floor(i/8))*N+bx+i%8]-128;const F=dct8(b),c=F.map((v,i)=>Math.round(v/Q[i]));
+      c.forEach(v=>{if(!v)zeros++;hist[v]=(hist[v]||0)+1;});const o=idct8(c.map((v,i)=>v*Q[i]));for(let i=0;i<64;i++)R[(by+Math.floor(i/8))*N+bx+i%8]=cl(o[i]+128);}
+    let m=0;for(let i=0;i<N*N;i++)m+=(R[i]-X[i])**2;m/=N*N;let H=0;for(const k in hist){const p=hist[k]/(N*N);H-=p*Math.log2(p);}
+    blit($('jp-a'),N,N,i=>[R[i],R[i],R[i]]);blit($('jp-d'),N,N,i=>{const v=cl(Math.abs(R[i]-X[i])*8);return[v,v*0.4,v*0.5];});
+    $('jp-msg').innerHTML='PSNR <b class="dep">'+(m?(10*Math.log10(255*255/m)).toFixed(1):'∞')+' dB</b> · ceros '+(100*zeros/(N*N)).toFixed(1)+' %<br>entropía de coeficientes ≈ '+H.toFixed(2)+' bits/px → $C$ ≈ '+(8/Math.max(H,0.05)).toFixed(1)+':1';
+    if(window.renderMathInElement)renderMathInElement($('jp-msg'),{delimiters:[{left:'$',right:'$',display:false}]});}
+  $('jp-q').addEventListener('input',draw);draw();})();
+</script>
+</body>
+</html>

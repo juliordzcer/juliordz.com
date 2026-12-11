@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 14 · Modelos lineales y distribuidos: el oxígeno</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:19px;line-height:1.42;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 22px Inter,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #2a2e3d;background:#14161f;color:#e9ebf2;cursor:pointer}
+.btn.on{border-color:#4CC9F0;color:#4CC9F0}
+.ilus{display:inline-block;font-size:19px;font-weight:700;color:#B392F0;border:2px solid #B392F0;border-radius:999px;padding:1px 12px;margin-left:12px;letter-spacing:0;text-transform:none;vertical-align:middle;line-height:1.3}
+.src{font-size:19px;color:#9aa0b4}
+.ctrl.sm{font-size:21px;gap:10px}.ctrl.sm b{min-width:96px}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 14">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 14 · Unidad 4</div>
+  <h1>Del alvéolo al tejido:<br>cuando el <span class="dep">espacio</span> importa</h1>
+  <div class="line"></div>
+  <h3>4. Modelado del sistema · 4.2 Lineal · 4.2.2 Eliminación · 4.2.3 Gases · 4.3 Distribuido · 4.3.1 Gases · 4.3.2 Médula renal · 4.3.3 Hígado</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Modelo del sistema: la Unidad 4</li><li>La misma EDO lineal tres veces</li><li>Ley de Fick y capacidad de difusión</li><li>EDP del capilar y caminata aleatoria</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>P12</b> Modelos distribuidos</li><li>O₂: EDP, cilindro de Krogh y partículas</li><li>Organizador gráfico: concentrado contra distribuido</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>EDP 1-D en 4 nodos (matriz)</li><li>Fick: gradiente y $D_L$</li><li>Tiempo de difusión $x^2/2D$</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana</div>
+  <h2>En reposo satura bien; al caminar, no</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>Don Ramón tuvo una <b>contusión pulmonar</b> en el accidente.</p>
+      <ul><li class="frag">Acostado: SpO₂ 96 %.</li><li class="frag">En la primera caminata con fisioterapia: SpO₂ 86 %.</li><li class="frag">El edema engrosa la membrana alvéolo–capilar.</li></ul>
+      <p class="src">Caso <span class="ilus">ilustrativo</span></p>
+    </div>
+    <div class="col card ind frag">
+      <h3>La pregunta</h3>
+      <p>¿Por qué el mismo pulmón falla solo cuando la sangre <b>pasa más rápido</b>?</p>
+      <p class="ok">Hay que seguir al O₂ <b>a lo largo</b> del capilar: un modelo distribuido.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">4. Modelado del sistema</div>
+  <h2>Ahora explicamos el mecanismo, no solo la señal</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:27px"><li class="frag">Unidad 3: <b>describir</b> los datos (cosinor, FFT, $G(s)$)</li><li class="frag">Unidad 4: <b>balances</b> con parámetros físicos</li><li class="frag">Cuatro decisiones de la S6: espacio, forma, tiempo y azar</li></ul>
+    </div>
+    <div class="col card ind frag">
+      <h3>Ruta de la Unidad 4</h3>
+      <table style="font-size:24px">
+        <tr><td>S14</td><td>lineal → <b>distribuido</b></td><td class="soft">espacio</td></tr>
+        <tr><td>S15</td><td><b>no lineal</b> y variable en el tiempo</td><td class="soft">forma, tiempo</td></tr>
+        <tr><td>S16</td><td><b>estocástico</b></td><td class="soft">azar</td></tr></table>
+      <p class="src">Cobelli y Carson, 2019, cap. 5.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.2 Modelo lineal · 4.2.2 Eliminación a partir de un compartimento</div>
+  <h2>La misma ecuación lineal aparece tres veces</h2>
+  <table style="font-size:25px">
+    <tr><th>Sistema</th><th>Ecuación</th><th>Constante de tiempo</th></tr>
+    <tr class="frag"><td>Fármaco IV (P1)</td><td>$\dot Q=-p_1Q+U(t)$, $C=Q/V$</td><td>$1/p_1$</td></tr>
+    <tr class="frag"><td>Windkessel (P11)</td><td>$C\dot P=Q(t)-P/R$</td><td>$RC$</td></tr>
+    <tr class="frag"><td>O₂ en el capilar (hoy)</td><td>$\dot P=(P_A-P)/\tau_d$</td><td>$\tau_d$ (membrana)</td></tr>
+  </table>
+  <div class="row">
+    <div class="col card ok frag"><p style="font-size:25px">Al impulso: $C(t)=\tfrac{1}{V}e^{-p_1t}$. A cualquier entrada: la <b>convolución</b> de la S11.</p></div>
+    <div class="col card acc frag"><p style="font-size:25px">Supuesto oculto: el compartimento está <b>bien mezclado</b> (igual en todos lados).</p></div>
+  </div>
+  <p class="src">Cobelli y Carson, 2019, §5.3.1–5.3.3.</p>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.2.3 Intercambio de gases</div>
+  <h2>El O₂ cruza la membrana por difusión pasiva</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\frac{\Delta Q}{\Delta t}=\frac{d\,\alpha\,A}{l}\,(P_A-P_c)\;\equiv\;D_L\,(P_A-P_c)$$</p>
+      <ul style="font-size:25px"><li class="frag">$A$: área (≈ 70 m²); $l$: grosor (≈ 0.3 μm)</li><li class="frag">$d$, $\alpha$: difusividad y solubilidad</li><li class="frag">$A$ y $l$ no se miden: se agrupan en $D_L$</li><li class="frag">Edema o fibrosis: $l$ ↑ → $D_L$ ↓</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Ejemplo</h3>
+      <p style="font-size:25px">$\dot V_{O_2}=250$ mL/min y $D_L=25$ mL/(min·mmHg):</p>
+      <p style="font-size:25px">gradiente medio $=250/25=$ <b class="dep">10 mmHg</b></p>
+      <p style="font-size:25px">Membrana 4 veces más gruesa: $D_L=6.25$ → <b class="acc">40 mmHg</b></p>
+      <p class="src">Cobelli y Carson, 2019, §5.3.3 (Fick). $D_L$ del orden de West, <i>Fisiología respiratoria</i>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · la sangre en tránsito <span class="ilus">modelo lineal ilustrativo</span></div>
+  <h2>El eritrocito tiene 0.75 s para cargarse</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> $P(t)=P_A-(P_A-P_v)\,e^{-t/\tau_d}$, con $P_A=100$, $P_v=40$ mmHg</p>
+      <p class="frag"><b>2.</b> Sano: $\tau_d=0.05$ s → 99 % en $0.05\ln 100=$ <b class="ok">0.23 s</b></p>
+      <p class="frag"><b>3.</b> Membrana ×4: $\tau_d=0.2$ s; reposo (0.75 s): $100-60e^{-3.75}=$ <b class="dep">98.6</b></p>
+      <p class="frag"><b>4.</b> Caminando (0.25 s): $100-60e^{-1.25}=$ <b class="acc">82.8 mmHg</b></p>
+    </div>
+    <div class="col card ind frag">
+      <h3>La reserva de tiempo</h3>
+      <p style="font-size:25px">El sano se equilibra en un tercio del tránsito: le sobra tiempo.</p>
+      <p style="font-size:25px">Con membrana gruesa la reserva se acaba cuando el flujo sube. Eso explica a Ramón.</p>
+      <p class="src">Idea del tránsito de 0.75 s: West, <i>Fisiología respiratoria</i>. Sin hemoglobina: modelo didáctico.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.3 Modelo distribuido · 4.3.1 Intercambio de gases</div>
+  <h2>Si la sangre avanza, la PO₂ depende de $t$ <b>y</b> de $x$</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\frac{\partial P}{\partial t}=-v\frac{\partial P}{\partial x}+\frac{P_A-P}{\tau_d}+D\frac{\partial^2P}{\partial x^2}$$</p>
+      <ul style="font-size:24px"><li class="frag">Convección: la sangre arrastra el O₂ a velocidad $v$</li><li class="frag">Intercambio con el alvéolo (Fick)</li><li class="frag">Difusión axial (pequeña en el capilar)</li><li class="frag">Condiciones: $P(0,t)=P_v$ y $P(x,0)$</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Estado estable, sin $D$</h3>
+      <p>$$P(x)=P_A-(P_A-P_v)\,e^{-x/(v\tau_d)}$$</p>
+      <p style="font-size:24px">Es la misma curva del ejemplo con $t=x/v$: la EDO concentrada era el capilar visto por un eritrocito.</p>
+      <p class="src">Cobelli y Carson, 2019, §5.4 y §5.4.1.1 (capilar único).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide" id="s-cap">
+  <h2>Muévelo: un capilar pulmonar con membrana gruesa</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-cap" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl sm">tránsito <input id="cp-t" type="range" min="0.15" max="1" step="0.05" value="0.75"><b id="cp-tv"></b></div>
+      <div class="ctrl sm">grosor × <input id="cp-k" type="range" min="1" max="8" step="0.5" value="1"><b id="cp-kv"></b></div>
+      <div class="ctrl sm">$P_A$ <input id="cp-a" type="range" min="60" max="110" step="5" value="100"><b id="cp-av"></b></div>
+      <p style="font-size:22px">PO₂ al salir <b class="dep" id="cp-p"></b><br>95 % del equilibrio en <b class="ok" id="cp-x"></b><br>Veredicto <b id="cp-ver"></b></p>
+      <p class="src">$\tau_d$ = 0.05 s × grosor; $P_v$ = 40 mmHg <span class="ilus">ilustrativos</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Puente · de la EDP a un sistema de EDO</div>
+  <h2>Partir el espacio en nodos: método de líneas</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$$\frac{\partial^2P}{\partial x^2}\approx\frac{P_{i-1}-2P_i+P_{i+1}}{\Delta x^2}$$</p>
+      <p class="frag" style="font-size:25px">Cada nodo es una EDO; todos juntos: $\dot{\mathbf P}=\mathbf A\mathbf P+\mathbf b$ → <code>solve_ivp</code>.</p>
+      <p class="frag" style="font-size:25px">En estado estable: $\mathbf A\mathbf P=-\mathbf b$, un sistema lineal.</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Ejemplo: tejido entre 2 capilares</h3>
+      <p style="font-size:23px">$D\,P''=M$; bordes a 40 mmHg; 4 nodos internos; $M\Delta x^2/D=2$ mmHg:</p>
+      <p style="font-size:22px">$$\begin{bmatrix}-2&1&0&0\\1&-2&1&0\\0&1&-2&1\\0&0&1&-2\end{bmatrix}\mathbf P=\begin{bmatrix}-38\\2\\2\\-38\end{bmatrix}$$</p>
+      <p style="font-size:24px">$\mathbf P=$ <b class="dep">(36, 34, 34, 36)</b> mmHg: mínimo a la mitad.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Puente · difusión = muchas caminatas al azar</div>
+  <h2>Cada molécula camina al azar; la nube obedece la EDP</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:26px"><li class="frag">Paso $\pm\Delta x$ con probabilidad ½ cada $\Delta t$</li><li class="frag">Varianza de la nube: $\langle x^2\rangle=2Dt$</li><li class="frag">Muchas partículas → la solución gaussiana de $\partial_t c=D\,\partial_x^2c$</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>¿Cuánto tarda el O₂?</h3>
+      <p style="font-size:24px">$D\approx2\times10^{-5}$ cm²/s $=2000$ μm²/s; $t=x^2/2D$:</p>
+      <table style="font-size:23px"><tr><td>10 μm</td><td class="ok">0.025 s</td></tr><tr><td>100 μm</td><td class="dep">2.5 s</td></tr><tr><td>1 cm</td><td class="acc">25 000 s ≈ 7 h</td></tr></table>
+      <p style="font-size:22px">Por eso cada célula vive a pocas decenas de μm de un capilar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide" id="s-rw">
+  <h2>Muévelo: partículas contra la ecuación de difusión</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-rw" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl sm">$N$ <input id="rw-n" type="range" min="1" max="4" step="0.25" value="2"><b id="rw-nv"></b></div>
+      <div class="ctrl sm">$t$ <input id="rw-t" type="range" min="5" max="100" step="5" value="50"><b id="rw-tv"></b></div>
+      <div class="btns"><span class="btn" id="rw-go">▶ caminar</span><span class="btn" id="rw-new">otra semilla</span></div>
+      <p style="font-size:22px">$\langle x^2\rangle$ medido <b class="dep" id="rw-m"></b><br>$2Dt$ teórico <b class="ok" id="rw-e"></b></p>
+      <p class="src">$D$ = 2000 μm²/s; 50 pasos</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">4.3.2 Modelo de médula renal (superficial)</div>
+  <h2>Contracorriente: el asa de Henle multiplica la concentración</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center;justify-content:center">
+      <svg viewBox="0 0 560 330" width="560" height="330"><g font-size="22" fill="#e9ebf2">
+        <defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4CC9F0" stop-opacity=".25"/><stop offset="1" stop-color="#FFD166" stop-opacity=".55"/></linearGradient></defs>
+        <rect x="150" y="20" width="260" height="280" fill="url(#gm)"/>
+        <path d="M230 20 V250 A50 50 0 0 0 330 250 V20" fill="none" stroke="#e9ebf2" stroke-width="6"/>
+        <path d="M215 60 v120" stroke="#4CC9F0" stroke-width="4"/><path d="M345 180 v-120" stroke="#EF476F" stroke-width="4"/>
+        <text x="30" y="50" fill="#4CC9F0">300</text><text x="30" y="290" fill="#FFD166">1200</text><text x="20" y="170" font-size="19" fill="#9aa0b4">mOsm/kg</text>
+        <text x="425" y="120" font-size="19" fill="#EF476F">sale NaCl</text><text x="425" y="146" font-size="19" fill="#9aa0b4">(rama</text><text x="425" y="170" font-size="19" fill="#9aa0b4">ascendente)</text>
+      </g></svg>
+    </div>
+    <div class="col">
+      <ul style="font-size:25px"><li class="frag">Dos tubos con flujo en sentido opuesto</li><li class="frag">Concentración que cambia con la profundidad $x$: modelo distribuido</li><li class="frag">Un pequeño gradiente lateral se multiplica a lo largo</li><li class="frag">Permite orina hasta 4 veces más concentrada que el plasma</li></ul>
+      <p class="src">Cobelli y Carson, 2019, §5.4.3. Solo cualitativo: opcional para un equipo rápido en la P12.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">4.3.3 Modelo de eliminación hepática (superficial)</div>
+  <h2>¿El hígado es un tanque mezclado o un tubo?</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:24px"><tr><th>Modelo</th><th>Extracción $E$</th></tr>
+        <tr class="frag"><td>Bien mezclado</td><td>$\dfrac{CL_{int}}{Q+CL_{int}}$</td></tr>
+        <tr class="frag"><td>Tubo paralelo (distribuido)</td><td>$1-e^{-CL_{int}/Q}$</td></tr></table>
+      <p class="frag" style="font-size:24px">Depuración hepática: $CL_H=Q\,E$.</p>
+      <p class="src">Pang y Rowland (1977, <i>J Pharmacokinet Biopharm</i> 5:625); Cobelli y Carson, 2019, §5.4.2.</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Ejemplo · $Q$ = 1.5 L/min</h3>
+      <table style="font-size:23px"><tr><th>$CL_{int}$</th><th>mezclado</th><th>tubo</th></tr>
+        <tr><td>0.15 L/min</td><td>0.091</td><td>0.095</td></tr>
+        <tr><td>1.5 L/min</td><td>0.500</td><td class="dep">0.632</td></tr>
+        <tr><td>6 L/min</td><td>0.800</td><td class="dep">0.982</td></tr></table>
+      <p style="font-size:22px">Solo difieren si el fármaco se extrae mucho: ahí importa el espacio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>$\dot V_{O_2}=300$ mL/min y gradiente medio de 12 mmHg. ¿$D_L$? <span class="reveal" data-a="300/12 = 25 mL/(min·mmHg)">ver</span></li>
+    <li>CDMX: $P_A=70$, $P_v=25$, $\tau_d=0.2$ s, tránsito 0.25 s. ¿PO₂ al salir? <span class="reveal" data-a="70 − 45·e^(−1.25) = 57.1 mmHg (hipoxemia)">ver</span></li>
+    <li>¿Cuánto tarda el O₂ en difundir 30 μm ($D$ = 2000 μm²/s)? <span class="reveal" data-a="900/4000 = 0.225 s">ver</span></li>
+    <li>$Q$ = 1.5 L/min, $CL_{int}$ = 3 L/min. ¿$E$ en cada modelo? <span class="reveal" data-a="mezclado 0.667; tubo 0.865">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>Fick: $D_L$ y gradiente</li><li>PO₂ al final del capilar</li><li>EDP 1-D en 4 nodos: armar y resolver la matriz</li><li>Tiempo de difusión $x^2/2D$</li><li>Extracción hepática con los 2 modelos</li></ul></div>
+    <div class="col card ind"><p style="font-size:26px">Antes del taller: repasa <code>solve_ivp</code> y cómo se arma una matriz con <code>np.diag</code>.</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P12 ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 12 · 2 h 30</div>
+  <h2>P12 · Análisis y simulación de modelos distribuidos para sistemas fisiológicos</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: O₂ del alvéolo al tejido con EDP, cilindro de Krogh y caminata aleatoria</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Resolver una EDP por el método de líneas, compararla con partículas al azar y hallar dónde se queda sin O₂ el tejido de don Ramón.</p></div>
+    <div class="col card dep"><h3>POE · predice</h3>
+      <p style="font-size:27px">Si la sangre cruza el capilar 3 veces más rápido (ejercicio), ¿la PO₂ al salir baja mucho, poco o nada? ¿Y con membrana gruesa?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P12 · Concepto: el cilindro de Krogh</div>
+  <h2>Cada capilar alimenta un cilindro de tejido</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center;justify-content:center">
+      <svg viewBox="0 0 560 320" width="560" height="320"><g font-size="22" fill="#e9ebf2">
+        <rect x="40" y="40" width="480" height="240" rx="20" fill="#EF476F" fill-opacity=".12" stroke="#9aa0b4" stroke-width="2"/>
+        <rect x="40" y="145" width="480" height="30" fill="#EF476F" fill-opacity=".6"/>
+        <path d="M60 160 H500" stroke="#e9ebf2" stroke-width="3"/>
+        <path d="M280 145 V60 M280 175 V260" stroke="#FFD166" stroke-width="3" stroke-dasharray="6 6"/>
+        <text x="60" y="135" font-size="19">capilar (radio rc)</text><text x="290" y="90" fill="#FFD166">r</text><text x="440" y="70" fill="#9aa0b4">R</text>
+        <text x="60" y="305" font-size="19" fill="#9aa0b4">arterial → venoso (z)</text>
+        <circle cx="490" cy="70" r="16" fill="#14161f" stroke="#EF476F" stroke-width="3"/><text x="380" y="252" font-size="19" fill="#EF476F">esquina letal</text>
+      </g></svg>
+    </div>
+    <div class="col">
+      <p style="font-size:24px">Difusión radial con consumo $M$ y sin flujo en $r=R$:</p>
+      <p style="font-size:23px">$$P(r)=P_c+\frac{M}{4K}\Big[r^2-r_c^2-2R^2\ln\frac{r}{r_c}\Big]$$</p>
+      <ul style="font-size:23px"><li>$K=D\alpha$: conductividad del tejido para el O₂</li><li>Lo peor: lejos del capilar y en el extremo venoso</li><li>Hipoxia si $P<1$ mmHg</li></ul>
+      <p class="src">Krogh A (1919, <i>J Physiol</i> 52:409).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide" id="s-kr">
+  <h2>Muévelo: mapa de PO₂ del cilindro de Krogh</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-kr" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl sm">consumo × <input id="kr-m" type="range" min="1" max="6" step="0.25" value="1"><b id="kr-mv"></b></div>
+      <div class="ctrl sm">$R$ <input id="kr-r" type="range" min="15" max="50" step="1" value="30"><b id="kr-rv"></b></div>
+      <div class="ctrl sm">$P_a$ <input id="kr-p" type="range" min="40" max="100" step="5" value="90"><b id="kr-pv"></b></div>
+      <p style="font-size:22px">Tejido hipóxico <b class="acc" id="kr-h"></b><br>Radio crítico venoso <b class="dep" id="kr-c"></b></p>
+      <p class="src">$r_c$ = 3 μm; $M/4K$ = 0.0035 mmHg/μm² × consumo; $P_c$ cae de $P_a$ a 0.4 $P_a$ <span class="ilus">ilustrativos</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P12 · Código base en Colab</div>
+  <h2>Método de líneas, partículas y Krogh</h2>
+  <div class="row">
+<pre class="code" style="flex:1.5;font-size:18px"><span class="k">from</span> scipy.integrate <span class="k">import</span> solve_ivp
+PA, Pv, tau0, L = 100, 40, 0.05, 1.0           <span class="c"># mmHg, s, capilar normalizado</span>
+<span class="k">def</span> capilar(N, T, k):                          <span class="c"># T: tránsito, k: grosor</span>
+    v, dx, tau = L/T, L/N, tau0*k
+    <span class="k">def</span> f(t, P):
+        Pin = np.r_[Pv, P[:-1]]                    <span class="c"># nodo de la izquierda</span>
+        <span class="k">return</span> -v*(P - Pin)/dx + (PA - P)/tau
+    s = solve_ivp(f, [0, 3*T], np.full(N, Pv), method=<span class="c">'BDF'</span>)
+    <span class="k">return</span> s.y[:, -1]                           <span class="c"># perfil P(x) estable</span>
+
+rng = np.random.default_rng(0); D, t, n = 2000, 0.05, 50
+x = (rng.choice([-1, 1], (1000, n))*np.sqrt(2*D*t/n)).sum(1)
+print(np.mean(x**2), 2*D*t)                      <span class="c"># caminata contra teoría</span>
+
+rc, a = 3, 0.0035                                <span class="c"># μm, mmHg/μm² (M/4K)</span>
+krogh = <span class="k">lambda</span> r, Pc, R, m: Pc + a*m*(r**2 - rc**2 - 2*R**2*np.log(r/rc))</pre>
+    <div class="col card" style="flex:.55"><ul style="font-size:22px"><li>Compara con $P(x)$ exacto</li><li>Sube $N$: 10, 25, 50, 100</li><li>Radio crítico: <code>brentq</code></li><li>Histograma: <code>plt.hist(x, density=True)</code></li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 106 min (lectura 5; el resto es trabajo en equipo) -->
+<section class="slide">
+  <div class="kicker">P12 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: Fick, $D_L$, concentrado contra distribuido.</li>
+    <li><b>POE (15 min)</b>: tránsito y grosor en el simulador del capilar.</li>
+    <li><b>EDP (40 min)</b>: método de líneas; error contra la exacta con $N$.</li>
+    <li><b>Partículas (25 min)</b>: 1000 caminatas contra la gaussiana.</li>
+    <li><b>Krogh y reto (50 min)</b>: radio crítico y umbral de grosor en CDMX.</li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P12 · Resultados esperados <span class="ilus">modelo ilustrativo</span></div>
+  <h2>Así deben salir tus números</h2>
+  <div class="row">
+    <div class="col"><h3>PO₂ al salir del capilar (mmHg)</h3>
+      <table style="font-size:22px"><tr><th>grosor</th><th>0.75 s</th><th>0.5 s</th><th>0.25 s</th></tr>
+        <tr><td>× 1</td><td>100.0</td><td>100.0</td><td>99.6</td></tr>
+        <tr><td>× 2</td><td>100.0</td><td>99.6</td><td>95.1</td></tr>
+        <tr><td>× 4</td><td>98.6</td><td>95.1</td><td class="acc">82.8</td></tr></table>
+      <p style="font-size:21px">Método de líneas (×4, 0.25 s): $N$ = 10 → 81.5; 25 → 82.3; 50 → 82.5; 100 → 82.7 (exacta 82.8).</p></div>
+    <div class="col"><h3>Krogh ($R$ = 30 μm, $P_a$ = 90)</h3>
+      <table style="font-size:22px"><tr><th>consumo</th><th>radio crítico</th><th>% hipóxico</th></tr>
+        <tr><td>× 1</td><td>47.1 μm</td><td class="ok">0</td></tr>
+        <tr><td>× 2</td><td>35.6 μm</td><td class="ok">0</td></tr>
+        <tr><td>× 3</td><td>30.3 μm</td><td class="ok">0</td></tr>
+        <tr><td>× 4</td><td class="acc">27.1 μm</td><td class="acc">12.2</td></tr></table>
+      <p style="font-size:21px">Con $P_a$ = 60 y consumo × 4: 47.9 % hipóxico.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P12 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:23px"><li>Diferencia centrada en la convección: oscila</li><li>Olvidar la condición de entrada $P(0)=P_v$</li><li>Paso de la caminata sin $\sqrt{\Delta t}$</li><li>Krogh con $P<0$: fuera de validez, es hipoxia</li><li>μm contra cm en $D$ ($10^8$)</li></ul></div>
+    <div class="col card ok"><h3>Reto</h3>
+      <p style="font-size:23px">CDMX ($P_A$ = 70, $P_v$ = 25) caminando (0.25 s): ¿con qué grosor la PO₂ al salir baja de 60 mmHg? <span class="reveal" data-a="τ_d > 0.166 s → grosor > 3.3 veces">ver</span></p>
+      <h3>Entregable</h3>
+      <p style="font-size:23px">Perfiles $P(x)$ con su error, histograma contra EDP, radio crítico y umbral de grosor.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min (cierre del taller) -->
+<section class="slide">
+  <div class="kicker">Cierre del taller · 30 min</div>
+  <h2>Exposición y organizador gráfico</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Exposición (15 min)</h3>
+      <p style="font-size:25px">Cada equipo, 3 min: ¿por qué Ramón se desatura al caminar? Con su gráfica de $P(x)$.</p></div>
+    <div class="col card ind"><h3>Organizador gráfico (15 min)</h3>
+      <ul style="font-size:24px"><li>Concentrado: EDO, bien mezclado</li><li>Distribuido: EDP, gradientes</li><li>Estocástico: partículas, promedio</li><li>Un ejemplo fisiológico de cada uno</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Un modelo lineal de 1er orden sirve para fármaco, aorta y O₂.</li>
+    <li class="frag">Fick: flujo = $D_L$ × gradiente; la membrana gruesa baja $D_L$.</li>
+    <li class="frag">Distribuido: EDP en $x$ y $t$; se resuelve con nodos.</li>
+    <li class="frag">La difusión es el promedio de caminatas al azar: $\langle x^2\rangle=2Dt$.</li>
+    <li class="frag">Krogh: la hipoxia empieza lejos del capilar y en el extremo venoso.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> modelos no lineales. Del canal iónico al latido: Hodgkin–Huxley y el ventrículo.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const FNT='22px Inter,sans-serif';
+function frame(g,x0,y0,w,h,xl,yl){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();g.fillStyle=C.soft;g.font=FNT;g.fillText(xl,x0+w-110,y0+h+50);g.fillText(yl,x0+6,y0-10);}
+function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+function rng(s){return ()=>{s=(s*16807)%2147483647;return s/2147483647;};}
+function pcol(p){const u=Math.max(0,Math.min(1,p/100));const a=[60,90,200],b=[239,71,111];return `rgb(${Math.round(a[0]+(b[0]-a[0])*u)},${Math.round(a[1]+(b[1]-a[1])*u)},${Math.round(a[2]+(b[2]-a[2])*u)})`;}
+
+// --- Capilar pulmonar
+(function(){
+  const cv=$('cv-cap'),g=cv.getContext('2d'),W=cv.width,H=cv.height,Pv=40;let T,k,PA,ph=0,run=false;
+  const Px=x=>PA-(PA-Pv)*Math.exp(-x*T/(0.05*k));
+  function calc(){T=+$('cp-t').value;k=+$('cp-k').value;PA=+$('cp-a').value;
+    $('cp-tv').textContent=T.toFixed(2)+' s';$('cp-kv').textContent=k.toFixed(1);$('cp-av').textContent=PA+' mmHg';
+    const pe=Px(1),x95=0.05*k*Math.log(20)/T;$('cp-p').textContent=pe.toFixed(1)+' mmHg';
+    $('cp-x').textContent=x95>1?'no llega':(x95*100).toFixed(0)+' % del capilar';
+    const v=$('cp-ver');v.textContent=pe<59.5?'hipoxemia':(pe<PA-5?'reserva agotada':'equilibra');v.className=pe<59.5?'acc':(pe<PA-5?'dep':'ok');}
+  function draw(){
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=140,w=760;
+    g.fillStyle=C.ind+'22';g.strokeStyle=C.ind;g.lineWidth=2;g.beginPath();g.roundRect(x0,20,w,70,14);g.fill();g.stroke();
+    g.fillStyle=C.ind;g.font=FNT;g.fillText('alvéolo · P_A = '+PA+' mmHg',x0+20,63);
+    g.fillStyle=C.vio;g.fillRect(x0,92,w,Math.min(18,2+2*k));
+    const cy=122+2*k;for(let i=0;i<w;i+=4){g.fillStyle=pcol(Px(i/w));g.fillRect(x0+i,cy,4,48);}
+    g.fillStyle=C.txt;for(let j=0;j<7;j++){const xx=((j/7+ph)%1)*w;g.beginPath();g.ellipse(x0+xx,cy+24,18,11,0,0,7);g.fillStyle=pcol(Px(xx/w));g.fill();g.strokeStyle=C.txt;g.lineWidth=1.5;g.stroke();}
+    g.fillStyle=C.soft;g.fillText('membrana',x0+w+10,104);g.fillText('sangre →',x0-120,cy+32);
+    const y0=230,h=230,Y=p=>y0+h-(p-30)/85*h,X=x=>x0+x*w;
+    frame(g,x0,y0,w,h,'x / L','PO₂ (mmHg)');g.fillStyle=C.soft;[40,60,80,100].forEach(p=>g.fillText(p,x0-48,Y(p)+7));[0,0.5,1].forEach(x=>g.fillText(x,X(x)-10,y0+h+26));
+    g.setLineDash([6,6]);line(g,[[x0,Y(60)],[x0+w,Y(60)]],C.acc,2);const ref=[];for(let i=0;i<=100;i++){const x=i/100;ref.push([X(x),Y(100-60*Math.exp(-x*0.75/0.05))]);}line(g,ref,C.soft,2);g.setLineDash([]);
+    g.fillStyle=C.acc;g.fillText('60',x0+w+8,Y(60)+7);g.fillStyle=C.soft;g.fillText('gris: sano en reposo',x0+w-230,y0+24);
+    const pts=[];for(let i=0;i<=200;i++){const x=i/200;pts.push([X(x),Y(Px(x))]);}line(g,pts,C.dep,4);
+  }
+  function loop(){if(!$('s-cap').classList.contains('on')){run=false;return;}ph=(ph+0.012/T)%1;draw();requestAnimationFrame(loop);}
+  ['cp-t','cp-k','cp-a'].forEach(i=>$(i).addEventListener('input',()=>{calc();draw();}));calc();draw();
+  $('s-cap').addEventListener('enter',()=>{if(!run&&!location.search.includes('pdf')){run=true;requestAnimationFrame(loop);}});
+})();
+
+// --- Caminata aleatoria
+(function(){
+  const cv=$('cv-rw'),g=cv.getContext('2d'),W=cv.width,H=cv.height,D=2000,ns=50;let seed=7,paths=null,N=0,frac=1,anim=null;
+  function gen(){N=Math.round(Math.pow(10,+$('rw-n').value));const r=rng(seed);paths=[];
+    for(let p=0;p<N;p++){const a=new Float32Array(ns+1);for(let s=1;s<=ns;s++)a[s]=a[s-1]+(r()<0.5?-1:1);paths.push([a,r()]);}}
+  function draw(){
+    const t=+$('rw-t').value/1000,tt=t*frac,step=Math.sqrt(2*D*t/ns),si=Math.round(ns*frac);
+    $('rw-nv').textContent=N;$('rw-tv').textContent=(t*1000).toFixed(0)+' ms';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=90,w=880,X=x=>x0+w/2+x/40*(w/2);
+    g.fillStyle=C.acc;g.fillRect(X(0)-3,20,6,150);
+    const xs=paths.map(p=>p[0][si]*step);g.fillStyle=C.ind+'aa';
+    paths.slice(0,1500).forEach((p,i)=>{g.beginPath();g.arc(X(xs[i]),28+p[1]*140,3,0,7);g.fill();});
+    let m2=0;xs.forEach(x=>m2+=x*x);m2/=N;$('rw-m').textContent=m2.toFixed(0)+' μm²';$('rw-e').textContent=(2*D*tt).toFixed(0)+' μm²';
+    const y0=210,h=260,nb=32,bw=80/nb,hist=new Array(nb).fill(0);xs.forEach(x=>{const b=Math.floor((x+40)/bw);if(b>=0&&b<nb)hist[b]++;});
+    const sig=Math.sqrt(2*D*Math.max(tt,1e-6)),pk=1/(Math.sqrt(2*Math.PI)*sig),top=Math.max(0.12,pk*1.15),Y=v=>y0+h-v/top*h;
+    frame(g,x0,y0,w,h,'x (μm)','densidad');g.fillStyle=C.soft;g.font=FNT;[-40,-20,0,20,40].forEach(x=>g.fillText(x,X(x)-14,y0+h+26));
+    g.fillStyle=C.dep+'99';hist.forEach((c,b)=>{const d=c/N/bw;g.fillRect(X(-40+b*bw)+1,Y(d),w/nb-2,y0+h-Y(d));});
+    if(tt>0){const pts=[];for(let x=-40;x<=40;x+=0.5)pts.push([X(x),Y(Math.exp(-x*x/(2*sig*sig))*pk)]);line(g,pts,C.ok,4);}
+    g.fillStyle=C.ok;g.fillText('EDP (gaussiana)',x0+w-190,y0+24);g.fillStyle=C.dep;g.fillText('partículas',x0+w-190,y0+54);
+  }
+  $('rw-n').addEventListener('input',()=>{gen();draw();});$('rw-t').addEventListener('input',draw);
+  $('rw-new').addEventListener('click',()=>{seed=(seed*31+11)%2147483647;gen();draw();});
+  $('rw-go').addEventListener('click',()=>{if(anim)return;frac=0;const t0=performance.now();
+    const st=()=>{frac=Math.min(1,(performance.now()-t0)/2000);draw();if(frac<1&&!location.search.includes('pdf'))anim=requestAnimationFrame(st);else{frac=1;draw();anim=null;}};st();});
+  gen();draw();
+})();
+
+// --- Krogh
+(function(){
+  const cv=$('cv-kr'),g=cv.getContext('2d'),W=cv.width,H=cv.height,rc=3,a0=0.0035;
+  const P=(r,Pc,a,R)=>Pc+a*((r*r-rc*rc)-2*R*R*Math.log(r/rc));
+  function draw(){
+    const m=+$('kr-m').value,R=+$('kr-r').value,Pa=+$('kr-p').value,a=a0*m;
+    $('kr-mv').textContent=m.toFixed(2);$('kr-rv').textContent=R+' μm';$('kr-pv').textContent=Pa+' mmHg';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=110,w=860,yc=170,hh=140,nz=86,nr=40;let tot=0,hyp=0;
+    for(let i=0;i<nz;i++){const z=(i+0.5)/nz,Pc=Pa*(1-0.6*z);
+      for(let j=0;j<nr;j++){const r=rc+(R-rc)*(j+0.5)/nr,p=P(r,Pc,a,R);tot+=r;if(p<1)hyp+=r;
+        g.fillStyle=p<1?'#000':pcol(p);const yy=hh*(j/nr);g.fillRect(x0+i*w/nz,yc-12-yy-hh/nr,w/nz+1,hh/nr+1);g.fillRect(x0+i*w/nz,yc+12+yy,w/nz+1,hh/nr+1);}}
+    for(let i=0;i<nz;i++){g.fillStyle=pcol(Pa*(1-0.6*(i+0.5)/nz));g.fillRect(x0+i*w/nz,yc-12,w/nz+1,24);}
+    g.strokeStyle=C.soft;g.lineWidth=2;g.strokeRect(x0,yc-12-hh,w,2*hh+24);
+    g.fillStyle=C.soft;g.font=FNT;g.fillText('arterial',x0,yc+hh+46);g.fillText('venoso',x0+w-80,yc+hh+46);g.fillText('r = R',x0-80,yc-hh+8);g.fillText('capilar',x0-90,yc+8);
+    g.fillStyle=C.acc;g.fillText('negro: PO₂ < 1 mmHg',x0+300,yc+hh+46);
+    // perfil radial venoso
+    const y0=380,h=120,X=r=>x0+r/50*w*0.45,Y=p=>y0+h-p/100*h;
+    g.strokeStyle=C.soft;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w*0.45,y0+h);g.stroke();
+    [0,50,100].forEach(p=>g.fillText(p,x0-44,Y(p)+7));g.fillText('r (μm) · perfil en el extremo venoso',x0+w*0.47,y0+h);
+    const pts=[];for(let r=rc;r<=R;r+=0.5)pts.push([X(r),Y(Math.max(0,P(r,Pa*0.4,a,R)))]);line(g,pts,C.dep,4);
+    const pts2=[];for(let r=rc;r<=R;r+=0.5)pts2.push([X(r),Y(Math.max(0,P(r,Pa,a,R)))]);line(g,pts2,C.acc,3);
+    g.fillStyle=C.acc;g.fillText('arterial',X(R)+10,Y(Math.max(0,P(R,Pa,a,R)))-4);g.fillStyle=C.dep;g.fillText('venoso',X(R)+10,Y(Math.max(0,P(R,Pa*0.4,a,R)))+22);
+    $('kr-h').textContent=(hyp/tot*100).toFixed(1)+' %';
+    let lo=3.01,hi=500;const f=x=>P(x,Pa*0.4,a,x)-1;for(let q=0;q<60;q++){const mid=(lo+hi)/2;f(mid)>0?lo=mid:hi=mid;}
+    $('kr-c').textContent=lo.toFixed(1)+' μm';
+  }
+  ['kr-m','kr-r','kr-p'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+</script>
+</body>
+</html>

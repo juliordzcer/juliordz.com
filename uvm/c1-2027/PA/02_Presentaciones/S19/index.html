@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 19 · Repaso, examen 3 y presentación del monitor biomédico</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 19">
+<div id="stage">
+<!-- tiempo: 20 min · Repaso guiado -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 19 · Tercer parcial</div>
+  <h1>Examen 3 y el<br><span class="ind">monitor</span> en vivo</h1>
+  <div class="line"></div>
+  <h3>Proyectos · Tkinter · Comunicación serial con la ESP32 · Ejecutables · Presentación final</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Repaso guiado (20 min)</li><li>Examen teórico (40 min)</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li>Examen práctico (70 min)</li><li>Presentación del monitor por equipo (90 min)</li><li>Retroalimentación (20 min)</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Problemas de repaso S14–S18</li><li>Autoevaluación por tema</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Mapa del parcial</div>
+  <h2>Cinco semanas, un monitor</h2>
+  <svg viewBox="0 0 1420 560" width="1420" height="560">
+    <g font-size="23" text-anchor="middle" fill="#e9ebf2" stroke-width="3">
+      <rect x="20" y="20" width="1380" height="520" rx="20" fill="none" stroke="#4CC9F0" stroke-dasharray="8 6"/><text x="710" y="60" fill="#4CC9F0" font-size="26">Unidad 5 · Creación de proyectos</text>
+      <g class="frag"><rect x="50" y="100" width="420" height="190" rx="14" fill="#1c1f2b" stroke="#4CC9F0"/><text x="260" y="145" fill="#FFD166">S14 · Plantillas y estructura</text><text x="260" y="185" font-size="20" fill="#9aa0b4">venv, requirements.txt, .gitignore</text><text x="260" y="218" font-size="20" fill="#9aa0b4">python -m, pytest, primera ventana</text><text x="260" y="251" font-size="20" fill="#9aa0b4">Arduino en Tinkercad: ADC → °C</text></g>
+      <g class="frag"><rect x="500" y="100" width="420" height="190" rx="14" fill="#1c1f2b" stroke="#4CC9F0"/><text x="710" y="145" fill="#FFD166">S15 · Etiquetas, cajas, botones</text><text x="710" y="185" font-size="20" fill="#9aa0b4">grid, StringVar, validar</text><text x="710" y="218" font-size="20" fill="#9aa0b4">formulario → SQLite</text><text x="710" y="251" font-size="20" fill="#9aa0b4">ESP32: pines, LED, BOOT</text></g>
+      <g class="frag"><rect x="950" y="100" width="420" height="190" rx="14" fill="#1c1f2b" stroke="#4CC9F0"/><text x="1160" y="145" fill="#FFD166">S16 · Menús, controles, diálogos</text><text x="1160" y="185" font-size="20" fill="#9aa0b4">Menu, Scale, Radiobutton</text><text x="1160" y="218" font-size="20" fill="#9aa0b4">messagebox, filedialog, Toplevel</text><text x="1160" y="251" font-size="20" fill="#9aa0b4">matplotlib en Tkinter</text></g>
+      <g class="frag"><rect x="250" y="320" width="440" height="190" rx="14" fill="#1c1f2b" stroke="#06D6A0"/><text x="470" y="365" fill="#FFD166">S17 · Serial e integración</text><text x="470" y="405" font-size="20" fill="#9aa0b4">8N1, bytes, protocolo T,36.8</text><text x="470" y="438" font-size="20" fill="#9aa0b4">pyserial, búfer de líneas, after</text><text x="470" y="471" font-size="20" fill="#9aa0b4">pruebas unitaria / integración / sistema</text></g>
+      <g class="frag"><rect x="730" y="320" width="440" height="190" rx="14" fill="#1c1f2b" stroke="#06D6A0"/><text x="950" y="365" fill="#FFD166">S18 · Ejecutables</text><text x="950" y="405" font-size="20" fill="#9aa0b4">PyInstaller: onedir, onefile, windowed</text><text x="950" y="438" font-size="20" fill="#9aa0b4">_MEIPASS, datos del usuario</text><text x="950" y="471" font-size="20" fill="#9aa0b4">Inno Setup, versión, release</text></g>
+    </g>
+  </svg>
+</section>
+
+<section class="slide">
+  <div class="kicker">Resumen · Interfaz</div>
+  <h2>Lo esencial de Tkinter en una ventana</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><pre class="py xs" style="font-size:16.5px">
+class App(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.v_t = tk.StringVar()
+        e = tk.Entry(self, textvariable=self.v_t)
+        e.grid(row=0, column=1, sticky="ew")
+        b = tk.Button(self, text="Guardar", command=self.guardar)
+        b.grid(row=1, column=0)
+        barra = tk.Menu(self)
+        m = tk.Menu(barra, tearoff=False)
+        m.add_command(label="Salir", command=self.salir)
+        barra.add_cascade(label="Archivo", menu=m)
+        self.config(menu=barra)
+        self.protocol("WM_DELETE_WINDOW", self.salir)
+        self.after(200, self.sondear)
+    def salir(self):
+        if messagebox.askyesno("Salir", "¿Cerrar?"):
+            self.destroy()</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>command=f</code> sin paréntesis; <code>lambda t=t:</code> en ciclos.</li>
+      <li><code>get()</code> da texto: valida antes de convertir.</li>
+      <li><code>grid</code>: <code>sticky</code> + <code>weight</code>.</li>
+      <li>Diálogos: revisa siempre «cancelar».</li>
+      <li><code>after</code>, nunca <code>while True</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Resumen · Hardware y distribución</div>
+  <h2>Del sensor al instalador</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Proyecto</h3><ul class="mini"><li><code>venv</code> + <code>requirements.txt</code></li><li>Lógica pura + <code>pytest</code></li><li><code>.gitignore</code>: <code>.venv</code>, <code>*.db</code>, <code>dist</code></li></ul></div>
+    <div class="col card ok"><h3>ESP32 y serial</h3><ul class="mini"><li>3.3 V; ADC1 (GPIO 32–39) con WiFi</li><li>12 bits: $V/3.3\cdot 4095$</li><li>8N1: 10 bits por byte</li><li>Búfer de líneas; <code>loop://</code></li></ul></div>
+    <div class="col card dep"><h3>Ejecutable</h3><ul class="mini"><li><code>--onedir</code>/<code>--onefile</code>, <code>--windowed</code>, <code>--add-data</code></li><li><code>sys._MEIPASS</code></li><li>Datos en la carpeta del usuario</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-quiz">
+  <h2>Demo de repaso: ¿qué imprime?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2"><pre class="py xs" id="qz-code" style="min-height:330px"></pre>
+      <p class="mini soft" id="qz-n"></p></div>
+    <div class="col card" style="gap:14px">
+      <div id="qz-ops" style="display:flex;flex-direction:column;gap:12px"></div>
+      <p class="mini" id="qz-fb" style="min-height:70px"></p>
+      <div style="display:flex;gap:12px"><button class="btn ok" id="qz-next">Otra ▶</button><b class="dep" id="qz-sc" style="font-size:26px;align-self:center"></b></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · teoría</div>
+  <h2>Conceptos clave</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li>¿Qué diferencia hay entre usar una plantilla y hacer <i>fork</i>? <span class="reveal" data-a="la plantilla crea un repositorio nuevo sin historia ni liga; el fork conserva ambas">ver</span></li>
+    <li>¿Por qué <code>alertas.py</code> no importa <code>tkinter</code>? <span class="reveal" data-a="para probar la lógica con pytest sin ventana y reusarla en otra interfaz">ver</span></li>
+    <li>¿Qué hace <code>grab_set()</code> en un <code>Toplevel</code>? <span class="reveal" data-a="lo vuelve modal: la ventana principal no recibe eventos">ver</span></li>
+    <li>¿Congelar con PyInstaller hace más rápido el programa? <span class="reveal" data-a="no: lleva el mismo intérprete; solo facilita distribuir">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · cálculo</div>
+  <h2>Cuentas que debes poder hacer a mano</h2>
+  <ol start="5" style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li>TMP36 en el UNO a 37 °C: voltaje y ADC <span class="reveal" data-a="0.870 V; 178">ver</span></li>
+    <li>Línea <code>T,38.4\r\n</code> a 9600 baudios: duración <span class="reveal" data-a="8 bytes × 10 bits / 9600 = 8.33 ms">ver</span></li>
+    <li>ESP32 manda 4 líneas/s; la ventana lee una cada 500 ms. Pendientes a los 30 s <span class="reveal" data-a="120 − 60 = 60 líneas (15 s de atraso)">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · código</div>
+  <h2>Lee y responde</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2"><pre class="py xs">
+class Sensor:
+    def __init__(self):
+        self.buf = b""
+    def recibir(self, pedazo):
+        self.buf += pedazo
+        *lineas, self.buf = self.buf.split(b"\n")
+        return [interpretar(l) for l in lineas]
+
+s = Sensor()
+a = s.recibir(b"T,36.5\nT,3")
+b = s.recibir(b"7.0\nhola\n")</pre></div>
+    <div class="col"><ol start="8" style="font-size:25px;line-height:1.7;padding-left:40px">
+      <li><code>a</code> y <code>s.buf</code> <span class="reveal" data-a='[36.5] y b"T,3"'>ver</span></li>
+      <li><code>b</code> <span class="reveal" data-a="[37.0, None]">ver</span></li>
+      <li>¿Qué filtra la versión del monitor que aquí falta? <span class="reveal" data-a="quita los None: if t is not None">ver</span></li></ol></div>
+  </div>
+</section>
+
+<!-- tiempo: 40 min · Examen teórico -->
+<section class="slide">
+  <div class="kicker">Examen teórico · 40 min</div>
+  <h2>Reglas del examen escrito</h2>
+  <ul>
+    <li>Individual, sin computadora ni celular.</li>
+    <li>Calculadora permitida para ADC, baudios y °F.</li>
+    <li>Escribe el procedimiento: cuenta la mitad de cada reactivo.</li>
+    <li>Secciones: conceptos (30 %), cálculos (20 %), lectura de código (50 %).</li>
+  </ul>
+</section>
+
+<!-- tiempo: 70 min · Examen práctico -->
+<section class="slide">
+  <div class="kicker">Examen práctico · 70 min</div>
+  <h2>Conversor de temperatura y resumen de una bitácora serial</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><ol class="steps mini" style="padding-left:34px;display:flex;flex-direction:column;gap:9px">
+      <li>Ventana: caja de temperatura, radios «°C → °F» / «°F → °C», botón «Convertir» y etiqueta con un decimal.</li>
+      <li>Texto inválido: <code>showerror</code>; menú Archivo → Salir con <code>askyesno</code>.</li>
+      <li><code>resumen(lineas)</code>: usa <code>interpretar</code>, descarta fuera de 30–45 °C; devuelve válidas, inválidas, promedio, máximo y lecturas ≥ 38.</li>
+      <li>Pruebas <code>pytest</code> de la conversión y de <code>resumen</code>.</li>
+      <li>Ejecutable <code>--onefile --windowed</code> (captura).</li></ol></div>
+    <div class="col"><p class="lbl">bitacora.txt (una línea por renglón)</p><pre class="out xs">
+ESP32 lista   T,36.6   T,36.9
+T,3   T,37.8   P,72   T,38.4
+T,38.1   T,xx   T,37.2</pre>
+      <p class="lbl">Salida esperada</p><pre class="out xs">
+36.6 °C → 97.9 °F
+100.4 °F → 38.0 °C
+resumen: (6, 4, 37.5, 38.4, 2)</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Examen práctico · rúbrica</div>
+  <h2>Cómo se califica</h2>
+  <table>
+    <tr><th>Criterio</th><th>Puntos</th></tr>
+    <tr><td>Ventana con widgets, <code>grid</code> y radios ligados a una variable</td><td class="dep">20</td></tr>
+    <tr><td>Conversión correcta y validación con diálogo</td><td class="dep">20</td></tr>
+    <tr><td>Menú y cierre con confirmación</td><td class="dep">10</td></tr>
+    <tr><td><code>resumen</code> correcto con los datos de prueba</td><td class="dep">25</td></tr>
+    <tr><td>Pruebas <code>pytest</code> en verde</td><td class="dep">15</td></tr>
+    <tr><td>Ejecutable que abre en la PC del laboratorio</td><td class="dep">10</td></tr>
+  </table>
+</section>
+
+<!-- tiempo: 90 min · Presentación del monitor -->
+<section class="slide">
+  <div class="kicker">Presentación del monitor · 90 min</div>
+  <h2>Siete minutos por equipo, en vivo</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:22px">
+      <tr><th>Min</th><th>Qué mostrar</th></tr>
+      <tr><td class="dep">1</td><td>Problema y equipo</td></tr>
+      <tr><td class="dep">1</td><td>Arquitectura: ESP32 → serial → Python → Tkinter → SQLite</td></tr>
+      <tr><td class="dep">3</td><td>Demo: instalar, registrar, leer en vivo, LED, exportar</td></tr>
+      <tr><td class="dep">1</td><td>Pruebas: pytest y prueba de sistema</td></tr>
+      <tr><td class="dep">1</td><td>Qué mejorarían y qué aprendieron</td></tr></table></div>
+    <div class="col card dep"><h3>Reglas</h3><ul class="mini">
+      <li>La demo corre desde el <b>instalador</b>, no desde VS Code</li>
+      <li>3 min de preguntas del grupo y del docente</li>
+      <li>Plan B grabado si falla el hardware</li>
+      <li>Cada integrante explica una parte del código</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Presentación · rúbrica</div>
+  <h2>Cómo se califica el proyecto (de la S18)</h2>
+  <table style="font-size:22px">
+    <tr><th>Criterio</th><th>Puntos</th></tr>
+    <tr><td>Estructura, README y pruebas en verde</td><td class="dep">15</td></tr>
+    <tr><td>Interfaz: registro, menús, controles, diálogos, gráfica</td><td class="dep">20</td></tr>
+    <tr><td>ESP32, protocolo y lectura en vivo con LED</td><td class="dep">20</td></tr>
+    <tr><td>Datos: SQLite en la carpeta del usuario, CSV</td><td class="dep">15</td></tr>
+    <tr><td>Instalador v1.0.0 probado en una PC sin Python</td><td class="dep">15</td></tr>
+    <tr><td>Presentación: claridad, tiempo, respuestas</td><td class="dep">15</td></tr>
+  </table>
+</section>
+
+<!-- tiempo: 20 min · Retroalimentación -->
+<section class="slide">
+  <div class="kicker">Retroalimentación</div>
+  <h2>Antes de irte</h2>
+  <div class="row">
+    <div class="col card ok"><h3>Revisa</h3><ul class="mini"><li>Commit del examen práctico en <code>S19/</code></li><li><i>Release</i> del monitor publicado</li><li>Coevaluación del equipo entregada</li></ul></div>
+    <div class="col card dep"><h3>Autoevaluación</h3><ul class="mini"><li>¿Qué parte del monitor podrías rehacer solo?</li><li>¿Qué error te costó más encontrar?</li><li>Anótalo en tu README</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Repaso para quien lo necesite</h2>
+  <ul>
+    <li>12 problemas de repaso, dos o tres por semana (S14–S18).</li>
+    <li>Autoevaluación: marca qué temas dominas.</li>
+    <li>Corrección de tu examen: rehaz los reactivos fallados.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Un proyecto real: estructura, pruebas, interfaz, hardware y distribución.</li>
+    <li class="frag">Cada semana usó lo de la anterior: así se construye software.</li>
+    <li class="frag">El monitor y el juego son tu portafolio en GitHub.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> examen final de todo el semestre (unidades 1 a 5). Repasa los cuadernillos S1–S18.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// --- Quiz «¿qué imprime?» del tercer parcial (respuestas verificadas con Python 3.12)
+(function(){
+  const Q=[
+    ['from monitor.validacion import validar\nprint(validar("Eva", "25", "37,5"))',"(('Eva', 25, 37.5), [])",["(None, ['Temperatura debe ser un número'])","(('Eva', '25', '37,5'), [])","error"],'replace(",", ".") acepta la coma; int y float convierten'],
+    ['from monitor.serial_esp import interpretar\nprint(interpretar(b"T,38.2\\r\\n"))','38.2',["None","b'38.2'","'38.2'"],'decode, strip, split y float'],
+    ['print(b"T,36.8\\r\\n".decode().strip().split(","))',"['T', '36.8']",["['T', '36.8\\r\\n']","('T', 36.8)","[b'T', b'36.8']"],'strip quita \\r\\n; split da una lista de str'],
+    ['buf = b"T,3"\nbuf += b"6.9\\nT,37"\n*l, buf = buf.split(b"\\n")\nprint(l, buf)',"[b'T,36.9'] b'T,37'",["[b'T,3', b'6.9'] b'T,37'","[b'T,36.9', b'T,37'] b''","[] b'T,36.9\\nT,37'"],'el último trozo (incompleto) se queda en el búfer'],
+    ['from collections import deque\nd = deque([1, 2, 3], maxlen=3)\nd.append(4)\nprint(list(d))','[2, 3, 4]',['[1, 2, 3, 4]','[1, 2, 3]','error'],'maxlen: al agregar, sale el más viejo'],
+    ['print(f"{10 / 3:g}")','3.33333',['3.3333333333333335','3.33','3'],':g usa 6 cifras significativas'],
+    ['c = 38.0\nprint(c * 9 / 5 + 32)','100.4',['100','100.40','68.4'],'°F = °C · 9/5 + 32'],
+    ['print(round(1.65 / 3.3 * 4095))','2048',['2047','2047.5','4095'],'2047.5 se redondea al par: 2048'],
+    ['try:\n    int("37.5")\nexcept ValueError:\n    print("no es entero")','no es entero',['37','37.5','38'],'int no acepta punto decimal en texto'],
+    ['import sys\nprint(getattr(sys, "_MEIPASS", None))\n# corrido con: python lanzador.py','None',['""','error','la carpeta _internal'],'_MEIPASS solo existe dentro del ejecutable'],
+    ['print(sorted(["v1.10.0", "v1.9.0"]))',"['v1.10.0', 'v1.9.0']",["['v1.9.0', 'v1.10.0']","['v1.10.0']","error"],'orden de texto: "1" < "9" carácter por carácter'],
+    ['print(round(10 / 115200 * 1000, 3))','0.087',['0.868','8.681','0.009'],'10 bits por byte a 115 200 baudios, en ms'],
+    ['from pathlib import PurePosixPath\np = PurePosixPath("/home/ana/proy/monitor/rutas.py")\nprint(p.parent.parent)','/home/ana/proy',['/home/ana/proy/monitor','/home/ana','rutas.py'],'dos parent: de rutas.py a monitor/ y a la raíz'],
+    ['fs = [lambda: t for t in (1, 2)]\nprint([f() for f in fs])','[2, 2]',['[1, 2]','[1, 1]','error'],'el lambda lee t al llamarse: por eso t=t']];
+  let ord=[],k=0,ok=0,tot=0,done=false;
+  const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  function show(){const [c,r,ds,why]=Q[ord[k]];done=false;
+    $('qz-code').innerHTML=hlPy(c);$('qz-n').textContent=`Pregunta ${k+1} de ${Q.length}`;$('qz-fb').textContent='';
+    const ops=sh([r,...ds]);$('qz-ops').innerHTML=ops.map(o=>`<button class="btn" style="font-family:monospace;text-align:left">${esc(o)}</button>`).join('');
+    $('qz-ops').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(done){$('qz-fb').innerHTML='Elegiste «'+esc(b.textContent)+'», pero ya habías respondido. Correcta: <b>'+esc(r)+'</b>. '+why;return;}done=true;tot++;const good=b.textContent===r;if(good)ok++;
+      b.style.borderColor=good?C.ok:C.acc;$('qz-ops').querySelectorAll('button').forEach(x=>{if(x.textContent===r)x.style.background=C.ok+'33';});
+      $('qz-fb').innerHTML=(good?'<b class="ok">Correcto.</b> ':'<b class="acc">No.</b> ')+why;$('qz-sc').textContent=`${ok}/${tot}`;});}
+  $('qz-next').onclick=()=>{k=(k+1)%Q.length;show();};
+  ord=sh([...Q.keys()]);show();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 18 · Del voltaje al número: el ADC</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lnk{display:block;font-size:23px;padding:10px 16px;border:2px solid #2a2e3d;border-radius:12px;background:#1c1f2b;text-decoration:none;margin-bottom:10px}
+.lnk b{color:#e9ebf2}
+.mono{font-family:"JetBrains Mono","Consolas",monospace}
+.tt td,.tt th{padding:7px 14px;text-align:center}
+.led{width:64px;height:64px;border-radius:32px;background:#2a2e3d;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#14161f;transition:.15s}
+.led.on{background:#06D6A0;box-shadow:0 0 18px #06D6A0}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 18">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 18 · Unidad 8 · cierre del hilo</div>
+  <h1>Del voltaje<br>al <span class="acc">número</span></h1>
+  <div class="line"></div>
+  <h3>Convertidores A/D: flash, rampa y aproximaciones sucesivas · Resolución, cuantización y tiempo de conversión · Muestreo y Nyquist</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Cuantizar: resolución y error</li><li>ADC flash, rampa y SAR</li><li>Tiempo de conversión</li><li>Muestreo y Nyquist</li><li>El ADC del Arduino</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li><b>N15</b> ADC flash y ADC del Arduino</li><li>Flash de 2 bits con LM339 + 74LS86</li><li><span class="mono">analogRead</span> + TMP36</li><li>Cadena ADC → DAC</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Cuadro comparativo de los ADC</li><li>Problemas de resolución</li><li>Entrega del hilo y del ABI</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>El termómetro dice 36.9 °C. ¿Por qué no 36.93?</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>La temperatura es continua; la pantalla solo muestra números.</li>
+        <li class="frag">Entre ambos hay un <span class="acc">ADC</span>: reparte el voltaje en escalones.</li>
+        <li class="frag">Si los escalones miden 0.05 °C, «36.93» no existe.</li>
+        <li class="frag">Hoy cerramos el hilo: del <b>sensor</b> al <b>número</b> en el Arduino.</li>
+      </ul>
+    </div>
+    <div class="col"><svg viewBox="0 0 620 380" width="620" height="380">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+      <g font-size="20" text-anchor="middle" fill="#e9ebf2">
+        <rect x="10" y="60" width="130" height="80" rx="12" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="75" y="95">Sensor</text><text x="75" y="122" font-size="16" fill="#9aa0b4">NTC / TMP36</text>
+        <path d="M142 100 H182" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="186" y="60" width="130" height="80" rx="12" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="251" y="95">Puente</text><text x="251" y="122" font-size="16" fill="#9aa0b4">+ INA (S12)</text>
+        <path d="M318 100 H358" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="362" y="60" width="110" height="80" rx="12" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="417" y="108">ADC</text>
+        <path d="M474 100 H514" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="518" y="60" width="96" height="80" rx="12" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="566" y="108" class="mono">153</text>
+        <path d="M60 330 C120 250 200 230 280 260 S420 330 560 220" fill="none" stroke="#FFD166" stroke-width="3"/>
+        <path d="M60 330 H110 V280 H160 V250 H210 V250 H260 V260 H310 V280 H360 V300 H410 V300 H460 V280 H510 V250 H560 V220" fill="none" stroke="#06D6A0" stroke-width="3"/>
+        <text x="300" y="370" font-size="18" fill="#9aa0b4">continuo (amarillo) contra cuantizado (verde)</text>
+      </g>
+    </svg></div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · 8.1 cuantización -->
+<!-- 4 Cuantizar -->
+<section class="slide">
+  <div class="kicker">8.1 Cuantización</div>
+  <h2>Un ADC responde «¿cuántos escalones caben en $V_{in}$?»</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$N=\Big\lfloor \frac{V_{in}}{V_{ref}}\,2^n \Big\rfloor$$</p>
+      <ul style="font-size:25px">
+        <li>Es el DAC de S17 al revés: el ADC <b>pierde</b> información.</li>
+        <li class="frag">Resolución: 1 LSB $=V_{ref}/2^n$.</li>
+        <li class="frag">Error de cuantización: hasta 1 LSB (truncando) o ±½ LSB (redondeando).</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <h3>Arduino UNO: 10 bits, 5 V</h3>
+      <p style="font-size:25px">LSB $=5/1024=$ <b class="dep">4.88 mV</b></p>
+      <p style="font-size:25px">$V_{in}=0.75$ V → $N=\lfloor153.6\rfloor=$ <b class="dep">153</b></p>
+      <p style="font-size:25px">De regreso: $153\cdot4.88$ mV $=$ 0.747 V</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Demo muestreo y cuantización -->
+<section class="slide" id="s-q">
+  <h2>Muévelo: bits y frecuencia de muestreo</h2>
+  <div class="row">
+    <div class="col" style="flex:1.75"><canvas id="cv-q" width="960" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center">
+      <div class="ctrl">Bits $n$ <input id="q-n" type="range" min="1" max="8" value="3"><b id="q-nv"></b></div>
+      <div class="ctrl">Señal <input id="q-f" type="range" min="1" max="20" value="2"><b id="q-fv"></b></div>
+      <div class="ctrl">Muestreo <input id="q-s" type="range" min="2" max="60" value="40"><b id="q-sv"></b></div>
+      <p style="font-size:22px" id="q-r"></p>
+      <p class="soft" style="font-size:19px">Amarillo: señal. Puntos: muestras. Verde: lo que «ve» el ADC.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Ejemplo resuelto TMP36 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · el TMP36 en el Arduino</div>
+  <h2>¿Qué número lee el Arduino a 37 °C y cuánto vale un escalón?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. TMP36: $V=0.5\text{ V}+10\text{ mV/°C}\cdot T$ → a 37 °C, $V=0.87$ V.</p>
+      <p class="frag">2. $N=\lfloor0.87\cdot1024/5\rfloor=\lfloor178.2\rfloor=$ <b class="dep">178</b>.</p>
+      <p class="frag">3. De regreso: $178\cdot5/1024=0.869$ V → $T=$ <b class="dep">36.9 °C</b>.</p>
+      <p class="frag">4. Un escalón: $4.88\text{ mV}\,/\,10\text{ mV/°C}=$ <b class="dep">0.49 °C</b>: demasiado grueso para fiebre.</p>
+    </div>
+    <div class="col card ind frag" style="flex:.75;justify-content:center">
+      <h3>Cómo mejorarlo</h3>
+      <p style="font-size:23px">Amplifica antes del ADC (S10): llevar 30–45 °C a 0–5 V da 15 °C / 1024 = <b>0.015 °C</b> por escalón.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Cuadernillo cuantización -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · cuantización</div>
+  <h2>Problemas de resolución</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>LSB y $N$ para 8, 10 y 12 bits</li>
+      <li>Temperatura que corresponde a un escalón</li>
+      <li>Bits necesarios para una resolución dada</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué un ADC con más bits no sirve si la señal trae 20 mV de ruido?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 45 min · 8.1 arquitecturas -->
+<!-- 8 Flash -->
+<section class="slide">
+  <div class="kicker">8.1 ADC flash (paralelo)</div>
+  <h2>Flash: un comparador por cada umbral, todos a la vez</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 430" width="640" height="430">
+      <g stroke="#9aa0b4" stroke-width="3" fill="none">
+        <path d="M60 20 V50 M60 120 V150 M60 220 V250 M60 320 V350 M60 380 V400 M46 400 H74 M52 408 H68"/>
+        <path d="M60 135 H210 M60 235 H210 M60 335 H210"/>
+        <path d="M150 105 H210 M150 205 H210 M150 305 H210 M150 105 V420 H20"/>
+        <path d="M300 120 H380 M300 220 H380 M300 320 H380"/>
+      </g>
+      <g fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"><rect x="45" y="50" width="30" height="70" rx="6"/><rect x="45" y="150" width="30" height="70" rx="6"/><rect x="45" y="250" width="30" height="70" rx="6"/><rect x="45" y="350" width="30" height="30" rx="6"/></g>
+      <g fill="#1c1f2b" stroke="#B392F0" stroke-width="3"><path d="M210 85 V155 L300 120 Z"/><path d="M210 185 V255 L300 220 Z"/><path d="M210 285 V355 L300 320 Z"/></g>
+      <g font-size="18" fill="#e9ebf2"><text x="215" y="111">+</text><text x="215" y="141">−</text><text x="215" y="211">+</text><text x="215" y="241">−</text><text x="215" y="311">+</text><text x="215" y="341">−</text></g>
+      <rect x="380" y="90" width="130" height="260" rx="12" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/>
+      <text x="445" y="210" fill="#e9ebf2" font-size="20" text-anchor="middle">Codificador</text><text x="445" y="238" fill="#9aa0b4" font-size="16" text-anchor="middle">termómetro → binario</text>
+      <g font-size="20" fill="#FFD166"><text x="320" y="112">C3</text><text x="320" y="212">C2</text><text x="320" y="312">C1</text><text x="530" y="180">B1</text><text x="530" y="270">B0</text><text x="4" y="440" fill="#4CC9F0">V_in</text><text x="80" y="18" fill="#06D6A0">V_ref = 5 V</text></g>
+      <g font-size="16" fill="#9aa0b4"><text x="90" y="130">3.75 V</text><text x="90" y="230">2.50 V</text><text x="90" y="330">1.25 V</text></g>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>$n$ bits → $2^n-1$ comparadores.</li>
+        <li class="frag">Salida tipo <b>termómetro</b>: 000, 001, 011, 111.</li>
+        <li class="frag">El más rápido (un solo paso), el más caro: 8 bits = <b class="acc">255</b> comparadores.</li>
+        <li class="frag">Uso: osciloscopios digitales, ultrasonido.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Demo flash -->
+<section class="slide" id="s-fl">
+  <h2>Muévelo: el flash de 2 bits de la práctica</h2>
+  <div class="row">
+    <div class="col" style="gap:18px">
+      <div class="ctrl">$V_{in}$ <input id="fl-v" type="range" min="0" max="500" value="300"><b id="fl-vv"></b></div>
+      <div style="display:flex;gap:14px;align-items:center"><span style="font-size:22px" class="soft">Comparadores</span><div class="led" id="fl-c3">C3</div><div class="led" id="fl-c2">C2</div><div class="led" id="fl-c1">C1</div></div>
+      <div style="display:flex;gap:14px;align-items:center"><span style="font-size:22px" class="soft">Salida&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><div class="led" id="fl-b1">B1</div><div class="led" id="fl-b0">B0</div></div>
+      <p style="font-size:24px" id="fl-t"></p>
+    </div>
+    <div class="col card">
+      <table class="tt" id="fl-tab" style="font-size:23px"></table>
+      <p class="soft" style="font-size:20px">$B_1=C_2$ · $B_0=C_1\oplus C_2\oplus C_3$ (74LS86)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Rampa -->
+<section class="slide">
+  <div class="kicker">8.1 ADC de rampa (contador)</div>
+  <h2>Rampa: el contador de S17 sube hasta que el DAC alcanza a $V_{in}$</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>Contador → DAC → comparador contra $V_{in}$.</li>
+        <li class="frag">Cuando $V_{DAC}&gt;V_{in}$ el comparador detiene el reloj: la cuenta es $N$.</li>
+        <li class="frag">Tiempo variable: hasta $2^n-1$ relojes. 8 bits a 1 MHz: <b class="dep">255 µs</b>.</li>
+        <li class="frag">Variante de <b>doble rampa</b>: lenta pero rechaza el ruido de 60 Hz (multímetros).</li>
+      </ul>
+    </div>
+    <div class="col"><svg viewBox="0 0 560 360" width="560" height="360">
+      <g stroke="#9aa0b4" stroke-width="2" fill="none"><path d="M60 20 V310 H540"/></g>
+      <path d="M60 220 H540" stroke="#4CC9F0" stroke-width="3" stroke-dasharray="8 6"/>
+      <path d="M60 310 H90 V290 H120 V270 H150 V250 H180 V230 H210 V210 H240" fill="none" stroke="#06D6A0" stroke-width="4"/>
+      <path d="M240 210 H540" fill="none" stroke="#06D6A0" stroke-width="2" stroke-dasharray="3 5"/>
+      <path d="M240 20 V310" stroke="#EF476F" stroke-width="2"/>
+      <g font-size="20"><text x="440" y="246" fill="#4CC9F0">V_in</text><text x="90" y="200" fill="#06D6A0">V_DAC</text><text x="250" y="50" fill="#EF476F">alto: N = 5</text><text x="280" y="345" fill="#9aa0b4" text-anchor="middle">relojes →</text></g>
+    </svg></div>
+  </div>
+</section>
+
+<!-- 11 SAR -->
+<section class="slide">
+  <div class="kicker">8.1 ADC de aproximaciones sucesivas (SAR)</div>
+  <h2>SAR: el juego de «adivina el número» con un bit por paso</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>Prueba el bit más pesado: ¿$V_{DAC}\le V_{in}$? Si sí, se queda.</li>
+        <li class="frag">Sigue con el siguiente bit: búsqueda binaria.</li>
+        <li class="frag">$n$ bits = <b class="dep">$n$ relojes</b>, siempre.</li>
+        <li class="frag">Es el ADC del Arduino (10 bits, ≈ 100 µs por lectura).</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.85">
+      <h3>$V_{in}=3.2$ V, 4 bits, 5 V</h3>
+      <table class="tt" style="font-size:22px">
+        <tr><th>Prueba</th><th>$V_{DAC}$</th><th>¿≤ 3.2?</th></tr>
+        <tr><td>1000</td><td>2.500</td><td class="ok">sí</td></tr>
+        <tr><td>1100</td><td>3.750</td><td class="acc">no</td></tr>
+        <tr><td>1010</td><td>3.125</td><td class="ok">sí</td></tr>
+        <tr><td>1011</td><td>3.438</td><td class="acc">no</td></tr>
+      </table>
+      <p style="font-size:23px">Resultado: <b class="dep">1010 = 10</b> → 3.125 V</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Demo SAR -->
+<section class="slide" id="s-sar">
+  <h2>Tócalo: el SAR paso a paso</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-sar" width="880" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl">$V_{in}$ <input id="sar-v" type="range" min="0" max="499" value="320"><b id="sar-vv"></b></div>
+      <div class="bar3"><button class="btn" id="sar-n4">4 bits</button><button class="btn" id="sar-n8">8 bits</button></div>
+      <div class="bar3"><button class="btn" id="sar-step">Siguiente paso</button><button class="btn" id="sar-rst">Reiniciar</button></div>
+      <p style="font-size:23px" id="sar-t"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Comparación -->
+<section class="slide">
+  <div class="kicker">8.1 Cuadro comparativo (base de la actividad)</div>
+  <h2>Tres arquitecturas, tres compromisos</h2>
+  <table style="font-size:24px">
+    <tr><th></th><th>Flash</th><th>Rampa (contador)</th><th>SAR</th><th>Doble rampa</th></tr>
+    <tr><td>Pasos para $n$ bits</td><td>1</td><td>hasta $2^n-1$</td><td>$n$</td><td>≈ $2^{n+1}$</td></tr>
+    <tr><td>Comparadores</td><td class="acc">$2^n-1$</td><td>1</td><td>1</td><td>1</td></tr>
+    <tr><td>Bits típicos</td><td>6–8</td><td>8</td><td>8–16</td><td>12–20</td></tr>
+    <tr><td>Velocidad</td><td class="ok">la mayor</td><td>baja</td><td>media</td><td class="acc">la menor</td></tr>
+    <tr><td>Ejemplo</td><td>osciloscopio</td><td>didáctico</td><td>Arduino, ADC0804</td><td>multímetro</td></tr>
+  </table>
+</section>
+
+<!-- 14 Tiempo de conversión -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · tiempo de conversión</div>
+  <h2>¿Cuál ADC alcanza para un ECG?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. ECG útil hasta 150 Hz; se muestrea a 500 muestras/s → 2 ms por muestra.</p>
+      <p class="frag">2. SAR de 10 bits con reloj de 125 kHz: $10\cdot8$ µs ≈ <b class="dep">0.1 ms</b> → sobra.</p>
+      <p class="frag">3. Rampa de 10 bits al mismo reloj: hasta $1023\cdot8$ µs = <b class="dep">8.2 ms</b> → no alcanza.</p>
+      <p class="frag">4. Flash de 10 bits: 1023 comparadores → <b class="acc">innecesario y caro</b>.</p>
+    </div>
+    <div class="col card ok frag" style="flex:.7;justify-content:center">
+      <h3>Conclusión</h3>
+      <p style="font-size:24px">El SAR es el término medio: por eso está en casi todos los microcontroladores.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Cuadernillo arquitecturas -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 8.1</div>
+  <h2>Cuadro comparativo de los ADC</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Completar el cuadro con un ADC sigma-delta</li>
+      <li>Tabla del SAR para dos voltajes</li>
+      <li>Comparadores de un flash de $n$ bits</li>
+      <li>Tiempo de conversión de rampa y SAR</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué los ADC de rampa y SAR llevan dentro un DAC?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · puente G -->
+<!-- 16 Muestreo -->
+<section class="slide">
+  <div class="kicker">Puente G · muestreo y Nyquist (cualitativo)</div>
+  <h2>Muestrea al menos al doble de la frecuencia más alta</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$f_s&gt;2f_{max}$$</p>
+      <ul style="font-size:25px">
+        <li>Si no, aparece un <b class="acc">alias</b>: una frecuencia falsa.</li>
+        <li class="frag">60 Hz muestreados a 50 Hz se ven como <b class="dep">10 Hz</b>.</li>
+        <li class="frag">Por eso va un pasa-bajas (anti-alias) antes del ADC.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Señal</th><th>$f_{max}$</th><th>$f_s$ típica</th></tr>
+        <tr><td>Temperatura</td><td>&lt; 0.1 Hz</td><td>1 Hz</td></tr>
+        <tr class="frag"><td>Pulso (PPG)</td><td>≈ 10 Hz</td><td>100 Hz</td></tr>
+        <tr class="frag"><td>ECG</td><td>150 Hz</td><td>500 Hz</td></tr>
+        <tr class="frag"><td>Audio</td><td>20 kHz</td><td>44.1 kHz</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 17 El Arduino -->
+<section class="slide">
+  <div class="kicker">8.1 El ADC del Arduino UNO</div>
+  <h2><span class="mono">analogRead</span> devuelve de 0 a 1023</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>SAR de 10 bits, 6 entradas (A0–A5) con un multiplexor.</li>
+        <li class="frag">Referencia por defecto: 5 V de la USB (¡varía!).</li>
+        <li class="frag"><span class="mono">analogReference(INTERNAL)</span>: 1.1 V → LSB de 1.07 mV.</li>
+        <li class="frag">≈ 100 µs por lectura → ≈ 9 000 lecturas/s.</li>
+      </ul>
+    </div>
+    <div class="col card ind frag" style="flex:.8">
+      <h3>Código del hilo</h3>
+      <p class="mono" style="font-size:20px;line-height:1.5">int n = analogRead(A0);<br>float v = n * 5.0 / 1024;<br>float t = (v - 0.5) * 100;<br>Serial.println(t);</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Demo cadena -->
+<section class="slide" id="s-ch">
+  <h2>Muévelo: del grado Celsius al número y de regreso</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-ch" width="820" height="480"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl">$T$ real <input id="ch-t" type="range" min="200" max="450" value="370"><b id="ch-tv"></b></div>
+      <div class="bar3"><button class="btn" id="ch-ref5">Ref. 5 V</button><button class="btn" id="ch-ref1">Ref. 1.1 V</button><button class="btn" id="ch-amp">Con amplificador</button></div>
+      <p style="font-size:22px" id="ch-r"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Cierre del hilo -->
+<section class="slide">
+  <div class="kicker">Cierre del hilo · «Del sensor al número»</div>
+  <h2>Todo el semestre en una cadena</h2>
+  <table style="font-size:23px">
+    <tr><th>Semana</th><th>Etapa</th><th>Qué aporta</th></tr>
+    <tr><td>S4</td><td>Fuente con diodos y Zener</td><td>los 5 V de todo el monitor</td></tr>
+    <tr class="frag"><td>S6</td><td>BJT como interruptor</td><td>el zumbador de la alarma</td></tr>
+    <tr class="frag"><td>S10–S12</td><td>Puente + INA + Schmitt</td><td>voltaje limpio y alarma de fiebre</td></tr>
+    <tr class="frag"><td>S16–S17</td><td>555, flip-flops, contador, DAC</td><td>conteo de latidos y señal de prueba</td></tr>
+    <tr class="frag"><td>S18</td><td>ADC</td><td>la temperatura como número en el Arduino</td></tr>
+  </table>
+  <p class="frag" style="font-size:24px">Entrega del hilo/ABI: diagrama de bloques con <b>el voltaje medido en cada etapa</b>.</p>
+</section>
+
+<!-- tiempo: 20 min · ejercicios y cierre -->
+<!-- 20 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>ADC de 8 bits, 5 V: LSB y $N$ para 1.3 V. <span class="reveal" data-a="19.5 mV; N = 66">ver</span></li>
+    <li>¿Cuántos comparadores lleva un flash de 4 bits? <span class="reveal" data-a="15">ver</span></li>
+    <li>SAR de 12 bits: ¿cuántos pasos? ¿Y una rampa en el peor caso? <span class="reveal" data-a="12; 4095">ver</span></li>
+    <li>Flash de 2 bits con $V_{in}=3$ V: comparadores y código. <span class="reveal" data-a="C1 = C2 = 1, C3 = 0 → 10">ver</span></li>
+  </ol>
+</section>
+
+<!-- 21 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>TMP36 a 20 °C con el Arduino (5 V): $N$. <span class="reveal" data-a="0.70 V → N = 143">ver</span></li>
+    <li>Ruido de 60 Hz muestreado a 100 Hz: ¿frecuencia aparente? <span class="reveal" data-a="40 Hz (100 − 60)">ver</span></li>
+    <li>Pulso hasta 10 Hz: frecuencia mínima de muestreo. <span class="reveal" data-a="más de 20 Hz (en la práctica 100 Hz)">ver</span></li>
+    <li>Bits para leer 0–50 °C con pasos ≤ 0.1 °C. <span class="reveal" data-a="500 pasos → 9 bits (512)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 22 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$N=\lfloor V_{in}2^n/V_{ref}\rfloor$; un LSB es el escalón más pequeño que se distingue.</li>
+    <li class="frag">Flash: rápido y caro; rampa: barata y lenta; SAR: $n$ pasos, el término medio.</li>
+    <li class="frag">Muestrea a más del doble de la frecuencia más alta, o aparecen alias.</li>
+    <li class="frag">El hilo termina aquí: la temperatura es un número en el Arduino.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> examen 3 (U5–U8) y defensa del ABI. Trae formulario de una hoja, calculadora y tu proyecto armado.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N15 (sub. P16; P15 oficial)</div>
+  <h2>N15 · ADC flash y ADC del Arduino</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Armar un <b>ADC flash de 2 bits</b> con LM339 y 74LS86, comparar su código con el de <span class="mono">analogRead</span> y cerrar la cadena <b>ADC → DAC</b>.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz + simulación previa</td></tr>
+        <tr><td>0:10–0:50</td><td>Flash de 2 bits: escalera, LM339, codificador</td></tr>
+        <tr><td>0:50–1:20</td><td><span class="mono">analogRead</span> del mismo $V_{in}$ y del TMP36</td></tr>
+        <tr><td>1:20–1:45</td><td>Cadena ADC → DAC (Arduino → R-2R de S17)</td></tr>
+        <tr><td>1:45–2:00</td><td>Entrega del hilo / ABI</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 LM339 -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · el LM339</div>
+  <h2>El LM339 tiene salida de colector abierto: necesita pull-up</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:24px">
+        <li>Salida = transistor a GND: solo «jala hacia abajo».</li>
+        <li class="frag">10 kΩ de la salida a +5 V: alto = 5 V, compatible con 74LS.</li>
+        <li class="frag">Entrada de modo común: hasta $V_{CC}-1.5$ V. Con $V_{CC}=5$ V el umbral de 3.75 V queda fuera.</li>
+        <li class="frag"><b class="dep">Alimenta el LM339 a +12 V</b> y deja los pull-ups a +5 V.</li>
+      </ul>
+    </div>
+    <div class="col card dep" style="flex:.85">
+      <h3>Pines del LM339</h3>
+      <table class="tt" style="font-size:21px">
+        <tr><th>Comp.</th><th>+</th><th>−</th><th>Salida</th></tr>
+        <tr><td>1 (C1)</td><td>5</td><td>4</td><td>2</td></tr>
+        <tr><td>2 (C2)</td><td>7</td><td>6</td><td>1</td></tr>
+        <tr><td>3 (C3)</td><td>9</td><td>8</td><td>14</td></tr>
+      </table>
+      <p style="font-size:21px">VCC = 3 (+12 V) · GND = 12</p>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montaje 1 -->
+<section class="slide">
+  <div class="kicker">Montaje 1 · 0:10–0:50</div>
+  <h2>Escalera, comparadores y codificador</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:23px;line-height:1.45;padding-left:30px">
+        <li>Escalera de 4 × 1 kΩ entre +5 V y GND: mide 3.75, 2.5 y 1.25 V.</li>
+        <li>Cada umbral a una entrada −; el cursor del potenciómetro (10 kΩ, 0–5 V) a las tres +.</li>
+        <li>Pull-ups de 10 kΩ a +5 V en las salidas 2, 1 y 14; un LED + 1 kΩ por salida.</li>
+        <li>74LS86: $C_1$ y $C_2$ → XOR (1, 2 → 3); 3 y $C_3$ → XOR (4, 5 → 6) = $B_0$. $B_1=C_2$.</li>
+        <li>Recorre el potenciómetro y llena la tabla.</li>
+      </ol>
+    </div>
+    <div class="col card acc" style="flex:.6;justify-content:center">
+      <h3>Dos fuentes</h3>
+      <p style="font-size:23px">LM339 a +12 V; escalera, pull-ups, 74LS86 y potenciómetro a +5 V. <b>GND común.</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Resultados -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados</div>
+  <h2>Tabla del ADC flash contra <span class="mono">analogRead</span></h2>
+  <table class="tt" style="font-size:23px">
+    <tr><th>$V_{in}$</th><th>$C_3C_2C_1$</th><th>$B_1B_0$</th><th><span class="mono">analogRead</span> esperado</th><th>Medido flash</th><th>Medido Arduino</th></tr>
+    <tr><td>0.6 V</td><td>000</td><td>00</td><td>122</td><td></td><td></td></tr>
+    <tr><td>1.9 V</td><td>001</td><td>01</td><td>389</td><td></td><td></td></tr>
+    <tr><td>3.0 V</td><td>011</td><td>10</td><td>614</td><td></td><td></td></tr>
+    <tr><td>4.4 V</td><td>111</td><td>11</td><td>901</td><td></td><td></td></tr>
+  </table>
+  <p class="soft" style="font-size:21px">Busca los voltajes exactos donde cambia cada LED (deberían ser 1.25, 2.5 y 3.75 V). Los 2 bits del flash son los 2 bits más altos del Arduino: $\lfloor N/256\rfloor$.</p>
+</section>
+
+<!-- L5 Montaje 2 -->
+<section class="slide">
+  <div class="kicker">Montaje 2 · 0:50–1:45</div>
+  <h2>El Arduino lee la temperatura y la devuelve al DAC</h2>
+  <div class="row">
+    <div class="col card ind"><h3>A · <span class="mono">analogRead</span></h3><ol style="font-size:22px;line-height:1.4;padding-left:28px">
+      <li>Mismo cursor del potenciómetro a A0; imprime $N$ por Serial.</li>
+      <li>TMP36 (o tu salida del INA de S12) a A1.</li>
+      <li>Calienta el sensor con los dedos: anota $N$ y $T$ cada 10 s.</li></ol></div>
+    <div class="col card ok"><h3>B · Cadena ADC → DAC</h3>
+      <p class="mono" style="font-size:18px;line-height:1.45">int n = analogRead(A0) &gt;&gt; 6; // 4 bits<br>for(int k=0;k&lt;4;k++)<br>&nbsp; digitalWrite(2+k, (n&gt;&gt;k)&amp;1);</p>
+      <p style="font-size:21px">Pines 2–5 → b0–b3 del R-2R de S17. Compara $V_{in}$ con $V_o$ del seguidor.</p></div>
+  </div>
+</section>
+
+<!-- L6 Errores -->
+<section class="slide">
+  <div class="kicker">Errores comunes y seguridad</div>
+  <h2>Si un LED nunca enciende, revisa el pull-up</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:23px">
+      <li>Sin pull-up: las salidas del LM339 «flotan»</li><li>LM339 a 5 V: C3 no conmuta (modo común)</li><li>+ y − invertidos: el código sale al revés</li><li>Olvidar <span class="mono">>> 6</span>: el DAC recibe bits bajos</li></ul></div>
+    <div class="col card ind"><h3>Seguridad y medición</h3><ul style="font-size:23px">
+      <li>Los +12 V nunca a un pin del Arduino ni del 74LS86</li><li>A0–A5 solo entre 0 y 5 V</li><li>GND común entre fuente y Arduino</li><li>0.1 µF junto a cada chip</li></ul></div>
+  </div>
+</section>
+
+<!-- L7 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación previa (casa) · enlace en el reporte</div>
+  <h2>Ábrelo en Falstad y en Tinkercad</h2>
+  <div class="row">
+    <div class="col">
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%200.000005%2010.20027730826997%2050%205%2050%0AR%2096%2048%2096%2016%200%200%2040%205%200%200%200.5%0Ar%2096%2048%2096%20128%200%201000%0Ar%2096%20128%2096%20208%200%201000%0Ar%2096%20208%2096%20288%200%201000%0Ar%2096%20288%2096%20368%200%201000%0Ag%2096%20368%2096%20400%200%0A207%2096%20128%2048%20128%200%20t3%0A207%2096%20208%2048%20208%200%20t2%0A207%2096%20288%2048%20288%200%20t1%0AR%2032%20400%2032%20368%200%200%2040%205%200%200%200.5%0A174%2032%20400%2032%20560%200%2010000%200.4%20Entrada%0Ag%2032%20560%2032%20592%200%0A207%2048%20480%2080%20480%200%20vin%0Aa%20272%20112%20400%20112%208%205%200%201000000%200%200%20100000%0A207%20272%20128%20224%20128%200%20vin%0A207%20272%2096%20224%2096%200%20t3%0A207%20400%20112%20448%20112%200%20c3%0Aa%20272%20240%20400%20240%208%205%200%201000000%200%200%20100000%0A207%20272%20256%20224%20256%200%20vin%0A207%20272%20224%20224%20224%200%20t2%0A207%20400%20240%20448%20240%200%20c2%0Aa%20272%20368%20400%20368%208%205%200%201000000%200%200%20100000%0A207%20272%20384%20224%20384%200%20vin%0A207%20272%20352%20224%20352%200%20t1%0A207%20400%20368%20448%20368%200%20c1%0A154%20560%20160%20656%20160%200%202%200%205%0A207%20560%20144%20528%20144%200%20c1%0A207%20560%20176%20528%20176%200%20c2%0A154%20688%20192%20784%20192%200%202%200%205%0Aw%20656%20160%20688%20176%200%0A207%20688%20208%20656%20208%200%20c3%0AM%20784%20192%20848%20192%200%202.5%0A207%20560%20288%20528%20288%200%20c2%0AM%20560%20288%20848%20288%200%202.5%0Ax%20800%20170%20900%20176%200%2020%20B0%0Ax%20800%20270%20900%20276%200%2020%20B1%0Ax%20450%20400%201000%20406%200%2016%20Escalera%204%20x%201%20k%3A%20umbrales%201.25%2C%202.5%20y%203.75%20V%0Ax%20450%20430%201000%20436%200%2016%20B1%20%3D%20C2%20%3B%20B0%20%3D%20C1%20XOR%20C2%20XOR%20C3%20(74LS86)%0Ax%20450%20460%201000%20466%200%2016%20Mueve%20el%20deslizador%20Entrada%20(0%20a%205%20V)%0A" target="_blank"><b>N15-a</b> · ADC flash de 2 bits: escalera, 3 comparadores y codificador XOR</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?startCircuit=flashadc.txt" target="_blank"><b>Ejemplo de Falstad</b> · ADC flash de 3 bits</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?startCircuit=hfadc.txt" target="_blank"><b>Ejemplo de Falstad</b> · ADC de medio flash (dos etapas)</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/lJtJ46slqGI/editel" target="_blank"><b>Tinkercad</b> · «Leds Amplificadores»: escalera de comparadores</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/kz0IRTeCryr/editel" target="_blank"><b>Tinkercad</b> · «TMP36 a CSV»: <span class="mono">analogRead</span> e impresión por serial</a>
+    </div>
+    <div class="col card ind" style="flex:.5;justify-content:center">
+      <ul style="font-size:21px">
+        <li>En N15-a mueve el deslizador «Entrada» y anota dónde cambia cada bit.</li>
+        <li>Copia los diseños de Tinkercad a tu cuenta antes de modificarlos.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L8 Reto y entrega -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Reto y entregable</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Reto</h3><ul style="font-size:23px">
+      <li>Alarma de fiebre en el Arduino: LED si $T&gt;38$ °C</li>
+      <li>¿Qué valor de $N$ corresponde a 38 °C?</li>
+      <li>(Opcional) promedia 16 lecturas: ¿baja el ruido?</li></ul></div>
+    <div class="col card ok"><h3>Entregable</h3><ul style="font-size:23px">
+      <li>Reporte N15: tabla flash contra Arduino</li>
+      <li>Gráfica $T$ contra tiempo del TMP36</li>
+      <li>Entrega del hilo: diagrama con voltajes medidos</li>
+      <li>ABI: versión final para la defensa</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+
+// --- Muestreo y cuantización
+(function(){
+  const cv=$('cv-q'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function draw(){
+    const n=+$('q-n').value,f=+$('q-f').value,fs=+$('q-s').value,L=2**n;
+    $('q-nv').textContent=n+' ('+L+' niveles)';$('q-fv').textContent=f+' Hz';$('q-sv').textContent=fs+' Hz';
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);const m=40,X=t=>m+t*(W-2*m),Y=u=>H-m-u*(H-2*m);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let k=0;k<=L;k++){if(L>64)break;g.beginPath();g.moveTo(m,Y(k/L));g.lineTo(W-m,Y(k/L));g.stroke();}
+    const s=t=>0.5+0.45*Math.sin(2*Math.PI*f*t);
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();for(let i=0;i<=600;i++){const t=i/600;i?g.lineTo(X(t),Y(s(t))):g.moveTo(X(t),Y(s(t)));}g.stroke();
+    const q=u=>Math.min(L-1,Math.floor(u*L))/L+0.5/L;
+    g.strokeStyle=C.ok;g.lineWidth=3;g.beginPath();const N=Math.floor(fs);for(let k=0;k<=N;k++){const t=k/fs;if(t>1)break;const v=q(s(t));k?g.lineTo(X(t),Y(v)):g.moveTo(X(t),Y(v));g.lineTo(X(Math.min(1,(k+1)/fs)),Y(v));}g.stroke();
+    g.fillStyle=C.ind;for(let k=0;k<=N;k++){const t=k/fs;if(t>1)break;g.beginPath();g.arc(X(t),Y(s(t)),6,0,7);g.fill();}
+    let fa=f%fs;if(fa>fs/2)fa=fs-fa;
+    const ok=fs>2*f;
+    $('q-r').innerHTML=`Escalón: <b class="dep">${(100/L).toFixed(1)} %</b> de la escala<br>`+(ok?`<span class="ok">f<sub>s</sub> &gt; 2f: se ve la señal de ${f} Hz</span>`:`<span class="acc">¡Alias! Parece de ${fa.toFixed(0)} Hz</span>`);
+  }
+  ['q-n','q-f','q-s'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Flash 2 bits
+(function(){
+  const th=[1.25,2.5,3.75];
+  function draw(){
+    const v=$('fl-v').value/100;$('fl-vv').textContent=v.toFixed(2)+' V';
+    const c=th.map(t=>v>t?1:0),b1=c[1],b0=c[0]^c[1]^c[2];
+    $('fl-c1').classList.toggle('on',!!c[0]);$('fl-c2').classList.toggle('on',!!c[1]);$('fl-c3').classList.toggle('on',!!c[2]);
+    $('fl-b1').classList.toggle('on',!!b1);$('fl-b0').classList.toggle('on',!!b0);
+    const code=b1*2+b0;$('fl-t').innerHTML=`Código <b class="dep">${b1}${b0} = ${code}</b> → representa ${(code*1.25).toFixed(2)}–${(code*1.25+1.25).toFixed(2)} V`;
+    let h='<tr><th>$V_{in}$</th><th>C3 C2 C1</th><th>B1 B0</th></tr>';
+    const rows=[['0–1.25 V','000','00'],['1.25–2.5 V','001','01'],['2.5–3.75 V','011','10'],['3.75–5 V','111','11']];
+    rows.forEach((r,k)=>{h+=`<tr style="${k===code?'background:#06D6A022':''}"><td>${r[0]}</td><td class="mono">${r[1]}</td><td class="mono" style="font-weight:800;color:${k===code?C.dep:C.txt}">${r[2]}</td></tr>`;});
+    $('fl-tab').innerHTML=h.replace('$V_{in}$','V<sub>in</sub>');
+  }
+  $('fl-v').addEventListener('input',draw);draw();
+})();
+
+// --- SAR
+(function(){
+  let n=4,step=0,code=0,tr=[];const cv=$('cv-sar'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function vin(){return $('sar-v').value/100;}
+  function reset(){step=0;code=0;tr=[];draw();}
+  function next(){if(step>=n)return;const b=n-1-step,t=code|(1<<b),vd=t*5/2**n,keep=vd<=vin();tr.push({t,vd,keep});if(keep)code=t;step++;draw();}
+  function draw(){
+    const v=vin();$('sar-vv').textContent=v.toFixed(2)+' V';
+    $('sar-n4').classList.toggle('sel',n===4);$('sar-n8').classList.toggle('sel',n===8);
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);const m=60,X=k=>m+k*(W-m-30)/n,Y=u=>H-m-u/5*(H-1.6*m);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let u=0;u<=5;u++){g.beginPath();g.moveTo(m,Y(u));g.lineTo(W-30,Y(u));g.stroke();g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText(u+' V',10,Y(u)+6);}
+    g.strokeStyle=C.ind;g.lineWidth=3;g.setLineDash([8,6]);g.beginPath();g.moveTo(m,Y(v));g.lineTo(W-30,Y(v));g.stroke();g.setLineDash([]);
+    tr.forEach((s,k)=>{g.fillStyle=s.keep?C.ok:C.acc;g.fillRect(X(k)+10,Y(s.vd),X(k+1)-X(k)-20,Y(0)-Y(s.vd));g.fillStyle=C.txt;g.font='bold 18px Inter,sans-serif';if(n===4)g.fillText(s.t.toString(2).padStart(n,'0'),X(k)+18,Y(s.vd)-10);});
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';for(let k=0;k<n;k++)g.fillText('bit '+(n-1-k),X(k)+14,H-m+30);
+    const bits=code.toString(2).padStart(n,'0');
+    $('sar-t').innerHTML=step<n?`Paso ${step} de ${n}. Registro: <b class="dep mono">${bits}</b>`:`Listo en ${n} pasos: <b class="dep mono">${bits}</b> = ${code} → ${(code*5/2**n).toFixed(3)} V<br><span class="soft">Ideal: ⌊V·2ⁿ/5⌋ = ${Math.min(2**n-1,Math.floor(v*2**n/5))}</span>`;
+  }
+  $('sar-v').addEventListener('input',reset);$('sar-step').onclick=next;$('sar-rst').onclick=reset;
+  $('sar-n4').onclick=()=>{n=4;reset();};$('sar-n8').onclick=()=>{n=8;reset();};reset();
+})();
+
+// --- Cadena TMP36 → ADC
+(function(){
+  let mode='5';const cv=$('cv-ch'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function cfg(){if(mode==='5')return{ref:5,G:1,off:0,name:'Ref. 5 V'};if(mode==='1')return{ref:1.1,G:1,off:0,name:'Ref. 1.1 V'};return{ref:5,G:5/0.15,off:0.8,name:'Amplificador 30–45 °C → 0–5 V'};}
+  function draw(){
+    const T=$('ch-t').value/10,c=cfg();$('ch-tv').textContent=T.toFixed(1)+' °C';
+    ['5','1','a'].forEach(k=>$(k==='5'?'ch-ref5':k==='1'?'ch-ref1':'ch-amp').classList.toggle('sel',mode===k));
+    const vs=0.5+T/100,va=Math.max(0,Math.min(c.ref*0.9999,(vs-c.off)*c.G)),N=Math.floor(va*1024/c.ref);
+    const vr=N*c.ref/1024,Tr=(vr/c.G+c.off-0.5)*100,step=c.ref/1024/c.G*100;
+    $('ch-r').innerHTML=`Sensor: <b>${vs.toFixed(3)} V</b><br>Al ADC: <b>${va.toFixed(3)} V</b><br>N = <b class="dep">${N}</b><br>Lectura: <b class="ok">${Tr.toFixed(2)} °C</b><br>Escalón: <b class="dep">${step.toFixed(3)} °C</b>`;
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const lo=T-3*step-0.2,hi=T+3*step+0.2,m=60,X=t=>m+(t-lo)/(hi-lo)*(W-2*m);
+    g.strokeStyle=C.ok;g.lineWidth=4;g.beginPath();let first=true;
+    for(let i=0;i<=400;i++){const t=lo+(hi-lo)*i/400,v=Math.max(0,Math.min(c.ref*0.9999,(0.5+t/100-c.off)*c.G)),n=Math.floor(v*1024/c.ref),tr=(n*c.ref/1024/c.G+c.off-0.5)*100,y=H/2+80-(tr-T)/(hi-lo)*(H-160);first?g.moveTo(X(t),y):g.lineTo(X(t),y);first=false;}g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.moveTo(X(lo),H/2+80-(lo-T)/(hi-lo)*(H-160));g.lineTo(X(hi),H/2+80-(hi-T)/(hi-lo)*(H-160));g.stroke();g.setLineDash([]);
+    g.fillStyle=C.acc;g.beginPath();g.arc(X(T),H/2+80-(Tr-T)/(hi-lo)*(H-160),9,0,7);g.fill();
+    g.fillStyle=C.soft;g.font='20px Inter,sans-serif';g.fillText('T real →',W-150,H-20);g.fillText('T leída (verde) contra ideal (amarillo) · '+c.name,m,34);
+  }
+  $('ch-t').addEventListener('input',draw);$('ch-ref5').onclick=()=>{mode='5';draw();};$('ch-ref1').onclick=()=>{mode='1';draw();};$('ch-amp').onclick=()=>{mode='a';draw();};draw();
+})();
+</script>
+</body>
+</html>

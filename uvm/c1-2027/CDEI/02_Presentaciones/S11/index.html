@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 11 · Implícita, inversa y diferencial</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+ol.ex li{padding:6px 0}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+table.nm td{font-variant-numeric:tabular-nums}
+.rule{font-size:34px;text-align:center}
+.step{display:inline-block;min-width:34px;height:34px;border-radius:50%;background:#2a2e3d;color:#FFD166;text-align:center;font-weight:800;line-height:34px;margin-right:10px;font-size:22px}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 11">
+<div id="stage">
+
+<!-- tiempo: 10 min · Bloque 1: inicio y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 11 · Unidad 2</div>
+  <h1>Derivar sin despejar<br>y medir con <span class="dep">error</span></h1>
+  <div class="line"></div>
+  <h3>Derivación implícita · Derivada de la inversa · Diferencial · Aproximación lineal · Propagación de error</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Derivación implícita</li><li>Derivada de la función inversa</li><li>Diferencial y aproximación lineal</li><li>Propagación de error</li><li>Kahoot de cadena e implícita</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N9</b> Error de medición</li><li>$dy=f'(x)\,dx$ en el laboratorio</li><li>Volumen, pH e IMC</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C10</b> Implícita y diferencial</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Repaso -->
+<section class="slide">
+  <h2>Repaso de la semana 10 <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol class="ex">
+    <li>$\dfrac{d}{dx}(x^2+1)^4$ <span class="reveal" data-a="8x(x² + 1)³">ver</span></li>
+    <li>$\dfrac{d}{dt}\,3e^{-0.5t}$ <span class="reveal" data-a="−1.5e^(−0.5t)">ver</span></li>
+    <li>$\dfrac{d}{dx}\ln(5x^2)$ <span class="reveal" data-a="2/x">ver</span></li>
+    <li>$\dfrac{d}{dx}\sin(x^2)$ <span class="reveal" data-a="2x cos(x²)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 4 Gancho -->
+<section class="slide">
+  <div class="kicker">Pregunta de hoy</div>
+  <h2>Mides un radio con ±2 %. ¿Con qué error sale el volumen?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Una célula mide $r=10.0\pm0.2$ µm al microscopio.</li>
+        <li class="frag">Reportas $V=\tfrac43\pi r^3\approx4189$ µm³… ¿±cuánto?</li>
+        <li class="frag">Intuición común: «±2 % también». <span class="acc">Falso.</span></li>
+        <li class="frag ok">La derivada dice cuánto se <b>amplifica</b> el error: hoy, la diferencial.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-hook" width="600" height="420"></canvas></div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · Bloque 2: derivación implícita (2.4) -->
+<!-- 5 Explícita vs implícita -->
+<section class="slide">
+  <div class="kicker">2.4 Derivación implícita</div>
+  <h2>A veces $y$ no se puede (o no conviene) despejar</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Explícita</span>
+      <p>$y=\sqrt{25-x^2}$</p><p class="mini soft">$y$ despejada: se deriva directo.</p></div>
+    <div class="col card vio"><span class="tag vio">Implícita</span>
+      <p>$x^2+y^2=25$ · $x^3+y^3=6xy$ · $PV=nRT$</p><p class="mini soft">La relación liga a $x$ y $y$ sin despejar.</p></div>
+  </div>
+  <p class="frag">Idea: $y$ sigue siendo función de $x$, así que al derivar $y^2$ aparece la <span class="vio">cadena</span>: $\dfrac{d}{dx}y^2=2y\,\dfrac{dy}{dx}$.</p>
+</section>
+
+<!-- 6 Método -->
+<section class="slide">
+  <div class="kicker">2.4 Método</div>
+  <h2>Cuatro pasos para derivar implícitamente</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag"><span class="step">1</span>Deriva <b>ambos lados</b> respecto a $x$.</p>
+      <p class="frag"><span class="step">2</span>Cada término con $y$ lleva un factor $y'$ (cadena).</p>
+      <p class="frag"><span class="step">3</span>Junta los términos con $y'$ de un lado.</p>
+      <p class="frag"><span class="step">4</span>Factoriza $y'$ y despeja.</p>
+    </div>
+    <div class="col card acc" style="flex:.7"><h3>Ojo</h3>
+      <p class="mini">$\dfrac{d}{dx}(xy)=y+x\,y'$: es un <b>producto</b>.</p>
+      <p class="mini">$\dfrac{d}{dx}(y^3)=3y^2y'$, no $3y^2$.</p>
+      <p class="mini soft">El resultado puede tener $x$ y $y$: se evalúa en un punto de la curva.</p></div>
+  </div>
+</section>
+
+<!-- 7 Ejemplo círculo -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · círculo</div>
+  <h2>Pendiente del círculo $x^2+y^2=25$ en $(3,4)$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag"><span class="step">1</span>$2x+2y\,y'=0$</p>
+      <p class="frag"><span class="step">2</span>$y'=-\dfrac{x}{y}$</p>
+      <p class="frag"><span class="step">3</span>En $(3,4)$: $y'=$ <span class="dep">$-\tfrac34$</span></p>
+      <p class="frag"><span class="step">4</span>Tangente: $y-4=-\tfrac34(x-3)$</p>
+      <p class="mini frag soft">Con $y=\sqrt{25-x^2}$ sale igual, pero solo para la mitad de arriba.</p>
+    </div>
+    <div class="col card"><canvas id="cv-circ" width="560" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- 8 Demo implícita -->
+<section class="slide" id="s-imp">
+  <div class="kicker">Demo · curvas implícitas</div>
+  <h2>Recorre la curva: la fórmula de $y'$ da la tangente</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-imp" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="btns" id="im-b"></div>
+      <div class="ctrl">punto <input id="im-s" type="range" min="0" max="1000" value="180"><b id="im-sv"></b></div>
+      <p class="mini" id="im-f"></p>
+      <p class="mini" id="im-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Ejemplo folium -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · producto dentro</div>
+  <h2>$x^3+y^3=6xy$: aquí despejar $y$ es imposible a mano</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag mini"><span class="step">1</span>$3x^2+3y^2y'=6y+6x\,y'$ <span class="soft">(producto a la derecha)</span></p>
+      <p class="frag mini"><span class="step">2</span>$3y^2y'-6x\,y'=6y-3x^2$</p>
+      <p class="frag mini"><span class="step">3</span>$y'=\dfrac{6y-3x^2}{3y^2-6x}=\dfrac{2y-x^2}{y^2-2x}$</p>
+      <p class="frag mini"><span class="step">4</span>En $(3,3)$: $y'=\dfrac{6-9}{9-6}=$ <span class="dep">$-1$</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Comprueba que $(3,3)$ está en la curva: $27+27=54=6\cdot9$ ✓</li>
+        <li class="frag">Si el denominador vale 0: tangente vertical.</li>
+        <li class="frag soft">Es la «hoja de Descartes» de la demo.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo 2 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · otro producto</div>
+  <h2>$x^2y+y^3=10$ en $(1,2)$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag">$2xy+x^2y'+3y^2y'=0$</p>
+      <p class="frag">$y'(x^2+3y^2)=-2xy$</p>
+      <p class="frag">$y'=\dfrac{-2xy}{x^2+3y^2}$</p>
+      <p class="frag">En $(1,2)$: $y'=\dfrac{-4}{1+12}=$ <span class="dep">$-\tfrac{4}{13}$</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$x^2y$ es producto: $2x\cdot y+x^2\cdot y'$.</li>
+        <li class="frag">El 10 es constante: su derivada es 0.</li>
+        <li class="frag">Verifica el punto: $1\cdot2+8=10$ ✓</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo Boyle -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · química</div>
+  <h2>Ley de Boyle: ¿cuánto se comprime un gas por cada atmósfera?</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">A temperatura constante: $PV=k$. Deriva respecto a $P$:</p>
+      <p class="frag">$V+P\,\dfrac{dV}{dP}=0\;\Rightarrow\;\dfrac{dV}{dP}=-\dfrac{V}{P}$</p>
+      <p class="frag">Con $P=2$ atm y $V=12.3$ L: <span class="dep">−6.15 L por atm</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Negativa: más presión, menos volumen.</li>
+        <li class="frag">$-\dfrac1V\dfrac{dV}{dP}=\dfrac1P$ es la <b>compresibilidad</b> del gas ideal.</li>
+        <li class="frag soft">Las parciales de la semana 12 generalizan esta idea.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Tu turno implícita -->
+<section class="slide">
+  <h2>Tu turno: derivación implícita</h2>
+  <ol class="ex">
+    <li>$x^2+y^2=100$: $y'$ en $(6,8)$ <span class="reveal" data-a="−x/y = −3/4">ver</span></li>
+    <li>$xy=12$: $y'$ en $(3,4)$ <span class="reveal" data-a="−y/x = −4/3">ver</span></li>
+    <li>$y^2=x^3+1$: $y'$ en $(2,3)$ <span class="reveal" data-a="3x²/(2y) = 2">ver</span></li>
+    <li>$x^2+xy+y^2=7$: $y'$ en $(1,2)$ <span class="reveal" data-a="−(2x + y)/(x + 2y) = −4/5">ver</span></li>
+  </ol>
+</section>
+
+<!-- 13 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C10</div>
+  <h2>Problemas 1 a 4: derivación implícita</h2>
+  <ul>
+    <li>Pendiente y tangente de cónicas en un punto.</li>
+    <li>Curvas con productos $xy$, $x^2y$.</li>
+    <li>Gas ideal y ley de Boyle.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 20 min · Bloque 3: derivada de la inversa (2.2.2) -->
+<!-- 14 Inversa -->
+<section class="slide">
+  <div class="kicker">2.2.2 Derivada de una función inversa</div>
+  <h2>La pendiente de la inversa es el recíproco de la pendiente</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Si $y=f^{-1}(x)$, entonces $f(y)=x$. Implícita:</p>
+      <p class="frag">$f'(y)\,y'=1\;\Rightarrow$</p>
+      <p class="rule frag">$\big(f^{-1}\big)'(x)=\dfrac{1}{f'\big(f^{-1}(x)\big)}$</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">En el espejo $y=x$ se intercambian $\Delta x$ y $\Delta y$.</li>
+        <li class="frag">Pendiente $m$ se vuelve $1/m$.</li>
+        <li class="frag">Ej.: $f(x)=x^3+x$, $f(1)=2$, $f'(1)=4$ → $(f^{-1})'(2)=$ <span class="dep">$\tfrac14$</span></li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Ejemplo ln -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · la deuda de la semana 10</div>
+  <h2>Por qué $(\ln x)'=1/x$: es la inversa de $e^x$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag">1. $y=\ln x\iff e^y=x$</p>
+      <p class="frag">2. Implícita: $e^y\,y'=1$</p>
+      <p class="frag">3. $y'=\dfrac{1}{e^y}=$ <span class="dep">$\dfrac1x$</span></p>
+    </div>
+    <div class="col card">
+      <p class="frag">1. $y=\sqrt x\iff y^2=x$ ($y\ge0$)</p>
+      <p class="frag">2. $2y\,y'=1$</p>
+      <p class="frag">3. $y'=\dfrac{1}{2y}=$ <span class="dep">$\dfrac{1}{2\sqrt x}$</span> ✓ semana 8</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 arctan -->
+<section class="slide">
+  <div class="kicker">2.2.2 Inversas trigonométricas</div>
+  <h2>Arcotangente y arcoseno con el mismo truco</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$y=\arctan x\iff\tan y=x$</p>
+      <p class="frag mini">$\sec^2y\;y'=1$, y $\sec^2y=1+\tan^2y=1+x^2$</p>
+      <p class="rule frag">$(\arctan x)'=\dfrac{1}{1+x^2}$</p>
+    </div>
+    <div class="col card">
+      <p>$y=\arcsin x\iff\sin y=x$</p>
+      <p class="frag mini">$\cos y\;y'=1$, y $\cos y=\sqrt{1-x^2}$</p>
+      <p class="rule frag">$(\arcsin x)'=\dfrac{1}{\sqrt{1-x^2}}$</p>
+    </div>
+  </div>
+  <p class="frag mini soft">$\dfrac{1}{1+x^2}$ reaparecerá como integral inmediata en la semana 15.</p>
+</section>
+
+<!-- 17 Demo espejo -->
+<section class="slide" id="s-mir">
+  <div class="kicker">Demo · pendientes en el espejo</div>
+  <h2>Refleja el punto: la pendiente se invierte</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-mir" width="760" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="btns" id="mi-b"></div>
+      <div class="ctrl">$a$ <input id="mi-a" type="range" min="0" max="100" value="55"><b id="mi-av"></b></div>
+      <p class="mini" id="mi-out"></p>
+      <p class="mini soft">Verde: $f$ · violeta: $f^{-1}$ · gris: $y=x$</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Ejemplos contexto inversa -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · inversas en el laboratorio</div>
+  <h2>Leer la curva «al revés» también tiene pendiente</h2>
+  <div class="row">
+    <div class="col card">
+      <h3>Calibración (semana 3)</h3>
+      <p class="mini">$A=0.0499c+0.0046$ → $c=\dfrac{A-0.0046}{0.0499}$</p>
+      <p class="frag">$\dfrac{dc}{dA}=\dfrac{1}{0.0499}\approx$ <span class="dep">20.0 mg/L por unidad de A</span></p>
+      <p class="mini frag soft">Un error de 0.01 en $A$ son 0.2 mg/L en $c$.</p>
+    </div>
+    <div class="col card">
+      <h3>¿Cuándo llega a $C$?</h3>
+      <p class="mini">$C=2.5e^{-0.139t}$ → $t=\dfrac{\ln(2.5/C)}{0.139}$</p>
+      <p class="frag">$\dfrac{dt}{dC}=-\dfrac{1}{0.139\,C}$; en $C=1$: <span class="dep">−7.2 h por mg/L</span></p>
+      <p class="mini frag soft">Es $1/C'(t)$: recíproco de la velocidad de eliminación.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Tu turno inversa -->
+<section class="slide">
+  <h2>Tu turno: derivada de la inversa</h2>
+  <ol class="ex">
+    <li>$f(x)=x^3$: $(f^{-1})'(8)$ <span class="reveal" data-a="1/f′(2) = 1/12">ver</span></li>
+    <li>$f(x)=2x+e^x$, $f(0)=1$: $(f^{-1})'(1)$ <span class="reveal" data-a="1/f′(0) = 1/3">ver</span></li>
+    <li>$\dfrac{d}{dx}\arctan(2x)$ <span class="reveal" data-a="2/(1 + 4x²)">ver</span></li>
+    <li>$\dfrac{d}{dx}\,x\ln x$ <span class="reveal" data-a="ln x + 1">ver</span></li>
+  </ol>
+</section>
+
+<!-- 20 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C10</div>
+  <h2>Problemas 5 a 7: inversas</h2>
+  <ul>
+    <li>$(f^{-1})'$ en un punto sin despejar la inversa.</li>
+    <li>Derivadas con $\ln$, $\arctan$ y $\arcsin$.</li>
+    <li>Sensibilidad de una curva de calibración leída al revés.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 35 min · Bloque 4: diferencial y propagación de error (2.1.3) -->
+<!-- 21 Diferencial -->
+<section class="slide">
+  <div class="kicker">2.1.3 Diferencial</div>
+  <h2>La diferencial avanza por la tangente, no por la curva</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$dx=\Delta x$ (lo eliges tú)</p>
+      <p class="rule">$dy=f'(x)\,dx$</p>
+      <p class="mini frag">$\Delta y$: cambio real (curva). $dy$: cambio por la tangente.</p>
+      <p class="mini frag ok">Si $dx$ es pequeño, $\Delta y\approx dy$.</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Ahora $\dfrac{dy}{dx}$ <b>sí</b> es un cociente: $dy$ entre $dx$.</li>
+        <li class="frag">Aproximación lineal: $f(a+dx)\approx f(a)+f'(a)\,dx$.</li>
+        <li class="frag soft">El $dx$ volverá en las integrales: $\int f(x)\,dx$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Demo dy vs Δy -->
+<section class="slide" id="s-dy">
+  <div class="kicker">Demo · Δy contra dy</div>
+  <h2>Achica $dx$: el error de la tangente desaparece más rápido</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-dy" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="btns" id="dy-b"></div>
+      <div class="ctrl">$dx$ <input id="dy-d" type="range" min="2" max="150" value="100"><b id="dy-dv"></b></div>
+      <table class="mini nm" id="dy-t"></table>
+    </div>
+  </div>
+</section>
+
+<!-- 23 Aproximación lineal -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · aproximación lineal</div>
+  <h2>Números difíciles con una tangente fácil</h2>
+  <table class="nm">
+    <tr><th>Calcula</th><th>Punto fácil</th><th>$f(a)+f'(a)\,dx$</th><th>Real</th></tr>
+    <tr class="frag"><td>$\sqrt{4.1}$</td><td>$a=4$, $f'=\tfrac14$</td><td class="dep">$2+\tfrac14(0.1)=2.025$</td><td>2.02485</td></tr>
+    <tr class="frag"><td>$e^{0.1}$</td><td>$a=0$, $f'=1$</td><td class="dep">$1+0.1=1.1$</td><td>1.10517</td></tr>
+    <tr class="frag"><td>$\sin(0.05)$</td><td>$a=0$, $f'=1$</td><td class="dep">$0.05$</td><td>0.049979</td></tr>
+    <tr class="frag"><td>$\ln(1.02)$</td><td>$a=1$, $f'=1$</td><td class="dep">$0.02$</td><td>0.019803</td></tr>
+  </table>
+  <p class="frag mini soft">$\sin x\approx x$ y $\ln(1+x)\approx x$ para $x$ pequeño: se usan en física y química todo el tiempo.</p>
+</section>
+
+<!-- 24 Error absoluto y relativo -->
+<section class="slide">
+  <div class="kicker">2.1.3 Propagación de error</div>
+  <h2>El error de la medición viaja por la derivada</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Mides $x\pm dx$ y calculas $y=f(x)$:</p>
+      <p class="frag">Error absoluto: $|dy|=|f'(x)|\,dx$</p>
+      <p class="frag">Error relativo: $\dfrac{|dy|}{|y|}$ (en %)</p>
+    </div>
+    <div class="col card dep">
+      <h3>Regla de las potencias</h3>
+      <p class="frag">Si $y=k\,x^n$: $\dfrac{dy}{y}=n\,\dfrac{dx}{x}$</p>
+      <p class="mini frag">El error relativo se <b>multiplica por el exponente</b>.</p>
+      <p class="mini frag soft">Volumen ($n=3$): el error se triplica. Raíz ($n=\tfrac12$): se reduce a la mitad.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 25 Ejemplo célula -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · respuesta al gancho</div>
+  <h2>$r=10.0\pm0.2$ µm da un volumen con ±6 %</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag">1. $V=\tfrac43\pi(10)^3\approx4189$ µm³</p>
+      <p class="frag">2. $dV=4\pi r^2\,dr=4\pi(100)(0.2)\approx$ <span class="dep">251 µm³</span></p>
+      <p class="frag">3. Relativo: $\dfrac{251}{4189}=$ <span class="dep">6 %</span> $=3\times2\%$</p>
+      <p class="frag">4. Reporte: $V=4190\pm250$ µm³</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Directo: $V(10.2)-V(10)\approx256$ µm³. La diferencial se equivoca solo 2 %.</li>
+        <li class="frag">Moraleja: mide el radio con cuidado; el volumen castiga.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 26 Ejemplo pH -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · química clínica</div>
+  <h2>Un error de 0.02 en el pH es un 4.6 % en $[\text{H}^+]$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Gasometría: pH $=7.40\pm0.02$. $[\text{H}^+]=10^{-\text{pH}}$</p>
+      <p class="frag mini">$\dfrac{d[\text{H}^+]}{d\,\text{pH}}=-\ln10\cdot10^{-\text{pH}}$</p>
+      <p class="frag mini">$[\text{H}^+]=3.98\times10^{-8}$ M</p>
+      <p class="frag mini">$d[\text{H}^+]=\ln10\,(3.98\times10^{-8})(0.02)\approx$ <span class="dep">$1.8\times10^{-9}$ M</span></p>
+      <p class="frag mini">Relativo: $\ln10\times0.02\approx$ <span class="dep">4.6 %</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Un error pequeño en una escala logarítmica es grande en la escala lineal.</li>
+        <li class="frag">Comprueba: $10^{-7.38}$ y $10^{-7.42}$ difieren ±4.7 %.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 27 Tu turno diferencial -->
+<section class="slide">
+  <h2>Tu turno: diferencial y errores</h2>
+  <ol class="ex">
+    <li>Aproxima $\sqrt{9.2}$ con la tangente en 9. <span class="reveal" data-a="3 + (1/6)(0.2) ≈ 3.0333 (real 3.0332)">ver</span></li>
+    <li>$y=x^3$, $x=2$, $dx=0.01$: $dy$ y $\Delta y$. <span class="reveal" data-a="dy = 0.12; Δy = 0.120601">ver</span></li>
+    <li>Un cubo de 5 cm ± 1 %: error relativo del volumen. <span class="reveal" data-a="3 %">ver</span></li>
+    <li>$A=\pi r^2$ con $r=4$ mm ± 0.1 mm: $dA$. <span class="reveal" data-a="2π(4)(0.1) ≈ 2.51 mm²">ver</span></li>
+  </ol>
+</section>
+
+<!-- 28 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C10</div>
+  <h2>Problemas 8 a 12: diferencial y error</h2>
+  <ul>
+    <li>Aproximación lineal de raíces, exponenciales y logaritmos.</li>
+    <li>Comparar $dy$ con $\Delta y$.</li>
+    <li>Propagación de error en volumen, área, pH e IMC.</li>
+    <li>Reporte «valor ± error» con cifras correctas.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 15 min · Bloque 5: Kahoot de cadena e implícita -->
+<!-- 29 Kahoot -->
+<section class="slide">
+  <div class="kicker">Gamificación · Kahoot cadena e implícita · 15 min</div>
+  <h2>Ronda rápida: 20 s por pregunta</h2>
+  <ol class="ex" style="font-size:27px;line-height:1.55">
+    <li>$\dfrac{d}{dx}(3x+1)^{10}$ <span class="reveal" data-a="30(3x + 1)⁹">ver</span></li>
+    <li>$\dfrac{d}{dx}\,e^{x^2}$ <span class="reveal" data-a="2x e^(x²)">ver</span></li>
+    <li>$\dfrac{d}{dx}(y^2)$ si $y$ depende de $x$ <span class="reveal" data-a="2y·y′">ver</span></li>
+    <li>$x^2+y^2=1$: $y'$ <span class="reveal" data-a="−x/y">ver</span></li>
+    <li>$\dfrac{d}{dx}\ln(\cos x)$ <span class="reveal" data-a="−tan x">ver</span></li>
+    <li>$(f^{-1})'(b)$ si $f'(a)=5$ y $f(a)=b$ <span class="reveal" data-a="1/5">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 60 min · Bloque 6: taller N9 -->
+<!-- 30 Taller N9 -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h</div>
+  <h2>N9 · Propagación de error en una medición de laboratorio</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> medir una magnitud con su incertidumbre, propagarla con $dy=f'(x)\,dx$ y reportar el resultado como valor ± error.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Concepto (10 min)</b>: incertidumbre y reporte.</li>
+        <li><b>Medir (15 min)</b>: diámetro de una canica.</li>
+        <li><b>Propagar (15 min)</b>: volumen con $dV$.</li>
+        <li><b>Casos (10 min)</b>: pH e IMC.</li>
+        <li><b>Entrega (10 min)</b>.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">Canica o balín · regla con mm (o vernier) · calculadora · demo de esta presentación</p>
+      <p class="mini soft">Entrega: tabla de mediciones, tres cálculos de error y reporte final.</p></div>
+  </div>
+</section>
+
+<!-- 31 Concepto incertidumbre -->
+<section class="slide">
+  <div class="kicker">Taller N9 · concepto nuevo</div>
+  <h2>Toda medición se reporta con su incertidumbre</h2>
+  <div class="row">
+    <div class="col card">
+      <ul class="mini"><li><b>Incertidumbre del instrumento</b>: la mitad de la división mínima.</li>
+        <li>Regla de 1 mm → ±0.5 mm; vernier de 0.05 mm → ±0.025 mm.</li>
+        <li class="frag">Si mides el <b>diámetro</b>, el radio y su error se dividen entre 2.</li>
+        <li class="frag">El error se redondea a <b>una o dos</b> cifras; el valor, a la misma posición.</li></ul>
+    </div>
+    <div class="col card dep">
+      <h3>Bien y mal</h3>
+      <p class="mini acc">✗ $V=2144.6606\pm201.0619$ mm³</p>
+      <p class="mini ok">✓ $V=2140\pm200$ mm³</p>
+      <p class="mini soft">Más decimales no dan más precisión.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 32 Montaje -->
+<section class="slide">
+  <div class="kicker">Taller N9 · qué medir</div>
+  <h2>Mide el diámetro tres veces y promedia</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 420" width="640" height="420">
+      <rect x="30" y="300" width="580" height="60" rx="6" fill="#e8e4da"/>
+      <g stroke="#14161f" stroke-width="2">
+        <line x1="60" y1="300" x2="60" y2="340"/><line x1="160" y1="300" x2="160" y2="340"/><line x1="260" y1="300" x2="260" y2="340"/><line x1="360" y1="300" x2="360" y2="340"/><line x1="460" y1="300" x2="460" y2="340"/><line x1="560" y1="300" x2="560" y2="340"/>
+      </g>
+      <g fill="#14161f" font-size="20" text-anchor="middle"><text x="60" y="354">0</text><text x="160" y="354">1 cm</text><text x="260" y="354">2</text><text x="360" y="354">3</text><text x="460" y="354">4</text><text x="560" y="354">5</text></g>
+      <circle cx="240" cy="220" r="80" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="4"/>
+      <line x1="160" y1="110" x2="160" y2="300" stroke="#FFD166" stroke-width="3" stroke-dasharray="8 6"/><line x1="320" y1="110" x2="320" y2="300" stroke="#FFD166" stroke-width="3" stroke-dasharray="8 6"/>
+      <path d="M170 120 H310" stroke="#FFD166" stroke-width="3"/><text x="240" y="100" fill="#FFD166" font-size="24" text-anchor="middle">d = 16.0 ± 0.5 mm</text>
+      <text x="470" y="200" fill="#9aa0b4" font-size="20" text-anchor="middle">dos escuadras</text><text x="470" y="226" fill="#9aa0b4" font-size="20" text-anchor="middle">tocan la canica</text>
+    </svg></div>
+    <div class="col">
+      <table class="mini nm">
+        <tr><th>Medición</th><th>$d$ (mm)</th></tr>
+        <tr><td>1</td><td></td></tr><tr><td>2</td><td></td></tr><tr><td>3</td><td></td></tr>
+        <tr><td>Promedio</td><td class="dep">ej.: 16.0</td></tr>
+      </table>
+      <p class="mini soft">Mide en tres direcciones distintas: la canica no es una esfera perfecta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 33 Demo propagación -->
+<section class="slide" id="s-pr">
+  <div class="kicker">Taller N9 · demo · calculadora de propagación</div>
+  <h2>Elige la magnitud: compara $dy$ con el cálculo directo</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><canvas id="cv-pr" width="720" height="520"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="btns" id="pr-b"></div>
+      <div class="ctrl" id="pr-c1">$x$ <input id="pr-x" type="range" min="0" max="100" value="50"><b id="pr-xv"></b></div>
+      <div class="ctrl">$dx$ <input id="pr-d" type="range" min="0" max="100" value="49"><b id="pr-dv"></b></div>
+      <p class="mini" id="pr-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 34 Pasos -->
+<section class="slide">
+  <div class="kicker">Taller N9 · paso a paso</div>
+  <h2>Del diámetro al volumen con su error</h2>
+  <ol class="ex" style="font-size:27px;line-height:1.55">
+    <li>Promedia $d$; $r=d/2$ y $dr=0.25$ mm (regla de 1 mm).</li>
+    <li>$V=\tfrac43\pi r^3$ y $dV=4\pi r^2\,dr$.</li>
+    <li>Error relativo: $dV/V$; comprueba que es $3\,dr/r$.</li>
+    <li>Directo: $V(r+dr)-V(r)$ y $V(r)-V(r-dr)$.</li>
+    <li>Reporta $V\pm dV$ redondeado y en mL (1 mL = 1000 mm³).</li>
+  </ol>
+</section>
+
+<!-- 35 Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Taller N9 · resultados esperados</div>
+  <h2>La diferencial queda entre los dos cálculos directos</h2>
+  <table class="mini nm">
+    <tr><th>Caso</th><th>Medición</th><th>$dy$</th><th>Relativo</th><th>Directo</th></tr>
+    <tr><td>Canica</td><td>$r=8.00\pm0.25$ mm</td><td class="dep">201 mm³</td><td>9.4 %</td><td>+207 / −195 mm³</td></tr>
+    <tr><td>Célula</td><td>$r=10.0\pm0.2$ µm</td><td class="dep">251 µm³</td><td>6.0 %</td><td>+256 µm³</td></tr>
+    <tr><td>pH → $[\text{H}^+]$</td><td>$7.40\pm0.02$</td><td class="dep">$1.8\times10^{-9}$ M</td><td>4.6 %</td><td>±4.7 %</td></tr>
+    <tr><td>IMC (por $h$)</td><td>$h=1.75\pm0.01$ m</td><td class="dep">0.26 kg/m²</td><td>1.1 %</td><td>—</td></tr>
+    <tr><td>IMC (por $m$)</td><td>$m=70\pm0.5$ kg</td><td class="dep">0.16 kg/m²</td><td>0.7 %</td><td>—</td></tr>
+  </table>
+  <p class="frag mini">Reporte de la canica: $V=2140\pm200$ mm³ $=2.1\pm0.2$ mL.</p>
+</section>
+
+<!-- 36 Cierre del taller -->
+<section class="slide">
+  <div class="kicker">Taller N9 · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>Usar el error del diámetro como error del radio.</li><li>Reportar 8 decimales.</li><li>Olvidar el $\ln10$ en el pH.</li></ul></div>
+    <div class="col card vio"><h3>Reto</h3>
+      <p class="mini">¿Con qué incertidumbre en $r$ tendrías ±1 % en $V$? <span class="reveal" data-a="dr/r = 1/3 % → ±0.027 mm en r = 8 mm (vernier)">ver</span></p>
+      <p class="mini">IMC: ¿qué pesa más, ±1 cm de estatura o ±0.5 kg? <span class="reveal" data-a="La estatura: 0.26 contra 0.16 kg/m²">ver</span></p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Tabla de diámetros y promedio.</li><li>$V\pm dV$ y comparación directa.</li><li>Casos de pH e IMC.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<!-- 37 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Implícita: deriva ambos lados; cada $y$ lleva un $y'$.</li>
+    <li class="frag">Inversa: $(f^{-1})'=1/f'$ en el punto correspondiente.</li>
+    <li class="frag">$(\ln x)'=1/x$, $(\arctan x)'=1/(1+x^2)$, $(\arcsin x)'=1/\sqrt{1-x^2}$.</li>
+    <li class="frag">$dy=f'(x)\,dx$ aproxima $\Delta y$; $f(a+dx)\approx f(a)+f'(a)dx$.</li>
+    <li class="frag">En potencias, el error relativo se multiplica por el exponente.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> máximos y mínimos: ¿a qué hora llega la cafeína a su pico? Entrega <b>E2</b> del expediente.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,56];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]-10);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.par=(fx,fy,a,b,col,lw=4,N=800)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false;
+    for(let i=0;i<=N;i++){const s=a+(b-a)*i/N,x=fx(s),y=fy(s);if(!isFinite(x)||!isFinite(y)||Math.abs(x)>1e3||Math.abs(y)>1e3){pen=false;continue;}pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;}
+    g.stroke();g.restore();};
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.line=(x0,y0,mm,col,lw=2,dash)=>{if(!isFinite(mm)||Math.abs(mm)>1e4){P.seg(x0,o.y0,x0,o.y1,col,lw,dash);return;}P.seg(o.x0,y0+mm*(o.x0-x0),o.x1,y0+mm*(o.x1-x0),col,lw,dash);};
+  P.dot=(x,y,col,r=7,hollow)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);if(hollow){g.fillStyle=o.bg||C.bg;g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();}else{g.fillStyle=col;g.fill();}};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const V=r=>4/3*Math.PI*r**3;
+const nice=v=>{const p=10**Math.floor(Math.log10(v)),f=v/p;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p;};
+
+// --- Gancho: error del radio y del volumen
+(function(){
+  const P=Plot($('cv-hook'),{x0:9,x1:11,y0:3000,y1:5600,dx:0.5,dy:500,xl:'r (µm)',yl:'V (µm³)',m:[80,24,24,56]});
+  P.clear();P.axes();P.band=(x1,x2,y1,y2,c)=>{P.g.fillStyle=c;P.g.fillRect(P.X(x1),P.Y(y2),P.X(x2)-P.X(x1),P.Y(y1)-P.Y(y2));};
+  P.band(9.8,10.2,3000,5600,C.ind+'22');P.band(9,11,V(9.8),V(10.2),C.dep+'22');
+  P.fn(V,C.ok,4);P.dot(10,V(10),C.txt,8);P.txt('±0.2 µm (2 %)',9.82,5400,C.ind,19);P.txt('±250 µm³ (6 %)',9.05,V(10.2)+80,C.dep,19);
+})();
+
+// --- Círculo
+(function(){
+  const P=Plot($('cv-circ'),{x0:-6.7,x1:6.7,y0:-5.2,y1:5.2,dx:2,dy:2,xl:'x',yl:'y'});
+  P.clear();P.axes();P.par(s=>5*Math.cos(s),s=>5*Math.sin(s),0,6.3,C.ok,4);P.line(3,4,-0.75,C.dep,3,[8,6]);P.dot(3,4,C.txt,8);P.txt('(3, 4)',3.2,4.6,C.txt,20);P.txt('m = −3/4',-5.6,5.3,C.dep,20);
+})();
+
+// --- Curvas implícitas
+(function(){
+  const F=[
+    {n:'círculo',eq:'x² + y² = 16',fx:s=>4*Math.cos(s),fy:s=>4*Math.sin(s),r:[0,2*Math.PI],yp:(x,y)=>-x/y,yps:'y′ = −x/y',w:[-7.6,7.6,-4.8,4.8]},
+    {n:'elipse',eq:'x²/16 + y²/4 = 1',fx:s=>4*Math.cos(s),fy:s=>2*Math.sin(s),r:[0,2*Math.PI],yp:(x,y)=>-x/(4*y),yps:'y′ = −x/(4y)',w:[-7.6,7.6,-4.8,4.8]},
+    {n:'hoja de Descartes',eq:'x³ + y³ = 6xy',fx:s=>6*s/(1+s**3),fy:s=>6*s*s/(1+s**3),r:[-0.6,6],yp:(x,y)=>(2*y-x*x)/(y*y-2*x),yps:'y′ = (2y − x²)/(y² − 2x)',w:[-4,7.5,-3,4.3]}];
+  let cur=0;const cv=$('cv-imp');
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;b.onclick=()=>{cur=k;sel();draw();};$('im-b').appendChild(b);});
+  const sel=()=>[...$('im-b').children].forEach((b,k)=>b.classList.toggle('sel',k===cur));
+  function draw(){
+    const q=F[cur],[x0,x1,y0,y1]=q.w,s=q.r[0]+(q.r[1]-q.r[0])*$('im-s').value/1000;
+    const P=Plot(cv,{x0,x1,y0,y1,dx:1,dy:1,xl:'x',yl:'y'});P.clear();P.axes();
+    P.par(q.fx,q.fy,q.r[0],q.r[1],C.ok,4,1200);const x=q.fx(s),y=q.fy(s),m=q.yp(x,y);
+    P.line(x,y,m,C.dep,3,[8,6]);P.dot(x,y,C.txt,8);
+    $('im-sv').textContent='('+x.toFixed(2)+', '+y.toFixed(2)+')';$('im-f').innerHTML='<b>'+q.eq+'</b><br>'+q.yps;
+    $('im-out').innerHTML='pendiente: <b class="dep">'+(Math.abs(m)>200?'vertical':m.toFixed(3))+'</b>'+(Math.abs(m)<0.02?'<br><b class="ok">tangente horizontal</b>':'');
+  }
+  sel();on(['im-s'],draw);
+})();
+
+// --- Espejo
+(function(){
+  const F=[{n:'eˣ / ln x',f:Math.exp,d:Math.exp,fi:Math.log,r:[-2,1.5]},{n:'x³ + x',f:x=>x**3+x,d:x=>3*x*x+1,fi:null,r:[-1.2,1.2]},{n:'x² (x ≥ 0)',f:x=>x*x,d:x=>2*x,fi:Math.sqrt,r:[0.1,1.9]}];
+  let cur=0;const cv=$('cv-mir');
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;b.onclick=()=>{cur=k;sel();draw();};$('mi-b').appendChild(b);});
+  const sel=()=>[...$('mi-b').children].forEach((b,k)=>b.classList.toggle('sel',k===cur));
+  function draw(){
+    const q=F[cur],a=q.r[0]+(q.r[1]-q.r[0])*$('mi-a').value/100,b=q.f(a),m=q.d(a);$('mi-av').textContent=a.toFixed(2);
+    const P=Plot(cv,{x0:-3,x1:5,y0:-3,y1:5,dx:1,dy:1,xl:'x',yl:'y'});P.clear();P.axes();
+    P.seg(-3,-3,5,5,C.soft,2,[4,6]);P.fn(q.f,C.ok,4,q.r[0]-1.5,q.r[1]+1);
+    P.par(s=>q.f(s),s=>s,q.r[0]-1.5,q.r[1]+1,C.vio,4);
+    P.line(a,b,m,C.dep,2,[8,6]);P.line(b,a,1/m,C.ind,2,[8,6]);P.dot(a,b,C.ok,8);P.dot(b,a,C.vio,8);P.seg(a,b,b,a,C.soft,1,[3,4]);
+    $('mi-out').innerHTML='f: punto ('+a.toFixed(2)+', '+b.toFixed(2)+'), pendiente <b class="dep">'+m.toFixed(3)+'</b><br>f⁻¹: punto ('+b.toFixed(2)+', '+a.toFixed(2)+'), pendiente <b class="ind">'+(1/m).toFixed(3)+'</b><br>producto = <b class="ok">'+(m*(1/m)).toFixed(3)+'</b>';
+  }
+  sel();on(['mi-a'],draw);
+})();
+
+// --- dy vs Δy
+(function(){
+  const F=[{n:'√x en 4',f:Math.sqrt,d:x=>0.5/Math.sqrt(x),a:4,w:[2.5,9,1,3.3],s:5},{n:'x³ en 2',f:x=>x**3,d:x=>3*x*x,a:2,w:[1,3.6,0,40],s:1.5},{n:'eˣ en 0',f:Math.exp,d:Math.exp,a:0,w:[-1,2,-0.5,6],s:1.5}];
+  let cur=0;const cv=$('cv-dy');
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;b.onclick=()=>{cur=k;sel();draw();};$('dy-b').appendChild(b);});
+  const sel=()=>[...$('dy-b').children].forEach((b,k)=>b.classList.toggle('sel',k===cur));
+  function draw(){
+    const q=F[cur],[x0,x1,y0,y1]=q.w,dx=q.s*$('dy-d').value/150,a=q.a,fa=q.f(a),m=q.d(a);$('dy-dv').textContent=dx.toFixed(3);
+    const P=Plot(cv,{x0,x1,y0,y1,dx:(x1-x0)>4?1:0.5,dy:(y1-y0)>10?5:0.5,xl:'x',yl:'y'});P.clear();P.axes();
+    P.fn(q.f,C.ok,4);P.line(a,fa,m,C.dep,2,[8,6]);
+    const Dy=q.f(a+dx)-fa,dy=m*dx;
+    P.seg(a,fa,a+dx,fa,C.ind,3);P.seg(a+dx,fa,a+dx,fa+dy,C.dep,5);P.seg(a+dx+0.02*(x1-x0),fa,a+dx+0.02*(x1-x0),fa+Dy,C.ok,5);
+    P.dot(a,fa,C.txt,7);P.dot(a+dx,q.f(a+dx),C.ok,7);P.dot(a+dx,fa+dy,C.dep,7);
+    P.txt('dx',a+dx/2,fa,C.ind,20,'center');
+    $('dy-t').innerHTML='<tr><th></th><th>valor</th></tr><tr><td class="dep">dy = f′(a)dx</td><td>'+dy.toFixed(5)+'</td></tr><tr><td class="ok">Δy real</td><td>'+Dy.toFixed(5)+'</td></tr><tr><td class="acc">error</td><td>'+Math.abs(Dy-dy).toFixed(5)+'</td></tr><tr><td>error / dx</td><td>'+(Math.abs(Dy-dy)/dx).toFixed(5)+'</td></tr>';
+  }
+  sel();on(['dy-d'],draw);
+})();
+
+// --- Propagación
+(function(){
+  const F=[
+    {n:'canica V(r)',f:V,d:r=>4*Math.PI*r*r,x:[5,11],dx:[0.01,0.5],u:'mm',uy:'mm³',dig:0,xl:'r (mm)',yl:'V (mm³)'},
+    {n:'pH → [H⁺]',f:p=>1e9*10**(-p),d:p=>-1e9*Math.log(10)*10**(-p),x:[7.0,7.8],dx:[0.005,0.1],u:'',uy:'nM',dig:2,xl:'pH',yl:'[H⁺] (nM)'},
+    {n:'IMC(h), 70 kg',f:h=>70/(h*h),d:h=>-140/h**3,x:[1.5,1.95],dx:[0.002,0.05],u:'m',uy:'kg/m²',dig:2,xl:'h (m)',yl:'IMC'}];
+  let cur=0;const cv=$('cv-pr');
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;b.onclick=()=>{cur=k;sel();draw();};$('pr-b').appendChild(b);});
+  const sel=()=>[...$('pr-b').children].forEach((b,k)=>b.classList.toggle('sel',k===cur));
+  function draw(){
+    const q=F[cur],x=q.x[0]+(q.x[1]-q.x[0])*$('pr-x').value/100,dx=q.dx[0]+(q.dx[1]-q.dx[0])*$('pr-d').value/100;
+    $('pr-xv').textContent=x.toFixed(cur?2:2)+' '+q.u;$('pr-dv').textContent='±'+dx.toFixed(3);
+    const y=q.f(x),dy=Math.abs(q.d(x))*dx,up=q.f(x+dx)-y,dn=y-q.f(x-dx);
+    let lo=Infinity,hi=-Infinity;for(let i=0;i<=50;i++){const v=q.f(q.x[0]+(q.x[1]-q.x[0])*i/50);lo=Math.min(lo,v);hi=Math.max(hi,v);}
+    const pad=(hi-lo)*0.08,P=Plot(cv,{x0:q.x[0],x1:q.x[1],y0:lo-pad,y1:hi+pad,dx:nice((q.x[1]-q.x[0])/6),dy:nice((hi-lo)/5),xl:q.xl,yl:q.yl,m:[90,24,24,56]});
+    P.clear();P.axes();P.g.fillStyle=C.ind+'22';P.g.fillRect(P.X(x-dx),P.Y(hi+pad),P.X(x+dx)-P.X(x-dx),P.Y(lo-pad)-P.Y(hi+pad));
+    P.g.fillStyle=C.dep+'22';P.g.fillRect(P.X(q.x[0]),P.Y(y+dy),P.X(q.x[1])-P.X(q.x[0]),P.Y(y-dy)-P.Y(y+dy));
+    P.fn(q.f,C.ok,4);P.dot(x,y,C.txt,8);
+    $('pr-out').innerHTML='y = <b>'+y.toFixed(q.dig)+'</b> '+q.uy+'<br>dy = |f′|·dx = <b class="dep">'+dy.toFixed(q.dig+1)+'</b><br>relativo: <b class="dep">'+(100*dy/Math.abs(y)).toFixed(2)+' %</b><br>directo: +'+Math.abs(up).toFixed(q.dig+1)+' / −'+Math.abs(dn).toFixed(q.dig+1);
+  }
+  sel();on(['pr-x','pr-d'],draw);
+})();
+</script>
+</body>
+</html>

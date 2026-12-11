@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 10 · Ganancia, suma y resta con op-amps</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lnk{display:block;font-size:23px;padding:10px 16px;border:2px solid #2a2e3d;border-radius:12px;background:#1c1f2b;text-decoration:none;margin-bottom:10px}
+.lnk b{color:#e9ebf2}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 10">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 10 · Unidad 4</div>
+  <h1>Multiplicar, <span class="ok">sumar</span><br>y restar voltajes</h1>
+  <div class="line"></div>
+  <h3>Multiplicador de ganancia constante: inversor y no inversor · Sumador · Restador</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Inversor y no inversor</li><li>Ganancias en cadena</li><li>Sumador ponderado y promediador</li><li>Restador y desplazador de nivel</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li><b>N9</b> Inversor, no inversor, sumador y restador</li><li>Reto: ±1 V → 0–5 V para el ADC</li><li>Falstad y Tinkercad</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Bola de nieve: ganancias encadenadas</li><li>Diseño de sumadores</li><li>Desplazador de nivel</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>El sensor da ±1 V, pero el Arduino solo lee de 0 a 5 V</h2>
+  <div class="row">
+    <div class="col"><canvas id="cv-hook" width="720" height="440"></canvas></div>
+    <div class="col">
+      <ul style="font-size:28px">
+        <li>La mitad negativa se pierde: el ADC lee 0.</li>
+        <li class="frag">Hay que <span class="dep">multiplicar</span> (llenar el rango)…</li>
+        <li class="frag">…y <span class="ok">sumar</span> un nivel de CD (subirla al centro).</li>
+        <li class="frag">Con un solo op-amp y tres resistencias. Hoy aprendemos cómo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 45 min · 4.1 multiplicador de ganancia constante -->
+<!-- 4 Inversor -->
+<section class="slide">
+  <div class="kicker">4.1 Amplificador inversor</div>
+  <h2>La entrada − es una tierra virtual</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 430" width="640" height="430">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M40 170 H110 M210 170 H300 V200 M300 170 V90 H370 M470 90 H540 V250 M300 300 H330 M300 300 V360 M500 250 H610"/></g>
+      <rect x="110" y="150" width="100" height="40" rx="6" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="160" y="178" fill="#4CC9F0" font-size="22" text-anchor="middle">R₁</text>
+      <rect x="370" y="70" width="100" height="40" rx="6" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="420" y="98" fill="#FFD166" font-size="22" text-anchor="middle">R_f</text>
+      <path d="M330 160 V340 L500 250 Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/><path d="M300 200 H330" stroke="#9aa0b4" stroke-width="4"/>
+      <text x="340" y="210" fill="#e9ebf2" font-size="28">−</text><text x="340" y="308" fill="#e9ebf2" font-size="28">+</text>
+      <path d="M285 360 H315 M290 370 H310 M296 380 H304" stroke="#9aa0b4" stroke-width="3"/>
+      <text x="30" y="155" fill="#4CC9F0" font-size="24">v_in</text><text x="550" y="235" fill="#FFD166" font-size="24">v_out</text>
+      <circle cx="300" cy="170" r="7" fill="#06D6A0"/><text x="220" y="230" fill="#06D6A0" font-size="20">0 V virtual</text>
+    </svg></div>
+    <div class="col">
+      <p class="frag" style="font-size:26px">1. $v_+=0$ → regla 1: $v_-=0$</p>
+      <p class="frag" style="font-size:26px">2. Por $R_1$: $i=v_{in}/R_1$</p>
+      <p class="frag" style="font-size:26px">3. Regla 2: toda $i$ sigue por $R_f$</p>
+      <p class="frag" style="font-size:26px">4. $v_{out}=0-iR_f$</p>
+      <p class="frag big">$$A_v=-\frac{R_f}{R_1}\qquad R_{in}=R_1$$</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Demo inversor/no inversor -->
+<section class="slide">
+  <h2>Muévelo: la corriente que pasa por $R_1$ sigue por $R_f$</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-amp" width="900" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="bar3"><button class="btn sel" id="amp-m">Inversor</button></div>
+      <div class="ctrl">$R_f$ <input id="amp-rf" type="range" min="0" max="8" value="3"><b id="amp-rfv"></b></div>
+      <div class="ctrl">$v_{in}$ <input id="amp-v" type="range" min="-30" max="30" value="10"><b id="amp-vv"></b></div>
+      <p style="font-size:24px">$A_v$ = <b id="amp-g" class="dep"></b> · $v_{out}$ = <b id="amp-o" class="ok"></b></p>
+      <p style="font-size:22px" id="amp-msg" class="soft"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Ejemplo inversor -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · inversor</div>
+  <h2>$R_1=10$ kΩ, $R_f=47$ kΩ, ±12 V</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $A_v=-47/10=$ <b class="dep">−4.7</b></p>
+      <p class="frag">2. $v_{in}=1.5$ V → $v_{out}=$ <b class="dep">−7.05 V</b></p>
+      <p class="frag">3. $i=1.5/10\text{ k}=$ <b class="ind">0.15 mA</b> (la da la fuente de señal)</p>
+      <p class="frag">4. $v_{in}=2.5$ V → $-11.75$ V: <b class="acc">se satura en −11 V</b></p>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <h3>¿Hasta dónde sin saturar?</h3>
+      <p style="font-size:26px">$|v_{in}|\le10.5/4.7\approx$ <b class="dep">2.2 V</b> (lado positivo de la salida)</p>
+      <p style="font-size:26px">y $\le11/4.7\approx$ <b class="dep">2.3 V</b> (lado negativo)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 No inversor -->
+<section class="slide">
+  <div class="kicker">4.1 Amplificador no inversor</div>
+  <h2>La señal entra por +: misma fase y entrada «infinita»</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 430" width="640" height="430">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M40 300 H330 M300 200 H330 M300 200 V90 H370 M470 90 H540 V250 M500 250 H610 M300 200 V230 M300 330 V370"/></g>
+      <rect x="280" y="230" width="40" height="100" rx="6" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="232" y="290" fill="#4CC9F0" font-size="22">R₁</text>
+      <rect x="370" y="70" width="100" height="40" rx="6" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="420" y="98" fill="#FFD166" font-size="22" text-anchor="middle">R_f</text>
+      <path d="M330 160 V340 L500 250 Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/>
+      <text x="340" y="210" fill="#e9ebf2" font-size="28">−</text><text x="340" y="308" fill="#e9ebf2" font-size="28">+</text>
+      <path d="M285 370 H315 M290 380 H310 M296 390 H304" stroke="#9aa0b4" stroke-width="3"/>
+      <text x="30" y="285" fill="#4CC9F0" font-size="24">v_in</text><text x="550" y="235" fill="#FFD166" font-size="24">v_out</text>
+    </svg></div>
+    <div class="col">
+      <p class="frag" style="font-size:26px">1. Regla 1: $v_-=v_+=v_{in}$</p>
+      <p class="frag" style="font-size:26px">2. $R_f$ y $R_1$ forman un divisor de $v_{out}$:</p>
+      <p class="frag" style="font-size:26px">$v_{in}=v_{out}\dfrac{R_1}{R_1+R_f}$</p>
+      <p class="frag big">$$A_v=1+\frac{R_f}{R_1}$$</p>
+      <p class="frag" style="font-size:26px">$R_{in}$ = la de la entrada + (MΩ o más)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Ejemplo no inversor -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · no inversor</div>
+  <h2>Las mismas resistencias, ahora sin invertir</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $A_v=1+47/10=$ <b class="dep">5.7</b></p>
+      <p class="frag">2. $v_{in}=1.5$ V → $v_{out}=$ <b class="dep">8.55 V</b>, en fase</p>
+      <p class="frag">3. Corriente por $R_f$: $(8.55-1.5)/47\text{ k}=$ <b class="ind">0.15 mA</b>, la da el op-amp</p>
+      <p class="frag">4. El sensor entrega ≈ 0 A: <b class="ok">no se carga</b></p>
+    </div>
+    <div class="col card ind frag" style="flex:.8;justify-content:center">
+      <p style="font-size:26px">Ganancia mínima del no inversor: <b>1</b> (seguidor, $R_f=0$).</p>
+      <p style="font-size:26px">Para atenuar (&lt; 1) hace falta el inversor o un divisor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Comparativo -->
+<section class="slide">
+  <div class="kicker">4.1 ¿Cuál uso?</div>
+  <h2>Inversor contra no inversor</h2>
+  <table style="font-size:27px">
+    <tr><th></th><th>Inversor</th><th>No inversor</th></tr>
+    <tr class="frag"><td>Ganancia</td><td>$-R_f/R_1$ (cualquier valor)</td><td>$1+R_f/R_1$ (≥ 1)</td></tr>
+    <tr class="frag"><td>Fase</td><td>180° (invierte)</td><td>0°</td></tr>
+    <tr class="frag"><td>Resistencia de entrada</td><td class="acc">$R_1$ (kΩ)</td><td class="ok">muy alta</td></tr>
+    <tr class="frag"><td>Entrada −</td><td>siempre en 0 V</td><td>sigue a $v_{in}$ (modo común)</td></tr>
+    <tr class="frag"><td>Uso típico</td><td>sumar, invertir, atenuar</td><td>amplificar un sensor delicado</td></tr>
+  </table>
+</section>
+
+<!-- 9b Elegir resistencias -->
+<section class="slide">
+  <div class="kicker">4.1 Diseño con valores reales</div>
+  <h2>Elige resistencias entre 1 kΩ y 100 kΩ</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:26px">
+        <li><span class="acc">Muy chicas</span> (&lt; 1 kΩ): piden mA a la fuente y al op-amp.</li>
+        <li class="frag"><span class="acc">Muy grandes</span> (&gt; 1 MΩ): la corriente de polarización (20 nA) ya pesa.</li>
+        <li class="frag">Primero fija $R_1$ (la entrada que quieres); luego $R_f$.</li>
+        <li class="frag">Si $R_f$ no es E12, combina dos o acepta el error.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.9;justify-content:center">
+      <h3>Ejemplo: no inversor de ganancia 8</h3>
+      <p style="font-size:25px">$R_1=10$ kΩ → $R_f=70$ kΩ (no existe)</p>
+      <p style="font-size:25px">68 kΩ → $A_v=$ <b class="dep">7.8</b> (−2.5 %)</p>
+      <p style="font-size:25px">68 k + 2.2 k → <b class="ok">8.02</b> (+0.3 %)</p>
+      <p class="soft" style="font-size:22px">Con 10 V de salida, $R_f$ disipa $(8.75)^2/70\text{ k}\approx1$ mW.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Bola de nieve -->
+<section class="slide">
+  <div class="kicker">4.1 Etapas en cadena</div>
+  <h2>En cadena, las ganancias se multiplican</h2>
+  <svg viewBox="0 0 1420 220" width="1420" height="220">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="26" text-anchor="middle" fill="#e9ebf2">
+      <text x="70" y="118" fill="#4CC9F0">0.2 V</text>
+      <path d="M130 110 H210" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <g class="frag"><rect x="215" y="50" width="260" height="120" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="345" y="100">Inversor</text><text x="345" y="140" fill="#FFD166">× (−2)</text><text x="555" y="90" fill="#9aa0b4" font-size="22">−0.4 V</text></g>
+      <g class="frag"><path d="M480 110 H630" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="635" y="50" width="260" height="120" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="765" y="100">No inversor</text><text x="765" y="140" fill="#FFD166">× 3</text><text x="975" y="90" fill="#9aa0b4" font-size="22">−1.2 V</text></g>
+      <g class="frag"><path d="M900 110 H1050" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="1055" y="50" width="260" height="120" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="1185" y="100">Inversor</text><text x="1185" y="140" fill="#FFD166">× (−0.5)</text><text x="1370" y="118" fill="#FFD166">0.6 V</text></g>
+    </g>
+  </svg>
+  <p class="frag big">$A_{total}=(-2)(3)(-0.5)=$ <span class="dep">3</span>: dos inversiones se cancelan.</p>
+  <p class="frag soft">Cada salida de op-amp tiene resistencia ≈ 0: una etapa no carga a la anterior.</p>
+</section>
+
+<!-- 11 Cuadernillo 4.1 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 4.1</div>
+  <h2>Bola de nieve de ganancias</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>$A_v$, $v_{out}$ e $i$ de inversores y no inversores</li>
+      <li>¿Satura? Rango de entrada permitido</li>
+      <li>Elegir $R_f$ E12 para una ganancia</li>
+      <li>Cadenas de 3 etapas: cada uno resuelve una y pasa el resultado</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué en el inversor la fuente «ve» $R_1$ y en el no inversor casi infinito?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 40 min · 4.2 sumador y restador -->
+<!-- 12 Sumador -->
+<section class="slide">
+  <div class="kicker">4.2 Sumador de voltajes</div>
+  <h2>En la tierra virtual las corrientes se suman</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 430" width="640" height="430">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M40 80 H100 M200 80 H270 V250 M40 170 H100 M200 170 H270 M40 260 H100 M200 260 H270 M270 200 H330 M270 200 V40 H370 M470 40 H540 V260 M500 260 H610 M300 310 H330 M300 310 V370"/></g>
+      <g fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"><rect x="100" y="60" width="100" height="40" rx="6"/><rect x="100" y="150" width="100" height="40" rx="6"/><rect x="100" y="240" width="100" height="40" rx="6"/></g>
+      <g fill="#4CC9F0" font-size="22" text-anchor="middle"><text x="150" y="88">R₁</text><text x="150" y="178">R₂</text><text x="150" y="268">R₃</text></g>
+      <rect x="370" y="20" width="100" height="40" rx="6" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="420" y="48" fill="#FFD166" font-size="22" text-anchor="middle">R_f</text>
+      <path d="M330 170 V350 L500 260 Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/>
+      <text x="340" y="215" fill="#e9ebf2" font-size="28">−</text><text x="340" y="318" fill="#e9ebf2" font-size="28">+</text>
+      <path d="M285 370 H315 M290 380 H310 M296 390 H304" stroke="#9aa0b4" stroke-width="3"/>
+      <g fill="#4CC9F0" font-size="22"><text x="10" y="70">V₁</text><text x="10" y="160">V₂</text><text x="10" y="250">V₃</text></g>
+      <text x="550" y="245" fill="#FFD166" font-size="24">v_out</text><circle cx="270" cy="200" r="7" fill="#06D6A0"/>
+    </svg></div>
+    <div class="col">
+      <p class="frag" style="font-size:26px">1. Cada entrada aporta $V_k/R_k$ al nodo de 0 V.</p>
+      <p class="frag" style="font-size:26px">2. La suma pasa toda por $R_f$:</p>
+      <p class="frag big">$$v_{out}=-R_f\left(\frac{V_1}{R_1}+\frac{V_2}{R_2}+\frac{V_3}{R_3}\right)$$</p>
+      <p class="frag" style="font-size:26px">Las entradas <b>no se estorban</b>: el nodo siempre está en 0 V.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Demo mezclador -->
+<section class="slide">
+  <h2>Muévelo: un mezclador de tres entradas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><canvas id="cv-mix" width="860" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="bar3"><button class="btn sel" data-w="0">Iguales</button><button class="btn" data-w="1">Ponderado</button><button class="btn" data-w="2">Promedio</button></div>
+      <div class="ctrl">$V_1$ <input id="mx-1" type="range" min="-50" max="50" value="10"><b id="mx-1v"></b></div>
+      <div class="ctrl">$V_2$ <input id="mx-2" type="range" min="-50" max="50" value="5"><b id="mx-2v"></b></div>
+      <div class="ctrl">$V_3$ <input id="mx-3" type="range" min="-50" max="50" value="-20"><b id="mx-3v"></b></div>
+      <p style="font-size:22px" id="mx-r" class="soft"></p>
+      <p style="font-size:26px">$v_{out}$ = <b id="mx-o" class="dep"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Ejemplo sumador -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.2</div>
+  <h2>Sumador, sumador ponderado y promediador</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Todas de 10 kΩ</h3>
+      <p style="font-size:25px">$V_1=1$, $V_2=0.5$, $V_3=-2$ V</p>
+      <p class="frag" style="font-size:25px">$v_{out}=-(1+0.5-2)=$ <b class="dep">0.5 V</b></p></div>
+    <div class="col card ok"><h3>Ponderado</h3>
+      <p style="font-size:25px">$-(2V_1+4V_2)$ con $R_f=20$ kΩ</p>
+      <p class="frag" style="font-size:25px">$R_1=20/2=$ <b class="dep">10 kΩ</b></p>
+      <p class="frag" style="font-size:25px">$R_2=20/4=$ <b class="dep">5 kΩ</b> = 2 × 10 kΩ en paralelo</p></div>
+    <div class="col card dep"><h3>Promediador</h3>
+      <p style="font-size:25px">Entradas de 10 kΩ, $R_f=10/3$ kΩ</p>
+      <p class="frag" style="font-size:25px">E12: 3.3 kΩ → peso 0.33 (−1 %)</p>
+      <p class="frag soft" style="font-size:22px">Sale invertido: si importa, otro inversor de −1.</p></div>
+  </div>
+</section>
+
+<!-- 15 DAC preview -->
+<section class="slide">
+  <div class="kicker">4.2 Un sumador famoso</div>
+  <h2>Con pesos 1, 2, 4, 8 el sumador convierte bits en volts</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:25px">
+        <tr><th>Bit</th><th>$R_k$</th><th>Peso con $R_f=1$ kΩ</th></tr>
+        <tr><td>b₃ (MSB)</td><td>1 kΩ</td><td>1</td></tr><tr><td>b₂</td><td>2 kΩ</td><td>1/2</td></tr>
+        <tr><td>b₁</td><td>4 kΩ</td><td>1/4</td></tr><tr><td>b₀</td><td>8 kΩ</td><td>1/8</td></tr>
+      </table>
+    </div>
+    <div class="col card vio" style="justify-content:center;border-color:#B392F0">
+      <p style="font-size:26px">Bits en 0 o 5 V: $1011_2$ → $-5(1+\tfrac14+\tfrac18)=$ <b class="dep">−6.875 V</b></p>
+      <p class="frag" style="font-size:26px">Es un <b>DAC ponderado</b>: lo armamos en S17.</p>
+      <p class="frag soft" style="font-size:23px">2, 4 y 8 kΩ no son E12: por eso se prefiere la red R-2R.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Restador -->
+<section class="slide">
+  <div class="kicker">4.2 Restador de voltajes</div>
+  <h2>El amplificador de diferencia de S9 es el restador</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:27px">Con las cuatro resistencias iguales:</p>
+      <p class="big">$$v_{out}=v_2-v_1$$</p>
+      <p class="frag" style="font-size:27px">Con $R_2/R_1=R_4/R_3=k$: $v_{out}=k(v_2-v_1)$</p>
+      <p class="frag" style="font-size:27px">Ejemplo: 4 × 10 kΩ, $v_1=1.5$, $v_2=3.5$ V → <b class="dep">2.0 V</b></p>
+    </div>
+    <div class="col card acc frag" style="flex:.8;justify-content:center">
+      <h3>Otra forma: inversor + sumador</h3>
+      <p style="font-size:25px">Invierte $v_1$ con ganancia −1 y súmalo con $v_2$: $-(v_2+(-v_1))$.</p>
+      <p style="font-size:25px">Usa dos op-amps, pero las dos entradas ven 10 kΩ y no depende tanto del apareo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Desplazador de nivel -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · el gancho</div>
+  <h2>±1 V → 0–5 V con un sumador inversor</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:25px">Queremos $v_{out}=2.5-G\,v_s$ (invertir no importa).</p>
+      <p class="frag" style="font-size:25px">1. Desplazamiento con −12 V: $R_f\cdot12/R_{ref}=2.5$ → $R_{ref}=48$ kΩ → <b class="dep">47 kΩ</b> (2.55 V)</p>
+      <p class="frag" style="font-size:25px">2. $G=2.5$ pediría $R_s=4$ kΩ; con 3.9 kΩ la salida llega a −0.01 y 5.12 V: <span class="acc">se sale</span></p>
+      <p class="frag" style="font-size:25px">3. Con $R_s=$ <b class="dep">4.7 kΩ</b>: $G=2.13$ → de <b class="ok">0.43 a 4.68 V</b></p>
+    </div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center">
+      <h3>Diseño final</h3>
+      <p style="font-size:25px">$R_f=10$ kΩ, $R_s=4.7$ kΩ, $R_{ref}=47$ kΩ a −12 V</p>
+      <p style="font-size:23px" class="soft">Margen de ±0.4 V: el ADC nunca recorta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Demo desplazador -->
+<section class="slide">
+  <h2>Muévelo: que la señal quepa en la ventana del ADC</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-sh" width="960" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$R_s$ <input id="sh-s" type="range" min="0" max="6" value="4"><b id="sh-sv"></b></div>
+      <div class="ctrl">$R_{ref}$ <input id="sh-r" type="range" min="0" max="6" value="3"><b id="sh-rv"></b></div>
+      <div class="ctrl">$v_s$ <input id="sh-a" type="range" min="2" max="15" value="10"><b id="sh-av"></b></div>
+      <p style="font-size:23px" id="sh-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Cuadernillo 4.2 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 4.2</div>
+  <h2>Sumadores, restadores y desplazadores</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Salida de sumadores con 3 entradas</li>
+      <li>Diseñar pesos con valores E12</li>
+      <li>Restador con resistencias iguales y con ganancia</li>
+      <li>Desplazador de nivel para un ADC de 0–3.3 V</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué en el sumador inversor una entrada no afecta la corriente de las otras?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · ejercicios y cierre -->
+<!-- 20 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Inversor $R_1=22$ kΩ, $R_f=100$ kΩ, $v_{in}=0.3$ V. ¿$v_{out}$? <span class="reveal" data-a="−1.36 V">ver</span></li>
+    <li>Con las mismas resistencias en no inversor: $A_v$ y $v_{out}$. <span class="reveal" data-a="5.55; 1.66 V">ver</span></li>
+    <li>Sumador $R_f=10$ k: 2 V por 10 k, 1 V por 20 k y 0.5 V por 5.1 k. <span class="reveal" data-a="−3.48 V">ver</span></li>
+    <li>¿Qué resistencia de entrada tiene el inversor del ejercicio 1? <span class="reveal" data-a="22 kΩ">ver</span></li>
+  </ol>
+</section>
+
+<!-- 21 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Inversor de ganancia −10 con 1.5 V y ±12 V. ¿$v_{out}$? <span class="reveal" data-a="Satura: ≈ −11 V (pedía −15 V)">ver</span></li>
+    <li>No inversor de ganancia 3 con $R_1=10$ kΩ. ¿$R_f$? <span class="reveal" data-a="20 kΩ (dos de 10 k en serie)">ver</span></li>
+    <li>Cadena −2, luego 3, luego −0.5, con 0.2 V. ¿Salida? <span class="reveal" data-a="0.6 V">ver</span></li>
+    <li>Promediador de 3 entradas con resistencias de 10 kΩ. ¿$R_f$? <span class="reveal" data-a="3.33 kΩ → 3.3 kΩ">ver</span></li>
+  </ol>
+</section>
+
+<!-- 22 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Inversor: $-R_f/R_1$, entrada $R_1$. No inversor: $1+R_f/R_1$, entrada muy alta.</li>
+    <li class="frag">Sumador: las corrientes se juntan en la tierra virtual.</li>
+    <li class="frag">Restador: $v_2-v_1$ con cuatro resistencias apareadas.</li>
+    <li class="frag">Ganancia + nivel de CD = la señal cabe en el ADC.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> seguidor y fuentes controladas. Trae un 2N3904, LEDs de 3 colores y un termistor NTC de 10 kΩ (o LDR).</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N9 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N9 (sub. P9; P6 + P7 oficiales)</div>
+  <h2>N9 · Inversor, no inversor, sumador y restador</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Comprobar con mediciones las ganancias del inversor y del no inversor, la suma ponderada y la resta, y diseñar un desplazador de nivel ±1 V → 0–5 V.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz + fuentes de CD con potenciómetros</td></tr>
+        <tr><td>0:15–0:45</td><td>Inversor y no inversor (3 ganancias)</td></tr>
+        <tr><td>0:45–1:05</td><td>Sumador de 3 entradas</td></tr>
+        <tr><td>1:05–1:15</td><td>Restador</td></tr>
+        <tr><td>1:15–1:45</td><td>Desplazador de nivel (reto ADC)</td></tr>
+        <tr><td>1:45–2:00</td><td>Cierre: calculado / simulado / medido</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Potenciómetros como fuentes -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · fuentes de CD ajustables</div>
+  <h2>Un potenciómetro entre +12 y −12 V da cualquier voltaje</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 600 420" width="600" height="420">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M150 40 V100 M150 320 V380 M200 210 H330 M420 210 H520"/></g>
+      <rect x="130" y="100" width="40" height="220" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/>
+      <path d="M210 210 L172 210 M186 198 L172 210 L186 222" stroke="#FFD166" stroke-width="4" fill="none"/>
+      <rect x="330" y="190" width="90" height="40" rx="6" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="375" y="218" fill="#4CC9F0" font-size="20" text-anchor="middle">10 kΩ</text>
+      <text x="170" y="35" fill="#EF476F" font-size="24">+12 V</text><text x="170" y="400" fill="#4CC9F0" font-size="24">−12 V</text>
+      <text x="40" y="215" fill="#e9ebf2" font-size="22">10 kΩ</text><text x="220" y="195" fill="#FFD166" font-size="22">V₁</text>
+      <text x="440" y="195" fill="#06D6A0" font-size="20">al nodo de 0 V</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>Corriente del potenciómetro: $24/10\text{ k}=2.4$ mA; $P=$ <b class="ok">58 mW</b> (aguanta ¼ W).</li>
+        <li class="frag">El cursor tiene resistencia interna de hasta 6 kΩ: al conectarlo al sumador, su voltaje <b>baja</b>.</li>
+        <li class="frag">Por eso: ajusta $V_1$ <b>ya conectado</b> y mídelo ahí.</li>
+        <li class="frag">La corriente de la entrada es $V_1/10\text{ k}$ exacta: el otro extremo está en 0 V virtual.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montaje inversor/no inversor -->
+<section class="slide">
+  <div class="kicker">Montaje 1 · 0:15–0:45</div>
+  <h2>Tres ganancias en cada configuración</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:25px;line-height:1.55;padding-left:34px">
+        <li>LM358 con ±12 V; $R_1=10$ kΩ.</li>
+        <li>Generador: senoidal 1 kHz, 0.5 V<sub>p</sub>. CH1 entrada, CH2 salida.</li>
+        <li>Inversor con $R_f$ = 10, 47 y 100 kΩ.</li>
+        <li>No inversor con las mismas $R_f$.</li>
+        <li>Anota $V_{p(out)}$ y la fase; sube la entrada hasta ver el recorte con $R_f=100$ k.</li>
+      </ol>
+    </div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>$R_f$</th><th>Inversor</th><th>No inversor</th></tr>
+        <tr><td>10 kΩ</td><td>−1 → 0.5 V<sub>p</sub></td><td>2 → 1.0 V<sub>p</sub></td></tr>
+        <tr><td>47 kΩ</td><td>−4.7 → 2.35 V<sub>p</sub></td><td>5.7 → 2.85 V<sub>p</sub></td></tr>
+        <tr><td>100 kΩ</td><td>−10 → 5.0 V<sub>p</sub></td><td>11 → 5.5 V<sub>p</sub></td></tr>
+      </table>
+      <p class="soft" style="font-size:22px">Pendiente máx. con 5.5 V<sub>p</sub> a 1 kHz: 0.035 V/µs, muy debajo de 0.3 V/µs.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Montaje sumador y restador -->
+<section class="slide">
+  <div class="kicker">Montaje 2 y 3 · 0:45–1:15</div>
+  <h2>Sumador de tres entradas y restador</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Sumador</span>
+      <ol style="font-size:23px;line-height:1.5;padding-left:30px">
+        <li>Cuatro de 10 kΩ ($R_1$, $R_2$, $R_3$, $R_f$).</li>
+        <li>Ajusta (conectado) $V_1=1.0$, $V_2=0.5$, $V_3=-2.0$ V.</li>
+        <li>Mide $v_{out}$ y el nodo −.</li>
+        <li>Cambia $R_f$ por 2 × 10 kΩ en serie.</li>
+      </ol>
+      <p style="font-size:23px">Esperado: <b class="dep">0.50 V</b>, luego <b class="dep">1.00 V</b>; nodo −: ≈ 0 V.</p></div>
+    <div class="col card ind"><span class="tag ind">Restador</span>
+      <ol style="font-size:23px;line-height:1.5;padding-left:30px">
+        <li>Cuatro de 10 kΩ (circuito de S9).</li>
+        <li>$V_1=1.5$ V y $V_2=3.5$ V con dos potenciómetros.</li>
+        <li>Mide $v_{out}$; intercambia $V_1$ y $V_2$.</li>
+      </ol>
+      <p style="font-size:23px">Esperado: <b class="dep">2.0 V</b> y <b class="dep">−2.0 V</b>.</p>
+      <p class="soft" style="font-size:21px">Aquí sí importa la resistencia del cursor: déjalo cerca de un extremo o mide en la entrada.</p></div>
+  </div>
+</section>
+
+<!-- L5 Hora extendida -->
+<section class="slide">
+  <div class="kicker">Hora extendida · 1:15–1:45 · reto ADC</div>
+  <h2>Desplazador de nivel: ±1 V → 0.43–4.68 V</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:25px;line-height:1.55;padding-left:34px">
+        <li>Sumador inversor: $R_f=10$ k, $R_s=4.7$ k, $R_{ref}=47$ k a −12 V.</li>
+        <li>Generador: senoidal 100 Hz, 1 V<sub>p</sub> en $R_s$.</li>
+        <li>CH2 en <b>CD</b>, 1 V/div: la señal debe vivir entre 0 y 5 V.</li>
+        <li>Mide el máximo, el mínimo y el promedio.</li>
+        <li>Si hay Arduino: llévala a A0 y grafica en el Serial Plotter.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.75;justify-content:center">
+      <h3>Esperado</h3>
+      <table style="font-size:24px"><tr><td>Máximo</td><td>4.68 V</td></tr><tr><td>Mínimo</td><td>0.43 V</td></tr><tr><td>Promedio</td><td>2.55 V</td></tr><tr><td>Corriente de −12 V</td><td>0.26 mA</td></tr></table>
+      <p class="acc" style="font-size:22px">Nunca conectes la salida a A0 si puede pasar de 5 V o bajar de 0 V: revisa antes en el osciloscopio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Resultados -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados</div>
+  <h2>Tabla de N9: calculado, simulado y medido</h2>
+  <table style="font-size:25px">
+    <tr><th>Circuito</th><th>Calculado</th><th>Simulado (Falstad)</th><th>Medido</th></tr>
+    <tr><td>Inversor 10 k / 47 k</td><td>−4.7</td><td>−4.70</td><td></td></tr>
+    <tr><td>No inversor 10 k / 47 k</td><td>5.7</td><td>5.70</td><td></td></tr>
+    <tr><td>Sumador (1, 0.5, −2 V)</td><td>0.50 V</td><td>0.50 V</td><td></td></tr>
+    <tr><td>Sumador con $R_f=20$ k</td><td>1.00 V</td><td></td><td></td></tr>
+    <tr><td>Restador (1.5 y 3.5 V)</td><td>2.00 V</td><td></td><td></td></tr>
+    <tr><td>Desplazador: mín. / máx.</td><td>0.43 / 4.68 V</td><td>0.43 / 4.68 V</td><td></td></tr>
+  </table>
+</section>
+
+<!-- L7 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación previa (casa) · enlace en el reporte</div>
+  <h2>Ábrelo en Falstad y en Tinkercad antes del laboratorio</h2>
+  <div class="row">
+    <div class="col">
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%205.0E-6%2010%2050%205.0%2050%0Av%2048%20240%2048%20112%200%201%201000%200.5%200%200%200.5%0Ag%2048%20240%2048%20272%200%0Aw%2048%20112%20112%20112%200%0Ar%20112%20112%20240%20112%200%2010000%0Aa%20240%20128%20368%20128%208%2010.5%20-11%201000000%200%200%20100000%0Aw%20240%20112%20240%2064%200%0Ar%20240%2064%20368%2064%200%2047000%0Aw%20368%2064%20368%20128%200%0Aw%20240%20144%20240%20176%200%0Ag%20240%20176%20240%20208%200%0AO%20368%20128%20432%20128%200%0Aw%20112%20112%20112%20320%200%0Aw%20112%20320%20240%20320%200%0Aa%20240%20336%20368%20336%209%2010.5%20-11%201000000%200%200%20100000%0Aw%20240%20352%20240%20400%200%0Ar%20240%20400%20368%20400%200%2047000%0Aw%20368%20400%20368%20336%200%0Ar%20240%20400%20240%20464%200%2010000%0Ag%20240%20464%20240%20496%200%0AO%20368%20336%20432%20336%200%0Ax%20450%20134%20610%20140%200%2020%20inversor%20G%20%3D%20-4.7%0Ax%20450%20342%20640%20348%200%2020%20no%20inversor%20G%20%3D%205.7%0Ao%2010%2064%200%202%205%209.765625E-5%200%0Ao%2019%2064%200%202%205%209.765625E-5%201" target="_blank"><b>N9-a</b> · Inversor (−4.7) y no inversor (5.7) con la misma señal</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%205.0E-6%2010%2050%205.0%2050%0AR%2064%2096%2016%2096%200%200%2040%201%200%200%200.5%0AR%2064%20160%2016%20160%200%200%2040%200.5%200%200%200.5%0AR%2064%20224%2016%20224%200%200%2040%20-2%200%200%200.5%0Ar%2064%2096%20192%2096%200%2010000%0Ar%2064%20160%20192%20160%200%2010000%0Ar%2064%20224%20192%20224%200%2010000%0Aw%20192%2096%20192%20160%200%0Aw%20192%20160%20192%20224%200%0Aw%20192%20160%20272%20160%200%0Aw%20272%20160%20272%20176%200%0Aa%20272%20192%20400%20192%208%2010.5%20-11%201000000%200%200%20100000%0Aw%20272%20208%20272%20240%200%0Ag%20272%20240%20272%20272%200%0Aw%20272%20160%20272%20112%200%0Ar%20272%20112%20400%20112%200%2010000%0Aw%20400%20112%20400%20192%200%0AO%20400%20192%20464%20192%200%0Ax%2020%2080%2060%2086%200%2018%20V1%0Ax%2020%20144%2060%20150%200%2018%20V2%0Ax%2020%20208%2060%20214%200%2018%20V3%0Ao%2016%2064%200%202%202%209.765625E-5%200" target="_blank"><b>N9-b</b> · Sumador de 3 entradas (1, 0.5 y −2 V)</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%205.0E-6%2010%2050%205.0%2050%0Av%2048%20240%2048%20112%200%201%20100%201%200%200%200.5%0Ag%2048%20240%2048%20272%200%0Ar%2048%20112%20192%20112%200%204700%0AR%2096%20176%2048%20176%200%200%2040%20-12%200%200%200.5%0Ar%2096%20176%20192%20176%200%2047000%0Aw%20192%20112%20192%20176%200%0Aw%20192%20176%20272%20176%200%0Aa%20272%20192%20400%20192%208%2010.5%20-11%201000000%200%200%20100000%0Aw%20272%20208%20272%20240%200%0Ag%20272%20240%20272%20272%200%0Aw%20272%20176%20272%20112%200%0Aw%20272%20112%20288%20112%200%0Ar%20288%20112%20400%20112%200%2010000%0Aw%20400%20112%20400%20192%200%0AO%20400%20192%20464%20192%200%0Ax%2040%2096%20200%20102%200%2018%20%2B-1%20V%0Ax%20330%20240%20560%20246%200%2018%20salida%200.43%20a%204.68%20V%0Ao%2014%2064%200%202%205%209.765625E-5%200" target="_blank"><b>N9-c</b> · Desplazador de nivel ±1 V → 0.43–4.68 V</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/29tjNpECFxO/editel" target="_blank"><b>Tinkercad</b> · Op-amp con ±V, generador y osciloscopio (inversor / no inversor)</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/6BLGovWJ7D1/editel" target="_blank"><b>Tinkercad</b> · «Practica 7»: op-amps con fuentes y multímetros (sumador / restador)</a>
+    </div>
+    <div class="col card ind" style="flex:.55;justify-content:center">
+      <ul style="font-size:22px">
+        <li>En Falstad cambia los valores con doble clic.</li>
+        <li>En Tinkercad revisa el pinout del op-amp antes de cablear.</li>
+        <li>Guarda ambos enlaces para el reporte.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L8 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:22px">
+      <li>+ y − intercambiadas: salida pegada a un riel</li><li>Medir $V_1$ con el potenciómetro desconectado</li><li>Osciloscopio en CA en el desplazador: no ves el nivel</li></ul></div>
+    <div class="col card ind"><h3>Potencias revisadas</h3><ul style="font-size:22px">
+      <li>Potenciómetros: 58 mW c/u</li><li>Resistencias de 10 kΩ: ≤ 10 mW</li><li>Salida del LM358: ≤ 1.1 mA</li></ul></div>
+    <div class="col card dep"><h3>Reto y entrega</h3><ul style="font-size:22px">
+      <li>Reto: $v_{out}=-(2V_1+4V_2)$ con $R_f=20$ kΩ y un promediador de 3 señales</li>
+      <li>Entrega: tabla de N9, capturas y enlaces de Falstad y Tinkercad</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const VH=10.5,VL=-11,sat=v=>Math.max(VL,Math.min(VH,v));
+function scope(g,W,H){g.fillStyle='#0d1a14';g.fillRect(0,0,W,H);const mx=30,my=20,gw=W-60,gh=H-70;g.strokeStyle='#1f3b2e';g.lineWidth=1;
+  for(let k=0;k<=10;k++){g.beginPath();g.moveTo(mx+k*gw/10,my);g.lineTo(mx+k*gw/10,my+gh);g.stroke();}
+  for(let k=0;k<=8;k++){g.beginPath();g.moveTo(mx,my+k*gh/8);g.lineTo(mx+gw,my+k*gh/8);g.stroke();}return {mx,my,gw,gh};}
+
+// --- Gancho: ±1 V contra ventana del ADC
+(function(){
+  const cv=$('cv-hook'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  g.fillStyle=C.panel;g.fillRect(0,0,W,H);const Y=v=>H/2+40-v*55,m=70;
+  g.fillStyle=C.ok+'22';g.fillRect(m,Y(5),W-m-20,Y(0)-Y(5));
+  g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(m,Y(0));g.lineTo(W-20,Y(0));g.moveTo(m,20);g.lineTo(m,H-20);g.stroke();
+  g.font='18px Inter,sans-serif';g.fillStyle=C.soft;[-1,0,1,5].forEach(v=>g.fillText(v+' V',10,Y(v)+6));g.fillStyle=C.ok;g.fillText('ventana del ADC: 0–5 V',m+10,Y(5)+24);
+  g.strokeStyle=C.acc;g.lineWidth=3;g.beginPath();for(let p=0;p<=600;p++){const x=m+p/600*(W-m-20),v=Math.sin(p/600*6*Math.PI);p?g.lineTo(x,Y(v)):g.moveTo(x,Y(v));}g.stroke();
+  g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();for(let p=0;p<=600;p++){const x=m+p/600*(W-m-20),v=Math.max(0,Math.sin(p/600*6*Math.PI));p?g.lineTo(x,Y(v)-2):g.moveTo(x,Y(v)-2);}g.stroke();
+  g.fillStyle=C.acc;g.fillText('sensor ±1 V',W-150,Y(-1)+30);g.fillStyle=C.dep;g.fillText('lo que lee el ADC',W-190,Y(1)-14);
+})();
+
+// --- Inversor / no inversor con corriente animada
+(function(){
+  const cv=$('cv-amp'),g=cv.getContext('2d'),W=cv.width,H=cv.height,RF=[1,2.2,4.7,10,22,47,100,220,470];let inv=true,ph=0;
+  $('amp-m').onclick=()=>{inv=!inv;$('amp-m').textContent=inv?'Inversor':'No inversor';};
+  function frame(){
+    const rf=RF[$('amp-rf').value]*1e3,r1=10e3,vin=$('amp-v').value/10,G=inv?-rf/r1:1+rf/r1,vo=sat(G*vin),isat=vo!==G*vin;
+    $('amp-rfv').textContent=(rf/1e3)+' kΩ';$('amp-vv').textContent=vin.toFixed(1)+' V';$('amp-g').textContent=G.toFixed(2);$('amp-o').textContent=vo.toFixed(2)+' V';
+    const vm=isat?(inv?(vin*rf+vo*r1)/(rf+r1):vo*r1/(r1+rf)):(inv?0:vin);const i=inv?(vin-vm)/r1:(vo-vm)/rf;
+    $('amp-msg').innerHTML=(isat?'<span class="acc">Saturado: v₋ ≠ v₊, las reglas ya no valen</span><br>':'')+`v₋ = ${vm.toFixed(2)} V · i = ${(i*1e3).toFixed(3)} mA`;
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.soft;g.lineWidth=4;
+    const P=inv?[[60,200],[420,200],[420,90],[760,90],[760,280]]:[[760,280],[760,90],[420,90],[420,340],[420,470]];
+    g.beginPath();P.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
+    g.beginPath();if(inv){g.moveTo(420,200);g.lineTo(460,200);g.moveTo(460,360);g.lineTo(420,360);g.lineTo(420,420);}else{g.moveTo(60,360);g.lineTo(460,360);g.moveTo(420,200);g.lineTo(460,200);}g.moveTo(700,280);g.lineTo(860,280);g.stroke();
+    g.fillStyle=C.panel;g.strokeStyle=C.vio;g.beginPath();g.moveTo(460,170);g.lineTo(460,390);g.lineTo(700,280);g.closePath();g.fill();g.stroke();
+    g.fillStyle=C.txt;g.font='30px Inter,sans-serif';g.fillText('−',472,212);g.fillText('+',472,372);
+    const box=(x,y,w,h,c,t)=>{g.fillStyle=C.panel;g.strokeStyle=c;g.lineWidth=3;g.fillRect(x,y,w,h);g.strokeRect(x,y,w,h);g.fillStyle=c;g.font='22px Inter,sans-serif';g.fillText(t,x+(w>h?w/2-30:w+10),y+(w>h?-10:h/2+8));};
+    if(inv)box(180,180,120,40,C.ind,'R₁ 10 k');else box(400,380,40,80,C.ind,'R₁ 10 k');
+    box(540,70,120,40,C.dep,'R_f '+(rf/1e3)+' k');
+    g.fillStyle=C.ind;g.font='22px Inter,sans-serif';g.fillText('v_in = '+vin.toFixed(1)+' V',30,inv?180:340);g.fillStyle=C.ok;g.fillText('v₋ = '+vm.toFixed(2)+' V',300,inv?250:190);
+    g.fillStyle=C.dep;g.fillText('v_out = '+vo.toFixed(2)+' V',720,320);
+    g.strokeStyle=C.soft;g.lineWidth=3;const gx=inv?420:420,gy=inv?420:470;g.beginPath();g.moveTo(gx-18,gy);g.lineTo(gx+18,gy);g.moveTo(gx-11,gy+8);g.lineTo(gx+11,gy+8);g.stroke();
+    // puntos de corriente
+    let L=0;const seg=[];for(let k=1;k<P.length;k++){const l=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);seg.push(l);L+=l;}
+    ph+=i*1e3*4;const at=s=>{s=((s%L)+L)%L;for(let k=0;k<seg.length;k++){if(s<=seg[k])return[P[k][0]+(P[k+1][0]-P[k][0])*s/seg[k],P[k][1]+(P[k+1][1]-P[k][1])*s/seg[k]];s-=seg[k];}return P[0];};
+    g.fillStyle=C.ind;for(let k=0;k<16;k++){const [x,y]=at(ph+k*L/16);g.beginPath();g.arc(x,y,6,0,7);g.fill();}
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// --- Mezclador
+(function(){
+  const cv=$('cv-mix'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let mode=0;
+  const RS=[[10,10,10,10],[10,5,20,20],[10,10,10,3.3]];// R1,R2,R3,Rf en kΩ
+  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{mode=+b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('sel',x===b));draw();});
+  function draw(){
+    const V=[1,2,3].map(k=>$('mx-'+k).value/10),[r1,r2,r3,rf]=RS[mode],w=[rf/r1,rf/r2,rf/r3];
+    V.forEach((v,k)=>$('mx-'+(k+1)+'v').textContent=v.toFixed(1)+' V');
+    $('mx-r').innerHTML=`R₁ = ${r1} k, R₂ = ${r2} k, R₃ = ${r3} k, R<sub>f</sub> = ${rf} k<br>pesos: ${w.map(x=>x.toFixed(2)).join(', ')}`;
+    const ideal=-(w[0]*V[0]+w[1]*V[1]+w[2]*V[2]),vo=sat(ideal);$('mx-o').innerHTML=vo.toFixed(2)+' V'+(vo!==ideal?' <span class="acc">(saturado)</span>':'');
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);const Y=v=>H/2-v*20,bw=110;
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(40,Y(0));g.lineTo(W-20,Y(0));g.stroke();
+    g.strokeStyle=C.line;[10.5,-11].forEach(v=>{g.setLineDash([6,6]);g.beginPath();g.moveTo(40,Y(v));g.lineTo(W-20,Y(v));g.stroke();});g.setLineDash([]);
+    g.font='18px Inter,sans-serif';g.fillStyle=C.soft;g.fillText('+10.5 V',W-90,Y(10.5)-6);g.fillText('−11 V',W-80,Y(-11)+20);
+    const cols=[C.acc,C.ind,C.vio];let acc=0;
+    V.forEach((v,k)=>{const c=-w[k]*v,x=60+k*150;g.fillStyle=cols[k];g.fillRect(x,Math.min(Y(0),Y(c)),bw,Math.abs(Y(c)-Y(0)));g.fillStyle=C.txt;g.fillText('−w'+(k+1)+'·V'+(k+1),x+10,Y(0)+(c>0?24:-10));g.fillText(c.toFixed(2),x+30,c>0?Y(c)-8:Y(c)+22);});
+    let base=0;const x=560;V.forEach((v,k)=>{const c=-w[k]*v;g.fillStyle=cols[k]+'aa';g.fillRect(x,Math.min(Y(base),Y(base+c)),bw,Math.abs(Y(base+c)-Y(base)));base+=c;});
+    g.strokeStyle=C.dep;g.lineWidth=5;g.beginPath();g.moveTo(x-10,Y(vo));g.lineTo(x+bw+10,Y(vo));g.stroke();g.fillStyle=C.dep;g.fillText('v_out',x+bw+16,Y(vo)+6);g.fillStyle=C.soft;g.fillText('suma',x+30,H-14);
+  }
+  [1,2,3].forEach(k=>$('mx-'+k).addEventListener('input',draw));draw();
+})();
+
+// --- Desplazador de nivel
+(function(){
+  const cv=$('cv-sh'),g=cv.getContext('2d'),W=cv.width,H=cv.height,RSV=[2.2,2.7,3.3,3.9,4.7,5.6,6.8],RRV=[33,39,43,47,51,56,68];let t=0;
+  function frame(){
+    t+=0.02;const rs=RSV[$('sh-s').value],rr=RRV[$('sh-r').value],A=$('sh-a').value/10,G=10/rs,off=10*12/rr;
+    $('sh-sv').textContent=rs+' kΩ';$('sh-rv').textContent=rr+' kΩ';$('sh-av').textContent='±'+A.toFixed(1)+' V';
+    const hi=off+G*A,lo=off-G*A,ok=hi<=5&&lo>=0;
+    $('sh-msg').innerHTML=`G = ${G.toFixed(2)} · nivel = ${off.toFixed(2)} V<br>salida de <b>${lo.toFixed(2)}</b> a <b>${hi.toFixed(2)}</b> V · `+(ok?'<span class="ok">cabe en 0–5 V</span>':'<span class="acc">el ADC recorta</span>');
+    const s=scope(g,W,H),Y=v=>s.my+s.gh*0.75-v/1*(s.gh/8);
+    g.fillStyle='rgba(6,214,160,0.12)';g.fillRect(s.mx,Y(5),s.gw,Y(0)-Y(5));
+    g.strokeStyle='#06D6A0';g.setLineDash([6,6]);[0,5].forEach(v=>{g.beginPath();g.moveTo(s.mx,Y(v));g.lineTo(s.mx+s.gw,Y(v));g.stroke();});g.setLineDash([]);
+    [[v=>v,'#FFE066'],[v=>off-G*v,'#4CC9F0']].forEach(([f,c])=>{g.strokeStyle=c;g.lineWidth=3;g.beginPath();for(let p=0;p<=600;p++){const v=A*Math.sin(p/600*4*Math.PI-t),y=f(v);p?g.lineTo(s.mx+p/600*s.gw,Y(y)):g.moveTo(s.mx,Y(y));}g.stroke();});
+    g.font='18px Inter,sans-serif';g.fillStyle='#FFE066';g.fillText('CH1 v_s 1 V/div (CD)',s.mx+6,s.my+s.gh+28);g.fillStyle='#4CC9F0';g.fillText('CH2 v_out 1 V/div (CD)',s.mx+260,s.my+s.gh+28);g.fillStyle='#06D6A0';g.fillText('0 V y 5 V: ventana del ADC',s.mx+s.gw-260,s.my+s.gh+28);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>

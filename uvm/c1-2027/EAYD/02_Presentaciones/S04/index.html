@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 4 · Curvas y rectificadores</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 4">
+<div id="stage">
+
+<!-- tiempo: 8 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 4 · Unidad 2</div>
+  <h1>De 127 V de CA<br>a <span class="ind">CD estable</span></h1>
+  <div class="line"></div>
+  <h3>Curvas características de los diodos · Rectificadores · El capacitor como filtro</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Curva I-V completa</li><li>Resistencia y temperatura</li><li>Media onda, derivación central, puente</li><li>Filtro con capacitor y rizado</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li><b>N4</b> El diodo en CA</li><li>Rectificador en el osciloscopio</li><li>Barrido de C: 100 → 2200 µF</li><li>ABI: fuente del monitor</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Mapa mental de diodos</li><li>Problemas de rizado</li><li>Diseño de una fuente de 5 V</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>Tu monitor necesita 5 V que no se muevan</h2>
+  <svg viewBox="0 0 1420 300" width="1420" height="300">
+    <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <rect x="10" y="70" width="230" height="130" rx="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="125" y="128">Contacto</text><text x="125" y="162" font-size="20" fill="#9aa0b4">127 V~ 60 Hz</text>
+      <line x1="245" y1="135" x2="290" y2="135" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar4)"/>
+      <g class="frag"><rect x="295" y="70" width="240" height="130" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="415" y="128">Transformador</text><text x="415" y="162" font-size="20" fill="#9aa0b4">12 V~ aislado</text></g>
+      <line x1="540" y1="135" x2="585" y2="135" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar4)"/>
+      <g class="frag"><rect x="590" y="70" width="240" height="130" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="710" y="128">Rectificador</text><text x="710" y="162" font-size="20" fill="#9aa0b4">diodos: un sentido</text></g>
+      <line x1="835" y1="135" x2="880" y2="135" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar4)"/>
+      <g class="frag"><rect x="885" y="70" width="240" height="130" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="1005" y="128">Filtro</text><text x="1005" y="162" font-size="20" fill="#9aa0b4">capacitor</text></g>
+      <line x1="1130" y1="135" x2="1175" y2="135" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar4)"/>
+      <g class="frag"><rect x="1180" y="70" width="230" height="130" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1295" y="128">Regulador</text><text x="1295" y="162" font-size="20" fill="#9aa0b4">Zener → 5.1 V</text></g>
+    </g>
+  </svg>
+  <p class="frag">Hoy armamos los bloques amarillo y azul. Es la <b>primera etapa</b> del monitor del semestre.</p>
+</section>
+
+<!-- tiempo: 25 min · 2.3 curvas características -->
+<!-- 4 Curva completa -->
+<section class="slide">
+  <div class="kicker">2.3 Curvas características</div>
+  <h2>Una curva, cuatro zonas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><canvas id="cv-cu" width="760" height="520"></canvas></div>
+    <div class="col">
+      <ul style="font-size:26px">
+        <li class="frag"><span class="ok">Conducción</span>: arriba de la rodilla $V_K\approx0.7$ V.</li>
+        <li class="frag"><span class="soft">Bajo la rodilla</span>: casi no pasa corriente.</li>
+        <li class="frag"><span class="ind">Inversa</span>: fuga $I_S$ de nA a µA.</li>
+        <li class="frag"><span class="acc">Ruptura</span> en $V_{BR}$: el rectificador se destruye.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Resistencia del diodo -->
+<section class="slide">
+  <div class="kicker">2.3 Resistencia del diodo</div>
+  <h2>El diodo no tiene «una» resistencia</h2>
+  <div class="row">
+    <div class="col card dep"><h3>En CD: $R_{CD}=V_D/I_D$</h3>
+      <p class="frag">A 10 mA y 0.66 V: <b class="dep">66 Ω</b></p>
+      <p class="frag">A 1 mA y 0.55 V: <b class="dep">555 Ω</b></p>
+      <p class="frag soft" style="font-size:24px">Cambia con el punto: no es lineal.</p></div>
+    <div class="col card ind"><h3>Dinámica: $r_d\approx nV_T/I_D$</h3>
+      <p class="frag">$V_T=25.9$ mV a 27 °C, $n\approx1.8$</p>
+      <p class="frag">A 10 mA: $r_d\approx$ <b class="ind">4.7 Ω</b></p>
+      <p class="frag soft" style="font-size:24px">Es la pendiente: cuánto cambia $V_D$ si cambia $I_D$.</p></div>
+  </div>
+  <p class="frag soft">Por eso el óhmetro da lecturas distintas en cada escala: usa otra corriente de prueba.</p>
+</section>
+
+<!-- 6 Demo temperatura -->
+<section class="slide">
+  <h2>Muévelo: el calor mueve la curva</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-tm" width="920" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">Temperatura <input id="tm-t" type="range" min="0" max="125" value="25"><b id="tm-tv"></b></div>
+      <p>$V_F$ a 10 mA: <b id="tm-vf" class="dep"></b></p>
+      <p>Fuga a −10 V: <b id="tm-is" class="ind"></b></p>
+      <p class="soft" style="font-size:22px">Regla: $V_F$ baja ≈ 2 mV/°C; la fuga se duplica cada ≈ 10 °C.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Ejemplo temperatura -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · temperatura</div>
+  <h2>Un diodo como termómetro</h2>
+  <p>A 25 °C un diodo marca 0.66 V con 10 mA. ¿Cuánto marca a 75 °C?</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$\Delta T=75-25=50$ °C</p>
+      <p class="frag">$\Delta V=-2\text{ mV/°C}\times50=-0.1$ V</p>
+      <p class="frag">$V_F=0.66-0.10=$ <b class="dep">0.56 V</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.9;justify-content:center">
+      <h3>Aplicación</h3>
+      <p>Muchos termómetros electrónicos usan una unión PN: el voltaje cae casi en <b>línea recta</b> con la temperatura.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Comparación curvas -->
+<section class="slide">
+  <div class="kicker">2.3 Curvas de cada tipo</div>
+  <h2>Misma forma, distinto lugar</h2>
+  <table>
+    <tr><th>Diodo</th><th>Rodilla en directa</th><th>Inversa</th></tr>
+    <tr class="frag"><td>Si (1N4007)</td><td>≈ 0.6–0.7 V</td><td>bloquea hasta 1000 V</td></tr>
+    <tr class="frag"><td class="vio">Schottky</td><td>≈ 0.2–0.4 V</td><td>más fuga, $V_{BR}$ bajo</td></tr>
+    <tr class="frag"><td class="acc">LED rojo / <span class="ind">azul</span></td><td>≈ 1.9 V / ≈ 3 V</td><td>¡solo ≈ 5 V!</td></tr>
+    <tr class="frag"><td class="dep">Zener 5.1 V</td><td>≈ 0.7 V</td><td>conduce a 5.1 V (a propósito)</td></tr>
+  </table>
+  <p class="frag">En N3 mediste estas curvas; hoy las usamos para <b>elegir</b> el diodo correcto.</p>
+</section>
+
+<!-- 9 Cuadernillo 2.3 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 2.3</div>
+  <h2>Lo que vas a resolver de curvas</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Señalar las 4 zonas en una curva dada</li>
+      <li>$R_{CD}$ y $r_d$ en dos puntos</li>
+      <li>Corrimiento de $V_F$ con la temperatura</li>
+      <li>Mapa mental: tipos de diodo y su curva</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué no se pueden conectar dos diodos en paralelo «para que aguanten el doble»? (Pista: temperatura.)</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · 2.4 rectificadores -->
+<!-- 10 Transformador -->
+<section class="slide">
+  <div class="kicker">2.4 Antes del rectificador</div>
+  <h2>El transformador baja el voltaje y aísla del contacto</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>127 V<sub>rms</sub> → 12 V<sub>rms</sub>: relación ≈ 10.6 : 1.</li>
+        <li class="frag">Pico del secundario: $12\sqrt2=$ <b class="dep">16.97 V</b></li>
+        <li class="frag">El secundario <b>no</b> está unido a la tierra del contacto: es más seguro.</li>
+        <li class="frag">Sin carga da 10–15 % más que su valor nominal.</li>
+      </ul>
+    </div>
+    <div class="col card acc frag" style="flex:.8;justify-content:center">
+      <h3>Regla del lab</h3>
+      <p>El primario lo conecta el docente. Tú solo trabajas del lado de 12 V.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Media onda -->
+<section class="slide">
+  <div class="kicker">2.4 Rectificador de media onda</div>
+  <h2>Un diodo deja pasar solo la mitad positiva</h2>
+  <div class="row">
+    <div class="col">
+      <p>$V_{p(out)}=V_{p(sec)}-0.7$</p>
+      <p class="frag">$V_{CD}=V_{p(out)}/\pi\approx0.318\,V_{p(out)}$</p>
+      <p class="frag">$f_{out}=f_{in}=60$ Hz</p>
+      <p class="frag">Voltaje inverso pico en el diodo: $PIV=V_{p(sec)}$</p>
+    </div>
+    <div class="col card dep frag" style="justify-content:center">
+      <h3>Con 12 V<sub>rms</sub></h3>
+      <p>$V_{p(out)}=16.97-0.7=$ <b class="dep">16.27 V</b></p>
+      <p>$V_{CD}=16.27/\pi=$ <b class="dep">5.18 V</b></p>
+      <p class="soft" style="font-size:24px">Desperdicia la mitad de cada ciclo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Demo rectificadores -->
+<section class="slide">
+  <h2>Muévelo: ¿qué diodos conducen en cada semiciclo?</h2>
+  <div class="row">
+    <div class="col" style="flex:1"><svg id="sv-rc" viewBox="0 0 640 500" width="640" height="500"></svg></div>
+    <div class="col" style="flex:1.2;gap:14px">
+      <canvas id="cv-rc" width="760" height="420"></canvas>
+      <div style="display:flex;gap:16px;align-items:center">
+        <div class="bar3" id="rc-t"><button class="btn" data-t="h">Media onda</button><button class="btn" data-t="c">Deriv. central</button><button class="btn" data-t="b">Puente</button></div>
+        <button class="btn" id="rc-p">Pausa</button>
+      </div>
+      <p style="font-size:22px" id="rc-msg" class="soft"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Derivación central -->
+<section class="slide">
+  <div class="kicker">2.4 Onda completa con derivación central</div>
+  <h2>Dos diodos, cada uno usa la mitad del devanado</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>La toma central es la referencia: cada mitad da $V_p/2$.</li>
+        <li class="frag">D1 conduce en un semiciclo, D2 en el otro.</li>
+        <li class="frag">$f_{out}=2f_{in}=$ <b>120 Hz</b>; $V_{CD}=2V_{p(out)}/\pi$.</li>
+        <li class="frag">Desventaja: pierdes la mitad del voltaje; $PIV=V_{p(sec)}$.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.85;justify-content:center">
+      <h3>12 V con derivación central</h3>
+      <p>$V_{p(out)}=8.49-0.7=$ <b class="dep">7.79 V</b></p>
+      <p>$V_{CD}=2(7.79)/\pi=$ <b class="dep">4.96 V</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Puente -->
+<section class="slide">
+  <div class="kicker">2.4 Rectificador en puente</div>
+  <h2>Cuatro diodos aprovechan todo el devanado</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>Siempre conducen <b>dos</b> diodos en serie: se pierden 1.4 V.</li>
+        <li class="frag">$V_{p(out)}=V_{p(sec)}-1.4$; $f_{out}=120$ Hz.</li>
+        <li class="frag">$V_{CD}=2V_{p(out)}/\pi$; $PIV=V_{p(sec)}$.</li>
+        <li class="frag">Es el que usan casi todas las fuentes: existe en un solo encapsulado.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.85;justify-content:center">
+      <h3>12 V en puente</h3>
+      <p>$V_{p(out)}=16.97-1.4=$ <b class="dep">15.57 V</b></p>
+      <p>$V_{CD}=2(15.57)/\pi=$ <b class="dep">9.91 V</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Tabla comparativa -->
+<section class="slide">
+  <div class="kicker">2.4 Comparación con 12 V<sub>rms</sub></div>
+  <h2>El puente gana en voltaje y en frecuencia</h2>
+  <table>
+    <tr><th></th><th>Media onda</th><th>Derivación central</th><th>Puente</th></tr>
+    <tr><td>Diodos</td><td>1</td><td>2</td><td>4</td></tr>
+    <tr class="frag"><td>$V_{p(out)}$</td><td>16.27 V</td><td>7.79 V</td><td class="ok">15.57 V</td></tr>
+    <tr class="frag"><td>$V_{CD}$ sin filtro</td><td>5.18 V</td><td>4.96 V</td><td class="ok">9.91 V</td></tr>
+    <tr class="frag"><td>$f$ de salida</td><td>60 Hz</td><td>120 Hz</td><td class="ok">120 Hz</td></tr>
+    <tr class="frag"><td>$PIV$</td><td>16.97 V</td><td>16.97 V</td><td>16.97 V</td></tr>
+  </table>
+  <p class="frag soft">Más frecuencia de salida = más fácil de filtrar (ya lo verás).</p>
+</section>
+
+<!-- 16 Ejemplo puente -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · puente con carga</div>
+  <h2>Puente de 12 V<sub>rms</sub> con $R_L=1$ kΩ, sin filtro</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $V_{p(sec)}=12\sqrt2=16.97$ V</p>
+      <p class="frag">2. $V_{p(out)}=16.97-1.4=$ <b class="dep">15.57 V</b></p>
+      <p class="frag">3. $V_{CD}=2(15.57)/\pi=$ <b class="dep">9.91 V</b></p>
+      <p class="frag">4. $I_{CD}=9.91/1\text{ k}=$ <b class="ind">9.91 mA</b></p>
+      <p class="frag">5. Cada diodo conduce la mitad del tiempo: ≈ 5 mA promedio ≪ 1 A ✓</p>
+    </div>
+    <div class="col card acc frag" style="flex:.7;justify-content:center">
+      <h3>Pero…</h3>
+      <p>El voltaje va de 0 a 15.6 V 120 veces por segundo. Un circuito digital <b>no</b> funciona así.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 32 min · puente C: capacitor como filtro y ejercicios -->
+<!-- 17 Capacitor -->
+<section class="slide">
+  <div class="kicker">Puente C · El capacitor como filtro</div>
+  <h2>Se carga rápido por el diodo y se descarga lento por la carga</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>En cada pico, el diodo conduce y <b>recarga</b> el capacitor.</li>
+        <li class="frag">Entre picos, el diodo se apaga y el capacitor alimenta a $R_L$.</li>
+        <li class="frag">La descarga sigue la constante de tiempo $\tau=R_LC$.</li>
+        <li class="frag">Si $\tau\gg T$ el voltaje casi no baja: queda un pequeño <span class="dep">rizado</span>.</li>
+      </ul>
+    </div>
+    <div class="col card ind frag" style="flex:.8;justify-content:center">
+      <h3>Ejemplo</h3>
+      <p>1 kΩ y 470 µF: $\tau=$ <b class="ind">0.47 s</b></p>
+      <p>Entre picos del puente: $1/120=8.3$ ms</p>
+      <p class="soft" style="font-size:24px">0.47 s ≫ 8.3 ms ✓</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Demo filtro -->
+<section class="slide">
+  <h2>Muévelo: el tamaño del capacitor y el rizado</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-fl" width="960" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="bar3" id="fl-t"><button class="btn" data-t="h">Media onda</button><button class="btn" data-t="b">Puente</button></div>
+      <div class="ctrl">$C$ <input id="fl-c" type="range" min="0" max="5" value="1"><b id="fl-cv"></b></div>
+      <div class="ctrl">$R_L$ <input id="fl-r" type="range" min="0" max="5" value="2"><b id="fl-rv"></b></div>
+      <p style="font-size:23px">Rizado simulado: <b id="fl-s" class="dep"></b><br>Fórmula $V_p/(fR_LC)$: <b id="fl-f" class="ind"></b><br>$V_{CD}$: <b id="fl-d" class="ok"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Fórmula rizado -->
+<section class="slide">
+  <div class="kicker">Puente C · Rizado</div>
+  <h2>Rizado pico a pico: $V_r\approx\dfrac{I_{CD}}{f\,C}\approx\dfrac{V_p}{f\,R_L\,C}$</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>$f$ es la frecuencia de <b>salida</b>: 60 Hz media onda, 120 Hz puente.</li>
+        <li class="frag">Más $C$ o más $R_L$ (menos corriente) → menos rizado.</li>
+        <li class="frag">$V_{CD}\approx V_p-V_r/2$</li>
+        <li class="frag">Vale si $V_r$ es pequeño (≲ 10 % de $V_p$).</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.85;justify-content:center">
+      <h3>Elegir el capacitor</h3>
+      <p>Puente, $V_p=15.57$ V, 1 kΩ, quiero $V_r\le0.1$ V:</p>
+      <p>$C\ge\dfrac{15.57}{120\cdot1000\cdot0.1}=$ <b class="dep">1298 µF</b></p>
+      <p>Comercial: <b class="dep">2200 µF</b>, 25 V</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Ejemplo rizado tabla -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · barrido de C (lo que medirás)</div>
+  <h2>Cada capacitor 4.7 veces más grande, rizado 4.7 veces menor</h2>
+  <table>
+    <tr><th>$C$</th><th>Media onda $V_r$</th><th>$V_{CD}$</th><th>Puente $V_r$</th><th>$V_{CD}$</th></tr>
+    <tr class="frag"><td>100 µF</td><td>2.71 V</td><td>14.91 V</td><td>1.30 V</td><td>14.92 V</td></tr>
+    <tr class="frag"><td>470 µF</td><td>0.58 V</td><td>15.98 V</td><td>0.28 V</td><td>15.43 V</td></tr>
+    <tr class="frag"><td>2200 µF</td><td>0.12 V</td><td>16.21 V</td><td class="ok">0.06 V</td><td>15.54 V</td></tr>
+  </table>
+  <p class="frag" style="font-size:26px">Con $R_L=1$ kΩ y 12 V<sub>rms</sub>. Con 4.7 kΩ el rizado se divide entre 4.7.</p>
+  <p class="frag soft" style="font-size:24px">Para ver 0.06 V sobre 15.5 V: osciloscopio en <b>acoplamiento CA</b>.</p>
+</section>
+
+<!-- 21 Regulador Zener -->
+<section class="slide">
+  <div class="kicker">Puente C · Después del filtro</div>
+  <h2>El Zener se come el rizado… mientras le llegue corriente</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:26px">15.57 V → $R_S=470$ Ω → Zener 5.1 V ∥ $R_L$</p>
+      <table style="font-size:24px">
+        <tr><th>$R_L$</th><th>$V_{out}$</th><th>$I_Z$</th></tr>
+        <tr><td>sin carga</td><td>5.1 V</td><td>22.3 mA</td></tr>
+        <tr class="frag"><td>1 kΩ</td><td>5.1 V</td><td>17.2 mA</td></tr>
+        <tr class="frag"><td>470 Ω</td><td>5.1 V</td><td>11.4 mA</td></tr>
+        <tr class="frag"><td>220 Ω</td><td class="acc">4.96 V</td><td class="acc">0: deja de regular</td></tr>
+      </table>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <p style="font-size:26px">$I_{R_S}=(15.57-5.1)/470=$ <b class="dep">22.3 mA</b></p>
+      <p style="font-size:26px">Si la carga pide más que eso, el Zener se apaga.</p>
+      <p class="soft" style="font-size:24px">$P_{R_S}=0.23$ W → ½ W.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Media onda con 9 V<sub>rms</sub>. ¿$V_{p(out)}$ y $V_{CD}$? <span class="reveal" data-a="12.03 V; 3.83 V">ver</span></li>
+    <li>Puente con 9 V<sub>rms</sub>. ¿$V_{p(out)}$ y $f_{out}$? <span class="reveal" data-a="11.33 V; 120 Hz">ver</span></li>
+    <li>Puente, $V_p=15.57$ V, 470 Ω, 1000 µF. ¿$V_r$? <span class="reveal" data-a="0.28 V">ver</span></li>
+    <li>¿Qué $\tau$ tienen 4.7 kΩ y 100 µF? <span class="reveal" data-a="0.47 s">ver</span></li>
+  </ol>
+</section>
+
+<!-- 23 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Media onda, $V_p=16.27$ V, 1 kΩ: ¿qué $C$ da $V_r\le0.5$ V? <span class="reveal" data-a="≥ 542 µF → 680 µF">ver</span></li>
+    <li>¿Por qué el rizado del puente es la mitad? <span class="reveal" data-a="Los picos llegan al doble de frecuencia (120 Hz)">ver</span></li>
+    <li>Puente: un diodo se abre. ¿Qué ves en el osciloscopio? <span class="reveal" data-a="Media onda: 60 Hz y el doble de rizado">ver</span></li>
+    <li>¿Qué $PIV$ mínimo necesita cada diodo del puente con 24 V<sub>rms</sub>? <span class="reveal" data-a="≈ 34 V (1N4007 sobra)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 24 Cuadernillo 2.4 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 2.4 y puente C</div>
+  <h2>Problemas de rectificadores y rizado</h2>
+  <ul>
+    <li>$V_{p(out)}$, $V_{CD}$, $f$ y $PIV$ de los tres rectificadores.</li>
+    <li>Rizado con tres capacitores y dos cargas.</li>
+    <li>Elegir $C$ para un rizado máximo.</li>
+    <li>Regulador Zener: ¿hasta qué carga regula?</li>
+    <li>Diseño: fuente de 5 V para la tarjeta de un ECG (50 mA).</li>
+  </ul>
+</section>
+
+<!-- tiempo: 20 min · diseño integrador y cierre -->
+<!-- 25 Diseño integrador -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · diseño completo</div>
+  <h2>Fuente de 5 V para la tarjeta de un ECG de 50 mA</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:27px">1. Puente de 12 V<sub>rms</sub>: $V_p=15.57$ V.</p>
+      <p class="frag" style="font-size:27px">2. Rizado ≤ 1 V con 55 mA: $C\ge0.055/(120\cdot1)=458$ µF → <b class="dep">470 µF</b>.</p>
+      <p class="frag" style="font-size:27px">3. $R_S$ con $V_{min}=14.57$ V e $I_Z\ge5$ mA: $9.47/0.055=172$ Ω → <b class="dep">150 Ω</b>.</p>
+      <p class="frag" style="font-size:27px">4. Sin carga: $I_Z=69.8$ mA, $P_Z=0.36$ W → Zener de <b class="dep">1 W</b>.</p>
+      <p class="frag" style="font-size:27px">5. $P_{R_S}=10.47^2/150=0.73$ W → resistencia de <b class="dep">1 W</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 26 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">La curva tiene rodilla, fuga y ruptura; el calor la mueve ≈ −2 mV/°C.</li>
+    <li class="frag">Puente: $V_{p(out)}=V_p-1.4$, 120 Hz, $V_{CD}=2V_p/\pi$.</li>
+    <li class="frag">Filtro: $V_r\approx V_p/(fR_LC)$; más $C$, menos rizado.</li>
+    <li class="frag">El Zener regula solo si le sobra corriente.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> el transistor BJT. Trae 2N3904, BC547, 2N3906 y un potenciómetro de 100 kΩ.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N4 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N4 (sub. P4)</div>
+  <h2>N4 · El diodo en CA: rectificadores, filtro y Zener</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Medir en el osciloscopio el voltaje, la frecuencia y el rizado de un rectificador de media onda y uno en puente, con tres capacitores, y regular a 5.1 V con un Zener.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz + seguridad del transformador</td></tr>
+        <tr><td>0:15–0:40</td><td>Media onda: $V_p$, $f$, $V_{CD}$</td></tr>
+        <tr><td>0:40–1:15</td><td>Puente + barrido de C</td></tr>
+        <tr><td>1:15–1:45</td><td>Regulador Zener y cargas</td></tr>
+        <tr><td>1:45–2:00</td><td>Cierre y entrega</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Seguridad tierra -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · la tierra del osciloscopio</div>
+  <h2>En el puente, todos los caimanes en el − de la salida</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 660 470" width="660" height="470">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M300 60 L420 200 L300 340 L180 200 Z"/><path d="M60 120 V60 H300"/><path d="M60 280 V340 H300"/><path d="M420 200 H580 V420 H180 V200"/></g>
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M60 120 a14 14 0 0 1 0 28 a14 14 0 0 1 0 28 a14 14 0 0 1 0 28 a14 14 0 0 1 0 28 a14 14 0 0 1 0 28 V280"/></g>
+      <rect x="560" y="260" width="40" height="90" rx="6" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="610" y="310" fill="#e9ebf2" font-size="20">R_L</text>
+      <circle cx="580" cy="200" r="9" fill="#06D6A0"/><text x="520" y="185" fill="#06D6A0" font-size="22">punta</text>
+      <circle cx="420" cy="420" r="9" fill="#06D6A0"/><text x="380" y="455" fill="#06D6A0" font-size="22">caimán ✓</text>
+      <circle cx="300" cy="340" r="9" fill="#EF476F"/><text x="160" y="385" fill="#EF476F" font-size="22">caimán de CH2 aquí ✗</text>
+      <text x="0" y="240" fill="#B392F0" font-size="20">12 V~</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>El caimán está unido a la <b>tierra del contacto</b>.</li>
+        <li class="frag">Los caimanes de CH1 y CH2 son <b>el mismo nodo</b>.</li>
+        <li class="frag">CH1 con caimán en el − y CH2 con caimán en un extremo del secundario: unes esos puntos y <span class="acc">cortocircuitas un diodo</span>.</li>
+        <li class="frag">Mide el secundario <b>antes</b> de armar el puente, o usa CH1 − CH2.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montaje -->
+<section class="slide">
+  <div class="kicker">Montaje · 0:15–1:15</div>
+  <h2>Arma el puente con la banda de cada diodo hacia el +</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:26px;line-height:1.6;padding-left:34px">
+        <li>Media onda: 1 diodo + $R_L=1$ kΩ. Mide $V_p$, $f$ y $V_{CD}$ (multímetro).</li>
+        <li>Puente: 4 diodos; las dos bandas que se juntan son el <b>+</b>.</li>
+        <li>Mide $V_p$ y $f$: debe dar 120 Hz.</li>
+        <li>Agrega C (pata − al −): 100, 470 y 2200 µF; mide $V_r$ en CA.</li>
+        <li>Repite con $R_L=4.7$ kΩ.</li>
+      </ol>
+    </div>
+    <div class="col card acc" style="flex:.7;justify-content:center">
+      <h3>Capacitor electrolítico</h3>
+      <p style="font-size:24px">Tiene polaridad (franja = −) y voltaje máximo: usa <b>25 V</b>. Al revés puede <b>explotar</b>.</p>
+      <p style="font-size:24px">Descárgalo con una resistencia antes de tocarlo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados (12 V<sub>rms</sub>)</div>
+  <h2>Tabla para comparar con lo medido</h2>
+  <table style="font-size:24px">
+    <tr><th>Medición</th><th>Media onda</th><th>Puente</th></tr>
+    <tr><td>$V_{p(out)}$ sin C</td><td>16.27 V</td><td>15.57 V</td></tr>
+    <tr><td>$V_{CD}$ sin C (multímetro)</td><td>5.18 V</td><td>9.91 V</td></tr>
+    <tr><td>$f$ de salida</td><td>60 Hz</td><td>120 Hz</td></tr>
+    <tr><td>$V_r$ con 100 / 470 / 2200 µF (1 kΩ)</td><td>2.71 / 0.58 / 0.12 V</td><td>1.30 / 0.28 / 0.06 V</td></tr>
+    <tr><td>$V_r$ con 100 / 470 / 2200 µF (4.7 kΩ)</td><td>0.58 / 0.12 / 0.03 V</td><td>0.28 / 0.06 / 0.01 V</td></tr>
+  </table>
+  <p class="soft" style="font-size:24px">El transformador sin carga suele dar 10–15 % más: corrige $V_p$ con lo que midas en el secundario.</p>
+</section>
+
+<!-- L5 Zener -->
+<section class="slide">
+  <div class="kicker">Hora extendida · 1:15–1:45</div>
+  <h2>Regulador Zener: busca la carga donde deja de regular</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>Puente + 2200 µF → 470 Ω ½ W → Zener 5.1 V (banda hacia el +).</li>
+        <li>Mide $V_{out}$ y el rizado con $R_L$ = ∞, 4.7 k, 1 k, 470, 220 Ω.</li>
+        <li>Esperado: 5.1 V hasta 470 Ω; con 220 Ω cae a ≈ 5 V con rizado.</li>
+        <li>Compara con un 7805 si hay.</li>
+      </ul>
+    </div>
+    <div class="col card acc" style="flex:.75;justify-content:center">
+      <h3>Ojo</h3>
+      <p style="font-size:24px">Con 220 Ω en vez de 470 Ω como $R_S$, la resistencia disipa 0.5 W: se quema una de ½ W.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Falstad -->
+<section class="slide">
+  <div class="kicker">Simulación previa · Falstad</div>
+  <h2>Falstad anima qué par de diodos conduce</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:26px;line-height:1.6;padding-left:34px">
+        <li>Circuits → Rectifiers → Full-Wave Rectifier (puente).</li>
+        <li>Cambia la fuente a 16.97 V<sub>p</sub>, 60 Hz.</li>
+        <li>Agrega un capacitor en paralelo con la carga; prueba 100, 470 y 2200 µF.</li>
+        <li>Pon el «scope» en la carga y mide $V_r$.</li>
+        <li>Prueba: conecta tierra en un extremo del secundario y mira el corto.</li>
+      </ol>
+    </div>
+    <div class="col card ind" style="flex:.6;justify-content:center">
+      <p style="font-size:24px">Guarda el enlace con «Export as Link»: cuenta para la investigación previa.</p>
+      <p style="font-size:22px">Tinkercad: <a style="color:#4CC9F0" href="https://www.tinkercad.com/things/c7TUqoFXnGW/editel" target="_blank">media onda y onda completa</a> · <a style="color:#4CC9F0" href="https://www.tinkercad.com/things/esvMMNAKCLZ/editel" target="_blank">filtro RC</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:23px">
+      <li>Caimán en el secundario con el puente armado</li><li>Electrolítico al revés</li><li>Medir rizado en CD a 5 V/div: no se ve</li><li>Leer $V_p$ y llamarlo $V_{rms}$</li></ul></div>
+    <div class="col card dep"><h3>Reto</h3><ul style="font-size:23px">
+      <li>Especifica la fuente de 5 V para un ECG de 50 mA: C, $R_S$, Zener y potencias</li>
+      <li>Respuesta: 470 µF, 150 Ω 1 W, Zener 1 W</li></ul></div>
+    <div class="col card ok"><h3>Entregable</h3><ul style="font-size:23px">
+      <li>Tabla $V_{CD}$ / $f$ / $V_r$ medida vs calculada vs simulada</li><li>Capturas del osciloscopio</li><li>Enlace de Falstad</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const Vt0=0.02585;
+
+// --- Curva completa (esquemática)
+(function(){
+  const cv=$('cv-cu'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const X=v=>v>=0?W*0.62+v/1.2*(W*0.33):W*0.62+v/60*(W*0.55),Y=i=>i>=0?H*0.55-i/30*(H*0.48):H*0.55-i/30*(H*0.4);
+  g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+  g.fillStyle=C.acc+'22';g.fillRect(0,0,X(-50),H);g.fillStyle=C.ind+'18';g.fillRect(X(-50),0,X(0)-X(-50),H);g.fillStyle=C.ok+'18';g.fillRect(X(0.6),0,W-X(0.6),H);
+  g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(10,Y(0));g.lineTo(W-10,Y(0));g.moveTo(X(0),10);g.lineTo(X(0),H-10);g.stroke();
+  g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();
+  g.moveTo(X(-52),Y(-30));g.lineTo(X(-50.5),Y(-3));g.quadraticCurveTo(X(-50),Y(-0.6),X(-45),Y(-0.6));g.lineTo(X(0),Y(-0.2));
+  for(let p=0;p<=200;p++){const v=p/200*0.85,i=7.03e-9*(Math.exp(v/(1.808*Vt0))-1)*1e3;if(i>30)break;g.lineTo(X(v),Y(i));}g.stroke();
+  g.fillStyle=C.txt;g.font='20px Inter,sans-serif';
+  g.fillText('V_D',W-50,Y(0)-10);g.fillText('I_D',X(0)+8,24);
+  g.fillStyle=C.ok;g.fillText('conducción',X(0.62)+8,60);g.fillStyle=C.ind;g.fillText('inversa (fuga)',X(-40),Y(0)+40);
+  g.fillStyle=C.acc;g.fillText('ruptura',14,60);g.fillText('V_BR',X(-50)-20,Y(0)-12);
+  g.fillStyle=C.soft;g.fillText('0.7 V',X(0.7)-20,Y(0)+28);
+})();
+
+// --- Temperatura
+(function(){
+  const cv=$('cv-tm'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=70,n=1.808;
+  function I(v,T){const vt=Vt0*(T+273.15)/300,Is=7.03e-9*Math.pow(2,(T-25)/10),k=v+0.002*(T-25)*0; return Is*(Math.exp(v/(n*vt))-1);}
+  // calibrado: desplaza la curva -2 mV/°C
+  function Iref(v,T){return 7.03e-9*(Math.exp((v+0.002*(T-25))/(n*Vt0))-1);}
+  const X=v=>m+v/1*(W-m-30),Y=i=>H-m-i/0.02*(H-m-30);
+  function draw(){
+    const T=+$('tm-t').value;$('tm-tv').textContent=T+' °C';
+    const vf=n*Vt0*Math.log(0.01/7.03e-9+1)-0.002*(T-25);
+    $('tm-vf').textContent=vf.toFixed(3)+' V';
+    const is=5e-9*Math.pow(2,(T-25)/10);$('tm-is').textContent=is<1e-6?(is*1e9).toFixed(1)+' nA':(is*1e6).toFixed(2)+' µA';
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let k=1;k<=10;k++){g.beginPath();g.moveTo(X(k/10),30);g.lineTo(X(k/10),Y(0));g.stroke();}
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(1),Y(0));g.moveTo(X(0),Y(0));g.lineTo(X(0),30);g.stroke();
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';for(let k=0;k<=10;k+=2)g.fillText((k/10).toFixed(1),X(k/10)-12,Y(0)+24);
+    [5,10,15,20].forEach(i=>g.fillText(i+' mA',X(0)-62,Y(i/1000)+6));g.fillText('V_D (V)',X(1)-70,Y(0)-10);
+    [[25,C.soft+'99'],[T,C.dep]].forEach(([t,c],q)=>{g.strokeStyle=c;g.lineWidth=q?4:2;g.setLineDash(q?[]:[6,6]);g.beginPath();
+      for(let p=0;p<=400;p++){const v=p/400,i=Iref(v,t);if(i>0.02)break;p?g.lineTo(X(v),Y(i)):g.moveTo(X(v),Y(i));}g.stroke();});g.setLineDash([]);
+    g.strokeStyle=C.ind;g.beginPath();g.moveTo(X(0),Y(0.01));g.lineTo(X(1),Y(0.01));g.stroke();
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(vf),Y(0.01),9,0,7);g.fill();
+    g.fillStyle=C.soft;g.fillText('punteada: 25 °C',X(0.05),50);
+  }
+  $('tm-t').addEventListener('input',draw);draw();
+})();
+
+// --- Rectificadores animados
+(function(){
+  const sv=$('sv-rc'),cv=$('cv-rc'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  let type='b',t=0,run=true;
+  function diode(x1,y1,x2,y2,id){const a=Math.atan2(y2-y1,x2-x1)*180/Math.PI,L=Math.hypot(x2-x1,y2-y1),mx=(x1+x2)/2,my=(y1+y2)/2;
+    return `<g id="${id}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9aa0b4" stroke-width="4"/><g transform="translate(${mx},${my}) rotate(${a})"><path d="M-20 -22 L-20 22 L20 0 Z" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/><line x1="22" y1="-22" x2="22" y2="22" stroke="#e9ebf2" stroke-width="6"/></g><text x="${mx}" y="${my-30}" fill="#9aa0b4" font-size="20" text-anchor="middle">${id.slice(3)}</text></g>`;}
+  const coil=(x,y0,y1)=>{let d=`M${x} ${y0}`;const n=6,h=(y1-y0)/n;for(let k=0;k<n;k++)d+=` a${h/2} ${h/2} 0 0 1 0 ${h}`;return `<path d="${d}" fill="none" stroke="#B392F0" stroke-width="4"/>`;};
+  const W4='stroke="#9aa0b4" stroke-width="4" fill="none"';
+  const RL=(x,y0,y1)=>`<rect x="${x-18}" y="${(y0+y1)/2-45}" width="36" height="90" rx="6" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="${x+26}" y="${(y0+y1)/2+8}" fill="#e9ebf2" font-size="20">R_L</text><path d="M${x} ${y0} V${(y0+y1)/2-45} M${x} ${(y0+y1)/2+45} V${y1}" ${W4}/>`;
+  const S={
+   h:()=>coil(80,150,350)+`<path d="M80 150 V100 H200 M360 100 H520 M520 400 H80 V350" ${W4}/>`+diode(200,100,360,100,'rc-D1')+RL(520,100,400)+`<text x="20" y="260" fill="#B392F0" font-size="20">12 V~</text>`,
+   c:()=>coil(80,100,250)+coil(80,250,400)+`<path d="M80 100 H140 M80 400 H140 M300 100 H360 V400 H300 M360 250 H520 M520 460 H30 V250 H80" ${W4}/>`+diode(140,100,300,100,'rc-D1')+diode(140,400,300,400,'rc-D2')+RL(520,250,460)+`<text x="0" y="180" fill="#B392F0" font-size="20">6 V~</text><text x="0" y="340" fill="#B392F0" font-size="20">6 V~</text>`,
+   b:()=>coil(60,150,350)+`<path d="M60 150 V70 H300 M60 350 V430 H300 M420 250 H540 M180 250 V470 H540" ${W4}/>`+diode(300,70,420,250,'rc-D1')+diode(300,430,420,250,'rc-D2')+diode(180,250,300,430,'rc-D3')+diode(180,250,300,70,'rc-D4')+RL(540,250,470)+`<text x="0" y="260" fill="#B392F0" font-size="20">12 V~</text><text x="430" y="240" fill="#FFD166" font-size="24">+</text><text x="150" y="240" fill="#FFD166" font-size="24">−</text>`};
+  function setType(k){type=k;sv.innerHTML=S[k]();document.querySelectorAll('#rc-t .btn').forEach(b=>b.classList.toggle('sel',b.dataset.t===k));}
+  const Vp=16.97;
+  const out=(v)=>type==='h'?Math.max(0,v-0.7):type==='c'?Math.max(0,Math.abs(v)/2-0.7):Math.max(0,Math.abs(v)-1.4);
+  function on(v){if(type==='h')return v>0.7?['rc-D1']:[];if(type==='c')return v/2>0.7?['rc-D1']:v/2<-0.7?['rc-D2']:[];return v>1.4?['rc-D1','rc-D3']:v<-1.4?['rc-D2','rc-D4']:[];}
+  function frame(){
+    if(run)t=(t+1/60/40)%(2/60);
+    const v=Vp*Math.sin(2*Math.PI*60*t),ons=on(v);
+    sv.querySelectorAll('g[id^=rc-D]').forEach(e=>{const a=ons.includes(e.id);e.querySelectorAll('path,line').forEach(p=>{p.setAttribute('stroke',a?'#06D6A0':(p.tagName==='line'&&p.getAttribute('stroke-width')==='4'?'#9aa0b4':'#e9ebf2'));});});
+    $('rc-msg').textContent=(ons.length?'Conducen: '+ons.map(s=>s.slice(3)).join(' y '):'Ningún diodo conduce')+' · v = '+v.toFixed(1)+' V';
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const m=40,X=s=>m+s/(2/60)*(W-2*m),Y=y=>H/2-y/20*(H/2-30);
+    g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.moveTo(m,Y(0));g.lineTo(W-m,Y(0));g.stroke();
+    g.strokeStyle=C.soft;g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();for(let p=0;p<=400;p++){const s=p/400*(2/60),y=(type==='c'?0.5:1)*Vp*Math.sin(2*Math.PI*60*s);p?g.lineTo(X(s),Y(y)):g.moveTo(X(s),Y(y));}g.stroke();g.setLineDash([]);
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();for(let p=0;p<=400;p++){const s=p/400*(2/60),y=out(Vp*Math.sin(2*Math.PI*60*s));p?g.lineTo(X(s),Y(y)):g.moveTo(X(s),Y(y));}g.stroke();
+    g.strokeStyle=C.ok;g.lineWidth=2;g.beginPath();g.moveTo(X(t),20);g.lineTo(X(t),H-20);g.stroke();
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText('entrada (punteada)',m,24);g.fillStyle=C.dep;g.fillText('salida en R_L',m+200,24);g.fillStyle=C.soft;g.fillText('2 ciclos = 33.3 ms',W-200,H-10);
+    requestAnimationFrame(frame);
+  }
+  document.querySelectorAll('#rc-t .btn').forEach(b=>b.onclick=()=>setType(b.dataset.t));
+  $('rc-p').onclick=()=>{run=!run;$('rc-p').textContent=run?'Pausa':'Seguir';};
+  t=0.004;setType('b');frame();
+})();
+
+// --- Filtro con capacitor
+(function(){
+  const cv=$('cv-fl'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const CS=[47e-6,100e-6,470e-6,1000e-6,2200e-6,4700e-6],RS=[220,470,1000,2200,4700,10000];let type='b';
+  const fC=c=>c*1e6+' µF',fR=r=>r>=1000?r/1000+' kΩ':r+' Ω';
+  function draw(){
+    const Cc=CS[$('fl-c').value],R=RS[$('fl-r').value],Vp=16.97,vp=type==='b'?Vp-1.4:Vp-0.7,f=type==='b'?120:60;
+    $('fl-cv').textContent=fC(Cc);$('fl-rv').textContent=fR(R);
+    const dt=2e-5,N=Math.round(0.1/dt),tr=[];let vc=0;
+    for(let k=0;k<N;k++){const s=k*dt,v=Vp*Math.sin(2*Math.PI*60*s),r=type==='b'?Math.abs(v)-1.4:v-0.7;
+      if(r>vc)vc=r;else vc*=Math.exp(-dt/(R*Cc));tr.push([s,Math.max(0,r),vc]);}
+    const last=tr.slice(-Math.round(1/60/dt));let mx=-1,mn=99;last.forEach(p=>{mx=Math.max(mx,p[2]);mn=Math.min(mn,p[2]);});
+    const avg=last.reduce((a,p)=>a+p[2],0)/last.length;
+    $('fl-s').textContent=(mx-mn).toFixed(3)+' V';$('fl-f').textContent=(vp/(f*R*Cc)).toFixed(3)+' V';$('fl-d').textContent=avg.toFixed(2)+' V';
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const m=50,t0=0.05,X=s=>m+(s-t0)/0.05*(W-m-20),Y=y=>H-40-y/18*(H-80);
+    g.strokeStyle=C.line;g.lineWidth=1;[0,5,10,15].forEach(y=>{g.beginPath();g.moveTo(m,Y(y));g.lineTo(W-20,Y(y));g.stroke();});
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';[0,5,10,15].forEach(y=>g.fillText(y+' V',4,Y(y)+6));
+    const seg=tr.filter(p=>p[0]>=t0);
+    g.strokeStyle=C.soft;g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();seg.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();g.setLineDash([]);
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();seg.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[2])):g.moveTo(X(p[0]),Y(p[2])));g.stroke();
+    g.fillStyle=C.soft;g.fillText('rectificada sin filtro (punteada)',m+10,30);g.fillStyle=C.dep;g.fillText('con capacitor',m+330,30);
+    g.fillStyle=C.soft;g.fillText('50 ms',W-80,H-12);
+  }
+  document.querySelectorAll('#fl-t .btn').forEach(b=>b.onclick=()=>{type=b.dataset.t;document.querySelectorAll('#fl-t .btn').forEach(x=>x.classList.toggle('sel',x===b));draw();});
+  document.querySelector('#fl-t .btn[data-t=b]').classList.add('sel');
+  ['fl-c','fl-r'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+</script>
+</body>
+</html>

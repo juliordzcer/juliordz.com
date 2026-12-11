@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CYD · Semana 8 · Centroides</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.sm li,.sm p{font-size:26px}
+.steps p{font-size:28px}
+select.sel{font:inherit;font-size:22px;background:#14161f;color:#e9ebf2;border:2px solid #2a2e3d;border-radius:10px;padding:6px 10px;flex:1}
+table.tc td,table.tc th{padding:8px 12px;font-size:23px}
+</style>
+</head>
+<body data-chip="Cinética y dinámica · Semana 8">
+<div id="stage">
+
+<!-- tiempo: 8 min · apertura y repaso -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 8 · Unidad 3</div>
+  <h1>El punto donde<br>todo se <span class="dep">equilibra</span></h1>
+  <div class="line"></div>
+  <h3>3.1 Área · 3.3 Momento estático de primer orden · 3.2 Centro de gravedad y centroide</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul class="sm"><li>Área por franjas</li><li>Primer momento $Q$</li><li>Centro de gravedad y centroide</li><li>Figuras compuestas y huecos</li><li>Caso: tu centro de gravedad</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul class="sm"><li><b>P4</b> Centroides: cartulina y plomada (1 h)</li><li>Centro de gravedad del cuerpo con tabla y báscula (1 h)</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo C07</span>
+      <ul class="sm"><li>Centroides de figuras compuestas</li><li>Caso: centro de gravedad del cuerpo</li><li>Exposición por equipos</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso: ya usaste un centroide en la semana 5 <span class="soft" style="font-size:30px">· 4 min</span></h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:29px;line-height:1.8;padding-left:40px">
+        <li>Carga triangular de 0 a 600 N/m en 3 m. ¿Resultante? <span class="reveal" data-a="900 N (el área del triángulo)">ver</span></li>
+        <li>¿Dónde actúa, medido desde el extremo sin carga? <span class="reveal" data-a="A 2 m: en el centroide del triángulo">ver</span></li>
+        <li>Pesas de 2 N y 6 N en los extremos de una regla de 40 cm. ¿Dónde la sostienes? <span class="reveal" data-a="A 30 cm de la de 2 N (ΣM = 0)">ver</span></li>
+      </ol>
+    </div>
+    <div class="col card" style="flex:.8;align-items:center;justify-content:center">
+      <svg viewBox="0 0 520 300" width="520" height="300">
+        <defs><marker id="ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFD166"/></marker></defs>
+        <path d="M60 200 L460 200 L460 60 Z" fill="#B392F033" stroke="#B392F0" stroke-width="3"/>
+        <rect x="50" y="200" width="420" height="18" fill="#9aa0b4"/>
+        <line x1="327" y1="20" x2="327" y2="190" stroke="#FFD166" stroke-width="5" marker-end="url(#ra)"/>
+        <text x="340" y="45" fill="#FFD166" font-size="22">R = área</text>
+        <text x="60" y="250" fill="#9aa0b4" font-size="20">0</text><text x="440" y="250" fill="#9aa0b4" font-size="20">3 m</text>
+        <text x="300" y="250" fill="#FFD166" font-size="20">2 m</text>
+        <text x="380" y="140" fill="#B392F0" font-size="20">600 N/m</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · gancho -->
+<section class="slide">
+  <div class="kicker">Caso biomédico · tu centro de gravedad</div>
+  <h2>El saltador pasa la barra… y su centro de gravedad no</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>En el salto de altura, el cuerpo se arquea sobre la barra.</li>
+        <li class="frag">Su centro de gravedad queda <span class="dep">fuera del cuerpo</span>, bajo la barra.</li>
+        <li class="frag">Así pasa más alto gastando menos energía.</li>
+        <li class="frag">Hoy: ¿cómo se calcula ese punto para una figura o un cuerpo?</li></ul>
+    </div>
+    <div class="col card" style="flex:.9;align-items:center;justify-content:center">
+      <svg viewBox="0 0 560 360" width="560" height="360">
+        <line x1="40" y1="190" x2="520" y2="190" stroke="#EF476F" stroke-width="6"/>
+        <rect x="34" y="190" width="12" height="150" fill="#9aa0b4"/><rect x="514" y="190" width="12" height="150" fill="#9aa0b4"/>
+        <path d="M130 270 Q190 150 280 140 Q370 150 430 270" fill="none" stroke="#4CC9F0" stroke-width="22" stroke-linecap="round"/>
+        <circle cx="440" cy="285" r="22" fill="#4CC9F0"/>
+        <circle cx="280" cy="215" r="11" fill="#FFD166"/><line x1="280" y1="226" x2="280" y2="300" stroke="#FFD166" stroke-width="2" stroke-dasharray="5 5"/><text x="280" y="330" fill="#FFD166" font-size="22" text-anchor="middle">CG bajo la barra</text>
+        <text x="40" y="170" fill="#EF476F" font-size="20">barra</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 17 min · 3.1 área -->
+<section class="slide">
+  <div class="kicker">3.1 Área</div>
+  <h2>El área se arma sumando franjas</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Corta la figura en franjas delgadas de ancho $dx$.</li>
+        <li class="frag">Cada franja es casi un rectángulo: $dA=y\,dx$.</li>
+        <li class="frag">Sumar infinitas franjas es integrar: $A=\int y\,dx$.</li>
+        <li class="frag">Para figuras simples ya hay fórmula; la integral sirve para curvas.</li></ul>
+    </div>
+    <div class="col card" style="flex:.9">
+      <table class="tc"><tr><th>Figura</th><th>Área</th></tr>
+        <tr><td>Rectángulo $b\times h$</td><td>$bh$</td></tr>
+        <tr><td>Triángulo</td><td>$\tfrac12 bh$</td></tr>
+        <tr><td>Círculo</td><td>$\pi r^2$</td></tr>
+        <tr><td>Semicírculo</td><td>$\tfrac12\pi r^2$</td></tr>
+        <tr><td>Cuarto de círculo</td><td>$\tfrac14\pi r^2$</td></tr>
+        <tr><td>Enjuta parabólica $y=h(x/b)^2$</td><td>$\tfrac13 bh$</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.1</div>
+  <h2>Área bajo una parábola, por integración</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>La placa está limitada por $y=3\left(\frac{x}{4}\right)^2$ (m), el eje $x$ y $x=4$ m.</p>
+      <p class="frag">1. Franja vertical: $dA=y\,dx=\frac{3}{16}x^2\,dx$</p>
+      <p class="frag">2. $A=\int_0^4\frac{3}{16}x^2\,dx=\frac{3}{16}\cdot\frac{4^3}{3}$</p>
+      <p class="frag">3. $A=$ <b class="dep">4 m²</b> $=\tfrac13(4)(3)$ ✓</p>
+      <p class="frag soft" style="font-size:24px">Un tercio del rectángulo que la contiene: la tabla lo confirma.</p>
+    </div>
+    <div class="col card" style="flex:.8;align-items:center;justify-content:center">
+      <svg viewBox="0 0 460 340" width="460" height="340">
+        <path d="M60 290 Q260 290 420 50 L420 290 Z" fill="#B392F033" stroke="#B392F0" stroke-width="3"/>
+        <rect x="320" y="173" width="22" height="117" fill="#FFD16655" stroke="#FFD166" stroke-width="2"/>
+        <line x1="40" y1="290" x2="440" y2="290" stroke="#9aa0b4" stroke-width="2"/><line x1="60" y1="310" x2="60" y2="30" stroke="#9aa0b4" stroke-width="2"/>
+        <text x="300" y="325" fill="#FFD166" font-size="20">dx</text><text x="350" y="240" fill="#FFD166" font-size="20">y</text>
+        <text x="410" y="325" fill="#9aa0b4" font-size="20">4</text><text x="30" y="58" fill="#9aa0b4" font-size="20">3</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s-fr">
+  <h2>Muévelo: más franjas, mejor área y mejor centroide</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-fr" width="900" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl"><select id="fr-k" class="sel"></select></div>
+      <div class="ctrl">Franjas <input id="fr-n" type="range" min="1" max="40" value="4"><b id="fr-nv"></b></div>
+      <p style="font-size:24px">Suma: $A\approx$ <b id="fr-a" class="dep"></b></p>
+      <p style="font-size:24px">$\bar x\approx$ <b id="fr-x" class="dep"></b> · $\bar y\approx$ <b id="fr-y" class="dep"></b></p>
+      <p style="font-size:22px" class="ok" id="fr-ex"></p>
+      <p class="soft" style="font-size:20px"><span class="dep">●</span> centroide de las franjas · <span class="ok">○</span> exacto</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 18 min · 3.3 primer momento -->
+<section class="slide">
+  <div class="kicker">3.3 Momento estático de primer orden</div>
+  <h2>El primer momento mide área por distancia</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$Q_x=\int y\,dA\qquad Q_y=\int x\,dA$$</p>
+      <ul class="sm"><li class="frag">$Q_x$: respecto al eje $x$, usa la distancia $y$ (¡se cruzan!).</li>
+        <li class="frag">Unidades: m³, cm³ o mm³.</li>
+        <li class="frag">Puede ser positivo, negativo o cero.</li>
+        <li class="frag">Es la versión «de área» del momento de una fuerza: $M=F\,d$.</li></ul>
+    </div>
+    <div class="col card dep frag" style="flex:.75;justify-content:center">
+      <h3>Lo que ya sabías</h3>
+      <p style="font-size:26px">Pesas en una regla: $\sum x_iW_i$ es el momento total.</p>
+      <p style="font-size:26px">Cambia peso por área: $\sum x_iA_i=Q_y$.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.3 Primer momento y simetría</div>
+  <h2>Respecto a un eje de simetría, $Q=0$</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Cada $dA$ de un lado tiene su gemelo del otro con $-y$.</li>
+        <li class="frag">Se cancelan: $Q_{\text{simetría}}=0$.</li>
+        <li class="frag">El centroide está <b>sobre</b> todo eje de simetría.</li>
+        <li class="frag">Dos ejes de simetría → el centroide está en su cruce.</li></ul>
+    </div>
+    <div class="col card" style="flex:.9">
+      <h3>Rectángulo de 6 × 4 cm con esquina en el origen</h3>
+      <p class="frag" style="font-size:26px">$A=24$ cm², centroide en $(3,\,2)$</p>
+      <p class="frag" style="font-size:26px">$Q_x=A\,\bar y=24(2)=$ <b class="dep">48 cm³</b></p>
+      <p class="frag" style="font-size:26px">$Q_y=A\,\bar x=24(3)=$ <b class="dep">72 cm³</b></p>
+      <p class="frag soft" style="font-size:24px">Respecto a su eje horizontal central: $Q=0$.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.3</div>
+  <h2>Primer momento de un triángulo, por franjas horizontales</h2>
+  <div class="row">
+    <div class="col card" style="flex:.75;align-items:center;justify-content:center">
+      <svg viewBox="0 0 420 340" width="420" height="340">
+        <path d="M60 300 L360 300 L60 40 Z" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/>
+        <rect x="60" y="180" width="160" height="18" fill="#FFD16655" stroke="#FFD166" stroke-width="2"/>
+        <line x1="30" y1="300" x2="400" y2="300" stroke="#9aa0b4" stroke-width="2"/>
+        <text x="225" y="196" fill="#FFD166" font-size="20">6 − y</text><text x="20" y="195" fill="#FFD166" font-size="20">y</text>
+        <text x="200" y="330" fill="#9aa0b4" font-size="20">6 cm</text><text x="20" y="60" fill="#9aa0b4" font-size="20">6</text>
+      </svg>
+    </div>
+    <div class="col steps" style="justify-content:center">
+      <p>Triángulo rectángulo: base 6 cm, altura 6 cm. $Q_x$ respecto a la base.</p>
+      <p class="frag">1. Franja a la altura $y$: ancho $6-y$ → $dA=(6-y)\,dy$</p>
+      <p class="frag">2. $Q_x=\int_0^6 y(6-y)\,dy=108-72=$ <b class="dep">36 cm³</b></p>
+      <p class="frag">3. $\bar y=Q_x/A=36/18=$ <b class="dep">2 cm</b> $=h/3$</p>
+      <p class="frag soft" style="font-size:24px">El centroide del triángulo queda a un tercio de la altura, desde la base.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 3.1 y 3.3</div>
+  <h2>Áreas y primeros momentos</h2>
+  <div class="row">
+    <div class="col card dep"><ul class="sm">
+      <li>Área bajo una curva por integración (parábola y recta).</li>
+      <li>$Q_x$ y $Q_y$ de rectángulos y triángulos respecto a ejes dados.</li>
+      <li>¿Por qué $Q=0$ respecto a un eje de simetría?</li>
+      <li>Comprueba tus áreas con la demo de franjas.</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p style="font-size:27px">Si duplicas la altura de un rectángulo con base en el eje $x$, ¿cuánto crece $Q_x$? ¿Por qué no solo el doble?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 37 min · 3.2 centro de gravedad y centroide; figuras compuestas -->
+<section class="slide">
+  <div class="kicker">3.2 Centro de gravedad</div>
+  <h2>El centro de gravedad es el promedio de los pesos</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\bar x=\frac{\sum x_iW_i}{\sum W_i}$$</p>
+      <ul class="sm"><li class="frag">Es el punto donde puedes «colgar» todo el peso.</li>
+        <li class="frag">Si lo sostienes ahí, $\sum M=0$: no gira.</li>
+        <li class="frag">Con $g$ uniforme coincide con el centro de masa.</li></ul>
+    </div>
+    <div class="col card steps" style="flex:.9">
+      <h3>Charola con tres instrumentos</h3>
+      <p style="font-size:25px">2 N a 10 cm, 5 N a 25 cm y 3 N a 40 cm del borde.</p>
+      <p class="frag">$\sum xW=20+125+120=265$ N·cm</p>
+      <p class="frag">$\bar x=265/10=$ <b class="dep">26.5 cm</b></p>
+      <p class="frag soft" style="font-size:23px">Más cerca del instrumento pesado, como en el balancín.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.2 Centro de gravedad y centroide</div>
+  <h2>Tres nombres, un mismo promedio</h2>
+  <table>
+    <tr><th>Punto</th><th>Promedia</th><th>Fórmula en $x$</th><th>Depende de</th></tr>
+    <tr class="frag"><td class="dep">Centro de gravedad</td><td>pesos</td><td>$\sum xW/\sum W$</td><td>material y $g$</td></tr>
+    <tr class="frag"><td class="ind">Centro de masa</td><td>masas</td><td>$\sum xm/\sum m$</td><td>material</td></tr>
+    <tr class="frag"><td class="vio">Centroide</td><td>áreas</td><td>$Q_y/A=\sum xA/\sum A$</td><td>solo la forma</td></tr>
+  </table>
+  <p class="frag">Placa delgada, de espesor y material uniformes: <b>los tres coinciden</b>. Por eso P4 usa cartulina.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.2 Centroides de figuras simples</div>
+  <h2>La tabla que vas a usar todo el parcial</h2>
+  <svg viewBox="0 0 1420 560" width="1420" height="560">
+    <g font-size="22" fill="#e9ebf2" text-anchor="middle">
+      <rect x="40" y="60" width="240" height="160" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/><circle cx="160" cy="140" r="8" fill="#FFD166"/>
+      <text x="160" y="260">Rectángulo</text><text x="160" y="292" fill="#9aa0b4">x̄ = b/2, ȳ = h/2</text>
+      <path d="M360 220 L600 220 L360 60 Z" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/><circle cx="440" cy="167" r="8" fill="#FFD166"/>
+      <text x="480" y="260">Triángulo</text><text x="480" y="292" fill="#9aa0b4">x̄ = b/3, ȳ = h/3</text>
+      <path d="M680 220 A120 120 0 0 1 920 220 Z" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/><circle cx="800" cy="169" r="8" fill="#FFD166"/>
+      <text x="800" y="260">Semicírculo</text><text x="800" y="292" fill="#9aa0b4">ȳ = 4r/3π</text>
+      <path d="M1000 220 L1000 60 A160 160 0 0 1 1160 220 Z" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/><circle cx="1068" cy="152" r="8" fill="#FFD166"/>
+      <text x="1080" y="260">Cuarto de círculo</text><text x="1080" y="292" fill="#9aa0b4">x̄ = ȳ = 4r/3π</text>
+      <path d="M1220 220 Q1330 220 1390 60 L1390 220 Z" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/><circle cx="1347" cy="196" r="8" fill="#FFD166"/>
+      <text x="1305" y="260">Enjuta parabólica</text><text x="1305" y="292" fill="#9aa0b4">x̄ = 3b/4, ȳ = 3h/10</text>
+    </g>
+    <text x="710" y="380" fill="#9aa0b4" font-size="24" text-anchor="middle">Distancias medidas desde el ángulo recto (triángulo, cuarto de círculo), desde el diámetro (semicírculo)</text>
+    <text x="710" y="420" fill="#9aa0b4" font-size="24" text-anchor="middle">o desde el vértice de la parábola (enjuta). Círculo: en el centro.</text>
+    <text x="710" y="490" fill="#FFD166" font-size="26" text-anchor="middle">4r/3π ≈ 0.424 r</text>
+  </svg>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.2 Figuras compuestas</div>
+  <h2>Divide, tabula y promedia</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:28px;line-height:1.55;padding-left:36px">
+        <li class="frag">Divide en figuras de la tabla; elige ejes.</li>
+        <li class="frag">Para cada parte: $A_i$, $\bar x_i$, $\bar y_i$.</li>
+        <li class="frag">Los huecos entran con <span class="acc">área negativa</span>.</li>
+        <li class="frag">Suma las columnas $A_i\bar x_i$ y $A_i\bar y_i$.</li>
+        <li class="frag">$\bar X=\sum A_i\bar x_i/\sum A_i$, igual para $\bar Y$.</li></ol>
+    </div>
+    <div class="col card dep frag" style="flex:.85;justify-content:center">
+      <table class="tc"><tr><th>Parte</th><th>$A_i$</th><th>$\bar x_i$</th><th>$\bar y_i$</th><th>$A_i\bar x_i$</th><th>$A_i\bar y_i$</th></tr>
+        <tr><td>1</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>hueco</td><td class="acc">−</td><td></td><td></td><td class="acc">−</td><td class="acc">−</td></tr>
+        <tr><td>Σ</td><td class="dep">$\sum A$</td><td></td><td></td><td class="dep">$Q_y$</td><td class="dep">$Q_x$</td></tr></table>
+      <p class="soft" style="font-size:22px">Es la «tabla 1» que le falta al manual de P4.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · figura en L</div>
+  <h2>El centroide de una L queda fuera del material</h2>
+  <div class="row">
+    <div class="col card" style="flex:.7;align-items:center;justify-content:center">
+      <svg viewBox="0 0 380 400" width="380" height="400">
+        <path d="M60 360 L60 60 L108 60 L108 312 L252 312 L252 360 Z" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/>
+        <line x1="108" y1="312" x2="108" y2="360" stroke="#4CC9F0" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <circle cx="84" cy="240" r="6" fill="#B392F0"/><circle cx="180" cy="336" r="6" fill="#B392F0"/>
+        <circle cx="120" cy="276" r="10" fill="#FFD166"/><text x="135" y="270" fill="#FFD166" font-size="20">(2.5, 3.5)</text>
+        <text x="70" y="40" fill="#9aa0b4" font-size="18">2 × 10 cm</text><text x="200" y="300" fill="#9aa0b4" font-size="18">6 × 2</text>
+      </svg>
+    </div>
+    <div class="col">
+      <table class="tc"><tr><th>Parte</th><th>$A_i$</th><th>$\bar x_i$</th><th>$\bar y_i$</th><th>$A_i\bar x_i$</th><th>$A_i\bar y_i$</th></tr>
+        <tr class="frag"><td>Vertical 2×10</td><td>20</td><td>1</td><td>5</td><td>20</td><td>100</td></tr>
+        <tr class="frag"><td>Horizontal 6×2</td><td>12</td><td>5</td><td>1</td><td>60</td><td>12</td></tr>
+        <tr class="frag"><td>Σ</td><td class="dep">32</td><td></td><td></td><td class="dep">80</td><td class="dep">112</td></tr></table>
+      <p class="frag" style="font-size:28px">$\bar X=80/32=$ <b class="dep">2.5 cm</b> · $\bar Y=112/32=$ <b class="dep">3.5 cm</b></p>
+      <p class="frag soft" style="font-size:24px">Como el saltador: el punto de equilibrio no tiene por qué estar sobre el material.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · figura con hueco</div>
+  <h2>Un hueco resta área y empuja el centroide al otro lado</h2>
+  <div class="row">
+    <div class="col card" style="flex:.8;align-items:center;justify-content:center">
+      <svg viewBox="0 0 460 320" width="460" height="320">
+        <rect x="30" y="40" width="400" height="240" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/>
+        <circle cx="310" cy="160" r="60" fill="#14161f" stroke="#EF476F" stroke-width="3"/>
+        <circle cx="219" cy="160" r="9" fill="#FFD166"/><line x1="230" y1="160" x2="280" y2="160" stroke="#9aa0b4" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="30" y="310" fill="#9aa0b4" font-size="18">placa 10 × 6 cm · agujero r = 1.5 cm en (7, 3)</text>
+      </svg>
+    </div>
+    <div class="col">
+      <table class="tc"><tr><th>Parte</th><th>$A_i$ (cm²)</th><th>$\bar x_i$</th><th>$A_i\bar x_i$</th></tr>
+        <tr class="frag"><td>Placa</td><td>60</td><td>5</td><td>300</td></tr>
+        <tr class="frag"><td>Agujero</td><td class="acc">−7.07</td><td>7</td><td class="acc">−49.48</td></tr>
+        <tr class="frag"><td>Σ</td><td class="dep">52.93</td><td></td><td class="dep">250.52</td></tr></table>
+      <p class="frag" style="font-size:28px">$\bar X=250.52/52.93=$ <b class="dep">4.73 cm</b>; $\bar Y=3$ cm (simetría)</p>
+      <p class="frag soft" style="font-size:24px">Se movió 0.27 cm a la izquierda, lejos del agujero.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s-cp">
+  <h2>Muévelo: arma la figura de P4 y mira la tabla</h2>
+  <div class="row">
+    <div class="col" style="flex:1.25"><canvas id="cv-cp" width="700" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px;padding:22px 24px">
+      <div class="ctrl">Triángulo $a$ <input id="cp-a" type="range" min="0" max="16" value="10"><b id="cp-av"></b></div>
+      <div class="ctrl">Hueco $r$ <input id="cp-r" type="range" min="0" max="4" step="0.5" value="3"><b id="cp-rv"></b></div>
+      <div class="ctrl">Hueco $x$ <input id="cp-x" type="range" min="4" max="14" step="0.5" value="6"><b id="cp-xv"></b></div>
+      <table class="tc" id="cp-t" style="font-size:20px"></table>
+      <p style="font-size:24px">Centroide: <b id="cp-c" class="dep"></b></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · sección T</div>
+  <h2>Una viga T: el centroide sube hacia el ala</h2>
+  <div class="row">
+    <div class="col card" style="flex:.7;align-items:center;justify-content:center">
+      <svg viewBox="0 0 380 400" width="380" height="400">
+        <path d="M70 60 L310 60 L310 100 L210 100 L210 340 L170 340 L170 100 L70 100 Z" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/>
+        <line x1="40" y1="340" x2="340" y2="340" stroke="#9aa0b4" stroke-width="2"/>
+        <circle cx="190" cy="174" r="9" fill="#FFD166"/><text x="215" y="180" fill="#FFD166" font-size="20">ȳ = 8.27</text>
+        <text x="80" y="45" fill="#9aa0b4" font-size="18">ala 12 × 2 cm</text><text x="220" y="260" fill="#9aa0b4" font-size="18">alma 2 × 10</text>
+      </svg>
+    </div>
+    <div class="col steps" style="justify-content:center">
+      <p>Alma 2 × 10 cm de pie; ala 12 × 2 cm encima. $\bar y$ desde la base.</p>
+      <p class="frag">Alma: $A=20$, $\bar y=5$ → $100$ cm³</p>
+      <p class="frag">Ala: $A=24$, $\bar y=11$ → $264$ cm³</p>
+      <p class="frag">$\bar Y=\dfrac{364}{44}=$ <b class="dep">8.27 cm</b>; $\bar X$ en el eje de simetría</p>
+      <p class="frag soft" style="font-size:24px">La semana 9 calcularemos su rigidez respecto a este eje.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · rectángulo + semicírculo</div>
+  <h2>Una placa con remate redondo</h2>
+  <div class="row">
+    <div class="col card" style="flex:.6;align-items:center;justify-content:center">
+      <svg viewBox="0 0 320 400" width="320" height="400">
+        <path d="M60 360 L60 200 A100 100 0 0 1 260 200 L260 360 Z" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/>
+        <line x1="60" y1="200" x2="260" y2="200" stroke="#4CC9F0" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <circle cx="160" cy="245" r="9" fill="#FFD166"/><text x="175" y="250" fill="#FFD166" font-size="20">4.61</text>
+        <text x="70" y="385" fill="#9aa0b4" font-size="18">8 cm de ancho, 6 cm de alto</text>
+      </svg>
+    </div>
+    <div class="col steps" style="justify-content:center">
+      <p>Rectángulo 8 × 6 cm con un semicírculo de $r=4$ cm encima. $\bar y$ desde la base.</p>
+      <p class="frag">Rectángulo: $48$ cm², $\bar y=3$ → $144$</p>
+      <p class="frag">Semicírculo: $8\pi=25.13$ cm², $\bar y=6+\frac{4(4)}{3\pi}=7.70$ → $193.5$</p>
+      <p class="frag">$\bar Y=\dfrac{337.5}{73.13}=$ <b class="dep">4.61 cm</b></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 3.2</div>
+  <h2>Figuras compuestas que vas a resolver</h2>
+  <div class="row">
+    <div class="col card dep"><ul class="sm">
+      <li>Letras L, T, U y una placa con agujeros.</li>
+      <li>Rectángulo + triángulo + semicírculo.</li>
+      <li>Centro de gravedad de pesas e instrumentos.</li>
+      <li>Siempre con la tabla $A_i$, $\bar x_i$, $\bar y_i$.</li></ul></div>
+    <div class="col card"><h3>Comprueba</h3>
+      <p style="font-size:26px">Arma tu figura en la demo de P4 y compara la tabla.</p>
+      <p style="font-size:26px" class="soft">El centroide debe quedar sobre los ejes de simetría.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · caso: centro de gravedad del cuerpo -->
+<section class="slide">
+  <div class="kicker">Caso · centro de gravedad del cuerpo</div>
+  <h2>El cuerpo es una figura compuesta de segmentos</h2>
+  <div class="row">
+    <div class="col">
+      <table class="tc"><tr><th>Segmento</th><th>% de la masa</th><th>Su CG, desde el extremo proximal</th></tr>
+        <tr><td>Cabeza y cuello</td><td>8.1</td><td>—</td></tr><tr><td>Tronco</td><td>49.7</td><td>≈ 50 %</td></tr>
+        <tr><td>Brazo</td><td>2.8</td><td>43.6 %</td></tr><tr><td>Antebrazo</td><td>1.6</td><td>43.0 %</td></tr>
+        <tr><td>Mano</td><td>0.6</td><td>50.6 %</td></tr><tr><td>Muslo</td><td>10.0</td><td>43.3 %</td></tr>
+        <tr><td>Pierna</td><td>4.65</td><td>43.3 %</td></tr><tr><td>Pie</td><td>1.45</td><td>50 %</td></tr></table>
+      <p class="soft" style="font-size:20px">Valores medios de tablas antropométricas (Winter, <i>Biomechanics</i>).</p>
+    </div>
+    <div class="col card dep" style="flex:.6;justify-content:center">
+      <p class="frag" style="font-size:26px">Mismo método: $\bar y=\sum m_i\bar y_i/\sum m_i$.</p>
+      <p class="frag" style="font-size:26px">De pie: CG a ≈ <b class="dep">55–58 %</b> de la estatura.</p>
+      <p class="frag" style="font-size:26px">Delante de la vértebra S2, dentro de la pelvis.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s-body">
+  <h2>Muévelo: levanta brazos, piernas o tronco</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-body" width="820" height="580"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">Brazos <input id="bd-a" type="range" min="0" max="180" step="5" value="0"><b id="bd-av"></b></div>
+      <div class="ctrl">Tronco <input id="bd-t" type="range" min="0" max="90" step="5" value="0"><b id="bd-tv"></b></div>
+      <div class="ctrl">Pierna <input id="bd-l" type="range" min="0" max="90" step="5" value="0"><b id="bd-lv"></b></div>
+      <p style="font-size:24px">Altura del CG: <b id="bd-y" class="dep"></b></p>
+      <p style="font-size:24px">Adelante del tobillo: <b id="bd-x" class="ind"></b></p>
+      <p style="font-size:24px" id="bd-s"></p>
+    </div>
+  </div>
+  <p class="soft frag" style="font-size:24px">Pregunta: ¿por qué al levantar una pierna al frente echas el tronco hacia atrás?</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · brazo extendido</div>
+  <h2>¿Dónde está el CG del brazo estirado al frente?</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>Brazo 2.0 kg a 15 cm del hombro; antebrazo 1.2 kg a 40 cm; mano 0.5 kg a 58 cm.</p>
+      <p class="frag">1. $\sum m=3.7$ kg; $\sum m x=30+48+29=107$ kg·cm</p>
+      <p class="frag">2. $\bar x=107/3.7=$ <b class="dep">28.9 cm</b> del hombro</p>
+      <p class="frag">3. Momento del peso en el hombro: $3.7(9.81)(0.289)=$ <b class="dep">10.5 N·m</b></p>
+      <p class="frag soft" style="font-size:24px">Un solo peso en el CG da el mismo momento que los tres segmentos.</p>
+    </div>
+    <div class="col card" style="flex:.8;align-items:center;justify-content:center">
+      <svg viewBox="0 0 500 260" width="500" height="260">
+        <circle cx="50" cy="120" r="16" fill="#9aa0b4"/>
+        <line x1="50" y1="120" x2="230" y2="120" stroke="#4CC9F0" stroke-width="22" stroke-linecap="round"/>
+        <line x1="230" y1="120" x2="380" y2="120" stroke="#06D6A0" stroke-width="16" stroke-linecap="round"/>
+        <line x1="380" y1="120" x2="460" y2="120" stroke="#B392F0" stroke-width="20" stroke-linecap="round"/>
+        <circle cx="215" cy="120" r="10" fill="#FFD166"/><text x="190" y="180" fill="#FFD166" font-size="20">CG 28.9 cm</text>
+        <text x="30" y="80" fill="#9aa0b4" font-size="18">hombro</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 16 min · tu turno y producto -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.65;padding-left:40px">
+    <li>Triángulo de base 9 cm y altura 6 cm. $Q_x$ respecto a la base. <span class="reveal" data-a="54 cm³ (27 cm² × 2 cm)">ver</span></li>
+    <li>Cuarto de círculo de $r=6$ cm. $\bar x=\bar y=$ <span class="reveal" data-a="2.55 cm">ver</span></li>
+    <li>Placa de 20 × 10 cm con un hueco cuadrado de 4 cm centrado en (15, 5). $\bar X$. <span class="reveal" data-a="9.57 cm (área 184 cm²)">ver</span></li>
+    <li>Figura de P4 sin hueco: rectángulo 18 × 12 y triángulo de base 10 a la derecha. Centroide. <span class="reveal" data-a="(11.68, 5.57) cm; A = 276 cm²">ver</span></li>
+    <li>Con la tabla y báscula, una persona de 65 kg sube la lectura 1.9 kg al alzar los brazos (tabla de 2 m). ¿Cuánto subió su CG? <span class="reveal" data-a="5.8 cm (Δx = 2.0 × 1.9 / 65)">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Producto de la semana · exposición</div>
+  <h2>Exposición por equipos: centroides que importan</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Temas (uno por equipo)</h3><ul class="sm">
+      <li>Centro de gravedad y caídas en adultos mayores</li><li>Bastón y andadera: base de apoyo</li><li>Prótesis de pierna: ¿dónde va su CG?</li><li>Centrífuga mal balanceada</li><li>Cargar una charola o una mochila</li></ul></div>
+    <div class="col card dep"><h3>Cada exposición (5 min)</h3><ul class="sm">
+      <li>Un esquema con el CG marcado</li><li>Un cálculo con tabla de áreas o masas</li><li>Una recomendación práctica</li></ul></div>
+  </div>
+</section>
+
+<!-- laboratorio (bloque aparte, 2 h de laboratorio) · P4 + centro de gravedad del cuerpo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P4 Centroides · 2 h</div>
+  <h2>P4 · Centroides de una figura compuesta</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:25px">Determinar <b>experimentalmente</b> el centroide de una figura compuesta (con y sin hueco) por suspensión y compararlo con $\sum A_i\bar x_i/\sum A_i$.</p>
+      <p class="soft" style="font-size:21px">Segunda hora: centro de gravedad del cuerpo con tabla y báscula (demostración).</p></div>
+    <div class="col card"><h3>Material</h3>
+      <p style="font-size:23px">Soporte universal, pinza doble nuez, varilla, pesa de 20 g con 50 cm de hilo (plomada), folder de cartulina, regla, tijeras, alfiler.</p>
+      <p style="font-size:23px">Demostración: tabla de 2 m, báscula de baño, tope de madera, flexómetro.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-hang">
+  <div class="kicker">Concepto para la práctica · método de suspensión</div>
+  <h2>Haz clic en un punto: la figura cuelga y la plomada pasa por el centroide</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-hang" width="860" height="560" style="cursor:pointer"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <label style="font-size:22px;display:flex;gap:10px;align-items:center"><input type="checkbox" id="hg-h" checked style="width:22px;height:22px"> Con hueco (experimento 2)</label>
+      <button class="btn" id="hg-c">Borrar líneas</button>
+      <p style="font-size:22px">Colgada de un punto, $\sum M=0$ solo si el CG queda <b>debajo</b> del alfiler.</p>
+      <p style="font-size:22px">Líneas: <b id="hg-n" class="dep">0</b> · dos bastan, la tercera comprueba.</p>
+      <p style="font-size:22px" id="hg-r"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Montaje · figura sugerida</div>
+  <h2>Rectángulo 18 × 12 cm + triángulo de base 10 cm</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center;justify-content:center">
+      <svg viewBox="0 0 660 400" width="660" height="400">
+        <g stroke="#2a2e3d" stroke-width="1">
+          <line x1="40" y1="340" x2="620" y2="340"/><line x1="40" y1="40" x2="40" y2="340"/></g>
+        <path d="M60 330 L60 114 L384 114 L564 330 Z" fill="#4CC9F022" stroke="#4CC9F0" stroke-width="3"/>
+        <line x1="384" y1="114" x2="384" y2="330" stroke="#4CC9F0" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <circle cx="168" cy="222" r="54" fill="#14161f" stroke="#EF476F" stroke-width="3" stroke-dasharray="8 6"/>
+        <text x="168" y="228" fill="#EF476F" font-size="18" text-anchor="middle">r = 3</text>
+        <circle cx="70" cy="124" r="6" fill="#FFD166"/><circle cx="374" cy="124" r="6" fill="#FFD166"/><circle cx="540" cy="318" r="6" fill="#FFD166"/>
+        <text x="220" y="370" fill="#9aa0b4" font-size="20">18 cm</text><text x="455" y="370" fill="#9aa0b4" font-size="20">10 cm</text>
+        <text x="10" y="230" fill="#9aa0b4" font-size="20">12</text><text x="70" y="100" fill="#FFD166" font-size="18">agujeros de suspensión</text>
+        <text x="110" y="300" fill="#EF476F" font-size="18">hueco en (6, 6)</text>
+      </svg>
+    </div>
+    <div class="col" style="flex:.8">
+      <ul class="sm"><li>Dibuja una cuadrícula de 1 cm antes de recortar.</li>
+        <li class="frag">Origen en la esquina inferior izquierda.</li>
+        <li class="frag">Tres agujeros con alfiler, cerca del borde y lejos entre sí.</li>
+        <li class="frag">Marca la línea de la plomada con lápiz, sin mover la figura.</li>
+        <li class="frag">Experimento 2: recorta el círculo y repite.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados</div>
+  <h2>Tabla 1 de P4 con la figura sugerida</h2>
+  <table class="tc">
+    <tr><th>Parte</th><th>$A_i$ (cm²)</th><th>$\bar x_i$ (cm)</th><th>$\bar y_i$ (cm)</th><th>$A_i\bar x_i$</th><th>$A_i\bar y_i$</th></tr>
+    <tr><td>Rectángulo 18 × 12</td><td>216</td><td>9</td><td>6</td><td>1944</td><td>1296</td></tr>
+    <tr><td>Triángulo base 10, altura 12</td><td>60</td><td>21.33</td><td>4</td><td>1280</td><td>240</td></tr>
+    <tr class="frag"><td class="dep">Experimento 1 (Σ)</td><td class="dep">276</td><td colspan="2" class="dep">$\bar X=11.68$, $\bar Y=5.57$</td><td>3224</td><td>1536</td></tr>
+    <tr class="frag"><td>Hueco r = 3 en (6, 6)</td><td class="acc">−28.27</td><td>6</td><td>6</td><td class="acc">−169.6</td><td class="acc">−169.6</td></tr>
+    <tr class="frag"><td class="dep">Experimento 2 (Σ)</td><td class="dep">247.73</td><td colspan="2" class="dep">$\bar X=12.33$, $\bar Y=5.52$</td><td>3054.4</td><td>1366.4</td></tr>
+  </table>
+  <p class="frag" style="font-size:25px">Diferencia aceptable entre medido y calculado: <b>≤ 3 mm</b>. Si tu figura es otra, llena la misma tabla.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Concepto para la segunda hora · tabla de reacción</div>
+  <h2>Tu centro de gravedad con una tabla y una báscula</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.1;align-items:center;justify-content:center">
+      <svg viewBox="0 0 700 330" width="700" height="330">
+        <defs><marker id="rb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFD166"/></marker>
+          <marker id="rb2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#06D6A0"/></marker></defs>
+        <rect x="60" y="170" width="580" height="16" fill="#9aa0b4"/>
+        <path d="M60 186 L45 220 L75 220 Z" fill="#4CC9F0"/>
+        <rect x="600" y="186" width="80" height="34" rx="6" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="640" y="210" fill="#06D6A0" font-size="18" text-anchor="middle">báscula</text>
+        <rect x="70" y="135" width="500" height="30" rx="15" fill="#4CC9F055"/><circle cx="545" cy="150" r="20" fill="#4CC9F055"/>
+        <line x1="340" y1="40" x2="340" y2="160" stroke="#FFD166" stroke-width="5" marker-end="url(#rb)"/><text x="350" y="60" fill="#FFD166" font-size="20">W (en el CG)</text>
+        <line x1="640" y1="290" x2="640" y2="228" stroke="#06D6A0" stroke-width="5" marker-end="url(#rb2)"/><text x="655" y="285" fill="#06D6A0" font-size="20">R</text>
+        <line x1="60" y1="260" x2="340" y2="260" stroke="#9aa0b4" stroke-width="2"/><text x="180" y="285" fill="#9aa0b4" font-size="20">x</text>
+        <line x1="60" y1="240" x2="640" y2="240" stroke="#2a2e3d" stroke-width="2"/><text x="400" y="232" fill="#9aa0b4" font-size="18">L = 2.00 m</text>
+        <text x="20" y="160" fill="#9aa0b4" font-size="18">pies</text>
+      </svg>
+    </div>
+    <div class="col steps" style="justify-content:center">
+      <p>$\sum M$ en el apoyo de los pies:</p>
+      <p class="frag">$(R-R_0)\,L=W\,x$</p>
+      <p class="frag">$x=\dfrac{(R-R_0)\,L}{W}$</p>
+      <p class="frag soft" style="font-size:23px">$R_0$: lectura con la tabla sola (tara). Si la báscula marca kg, usa masas en lugar de pesos.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Laboratorio · procedimiento</div>
+  <h2>Pasos con tiempos</h2>
+  <ol style="font-size:25px;line-height:1.45;padding-left:40px">
+    <li><b>Briefing (10 min)</b>: quiz de centroide y simetría; demo de suspensión.</li>
+    <li><b>Figura (15 min)</b>: cuadrícula, recorte y tres agujeros; tabla 1 calculada.</li>
+    <li><b>Experimento 1 (15 min)</b>: cuelga de 3 puntos, marca líneas, lee $(\bar X,\bar Y)$.</li>
+    <li><b>Experimento 2 (15 min)</b>: recorta el hueco, repite; compara con la tabla.</li>
+    <li><b>CG del cuerpo (45 min)</b>: tara $R_0$; un voluntario por equipo acostado, brazos abajo y arriba; 3 lecturas.</li>
+    <li><b>Debriefing (20 min)</b>: medido vs calculado; % de la estatura de cada voluntario.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Qué medir · CG del cuerpo</div>
+  <h2>Resultados esperados con la tabla de 2 m</h2>
+  <div class="row">
+    <div class="col">
+      <table class="tc"><tr><th>Dato</th><th>Ejemplo</th></tr>
+        <tr><td>Tara $R_0$ (tabla sola)</td><td>5.0 kg</td></tr>
+        <tr><td>Persona: masa / estatura</td><td>65 kg / 1.70 m</td></tr>
+        <tr><td>Lectura, brazos a los lados</td><td>35.9 kg</td></tr>
+        <tr class="frag"><td>$x=(35.9-5.0)(2.00)/65$</td><td class="dep">0.951 m</td></tr>
+        <tr class="frag"><td>% de la estatura</td><td class="dep">55.9 %</td></tr>
+        <tr class="frag"><td>Brazos sobre la cabeza</td><td class="dep">≈ +1.9 kg → +5.8 cm</td></tr></table>
+    </div>
+    <div class="col card dep" style="flex:.7;justify-content:center">
+      <ul class="sm"><li>Esperado: 54–58 % de la estatura.</li><li>Mujeres: algo más bajo (pelvis más ancha).</li><li>La demo de segmentos predice 5.8 cm al alzar los brazos.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Laboratorio · antes de entregar</div>
+  <h2>Errores comunes, seguridad, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores y seguridad</h3><ul class="sm">
+      <li>Alfiler apretado: la figura no gira libre.</li><li>Plomada tocando la cartulina.</li><li>Hueco fuera de lugar: mide su centro.</li><li>Tabla: el voluntario sube y baja con ayuda; apoyos firmes.</li></ul></div>
+    <div class="col card ind"><h3>Simulación</h3><ul class="sm">
+      <li>Demo de suspensión: compara tus líneas.</li><li>Demo de P4: tu figura y tu tabla.</li><li>Demo de segmentos: predice el CG del voluntario.</li></ul></div>
+    <div class="col card dep"><h3>Reto y entregable</h3><ul class="sm">
+      <li>Reto: segundo hueco de r = 3 con centro en $y=6$: ¿en qué $x$ queda $\bar X=12.0$ cm? ($x=14.9$ cm)</li>
+      <li>Entrega: tabla 1, foto de las líneas, error en mm y CG del cuerpo en %.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Área por franjas: $A=\int y\,dx$.</li>
+    <li class="frag">Primer momento: $Q_x=\int y\,dA=A\bar y$; vale cero en un eje de simetría.</li>
+    <li class="frag">Figuras compuestas: tabla $A_i$, $\bar x_i$, $\bar y_i$; huecos con signo menos.</li>
+    <li class="frag">El cuerpo de pie tiene su CG a ≈ 56 % de su estatura.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:16px"><p><b>Próxima semana:</b> segundo momento de área: por qué los huesos largos son tubos. Lab: N3 Rigidez con reglas y tubos.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);const D=Math.PI/180;
+
+// --- Franjas: área y centroide por suma
+(function(){
+  const cv=$('cv-fr'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const K={
+    'Enjuta parabólica y = 3(x/4)²':{b:4,h:3,f:x=>3*(x/4)**2,A:4,x:3,y:0.9},
+    'Triángulo y = 3x/4':{b:4,h:3,f:x=>3*x/4,A:6,x:8/3,y:1},
+    'Cuarto de círculo r = 3':{b:3,h:3,f:x=>Math.sqrt(Math.max(0,9-x*x)),A:9*Math.PI/4,x:4/Math.PI,y:4/Math.PI}};
+  const sel=$('fr-k');Object.keys(K).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;sel.appendChild(o);});
+  function draw(){
+    const k=K[sel.value],n=+$('fr-n').value,dx=k.b/n,s=Math.min((W-140)/k.b,(H-120)/k.h),X=x=>80+x*s,Y=y=>H-60-y*s;
+    let A=0,Qy=0,Qx=0;
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(k.h)-20);g.lineTo(X(0),Y(0));g.lineTo(X(k.b)+30,Y(0));g.stroke();
+    for(let i=0;i<n;i++){const xm=(i+.5)*dx,y=k.f(xm),a=y*dx;A+=a;Qy+=xm*a;Qx+=y/2*a;
+      g.fillStyle=C.vio+'44';g.strokeStyle=C.vio;g.lineWidth=1.5;g.fillRect(X(i*dx),Y(y),dx*s,y*s);g.strokeRect(X(i*dx),Y(y),dx*s,y*s);
+      if(n<=20){g.fillStyle=C.vio;g.beginPath();g.arc(X(xm),Y(y/2),4,0,7);g.fill();}}
+    g.strokeStyle=C.ind;g.lineWidth=4;g.beginPath();for(let p=0;p<=200;p++){const x=k.b*p/200;p?g.lineTo(X(x),Y(k.f(x))):g.moveTo(X(x),Y(k.f(x)));}g.stroke();
+    const xb=Qy/A,yb=Qx/A;
+    g.strokeStyle=C.ok;g.lineWidth=3;g.beginPath();g.arc(X(k.x),Y(k.y),16,0,7);g.stroke();
+    g.fillStyle=C.dep;g.beginPath();g.arc(X(xb),Y(yb),9,0,7);g.fill();
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText('x (m)',X(k.b)-10,Y(0)+34);g.fillText('y (m)',X(0)-60,Y(k.h)-10);
+    $('fr-nv').textContent=n;$('fr-a').textContent=A.toFixed(3)+' m²';$('fr-x').textContent=xb.toFixed(3);$('fr-y').textContent=yb.toFixed(3);
+    $('fr-ex').textContent='Exacto: A = '+k.A.toFixed(3)+' · x̄ = '+k.x.toFixed(3)+' · ȳ = '+k.y.toFixed(3);
+  }
+  $('fr-n').addEventListener('input',draw);sel.addEventListener('change',draw);draw();
+})();
+
+// --- Figura compuesta de P4 (rectángulo 18×12 + triángulo + hueco)
+function p4parts(a,r,hx){const P=[['Rectángulo',216,9,6]];if(a>0)P.push(['Triángulo',6*a,18+a/3,4]);if(r>0)P.push(['Hueco',-Math.PI*r*r,hx,6]);
+  const A=P.reduce((s,p)=>s+p[1],0),X=P.reduce((s,p)=>s+p[1]*p[2],0)/A,Y=P.reduce((s,p)=>s+p[1]*p[3],0)/A;return {P,A,X,Y};}
+function p4draw(g,tr,a,r,hx,grid){
+  const poly=[[0,0],[18+a,0],[18,12],[0,12]];
+  g.beginPath();poly.forEach(([u,v],k)=>{const [x,y]=tr(u,v);k?g.lineTo(x,y):g.moveTo(x,y);});g.closePath();
+  if(r>0){const [cx,cy]=tr(hx,6),[ex,ey]=tr(hx+r,6);const R=Math.hypot(ex-cx,ey-cy);g.moveTo(cx+R,cy);g.arc(cx,cy,R,0,2*Math.PI,true);}
+  g.fillStyle='#4CC9F033';g.fill('evenodd');g.strokeStyle=C.ind;g.lineWidth=3;g.stroke();
+  if(grid){g.save();g.clip('evenodd');g.strokeStyle='#4CC9F022';g.lineWidth=1;for(let u=0;u<=28;u++){const [x1,y1]=tr(u,0),[x2,y2]=tr(u,12);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+    for(let v=0;v<=12;v++){const [x1,y1]=tr(0,v),[x2,y2]=tr(28,v);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}g.restore();}
+}
+(function(){
+  const cv=$('cv-cp'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function draw(){
+    const a=+$('cp-a').value,r=+$('cp-r').value;let hx=+$('cp-x').value;hx=Math.max(r,Math.min(18-r,hx));
+    $('cp-av').textContent=a+' cm';$('cp-rv').textContent=r+' cm';$('cp-xv').textContent=hx+' cm';
+    const s=Math.min((W-80)/34,(H-120)/12),tr=(u,v)=>[40+u*s,H/2+6*s-v*s];
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    const [ox,oy]=tr(0,0);g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.moveTo(ox-10,oy);g.lineTo(W-20,oy);g.moveTo(ox,oy+10);g.lineTo(ox,oy-12*s-30);g.stroke();
+    p4draw(g,tr,a,r,hx,true);
+    const {P,A,X,Y}=p4parts(a,r,hx);
+    P.forEach(p=>{const [x,y]=tr(p[2],p[3]);g.fillStyle=p[1]<0?C.acc:C.vio;g.beginPath();g.arc(x,y,6,0,7);g.fill();});
+    const [cx,cy]=tr(X,Y);g.strokeStyle=C.dep;g.lineWidth=2;g.beginPath();g.moveTo(cx-24,cy);g.lineTo(cx+24,cy);g.moveTo(cx,cy-24);g.lineTo(cx,cy+24);g.stroke();
+    g.fillStyle=C.dep;g.beginPath();g.arc(cx,cy,9,0,7);g.fill();
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText('cuadrícula de 1 cm',ox,oy+34);
+    $('cp-t').innerHTML='<tr><th>Parte</th><th>A</th><th>x̄</th><th>ȳ</th></tr>'+P.map(p=>`<tr><td>${p[0]}</td><td class="${p[1]<0?'acc':''}">${p[1].toFixed(1)}</td><td>${p[2].toFixed(2)}</td><td>${p[3].toFixed(2)}</td></tr>`).join('')+`<tr><td>Σ</td><td class="dep">${A.toFixed(1)}</td><td></td><td></td></tr>`;
+    $('cp-c').textContent='('+X.toFixed(2)+', '+Y.toFixed(2)+') cm';
+  }
+  ['cp-a','cp-r','cp-x'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Centro de gravedad del cuerpo por segmentos
+function bodyModel(arm,trunk,leg,Hh){
+  const hip=[0,0.530*Hh],rot=(p,c,a)=>{a*=D;const dx=p[0]-c[0],dy=p[1]-c[1];return [c[0]+dx*Math.cos(a)+dy*Math.sin(a),c[1]-dx*Math.sin(a)+dy*Math.cos(a)];};
+  const sh=rot([0,0.818*Hh],hip,trunk),top=rot([0,Hh],hip,trunk);
+  const dir=a=>[Math.sin(a*D),-Math.cos(a*D)],add=(p,d,L)=>[p[0]+d[0]*L,p[1]+d[1]*L],P=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+  const da=dir(arm+trunk),el=add(sh,da,0.186*Hh),wr=add(el,da,0.146*Hh),fi=add(wr,da,0.108*Hh);
+  const legs=[0,leg].map(a=>{const d=dir(a),kn=add(hip,d,0.245*Hh),an=add(kn,d,0.246*Hh);return {kn,an};});
+  const S=[[0.081,P(sh,top,0.5)],[0.497,P(hip,sh,0.5)]];
+  for(let k=0;k<2;k++)S.push([0.028,P(sh,el,0.436)],[0.016,P(el,wr,0.430)],[0.006,P(wr,fi,0.506)]);
+  legs.forEach(l=>S.push([0.100,P(hip,l.kn,0.433)],[0.0465,P(l.kn,l.an,0.433)],[0.0145,[l.an[0]+0.03,l.an[1]-0.0195*Hh]]));
+  const M=S.reduce((s,q)=>s+q[0],0);return {x:S.reduce((s,q)=>s+q[0]*q[1][0],0)/M,y:S.reduce((s,q)=>s+q[0]*q[1][1],0)/M,hip,sh,top,el,wr,fi,legs};
+}
+(function(){
+  const cv=$('cv-body'),g=cv.getContext('2d'),W=cv.width,H=cv.height,Hh=1.70,s=290,X=x=>W*0.42+x*s,Y=y=>H-40-y*s;
+  function seg(a,b,col,w){g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(X(a[0]),Y(a[1]));g.lineTo(X(b[0]),Y(b[1]));g.stroke();}
+  function draw(){
+    const a=+$('bd-a').value,t=+$('bd-t').value,l=+$('bd-l').value,m=bodyModel(a,t,l,Hh);
+    $('bd-av').textContent=a+'°';$('bd-tv').textContent=t+'°';$('bd-lv').textContent=l+'°';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    g.fillStyle=C.line;g.fillRect(0,Y(0),W,40);
+    g.fillStyle=C.ok+'55';g.fillRect(X(-0.05),Y(0)-6,(0.26)*s,6);
+    m.legs.forEach((q,k)=>{const c=k?C.vio:C.soft;seg(m.hip,q.kn,c,16);seg(q.kn,q.an,c,13);seg(q.an,[q.an[0]+0.16,q.an[1]-0.06],c,9);});
+    seg(m.hip,m.sh,C.ind,30);
+    const hc=[m.sh[0]+(m.top[0]-m.sh[0])*0.6,m.sh[1]+(m.top[1]-m.sh[1])*0.6];g.fillStyle=C.ind;g.beginPath();g.arc(X(hc[0]),Y(hc[1]),26,0,7);g.fill();
+    seg(m.sh,m.el,C.ok,12);seg(m.el,m.wr,C.ok,10);seg(m.wr,m.fi,C.ok,8);
+    const ins=m.x>=-0.05&&m.x<=0.21;
+    g.setLineDash([8,8]);g.strokeStyle=ins?C.ok:C.acc;g.lineWidth=2;g.beginPath();g.moveTo(X(m.x),Y(m.y));g.lineTo(X(m.x),Y(0));g.stroke();g.setLineDash([]);
+    g.fillStyle=C.dep;g.beginPath();g.arc(X(m.x),Y(m.y),12,0,7);g.fill();g.strokeStyle=C.bg;g.lineWidth=3;g.beginPath();g.moveTo(X(m.x)-12,Y(m.y));g.lineTo(X(m.x)+12,Y(m.y));g.moveTo(X(m.x),Y(m.y)-12);g.lineTo(X(m.x),Y(m.y)+12);g.stroke();
+    g.fillStyle=C.dep;g.font='20px Inter,sans-serif';g.fillText('CG',X(m.x)+18,Y(m.y)-12);
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText('base de apoyo (pie)',X(-0.05),Y(0)+28);
+    $('bd-y').textContent=(m.y*100).toFixed(1)+' cm ('+(m.y/Hh*100).toFixed(1)+' %)';$('bd-x').textContent=(m.x*100).toFixed(1)+' cm';
+    $('bd-s').innerHTML=ins?'<span class="ok">CG sobre el pie: estable</span>':'<span class="acc">CG fuera del pie: te caes o mueves la cadera</span>';
+  }
+  ['bd-a','bd-t','bd-l'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Suspensión de la figura de P4
+(function(){
+  const cv=$('cv-hang'),g=cv.getContext('2d'),W=cv.width,H=cv.height,s=15,pin=[W/2,70];
+  let p=[0.5,11.5],th=0,om=0,lines=[],tgt=0,run=null;
+  const a=10,r=3,hx=6;
+  const geo=()=>p4parts(a,$('hg-h').checked?r:0,hx);
+  const tr=(u,v)=>{const du=(u-p[0])*s,dv=(v-p[1])*s,c=Math.cos(th),sn=Math.sin(th);return [pin[0]+du*c-dv*sn,pin[1]-(du*sn+dv*c)];};
+  const inv=(x,y)=>{const du=(x-pin[0]),dv=-(y-pin[1]),c=Math.cos(-th),sn=Math.sin(-th);return [p[0]+(du*c-dv*sn)/s,p[1]+(du*sn+dv*c)/s];};
+  function eq(){const {X,Y}=geo();return -Math.PI/2-Math.atan2(Y-p[1],X-p[0]);}
+  function draw(){
+    const hole=$('hg-h').checked;g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    g.fillStyle=C.soft;g.fillRect(pin[0]-120,pin[1]-40,240,10);
+    p4draw(g,tr,a,hole?r:0,hx,true);
+    lines.forEach(L=>{const d=[L.c[0]-L.p[0],L.c[1]-L.p[1]],n=Math.hypot(...d);const A=tr(L.p[0]-d[0]/n*4,L.p[1]-d[1]/n*4),B=tr(L.p[0]+d[0]/n*40,L.p[1]+d[1]/n*40);
+      g.strokeStyle=C.vio;g.lineWidth=2;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke();});
+    g.strokeStyle=C.dep;g.lineWidth=2;g.beginPath();g.moveTo(pin[0],pin[1]);g.lineTo(pin[0],H-40);g.stroke();
+    g.fillStyle=C.dep;g.beginPath();g.arc(pin[0],H-40,10,0,7);g.fill();
+    g.fillStyle=C.txt;g.beginPath();g.arc(pin[0],pin[1],7,0,7);g.fill();
+    if(lines.length>=2){const {X,Y}=geo();const [cx,cy]=tr(X,Y);g.strokeStyle=C.ok;g.lineWidth=3;g.beginPath();g.arc(cx,cy,12,0,7);g.stroke();}
+    $('hg-n').textContent=lines.length;
+  }
+  let fr=0;
+  function step(){const k=0.0025,c=0.12;om+=-k*Math.sin(th-tgt)*60-c*om;th+=om;fr++;draw();
+    if(fr>150||(Math.abs(om)<5e-4&&Math.abs(Math.sin(th-tgt))<5e-3)){th=tgt;draw();run=null;const {X,Y}=geo();lines.push({p:p.slice(),c:[X,Y]});draw();
+      $('hg-r').innerHTML=lines.length>=2?'Cruce = centroide: <b class="dep">('+X.toFixed(2)+', '+Y.toFixed(2)+') cm</b>':'Cuelga de otro punto.';return;}
+    run=requestAnimationFrame(step);}
+  function hangAt(u,v){
+    u=Math.max(0.3,Math.min(18+a-0.3,u));v=Math.max(0.3,Math.min(11.7,v));
+    if(u>18&&v>12*(18+a-u)/a-0.3)v=Math.max(0.3,12*(18+a-u)/a-0.3);
+    p=[u,v];tgt=eq();om=0;if(run)cancelAnimationFrame(run);
+    th=tgt+0.9*(Math.random()<.5?1:-1);fr=0;run=requestAnimationFrame(step);
+  }
+  cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height;const [u,v]=inv(x,y);hangAt(u,v);});
+  $('hg-c').onclick=()=>{lines=[];$('hg-r').textContent='';draw();};
+  $('hg-h').addEventListener('change',()=>{lines=[];$('hg-r').textContent='';tgt=eq();th=tgt;draw();});
+  tgt=eq();th=tgt;draw();
+  document.getElementById('s-hang').addEventListener('enter',()=>{if(!lines.length){th=tgt;draw();}});
+})();
+</script>
+</body>
+</html>

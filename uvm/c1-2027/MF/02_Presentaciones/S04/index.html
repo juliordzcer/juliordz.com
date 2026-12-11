@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 4 · Redundancia, control y jerarquía</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:20px;line-height:1.42;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
+.ctrl label{display:flex;align-items:center;gap:10px;font-size:24px}
+.ctrl input[type=checkbox]{width:26px;height:26px;accent-color:#4CC9F0}
+.ilus{display:inline-block;font-size:19px;font-weight:700;color:#B392F0;border:2px solid #B392F0;border-radius:999px;padding:1px 12px;margin-left:12px;letter-spacing:0;text-transform:none;vertical-align:middle;line-height:1.3}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 4">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 4 · Unidad 1</div>
+  <h1>Tres guardianes para<br>una sola <span class="acc">presión</span></h1>
+  <div class="line"></div>
+  <h3>1.4 Redundancia · 1.5 Control en sistemas fisiológicos · 1.6 Jerarquía</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Redundancia: varios lazos, una variable</li><li>Control neural, hormonal y enzimático</li><li>Michaelis–Menten y ejes hormonales</li><li>Jerarquía de niveles y de tiempos</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>P4</b> Hemorragia: barorreflejo, renina–angiotensina y riñón</li><li>Knock-out de cada lazo</li><li>Exposición + mapa mental</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Clasificar 6 lazos por constante de tiempo y nivel</li><li>Fiabilidad con redundancia</li><li>Michaelis–Menten</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana</div>
+  <h2>Don Ramón perdió un litro de sangre</h2>
+  <div class="row">
+    <div class="col card acc">
+      <p>Fractura de fémur: pierde ~1 L (20 % de su volumen).</p>
+      <ul><li class="frag">En segundos: taquicardia y vasoconstricción.</li><li class="frag">En minutos: sube la renina, retiene sal.</li><li class="frag">En horas: el riñón casi no orina; tiene sed.</li></ul>
+    </div>
+    <div class="col card ind frag">
+      <h3>Las preguntas</h3>
+      <ul><li>¿Por qué tres mecanismos para lo mismo?</li><li>Si uno falla (neuropatía diabética), ¿cuándo transfundir?</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">1.4 Redundancia</div>
+  <h2>Varios lazos cuidan la misma variable</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Si un lazo falla, otro <b>toma su lugar</b>.</li>
+        <li class="frag">Cuesta energía, pero da <b class="ok">robustez</b>.</li>
+        <li class="frag">Los lazos suelen diferir en <b>velocidad</b> y <b>fuerza</b>.</li>
+        <li class="frag">Un modelo con un solo lazo <b class="acc">exagera</b> el daño de una falla.</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Contra la hipoglucemia</h3>
+      <table style="font-size:24px"><tr><th>Hormona</th><th>Actúa en</th></tr>
+        <tr><td>Glucagón</td><td>minutos</td></tr><tr><td>Adrenalina</td><td>minutos</td></tr>
+        <tr><td>Cortisol</td><td>horas</td></tr><tr><td>Hormona de crecimiento</td><td>horas</td></tr></table>
+      <p class="soft" style="font-size:21px">Cuatro vías redundantes para subir la glucosa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · redundancia</div>
+  <h2>¿Qué tan seguro es tener tres lazos?</h2>
+  <p class="soft">Cada lazo falla, de forma independiente, con probabilidad $p=0.1$.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> Un solo lazo: falla el control con <b class="acc">10 %</b>.</p>
+      <p class="frag"><b>2.</b> Tres lazos: fallan todos con $p^3=0.1^3=$ <b class="dep">0.001</b></p>
+      <p class="frag"><b>3.</b> Funciona al menos uno: $1-0.001=$ <b class="ok">99.9 %</b></p>
+    </div>
+    <div class="col card acc frag">
+      <h3>Cuidado: no siempre son independientes</h3>
+      <p style="font-size:26px">La diabetes daña a la vez nervios (barorreflejo) y riñón. Las fallas <b>se correlacionan</b> y la redundancia protege menos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">1.5 Control en sistemas fisiológicos</div>
+  <h2>Tres canales de control, tres velocidades</h2>
+  <table>
+    <tr><th>Canal</th><th>Mensajero</th><th>Velocidad</th><th>Alcance</th></tr>
+    <tr class="frag"><td class="ind"><b>Neural</b></td><td>potenciales de acción</td><td>ms – s</td><td>puntual, órgano por órgano</td></tr>
+    <tr class="frag"><td class="vio"><b>Hormonal</b></td><td>sangre</td><td>min – h</td><td>todo el cuerpo</td></tr>
+    <tr class="frag"><td class="ok"><b>Enzimático / local</b></td><td>concentraciones</td><td>s – min</td><td>dentro de la célula o el tejido</td></tr>
+  </table>
+  <p class="frag">Elementos comunes: <b>punto de ajuste</b>, sensor, controlador, efector y <b>retroalimentación</b>.</p>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">1.5 Control enzimático</div>
+  <h2>Una enzima se satura: Michaelis–Menten</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$v=\frac{V_{max}\,S}{K_m+S}$$</p>
+      <ul><li class="frag">$S\ll K_m$: $v\approx (V_{max}/K_m)\,S$ → <b>lineal</b></li>
+        <li class="frag">$S=K_m$: $v=V_{max}/2$</li>
+        <li class="frag">$S\gg K_m$: $v\to V_{max}$ → <b class="acc">saturada</b></li>
+        <li class="frag">Inhibidor competitivo: <b>sube $K_m$</b>, no cambia $V_{max}$</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>$V_{max}=100$ μmol/min, $K_m=5$ mM</h3>
+      <table style="font-size:24px"><tr><th>$S$ (mM)</th><th>$v$</th></tr>
+        <tr><td>1</td><td>16.7</td></tr><tr><td>5</td><td>50.0</td></tr><tr><td>20</td><td>80.0</td></tr><tr><td>5, con inhibidor ($K_m$=10)</td><td>33.3</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 9 min -->
+<section class="slide" id="s-mm">
+  <h2>Muévelo: de lineal a saturada</h2>
+  <div class="row">
+    <div class="col card" style="flex:2;align-items:center"><canvas id="cv-mm" width="960" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$S$ <input id="mm-s" type="range" min="0" max="50" step="0.5" value="5"><b id="mm-sv"></b></div>
+      <div class="ctrl">$K_m$ <input id="mm-k" type="range" min="1" max="20" step="0.5" value="5"><b id="mm-kv"></b></div>
+      <div class="ctrl">$V_{max}$ <input id="mm-v" type="range" min="20" max="150" step="5" value="100"><b id="mm-vv"></b></div>
+      <p style="font-size:24px">$v$ = <b class="dep" id="mm-out"></b><br>% de $V_{max}$: <b class="ok" id="mm-pct"></b></p>
+      <p class="soft" style="font-size:20px">La recta gris es la aproximación lineal $(V_{max}/K_m)S$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">1.5 Control hormonal</div>
+  <h2>Un eje hormonal se frena con su propio producto</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="25" text-anchor="middle" fill="#e9ebf2">
+      <rect x="40" y="110" width="250" height="100" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="165" y="158">Hipotálamo</text><text x="165" y="190" font-size="19" fill="#9aa0b4">CRH</text>
+      <line x1="290" y1="160" x2="420" y2="160" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <rect x="425" y="110" width="250" height="100" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="550" y="158">Hipófisis</text><text x="550" y="190" font-size="19" fill="#9aa0b4">ACTH</text>
+      <line x1="675" y1="160" x2="805" y2="160" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <rect x="810" y="110" width="250" height="100" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="935" y="158">Suprarrenal</text><text x="935" y="190" font-size="19" fill="#9aa0b4">cortisol</text>
+      <line x1="1060" y1="160" x2="1190" y2="160" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><text x="1290" y="150">tejidos</text><text x="1290" y="180" font-size="19" fill="#9aa0b4">glucosa ↑, inflamación ↓</text>
+      <g class="frag"><path d="M935 210 V280 H550 V214" fill="none" stroke="#EF476F" stroke-width="3" marker-end="url(#ar)"/><path d="M935 280 V300 H165 V214" fill="none" stroke="#EF476F" stroke-width="3" marker-end="url(#ar)"/>
+      <text x="745" y="268" font-size="21" fill="#EF476F">− cortisol frena ACTH y CRH</text></g>
+      <text x="165" y="70" font-size="21" fill="#9aa0b4" class="frag">estrés, ritmo circadiano →</text>
+    </g>
+  </svg>
+  <p class="frag">Mismo patrón en tiroides (TRH → TSH → T₄) y gónadas. Lo modelaremos en la P9.</p>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">1.6 Jerarquía</div>
+  <h2>La jerarquía ordena niveles y tiempos</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag"><b class="ind">Nivel alto</b> (SNC, hipotálamo): fija el punto de ajuste.</li>
+        <li class="frag"><b class="vio">Nivel medio</b> (hormonas): coordina órganos.</li>
+        <li class="frag"><b class="ok">Nivel local</b> (autorregulación): ejecuta sin preguntar.</li>
+        <li class="frag">Las constantes de tiempo están <b>separadas</b>: se pueden estudiar por partes.</li></ul>
+    </div>
+    <div class="col card"><svg viewBox="0 0 600 380" width="600" height="380">
+      <g font-size="18" fill="#e9ebf2">
+        <line x1="40" y1="320" x2="580" y2="320" stroke="#9aa0b4" stroke-width="2"/>
+        <g fill="#9aa0b4" font-size="17" text-anchor="middle"><text x="60" y="348">1 s</text><text x="180" y="348">1 min</text><text x="300" y="348">1 h</text><text x="420" y="348">1 día</text><text x="540" y="348">1 sem</text></g>
+        <rect x="50" y="40" width="150" height="50" rx="10" fill="#4CC9F0" opacity=".85"/><text x="60" y="72" fill="#14161f">barorreflejo</text>
+        <rect x="150" y="110" width="230" height="50" rx="10" fill="#B392F0" opacity=".85"/><text x="165" y="142" fill="#14161f">renina–angiotensina</text>
+        <rect x="300" y="180" width="250" height="50" rx="10" fill="#06D6A0" opacity=".85"/><text x="315" y="212" fill="#14161f">riñón: volumen</text>
+        <rect x="40" y="250" width="180" height="50" rx="10" fill="#FFD166" opacity=".85"/><text x="50" y="282" fill="#14161f">autorregulación</text>
+      </g></svg>
+      <p class="soft" style="font-size:20px">Eje logarítmico de tiempo.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 9 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · hemorragia en estado cuasi estable<span class="ilus">valores ilustrativos</span></div>
+  <h2>¿Cuánto recuperan el barorreflejo y la renina?</h2>
+  <p class="soft" style="font-size:25px">Sin control, perder 1 L baja la PAM de 93 a 43 mmHg (déficit 50). Aporte: baro $2d$ (máx. 25), renina $3d$ (máx. 20), con $d=93-P$.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> Solo baro: $d=50-2d$ → $2d=33$ &gt; 25, satura.</p>
+      <p class="frag">$P=43+25=$ <b class="dep">68 mmHg</b> (al minuto)</p>
+      <p class="frag"><b>2.</b> + renina: prueba renina saturada: $d=50-2d-20$ → $d=10$</p>
+    </div>
+    <div class="col">
+      <p class="frag">Revisa: baro $2\cdot10=20$ ≤ 25 ✓; renina $3\cdot10=30$ &gt; 20 ✓ saturada.</p>
+      <p class="frag">$P=93-10=$ <b class="dep">83 mmHg</b> (en ~1 h)</p>
+      <p class="frag ok"><b>3.</b> El riñón (integral) borra los 10 mmHg restantes en ~1 día.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 11 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>Dos lazos independientes que fallan con $p=0.2$. ¿Probabilidad de que funcione al menos uno? <span class="reveal" data-a="1 − 0.2² = 0.96">ver</span></li>
+    <li>Enzima con $V_{max}=100$, $K_m=5$ mM y $S=50$ mM. ¿$v$? ¿Lineal o saturada? <span class="reveal" data-a="90.9: casi saturada (91 % de Vmax)">ver</span></li>
+    <li>Ordena por constante de tiempo: riñón, barorreflejo, renina. <span class="reveal" data-a="barorreflejo (s) < renina (min) < riñón (h–días)">ver</span></li>
+    <li>En el ejemplo, sin barorreflejo, ¿PAM cuasi estable con solo renina? <span class="reveal" data-a="d = 50 − 20 = 30 → 63 mmHg (renina saturada)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 1 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>Clasificar 6 lazos por constante de tiempo y nivel jerárquico</li>
+      <li>Fiabilidad con 2 y 3 lazos</li>
+      <li>Michaelis–Menten con y sin inhibidor</li>
+      <li>Compensación cuasi estable con saturación</li></ul></div>
+    <div class="col card"><p style="font-size:26px">Usa la tabla neural / hormonal / local de la clase y el eje logarítmico de tiempo.</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P4 ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 4 · 2 h 30</div>
+  <h2>P4 · Simulación de sistemas metabólicos con redundancia y jerarquía</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: hemorragia con barorreflejo, renina–angiotensina y riñón</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Simular tres lazos redundantes de presión con tiempos muy distintos, medir la robustez apagando cada uno y decidir cuándo transfundir.</p></div>
+    <div class="col card dep"><h3>POE · predice</h3>
+      <p style="font-size:27px">Un paciente sin barorreflejo (neuropatía diabética) sangra 20 %. ¿Su presión <b>cae más</b>, o solo <b>tarda más</b> en recuperarse?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P4 · Concepto: el modelo de tres lazos<span class="ilus">valores ilustrativos</span></div>
+  <h2>Volumen → presión, y tres correcciones</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:27px">$P=93+50\,(V-5)+x_b+x_r$ <span class="soft" style="font-size:22px">(mmHg, $V$ en L)</span></p>
+      <p style="font-size:27px">$\tau_b\,\dot x_b=\min(25,\;2\,d)-x_b$, $\;\tau_b=0.2$ min</p>
+      <p style="font-size:27px">$\tau_r\,\dot x_r=\min(20,\;3\,d)-x_r$, $\;\tau_r=20$ min</p>
+      <p style="font-size:27px">$\dot V=\alpha\,d$, $\;\alpha=10^{-4}$ L/(min·mmHg)</p>
+      <p class="soft" style="font-size:22px">$d=93-P$ (déficit, solo positivo en $x_b$, $x_r$).</p>
+    </div>
+    <div class="col card dep">
+      <ul style="font-size:25px"><li><b class="ind">Baro</b>: P rápido y fuerte, satura</li><li><b class="vio">Renina</b>: P lento, satura</li><li><b class="ok">Riñón</b>: <b>integral</b> del déficit → error cero</li><li>Sin riñón queda un error, como el control P de la S3</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide" id="s-hem">
+  <h2>Muévelo: hemorragia y knock-out de lazos<span class="ilus">valores ilustrativos</span></h2>
+  <div class="row">
+    <div class="col card" style="flex:2.2;align-items:center"><canvas id="cv-hem" width="1040" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl">Pérdida <input id="hm-l" type="range" min="0" max="35" value="20"><b id="hm-lv"></b></div>
+      <div class="ctrl"><label><input id="hm-b" type="checkbox" checked> barorreflejo</label></div>
+      <div class="ctrl"><label><input id="hm-r" type="checkbox" checked> renina–angiotensina</label></div>
+      <div class="ctrl"><label><input id="hm-k" type="checkbox" checked> riñón</label></div>
+      <p style="font-size:22px">PAM 1 min <b class="dep" id="hm-1"></b><br>PAM 1 h <b class="dep" id="hm-60"></b><br>PAM 1 día <b class="dep" id="hm-d"></b><br>Bajo 65 mmHg: <b class="acc" id="hm-u"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P4 · Concepto: el eje de tiempo logarítmico</div>
+  <h2>Segundos y días en la misma gráfica</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Cada marca multiplica por 10 (o 60): 0.01, 0.1, 1, 10 min…</li>
+        <li class="frag">Un proceso aparece donde está su $\tau$.</li>
+        <li class="frag">En Python: <code>plt.semilogx(t, P)</code></li>
+        <li class="frag">Ojo: $t=0$ no existe en log; empieza en 0.01 min.</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Cómo leer el knock-out</h3>
+      <p style="font-size:25px">Compara la PAM a <b>1 min</b> (baro), <b>1 h</b> (renina) y <b>1 día</b> (riñón). El lazo apagado se nota en <b>su</b> escala de tiempo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P4 · Código base en Colab</div>
+  <h2>Tres lazos con Euler exponencial</h2>
+  <div class="row">
+<pre class="code" style="flex:1.45;font-size:19px">def hemorragia(perdida, baro=1, raa=1, ren=1, TF=4320, h=0.05):
+    V, xb, xr = 5*(1-perdida), 0.0, 0.0
+    eb, er = np.exp(-h/0.2), np.exp(-h/20)
+    n = int(TF/h); P = np.empty(n+1)
+    <span class="k">for</span> i <span class="k">in</span> range(n+1):
+        P[i] = 93 + 50*(V-5) + xb + xr
+        d = 93 - P[i]
+        ob = min(25, max(0, 2*d))*baro     <span class="c"># objetivo baro</span>
+        orr = min(20, max(0, 3*d))*raa     <span class="c"># objetivo renina</span>
+        xb = ob + (xb-ob)*eb
+        xr = orr + (xr-orr)*er
+        V += h*1e-4*d*ren                  <span class="c"># riñón: integral</span>
+    <span class="k">return</span> np.arange(n+1)*h, P
+
+t, P = hemorragia(0.2)
+plt.semilogx(t[1:], P[1:]); plt.axhline(65, ls='--')</pre>
+    <div class="col card" style="flex:.55"><ul style="font-size:24px"><li>Euler exponencial: estable aunque $\tau_b$ sea corto</li><li>Repite con <code>baro=0</code>, <code>raa=0</code>, <code>ren=0</code></li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<section class="slide">
+  <div class="kicker">P4 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: redundancia, MM y jerarquía.</li>
+    <li><b>POE (20 min)</b>: sin barorreflejo, ¿cae más o tarda más?</li>
+    <li><b>Hemorragias (35 min)</b>: 10, 20 y 30 % con todos los lazos.</li>
+    <li><b>Knock-out (40 min)</b>: apaga un lazo a la vez; PAM a 1 min, 1 h, 1 día.</li>
+    <li><b>Reto (40 min)</b>: tiempo bajo 65 mmHg y decisión de transfusión.</li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P4 · Resultados esperados<span class="ilus">valores ilustrativos</span></div>
+  <h2>Así deben salir tus tablas (PAM en mmHg)</h2>
+  <div class="row">
+    <div class="col"><h3>Todos los lazos</h3>
+      <table style="font-size:23px"><tr><th>Pérdida</th><th>0</th><th>1 min</th><th>1 h</th><th>1 día</th></tr>
+        <tr><td>10 %</td><td>68.0</td><td>85.1</td><td>89.1</td><td>91.8</td></tr>
+        <tr><td>20 %</td><td>43.0</td><td>69.0</td><td>83.9</td><td>90.6</td></tr>
+        <tr><td>30 %</td><td class="acc">18.0</td><td class="acc">44.1</td><td>71.3</td><td>89.9</td></tr></table></div>
+    <div class="col"><h3>Knock-out, pérdida 20 %</h3>
+      <table style="font-size:23px"><tr><th>Apagado</th><th>1 min</th><th>1 h</th><th>1 día</th><th>&lt; 65</th></tr>
+        <tr><td>ninguno</td><td>69.0</td><td>83.9</td><td>90.6</td><td>0.4 min</td></tr>
+        <tr><td>baro</td><td class="acc">44.2</td><td>71.3</td><td>91.4</td><td class="acc">32 min</td></tr>
+        <tr><td>renina</td><td>68.0</td><td class="dep">74.5</td><td>91.6</td><td>0.4 min</td></tr>
+        <tr><td>riñón</td><td>68.8</td><td>82.7</td><td class="dep">83.0</td><td>0.4 min</td></tr></table></div>
+  </div>
+  <p class="soft frag" style="font-size:22px">Cada knock-out se nota en su escala de tiempo. Sin baro y sin renina, 20 %: 116 min bajo 65 mmHg.</p>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P4 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:24px"><li>Euler simple con $h$ &gt; 0.2 min: oscila</li><li>Olvidar la saturación (presión irreal)</li><li>Usar $t=0$ en eje logarítmico</li><li>Confundir minutos con horas al leer 1 día</li><li>Dejar el déficit negativo en los objetivos</li></ul></div>
+    <div class="col card ok"><h3>Reto</h3>
+      <p style="font-size:24px">Regla: transfundir si la PAM pasa &gt; 15 min bajo 65 mmHg. ¿A quién transfundes con 20 % y 30 %, según qué lazo falle?</p>
+      <h3>Entregable</h3>
+      <p style="font-size:24px">Tabla de robustez (lazo apagado → PAM mínima, tiempo bajo 65) + diagrama jerárquico + decisión.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min (cierre del taller) -->
+<section class="slide">
+  <div class="kicker">Cierre del taller · 30 min</div>
+  <h2>Exposición y mapa mental</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Cada equipo expone <b>3 min</b> su tabla de robustez.</li>
+        <li>¿Qué lazo es el más importante a 1 min? ¿Y a 1 día?</li>
+        <li>Respuesta al POE con la gráfica en eje log.</li></ul>
+    </div>
+    <div class="col card dep"><h3>Mapa mental (individual)</h3>
+      <p style="font-size:25px">Centro: «presión arterial». Ramas: redundancia, jerarquía, canales neural / hormonal / local, tiempos.</p>
+      <p class="soft" style="font-size:22px">Se evalúa con lista de cotejo.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Redundancia: varios lazos, una variable → robustez.</li>
+    <li class="frag">Control neural (s), hormonal (min–h) y enzimático/local.</li>
+    <li class="frag">Michaelis–Menten: lineal con poco sustrato, saturada con mucho.</li>
+    <li class="frag">Jerarquía: niveles y constantes de tiempo separadas.</li>
+    <li class="frag">El lazo integral (riñón) es el que deja error cero.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> Unidad 2. ¿Qué es un modelo y cómo se ajusta a datos reales? Teofilina para el broncoespasmo de don Ramón.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function frame(g,x0,y0,w,h,xl,yl){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText(xl,x0+w-90,y0+h+44);g.fillText(yl,x0+6,y0-8);}
+function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+
+// --- Michaelis-Menten
+(function(){
+  const cv=$('cv-mm'),g=cv.getContext('2d'),W=cv.width,H=cv.height,x0=80,y0=30,w=840,h=400,X=s=>x0+s/50*w,Y=v=>y0+h-v/160*h;
+  function draw(){
+    const S=+$('mm-s').value,K=+$('mm-k').value,V=+$('mm-v').value,f=s=>V*s/(K+s);
+    $('mm-sv').textContent=S+' mM';$('mm-kv').textContent=K+' mM';$('mm-vv').textContent=V;
+    $('mm-out').textContent=f(S).toFixed(1)+' μmol/min';$('mm-pct').textContent=(100*f(S)/V).toFixed(0)+' %';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);frame(g,x0,y0,w,h,'S (mM)','v (μmol/min)');
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';[0,10,20,30,40,50].forEach(s=>g.fillText(s,X(s)-8,y0+h+22));[0,50,100,150].forEach(v=>g.fillText(v,x0-40,Y(v)+5));
+    g.setLineDash([6,6]);line(g,[[X(0),Y(V)],[X(50),Y(V)]],C.acc,2);line(g,[[X(0),Y(V/2)],[X(K),Y(V/2)],[X(K),Y(0)]],C.vio,2);g.setLineDash([]);
+    g.fillStyle=C.acc;g.font='19px Inter,sans-serif';g.fillText('Vmax',X(45),Y(V)-8);g.fillStyle=C.vio;g.fillText('Km',X(K)+6,Y(0)-10);
+    const L=[];for(let s=0;s<=50;s+=0.5){const v=V/K*s;if(v>160)break;L.push([X(s),Y(v)]);}line(g,L,C.soft,2);
+    const P=[];for(let s=0;s<=50;s+=0.25)P.push([X(s),Y(f(s))]);line(g,P,C.dep,4);
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(S),Y(f(S)),9,0,7);g.fill();
+  }
+  ['mm-s','mm-k','mm-v'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Hemorragia
+(function(){
+  const cv=$('cv-hem'),g=cv.getContext('2d'),W=cv.width,H=cv.height,TF=4320,h=0.05;
+  const x0=80,w=700,y0=30,hh=420,lt0=Math.log10(0.01),lt1=Math.log10(TF),X=t=>x0+(Math.log10(Math.max(t,0.01))-lt0)/(lt1-lt0)*w,Y=p=>y0+hh-p/110*hh;
+  let T=[],P=[],cur=0;
+  function sim(){
+    const loss=+$('hm-l').value/100,b=$('hm-b').checked?1:0,r=$('hm-r').checked?1:0,k=$('hm-k').checked?1:0;
+    $('hm-lv').textContent=Math.round(loss*100)+' %';
+    let V=5*(1-loss),xb=0,xr=0;const eb=Math.exp(-h/0.2),er=Math.exp(-h/20),n=Math.round(TF/h);T=[];P=[];let under=0,p1,p60,pd;
+    for(let i=0;i<=n;i++){const t=i*h,p=93+50*(V-5)+xb+xr,d=93-p;
+      if(i%20===0||t<1){T.push(t);P.push(p);}
+      if(p<65)under+=h;if(Math.abs(t-1)<h/2)p1=p;if(Math.abs(t-60)<h/2)p60=p;if(Math.abs(t-1440)<h/2)pd=p;
+      const ob=Math.min(25,Math.max(0,2*d))*b,orr=Math.min(20,Math.max(0,3*d))*r;xb=ob+(xb-ob)*eb;xr=orr+(xr-orr)*er;V+=h*1e-4*d*k;}
+    $('hm-1').textContent=p1.toFixed(1);$('hm-60').textContent=p60.toFixed(1);$('hm-d').textContent=pd.toFixed(1);
+    $('hm-u').textContent=under<1?(under*60).toFixed(0)+' s':under<120?under.toFixed(0)+' min':(under/60).toFixed(1)+' h';
+  }
+  function draw(){
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);frame(g,x0,y0,w,hh,'t (escala log)','PAM (mmHg)');
+    g.fillStyle=C.acc+'22';g.fillRect(x0,Y(65),w,Y(0)-Y(65));
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';[[0.01,'0.6 s'],[1/6,'10 s'],[1,'1 min'],[10,'10 min'],[60,'1 h'],[360,'6 h'],[1440,'1 día'],[4320,'3 d']].forEach(([t,l])=>g.fillText(l,X(t)-16,y0+hh+22));
+    [0,40,65,93].forEach(v=>g.fillText(v,x0-34,Y(v)+5));
+    g.setLineDash([5,5]);line(g,[[x0,Y(93)],[x0+w,Y(93)]],C.soft,1);g.setLineDash([]);
+    [[0.2,'baro',C.ind],[20,'renina',C.vio],[600,'riñón',C.ok]].forEach(([t,l,c])=>{g.fillStyle=c;g.font='18px Inter,sans-serif';g.fillText(l,X(t)-20,y0+16);});
+    const Q=[];for(let i=0;i<T.length;i++)if(T[i]>=0.01)Q.push([X(T[i]),Y(Math.max(0,P[i]))]);line(g,Q,C.dep,4);
+    // paciente: nivel de sangre y manómetro
+    let j=0;while(j<T.length-1&&T[j]<cur)j++;const p=P[j];
+    const bx=850,by=60,bw=140,bh=300;g.strokeStyle=C.soft;g.lineWidth=3;g.strokeRect(bx,by,bw,bh);
+    const lv=Math.max(0,Math.min(1,p/110));g.fillStyle=(p<65?C.acc:C.acc)+'99';g.fillRect(bx+2,by+bh-lv*bh,bw-4,lv*bh);
+    g.fillStyle=C.txt;g.font='bold 30px Inter,sans-serif';g.textAlign='center';g.fillText(p.toFixed(0)+' mmHg',bx+bw/2,by+bh+45);
+    g.font='18px Inter,sans-serif';g.fillStyle=C.soft;const lab=cur<1?(cur*60).toFixed(0)+' s':cur<60?cur.toFixed(0)+' min':cur<1440?(cur/60).toFixed(1)+' h':(cur/1440).toFixed(1)+' d';g.fillText('t = '+lab,bx+bw/2,by+bh+75);g.textAlign='left';
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(Math.max(cur,0.01)),Y(Math.max(0,p)),7,0,7);g.fill();
+  }
+  ['hm-l','hm-b','hm-r','hm-k'].forEach(i=>$(i).addEventListener('input',()=>{sim();draw();}));sim();cur=1;draw();
+  let last=0,ph=0;(function loop(ts){if($('s-hem').classList.contains('on')&&ts-last>40){ph=(ph+0.004)%1;cur=Math.pow(10,lt0+ph*(lt1-lt0));draw();last=ts;}requestAnimationFrame(loop);})(0);
+})();
+</script>
+</body>
+</html>

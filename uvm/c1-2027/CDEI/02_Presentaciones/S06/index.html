@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 6 · Límites y continuidad</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+td.c,th.c{text-align:center}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+table.nm td{font-variant-numeric:tabular-nums}
+ol.ex li{padding:6px 0}
+#lm-t td,#lm-t th,#sc-t td,#sc-t th,#tb-t td,#tb-t th{padding:5px 12px;font-size:21px}
+.pc{font-size:.8em;font-weight:600;color:var(--vio);border:1.5px dashed var(--vio);border-radius:8px;padding:1px 8px;white-space:nowrap}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 6">
+<div id="stage">
+
+<!-- tiempo: 10 min · Bloque 1: inicio y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 6 · Unidad 1</div>
+  <h1>Acercarse sin <span class="ind">llegar</span></h1>
+  <div class="line"></div>
+  <h3>Límites · Continuidad · Asíntotas · Técnicas · De la secante a la tangente</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Idea de límite y límites laterales</li><li>Continuidad y tipos de discontinuidad</li><li>Técnicas: factorizar y racionalizar</li><li>Límites infinitos y al infinito</li><li>Puente: la secante como límite</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N6</b> Límites numéricos</li><li>Tablas y gráficas</li><li>MM y $C(t)$ cuando $t\to\infty$</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C06</b> Límites</li><li>Carrusel de técnicas</li><li><b>Entrega E1</b> del expediente</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Pregunta de hoy</div>
+  <h2>¿Qué tan rápido se elimina la cafeína <span class="dep">justo</span> a las 4 h?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Rapidez = cambio de $C$ ÷ tiempo transcurrido.</li>
+        <li class="frag">Con dos mediciones (4 h y 6 h): $\dfrac{1.09-1.39}{2}=-0.15$ mg/L por h.</li>
+        <li class="frag">Pero eso es un <b>promedio</b>. ¿Y en el instante $t=4$?</li>
+        <li class="frag acc">Si el intervalo mide 0, queda $\dfrac{0}{0}$.</li>
+        <li class="frag ok">La salida: acercar el segundo instante <b>sin llegar</b>. Eso es un límite.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-hook" width="620" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- 4 Repaso -->
+<section class="slide">
+  <h2>Repaso de la semana 5 <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol class="ex">
+    <li>Periodo de $y=2+\cos(\pi t/12)$. <span class="reveal" data-a="24">ver</span></li>
+    <li>Asíntota de $C(t)=C_0e^{-kt}$ cuando $t$ crece. <span class="reveal" data-a="C = 0">ver</span></li>
+    <li>¿Qué valor alcanza MM cuando $S$ es enorme? <span class="reveal" data-a="Se acerca a Vmax">ver</span></li>
+    <li>Factoriza $x^2-9$. <span class="reveal" data-a="(x − 3)(x + 3)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 40 min · Bloque 2: idea de límite (1.3.2) -->
+<!-- 5 Idea -->
+<section class="slide">
+  <div class="kicker">1.3 Límite de una función</div>
+  <h2>El límite es el valor al que se <span class="dep">acerca</span> $f(x)$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="big">$$\lim_{x\to a}f(x)=L$$</p>
+      <p class="mini">«Cuando $x$ se acerca a $a$ (sin ser $a$), $f(x)$ se acerca a $L$.»</p>
+      <p class="mini frag">Lo que pasa <b>en</b> $x=a$ no importa; importa lo que pasa <b>cerca</b>.</p>
+    </div>
+    <div class="col card">
+      <p>$f(x)=\dfrac{x^2-4}{x-2}$ no existe en $x=2$.</p>
+      <table class="mini nm frag">
+        <tr><th>$x$</th><td>1.9</td><td>1.99</td><td>1.999</td><td>2.001</td><td>2.01</td><td>2.1</td></tr>
+        <tr><th>$f(x)$</th><td class="dep">3.9</td><td class="dep">3.99</td><td class="dep">3.999</td><td class="dep">4.001</td><td class="dep">4.01</td><td class="dep">4.1</td></tr>
+      </table>
+      <p class="frag">$\displaystyle\lim_{x\to2}f(x)=$ <span class="dep">4</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Demo acércate -->
+<section class="slide" id="s-lim">
+  <div class="kicker">Demo · acércate al punto</div>
+  <h2>Reduce $h$: ¿a qué valor se acercan ambos lados?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-lim" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="btns" id="lm-b"></div>
+      <div class="ctrl">$h$ <input id="lm-h" type="range" min="0" max="300" value="0"><b id="lm-hv"></b></div>
+      <table class="mini nm" id="lm-t"></table>
+      <p class="mini" id="lm-v"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Laterales -->
+<section class="slide">
+  <div class="kicker">1.3.1 Existencia de un límite</div>
+  <h2>El límite existe solo si los dos lados coinciden</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$\displaystyle\lim_{x\to a^-}f(x)$: por la izquierda</p>
+      <p>$\displaystyle\lim_{x\to a^+}f(x)$: por la derecha</p>
+      <p class="frag">$\displaystyle\lim_{x\to a}f(x)=L\iff$ ambos laterales valen $L$.</p>
+    </div>
+    <div class="col card">
+      <p>$g(x)=\dfrac{|x|}{x}$</p>
+      <p class="frag mini">Izquierda ($x<0$): $g=-1$. Derecha ($x>0$): $g=1$.</p>
+      <p class="frag mini">$\lim_{x\to0^-}=-1\ne1=\lim_{x\to0^+}$</p>
+      <p class="frag acc">$\lim_{x\to0}g(x)$ <b>no existe</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Leer límites en una gráfica -->
+<section class="slide">
+  <div class="kicker">Ejercicio en clase</div>
+  <h2>Lee los límites en la gráfica</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.4"><canvas id="cv-rd" width="700" height="460"></canvas></div>
+    <div class="col">
+      <ol class="ex" style="font-size:26px">
+        <li>$\lim_{x\to-2}f(x)$ <span class="reveal" data-a="1 (aunque f(−2) = 3)">ver</span></li>
+        <li>$\lim_{x\to1^-}f(x)$ y $\lim_{x\to1^+}f(x)$ <span class="reveal" data-a="2 y −1">ver</span></li>
+        <li>$\lim_{x\to1}f(x)$ <span class="reveal" data-a="No existe">ver</span></li>
+        <li>$\lim_{x\to3^+}f(x)$ <span class="reveal" data-a="+∞ (asíntota vertical)">ver</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Propiedades y sustitución directa -->
+<section class="slide">
+  <div class="kicker">1.3.3 Primera técnica</div>
+  <h2>Si la función es continua, basta sustituir</h2>
+  <div class="row">
+    <div class="col card">
+      <p>Polinomios, raíces (en su dominio), exponenciales, seno y coseno son continuas.</p>
+      <p class="frag">$\displaystyle\lim_{x\to3}(x^2+2x)=9+6=$ <span class="dep">15</span></p>
+      <p class="frag">$\displaystyle\lim_{t\to5}2.5\,e^{-0.139t}=2.5\,e^{-0.695}=$ <span class="dep">1.25</span></p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">El límite de una suma es la suma de límites (igual con producto y cociente).</li>
+        <li class="frag">Siempre <b>intenta sustituir primero</b>.</li>
+        <li class="frag acc">Si sale $\frac00$, no es el resultado: es una señal de que hay que trabajar.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo resuelto por tabla -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · límite numérico</div>
+  <h2>$\displaystyle\lim_{x\to0}\frac{\sin x}{x}$: no se puede simplificar, pero sí tabular</h2>
+  <div class="row">
+    <div class="col card">
+      <table class="nm">
+        <tr><th>$x$ (rad)</th><th>$\sin x/x$</th></tr>
+        <tr class="frag"><td>0.1</td><td class="dep">0.998334</td></tr>
+        <tr class="frag"><td>0.01</td><td class="dep">0.999983</td></tr>
+        <tr class="frag"><td>0.001</td><td class="dep">0.9999998</td></tr>
+      </table>
+      <p class="frag">El límite vale <span class="dep">1</span> (también por la izquierda: es par).</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag acc">En grados la tabla da otro número: siempre radianes.</li>
+        <li class="frag">Este límite dará la derivada de $\sin x$ en la semana 10.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Tu turno -->
+<section class="slide">
+  <h2>Tu turno: límites directos y laterales</h2>
+  <ol class="ex">
+    <li>$\displaystyle\lim_{x\to2}(3x^2-x+1)$ <span class="reveal" data-a="11">ver</span></li>
+    <li>$\displaystyle\lim_{x\to0}\sqrt{x+9}$ <span class="reveal" data-a="3">ver</span></li>
+    <li>$f(x)=x+1$ si $x<1$; $f(x)=5$ si $x\ge1$. ¿$\lim_{x\to1}f$? <span class="reveal" data-a="No existe: izquierda 2, derecha 5">ver</span></li>
+    <li>Con la tabla del ejemplo, ¿$\lim_{x\to2}\frac{x^2-4}{x-2}$ depende de $f(2)$? <span class="reveal" data-a="No: f(2) ni existe y el límite es 4">ver</span></li>
+  </ol>
+</section>
+
+<!-- 12 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C06</div>
+  <h2>Problemas 1 a 3: idea de límite</h2>
+  <ul>
+    <li>Completar tablas numéricas y estimar el límite.</li>
+    <li>Leer límites laterales en una gráfica.</li>
+    <li>Sustitución directa en funciones continuas.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 20 min · Bloque 3: continuidad (1.3.1) -->
+<!-- 13 Continuidad -->
+<section class="slide">
+  <div class="kicker">1.3.1 Continuidad</div>
+  <h2>Continua = se dibuja sin levantar el lápiz</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$f$ es continua en $x=a$ si:</p>
+      <ol class="mini" style="padding-left:30px;line-height:1.6"><li class="frag">$f(a)$ existe,</li><li class="frag">$\lim_{x\to a}f(x)$ existe,</li><li class="frag">y los dos son <b>iguales</b>.</li></ol>
+    </div>
+    <div class="col">
+      <table class="mini">
+        <tr><th>Tipo</th><th>Qué falla</th></tr>
+        <tr class="frag"><td class="dep">Removible (hueco)</td><td>el límite existe pero $\ne f(a)$ o $f(a)$ no existe</td></tr>
+        <tr class="frag"><td class="vio">De salto</td><td>laterales distintos</td></tr>
+        <tr class="frag"><td class="acc">Infinita</td><td>la función se dispara (asíntota)</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Demo continuidad -->
+<section class="slide" id="s-cont">
+  <div class="kicker">Demo · repara la discontinuidad</div>
+  <h2>Mueve $a$ hasta que la función quede de una pieza</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-ct" width="820" height="520"></canvas></div>
+    <div class="col card" style="gap:16px">
+      <p class="mini">$f(x)=\begin{cases}x^2-1 & x<2\\ a\,x-3 & x\ge2\end{cases}$</p>
+      <div class="ctrl">$a$ <input id="ct-a" type="range" min="0" max="80" value="20"><b id="ct-av"></b></div>
+      <p class="mini" id="ct-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Continuidad en contexto -->
+<section class="slide">
+  <div class="kicker">1.3.1 En contexto</div>
+  <h2>Cada dosis es un salto; la concentración, en cambio, es continua</h2>
+  <div class="row">
+    <div class="col card"><canvas id="cv-dose" width="640" height="420"></canvas></div>
+    <div class="col">
+      <ul><li><span class="vio">Dosis acumulada</span> (mg tomados): salta 100 mg a las 0, 4 y 8 h.</li>
+        <li class="frag"><span class="acc">Concentración</span> en sangre: sube suave, nunca salta (por vía oral).</li>
+        <li class="frag">Una inyección intravenosa rápida (bolo) sí se modela con un salto.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Tu turno continuidad -->
+<section class="slide">
+  <h2>Tu turno: continuidad</h2>
+  <ol class="ex">
+    <li>¿Dónde es discontinua $\dfrac{x+1}{x^2-4}$? <span class="reveal" data-a="En x = −2 y x = 2 (infinitas)">ver</span></li>
+    <li>¿Qué tipo de discontinuidad tiene $\dfrac{x^2-1}{x-1}$ en $x=1$? <span class="reveal" data-a="Removible: el límite es 2">ver</span></li>
+    <li>¿Qué valor de $k$ hace continua $f=2x+k$ ($x<3$), $f=x^2$ ($x\ge3$)? <span class="reveal" data-a="6 + k = 9 → k = 3">ver</span></li>
+  </ol>
+</section>
+
+<!-- 16b Ejemplo resuelto reparar -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Rellenar el hueco de una función racional</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$f(x)=\dfrac{x^2-9}{x-3}$ si $x\ne3$, y $f(3)=k$.</p>
+      <p class="frag">1. $f(3)=k$ existe para cualquier $k$.</p>
+      <p class="frag">2. $\lim_{x\to3}\dfrac{(x-3)(x+3)}{x-3}=\lim_{x\to3}(x+3)=6$.</p>
+      <p class="frag">3. Para que sean iguales: <span class="dep">$k=6$</span>.</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Una discontinuidad removible se «repara» definiendo el punto con el límite.</li>
+        <li class="frag">Con salto o asíntota no hay valor que la repare.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · Bloque 4: técnicas, infinitos y asíntotas (1.3.2–1.3.3) -->
+<!-- 17 Factorizar -->
+<section class="slide">
+  <div class="kicker">1.3.3 Técnica: factorizar</div>
+  <h2>Si sale $\frac00$, busca el factor común y cancélalo</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$\displaystyle\lim_{x\to3}\frac{x^2-x-6}{x-3}$</p>
+      <p class="frag">1. Sustituir: $\frac{9-3-6}{0}=\frac00$ → trabajar.</p>
+      <p class="frag">2. Factorizar: $\dfrac{(x-3)(x+2)}{x-3}$</p>
+      <p class="frag">3. Cancelar ($x\ne3$): $x+2$</p>
+      <p class="frag">4. Sustituir: $3+2=$ <span class="dep">5</span></p>
+    </div>
+    <div class="col card">
+      <p>$\displaystyle\lim_{x\to2}\frac{x^3-8}{x-2}$</p>
+      <p class="frag">Diferencia de cubos: $x^3-8=(x-2)(x^2+2x+4)$</p>
+      <p class="frag">$\lim_{x\to2}(x^2+2x+4)=4+4+4=$ <span class="dep">12</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Racionalizar -->
+<section class="slide">
+  <div class="kicker">1.3.3 Técnica: racionalizar</div>
+  <h2>Con raíces, multiplica por el conjugado</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$\displaystyle\lim_{x\to0}\frac{\sqrt{x+4}-2}{x}$ → $\frac00$</p>
+      <p class="frag">1. Multiplica arriba y abajo por $\sqrt{x+4}+2$.</p>
+      <p class="frag">2. Arriba: $(x+4)-4=x$.</p>
+      <p class="frag">3. $\dfrac{x}{x(\sqrt{x+4}+2)}=\dfrac{1}{\sqrt{x+4}+2}$</p>
+      <p class="frag">4. Sustituye: $\dfrac{1}{2+2}=$ <span class="dep">$\tfrac14$</span></p>
+    </div>
+    <div class="col">
+      <table class="mini nm frag">
+        <tr><th>$x$</th><th>valor</th></tr>
+        <tr><td>0.1</td><td>0.248457</td></tr><tr><td>0.01</td><td>0.249844</td></tr><tr><td>0.001</td><td>0.249984</td></tr>
+      </table>
+      <p class="mini frag ok">La tabla confirma 0.25.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Límites infinitos -->
+<section class="slide">
+  <div class="kicker">1.3.2 Límites infinitos</div>
+  <h2>Si $f$ crece sin freno, hay asíntota vertical</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$\displaystyle\lim_{x\to2^+}\frac{1}{x-2}=+\infty\qquad\lim_{x\to2^-}\frac{1}{x-2}=-\infty$</p>
+      <ul class="mini"><li class="frag">Número ÷ algo casi 0 → enorme.</li>
+        <li class="frag">El signo depende del lado.</li>
+        <li class="frag">$\infty$ no es un número: el límite «no existe» como valor finito.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-inf" width="560" height="400"></canvas></div>
+  </div>
+</section>
+
+<!-- 20 Límites al infinito -->
+<section class="slide">
+  <div class="kicker">1.3.2 Límites al infinito</div>
+  <h2>Cuando $x\to\infty$, divide entre la mayor potencia</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$\displaystyle\lim_{x\to\infty}\frac{3x^2+1}{2x^2-x}$</p>
+      <p class="frag">Divide entre $x^2$: $\dfrac{3+1/x^2}{2-1/x}$</p>
+      <p class="frag">$1/x\to0$ y $1/x^2\to0$: resultado <span class="dep">$\tfrac32$</span></p>
+      <p class="frag">Asíntota horizontal: $y=1.5$.</p>
+    </div>
+    <div class="col card">
+      <h3>En el expediente</h3>
+      <p class="mini">$\displaystyle\lim_{S\to\infty}\frac{V_{max}S}{K_m+S}=V_{max}$</p>
+      <p class="mini">$\displaystyle\lim_{t\to\infty}C_0e^{-kt}=0$</p>
+      <p class="mini frag">La asíntota de la semana 4, ahora con su nombre correcto.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20b Ejemplo resuelto asíntotas -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · todo junto</div>
+  <h2>Hueco, asíntota vertical y horizontal en una sola función</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$R(x)=\dfrac{2x^2-8}{x^2-x-2}$</p>
+      <p class="frag mini">1. Factoriza: $\dfrac{2(x-2)(x+2)}{(x-2)(x+1)}$</p>
+      <p class="frag mini">2. $x=2$ se cancela → <span class="dep">hueco</span> en $\left(2,\ \tfrac83\right)$.</p>
+      <p class="frag mini">3. $x=-1$ no se cancela → <span class="acc">asíntota vertical</span> ($\pm\infty$).</p>
+      <p class="frag mini">4. Grados iguales → <span class="ind">asíntota horizontal</span> $y=2$.</p>
+    </div>
+    <div class="col card"><canvas id="cv-all" width="560" height="420"></canvas></div>
+  </div>
+</section>
+
+<!-- 21 Carrusel -->
+<section class="slide">
+  <div class="kicker">Actividad · Carrusel de técnicas · 15 min</div>
+  <h2>Cuatro estaciones, tres minutos cada una</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Estación 1</span><p class="mini">Sustitución directa</p><p style="font-size:30px">$\displaystyle\lim_{x\to-1}(x^3+2x)$</p></div>
+    <div class="col card dep"><span class="tag dep">Estación 2</span><p class="mini">Factorizar</p><p style="font-size:30px">$\displaystyle\lim_{x\to-2}\frac{x^2+5x+6}{x+2}$</p></div>
+    <div class="col card vio"><span class="tag vio">Estación 3</span><p class="mini">Racionalizar</p><p style="font-size:30px">$\displaystyle\lim_{x\to4}\frac{x-4}{\sqrt x-2}$</p></div>
+    <div class="col card ok"><span class="tag ok">Estación 4</span><p class="mini">Al infinito</p><p style="font-size:30px">$\displaystyle\lim_{x\to\infty}\frac{5x+2}{x-7}$</p></div>
+  </div>
+  <p class="frag mini">Respuestas: <span class="reveal" data-a="−3 · 1 · 4 · 5">ver</span> · Cada equipo revisa y corrige lo del equipo anterior.</p>
+</section>
+
+<!-- 22 Tu turno técnicas -->
+<section class="slide">
+  <h2>Tu turno: técnicas</h2>
+  <ol class="ex">
+    <li>$\displaystyle\lim_{x\to9}\frac{\sqrt x-3}{x-9}$ <span class="reveal" data-a="1/6">ver</span></li>
+    <li>$\displaystyle\lim_{x\to0}\frac{\sqrt{x+1}-1}{x}$ <span class="reveal" data-a="1/2">ver</span></li>
+    <li>$\displaystyle\lim_{x\to\infty}\frac{4x^3-x}{2x^3+5}$ <span class="reveal" data-a="2">ver</span></li>
+    <li>$\displaystyle\lim_{x\to3^-}\frac{1}{x-3}$ <span class="reveal" data-a="−∞">ver</span></li>
+  </ol>
+</section>
+
+<!-- 23 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C06</div>
+  <h2>Problemas 4 a 9: continuidad y técnicas</h2>
+  <ul>
+    <li>Clasificar discontinuidades y hallar el valor que «repara» una función.</li>
+    <li>Límites por factorización y por racionalización.</li>
+    <li>Límites al infinito y asíntotas horizontales (MM, $C(t)$).</li>
+    <li>Límites infinitos y asíntotas verticales.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 15 min · Bloque 5: puente secante → tangente -->
+<!-- 24 Secante -->
+<section class="slide">
+  <div class="kicker">Puente hacia la derivada</div>
+  <h2>La pendiente de la secante tiende a la de la tangente</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="big">$$m_{sec}=\frac{f(a+h)-f(a)}{h}$$</p>
+      <p class="frag">Si $h\to0$, la secante gira hasta la <span class="dep">tangente</span>:</p>
+      <p class="frag big">$$m_{tan}=\lim_{h\to0}\frac{f(a+h)-f(a)}{h}$$</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Es un límite $\frac00$: lo resuelves con las técnicas de hoy.</li>
+        <li class="frag">En la semana 8 se llamará <b>derivada</b>: $f'(a)$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 25 Demo secante -->
+<section class="slide" id="s-sec">
+  <div class="kicker">Demo · de la secante a la tangente</div>
+  <h2>Rapidez de eliminación de la cafeína a las 4 h</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-sec" width="860" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$h$ <input id="sc-h" type="range" min="0" max="400" value="0"><b id="sc-hv"></b></div>
+      <table class="mini nm" id="sc-t"></table>
+      <p class="mini" id="sc-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 26 Ejemplo resuelto secante algebraica -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Pendiente de $f(x)=x^2$ en $x=3$, con álgebra</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag">1. $f(3+h)=9+6h+h^2$</p>
+      <p class="frag">2. $\dfrac{f(3+h)-f(3)}{h}=\dfrac{6h+h^2}{h}$ → $\frac00$ si $h=0$</p>
+      <p class="frag">3. Factoriza $h$: $\dfrac{h(6+h)}{h}=6+h$</p>
+      <p class="frag">4. $\displaystyle\lim_{h\to0}(6+h)=$ <span class="dep">6</span></p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Con la cafeína: $\lim_{h\to0}$ da <span class="dep">−0.199 mg/L por h</span> a las 4 h.</li>
+        <li class="frag">El promedio de 4 a 6 h (−0.15) se quedaba corto.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 50 min · Bloque 6: taller N6 y E1 -->
+<!-- 27 Taller N6 -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h</div>
+  <h2>N6 · Límites con tablas y gráficas</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> estimar límites con tablas numéricas, confirmarlos con la gráfica y usarlos para leer las asíntotas del expediente.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Herramienta (10 min)</b>: tabla de valores en GeoGebra.</li>
+        <li><b>Cuatro límites (20 min)</b>: llenar tablas.</li>
+        <li><b>Expediente (10 min)</b>: MM y $C(t)$ cuando $t\to\infty$.</li>
+        <li><b>Reto y entrega (10 min)</b>.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">geogebra.org/classic (Vista → Hoja de cálculo) o la demo de esta presentación · calculadora en RAD</p>
+      <p class="mini soft">Entrega: cuatro tablas con su límite + captura de dos gráficas.</p></div>
+  </div>
+</section>
+
+<!-- 28 Pasos GeoGebra -->
+<section class="slide">
+  <div class="kicker">Taller N6 · paso a paso</div>
+  <h2>Una tabla de valores en GeoGebra</h2>
+  <ol class="ex" style="font-size:27px;line-height:1.6">
+    <li>Define la función: <code>f(x) = (exp(x) - 1)/x</code>.</li>
+    <li>En Entrada: <code>xs = {0.1, 0.01, 0.001, -0.001, -0.01, -0.1}</code>.</li>
+    <li>Calcula: <code>ys = f(xs)</code> → lista con los valores.</li>
+    <li>Menú ≡ → <b>Configuración</b> → Global → redondeo: <b>6 decimales</b>.</li>
+    <li>Grafica y acerca la vista con la rueda del ratón alrededor de $x=0$.</li>
+  </ol>
+  <p class="frag acc mini">GeoGebra no evalúa $f(0)$: la gráfica tiene un hueco invisible. La tabla lo revela.</p>
+</section>
+
+<!-- 29 Demo tabla -->
+<section class="slide" id="s-tab">
+  <div class="kicker">Taller N6 · demo</div>
+  <h2>Tabla viva: elige la función y la dirección</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><canvas id="cv-tb" width="720" height="520"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="btns" id="tb-b"></div>
+      <table class="mini nm" id="tb-t"></table>
+      <p class="mini" id="tb-v"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 30 Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Taller N6 · resultados esperados</div>
+  <h2>Cuatro límites que reaparecerán en la unidad 2</h2>
+  <table class="nm">
+    <tr><th>Límite</th><th>$x=0.1$ / $10^2$</th><th>$0.01$ / $10^3$</th><th>$0.001$ / $10^4$</th><th>Límite</th></tr>
+    <tr><td>$\frac{e^x-1}{x}$, $x\to0$</td><td>1.05171</td><td>1.00502</td><td>1.00050</td><td class="dep">1</td></tr>
+    <tr><td>$\frac{\sin x}{x}$, $x\to0$</td><td>0.99833</td><td>0.99998</td><td>1.00000</td><td class="dep">1</td></tr>
+    <tr><td>$\frac{10S}{5+S}$, $S\to\infty$</td><td>9.5238</td><td>9.9502</td><td>9.9950</td><td class="dep">10</td></tr>
+    <tr><td>$\frac{C(4+h)-C(4)}{h}$, $h\to0$</td><td>−0.19735</td><td>−0.19858</td><td>−0.19870</td><td class="dep">−0.1987</td></tr>
+  </table>
+  <p class="frag mini soft">El primero dirá que la derivada de $e^x$ es $e^x$; el último es $C'(4)$.</p>
+</section>
+
+<!-- 31 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Taller N6 · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>Seno en grados: $\sin(0.01°)/0.01\approx0.017$.</li><li>Un solo lado de la tabla.</li><li>$h$ demasiado pequeño ($10^{-12}$): error de redondeo.</li></ul></div>
+    <div class="col card vio"><h3>Reto</h3>
+      <p class="mini">Estima $\lim_{x\to0}(1+x)^{1/x}$ con tabla. <span class="reveal" data-a="≈ 2.71828 = e">ver</span></p>
+      <p class="mini">¿$\lim_{t\to\infty}C(t)$ del modelo de Bateman? <span class="reveal" data-a="0 mg/L: asíntota horizontal">ver</span></p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Cuatro tablas (ambos lados) y su límite.</li><li>Gráficas de MM y $C(t)$ con su asíntota.</li><li>Reto.</li></ul></div>
+  </div>
+</section>
+
+<!-- 32 E1 -->
+<section class="slide">
+  <div class="kicker">Expediente del fármaco · Entrega E1</div>
+  <h2>E1 · La cafeína como función</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="ex" style="font-size:26px;line-height:1.55">
+        <li>Gráfica de los datos con ejes y unidades (S1).</li>
+        <li>Dominio y rango del estudio y del modelo (S1).</li>
+        <li>Modelo $C_0e^{-kt}$ de la eliminación: $k$, $t_{1/2}$, $R^2$ (S4).</li>
+        <li>Modelo oral de Bateman y su pico (S5).</li>
+        <li>$\lim_{t\to\infty}C(t)$ y su significado (S6).</li>
+      </ol>
+    </div>
+    <div class="col card dep"><h3>Formato</h3>
+      <p class="mini">PDF de 2 a 3 páginas por equipo · capturas legibles · cada número con unidades · una conclusión: ¿a qué hora conviene el último café?</p>
+      <p class="mini soft">Cuenta dentro del 20 % de problemas y quiz.</p></div>
+  </div>
+</section>
+
+<!-- 32b Mapa del examen -->
+<section class="slide">
+  <div class="kicker">Examen 1 · semana 7</div>
+  <h2>Lo que entra: unidad 1 completa</h2>
+  <table class="mini">
+    <tr><th>Semana</th><th>Temas</th><th>Repasa</th></tr>
+    <tr><td>S1</td><td>notación, variables, dominio, rango, gráfica</td><td>C01</td></tr>
+    <tr><td>S2</td><td>varias variables, lineal, operaciones</td><td>C02</td></tr>
+    <tr><td>S3</td><td>composición, inversa, polinomios</td><td>C03</td></tr>
+    <tr><td>S4</td><td>racionales, exponenciales, logaritmos</td><td>C04</td></tr>
+    <tr><td>S5</td><td>trigonométricas y modelos</td><td>C05</td></tr>
+    <tr><td>S6</td><td>límites, continuidad, asíntotas</td><td>C06</td></tr>
+  </table>
+  <p class="frag mini">Trae calculadora científica (en RAD). Formulario: no se permite. <span class="pc">por confirmar con el docente</span></p>
+</section>
+
+<!-- tiempo: 10 min · Cierre -->
+<!-- 33 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$\lim_{x\to a}f(x)$: a qué se acerca $f$ cerca de $a$, no en $a$.</li>
+    <li class="frag">Existe si los dos laterales coinciden; continua si además vale $f(a)$.</li>
+    <li class="frag">$\frac00$ → factoriza o racionaliza; $x\to\infty$ → divide entre la mayor potencia.</li>
+    <li class="frag">Asíntota vertical: límite infinito; horizontal: límite al infinito.</li>
+    <li class="frag">Pendiente de la tangente = límite de pendientes de secantes.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana: Examen 1</b> (unidad 1). Entrega E1 y repasa con C01–C06.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+// --- utilidades de graficado (canvas)
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,56];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.iX=px=>o.x0+(px-m[0])/(W-m[0]-m[1])*(o.x1-o.x0);
+  P.iY=py=>o.y0+(H-m[3]-py)/(H-m[2]-m[3])*(o.y1-o.y0);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]-10);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);g.textAlign='left';
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.dot=(x,y,col,r=7,hollow)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);if(hollow){g.fillStyle=o.bg||C.bg;g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();}else{g.fillStyle=col;g.fill();}};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  P.ptxt=(s,px,py,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,px,py);g.textAlign='left';};
+  P.band=(x1,x2,y1,y2,col)=>{g.fillStyle=col;g.fillRect(P.X(x1),P.Y(y2),P.X(x2)-P.X(x1),P.Y(y1)-P.Y(y2));};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const KA=3,KE=Math.log(2)/5,AC=100*KA/(42*(KA-KE));
+const Cf=t=>t<0?0:AC*(Math.exp(-KE*t)-Math.exp(-KA*t));
+const DT=[[0,0],[0.5,1.79],[1,2.03],[2,1.84],[3,1.62],[4,1.39],[6,1.09],[8,0.86],[10,0.61],[12,0.46],[24,0.09]];
+const f6=v=>Math.abs(v)>=1e4?v.toExponential(2):(+v.toFixed(6)).toString();
+
+// --- Gancho: secante 4–6 h
+(function(){
+  const P=Plot($('cv-hook'),{x0:0,x1:12,y0:0,y1:2.4,dx:2,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  P.clear();P.axes();P.fn(Cf,C.acc,3);DT.forEach(([t,c])=>P.dot(t,c,C.dep,6));
+  P.seg(2,1.39+0.3,10,1.39-0.15*6,C.ind,3);P.dot(4,1.39,C.txt,8);P.dot(6,1.09,C.txt,8);P.txt('secante 4–6 h',6.4,1.3,C.ind,20);
+})();
+
+// --- Acércate
+(function(){
+  const F=[
+    {n:'(x²−4)/(x−2)',a:2,f:x=>Math.abs(x-2)<1e-12?NaN:(x*x-4)/(x-2),w:[-1,5,-1,7],L:'4',hole:[2,4]},
+    {n:'|x|/x',a:0,f:x=>x===0?NaN:Math.abs(x)/x,w:[-3,3,-2,2],L:null,jump:true},
+    {n:'1/(x−2)²',a:2,f:x=>1/((x-2)**2),w:[-1,5,-1,10],L:'+∞'},
+    {n:'sen x / x',a:0,f:x=>x===0?NaN:Math.sin(x)/x,w:[-8,8,-0.5,1.3],L:'1',hole:[0,1]}];
+  let cur=0;const cv=$('cv-lim');let P;
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;b.onclick=()=>{cur=k;sel();draw();};$('lm-b').appendChild(b);});
+  const sel=()=>[...$('lm-b').children].forEach((b,k)=>b.classList.toggle('sel',k===cur));
+  function draw(){
+    const q=F[cur],[x0,x1,y0,y1]=q.w,e=$('lm-h').value/100,h=Math.pow(10,-e);$('lm-hv').textContent=h<0.01?h.toExponential(1):h.toFixed(2);
+    P=Plot(cv,{x0,x1,y0,y1,dx:1,dy:(y1-y0)>5?1:0.5,xl:'x',yl:'y'});P.clear();P.axes();
+    P.fn(q.f,C.ok,4,x0,q.a-1e-6,600);P.fn(q.f,C.ok,4,q.a+1e-6,x1,600);
+    if(q.hole)P.dot(q.hole[0],q.hole[1],C.ok,8,true);
+    if(q.L==='+∞')P.seg(q.a,y0,q.a,y1,C.acc,2,[8,6]);
+    const xl=q.a-h,xr=q.a+h,yl=q.f(xl),yr=q.f(xr);
+    P.dot(xl,Math.max(y0,Math.min(y1,yl)),C.ind,9);P.dot(xr,Math.max(y0,Math.min(y1,yr)),C.dep,9);
+    let rows='<tr><th>x</th><th>f(x)</th></tr>';[0.1,0.01,0.001].forEach(s=>{rows+='<tr><td class="ind">'+fmt(q.a-s,3)+'</td><td>'+f6(q.f(q.a-s))+'</td></tr>';});
+    [0.001,0.01,0.1].forEach(s=>{rows+='<tr><td class="dep">'+fmt(q.a+s,3)+'</td><td>'+f6(q.f(q.a+s))+'</td></tr>';});
+    $('lm-t').innerHTML=rows;
+    $('lm-v').innerHTML='izq.: <b class="ind">'+f6(yl)+'</b> · der.: <b class="dep">'+f6(yr)+'</b><br>'+(q.L?'límite: <b class="ok">'+q.L+'</b>':'<b class="acc">laterales distintos: no existe</b>');
+  }
+  sel();on(['lm-h'],draw);
+})();
+
+// --- Gráfica para leer límites
+(function(){
+  const P=Plot($('cv-rd'),{x0:-4,x1:5,y0:-3,y1:6,dx:1,dy:1,xl:'x',yl:'y'});
+  P.clear();P.axes();const g=x=>1+(x+2)/3;
+  P.fn(g,C.ok,4,-4,1);P.dot(-2,1,C.ok,8,true);P.dot(-2,3,C.ok,8);P.dot(1,2,C.ok,8,true);
+  P.fn(x=>-1,C.ok,4,1,3);P.dot(1,-1,C.ok,8);P.dot(3,-1,C.ok,8,true);
+  P.fn(x=>1/(x-3),C.ok,4,3.0001,5);P.seg(3,-3,3,6,C.acc,2,[8,6]);
+})();
+
+// --- Repara la discontinuidad
+(function(){
+  const P=Plot($('cv-ct'),{x0:-1,x1:5,y0:-2,y1:12,dx:1,dy:2,xl:'x',yl:'y'});
+  function draw(){
+    const a=$('ct-a').value/20;$('ct-av').textContent=a.toFixed(2);
+    P.clear();P.axes();P.fn(x=>x<2?x*x-1:NaN,C.ind,4,-1,1.9999);P.fn(x=>x>=2?a*x-3:NaN,C.dep,4,2,5);
+    const l=3,r=2*a-3,ok=Math.abs(l-r)<1e-9;P.dot(2,l,C.ind,8,!ok);P.dot(2,r,C.dep,8);
+    if(!ok)P.seg(2,l,2,r,C.acc,2,[6,6]);
+    $('ct-out').innerHTML='lím. izq. = <b class="ind">3</b><br>f(2) = lím. der. = <b class="dep">'+fmt(r)+'</b><br>'+(ok?'<b class="ok">¡Continua! a = 3</b>':'<b class="acc">salto de '+fmt(Math.abs(r-l))+'</b>');
+  }
+  on(['ct-a'],draw);
+})();
+
+// --- Dosis vs concentración
+(function(){
+  const P=Plot($('cv-dose'),{x0:0,x1:14,y0:0,y1:6,dx:2,dy:1,xl:'t (h)',yl:''});
+  P.clear();P.axes();
+  const Q=t=>t<4?1:t<8?2:3;
+  P.fn(t=>t<4?1:NaN,C.vio,4,0,3.999);P.fn(t=>t>=4&&t<8?2:NaN,C.vio,4,4,7.999);P.fn(t=>t>=8?3:NaN,C.vio,4,8,14);
+  [[4,1],[8,2]].forEach(([t,v])=>{P.dot(t,v,C.vio,7,true);P.dot(t,v+1,C.vio,7);});P.dot(0,1,C.vio,7);
+  P.fn(t=>Cf(t)+Cf(t-4)+Cf(t-8),C.acc,4);
+  P.txt('dosis acumulada (×100 mg)',0.3,3.5,C.vio,19);P.txt('C(t) (mg/L)',9.5,5.2,C.acc,19);
+})();
+
+// --- 1/(x−2)
+(function(){
+  const P=Plot($('cv-inf'),{x0:-1,x1:5,y0:-6,y1:6,dx:1,dy:2,xl:'x',yl:'y'});
+  P.clear();P.axes();P.seg(2,-6,2,6,C.acc,2,[8,6]);P.fn(x=>1/(x-2),C.ok,4);P.txt('x = 2',2.15,5.2,C.acc,20);
+})();
+
+// --- Secante a tangente
+(function(){
+  const P=Plot($('cv-sec'),{x0:0,x1:12,y0:0,y1:2.4,dx:1,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  const a=4,ca=Cf(4),mt=AC*(-KE*Math.exp(-KE*a)+KA*Math.exp(-KA*a));
+  function draw(){
+    const e=$('sc-h').value/100,h=4*Math.pow(10,-e)/1;const hh=Math.min(4,h);
+    $('sc-hv').textContent=hh>=0.01?hh.toFixed(2)+' h':hh.toExponential(1)+' h';
+    const m=(Cf(a+hh)-ca)/hh;
+    P.clear();P.axes();P.fn(Cf,C.acc,4);
+    P.seg(0,ca-m*a,12,ca+m*(12-a),C.ind,3);P.seg(0,ca-mt*a,12,ca+mt*(12-a),C.dep+'88',2,[8,6]);
+    P.dot(a,ca,C.txt,8);P.dot(a+hh,Cf(a+hh),C.ind,8);
+    let rows='<tr><th>h</th><th>m<sub>sec</sub></th></tr>';[2,1,0.1,0.01,0.001].forEach(s=>rows+='<tr><td>'+s+'</td><td>'+((Cf(a+s)-ca)/s).toFixed(5)+'</td></tr>');
+    $('sc-t').innerHTML=rows;
+    $('sc-out').innerHTML='m<sub>sec</sub> = <b class="ind">'+m.toFixed(4)+'</b> mg/L/h<br>tangente: <b class="dep">'+mt.toFixed(4)+'</b>';
+  }
+  on(['sc-h'],draw);
+})();
+
+// --- Todas las asíntotas
+(function(){
+  const P=Plot($('cv-all'),{x0:-5,x1:5,y0:-6,y1:8,dx:1,dy:2,xl:'x',yl:'y'});
+  P.clear();P.axes();P.seg(-1,-6,-1,8,C.acc,2,[8,6]);P.seg(-5,2,5,2,C.ind,2,[8,6]);
+  P.fn(x=>Math.abs(x-2)<1e-6?NaN:2*(x+2)/(x+1),C.ok,4);P.dot(2,8/3,C.ok,8,true);P.txt('hueco (2, 8/3)',2.2,3.4,C.dep,19);
+})();
+
+// --- Tabla viva
+(function(){
+  const F=[
+    {n:'(eˣ−1)/x, x→0',f:x=>(Math.exp(x)-1)/x,a:0,L:'1',w:[-2,2,0,3]},
+    {n:'sen x / x, x→0',f:x=>Math.sin(x)/x,a:0,L:'1',w:[-6,6,-0.4,1.2]},
+    {n:'10S/(5+S), S→∞',f:S=>10*S/(5+S),inf:true,L:'10',w:[0,200,0,12]},
+    {n:'C(t), t→∞',f:Cf,inf:true,L:'0',w:[0,48,0,2.4]}];
+  let cur=0;const cv=$('cv-tb');
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;b.onclick=()=>{cur=k;sel();draw();};$('tb-b').appendChild(b);});
+  const sel=()=>[...$('tb-b').children].forEach((b,k)=>b.classList.toggle('sel',k===cur));
+  function draw(){
+    const q=F[cur],[x0,x1,y0,y1]=q.w,P=Plot(cv,{x0,x1,y0,y1,dx:(x1-x0)/8,dy:(y1-y0)/6,xl:'x',yl:'y'});
+    P.clear();P.axes();P.fn(x=>Math.abs(x)<1e-9?NaN:q.f(x),C.ok,4);
+    const Lv=+q.L;P.seg(x0,Lv,x1,Lv,C.dep,2,[8,6]);if(!q.inf)P.dot(0,Lv,C.ok,8,true);
+    let rows='<tr><th>x</th><th>f(x)</th></tr>';
+    const xs=q.inf?(cur===3?[6,12,24,48,96]:[10,100,1000,10000,100000]):[0.1,0.01,0.001,-0.001,-0.01,-0.1];
+    xs.forEach(x=>rows+='<tr><td>'+x+'</td><td>'+f6(q.f(x))+'</td></tr>');
+    $('tb-t').innerHTML=rows;$('tb-v').innerHTML='Límite: <b class="dep">'+q.L+'</b>';
+  }
+  sel();draw();
+})();
+</script>
+</body>
+</html>

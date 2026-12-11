@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 2 · Ventajas del digital y señales de CA</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.sw{display:inline-flex;align-items:center;justify-content:center;width:86px;height:64px;border-radius:14px;border:3px solid #2a2e3d;background:#14161f;font-size:30px;font-weight:800;cursor:pointer;user-select:none}
+.sw.on1{border-color:#4CC9F0;color:#4CC9F0}
+.led{display:inline-block;width:58px;height:58px;border-radius:50%;background:#2a2e3d;border:3px solid #2a2e3d;vertical-align:middle;transition:.15s}
+.led.on1{background:#06D6A0;box-shadow:0 0 26px #06D6A0aa}
+.lg{display:flex;align-items:center;gap:14px;font-size:24px}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+select{font:inherit;font-size:22px;background:#14161f;color:#e9ebf2;border:2px solid #2a2e3d;border-radius:10px;padding:4px 8px}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 2">
+<div id="stage">
+
+<!-- tiempo: 8 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 2 · Unidad 1</div>
+  <h1>¿Por qué el mundo<br>se volvió <span class="ind">digital</span>?</h1>
+  <div class="line"></div>
+  <h3>Ventajas e inconvenientes · Combinacional, secuencial y programable · Señales de CA y osciloscopio</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Ventajas e inconvenientes del digital</li><li>Combinacional, secuencial, programable</li><li>Señal senoidal: $V_p$, $V_{pp}$, $V_{rms}$, $f$, $T$</li><li>Cómo leer un osciloscopio</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li>Osciloscopio y generador</li><li><b>N2</b> Ruido y regeneración</li><li>Los tres tipos de sistema</li><li>Lectura de pantallas en pareja</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Caso: clasificar 6 equipos médicos</li><li>Capturas del osciloscopio</li><li>ABI: revisar el protocolo</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>El ECG que viaja 300 km</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Por cable analógico</span>
+      <p>Cada repetidor amplifica la señal… <b>y también el ruido</b> que se le pegó en el camino.</p>
+      <p class="soft">Al llegar, la onda P apenas se distingue.</p></div>
+    <div class="col card ind"><span class="tag ind">Como datos digitales</span>
+      <p>Cada repetidor decide «¿es 0 o es 1?» y manda un pulso <b>nuevo y limpio</b>.</p>
+      <p class="soft">Al llegar, el trazo es idéntico al original.</p></div>
+  </div>
+  <p class="frag big">¿Por qué decidir entre dos valores elimina el ruido? <span class="dep">Hoy lo vemos.</span></p>
+</section>
+
+<!-- tiempo: 25 min · 1.4 ventajas e inconvenientes -->
+<!-- 4 Ventajas -->
+<section class="slide">
+  <div class="kicker">1.4 Ventajas del digital</div>
+  <h2>Decidir entre 0 y 1 da superpoderes</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li class="frag"><b class="ok">Regeneración</b>: el ruido pequeño se borra en cada etapa.</li>
+        <li class="frag"><b class="ok">Copias exactas</b>: la copia 100 es igual a la 1.</li>
+        <li class="frag"><b class="ok">Almacenamiento</b>: memoria barata y sin deterioro.</li>
+        <li class="frag"><b class="ok">Programable</b>: cambias la función sin recablear.</li>
+        <li class="frag"><b class="ok">Procesamiento</b>: filtros, cálculos y alarmas en software.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <h3>Margen de ruido</h3>
+      <p>Si el ruido es menor que la distancia al umbral, el bit <b>no cambia</b>.</p>
+      <p class="big">$$NM_L=V_{IL}-V_{OL}$$</p>
+      <p class="soft" style="font-size:24px">TTL: $0.8-0.4=0.4$ V</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Demo ruido -->
+<section class="slide">
+  <h2>Muévelo: el ruido se acumula… o se borra</h2>
+  <div class="row">
+    <div class="col" style="flex:2"><canvas id="cv-nz" width="1000" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">Ruido <input id="nz-a" type="range" min="0" max="120" value="40"><b id="nz-av"></b></div>
+      <div class="ctrl">Tramos <input id="nz-n" type="range" min="1" max="8" value="3"><b id="nz-nv"></b></div>
+      <p style="font-size:22px"><span class="soft">▬</span> original<br><span class="acc">▬</span> cadena analógica<br><span class="ind">▬</span> cadena con Schmitt</p>
+      <p style="font-size:22px">Bits erróneos al llegar:<br>analógica <b id="nz-ea" class="acc"></b> · digital <b id="nz-ed" class="ind"></b></p>
+      <p style="font-size:20px" class="soft">Schmitt típico 74HC14 a 5 V: sube en 2.7 V, baja en 1.8 V.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5b Ejemplo margen -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · margen de ruido</div>
+  <h2>¿Sobrevive un bit a 0.6 V de ruido?</h2>
+  <table style="font-size:25px">
+    <tr><th>Familia (5 V)</th><th>$V_{OH}$</th><th>$V_{OL}$</th><th>$V_{IH}$</th><th>$V_{IL}$</th></tr>
+    <tr><td>TTL estándar</td><td>2.4</td><td>0.4</td><td>2.0</td><td>0.8</td></tr>
+    <tr><td>CMOS 74HC</td><td>4.9</td><td>0.1</td><td>3.5</td><td>1.5</td></tr>
+  </table>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col">
+      <p class="frag">TTL: $NM_H=2.4-2.0=$ <b class="dep">0.4 V</b>, $NM_L=0.8-0.4=$ <b class="dep">0.4 V</b></p>
+      <p class="frag">CMOS: $NM_H=4.9-3.5=$ <b class="dep">1.4 V</b>, $NM_L=1.5-0.1=$ <b class="dep">1.4 V</b></p>
+      <p class="frag">0.6 V de ruido: TTL <b class="acc">puede fallar</b>; CMOS <b class="ok">sobrevive</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5c Ejemplo cadena -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · ruido acumulado</div>
+  <h2>En la cadena analógica el ruido crece como $\sqrt{n}$</h2>
+  <div class="row">
+    <div class="col">
+      <p>Cada tramo agrega ruido independiente de $\sigma=0.1$ V. Las potencias se suman:</p>
+      <p class="big">$$\sigma_n=\sigma\sqrt{n}$$</p>
+      <p class="frag">9 tramos: $0.1\sqrt9=$ <b class="dep">0.3 V</b></p>
+      <p class="frag">¿Con cuántos tramos supera el margen TTL de 0.4 V? $\;n>(0.4/0.1)^2=$ <b class="dep">16</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.8;justify-content:center">
+      <h3>Con regeneración</h3>
+      <p>Cada tramo solo ve <b>su</b> ruido: 0.1 V &lt; 0.4 V.</p>
+      <p>El ruido <b>no se acumula</b>, sin importar cuántos tramos haya.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Inconvenientes -->
+<section class="slide">
+  <div class="kicker">1.4 Inconvenientes del digital</div>
+  <h2>Nada es gratis</h2>
+  <table>
+    <tr><th>Inconveniente</th><th>Por qué</th><th>Qué se hace</th></tr>
+    <tr class="frag"><td class="acc">El mundo es analógico</td><td>Hay que convertir dos veces</td><td>ADC a la entrada, DAC a la salida</td></tr>
+    <tr class="frag"><td class="acc">Error de cuantización</td><td>Pocos bits = escalones grandes</td><td>Más bits (cuesta)</td></tr>
+    <tr class="frag"><td class="acc">Muestreo</td><td>Entre muestras no sabes qué pasó</td><td>Muestrear rápido (Nyquist, S18)</td></tr>
+    <tr class="frag"><td class="acc">Retardo y consumo</td><td>Convertir y procesar toma tiempo</td><td>Hardware más rápido</td></tr>
+  </table>
+  <p class="frag big">Regla: <span class="acc">analógico</span> en los extremos, <span class="ind">digital</span> en medio.</p>
+</section>
+
+<!-- tiempo: 22 min · 1.5–1.6 clasificación -->
+<!-- 7 Clasificación -->
+<section class="slide">
+  <div class="kicker">1.5–1.6 Clasificación de los sistemas digitales</div>
+  <h2>¿Tiene memoria? ¿Se puede reprogramar?</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Combinacional</span>
+      <p>La salida depende <b>solo</b> de las entradas de este instante.</p>
+      <p class="soft" style="font-size:24px">Compuertas, sumador, decodificador (U6).</p></div>
+    <div class="col card vio" style="border-color:#B392F0"><span class="tag vio">Secuencial</span>
+      <p>La salida depende de las entradas <b>y de lo que pasó antes</b>: tiene memoria.</p>
+      <p class="soft" style="font-size:24px">Flip-flop, contador, registro (U7).</p></div>
+    <div class="col card ok"><span class="tag ok">Programable</span>
+      <p>El mismo hardware hace <b>otra función</b> si cambias el programa.</p>
+      <p class="soft" style="font-size:24px">Microcontrolador, FPGA, PLD (7.4).</p></div>
+  </div>
+</section>
+
+<!-- 8 Demo tres sistemas -->
+<section class="slide">
+  <h2>Tócalo: tres sistemas, tres comportamientos</h2>
+  <div class="row">
+    <div class="col card ind" style="gap:16px"><span class="tag ind">Combinacional · NAND</span>
+      <div class="lg">A <span class="sw" id="c-a">0</span> B <span class="sw" id="c-b">0</span></div>
+      <div class="lg">Salida <span class="led" id="c-y"></span></div>
+      <p class="soft" style="font-size:22px">Mismas entradas → misma salida, siempre.</p></div>
+    <div class="col card" style="gap:16px;border-color:#B392F0"><span class="tag vio">Secuencial · cerrojo S̄R̄</span>
+      <div class="lg">S̄ <span class="sw on1" id="l-s">1</span> R̄ <span class="sw on1" id="l-r">1</span></div>
+      <div class="lg">Q <span class="led" id="l-q"></span> <span class="soft" id="l-msg" style="font-size:20px"></span></div>
+      <p class="soft" style="font-size:22px">Con S̄ = R̄ = 1 la salida <b>recuerda</b>.</p></div>
+    <div class="col card ok" style="gap:16px"><span class="tag ok">Programable · «Arduino»</span>
+      <div class="lg">A <span class="sw" id="p-a">0</span> B <span class="sw" id="p-b">0</span></div>
+      <div class="lg"><select id="p-prog"><option value="and">LED = A y B</option><option value="or">LED = A o B</option><option value="blink">Parpadea si A</option><option value="cnt">Cuenta pulsos de A</option></select></div>
+      <div class="lg">LED <span class="led" id="p-y"></span> <span class="soft" id="p-msg" style="font-size:20px"></span></div></div>
+  </div>
+  <p class="soft frag">Prueba: en el cerrojo pon S̄ = 0 y regrésalo a 1. ¿Qué «se acuerda» Q?</p>
+</section>
+
+<!-- 8b Oxímetro -->
+<section class="slide">
+  <div class="kicker">1.5–1.6 En un equipo real</div>
+  <h2>Un oxímetro tiene los tres tipos</h2>
+  <svg viewBox="0 0 1420 300" width="1420" height="300">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <rect x="10" y="80" width="230" height="120" rx="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="125" y="135">LED + fotodiodo</text><text x="125" y="168" font-size="19" fill="#9aa0b4">analógico</text>
+      <line x1="245" y1="140" x2="290" y2="140" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/>
+      <rect x="295" y="80" width="230" height="120" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="410" y="135">ADC</text><text x="410" y="168" font-size="19" fill="#9aa0b4">convierte</text>
+      <line x1="530" y1="140" x2="575" y2="140" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/>
+      <g class="frag"><rect x="580" y="80" width="260" height="120" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="710" y="135">Microcontrolador</text><text x="710" y="168" font-size="19" fill="#06D6A0">programable</text></g>
+      <line x1="845" y1="140" x2="890" y2="140" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/>
+      <g class="frag"><rect x="895" y="80" width="240" height="120" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="1015" y="135">Contador de pulsos</text><text x="1015" y="168" font-size="19" fill="#B392F0">secuencial</text></g>
+      <line x1="1140" y1="140" x2="1185" y2="140" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/>
+      <g class="frag"><rect x="1190" y="80" width="220" height="120" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="1300" y="135">Decodificador</text><text x="1300" y="168" font-size="19" fill="#4CC9F0">combinacional</text></g>
+    </g>
+  </svg>
+  <p class="frag">En la práctica casi todo vive dentro del microcontrolador; separarlo ayuda a <b>entender</b> cada función.</p>
+</section>
+
+<!-- 9 Caso -->
+<section class="slide">
+  <div class="kicker">Caso del cuadernillo</div>
+  <h2>Clasifica estos equipos</h2>
+  <table style="font-size:25px">
+    <tr><th>Equipo o bloque</th><th>Tipo</th></tr>
+    <tr><td>Alarma: suena si SpO₂ &lt; 90 % <b>o</b> pulso &gt; 120</td><td><span class="reveal" data-a="Combinacional">ver</span></td></tr>
+    <tr><td>Contador de gotas de un suero</td><td><span class="reveal" data-a="Secuencial (cuenta = memoria)">ver</span></td></tr>
+    <tr><td>Bomba de infusión con microcontrolador</td><td><span class="reveal" data-a="Programable">ver</span></td></tr>
+    <tr><td>Botón de llamada a enfermería que queda encendido</td><td><span class="reveal" data-a="Secuencial (cerrojo)">ver</span></td></tr>
+    <tr><td>Decodificador que enciende el display de un termómetro</td><td><span class="reveal" data-a="Combinacional">ver</span></td></tr>
+  </table>
+  <p class="soft">Pregunta clave: ¿la salida depende de lo que pasó antes?</p>
+</section>
+
+<!-- 9b Cuadernillo U1 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · Unidad 1</div>
+  <h2>Lo que vas a resolver de 1.4–1.6</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Márgenes de ruido de TTL, CMOS 5 V y CMOS 3.3 V</li>
+      <li>Ruido acumulado en una cadena analógica</li>
+      <li>Clasificar 6 equipos médicos (el caso)</li>
+      <li>Cuadro: ventajas e inconvenientes</li></ul></div>
+    <div class="col card"><h3>Criterio para clasificar</h3>
+      <p style="font-size:27px">1. ¿Hay memoria o conteo? → <span class="vio">secuencial</span></p>
+      <p style="font-size:27px">2. ¿Corre un programa que se cambia? → <span class="ok">programable</span></p>
+      <p style="font-size:27px">3. Ni uno ni otro → <span class="ind">combinacional</span></p></div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · puente B señales de CA -->
+<!-- 10 Señal senoidal -->
+<section class="slide">
+  <div class="kicker">Puente B · Señales de CA</div>
+  <h2>Cinco números describen una senoidal</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg id="sv-sin" viewBox="0 0 760 520" width="760" height="520"></svg></div>
+    <div class="col card" style="justify-content:center">
+      <p class="big">$$v(t)=V_p\sin(2\pi f t)$$</p>
+      <ul style="font-size:26px">
+        <li class="frag"><span class="dep">$V_p$</span>: pico · <span class="dep">$V_{pp}=2V_p$</span></li>
+        <li class="frag"><span class="ind">$T$</span>: periodo · <span class="ind">$f=1/T$</span> en Hz</li>
+        <li class="frag"><span class="ok">$V_{rms}=V_p/\sqrt2\approx0.707\,V_p$</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Vrms -->
+<section class="slide">
+  <div class="kicker">Puente B · Valor eficaz</div>
+  <h2>$V_{rms}$ es el voltaje de CD que calienta igual</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>Una resistencia disipa $P=V^2/R$: importa el <b>cuadrado</b>.</li>
+        <li class="frag">El promedio de $\sin^2$ es $\tfrac12$ → $V_{rms}=V_p/\sqrt2$.</li>
+        <li class="frag">El multímetro en V~ marca <b>rms</b>.</li>
+        <li class="frag">El osciloscopio muestra <b>pico</b> y <b>pico a pico</b>.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="justify-content:center">
+      <h3>El contacto de tu casa</h3>
+      <p>127 V<sub>rms</sub>, 60 Hz</p>
+      <p>$V_p=127\sqrt2\approx$ <span class="reveal" data-a="179.6 V">¿?</span></p>
+      <p>$V_{pp}\approx$ <span class="reveal" data-a="359.2 V">¿?</span> · $T\approx$ <span class="reveal" data-a="16.7 ms">¿?</span></p>
+      <p class="acc" style="font-size:24px">Nunca se mide el contacto con el osciloscopio del lab.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11b Otras formas -->
+<section class="slide">
+  <div class="kicker">Puente B · Otras formas de onda</div>
+  <h2>El factor $V_p/V_{rms}$ depende de la forma</h2>
+  <div class="row">
+    <div class="col"><svg id="sv-forms" viewBox="0 0 760 480" width="760" height="480"></svg></div>
+    <div class="col">
+      <table style="font-size:26px">
+        <tr><th>Forma (sin offset)</th><th>$V_{rms}$</th></tr>
+        <tr><td class="ok">Senoidal</td><td>$V_p/\sqrt2$</td></tr>
+        <tr><td class="dep">Cuadrada</td><td>$V_p$</td></tr>
+        <tr><td class="ind">Triangular</td><td>$V_p/\sqrt3$</td></tr>
+      </table>
+      <p class="frag" style="font-size:26px">Triangular de 6 V<sub>p</sub>: $V_{rms}=$ <span class="reveal" data-a="3.46 V">ver</span></p>
+      <p class="frag soft" style="font-size:24px">Un multímetro barato supone senoidal: con otras formas se equivoca.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min · osciloscopio -->
+<!-- 12 Osciloscopio -->
+<section class="slide">
+  <div class="kicker">Puente B · Instrumentos</div>
+  <h2>El osciloscopio grafica voltaje contra tiempo</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Vertical</h3><ul style="font-size:26px"><li><b>V/div</b>: volts por cuadro</li><li>Posición: sube o baja la traza</li><li>Acoplamiento CD / CA</li></ul></div>
+    <div class="col card ok"><h3>Horizontal</h3><ul style="font-size:26px"><li><b>s/div</b>: tiempo por cuadro</li><li>10 divisiones a lo ancho</li><li>Más lento = más ciclos</li></ul></div>
+    <div class="col card dep"><h3>Disparo</h3><ul style="font-size:26px"><li>Fija la imagen</li><li>Nivel dentro de la señal</li><li>Si «corre», ajusta el nivel</li></ul></div>
+  </div>
+  <p class="frag big">Leer = contar cuadros × escala. <span class="acc">La tierra de la punta va a tierra.</span></p>
+</section>
+
+<!-- 12b Acoplamiento -->
+<section class="slide">
+  <div class="kicker">Puente B · Acoplamiento CD y CA</div>
+  <h2>CA quita el promedio; CD muestra todo</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>Muchas señales tienen <b>offset</b>: un nivel de CD más una parte variable.</li>
+        <li class="frag"><b class="ind">CD</b>: ves la señal completa, con su nivel.</li>
+        <li class="frag"><b class="ok">CA</b>: un capacitor interno quita el promedio; la traza queda centrada.</li>
+        <li class="frag">Uso: el rizado de 0.2 V sobre 12 V (S4) solo se ve en <b>CA</b>.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <h3>Generador: 2 V<sub>pp</sub> con offset 1 V</h3>
+      <p>Máximo: <span class="reveal" data-a="2 V">ver</span> · mínimo: <span class="reveal" data-a="0 V">ver</span></p>
+      <p>En CA verías: <span class="reveal" data-a="de −1 V a +1 V">ver</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Demo osciloscopio -->
+<section class="slide">
+  <h2>Muévelo: un osciloscopio en el navegador</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-os" width="900" height="560"></canvas></div>
+    <div class="col card" style="gap:14px;justify-content:center">
+      <div class="ctrl">V/div <input id="os-v" type="range" min="0" max="5" value="3"><b id="os-vv"></b></div>
+      <div class="ctrl">s/div <input id="os-t" type="range" min="0" max="7" value="4"><b id="os-tv"></b></div>
+      <div class="ctrl">Disparo <input id="os-tr" type="range" min="-100" max="100" value="0"><b id="os-trv"></b></div>
+      <div class="ctrl">Gen. $V_p$ <input id="os-a" type="range" min="1" max="100" value="34"><b id="os-av"></b></div>
+      <div class="ctrl">Gen. $f$ <input id="os-f" type="range" min="0" max="8" value="4"><b id="os-fv"></b></div>
+      <div class="ctrl">Offset <input id="os-o" type="range" min="-30" max="30" value="0"><b id="os-ov"></b></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="os-cpl">Acopl. CD</button><button class="btn" id="os-new">Misteriosa</button><button class="btn" id="os-show">Revelar</button></div>
+      <p style="font-size:22px" id="os-ans" class="soft">Lee $V_{pp}$ y $T$ en la pantalla.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Ejemplo -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>De la pantalla a los números</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><canvas id="cv-ex" width="700" height="500"></canvas></div>
+    <div class="col">
+      <p style="font-size:26px" class="soft">Escala: 2 V/div y 0.5 ms/div.</p>
+      <p class="frag">$V_{pp}=3.4\text{ div}\times2\text{ V}=$ <b class="dep">6.8 V</b></p>
+      <p class="frag">$V_p=6.8/2=$ <b class="dep">3.4 V</b></p>
+      <p class="frag">$V_{rms}=3.4/\sqrt2=$ <b class="ok">2.40 V</b></p>
+      <p class="frag">$T=4\text{ div}\times0.5\text{ ms}=$ <b class="ind">2 ms</b></p>
+      <p class="frag">$f=1/2\text{ ms}=$ <b class="ind">500 Hz</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 14b Ejemplo escala -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · elegir la escala</div>
+  <h2>Que la señal llene la pantalla</h2>
+  <p>Quieres ver <b>2 ciclos</b> de una senoidal de 1 kHz y 2 V<sub>pp</sub>. Pantalla: 10 × 8 div.</p>
+  <div class="row">
+    <div class="col card ind">
+      <h3>Horizontal</h3>
+      <p class="frag">2 ciclos = $2\times1\text{ ms}=2$ ms</p>
+      <p class="frag">$2\text{ ms}/10\text{ div}=$ <b class="ind">0.2 ms/div</b></p>
+    </div>
+    <div class="col card dep">
+      <h3>Vertical</h3>
+      <p class="frag">Ocupar ~4–6 div de alto</p>
+      <p class="frag">0.5 V/div → <b class="dep">4 div</b> ✓ · 1 V/div → 2 div (pequeña)</p>
+    </div>
+  </div>
+  <p class="frag soft">Pruébalo en el osciloscopio virtual: $V_p=1$ V, $f=1$ kHz.</p>
+</section>
+
+<!-- 14c Seguridad -->
+<section class="slide">
+  <div class="kicker">Puente B · Seguridad</div>
+  <h2>La tierra de la punta ya está conectada a tierra</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>El caimán de la punta va a la tierra física del contacto.</li>
+        <li class="frag">Si lo conectas a un punto que <b>no</b> es tierra, haces un <span class="acc">cortocircuito</span>.</li>
+        <li class="frag">Los dos caimanes (CH1 y CH2) son el <b>mismo nodo</b>.</li>
+        <li class="frag">Punta en ×10: divide entre 10; configura el canal igual.</li>
+      </ul>
+    </div>
+    <div class="col card acc frag" style="flex:.8;justify-content:center">
+      <h3>Regla del laboratorio</h3>
+      <p>Todos los caimanes a la <b>tierra del circuito</b>. Nunca se mide el contacto de 127 V.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · ejercicios y cierre -->
+<!-- 15 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Señal de 1 kHz con 0.2 ms/div. ¿Cuántos cuadros mide un periodo? <span class="reveal" data-a="5 div">ver</span></li>
+    <li>Un transformador da 12 V<sub>rms</sub>. ¿Cuál es su $V_p$? <span class="reveal" data-a="16.97 V">ver</span></li>
+    <li>Ves 2.5 div de pico a pico con 5 V/div. ¿$V_{rms}$? <span class="reveal" data-a="12.5 Vpp → 4.42 V rms">ver</span></li>
+    <li>Un monitor muestra «latidos por minuto» contando pulsos. ¿Qué tipo de sistema? <span class="reveal" data-a="Secuencial: tiene que contar (memoria)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 15b Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Un periodo dura 250 µs. ¿Frecuencia? <span class="reveal" data-a="4 kHz">ver</span></li>
+    <li>Triangular de 4 V<sub>p</sub>. ¿$V_{rms}$? <span class="reveal" data-a="2.31 V">ver</span></li>
+    <li>Una senoidal mide 8 V<sub>pp</sub>. ¿Qué marca el multímetro en V~? <span class="reveal" data-a="2.83 V">ver</span></li>
+    <li>CMOS a 3.3 V: $V_{OH}=3.2$ V, $V_{IH}=2.0$ V. ¿$NM_H$? <span class="reveal" data-a="1.2 V">ver</span></li>
+  </ol>
+</section>
+
+<!-- 15c Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · Puente B</div>
+  <h2>Problemas de señales y osciloscopio</h2>
+  <ul>
+    <li>Convertir entre $V_p$, $V_{pp}$ y $V_{rms}$ (senoidal, cuadrada, triangular).</li>
+    <li>Leer 3 pantallas: $V_{pp}$, $T$ y $f$ a partir de cuadros y escala.</li>
+    <li>Elegir V/div y s/div para ver 2–3 ciclos.</li>
+    <li>Pregunta de cierre: ¿qué ventaja del digital comprobaste en N2?</li>
+  </ul>
+</section>
+
+<!-- 17 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Digital gana por <span class="ok">regeneración</span>: el ruido menor al margen desaparece.</li>
+    <li class="frag">Paga con <span class="acc">cuantización, muestreo y conversión</span>.</li>
+    <li class="frag">Combinacional = sin memoria; secuencial = con memoria; programable = cambia por software.</li>
+    <li class="frag">$V_{pp}=2V_p$, $V_{rms}=V_p/\sqrt2$, $f=1/T$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> semiconductores N y P, y el diodo. Trae 1N4007, LEDs y Zener de 5.1 V.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N2 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N2 (sub. P2)</div>
+  <h2>N2 · Ruido y regeneración; los tres tipos de sistema</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Medir cómo una compuerta Schmitt <b>borra el ruido</b> que una compuerta normal deja pasar, y armar un sistema combinacional, uno secuencial y uno programable.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz: leer una pantalla</td></tr>
+        <tr><td>0:15–0:50</td><td>Ruido: 74LS04 vs 74LS14</td></tr>
+        <tr><td>0:50–1:15</td><td>NAND, cerrojo, Arduino</td></tr>
+        <tr><td>1:15–1:45</td><td>Reto: margen de ruido</td></tr>
+        <tr><td>1:45–2:00</td><td>Cierre y entrega</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Schmitt -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · histéresis</div>
+  <h2>El Schmitt cambia en un umbral al subir y en otro al bajar</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><canvas id="cv-hy" width="820" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$V_{in}$ <input id="hy-v" type="range" min="0" max="300" value="20"><b id="hy-vv"></b></div>
+      <p style="font-size:24px">74LS14 (típico): sube en <span class="dep">$V_{T+}=1.6$ V</span>, baja en <span class="ind">$V_{T-}=0.8$ V</span>.</p>
+      <p style="font-size:24px">Entre 0.8 y 1.6 V la salida <b>conserva</b> su estado: <span id="hy-st" class="ok"></span></p>
+      <p class="soft" style="font-size:22px">Mueve $V_{in}$ de ida y de regreso y mira el camino.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Pinout -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · hoja de datos</div>
+  <h2>Pin 14 a 5 V, pin 7 a tierra, la muesca arriba</h2>
+  <div class="row">
+    <div class="col"><svg id="sv-p14" viewBox="0 0 640 470" width="640" height="470"></svg><p class="soft" style="text-align:center;font-size:22px">74LS14 · 6 inversores Schmitt</p></div>
+    <div class="col"><svg id="sv-p00" viewBox="0 0 640 470" width="640" height="470"></svg><p class="soft" style="text-align:center;font-size:22px">74LS00 · 4 NAND de 2 entradas (74LS04: mismo pinout que el 14)</p></div>
+  </div>
+</section>
+
+<!-- L4 Montaje ruido -->
+<section class="slide">
+  <div class="kicker">Montaje 1 · 0:15–0:50</div>
+  <h2>Sumar ruido a una cuadrada con dos resistencias</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><svg viewBox="0 0 860 470" width="860" height="470">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none">
+        <path d="M150 110 H230"/><path d="M330 110 H400 V340 H330"/><path d="M230 340 H150"/><path d="M400 225 H480"/><path d="M610 225 H700"/>
+        <path d="M100 158 V185 M80 185 H120 M88 193 H112 M96 201 H104"/><path d="M100 388 V415 M80 415 H120 M88 423 H112 M96 431 H104"/></g>
+      <circle cx="100" cy="110" r="48" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><path d="M76 122 V98 H100 V122 H124 V98" stroke="#FFD166" stroke-width="3" fill="none"/>
+      <circle cx="100" cy="340" r="48" fill="#1c1f2b" stroke="#EF476F" stroke-width="4"/><path d="M74 340 q13 -26 26 0 q13 26 26 0" stroke="#EF476F" stroke-width="3" fill="none"/>
+      <rect x="230" y="92" width="100" height="36" rx="6" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="280" y="80" fill="#e9ebf2" font-size="22" text-anchor="middle">1 kΩ</text>
+      <rect x="230" y="322" width="100" height="36" rx="6" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="280" y="310" fill="#e9ebf2" font-size="22" text-anchor="middle">1 kΩ</text>
+      <circle cx="400" cy="225" r="8" fill="#4CC9F0"/><text x="330" y="270" fill="#4CC9F0" font-size="22">CH1 (nodo)</text>
+      <path d="M480 170 V280 L590 225 Z" fill="#1c1f2b" stroke="#06D6A0" stroke-width="4"/><circle cx="600" cy="225" r="10" fill="#1c1f2b" stroke="#06D6A0" stroke-width="4"/>
+      <path d="M508 240 h20 l8 -28 h14 M516 240 l8 -28 h20" stroke="#06D6A0" stroke-width="2" fill="none"/>
+      <text x="485" y="160" fill="#06D6A0" font-size="20">pin 1</text><text x="610" y="200" fill="#06D6A0" font-size="20">pin 2</text>
+      <circle cx="700" cy="225" r="8" fill="#FFD166"/><text x="712" y="215" fill="#FFD166" font-size="22">CH2</text>
+      <text x="20" y="40" fill="#FFD166" font-size="20">Gen. A: cuadrada 0–5 V, 100 Hz</text>
+      <text x="140" y="465" fill="#EF476F" font-size="20">Gen. B (ruido): senoidal 5 kHz, Ap variable</text>
+    </svg></div>
+    <div class="col card" style="gap:12px">
+      <p style="font-size:24px">El nodo vale el <b>promedio</b>: $\tfrac{V_A+V_B}{2}$ → niveles 0 y 2.5 V con ruido de $\pm A_p/2$.</p>
+      <p style="font-size:24px">Sin generador B: tono con <code>tone(9,5000)</code> del Arduino.</p>
+      <p style="font-size:24px">Repite con el <b>74LS04</b> (umbral único ≈ 1.3 V).</p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados</div>
+  <h2>El 74LS14 aguanta más ruido que el 74LS04</h2>
+  <table style="font-size:26px">
+    <tr><th>Ruido $A_p$ (gen. B)</th><th>Nodo: bajo máx.</th><th>Nodo: alto mín.</th><th>74LS04</th><th>74LS14</th></tr>
+    <tr><td>1 V</td><td>0.5 V</td><td>2.0 V</td><td class="ok">limpia</td><td class="ok">limpia</td></tr>
+    <tr><td>2 V</td><td>1.0 V</td><td>1.5 V</td><td class="ok">limpia</td><td class="ok">limpia</td></tr>
+    <tr class="frag"><td>2.8 V</td><td>1.4 V</td><td>1.1 V</td><td class="acc">pulsos falsos</td><td class="ok">limpia</td></tr>
+    <tr class="frag"><td>3.6 V</td><td>1.8 V</td><td>0.7 V</td><td class="acc">pulsos falsos</td><td class="acc">pulsos falsos</td></tr>
+  </table>
+  <p class="frag">Falla teórica: 74LS04 con $A_p\approx$ <b class="dep">2.4 V</b>; 74LS14 con $A_p\approx$ <b class="dep">3.2 V</b>. Mide y compara.</p>
+  <p class="frag soft" style="font-size:24px">Anota también $V_{T+}$ y $V_{T-}$: sube despacio una rampa (o el potenciómetro) y mira cuándo cambia la salida.</p>
+</section>
+
+<!-- L6 Tres sistemas -->
+<section class="slide">
+  <div class="kicker">Montaje 2 · 0:50–1:15</div>
+  <h2>Un mismo 74LS00: NAND y cerrojo</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg viewBox="0 0 820 470" width="820" height="470">
+      <g stroke="#9aa0b4" stroke-width="3" fill="none">
+        <path d="M120 120 H260"/><path d="M120 340 H260"/>
+        <path d="M380 140 H440 V300 H260"/><path d="M380 320 H470 V160 H260"/>
+        <path d="M440 140 H600"/><path d="M120 120 V60 M120 340 V400"/></g>
+      <path d="M260 90 H320 A60 50 0 0 1 320 190 H260 Z" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/><circle cx="390" cy="140" r="9" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/>
+      <path d="M260 270 H320 A60 50 0 0 1 320 370 H260 Z" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/><circle cx="390" cy="320" r="9" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/>
+      <text x="60" y="110" fill="#e9ebf2" font-size="24">S̄</text><text x="60" y="352" fill="#e9ebf2" font-size="24">R̄</text>
+      <text x="130" y="55" fill="#9aa0b4" font-size="18">10 kΩ a 5 V + botón a GND</text>
+      <text x="130" y="425" fill="#9aa0b4" font-size="18">10 kΩ a 5 V + botón a GND</text>
+      <text x="228" y="112" fill="#9aa0b4" font-size="17">1</text><text x="228" y="180" fill="#9aa0b4" font-size="17">2</text><text x="398" y="125" fill="#9aa0b4" font-size="17">3</text>
+      <text x="228" y="332" fill="#9aa0b4" font-size="17">4</text><text x="228" y="296" fill="#9aa0b4" font-size="17">5</text><text x="398" y="345" fill="#9aa0b4" font-size="17">6</text>
+      <text x="610" y="148" fill="#FFD166" font-size="24">Q</text><text x="490" y="330" fill="#FFD166" font-size="24">Q̄ → LED + 1 kΩ a 5 V</text>
+    </svg></div>
+    <div class="col card" style="gap:12px">
+      <p style="font-size:24px"><b class="ind">Combinacional</b>: una NAND sola con 2 interruptores → tabla de verdad.</p>
+      <p style="font-size:24px"><b class="vio">Secuencial</b>: el cerrojo; suelta el botón y Q se queda.</p>
+      <p style="font-size:24px"><b class="ok">Programable</b>: Arduino con el código de la siguiente diapositiva.</p>
+      <p class="acc" style="font-size:22px">Las salidas LS absorben bien y entregan poco: LED de 5 V a la salida.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Código -->
+<section class="slide">
+  <div class="kicker">Montaje 2 · programable</div>
+  <h2>Mismo cableado, otra función: cambia una línea</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.3"><pre style="margin:0;font-size:24px;line-height:1.45;color:#e9ebf2">const int A = 2, B = 3, LED = 13;
+void setup() {
+  pinMode(A, INPUT_PULLUP);   // botón a GND
+  pinMode(B, INPUT_PULLUP);
+  pinMode(LED, OUTPUT);
+}
+void loop() {
+  bool a = !digitalRead(A), b = !digitalRead(B);
+  <span style="color:#FFD166">digitalWrite(LED, a &amp;&amp; b);</span>   // ← cámbiala
+}</pre></div>
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>Prueba <code>a || b</code> y <code>!(a &amp;&amp; b)</code>.</li>
+        <li class="frag">Con <code>INPUT_PULLUP</code> el botón presionado lee <b>0</b>: por eso el <code>!</code>.</li>
+        <li class="frag">Reto: que el LED cambie de estado con cada pulsación (necesita <b>memoria</b>).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L8 Errores, simulación, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, simulación, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:23px">
+      <li>Olvidar pin 14 y pin 7</li><li>Entradas al aire: TTL las lee como 1</li><li>Caimán de la punta fuera de tierra</li><li>Sumar con 10 kΩ: la entrada LS sube el nivel bajo</li></ul></div>
+    <div class="col card ind"><h3>Simulación previa</h3><ul style="font-size:23px">
+      <li>Falstad: cuadrada + ruido por 3 amplificadores vs 3 Schmitt</li><li>Tinkercad: <a style="color:#4CC9F0" href="https://www.tinkercad.com/things/8ikB3X2QSHP/editel" target="_blank">«EAYD N2»</a> NAND, cerrojo y Arduino</li><li>Guarda los enlaces</li></ul></div>
+    <div class="col card dep"><h3>Reto y entregable</h3><ul style="font-size:23px">
+      <li>Reto: sube $A_p$ hasta que falle cada chip; compara con 2.4 y 3.2 V</li>
+      <li>Entrega: capturas, $V_{T\pm}$, tabla de 3 sistemas, cuadro analógico vs digital</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+// --- Ruido: cadena analógica vs Schmitt
+(function(){
+  const cv=$('cv-nz'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const bits=[0,1,1,0,1,0,0,1,1,1,0,1,0,0,1,0],S=40,N=bits.length*S,MAX=8;
+  const clean=[];for(let i=0;i<N;i++)clean.push(5*bits[Math.floor(i/S)]);
+  const r=rng(7),nz=[];
+  for(let k=0;k<MAX;k++){const a=[];for(let i=0;i<N;i++){const u=Math.max(1e-9,r()),v=r();a.push(Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v));}
+    const b=a.map((x,i)=>(a[Math.max(0,i-1)]+x+a[Math.min(N-1,i+1)])/Math.sqrt(3));nz.push(b);}
+  const UP=2.7,DN=1.8;
+  function lanes(){return[{y0:20,h:150,c:C.soft,t:'original'},{y0:200,h:150,c:C.acc,t:'analógica'},{y0:380,h:150,c:C.ind,t:'con Schmitt'}];}
+  function draw(){
+    const a=$('nz-a').value/100,n=+$('nz-n').value;
+    $('nz-av').textContent=a.toFixed(2)+' V';$('nz-nv').textContent=n;
+    let an=clean.slice(),dg=clean.slice();
+    for(let k=0;k<n;k++){
+      an=an.map((x,i)=>x+a*nz[k][i]);
+      let st=dg[0]>2.5?1:0;
+      dg=dg.map((x,i)=>{const v=x+a*nz[k][i];if(st&&v<DN)st=0;else if(!st&&v>UP)st=1;return 5*st;});
+    }
+    let ea=0,ed=0;bits.forEach((b,j)=>{const i=j*S+S/2;if((an[i]>2.5?1:0)!==b)ea++;if((dg[i]>2.5?1:0)!==b)ed++;});
+    $('nz-ea').textContent=ea;$('nz-ed').textContent=ed;
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    const L=lanes(),m=110,X=i=>m+i/(N-1)*(W-m-20);
+    [clean,an,dg].forEach((s,q)=>{const l=L[q],Y=v=>l.y0+l.h-((v+2)/9)*l.h;
+      g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(m,l.y0,W-m-20,l.h);
+      g.fillStyle=l.c;g.font='20px Inter,sans-serif';g.fillText(l.t,6,l.y0+l.h/2+7);
+      if(q===2){g.setLineDash([6,6]);g.strokeStyle=C.soft+'88';[UP,DN].forEach(u=>{g.beginPath();g.moveTo(m,Y(u));g.lineTo(W-20,Y(u));g.stroke();});g.setLineDash([]);}
+      g.save();g.beginPath();g.rect(m,l.y0,W-m-20,l.h);g.clip();
+      g.strokeStyle=l.c;g.lineWidth=2.5;g.beginPath();s.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.stroke();g.restore();});
+  }
+  ['nz-a','nz-n'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Tres sistemas
+(function(){
+  const st={ca:0,cb:0,ls:1,lr:1,pa:0,pb:0};let Q=0,cnt=0,blink=0;
+  function sw(id,key){const e=$(id);e.onclick=()=>{st[key]^=1;if(key==='pa'&&st.pa)cnt++;upd();};}
+  sw('c-a','ca');sw('c-b','cb');sw('l-s','ls');sw('l-r','lr');sw('p-a','pa');sw('p-b','pb');
+  $('p-prog').onchange=()=>{cnt=0;upd();};
+  function setSw(id,v){const e=$(id);e.textContent=v;e.classList.toggle('on1',!!v);}
+  function upd(){
+    setSw('c-a',st.ca);setSw('c-b',st.cb);setSw('l-s',st.ls);setSw('l-r',st.lr);setSw('p-a',st.pa);setSw('p-b',st.pb);
+    $('c-y').classList.toggle('on1',!(st.ca&&st.cb));
+    let msg='';
+    if(!st.ls&&!st.lr){Q=1;msg='prohibido: Q = Q̄ = 1';}
+    else if(!st.ls){Q=1;msg='set';}else if(!st.lr){Q=0;msg='reset';}else msg='memoria';
+    $('l-q').classList.toggle('on1',!!Q);$('l-msg').textContent=msg;
+    const p=$('p-prog').value;let y=0,pm='';
+    if(p==='and')y=st.pa&&st.pb;else if(p==='or')y=st.pa||st.pb;
+    else if(p==='blink'){y=st.pa&&blink;}else{y=cnt%2;pm='pulsos: '+cnt;}
+    $('p-y').classList.toggle('on1',!!y);$('p-msg').textContent=pm;
+  }
+  setInterval(()=>{blink^=1;if($('p-prog').value==='blink')upd();},400);
+  upd();
+})();
+
+// --- Senoidal anotada (SVG)
+(function(){
+  const sv=$('sv-sin'),x0=70,x1=740,yc=260,A=170,T=(x1-80-x0)/1.75;
+  let d='';for(let p=0;p<=400;p++){const x=x0+p/400*(x1-80-x0),y=yc-A*Math.sin(2*Math.PI*(x-x0)/T);d+=(p?'L':'M')+x.toFixed(1)+','+y.toFixed(1);}
+  const xp=x0+T/4,xpp=x0+3*T/4;
+  sv.innerHTML=`<g stroke="#2a2e3d" stroke-width="2"><line x1="${x0}" y1="${yc}" x2="${x1}" y2="${yc}"/><line x1="${x0}" y1="40" x2="${x0}" y2="480"/></g>
+   <path d="${d}" fill="none" stroke="#e9ebf2" stroke-width="4"/>
+   <line x1="${xp}" y1="${yc}" x2="${xp}" y2="${yc-A}" stroke="#FFD166" stroke-width="3" stroke-dasharray="8 6"/>
+   <text x="${xp+12}" y="${yc-A/2}" fill="#FFD166" font-size="26">Vp</text>
+   <line x1="${x1-30}" y1="${yc-A}" x2="${x1-30}" y2="${yc+A}" stroke="#FFD166" stroke-width="3"/>
+   <text x="${x1-30}" y="${yc-A-14}" fill="#FFD166" font-size="26" text-anchor="middle">Vpp</text>
+   <line x1="${x0}" y1="${yc-A*0.7071}" x2="${x1}" y2="${yc-A*0.7071}" stroke="#06D6A0" stroke-width="2" stroke-dasharray="4 6"/>
+   <text x="${x1-150}" y="${yc-A*0.7071-10}" fill="#06D6A0" font-size="24">Vrms</text>
+   <line x1="${x0}" y1="${yc+A+40}" x2="${x0+T}" y2="${yc+A+40}" stroke="#4CC9F0" stroke-width="3"/>
+   <line x1="${x0}" y1="${yc+A+28}" x2="${x0}" y2="${yc+A+52}" stroke="#4CC9F0" stroke-width="3"/><line x1="${x0+T}" y1="${yc+A+28}" x2="${x0+T}" y2="${yc+A+52}" stroke="#4CC9F0" stroke-width="3"/>
+   <text x="${x0+T/2}" y="${yc+A+32}" fill="#4CC9F0" font-size="26" text-anchor="middle">T</text>
+   <text x="${x1-10}" y="${yc+30}" fill="#9aa0b4" font-size="22" text-anchor="end">t</text>`;
+})();
+
+// --- Osciloscopio virtual
+(function(){
+  const cv=$('cv-os'),g=cv.getContext('2d'),W=cv.width,H=cv.height,mx=40,my=40,gw=W-2*mx,gh=H-2*my;
+  const VD=[0.2,0.5,1,2,5,10],TD=[0.05e-3,0.1e-3,0.2e-3,0.5e-3,1e-3,2e-3,5e-3,10e-3],FF=[60,120,250,400,500,1000,2000,2500,5000];
+  const fmtT=t=>t>=1e-3?+(t*1e3).toFixed(3)+' ms':+(t*1e6).toFixed(1)+' µs';
+  let myst=null,show=false,ac=false;
+  function draw(){
+    const vd=VD[$('os-v').value],td=TD[$('os-t').value];
+    const sig=myst||{vp:$('os-a').value/10,f:FF[$('os-f').value],off:$('os-o').value/10};
+    const off=ac?0:sig.off,tl=$('os-tr').value/100*sig.vp+off;
+    $('os-vv').textContent=vd+' V';$('os-tv').textContent=fmtT(td);$('os-trv').textContent=tl.toFixed(1)+' V';
+    $('os-av').textContent=myst?'?':sig.vp.toFixed(1)+' V';$('os-fv').textContent=myst?'?':sig.f+' Hz';$('os-ov').textContent=myst?'?':sig.off.toFixed(1)+' V';
+    $('os-cpl').textContent='Acopl. '+(ac?'CA':'CD');
+    g.fillStyle='#0d1a14';g.fillRect(0,0,W,H);
+    g.strokeStyle='#1f3b2e';g.lineWidth=1;
+    for(let k=0;k<=10;k++){g.beginPath();g.moveTo(mx+k*gw/10,my);g.lineTo(mx+k*gw/10,my+gh);g.stroke();}
+    for(let k=0;k<=8;k++){g.beginPath();g.moveTo(mx,my+k*gh/8);g.lineTo(mx+gw,my+k*gh/8);g.stroke();}
+    g.strokeStyle='#2f5e48';g.lineWidth=2;g.beginPath();g.moveTo(mx,my+gh/2);g.lineTo(mx+gw,my+gh/2);g.moveTo(mx+gw/2,my);g.lineTo(mx+gw/2,my+gh);g.stroke();
+    const ph=Math.asin(Math.max(-1,Math.min(1,(tl-off)/sig.vp)));
+    const Y=v=>my+gh/2-v/vd*gh/8;
+    g.save();g.beginPath();g.rect(mx,my,gw,gh);g.clip();
+    g.strokeStyle='#7CFFB2';g.lineWidth=3;g.shadowColor='#7CFFB2';g.shadowBlur=10;g.beginPath();
+    for(let p=0;p<=1800;p++){const t=p/1800*10*td,v=off+sig.vp*Math.sin(2*Math.PI*sig.f*t+ph);p?g.lineTo(mx+p/1800*gw,Y(v)):g.moveTo(mx,Y(v));}
+    g.stroke();g.restore();
+    g.fillStyle=C.dep;g.beginPath();g.moveTo(mx-4,Y(tl)-10);g.lineTo(mx+10,Y(tl));g.lineTo(mx-4,Y(tl)+10);g.fill();
+    g.fillStyle='#7CFFB2';g.font='20px Inter,sans-serif';g.fillText('CH1 '+vd+' V/div '+(ac?'CA':'CD'),mx+8,my+gh+30);g.fillText(fmtT(td)+'/div',mx+gw-140,my+gh+30);
+    const vrms=sig.vp/Math.SQRT2;
+    $('os-ans').innerHTML=(myst&&!show)?'Lee V<sub>pp</sub> y T en la pantalla.':`V<sub>pp</sub> = ${(2*sig.vp).toFixed(2)} V · V<sub>rms</sub> = ${vrms.toFixed(2)} V<br>f = ${sig.f} Hz · T = ${fmtT(1/sig.f)}`;
+  }
+  $('os-new').onclick=()=>{const A=[0.8,1.5,2.5,3,4,6,7.5,9],F=[60,120,250,400,500,800,1000,2000,2500];
+    myst={vp:A[Math.floor(Math.random()*A.length)],f:F[Math.floor(Math.random()*F.length)],off:0};show=false;draw();};
+  $('os-show').onclick=()=>{show=true;draw();};
+  $('os-cpl').onclick=()=>{ac=!ac;draw();};
+  ['os-a','os-f','os-o'].forEach(i=>$(i).addEventListener('input',()=>{myst=null;draw();}));
+  ['os-v','os-t','os-tr'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Histéresis 74LS14
+(function(){
+  const cv=$('cv-hy'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=70;
+  const TP=1.6,TM=0.8,VOH=3.4,VOL=0.2;let st=1,trail=[];
+  const X=v=>m+v/3*(W-m-30),Y=v=>H-m-v/4*(H-m-30);
+  function draw(){
+    const v=$('hy-v').value/100;
+    if(v>=TP)st=0;else if(v<=TM)st=1;
+    const vo=st?VOH:VOL;trail.push([v,vo]);if(trail.length>400)trail.shift();
+    $('hy-vv').textContent=v.toFixed(2)+' V';$('hy-st').textContent=st?'salida ALTA (3.4 V)':'salida BAJA (0.2 V)';
+    g.fillStyle='#1c1f2b';g.fillRect(0,0,W,H);
+    g.fillStyle=C.vio+'22';g.fillRect(X(TM),Y(4),X(TP)-X(TM),Y(0)-Y(4));
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(4));g.lineTo(X(0),Y(0));g.lineTo(X(3),Y(0));g.stroke();
+    g.fillStyle=C.soft;g.font='20px Inter,sans-serif';g.fillText('Vin (V)',X(3)-80,Y(0)+40);g.fillText('Vout',X(0)-62,Y(4)+14);
+    [0,1,2,3].forEach(k=>g.fillText(k,X(k)-5,Y(0)+24));[0,1,2,3,4].forEach(k=>g.fillText(k,X(0)-24,Y(k)+7));
+    g.strokeStyle=C.line;g.lineWidth=3;g.beginPath();g.moveTo(X(0),Y(VOH));g.lineTo(X(TP),Y(VOH));g.lineTo(X(TP),Y(VOL));g.lineTo(X(3),Y(VOL));
+    g.moveTo(X(3),Y(VOL));g.lineTo(X(TM),Y(VOL));g.lineTo(X(TM),Y(VOH));g.stroke();
+    g.strokeStyle=C.dep;g.setLineDash([5,5]);g.beginPath();g.moveTo(X(TP),Y(0));g.lineTo(X(TP),Y(4));g.stroke();
+    g.strokeStyle=C.ind;g.beginPath();g.moveTo(X(TM),Y(0));g.lineTo(X(TM),Y(4));g.stroke();g.setLineDash([]);
+    g.fillStyle=C.dep;g.fillText('VT+',X(TP)+6,Y(3.9));g.fillStyle=C.ind;g.fillText('VT−',X(TM)-48,Y(3.9));
+    g.strokeStyle=C.ok;g.lineWidth=5;g.beginPath();trail.forEach(([a,b],i)=>i?g.lineTo(X(a),Y(b)):g.moveTo(X(a),Y(b)));g.stroke();
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(v),Y(vo),10,0,7);g.fill();
+  }
+  $('hy-v').addEventListener('input',draw);draw();
+})();
+
+// --- Pinouts DIP-14
+function dip(id,pins,col){
+  const sv=$(id),x0=220,y0=30,w=200,h=410,dy=h/7;let t=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="12" fill="#1c1f2b" stroke="${col}" stroke-width="4"/><path d="M${x0+w/2-26} ${y0} a26 26 0 0 0 52 0" fill="#14161f" stroke="${col}" stroke-width="3"/>`;
+  for(let k=0;k<7;k++){const y=y0+dy*(k+.5);
+    t+=`<rect x="${x0-34}" y="${y-12}" width="34" height="24" fill="#9aa0b4"/><text x="${x0+12}" y="${y+8}" font-size="20" fill="#9aa0b4">${k+1}</text><text x="${x0-44}" y="${y+8}" font-size="22" fill="#e9ebf2" text-anchor="end">${pins[k]}</text>`;
+    t+=`<rect x="${x0+w}" y="${y-12}" width="34" height="24" fill="#9aa0b4"/><text x="${x0+w-12}" y="${y+8}" font-size="20" fill="#9aa0b4" text-anchor="end">${14-k}</text><text x="${x0+w+44}" y="${y+8}" font-size="22" fill="#e9ebf2">${pins[13-k]}</text>`;}
+  sv.innerHTML=t.replace(/>GND</g,' fill="#06D6A0">GND<').replace(/>VCC</g,' fill="#EF476F">VCC<');
+}
+dip('sv-p14',['1A','1Y','2A','2Y','3A','3Y','GND','4Y','4A','5Y','5A','6Y','6A','VCC'],C.ok);
+dip('sv-p00',['1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC'],C.ind);
+
+// --- Formas de onda
+(function(){
+  const sv=$('sv-forms'),x0=40,x1=740,A=60;let t='';
+  const rows=[[90,'#06D6A0',u=>Math.sin(2*Math.PI*u)],[240,'#FFD166',u=>(u%1)<.5?1:-1],[390,'#4CC9F0',u=>{const f=u%1;return f<.25?4*f:f<.75?2-4*f:4*f-4;}]];
+  rows.forEach(([yc,c,fn])=>{let d='';for(let p=0;p<=600;p++){const u=p/600*2.5;d+=(p?'L':'M')+(x0+p/600*(x1-x0)).toFixed(1)+','+(yc-A*fn(u)).toFixed(1);}
+    t+=`<line x1="${x0}" y1="${yc}" x2="${x1}" y2="${yc}" stroke="#2a2e3d" stroke-width="2"/><path d="${d}" fill="none" stroke="${c}" stroke-width="4"/>`;});
+  sv.innerHTML=t;
+})();
+// --- Pantalla del ejemplo (2 V/div, 0.5 ms/div, Vp 3.4 V, f 500 Hz)
+(function(){
+  const cv=$('cv-ex'),g=cv.getContext('2d'),W=cv.width,H=cv.height,mx=30,my=20,gw=W-2*mx,gh=H-2*my-40;
+  g.fillStyle='#0d1a14';g.fillRect(0,0,W,H);g.strokeStyle='#1f3b2e';
+  for(let k=0;k<=10;k++){g.beginPath();g.moveTo(mx+k*gw/10,my);g.lineTo(mx+k*gw/10,my+gh);g.stroke();}
+  for(let k=0;k<=8;k++){g.beginPath();g.moveTo(mx,my+k*gh/8);g.lineTo(mx+gw,my+k*gh/8);g.stroke();}
+  const Y=v=>my+gh/2-v/2*gh/8;
+  g.strokeStyle='#7CFFB2';g.lineWidth=3;g.beginPath();
+  for(let p=0;p<=700;p++){const t=p/700*5e-3,v=3.4*Math.sin(2*Math.PI*500*t);p?g.lineTo(mx+p/700*gw,Y(v)):g.moveTo(mx,Y(v));}g.stroke();
+  g.strokeStyle=C.dep;g.lineWidth=2;g.setLineDash([6,5]);
+  [3.4,-3.4].forEach(v=>{g.beginPath();g.moveTo(mx,Y(v));g.lineTo(mx+gw,Y(v));g.stroke();});g.setLineDash([]);
+  g.strokeStyle=C.ind;g.lineWidth=3;const xa=mx,xb=mx+4*gw/10,yy=my+gh-12;
+  g.beginPath();g.moveTo(xa,yy);g.lineTo(xb,yy);g.stroke();
+  g.fillStyle=C.ind;g.font='20px Inter,sans-serif';g.fillText('T = 4 div',xa+gw/20,yy-10);
+  g.fillStyle='#7CFFB2';g.fillText('2 V/div',mx+4,my+gh+30);g.fillText('0.5 ms/div',mx+gw-110,my+gh+30);
+})();
+</script>
+</body>
+</html>

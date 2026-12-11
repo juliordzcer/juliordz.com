@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 12 · Comparador e instrumentación</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lnk{display:block;font-size:23px;padding:10px 16px;border:2px solid #2a2e3d;border-radius:12px;background:#1c1f2b;text-decoration:none;margin-bottom:10px}
+.lnk b{color:#e9ebf2}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 12">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 12 · Unidad 4</div>
+  <h1>Del sensor<br>a la <span class="acc">alarma</span></h1>
+  <div class="line"></div>
+  <h3>Comparador con histéresis (Schmitt) · Amplificador de instrumentación · Puente: histéresis → 555 y entradas digitales</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Comparador y su problema con el ruido</li><li>Schmitt: dos umbrales</li><li>Amplificador de instrumentación</li><li>Puente de Wheatstone + INA</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li><b>N11</b> INA y alarma por comparador</li><li>Puente → INA → Schmitt → LED</li><li>Etapa analógica del monitor</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Discusión: el INA en el ECG</li><li>Umbrales y ganancias</li><li>Repaso para el examen 2</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>La alarma de fiebre que no se decide</h2>
+  <div class="row">
+    <div class="col"><canvas id="cv-hook" width="720" height="440"></canvas></div>
+    <div class="col">
+      <ul style="font-size:28px">
+        <li>La temperatura sube despacio y cruza 38 °C.</li>
+        <li class="frag">El ruido la hace cruzar el umbral <span class="acc">muchas veces</span>.</li>
+        <li class="frag">El zumbador «tartamudea» y nadie le cree.</li>
+        <li class="frag">Hoy: un comparador con <span class="ok">memoria</span> y un amplificador que solo ve al sensor.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 40 min · 4.5 comparador y puente E -->
+<!-- 4 Comparador simple -->
+<section class="slide">
+  <div class="kicker">4.5 Comparador</div>
+  <h2>Un comparador decide «arriba» o «abajo» de un umbral</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>Op-amp sin realimentación (S8): $v_{in}>V_{ref}$ → $+V_{sat}$.</li>
+        <li class="frag">El LM358 tarda decenas de µs en cambiar (slew rate, S9).</li>
+        <li class="frag">El <b>LM339</b> (S1) es un comparador de verdad: más rápido, salida de colector abierto.</li>
+        <li class="frag">Colector abierto: resistencia de pull-up al voltaje que quieras (5 V para lógica).</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <h3>Elegir</h3>
+      <table style="font-size:24px"><tr><td>Señal lenta (temperatura)</td><td>LM358 sirve</td></tr><tr><td>Entrada a lógica de 5 V</td><td>LM339 + pull-up</td></tr><tr><td>Señal rápida (kHz)</td><td>LM339</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Demo ruido y Schmitt -->
+<section class="slide">
+  <h2>Muévelo: ruido, un umbral y dos umbrales</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-sch" width="960" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="bar3"><button class="btn" id="sch-m">Comparador simple</button></div>
+      <div class="ctrl">Ruido <input id="sch-n" type="range" min="0" max="30" value="12"><b id="sch-nv"></b></div>
+      <div class="ctrl">Histéresis <input id="sch-h" type="range" min="0" max="60" value="30"><b id="sch-hv"></b></div>
+      <p style="font-size:24px">Cambios de la salida: <b id="sch-c" class="dep"></b></p>
+      <p style="font-size:21px" class="soft">La histéresis solo actúa en modo Schmitt.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Schmitt no inversor -->
+<section class="slide">
+  <div class="kicker">4.5 Comparador con histéresis</div>
+  <h2>Realimentación positiva: la salida empuja al umbral</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 430" width="640" height="430">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M40 300 H110 M210 300 H330 M230 300 V110 H370 M470 110 H540 V250 M500 250 H610 M300 200 H330 M300 200 V160 M250 160 H300"/></g>
+      <rect x="110" y="280" width="100" height="40" rx="6" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="160" y="308" fill="#4CC9F0" font-size="22" text-anchor="middle">R₁</text>
+      <rect x="370" y="90" width="100" height="40" rx="6" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="420" y="118" fill="#EF476F" font-size="22" text-anchor="middle">R₂</text>
+      <path d="M330 160 V340 L500 250 Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/>
+      <text x="340" y="210" fill="#e9ebf2" font-size="28">−</text><text x="340" y="308" fill="#e9ebf2" font-size="28">+</text>
+      <text x="30" y="285" fill="#4CC9F0" font-size="24">v_in</text><text x="550" y="235" fill="#FFD166" font-size="24">v_out</text>
+      <text x="240" y="150" fill="#06D6A0" font-size="22">V_ref</text>
+      <text x="150" y="400" fill="#9aa0b4" font-size="20">R₂ va a la entrada + (no a la −)</text>
+    </svg></div>
+    <div class="col">
+      <p class="frag" style="font-size:26px">1. $v_+=\dfrac{v_{in}R_2+v_{out}R_1}{R_1+R_2}$; cambia cuando $v_+=V_{ref}$</p>
+      <p class="frag" style="font-size:26px">2. Si la salida está en $-V_L$, sube en $$V_{UT}=V_{ref}\Big(1+\tfrac{R_1}{R_2}\Big)+V_L\tfrac{R_1}{R_2}$$</p>
+      <p class="frag" style="font-size:26px">3. Si está en $+V_H$, baja en $$V_{LT}=V_{ref}\Big(1+\tfrac{R_1}{R_2}\Big)-V_H\tfrac{R_1}{R_2}$$</p>
+      <p class="frag" style="font-size:26px">Ancho: $(V_H+V_L)\,R_1/R_2$</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Ejemplo Schmitt -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · el Schmitt de N11</div>
+  <h2>$R_1=10$ kΩ, $R_2=1$ MΩ, $V_{ref}=2.5$ V, salida +10.5 / −11 V</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $R_1/R_2=0.01$</p>
+      <p class="frag">2. $V_{UT}=2.5(1.01)+11(0.01)=$ <b class="dep">2.635 V</b></p>
+      <p class="frag">3. $V_{LT}=2.525-10.5(0.01)=$ <b class="dep">2.420 V</b></p>
+      <p class="frag">4. Ancho: <b class="ok">0.215 V</b>: el ruido menor que eso ya no hace cambiar la salida</p>
+    </div>
+    <div class="col card ind frag" style="flex:.75;justify-content:center">
+      <p style="font-size:26px">Con $R_2=470$ kΩ el ancho sube a <b class="dep">0.457 V</b>.</p>
+      <p style="font-size:26px">Regla: histéresis ≈ 2 o 3 veces el ruido pico a pico.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Lazo de histéresis -->
+<section class="slide">
+  <div class="kicker">4.5 La curva de transferencia</div>
+  <h2>Muévelo: la salida depende de por dónde vienes</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><canvas id="cv-loop" width="760" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$v_{in}$ <input id="lp-v" type="range" min="200" max="300" value="220"><b id="lp-vv"></b></div>
+      <p style="font-size:25px">$v_{out}$ = <b id="lp-o" class="dep"></b></p>
+      <p style="font-size:22px" class="soft">Sube $v_{in}$ despacio hasta 2.7 V y regresa. Entre 2.42 y 2.635 V la salida «recuerda» su estado anterior.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Schmitt inversor -->
+<section class="slide">
+  <div class="kicker">4.5 Schmitt inversor</div>
+  <h2>Señal a la entrada −, divisor de la salida a la +</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:27px">Con $R_1$ de + a GND y $R_2$ de la salida a +:</p>
+      <p class="big">$$V_T=\pm V_{sat}\frac{R_1}{R_1+R_2}$$</p>
+      <p class="frag" style="font-size:27px">$R_1=10$ k, $R_2=47$ k: $+10.5(10/57)=$ <b class="dep">+1.84 V</b> y <b class="dep">−1.93 V</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.8;justify-content:center">
+      <p style="font-size:26px">Es el 74LS14 de S2 hecho con un op-amp: la salida se invierte y tiene dos umbrales.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Puente E -->
+<section class="slide">
+  <div class="kicker">Puente E · Histéresis → 555 y entradas digitales</div>
+  <h2>Dos comparadores y una memoria: así es el 555 por dentro</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <rect x="20" y="40" width="300" height="240" rx="16" fill="#1c1f2b" stroke="#9aa0b4" stroke-width="3"/><text x="170" y="90">Divisor de 3 R iguales</text><text x="170" y="140" fill="#FFD166">2/3 V_CC</text><text x="170" y="190" fill="#FFD166">1/3 V_CC</text>
+      <path d="M325 130 H420 M325 190 H420" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+      <g class="frag"><rect x="425" y="40" width="330" height="240" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="590" y="110">Comparador alto</text><text x="590" y="210">Comparador bajo</text></g>
+      <g class="frag"><path d="M760 160 H860" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="865" y="80" width="250" height="160" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="990" y="150">Flip-flop SR</text><text x="990" y="190" font-size="20" fill="#9aa0b4">recuerda el estado</text></g>
+      <g class="frag"><path d="M1120 160 H1220" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><text x="1310" y="150" fill="#06D6A0">salida</text><text x="1310" y="185" font-size="20" fill="#9aa0b4">con histéresis</text></g>
+    </g>
+  </svg>
+  <ul style="font-size:26px">
+    <li class="frag">El 555 (S16) es un Schmitt de umbrales 1/3 y 2/3 de $V_{CC}$.</li>
+    <li class="frag">Las entradas Schmitt digitales (74LS14) limpian botones y señales lentas.</li>
+  </ul>
+</section>
+
+<!-- 11 Cuadernillo 4.5 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 4.5 y puente E</div>
+  <h2>Umbrales y curvas de histéresis</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>$V_{UT}$ y $V_{LT}$ de Schmitt no inversor e inversor</li>
+      <li>Elegir $R_2$ para un ancho de histéresis</li>
+      <li>Dibujar la curva de transferencia</li>
+      <li>Umbrales del 555 con $V_{CC}=9$ V</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué la realimentación positiva no estabiliza la salida, sino que la «empuja» a un extremo?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 45 min · 4.6 amplificador de instrumentación -->
+<!-- 12 Por qué no basta -->
+<section class="slide">
+  <div class="kicker">4.6 Amplificador de instrumentación</div>
+  <h2>¿Por qué no basta el amplificador de diferencia de S9?</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Entradas</span><p style="font-size:25px">Ven 10 kΩ y 110 kΩ: cargan al electrodo y desbalancean el CMRR.</p></div>
+    <div class="col card dep"><span class="tag dep">Ganancia</span><p style="font-size:25px">Para cambiarla hay que cambiar <b>dos</b> resistencias apareadas.</p></div>
+    <div class="col card ind"><span class="tag ind">CMRR</span><p style="font-size:25px">Con ganancia 1, el 1 % de error deja solo 46 dB.</p></div>
+  </div>
+  <p class="frag big" style="text-align:center">Solución: dos <span class="ok">no inversores</span> antes del restador.</p>
+</section>
+
+<!-- 13 INA de 3 op-amps -->
+<section class="slide">
+  <div class="kicker">4.6 El INA de tres op-amps</div>
+  <h2>Una sola resistencia $R_G$ fija la ganancia</h2>
+  <div class="row">
+    <div class="col" style="flex:1.15"><svg viewBox="0 0 720 500" width="720" height="500">
+      <g stroke="#9aa0b4" stroke-width="3" fill="none">
+        <path d="M20 70 H120 M20 430 H120 M60 130 H120 M60 370 H120 M60 130 V200 M60 300 V370"/>
+        <path d="M100 130 V190 H140 M220 190 H270 M100 370 V310 H140 M220 310 H270 M240 100 H330 M240 400 H330 M270 100 V190 M270 400 V310"/>
+        <path d="M410 100 H470 V210 H520 M410 400 H470 V290 H520 M470 150 H520 M620 150 H690 V250 M660 250 H710 M500 290 V310 M500 390 V420 M486 420 H514 M492 428 H508"/></g>
+      <g fill="#1c1f2b" stroke="#B392F0" stroke-width="3"><path d="M120 40 V160 L240 100 Z"/><path d="M120 340 V460 L240 400 Z"/><path d="M520 180 V320 L660 250 Z"/></g>
+      <g fill="#9aa0b4"><circle cx="100" cy="130" r="5"/><circle cx="100" cy="370" r="5"/><circle cx="270" cy="100" r="5"/><circle cx="270" cy="400" r="5"/><circle cx="470" cy="150" r="5"/><circle cx="500" cy="290" r="5"/><circle cx="690" cy="250" r="5"/></g>
+      <rect x="40" y="200" width="40" height="100" rx="6" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="90" y="258" fill="#FFD166" font-size="22">R_G</text>
+      <g fill="#1c1f2b" stroke="#e9ebf2" stroke-width="2"><rect x="140" y="175" width="80" height="30" rx="6"/><rect x="140" y="295" width="80" height="30" rx="6"/></g>
+      <g fill="#1c1f2b" stroke="#9aa0b4" stroke-width="2"><rect x="330" y="85" width="80" height="30" rx="6"/><rect x="330" y="385" width="80" height="30" rx="6"/><rect x="520" y="135" width="100" height="30" rx="6"/><rect x="485" y="310" width="30" height="80" rx="6"/></g>
+      <g font-size="17" text-anchor="middle"><text x="180" y="196" fill="#e9ebf2">R</text><text x="180" y="316" fill="#e9ebf2">R</text><text x="370" y="106" fill="#9aa0b4">R₃</text><text x="370" y="406" fill="#9aa0b4">R₃</text><text x="570" y="156" fill="#9aa0b4">R₄</text><text x="545" y="356" fill="#9aa0b4">R₄</text></g>
+      <g font-size="20" fill="#e9ebf2"><text x="126" y="78">+</text><text x="126" y="138">−</text><text x="126" y="378">−</text><text x="126" y="438">+</text><text x="526" y="218">−</text><text x="526" y="298">+</text></g>
+      <text x="10" y="60" fill="#EF476F" font-size="22">v₁</text><text x="10" y="420" fill="#4CC9F0" font-size="22">v₂</text>
+      <text x="650" y="285" fill="#FFD166" font-size="22">v_out</text>
+      <g font-size="18" fill="#9aa0b4"><text x="150" y="30">A1</text><text x="150" y="485">A2</text><text x="560" y="345" text-anchor="middle" opacity="0">.</text><text x="590" y="205">A3</text></g>
+    </svg></div>
+    <div class="col">
+      <p class="frag" style="font-size:25px">1. Regla 1: los extremos de $R_G$ están en $v_1$ y $v_2$</p>
+      <p class="frag" style="font-size:25px">2. Por $R_G$ pasa $i=(v_1-v_2)/R_G$, que sigue por las dos $R$</p>
+      <p class="frag" style="font-size:25px">3. Entre las salidas de A1 y A2: $(v_1-v_2)(1+2R/R_G)$</p>
+      <p class="frag" style="font-size:25px">4. Lo común pasa con ganancia 1 y el restador lo quita</p>
+      <p class="frag big">$$G=\Big(1+\frac{2R}{R_G}\Big)\frac{R_4}{R_3}$$</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Ventajas -->
+<section class="slide">
+  <div class="kicker">4.6 Lo que gana el INA</div>
+  <h2>Entradas de MΩ, una perilla de ganancia y mucho más CMRR</h2>
+  <table style="font-size:26px">
+    <tr><th></th><th>Amplificador de diferencia</th><th>INA de 3 op-amps</th></tr>
+    <tr class="frag"><td>Resistencia de entrada</td><td class="acc">10 kΩ / 110 kΩ</td><td class="ok">MΩ en ambas</td></tr>
+    <tr class="frag"><td>Cambiar la ganancia</td><td>2 resistencias apareadas</td><td class="ok">solo $R_G$</td></tr>
+    <tr class="frag"><td>CMRR (1 % de error, $G=1$ al final)</td><td>46 dB</td><td class="ok">46 dB + $20\log G_1$</td></tr>
+    <tr class="frag"><td>Con $G_1=101$</td><td>—</td><td class="ok">86 dB</td></tr>
+  </table>
+  <p class="frag soft">El primer bloque amplifica la diferencia $G_1$ veces y lo común solo 1 vez: el restador recibe una señal ya «limpia».</p>
+</section>
+
+<!-- 15 Demo INA -->
+<section class="slide">
+  <h2>Muévelo: ECG + 60 Hz en el INA</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-ina" width="960" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$R_G$ <input id="ina-g" type="range" min="0" max="5" value="4"><b id="ina-gv"></b></div>
+      <div class="ctrl">Error del restador <input id="ina-e" type="range" min="0" max="50" value="10"><b id="ina-ev"></b></div>
+      <p style="font-size:23px">$G$ = <b id="ina-G" class="dep"></b> · CMRR = <b id="ina-c" class="ok"></b></p>
+      <p style="font-size:22px" id="ina-msg" class="soft"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Ejemplo ganancias -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · elegir $R_G$</div>
+  <h2>$R=10$ kΩ y restador de ganancia 1</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:26px">
+        <tr><th>$R_G$</th><th>$G=1+20\text{ k}/R_G$</th></tr>
+        <tr><td>2.2 kΩ</td><td>10.09</td></tr><tr><td>1 kΩ</td><td>21.0</td></tr>
+        <tr><td>470 Ω</td><td>43.6</td></tr><tr><td>220 Ω</td><td>91.9</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <p class="frag" style="font-size:26px">¿$G=100$? $R_G=20\text{ k}/99=$ <b class="dep">202 Ω</b> → 180 + 22 Ω</p>
+      <p class="frag" style="font-size:26px">INA128 integrado: $G=1+50\text{ k}/R_G$ → <b class="dep">505 Ω</b></p>
+      <p class="frag" style="font-size:26px">AD620: $G=1+49.4\text{ k}/R_G$ → <b class="dep">499 Ω</b></p>
+      <p class="frag soft" style="font-size:23px">Los integrados traen las 6 resistencias apareadas por láser: CMRR ≥ 100 dB.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Puente de Wheatstone -->
+<section class="slide">
+  <div class="kicker">4.6 Puente de Wheatstone + INA</div>
+  <h2>El puente convierte un cambio de resistencia en una diferencia</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>Dos divisores de la misma fuente; uno tiene al sensor.</li>
+        <li class="frag">En equilibrio, $v_d=0$ aunque cada lado esté a 2.55 V.</li>
+        <li class="frag">2.55 V es <span class="acc">modo común</span>: el INA lo rechaza.</li>
+        <li class="frag">Fuente: Zener de 5.1 V (S4) con 1 kΩ desde 12 V.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.9;justify-content:center">
+      <h3>N11: 3 × 10 kΩ y $R_4$ ajustable</h3>
+      <p style="font-size:24px">$v_d=5.1\Big(\dfrac{R_4}{10\text{ k}+R_4}-\dfrac12\Big)$</p>
+      <p style="font-size:24px">$R_4=12$ k: $v_d=$ <b class="dep">231.8 mV</b></p>
+      <p style="font-size:24px">Con $G=21$: $v_{out}=$ <b class="dep">4.87 V</b></p>
+      <p class="soft" style="font-size:21px">Zener: 6.9 mA, 33 mW · $R_S$: 48 mW · puente: 0.51 mA</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Ejemplo termistor -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · la alarma de fiebre del monitor</div>
+  <h2>Puente equilibrado a 37 °C, INA de ganancia 10.09 y Schmitt</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:25px">1. NTC (B = 3950): 5.99 kΩ a 37 °C, 5.75 kΩ a 38 °C</p>
+      <p class="frag" style="font-size:25px">2. Lado del sensor: 5.99 kΩ arriba, NTC abajo → $v_d=$ <b class="dep">52 mV/°C</b></p>
+      <p class="frag" style="font-size:25px">3. INA ($R_G=2.2$ k): <b class="dep">0.53 V/°C</b>; a 38 °C: 0.526 V</p>
+      <p class="frag" style="font-size:25px">4. Schmitt ($R_1/R_2=0.01$): $V_{ref}=$ <b class="dep">0.412 V</b> → enciende a 38.0 °C, apaga a <b class="ok">37.6 °C</b></p>
+    </div>
+    <div class="col card acc frag" style="flex:.7;justify-content:center">
+      <h3>Revisa la potencia del sensor</h3>
+      <p style="font-size:24px">Con 5.1 V, el NTC disipa ≈ 0.65 mW: se autocalienta ≈ 0.4 °C.</p>
+      <p style="font-size:24px">Con 12 V serían 3.6 mW (≈ 2 °C de error).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Cuadernillo 4.6 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 4.6</div>
+  <h2>Discusión: el INA en el ECG</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>$G$ y $R_G$ del INA discreto e integrado</li>
+      <li>Puente de Wheatstone: $v_d$ y salida</li>
+      <li>CMRR total con un restador desapareado</li>
+      <li>Termopar de 40 µV/°C con $G=100$</li></ul></div>
+    <div class="col card"><h3>Discusión</h3>
+      <p>¿Por qué el ECG necesita un INA y no basta el amplificador de diferencia? Usa los números de S9 y de hoy.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · ejercicios, repaso y cierre -->
+<!-- 20 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Schmitt no inversor, $R_1=10$ k, $R_2=470$ k, $V_{ref}=3$ V: $V_{UT}$ y $V_{LT}$. <span class="reveal" data-a="3.30 V y 2.84 V">ver</span></li>
+    <li>Schmitt inversor, $R_1=10$ k a GND, $R_2=22$ k: umbrales con +10.5/−11 V. <span class="reveal" data-a="+3.28 V y −3.44 V">ver</span></li>
+    <li>INA con $R=10$ k y $R_G=1$ k, $v_d=50$ mV. ¿$v_{out}$? <span class="reveal" data-a="G = 21 → 1.05 V">ver</span></li>
+    <li>¿$R_G$ para $G=50$? <span class="reveal" data-a="408 Ω → 390 Ω (G = 52.3)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 21 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>INA128 con $G=200$: ¿$R_G$? <span class="reveal" data-a="251 Ω → 249 Ω (1 %)">ver</span></li>
+    <li>Termopar de 40 µV/°C con $G=100$: ¿mV/°C? ¿Salida con 25 °C de diferencia? <span class="reveal" data-a="4 mV/°C; 100 mV">ver</span></li>
+    <li>Puente a 5.1 V con $R_4=10.5$ kΩ: $v_d$ y salida con $G=21$. <span class="reveal" data-a="62.2 mV; 1.31 V">ver</span></li>
+    <li>Umbrales del 555 con $V_{CC}=9$ V. <span class="reveal" data-a="3 V y 6 V">ver</span></li>
+  </ol>
+</section>
+
+<!-- 22 Rumbo al examen -->
+<section class="slide">
+  <div class="kicker">Rumbo al examen 2 (semana 13)</div>
+  <h2>Lo que entra: unidades 3 y 4</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Unidad 3</h3><ul style="font-size:24px"><li>Par diferencial: $A_d$, $A_{cm}$, CMRR</li><li>Realimentación, reglas de oro</li><li>Offset, GBW, slew rate</li><li>Modo común, amp. de diferencia</li></ul></div>
+    <div class="col card ok"><h3>Unidad 4</h3><ul style="font-size:24px"><li>Inversor, no inversor, sumador, restador</li><li>Seguidor y fuentes controladas</li><li>Schmitt e INA</li></ul></div>
+  </div>
+  <p class="frag soft">Práctica: falla sembrada en un circuito con op-amp. Trae calculadora y tu LM358.</p>
+</section>
+
+<!-- 23 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Comparador simple + ruido = salida que tartamudea.</li>
+    <li class="frag">Schmitt: dos umbrales; ancho $(V_H+V_L)R_1/R_2$.</li>
+    <li class="frag">INA: $G=1+2R/R_G$, entradas de MΩ y CMRR alto.</li>
+    <li class="frag">Puente → INA → Schmitt → LED: la etapa analógica del monitor.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> examen 2 (U3–U4) y prueba de desempeño con op-amps.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N11 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N11 (sub. P11; P8 + P9 oficiales)</div>
+  <h2>N11 · Amplificador de instrumentación y alarma por comparador</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Armar la cadena puente → INA de 3 op-amps → Schmitt → LED, medir la ganancia y el CMRR del INA y los umbrales de la alarma.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz + reparto de los 4 op-amps</td></tr>
+        <tr><td>0:15–0:30</td><td>Fuente Zener y puente</td></tr>
+        <tr><td>0:30–1:05</td><td>INA: ganancias y CMRR</td></tr>
+        <tr><td>1:05–1:40</td><td>Schmitt + LED de alarma</td></tr>
+        <tr><td>1:40–2:00</td><td>Cierre e integración al hilo; repaso</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Reparto -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · dos LM358 = cuatro op-amps</div>
+  <h2>Reparte los op-amps antes de cablear</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Bloque</th><th>Chip / pines</th></tr>
+        <tr><td>A1 (entrada $v_1$)</td><td>LM358 #1: 3 +, 2 −, 1 salida</td></tr>
+        <tr><td>A2 (entrada $v_2$)</td><td>LM358 #1: 5 +, 6 −, 7 salida</td></tr>
+        <tr><td>A3 (restador)</td><td>LM358 #2: 3 +, 2 −, 1 salida</td></tr>
+        <tr><td>Schmitt</td><td>LM358 #2: 5 +, 6 −, 7 salida</td></tr>
+      </table>
+      <p class="soft" style="font-size:22px">Ambos chips: pin 8 a +12 V, pin 4 a −12 V, 0.1 µF cada uno.</p>
+    </div>
+    <div class="col card dep" style="flex:.8;justify-content:center">
+      <h3>Material</h3>
+      <ul style="font-size:23px"><li>7 × 10 kΩ (2 de A1/A2, 4 del restador, 1 del Schmitt) — aparea las 4</li><li>$R_G$: 2.2 k, 1 k, 470, 220 Ω</li><li>Zener 5.1 V, 1 kΩ, 4.7 kΩ + preset 10 kΩ</li><li>1 MΩ, potenciómetro 10 kΩ, 1N4007, LED, 1 kΩ</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montaje 1 -->
+<section class="slide">
+  <div class="kicker">Montaje 1 · 0:15–0:30</div>
+  <h2>Fuente Zener y puente de Wheatstone</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:25px;line-height:1.55;padding-left:34px">
+        <li>+12 V → 1 kΩ → Zener 5.1 V (cátodo arriba) → GND.</li>
+        <li>Lado de referencia: 10 k + 10 k desde 5.1 V. Nodo $v_1$.</li>
+        <li>Lado del sensor: 10 k arriba; abajo 4.7 k + preset 10 k. Nodo $v_2$.</li>
+        <li>Ajusta el preset hasta $v_2-v_1=0$ (equilibrio).</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.8;justify-content:center">
+      <h3>Esperado</h3>
+      <table style="font-size:24px"><tr><td>$V_Z$</td><td>5.1 V (±5 %)</td></tr><tr><td>$v_1$</td><td>2.55 V</td></tr><tr><td>Rango de $v_d$</td><td>−0.92 a +0.48 V</td></tr><tr><td>$I_Z$ / $P_Z$</td><td>6.4 mA / 33 mW</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Montaje 2 -->
+<section class="slide">
+  <div class="kicker">Montaje 2 · 0:30–1:05</div>
+  <h2>INA: ganancia con cuatro $R_G$ y CMRR</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.5;padding-left:32px">
+        <li>Arma el INA (diapositiva 13) con $R=10$ k y el restador con las 4 apareadas.</li>
+        <li>$v_1$ (referencia) a A1, $v_2$ (sensor) a A2.</li>
+        <li>Preset: $R_4\approx10.5$ kΩ (mídelo apagado). Mide $v_d$ y $v_{out}$ con cada $R_G$.</li>
+        <li><b>CMRR:</b> desconecta el puente; une las entradas al generador (100 Hz, 5 V<sub>p</sub>); mide $v_{out}$ con $R_G=1$ k.</li>
+      </ol>
+    </div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>$R_G$</th><th>$G$</th><th>$v_{out}$ ($v_d=62.2$ mV)</th></tr>
+        <tr><td>2.2 kΩ</td><td>10.09</td><td>0.63 V</td></tr><tr><td>1 kΩ</td><td>21.0</td><td>1.31 V</td></tr>
+        <tr><td>470 Ω</td><td>43.6</td><td>2.71 V</td></tr><tr><td>220 Ω</td><td>91.9</td><td>5.72 V</td></tr>
+      </table>
+      <p style="font-size:22px">CMRR esperado: ≥ 72 dB ($v_{out}$ común ≤ 25 mV<sub>p</sub> con 1 % de desapareo).</p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Montaje 3 -->
+<section class="slide">
+  <div class="kicker">Montaje 3 · 1:05–1:40 · hora extendida</div>
+  <h2>Schmitt + LED: la alarma del monitor</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.5;padding-left:32px">
+        <li>Salida del INA ($R_G=1$ k) → 10 kΩ → pin 5; 1 MΩ de pin 7 a pin 5.</li>
+        <li>Pin 6 ← $V_{ref}$ del potenciómetro (+12 V a GND); ajústalo a 2.5 V.</li>
+        <li>Pin 7 → 1N4007 → LED → 1 kΩ → GND.</li>
+        <li>Gira el preset despacio: anota $v_{out,INA}$ cuando prende y cuando apaga.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.8;justify-content:center">
+      <h3>Esperado</h3>
+      <table style="font-size:23px"><tr><td>Enciende ($V_{UT}$)</td><td>2.635 V</td></tr><tr><td>Apaga ($V_{LT}$)</td><td>2.420 V</td></tr><tr><td>$I_{LED}$</td><td>7.9 mA</td></tr><tr><td>$P$ de 1 kΩ</td><td>62 mW</td></tr></table>
+      <p class="acc" style="font-size:21px">El 1N4007 evita que el LED reciba −11 V en inversa (soporta ≈ 5 V).</p>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Resultados -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados</div>
+  <h2>Tabla de N11: calculado, simulado y medido</h2>
+  <table style="font-size:25px">
+    <tr><th>Magnitud</th><th>Calculado</th><th>Simulado (Falstad)</th><th>Medido</th></tr>
+    <tr><td>$v_d$ con $R_4=12$ k</td><td>231.8 mV</td><td>232 mV</td><td></td></tr>
+    <tr><td>$v_{out}$ INA, $R_G=1$ k</td><td>4.87 V</td><td>4.87 V</td><td></td></tr>
+    <tr><td>$G$ con 2.2 k / 470 / 220 Ω</td><td>10.09 / 43.6 / 91.9</td><td></td><td></td></tr>
+    <tr><td>CMRR del INA ($G=21$)</td><td>≥ 72 dB</td><td></td><td></td></tr>
+    <tr><td>ECG 1 mV / 60 Hz 1 V, $G=101$</td><td>101 mV / 5 mV</td><td>101 mV / ≈ 5 mV</td><td></td></tr>
+    <tr><td>$V_{UT}$ / $V_{LT}$</td><td>2.635 / 2.420 V</td><td></td><td></td></tr>
+  </table>
+</section>
+
+<!-- L7 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación previa (casa) · enlace en el reporte</div>
+  <h2>Ábrelo en Falstad y en Tinkercad antes del laboratorio</h2>
+  <div class="row">
+    <div class="col">
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%205.0E-6%2010%2050%205.0%2050%0AR%20112%2016%2064%2016%200%200%2040%205.1%200%200%200.5%0Aw%20112%2016%20176%2016%200%0Ar%20176%2016%20176%2080%200%2010000%0Aw%20176%2080%20240%2080%200%0Ar%20176%2080%20176%20144%200%2010000%0Ag%20176%20144%20176%20176%200%0Ar%20112%2016%20112%20288%200%2010000%0Aw%20112%20288%20112%20368%200%0Aw%20112%20368%20240%20368%200%0Ar%20112%20368%20112%20432%200%2012000%0Ag%20112%20432%20112%20464%200%0Aa%20240%2096%20368%2096%209%2010.5%20-11%201000000%200%200%20100000%0Aw%20240%20112%20240%20160%200%0Ar%20240%20160%20368%20160%200%2010000%0Aw%20368%20160%20368%2096%200%0Aw%20240%20160%20200%20160%200%0Ar%20200%20160%20200%20304%200%201000%0Aw%20200%20304%20240%20304%200%0Aa%20240%20352%20368%20352%208%2010.5%20-11%201000000%200%200%20100000%0Aw%20240%20336%20240%20304%200%0Ar%20240%20304%20368%20304%200%2010000%0Aw%20368%20304%20368%20352%200%0Aw%20368%2096%20448%2096%200%0Aw%20448%2096%20448%20208%200%0Ar%20448%20208%20528%20208%200%2010000%0Aa%20528%20224%20656%20224%208%2010.5%20-11%201000000%200%200%20100000%0Aw%20528%20208%20528%20160%200%0Ar%20528%20160%20656%20160%200%2010000%0Aw%20656%20160%20656%20224%200%0Aw%20368%20352%20448%20352%200%0Aw%20448%20352%20448%20240%200%0Ar%20448%20240%20528%20240%200%2010000%0Aw%20528%20240%20528%20288%200%0Ar%20528%20288%20528%20368%200%2010000%0Ag%20528%20368%20528%20400%200%0AO%20656%20224%20720%20224%200%0Ax%20150%20240%20200%20246%200%2016%20R_G%0Ax%2040%20470%20200%20476%200%2016%20R4%20(sensor)%2012%20k" target="_blank"><b>N11-a</b> · Puente (5.1 V) + INA de 3 op-amps, $R_G=1$ k, $R_4=12$ k → 4.87 V</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%205.0E-6%2010%2050%205.0%2050%0AR%2064%20160%2016%20160%200%203%2020%201%202.5%200%200.5%0Av%2064%20160%20112%20160%200%206%2040%200.08%200%200%200.5%0Aw%20112%20160%20112%2080%200%0Aw%20112%2080%20240%2080%200%0Aa%20240%2096%20368%2096%209%2010.5%20-11%201000000%200%200%20100000%0AR%20240%20112%20176%20112%200%200%2040%202.5%200%200%200.5%0AO%20368%2096%20432%2096%200%0Aw%20112%20160%20112%20272%200%0Ar%20112%20272%20240%20272%200%2010000%0Aa%20240%20288%20368%20288%209%2010.5%20-11%201000000%200%200%20100000%0Aw%20240%20272%20240%20224%200%0Ar%20240%20224%20368%20224%200%201000000%0Aw%20368%20224%20368%20288%200%0AR%20240%20304%20176%20304%200%200%2040%202.5%200%200%200.5%0AO%20368%20288%20432%20288%200%0Ax%20400%2070%20640%2076%200%2018%20comparador%20simple%0Ax%20400%20262%20700%20268%200%2018%20Schmitt%20(R1%2010%20k%2C%20R2%201%20M)%0Ao%206%2064%200%202%2020%209.765625E-5%200%0Ao%2014%2064%200%202%2020%209.765625E-5%201" target="_blank"><b>N11-b</b> · Triangular con ruido: comparador simple contra Schmitt</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%205.0E-6%2010%2050%205.0%2050%0Ag%20112%20432%20112%20464%200%0Aa%20240%2096%20368%2096%209%2010.5%20-11%201000000%200%200%20100000%0Aw%20240%20112%20240%20160%200%0Ar%20240%20160%20368%20160%200%2010000%0Aw%20368%20160%20368%2096%200%0Aw%20240%20160%20200%20160%200%0Ar%20200%20160%20200%20304%200%20200%0Aw%20200%20304%20240%20304%200%0Aa%20240%20352%20368%20352%208%2010.5%20-11%201000000%200%200%20100000%0Aw%20240%20336%20240%20304%200%0Ar%20240%20304%20368%20304%200%2010000%0Aw%20368%20304%20368%20352%200%0Aw%20368%2096%20448%2096%200%0Aw%20448%2096%20448%20208%200%0Ar%20448%20208%20528%20208%200%2010000%0Aa%20528%20224%20656%20224%208%2010.5%20-11%201000000%200%200%20100000%0Aw%20528%20208%20528%20160%200%0Ar%20528%20160%20656%20160%200%2010000%0Aw%20656%20160%20656%20224%200%0Aw%20368%20352%20448%20352%200%0Aw%20448%20352%20448%20240%200%0Ar%20448%20240%20528%20240%200%2010000%0Aw%20528%20240%20528%20288%200%0Ar%20528%20288%20528%20368%200%2010100%0Ag%20528%20368%20528%20400%200%0AO%20656%20224%20720%20224%200%0AR%20240%2080%20176%2080%200%201%2060%201%200%200%200.5%0Av%20176%20368%20240%20368%200%201%2010%200.001%200%200%200.5%0AR%20176%20368%20128%20368%200%201%2060%201%200%200%200.5%0Ax%20150%20240%20200%20246%200%2016%20R_G%20200%0Ax%2020%20420%20260%20426%200%2016%20v2%20%3D%2060%20Hz%201%20V%20%2B%20ECG%201%20mV%0Ax%20470%20400%20700%20406%200%2016%20R%20%3D%2010.1%20k%20(1%20%25)%0Ao%2025%2064%200%202%200.1%209.765625E-5%200" target="_blank"><b>N11-c</b> · INA $G=101$ con ECG de 1 mV y 1 V de 60 Hz</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?startCircuit=amp-schmitt.txt" target="_blank"><b>Ejemplo de Falstad</b> · Schmitt con op-amp (curva entrada-salida)</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/lJtJ46slqGI/editel" target="_blank"><b>Tinkercad</b> · «Leds Amplificadores»: op-amps como comparadores con LEDs</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/6BLGovWJ7D1/editel" target="_blank"><b>Tinkercad</b> · «Practica 7»: 3 op-amps con fuentes (base para el INA)</a>
+    </div>
+    <div class="col card ind" style="flex:.5;justify-content:center">
+      <ul style="font-size:22px">
+        <li>En N11-a cambia $R_G$ y $R_4$.</li>
+        <li>En N11-c pon la resistencia de 10.1 k en 10 k.</li>
+        <li>En N11-b cambia 1 M por 470 k.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L8 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, seguridad, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:22px">
+      <li>$R_G$ conectada a GND (va entre las dos −)</li><li>$R_2$ del Schmitt a la entrada −: no hay histéresis</li><li>$G$ alta con $v_d$ grande: satura A1/A2</li></ul></div>
+    <div class="col card ind"><h3>Seguridad</h3><ul style="font-size:22px">
+      <li>Diodo en serie con el LED</li><li>Zener siempre con su 1 kΩ en serie</li><li>Límite de 50 mA en la fuente</li></ul></div>
+    <div class="col card dep"><h3>Reto y entrega</h3><ul style="font-size:22px">
+      <li>Reto: $G=100$ para un termopar de 40 µV/°C; umbral de «fiebre»</li>
+      <li>Entrega: tabla de N11, umbrales y enlaces; etapa analógica del hilo</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function rnd(s){return function(){s=(s*16807)%2147483647;return s/2147483647;};}
+function scope(g,W,H){g.fillStyle='#0d1a14';g.fillRect(0,0,W,H);const mx=30,my=20,gw=W-60,gh=H-70;g.strokeStyle='#1f3b2e';g.lineWidth=1;
+  for(let k=0;k<=10;k++){g.beginPath();g.moveTo(mx+k*gw/10,my);g.lineTo(mx+k*gw/10,my+gh);g.stroke();}
+  for(let k=0;k<=8;k++){g.beginPath();g.moveTo(mx,my+k*gh/8);g.lineTo(mx+gw,my+k*gh/8);g.stroke();}return {mx,my,gw,gh};}
+
+// --- Gancho: temperatura con ruido cruzando 38 °C
+(function(){
+  const cv=$('cv-hook'),g=cv.getContext('2d'),W=cv.width,H=cv.height,r=rnd(7);
+  g.fillStyle=C.panel;g.fillRect(0,0,W,H);const N=500,T=[];for(let k=0;k<N;k++)T.push(37.4+1.2*k/N+0.12*(r()-0.5)*2);
+  const X=k=>50+k/N*(W-70),Y=t=>H-140-(t-37.2)/1.6*(H-200);
+  g.strokeStyle=C.acc;g.setLineDash([8,8]);g.beginPath();g.moveTo(50,Y(38));g.lineTo(W-20,Y(38));g.stroke();g.setLineDash([]);
+  g.strokeStyle=C.dep;g.lineWidth=2;g.beginPath();T.forEach((t,k)=>k?g.lineTo(X(k),Y(t)):g.moveTo(X(k),Y(t)));g.stroke();
+  g.strokeStyle=C.ind;g.lineWidth=3;g.beginPath();T.forEach((t,k)=>{const y=t>38?H-40:H-80;k?g.lineTo(X(k),y):g.moveTo(X(k),y);});g.stroke();
+  g.font='18px Inter,sans-serif';g.fillStyle=C.acc;g.fillText('umbral 38 °C',W-140,Y(38)-8);g.fillStyle=C.dep;g.fillText('temperatura medida',60,30);g.fillStyle=C.ind;g.fillText('zumbador',60,H-90);
+})();
+
+// --- Ruido: comparador simple vs Schmitt
+(function(){
+  const cv=$('cv-sch'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let sch=false;
+  $('sch-m').onclick=()=>{sch=!sch;$('sch-m').classList.toggle('sel',sch);$('sch-m').textContent=sch?'Schmitt':'Comparador simple';draw();};
+  function draw(){
+    const nA=$('sch-n').value/100,h=$('sch-h').value/100;$('sch-nv').textContent='±'+nA.toFixed(2)+' V';$('sch-hv').textContent=h.toFixed(2)+' V';
+    const r=rnd(11),N=800,v=[];for(let k=0;k<N;k++){const t=k/N;v.push(2.5+1.5*Math.sin(2*Math.PI*(t-0.25))+nA*(2*r()-1));}
+    let st=v[0]>2.5,cnt=0;const out=[];const UT=sch?2.5+h/2:2.5,LT=sch?2.5-h/2:2.5;
+    v.forEach(x=>{const ns=st?!(x<LT):x>UT;if(ns!==st)cnt++;st=ns;out.push(st);});
+    $('sch-c').textContent=cnt+(cnt<=2?' (limpio)':'');
+    const s=scope(g,W,H),Y=x=>s.my+s.gh*0.55-(x-2.5)/2*(s.gh*0.4);
+    g.strokeStyle='#B392F0';g.setLineDash([6,6]);g.lineWidth=2;[UT,LT].forEach(u=>{g.beginPath();g.moveTo(s.mx,Y(u));g.lineTo(s.mx+s.gw,Y(u));g.stroke();});g.setLineDash([]);
+    g.strokeStyle='#FFE066';g.lineWidth=2;g.beginPath();v.forEach((x,k)=>{const px=s.mx+k/N*s.gw;k?g.lineTo(px,Y(x)):g.moveTo(px,Y(x));});g.stroke();
+    g.strokeStyle='#4CC9F0';g.lineWidth=3;g.beginPath();out.forEach((o,k)=>{const px=s.mx+k/N*s.gw,py=o?s.my+20:s.my+60;k?g.lineTo(px,py):g.moveTo(px,py);});g.stroke();
+    g.font='18px Inter,sans-serif';g.fillStyle='#FFE066';g.fillText('CH1 sensor + ruido',s.mx+6,s.my+s.gh+28);g.fillStyle='#4CC9F0';g.fillText('CH2 salida (arriba)',s.mx+250,s.my+s.gh+28);g.fillStyle='#B392F0';g.fillText(sch?'V_UT y V_LT':'umbral',s.mx+500,s.my+s.gh+28);
+  }
+  ['sch-n','sch-h'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Lazo de histéresis
+(function(){
+  const cv=$('cv-loop'),g=cv.getContext('2d'),W=cv.width,H=cv.height,UT=2.635,LT=2.42;let st=false,trail=[];
+  function draw(){
+    const v=$('lp-v').value/100;if(!st&&v>UT)st=true;if(st&&v<LT)st=false;const o=st?10.5:-11;
+    $('lp-vv').textContent=v.toFixed(2)+' V';$('lp-o').textContent=o.toFixed(1)+' V';
+    trail.push([v,o]);if(trail.length>300)trail.shift();
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);const X=x=>80+(x-2)/1*(W-120),Y=y=>H/2-y/12*(H/2-40);
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(60,Y(0));g.lineTo(W-20,Y(0));g.moveTo(X(2),20);g.lineTo(X(2),H-20);g.stroke();
+    g.strokeStyle=C.line;g.lineWidth=6;g.beginPath();g.moveTo(X(2),Y(-11));g.lineTo(X(UT),Y(-11));g.lineTo(X(UT),Y(10.5));g.lineTo(X(3),Y(10.5));g.moveTo(X(3),Y(10.5));g.lineTo(X(LT),Y(10.5));g.lineTo(X(LT),Y(-11));g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();trail.forEach(([a,b],k)=>k?g.lineTo(X(a),Y(b)):g.moveTo(X(a),Y(b)));g.stroke();
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(v),Y(o),9,0,7);g.fill();
+    g.font='18px Inter,sans-serif';g.fillStyle=C.soft;[2,2.5,3].forEach(x=>g.fillText(x.toFixed(1)+' V',X(x)-16,Y(0)+24));g.fillText('+10.5 V',X(2)+6,Y(10.5)-8);g.fillText('−11 V',X(2)+6,Y(-11)+22);
+    g.fillStyle=C.vio;g.fillText('V_LT 2.42',X(LT)-90,Y(3));g.fillText('V_UT 2.635',X(UT)+8,Y(-3));
+  }
+  $('lp-v').addEventListener('input',draw);draw();
+})();
+
+// --- INA con ECG
+(function(){
+  const cv=$('cv-ina'),g=cv.getContext('2d'),W=cv.width,H=cv.height,RG=[10000,2200,1000,470,200,100];let t=0;
+  const ecg=x=>{x=((x%1)+1)%1;return Math.exp(-1*((x-0.3)/0.012)**2)-0.25*Math.exp(-1*((x-0.27)/0.01)**2)-0.3*Math.exp(-1*((x-0.335)/0.012)**2)+0.25*Math.exp(-1*((x-0.6)/0.05)**2)+0.1*Math.exp(-1*((x-0.12)/0.03)**2);};
+  function frame(){
+    t+=0.004;const rg=RG[$('ina-g').value],e=$('ina-e').value/1000,G1=1+2e4/rg,a=(1+e)/(2+e)*2,Ad2=(a+1)/2,Acm=a-1,G=G1*Ad2;
+    $('ina-gv').textContent=rg>=1000?rg/1000+' kΩ':rg+' Ω';$('ina-ev').textContent=(e*100).toFixed(1)+' %';$('ina-G').textContent=G.toFixed(1);
+    $('ina-c').textContent=Acm>1e-9?(20*Math.log10(G/Acm)).toFixed(1)+' dB':'∞';
+    $('ina-msg').innerHTML=`ECG a la salida: <b class="ok">${(G*1).toFixed(1)} mV</b><br>60 Hz a la salida: <b class="acc">${(Acm*1000).toFixed(1)} mV</b> (1 V común)`;
+    const s=scope(g,W,H),span=2,sc=Math.max(G*1.5,Acm*1200,1),Y=v=>s.my+s.gh/2-v/sc*(s.gh/2.2);
+    g.strokeStyle='#4CC9F0';g.lineWidth=3;g.beginPath();for(let p=0;p<=900;p++){const x=t+p/900*span,v=G*ecg(x)+Acm*1000*Math.sin(2*Math.PI*60*x/12);p?g.lineTo(s.mx+p/900*s.gw,Y(v)):g.moveTo(s.mx,Y(v));}g.stroke();
+    g.font='18px Inter,sans-serif';g.fillStyle='#4CC9F0';g.fillText('v_out del INA (mV) · entrada: ECG 1 mV + 1 V de 60 Hz en ambos electrodos',s.mx+6,s.my+s.gh+28);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>

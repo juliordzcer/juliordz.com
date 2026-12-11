@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 9 · Ritmos gastrointestinales y pulsos hormonales</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:19px;line-height:1.42;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 22px Inter,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #2a2e3d;background:#14161f;color:#e9ebf2;cursor:pointer}
+.btn.on{border-color:#4CC9F0;color:#4CC9F0}
+.ilus{display:inline-block;font-size:19px;font-weight:700;color:#B392F0;border:2px solid #B392F0;border-radius:999px;padding:1px 12px;margin-left:12px;letter-spacing:0;text-transform:none;vertical-align:middle;line-height:1.3}
+.src{font-size:19px;color:#9aa0b4}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 9">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 9 · Unidad 3</div>
+  <h1>El estetoscopio <span class="dep">espectral</span>:<br>estómago y hormonas</h1>
+  <div class="line"></div>
+  <h3>3.2.3 Ritmos gastrointestinales · 3.2.4 Series de tiempo hormonales · Puente: Fourier, FFT y espectrograma</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Fourier: toda señal es suma de senos</li><li>FFT: resolución y Nyquist</li><li>Espectrograma: frecuencia que cambia</li><li>Pulsos hormonales y AR(p)</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>P8</b> Series temporales y modelado predictivo</li><li>EGG: 4 registros por diagnosticar</li><li>Lluvia de ideas: ritmos GI y clínica</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Leer frecuencia, periodo y potencia de 3 espectros</li><li>$\Delta f$ y Nyquist</li><li>Pulsos y pronóstico AR</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana</div>
+  <h2>Tercer día: don Ramón no tolera la dieta</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>Náusea, abdomen distendido, sin ruidos intestinales.</p>
+      <ul><li class="frag">Sospecha: <b>íleo posoperatorio</b> (el intestino se «detiene»).</li><li class="frag">¿El estómago late a su ritmo normal?</li><li class="frag">Electrodos en la piel del abdomen: <b>electrogastrograma (EGG)</b>.</li></ul>
+    </div>
+    <div class="col card ind frag">
+      <h3>El problema</h3>
+      <p>El EGG es ruidoso: a simple vista no se ve el ritmo.</p>
+      <p class="ok">Pasarlo a frecuencia lo hace evidente.</p>
+      <p class="src">EGG normal: 2–4 ciclos/min (cpm); bradigastria &lt; 2, taquigastria &gt; 4 (Parkman et al., 2003, <i>Neurogastroenterol Motil</i> 15:89).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Puente · Fourier</div>
+  <h2>Toda señal periódica es una suma de senos</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$$x(t)=a_0+\sum_{k=1}^{\infty}A_k\cos(2\pi k f_0 t+\varphi_k)$$</p>
+      <ul style="font-size:26px"><li class="frag">$f_0$: frecuencia fundamental ($1/P$)</li><li class="frag">$kf_0$: armónicos, dan la <b>forma</b></li><li class="frag">$A_k^2$: cuánta <b>potencia</b> hay en cada frecuencia</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Ejemplo: onda cuadrada</h3>
+      <p>$$\frac{4}{\pi}\left(\sin\omega t+\tfrac13\sin3\omega t+\tfrac15\sin5\omega t+\dots\right)$$</p>
+      <p style="font-size:24px">Solo armónicos impares. Las ondas lentas del estómago humano son casi cuadradas.</p>
+      <p class="src">Cobelli y Carson, 2019, §4.5.3.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide" id="s-four">
+  <h2>Muévelo: arma la onda gástrica con senos</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.2;align-items:center"><canvas id="cv-four" width="1000" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$f_0$ <input id="fo-f" type="range" min="1" max="6" step="0.1" value="3"><b id="fo-fv"></b></div>
+      <div class="ctrl">armónicos <input id="fo-n" type="range" min="1" max="9" step="1" value="1"><b id="fo-nv"></b></div>
+      <div class="ctrl">ruido <input id="fo-r" type="range" min="0" max="1" step="0.05" value="0"><b id="fo-rv"></b></div>
+      <p style="font-size:23px">Pico mayor en <b class="dep" id="fo-pk"></b><br>Periodo <b class="ok" id="fo-p"></b></p>
+      <p class="src">Ventana de 2 min, 4 muestras/s.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Puente · la FFT</div>
+  <h2>La FFT mide la potencia en frecuencias fijas</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:27px">Con $N$ muestras a $f_s$ muestras/s (registro de $T=N/f_s$):</p>
+      <ul style="font-size:26px"><li class="frag">Resolución: $\Delta f=\dfrac{f_s}{N}=\dfrac1T$</li><li class="frag">Frecuencia del índice $k$: $f_k=k\,\Delta f$</li><li class="frag">Máxima visible (Nyquist): $f_s/2$</li><li class="frag">Ventana de Hann: reduce la «fuga» entre índices</li></ul>
+    </div>
+    <div class="col card acc frag">
+      <h3>Dos trampas</h3>
+      <p style="font-size:25px"><b>Registro corto</b> → $\Delta f$ grande: no distingues 2.9 de 3.1 cpm.</p>
+      <p style="font-size:25px"><b>$f_s$ baja</b> → <i>aliasing</i>: un ritmo rápido aparece como lento.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · leer una FFT</div>
+  <h2>EGG de 10 min a 1 muestra por segundo</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> $N=600$, $\Delta f=1/600$ Hz $=$ <b class="dep">0.1 cpm</b></p>
+      <p class="frag"><b>2.</b> Nyquist: $0.5$ Hz $=$ <b class="dep">30 cpm</b></p>
+      <p class="frag"><b>3.</b> Pico en $k=30$: $30/600=0.05$ Hz $=$ <b class="ok">3 cpm</b></p>
+      <p class="frag"><b>4.</b> Periodo: $1/0.05=$ <b class="ok">20 s</b></p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Potencia normogástrica</h3>
+      <p style="font-size:25px">Potencias: 0.5–2 cpm: 6 · 2–4 cpm: 30 · 4–9 cpm: 4</p>
+      <p style="font-size:25px">$\dfrac{30}{6+30+4}=$ <b class="ok">75 %</b> → normal (≥ 70 %)</p>
+      <p class="src">Parkman et al. (2003) piden ≥ 70 % del <i>tiempo</i> en 2–4 cpm; aquí lo aplicamos a la potencia. Potencias <span class="ilus">valores ilustrativos</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Puente · el espectrograma</div>
+  <h2>Si el ritmo cambia, haz una FFT por ventana</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:27px"><li class="frag">Corta la señal en ventanas de $T_w$ segundos</li><li class="frag">Una FFT por ventana → una columna de color</li><li class="frag">Eje $x$: tiempo · eje $y$: frecuencia · color: potencia</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>El compromiso</h3>
+      <p style="font-size:26px">$\Delta f=1/T_w$: ventana larga → buena frecuencia, mala ubicación en el tiempo.</p>
+      <p style="font-size:26px">Ventana corta → al revés.</p>
+      <p class="src">Devasahayam, 2019, §5.3 (STFT).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide" id="s-spg">
+  <h2>Muévelo: monitor de EGG con espectrograma</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-spg" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="btns" id="sp-b"><span class="btn on" data-r="0">normal</span><span class="btn" data-r="1">bradi</span><span class="btn" data-r="2">taqui</span><span class="btn" data-r="3">cambia</span><span class="btn" data-r="4">arritmia</span></div>
+      <div class="ctrl">ventana <input id="sp-w" type="range" min="40" max="300" step="10" value="120"><b id="sp-wv"></b></div>
+      <p style="font-size:22px">$\Delta f$ <b class="dep" id="sp-df"></b><br>Dominante <b class="ok" id="sp-fd"></b><br>Normogástrica <b class="ind" id="sp-pn"></b></p>
+      <p class="src">Registros sintéticos de 20 min <span class="ilus">ilustrativos</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.2.3 Ritmos gastrointestinales (superficial)</div>
+  <h2>Cada tramo del intestino tiene su marcapasos</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:24px"><tr><th>Tramo</th><th>Ondas lentas</th></tr>
+        <tr class="frag"><td>Estómago</td><td>≈ 3 /min (0.05 Hz)</td></tr>
+        <tr class="frag"><td>Duodeno</td><td>≈ 12 /min</td></tr>
+        <tr class="frag"><td>Íleon terminal</td><td>≈ 8–9 /min</td></tr></table>
+      <p class="src">Hall, <i>Guyton y Hall. Tratado de fisiología médica</i>, fisiología gastrointestinal; estómago humano ≈ 0.05 Hz y perro ≈ 0.08 Hz en Cobelli y Carson, 2019, §4.5.3.</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Modelo de datos: van der Pol</h3>
+      <p>$$\ddot x-\varepsilon(\alpha^2-x^2)\,\dot x+\omega^2x=0$$</p>
+      <p style="font-size:24px">$\varepsilon$: forma · $\alpha$: amplitud · $\omega$: frecuencia. Hasta 100 osciladores acoplados en cadena reproducen los 240 cm del intestino delgado (Linkens, 1979).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">3.2.4 Series de tiempo hormonales</div>
+  <h2>Las hormonas se liberan a pulsos</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:23px"><tr><th>Serie</th><th>Muestreo</th><th>Oscilación</th></tr>
+        <tr><td>Cortisol</td><td>15 min, 24 h</td><td>circadiana + 3–5 h</td></tr>
+        <tr><td>Péptido C (sano)</td><td>10 min, 24 h</td><td>90–180 min</td></tr>
+        <tr><td>Péptido C rápido</td><td>2 min, 3 h</td><td>5–15 min</td></tr></table>
+      <p class="src">Cobelli y Carson, 2019, §4.5.4. En la DM2 la serie se vuelve irregular.</p>
+    </div>
+    <div class="col card dep">
+      <h3>Cuatro herramientas</h3>
+      <ul style="font-size:24px"><li class="frag"><b>Media y varianza</b>: no ven los pulsos</li><li class="frag"><b>Picos</b>: subida &gt; $\rho\cdot$SD del error (ULTRA, $\rho\approx3$)</li><li class="frag"><b>Espectro</b>: falla si los pulsos son irregulares</li><li class="frag"><b>ApEn</b>: regularidad; mayor = más irregular</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · contar pulsos</div>
+  <h2>Cortisol cada 20 min, error de medición SD = 0.6 μg/dL</h2>
+  <table style="font-size:23px"><tr><th>muestra</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+    <tr><th>μg/dL</th><td>8.0</td><td>7.6</td><td>7.3</td><td class="dep">11.2</td><td>10.1</td><td>9.0</td><td>8.4</td><td>8.9</td><td>8.2</td><td class="dep">12.5</td><td>11.0</td><td>9.8</td></tr></table>
+  <div class="row">
+    <div class="col"><p class="frag"><b>1.</b> Umbral: $3\times0.6=$ <b class="dep">1.8</b> sobre el mínimo previo</p><p class="frag"><b>2.</b> 7.3 → 11.2: sube 3.9 → <b class="ok">pulso</b></p><p class="frag"><b>3.</b> 8.4 → 8.9: sube 0.5 → ruido</p></div>
+    <div class="col"><p class="frag"><b>4.</b> 8.2 → 12.5: sube 4.3 → <b class="ok">pulso</b></p><p class="frag"><b>5.</b> 2 pulsos separados por 6 muestras = <b class="ok">120 min</b></p><p class="src frag">Datos <span class="ilus">valores ilustrativos</span></p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.2.4 · modelo predictivo</div>
+  <h2>AR($p$): el valor de hoy con los $p$ anteriores</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$y_t-\mu=\sum_{i=1}^{p}\varphi_i\,(y_{t-i}-\mu)+e_t$$</p>
+      <ul style="font-size:25px"><li class="frag">Lineal en $\varphi$: mínimos cuadrados</li><li class="frag">AR(1): decae; AR(2): puede <b>oscilar</b></li><li class="frag">Elegir $p$: $\text{AIC}=N\ln(\text{RSS}/N)+2p$, el menor</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Ejemplo AR(1)</h3>
+      <p style="font-size:25px">$\mu=10$, $\varphi=0.8$, $y_t=14$:</p>
+      <p style="font-size:25px">$\hat y_{t+1}=10+0.8(4)=$ <b class="dep">13.2</b></p>
+      <p style="font-size:25px">$\hat y_{t+2}=10+0.8^2(4)=$ <b class="dep">12.56</b></p>
+      <p style="font-size:24px">Lejos, el pronóstico vuelve a $\mu$ y la banda se abre.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>EGG de 5 min a 4 muestras/s. ¿$N$, $\Delta f$ en cpm y Nyquist? <span class="reveal" data-a="N = 1200; 0.2 cpm; 2 Hz = 120 cpm">ver</span></li>
+    <li>Pico del espectro en 0.083 Hz. ¿Cuántos cpm? ¿Diagnóstico? <span class="reveal" data-a="5 cpm: taquigastria (> 4)">ver</span></li>
+    <li>AR(1) con $\mu=0$, $\varphi=0.5$, $y_t=4$. Pronóstico a 1 y 2 pasos. <span class="reveal" data-a="2 y 1">ver</span></li>
+    <li>SD del error 0.5 y $\rho=3$: ¿una subida de 1.2 es pulso? <span class="reveal" data-a="No: hace falta más de 1.5">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>Leer frecuencia, periodo y potencia de 3 espectros</li><li>$\Delta f$, Nyquist y aliasing</li><li>% de potencia normogástrica</li><li>Contar pulsos con umbral</li><li>Pronóstico AR(1) y periodo de un AR(2)</li></ul></div>
+    <div class="col card ind"><p style="font-size:26px"><b>Antes del taller:</b> trae una idea de un ritmo del tubo digestivo y su enfermedad para la lluvia de ideas.</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P8 ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 8 · 2 h 30</div>
+  <h2>P8 · Análisis de series temporales fisiológicas y modelado predictivo</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: el «estetoscopio espectral», EGG y pulsos de cortisol</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Clasificar 4 EGG con FFT y espectrograma, y pronosticar una serie hormonal con un AR($p$) elegido por AIC.</p></div>
+    <div class="col card dep"><h3>POE · predice</h3>
+      <p style="font-size:27px">Si el estómago se vuelve irregular (gastroparesia), ¿qué le pasa al pico de 3 cpm: se mueve, crece o se ensancha?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P8 · Concepto: los cuatro registros</div>
+  <h2>Senos con fase aleatoria y ruido</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$x(t)=a\,\sin\phi(t)+0.2\,n(t)$$</p><p>$$\dot\phi=2\pi\left(\frac{f}{60}+\sigma\,\xi(t)\right)$$</p>
+      <p style="font-size:24px">$\sigma$ grande: la fase «tropieza» y el ritmo pierde regularidad. 20 min a 2 muestras/s.</p>
+      <p class="src">Generador didáctico <span class="ilus">valores ilustrativos</span>; los rangos de diagnóstico son de Parkman et al. (2003).</p>
+    </div>
+    <div class="col card dep">
+      <h3>Tres números por registro</h3>
+      <ul style="font-size:24px"><li><b>Frecuencia dominante</b> (cpm) en 0.5–9 cpm</li><li><b>% normogástrica</b>: potencia en 2–4 cpm / total</li><li><b>Potencia relativa</b> al registro normal</li></ul>
+      <p style="font-size:23px">Posprandial: misma frecuencia, <b>más potencia</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide" id="s-ar">
+  <h2>Muévelo: pronostica el cortisol con AR($p$)</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-ar" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">orden $p$ <input id="ar-p" type="range" min="1" max="8" step="1" value="1"><b id="ar-pv"></b></div>
+      <div class="ctrl">horizonte <input id="ar-h" type="range" min="1" max="30" step="1" value="24"><b id="ar-hv"></b></div>
+      <p style="font-size:22px">AIC <b class="dep" id="ar-aic"></b><br>Mejor $p$ <b class="ok" id="ar-best"></b><br>RMSE del pronóstico <b class="acc" id="ar-rm"></b></p>
+      <p class="src">Serie sintética AR(2) cada 10 min, 24 h <span class="ilus">ilustrativa</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P8 · Código base en Colab</div>
+  <h2>Espectro y AR con <code>numpy</code></h2>
+  <div class="row">
+<pre class="code" style="flex:1.5;font-size:18px"><span class="k">import</span> numpy <span class="k">as</span> np
+fs = 2; t = np.arange(0, 1200, 1/fs)                    <span class="c"># 20 min</span>
+<span class="k">def</span> egg(f, amp=1.0, irr=0.002, seed=0):
+    rng = np.random.default_rng(seed)
+    fase = 2*np.pi*np.cumsum(f/60 + irr*rng.normal(0, 1, len(t)))/fs
+    <span class="k">return</span> amp*np.sin(fase) + 0.2*rng.normal(0, 1, len(t))
+regs = {<span class="c">'R1'</span>: egg(5.0, 1.0, 0.002, 1), <span class="c">'R2'</span>: egg(3.0, 1.0, 0.002, 2),
+        <span class="c">'R3'</span>: egg(3.0, 0.4, 0.15, 3),  <span class="c">'R4'</span>: egg(3.0, 1.8, 0.002, 4)}
+
+<span class="k">def</span> espectro(x):
+    X = np.fft.rfft((x - x.mean())*np.hanning(len(x)))
+    <span class="k">return</span> np.fft.rfftfreq(len(x), 1/fs)*60, np.abs(X)**2   <span class="c"># cpm</span>
+
+<span class="k">def</span> arfit(z, p):                                     <span class="c"># AR(p) por mínimos cuadrados</span>
+    Z = z - z.mean()
+    X = np.column_stack([Z[p-k-1:len(Z)-k-1] <span class="k">for</span> k <span class="k">in</span> range(p)])
+    phi = np.linalg.lstsq(X, Z[p:], rcond=None)[0]
+    rss = np.sum((Z[p:] - X@phi)**2); N = len(Z) - p
+    <span class="k">return</span> phi, N*np.log(rss/N) + 2*p</pre>
+    <div class="col card" style="flex:.6"><ul style="font-size:22px"><li>Espectrograma: <code>spectrogram</code> de <code>scipy.signal</code></li><li>Cortisol: AR(2) con $\varphi=(1.379,-0.81)$, semilla 7</li><li>Ajusta con las primeras 120 muestras</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<section class="slide">
+  <div class="kicker">P8 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: $\Delta f$, Nyquist, pulsos.</li>
+    <li><b>POE (20 min)</b>: «arritmia» en el monitor; dibuja tu predicción antes.</li>
+    <li><b>Espectros (40 min)</b>: FFT y espectrograma de R1–R4.</li>
+    <li><b>AR del cortisol (35 min)</b>: AIC para $p$ = 1…6 y pronóstico de 4 h.</li>
+    <li><b>Reto (40 min)</b>: diagnóstico de los 4 registros y pulsos.</li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P8 · Resultados esperados <span class="ilus">datos ilustrativos</span></div>
+  <h2>Así deben salir tus números</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:22px"><tr><th>Registro</th><th>Dominante</th><th>% 2–4 cpm</th><th>Potencia rel.</th><th>Diagnóstico</th></tr>
+        <tr><td>R1</td><td>5.00 cpm</td><td class="acc">0</td><td>1.01</td><td class="acc">taquigastria</td></tr>
+        <tr><td>R2</td><td>3.00 cpm</td><td class="ok">99</td><td>1</td><td class="ok">normal</td></tr>
+        <tr><td>R3</td><td>1.90 cpm</td><td class="acc">45</td><td class="acc">0.15</td><td class="acc">arritmia / gastroparesia</td></tr>
+        <tr><td>R4</td><td>3.00 cpm</td><td class="ok">100</td><td class="dep">3.29</td><td class="ok">posprandial</td></tr></table>
+      <p class="src">FFT con ventana de Hann sobre los 20 min; $\Delta f$ = 0.05 cpm.</p>
+    </div>
+    <div class="col"><h3>Cortisol (120 muestras)</h3>
+      <table style="font-size:22px"><tr><th>$p$</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+        <tr><td>AIC</td><td>28.0</td><td class="ok">−82.1</td><td>−78.4</td><td>−75.5</td><td>−74.0</td></tr></table>
+      <p style="font-size:22px">AR(2): $\hat\varphi=(1.363,\,-0.791)$ → periodo ≈ 90 min. RMSE del pronóstico a 4 h: 1.29 μg/dL.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P8 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:23px"><li>Eje en Hz cuando la clínica usa cpm (×60)</li><li>No quitar la media: pico gigante en 0</li><li>Buscar el pico incluyendo 0–0.5 cpm (deriva)</li><li>Elegir $p$ por RSS (siempre baja), no por AIC</li><li>Ajustar el AR con los datos que vas a pronosticar</li></ul></div>
+    <div class="col card ok"><h3>Reto</h3>
+      <p style="font-size:23px">¿Qué registro tiene el pico más alto pero el mismo ritmo que el normal? <span class="reveal" data-a="R4: 3 cpm con 3.3 veces la potencia (posprandial)">ver</span></p>
+      <h3>Entregable</h3>
+      <p style="font-size:23px">Tabla registro → frecuencia dominante, % normogástrica y diagnóstico; espectrograma de R3; pronóstico AR con banda.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min (cierre del taller) -->
+<section class="slide">
+  <div class="kicker">Cierre del taller · 30 min</div>
+  <h2>Lluvia de ideas: ritmos digestivos y su clínica</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Lluvia de ideas (20 min)</h3>
+      <ul style="font-size:24px"><li>¿Qué enfermedades cambian el ritmo gástrico?</li><li>¿Qué medirías y con qué $f_s$?</li><li>¿Qué fármacos lo aceleran o frenan?</li></ul></div>
+    <div class="col card ind"><h3>Boleto de salida (10 min)</h3>
+      <ul style="font-size:24px"><li>Una frase: ¿por qué el espectrograma y no solo la FFT?</li><li>El diagnóstico de don Ramón con su EGG</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Fourier: la forma está en los armónicos.</li>
+    <li class="frag">FFT: $\Delta f=1/T$ y Nyquist $f_s/2$.</li>
+    <li class="frag">Espectrograma: frecuencia que cambia con el tiempo.</li>
+    <li class="frag">Pulsos: subidas mayores que $\rho$·SD del error.</li>
+    <li class="frag">AR($p$): pronóstico lineal; $p$ por AIC.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> una variable ante una perturbación y dos variables causales. Regresión lineal y no lineal con el etanol.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const FNT='22px Inter,sans-serif';
+function frame(g,x0,y0,w,h,xl,yl){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();g.fillStyle=C.soft;g.font=FNT;g.fillText(xl,x0+w-100,y0+h+48);g.fillText(yl,x0+6,y0-10);}
+function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+function rng(s){return ()=>{s=(s*16807)%2147483647;return s/2147483647;};}
+function gauss(r){return (r()+r()+r()+r()+r()+r()-3)/Math.sqrt(0.5);}
+function powAt(x,fs,f){let re=0,im=0;const n=x.length;for(let i=0;i<n;i++){const w=0.5-0.5*Math.cos(2*Math.PI*i/(n-1)),a=2*Math.PI*f*i/fs;re+=w*x[i]*Math.cos(a);im-=w*x[i]*Math.sin(a);}return re*re+im*im;}
+
+// --- Fourier: onda cuadrada
+(function(){
+  const cv=$('cv-four'),g=cv.getContext('2d'),W=cv.width,H=cv.height,fs=4,T=120;
+  function draw(){
+    const f0=+$('fo-f').value,n=+$('fo-n').value,nz=+$('fo-r').value,r=rng(9);
+    $('fo-fv').textContent=f0.toFixed(1)+' cpm';$('fo-nv').textContent=n;$('fo-rv').textContent=nz.toFixed(2);
+    const x=[];for(let i=0;i<T*fs;i++){const t=i/fs;let s=0;for(let k=0;k<n;k++){const m=2*k+1;s+=4/Math.PI/m*Math.sin(2*Math.PI*m*f0/60*t);}x.push(s+nz*gauss(r));}
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    const x0=80,w=880,X=t=>x0+t/T*w,Y=v=>140-v*70;frame(g,x0,30,w,220,'t (s)','x(t)');
+    g.fillStyle=C.soft;g.font=FNT;[0,30,60,90,120].forEach(t=>g.fillText(t,X(t)-12,276));
+    line(g,x.map((v,i)=>[X(i/fs),Y(v)]),C.ind,2.5);
+    const fr=[],P=[];for(let c=0;c<=30;c+=0.25){fr.push(c);P.push(powAt(x,fs,c/60));}
+    const mx=Math.max(...P);let pk=0;P.forEach((p,i)=>{if(p>P[pk])pk=i;});
+    const yb=480,hb=150,XF=c=>x0+c/30*w;g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,yb-hb);g.lineTo(x0,yb);g.lineTo(x0+w,yb);g.stroke();
+    g.fillStyle=C.soft;g.fillText('potencia',x0+6,yb-hb-8);g.fillText('f (cpm)',x0+w-80,yb+50);[0,5,10,15,20,25,30].forEach(c=>g.fillText(c,XF(c)-10,yb+26));
+    g.fillStyle=C.ok+'22';g.fillRect(XF(2),yb-hb,XF(4)-XF(2),hb);
+    fr.forEach((c,i)=>{const hh=P[i]/mx*hb;g.fillStyle=i===pk?C.dep:C.vio;g.fillRect(XF(c)-3,yb-hh,6,hh);});
+    $('fo-pk').textContent=fr[pk].toFixed(2)+' cpm';$('fo-p').textContent=(60/f0).toFixed(1)+' s';
+  }
+  ['fo-f','fo-n','fo-r'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Espectrograma del EGG
+(function(){
+  const cv=$('cv-spg'),g=cv.getContext('2d'),W=cv.width,H=cv.height,fs=2,T=1200;let reg=0,sig=[],cur=0,run=false;
+  function gen(){const r=rng(21+reg);let ph=0;sig=[];
+    for(let i=0;i<T*fs;i++){const t=i/fs;let f=[3,1.5,5,t<600?3:5.5,3][reg];const irr=reg===4?0.15:0.002;ph+=2*Math.PI*(f/60+irr*gauss(r))/fs;
+      const a=reg===4?0.6:1;sig.push(a*Math.sin(ph)+0.2*gauss(r));}}
+  let spec=[],fr=[];
+  function stft(){const wl=+$('sp-w').value,n=wl*fs,step=15*fs;spec=[];fr=[];for(let c=0;c<=9;c+=0.2)fr.push(c);
+    for(let s=0;s+n<=sig.length;s+=step){const seg=sig.slice(s,s+n),m=seg.reduce((a,b)=>a+b)/n;spec.push({t:(s+n/2)/fs,P:fr.map(c=>powAt(seg.map(v=>v-m),fs,c/60))});}
+    const tot=fr.map((c,j)=>spec.reduce((s,col)=>s+col.P[j],0));let pk=0;tot.forEach((p,j)=>{if(fr[j]>=0.5&&p>tot[pk])pk=j;});
+    let pn=0,pt=0;tot.forEach((p,j)=>{if(fr[j]>=0.5){pt+=p;if(fr[j]>=2&&fr[j]<=4)pn+=p;}});
+    $('sp-wv').textContent=wl+' s';$('sp-df').textContent=(60/wl).toFixed(2)+' cpm';$('sp-fd').textContent=fr[pk].toFixed(1)+' cpm';$('sp-pn').textContent=Math.round(pn/pt*100)+' %';}
+  function heat(v){const s=Math.min(1,v),c1=[28,31,43],c2=[179,146,240],c3=[255,209,102];const [a,b,u]=s<0.5?[c1,c2,s/0.5]:[c2,c3,(s-0.5)/0.5];return 'rgb('+a.map((q,i)=>Math.round(q+(b[i]-q)*u)).join(',')+')';}
+  function draw(){
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=80,w=900;
+    const win=120,i1=Math.min(sig.length,Math.floor(cur*fs)+1),i0=Math.max(0,i1-win*fs);
+    const X=i=>x0+(i-i0)/(win*fs)*w,Y=v=>120-v*55;frame(g,x0,30,w,180,'','EGG');
+    g.fillStyle=C.soft;g.font=FNT;g.fillText('últimos 2 min · t = '+(cur/60).toFixed(1)+' min',x0+w-330,26);
+    const pts=[];for(let i=i0;i<i1;i++)pts.push([X(i),Y(sig[i])]);line(g,pts,C.ok,2.5);
+    const yb=500,hb=230,mx=Math.max(...spec.map(c=>Math.max(...c.P))),cw=w/spec.length,rh=hb/fr.length;
+    spec.forEach((col,k)=>{if(col.t>cur&&run)return;col.P.forEach((p,j)=>{g.fillStyle=heat(Math.sqrt(p/mx));g.fillRect(x0+k*cw,yb-(j+1)*rh,cw+1,rh+1);});});
+    g.strokeStyle=C.ind;g.setLineDash([6,6]);g.lineWidth=2;[2,4].forEach(c=>{const y=yb-c/9*hb;g.beginPath();g.moveTo(x0,y);g.lineTo(x0+w,y);g.stroke();});g.setLineDash([]);
+    g.fillStyle=C.soft;[0,3,6,9].forEach(c=>g.fillText(c,x0-30,yb-c/9*hb+8));g.fillText('cpm',x0-70,yb-hb-30);[0,5,10,15,20].forEach(m=>g.fillText(m,x0+m*60/T*w-8,yb+28));g.fillText('t (min)',x0+w-80,yb+28);
+  }
+  function loop(){if(!$('s-spg').classList.contains('on')){run=false;return;}cur+=4;if(cur>T)cur=60;draw();requestAnimationFrame(loop);}
+  function reset(){gen();stft();cur=T;draw();}
+  $('sp-b').querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>{$('sp-b').querySelectorAll('.btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');reg=+b.dataset.r;gen();stft();if(!run)cur=T;draw();}));
+  $('sp-w').addEventListener('input',()=>{stft();draw();});reset();
+  $('s-spg').addEventListener('enter',()=>{if(!run&&!location.search.includes('pdf')){run=true;cur=60;requestAnimationFrame(loop);}});
+})();
+
+// --- AR(p) del cortisol
+(function(){
+  const cv=$('cv-ar'),g=cv.getContext('2d'),W=cv.width,H=cv.height,n=144,ntr=120,r=rng(31);
+  const z=[0,0];for(let i=2;i<n;i++)z.push(1.379*z[i-1]-0.81*z[i-2]+gauss(r));const y=z.map(v=>10+0.8*v);
+  function solve(A,b){const m=b.length;for(let c=0;c<m;c++){let p=c;for(let q=c+1;q<m;q++)if(Math.abs(A[q][c])>Math.abs(A[p][c]))p=q;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];
+    for(let q=0;q<m;q++)if(q!==c){const f=A[q][c]/A[c][c];for(let j=c;j<m;j++)A[q][j]-=f*A[c][j];b[q]-=f*b[c];}}return b.map((v,i)=>v/A[i][i]);}
+  const tr=y.slice(0,ntr),mu=tr.reduce((a,b)=>a+b)/ntr,Z=tr.map(v=>v-mu);
+  function fit(p){const A=[],b=[];for(let i=0;i<p;i++){A.push(new Array(p).fill(0));b.push(0);}
+    for(let t=p;t<ntr;t++)for(let i=0;i<p;i++){b[i]+=Z[t-i-1]*Z[t];for(let j=0;j<p;j++)A[i][j]+=Z[t-i-1]*Z[t-j-1];}
+    const phi=solve(A,b);let rss=0;for(let t=p;t<ntr;t++){let e=Z[t];for(let i=0;i<p;i++)e-=phi[i]*Z[t-i-1];rss+=e*e;}const N=ntr-p;return {phi,rss,aic:N*Math.log(rss/N)+2*p,s2:rss/N};}
+  const fits=[];for(let p=1;p<=8;p++)fits.push(fit(p));let best=0;fits.forEach((f,i)=>{if(f.aic<fits[best].aic)best=i;});
+  function draw(){
+    const p=+$('ar-p').value,hz=+$('ar-h').value,F=fits[p-1];$('ar-pv').textContent=p;$('ar-hv').textContent=(hz*10)+' min';
+    $('ar-aic').textContent=F.aic.toFixed(1);$('ar-best').textContent='p = '+(best+1);
+    const hist=Z.slice(),pr=[],psi=[1];
+    for(let h=0;h<hz;h++){let v=0;for(let i=0;i<p;i++)v+=F.phi[i]*hist[hist.length-1-i];hist.push(v);pr.push(v+mu);
+      if(h>0){let s=0;for(let i=0;i<p&&i<h;i++)s+=F.phi[i]*psi[h-1-i];psi.push(s);}}
+    let cum=0;const band=pr.map((v,h)=>{cum+=psi[h]*psi[h];return 1.96*Math.sqrt(F.s2*cum);});
+    let se=0;for(let h=0;h<hz;h++)se+=(pr[h]-y[ntr+h])**2;$('ar-rm').textContent=Math.sqrt(se/hz).toFixed(2)+' μg/dL';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=80,w=600,y0=30,h=420,X=i=>x0+(i-60)/(n-60)*w,Y=v=>y0+h-(v-4)/12*h;
+    frame(g,x0,y0,w,h,'t (h)','cortisol (μg/dL)');g.fillStyle=C.soft;g.font=FNT;[6,8,10,12,14,16].forEach(v=>g.fillText(v,x0-36,Y(v)+7));[10,12,14,16,18,20,22,24].forEach(t=>g.fillText(t,X(t*6)-10,y0+h+26));
+    g.fillStyle=C.dep+'33';g.beginPath();pr.forEach((v,k)=>g.lineTo(X(ntr+k),Y(v+band[k])));for(let k=pr.length-1;k>=0;k--)g.lineTo(X(ntr+k),Y(pr[k]-band[k]));g.closePath();g.fill();
+    line(g,y.slice(60,ntr).map((v,i)=>[X(i+60),Y(v)]),C.ind,2.5);
+    g.fillStyle=C.soft;y.slice(ntr).forEach((v,i)=>{g.beginPath();g.arc(X(ntr+i),Y(v),5,0,7);g.fill();});
+    line(g,[[X(ntr-1),Y(y[ntr-1])]].concat(pr.map((v,k)=>[X(ntr+k),Y(v)])),C.dep,3.5);
+    g.setLineDash([6,6]);line(g,[[X(ntr),y0],[X(ntr),y0+h]],C.vio,2);g.setLineDash([]);g.fillStyle=C.vio;g.fillText('pronóstico →',X(ntr)+8,y0+20);
+    const bx=780,bw=220,by=440,mn=Math.min(...fits.map(f=>f.aic)),mxa=Math.max(...fits.map(f=>f.aic));
+    g.fillStyle=C.txt;g.fillText('AIC contra p',bx,40);
+    fits.forEach((f,i)=>{const hh=(f.aic-mn+10)/(mxa-mn+10)*340;g.fillStyle=i===p-1?C.dep:(i===best?C.ok:C.vio);g.fillRect(bx+i*27,by-hh,20,hh);g.fillStyle=C.soft;g.fillText(i+1,bx+i*27+3,by+28);});
+    g.fillText('(barra baja = mejor)',bx,by+60);
+  }
+  ['ar-p','ar-h'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+</script>
+</body>
+</html>

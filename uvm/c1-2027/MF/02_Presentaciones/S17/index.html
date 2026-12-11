@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 17 · Identificabilidad</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:19px;line-height:1.42;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 22px Inter,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #2a2e3d;background:#14161f;color:#e9ebf2;cursor:pointer}
+.btn.on{border-color:#4CC9F0;color:#4CC9F0}
+.btn.sm{font-size:18px;padding:4px 8px;border-radius:9px}
+.ilus{display:inline-block;font-size:19px;font-weight:700;color:#B392F0;border:2px solid #B392F0;border-radius:999px;padding:1px 12px;margin-left:12px;letter-spacing:0;text-transform:none;vertical-align:middle;line-height:1.3}
+.src{font-size:19px;color:#9aa0b4}
+.ctrl.sm{font-size:21px;gap:10px}.ctrl.sm b{min-width:96px}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 17">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 17 · Unidad 5</div>
+  <h1>¿Se ve el hígado<br>desde el <span class="dep">plasma</span>?</h1>
+  <div class="line"></div>
+  <h3>5. Modelado paramétrico · 5.1 Identificabilidad · 5.1.1 Método de la función de transferencia · 5.1.2 Método de la serie de Taylor</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Identificar antes de estimar</li><li>Estructural contra práctica</li><li>Función de transferencia: contar ecuaciones</li><li>Serie de Taylor (superficial)</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>P14</b> (atrasada) Identificabilidad glucosa–insulina</li><li>PK de 2 compartimentos + Bergman</li><li>Exposición: estructural contra práctica</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>TF de 2 compartimentos</li><li>Ecuaciones contra incógnitas</li><li>Qué hipótesis lo arregla</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana</div>
+  <h2>Solo tenemos su sangre; la pregunta es su hígado</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>Ramón recibe 500 mg IV de un fármaco.</p>
+      <ul><li class="frag">Se mide en plasma: 11 muestras en 24 h.</li><li class="frag">Sale de plasma por el riñón y del tejido por el hígado.</li><li class="frag">Pregunta: ¿cuánto elimina su hígado?</li></ul>
+      <p class="src">Caso y parámetros <span class="ilus">ilustrativos</span></p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Antes de ajustar</h3>
+      <p>¿Los datos <b>pueden</b> contestar la pregunta, aun sin ruido?</p>
+      <p class="ok">Eso es la identificabilidad: se revisa <b>antes</b> de estimar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">5. Modelado paramétrico</div>
+  <h2>Dos preguntas en orden: ¿se puede? ¿cuánto vale?</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Identificabilidad (S17)</span>
+      <ul style="font-size:25px"><li class="frag"><b>Estructural</b> (a priori): datos perfectos, infinitos</li><li class="frag">Depende del modelo y de qué se mide y dónde entra la dosis</li><li class="frag"><b>Práctica</b>: con pocos datos y ruido, ¿qué tan preciso?</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Estimación (S10, S18)</span>
+      <ul style="font-size:25px"><li class="frag">Mínimos cuadrados, máxima verosimilitud, bayesiana</li><li class="frag">Da valores ± incertidumbre</li><li class="frag">Si no es identificable, el algoritmo igual da un número… falso</li></ul></div>
+  </div>
+  <p class="src">Cobelli y Carson, 2019, cap. 7; Bellman y Åström (1970, <i>Math Biosci</i> 7:329).</p>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">5.1 Problema de la identificabilidad</div>
+  <h2>Tres resultados posibles</h2>
+  <table style="font-size:25px">
+    <tr><th>Resultado</th><th>Significado</th><th>Ejemplo</th></tr>
+    <tr class="frag"><td class="ok">Única (global)</td><td>un solo valor</td><td>$y=\tfrac{D}{V}e^{-kt}$: $V$ y $k$</td></tr>
+    <tr class="frag"><td class="dep">Finita (local)</td><td>pocos valores posibles</td><td>$y=e^{-p^2t}$: $p=\pm\sqrt{\cdot}$</td></tr>
+    <tr class="frag"><td class="acc">No identificable</td><td>infinitos valores</td><td>$y=\tfrac{D}{V}e^{-(k_h+k_r)t}$</td></tr>
+  </table>
+  <div class="card acc frag"><p style="font-size:26px">En el último, solo se ve la <b>suma</b> $k_h+k_r$: hígado y riñón se confunden. Se arregla midiendo más (orina) o suponiendo algo.</p></div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · un compartimento</div>
+  <h2>Del dato al parámetro: $V$ y $k$ sí se ven</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> Modelo: $\dot q=-kq$, $q(0)=D$, $y=q/V$</p>
+      <p class="frag"><b>2.</b> Lo observable: $y=A\,e^{-\lambda t}$ con $A$, $\lambda$ conocidos</p>
+      <p class="frag"><b>3.</b> Igualar: $A=D/V$, $\lambda=k$ → $V=D/A$, $k=\lambda$</p>
+      <p class="frag"><b>4.</b> Con $D$ = 500 mg, $A$ = 25 mg/L, $\lambda$ = 0.2 h⁻¹: <b class="ok">$V$ = 20 L, $k$ = 0.2 h⁻¹</b></p>
+    </div>
+    <div class="col card dep frag">
+      <h3>La receta</h3>
+      <ul style="font-size:24px"><li>Escribe lo que los datos fijan (observables)</li><li>Escribe cada observable en función de los parámetros</li><li>Resuelve: ¿una, varias o infinitas soluciones?</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">5.1.1 Método de la función de transferencia</div>
+  <h2>La $H(s)$ solo deja ver sus coeficientes</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:25px;line-height:1.6;padding-left:34px;margin:0"><li class="frag">Laplace del modelo con condiciones iniciales cero</li><li class="frag">$H(s)=Y(s)/U(s)$ como cociente de polinomios</li><li class="frag">Cada coeficiente es un <b>observable</b> (se estima de los datos)</li><li class="frag">Sistema: coeficientes = funciones de los parámetros</li><li class="frag">Contar y resolver</li></ol>
+    </div>
+    <div class="col card ind frag">
+      <h3>Por qué funciona</h3>
+      <p style="font-size:24px">Un experimento E/S perfecto determina $H(s)$ por completo (S11), y nada más.</p>
+      <p style="font-size:24px">Lo que no esté en $H(s)$ no se puede ver con ese experimento.</p>
+      <p class="src">Cobelli y Carson, 2019, §7.3–7.4.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 2 compartimentos, dosis y medición en plasma</div>
+  <h2>Cinco parámetros, cuatro observables</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:23px">$\dot q_1=-(k_{01}+k_{21})q_1+k_{12}q_2+u$, $\;\dot q_2=k_{21}q_1-(k_{02}+k_{12})q_2$, $\;y=q_1/V_1$</p>
+      <p class="frag" style="font-size:24px">$$H(s)=\frac{\tfrac{1}{V_1}\,(s+\beta_1)}{s^2+\alpha_1 s+\alpha_0}$$</p>
+      <ul style="font-size:23px"><li class="frag">$1/V_1$ y $\beta_1=k_{02}+k_{12}$</li><li class="frag">$\alpha_1=k_{01}+k_{21}+k_{02}+k_{12}$</li><li class="frag">$\alpha_0=(k_{01}+k_{21})(k_{02}+k_{12})-k_{12}k_{21}$</li></ul>
+    </div>
+    <div class="col card acc frag">
+      <h3>Contar</h3>
+      <p style="font-size:24px">4 ecuaciones, 5 incógnitas ($V_1$, $k_{01}$, $k_{21}$, $k_{12}$, $k_{02}$).</p>
+      <p style="font-size:24px">$V_1$ sale sola; las 4 $k$ forman una <b>familia infinita</b>.</p>
+      <p style="font-size:23px">Ramón: $\beta_1$ = 0.25, $\alpha_1$ = 0.65, $\alpha_0$ = 0.04 h⁻¹… y lo cumplen $k_{02}$ de 0 a 0.1 h⁻¹.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide" id="s-mg">
+  <h2>Muévelo: el truco de magia de los dos equipos</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-mg" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:10px">
+      <div class="ctrl sm">$k_{02}$ <input id="mg-k" type="range" min="0" max="0.1" step="0.005" value="0"><b id="mg-kv"></b></div>
+      <div class="ctrl sm">desvío $k_{01}$ <input id="mg-d" type="range" min="-0.05" max="0.05" step="0.005" value="0"><b id="mg-dv"></b></div>
+      <p style="font-size:21px" id="mg-t"></p>
+      <p style="font-size:22px">Hígado elimina <b class="dep" id="mg-h"></b><br>RSS contra el equipo A <b class="ok" id="mg-r"></b></p>
+      <p class="src">Equipo A: $k_{02}$ = 0.05 h⁻¹ <span class="ilus">ilustrativo</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">5.1.1 · cómo se arregla</div>
+  <h2>Una hipótesis más (o una medición más) cierra el sistema</h2>
+  <div class="row">
+    <div class="col card ok"><h3>Suponer $k_{02}=0$</h3>
+      <p style="font-size:23px">$k_{12}=\beta_1$, $\;k_{01}=\alpha_0/\beta_1$, $\;k_{21}=\alpha_1-\beta_1-k_{01}$</p>
+      <p style="font-size:23px">Ramón: 0.25, 0.16, 0.24 h⁻¹: <b>única</b>.</p>
+      <p style="font-size:22px">Pero entonces el hígado elimina 0 % <b>por hipótesis</b>.</p></div>
+    <div class="col card dep"><h3>Suponer $k_{01}=0$</h3>
+      <p style="font-size:23px">$k_{21}=\alpha_1-\beta_1$, $\;k_{02}=\alpha_0/k_{21}$, $\;k_{12}=\beta_1-k_{02}$</p>
+      <p style="font-size:23px">Ramón: 0.40, 0.10, 0.15 h⁻¹: <b>única</b>, y el hígado elimina 100 %.</p></div>
+    <div class="col card ind"><h3>Medir más</h3>
+      <p style="font-size:23px">Orina acumulada, o muestrear el tejido: agrega observables.</p>
+      <p style="font-size:22px">La hipótesis decide la respuesta; solo un dato nuevo la contesta.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">5.1.2 Método de la serie de Taylor (superficial)</div>
+  <h2>Derivar la salida en $t=0^+$: cada derivada es un observable</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$y(t)=y(0)+\dot y(0)\,t+\ddot y(0)\frac{t^2}{2}+\cdots$$</p>
+      <ul style="font-size:24px"><li class="frag">$y(0)$, $\dot y(0)$, $\ddot y(0)$… se pueden medir</li><li class="frag">Escríbelos con los parámetros y resuelve</li><li class="frag">Sirve también en modelos <b>no lineales</b> (donde no hay $H(s)$)</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Un compartimento, dos salidas</h3>
+      <p style="font-size:23px">$y(0)=D/V$ → $V$ ✓</p>
+      <p style="font-size:23px">$\dot y(0)=-(k_h+k_r)D/V$ → solo la suma</p>
+      <p style="font-size:23px">$\ddot y(0)=(k_h+k_r)^2D/V$ → nada nuevo</p>
+      <p style="font-size:23px" class="acc">No identificable: todas las derivadas repiten $k_h+k_r$.</p>
+      <p class="src">Pohjanpalo (1978, <i>Math Biosci</i> 41:21); Cobelli y Carson, 2019, §7.4.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">5.1 · identificabilidad práctica</div>
+  <h2>Identificable en teoría no es preciso en la práctica</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px"><li class="frag">Con ruido, la precisión depende de <b>cuándo</b> y <b>cuántas</b> muestras</li><li class="frag">Matriz de información: $\mathbf F=\mathbf J^T\mathbf J/\sigma^2$, $\;\text{Cov}\approx\mathbf F^{-1}$</li><li class="frag">$\mathbf J$: sensibilidades $\partial y/\partial p$ en cada muestra (S6)</li><li class="frag">Parámetros muy correlacionados → CV grande</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Bergman de la S6 ($\sigma$ = 3 mg/dL)</h3>
+      <table style="font-size:22px"><tr><th>Muestras</th><th>CV $S_I$</th><th>CV $p_2$</th></tr><tr><td>13 (2–180 min)</td><td class="ok">14.0 %</td><td>28.3 %</td></tr><tr><td>5 (10, 30, 60, 120, 180)</td><td class="dep">22.9 %</td><td class="acc">42.7 %</td></tr><tr><td>6 iguales (30–180)</td><td class="acc">92.3 %</td><td class="acc">119.6 %</td></tr></table>
+      <p style="font-size:21px">Sin muestras tempranas no se ve la caída rápida.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>$y=\tfrac{D}{V}e^{-kt}$, $D$ = 300 mg, $A$ = 15 mg/L, $\lambda$ = 0.1 h⁻¹. ¿$V$, $k$? <span class="reveal" data-a="V = 20 L; k = 0.1 h⁻¹">ver</span></li>
+    <li>¿Identificable? $y=A e^{-(a+b)t}$ con $A$ conocida. <span class="reveal" data-a="No: solo a + b">ver</span></li>
+    <li>2 compartimentos con $\beta_1$ = 0.3, $\alpha_1$ = 0.8, $\alpha_0$ = 0.06 y $k_{02}=0$: ¿$k_{12}$, $k_{01}$, $k_{21}$? <span class="reveal" data-a="0.3; 0.2; 0.3 h⁻¹">ver</span></li>
+    <li>¿Qué observable agrega medir la orina acumulada en el caso $k_h+k_r$? <span class="reveal" data-a="La fracción k_r/(k_h + k_r) (orina final = D·k_r/k): separa hígado y riñón">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>Observables de 1 y 2 compartimentos</li><li>Derivar $H(s)$ y contar ecuaciones</li><li>Resolver con una hipótesis extra</li><li>Taylor en un ejemplo simple</li><li>Leer CV y correlación de un ajuste</li></ul></div>
+    <div class="col card ind"><p style="font-size:26px">Antes del taller: trae tu Bergman de la P6 funcionando en Colab.</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P14 ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 14 (atrasada) · 2 h 30</div>
+  <h2>P14 · Análisis de identificabilidad de un modelo paramétrico de glucosa e insulina</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: ¿se ve el hígado desde el plasma? PK de 2 compartimentos + Bergman</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Probar a mano la identificabilidad estructural, ver el valle de la RSS y diseñar un muestreo que estime $S_I$ con CV &lt; 20 %.</p></div>
+    <div class="col card dep"><h3>POE · predice</h3>
+      <p style="font-size:27px">¿Dos equipos con parámetros distintos pueden producir exactamente la misma curva en plasma?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P14 · Concepto: los datos de Ramón <span class="ilus">datos ilustrativos</span></div>
+  <h2>500 mg IV; concentración en plasma (mg/L)</h2>
+  <table style="font-size:23px">
+    <tr><th>$t$ (h)</th><td>0.1</td><td>0.25</td><td>0.5</td><td>1</td><td>2</td><td>3</td><td>4</td><td>6</td><td>8</td><td>12</td><td>24</td></tr>
+    <tr><th>$C$</th><td>49.9</td><td>45.2</td><td>41.6</td><td>32.1</td><td>24.2</td><td>19.9</td><td>17.1</td><td>13.2</td><td>10.6</td><td>7.1</td><td>3.5</td></tr>
+  </table>
+  <div class="row">
+    <div class="col card"><p style="font-size:24px">Generados con $V_1$ = 10 L, $k_{21}$ = 0.3, $k_{12}$ = 0.2, $k_{01}$ = 0.1, $k_{02}$ = 0.05 h⁻¹ y ruido de 4 %. Tú no los conoces.</p></div>
+    <div class="col card ok"><p style="font-size:24px"><b>Plan:</b> ajustar $A_1e^{-\lambda_1t}+A_2e^{-\lambda_2t}$ → $V_1$, $\beta_1$, $\alpha_1$, $\alpha_0$ → ¿qué $k$ salen?</p>
+      <p style="font-size:22px">$\beta_1=\dfrac{A_1\lambda_2+A_2\lambda_1}{A_1+A_2}$, $\alpha_1=\lambda_1+\lambda_2$, $\alpha_0=\lambda_1\lambda_2$</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide" id="s-va">
+  <h2>Muévelo: el valle de la RSS (hígado + riñón)</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-va" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="btns"><span class="btn" id="va-u">orina medida: no</span></div>
+      <div class="ctrl sm">ruido <input id="va-n" type="range" min="1" max="15" step="1" value="5"><b id="va-nv"></b></div>
+      <p style="font-size:22px">Mínimo $k_h$ <b class="dep" id="va-h"></b><br>Mínimo $k_r$ <b class="dep" id="va-r"></b><br>Suma <b class="ok" id="va-s"></b></p>
+      <p class="src">$C=\tfrac{D}{V}e^{-(k_h+k_r)t}$; real $k_h$ = 0.15, $k_r$ = 0.10 h⁻¹ <span class="ilus">ilustrativos</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide" id="s-sd">
+  <h2>Muévelo: diseña el muestreo de una IVGTT (Bergman)</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.1;align-items:center"><canvas id="cv-sd" width="980" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:10px">
+      <p style="font-size:20px">Toca los minutos para muestrear:</p>
+      <div class="btns" id="sd-b"></div>
+      <div class="ctrl sm">$\sigma$ <input id="sd-s" type="range" min="1" max="6" step="0.5" value="3"><b id="sd-sv"></b></div>
+      <p style="font-size:21px">Muestras <b id="sd-n"></b> · corr($S_I$, $p_2$) <b class="vio" id="sd-c"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P14 · Código base en Colab</div>
+  <h2>Biexponencial, observables y CV por la matriz de información</h2>
+  <div class="row">
+<pre class="code" style="flex:1.5;font-size:18px">t = np.array([.1, .25, .5, 1, 2, 3, 4, 6, 8, 12, 24])
+C = np.array([49.9, 45.2, 41.6, 32.1, 24.2, 19.9, 17.1, 13.2, 10.6, 7.1, 3.5])
+f = <span class="k">lambda</span> t, A1, l1, A2, l2: A1*np.exp(-l1*t) + A2*np.exp(-l2*t)
+p, cov = curve_fit(f, t, C, p0=[30, .5, 20, .05], sigma=0.04*C)
+A1, l1, A2, l2 = p
+V1 = 500/(A1 + A2); b1 = (A1*l2 + A2*l1)/(A1 + A2)
+a1, a0 = l1 + l2, l1*l2                           <span class="c"># observables</span>
+
+<span class="k">def</span> cv_bergman(ts, sigma=3, p0=np.array([.025, 5e-4, .025])):
+    base = sim(p0, ts); J = []                     <span class="c"># sim: tu Bergman de la P6</span>
+    <span class="k">for</span> k <span class="k">in</span> range(3):
+        dp = p0.copy(); dp[k] *= 1.01
+        J.append((sim(dp, ts) - base)/(0.01*p0[k]))
+    J = np.array(J).T; Cov = np.linalg.inv(J.T @ J/sigma**2)
+    <span class="k">return</span> 100*np.sqrt(np.diag(Cov))/p0             <span class="c"># CV % de SG, SI, p2</span></pre>
+    <div class="col card" style="flex:.55"><ul style="font-size:22px"><li>Prueba $k_{02}=0$ y $k_{01}=0$</li><li>Mapa de RSS: <code>np.meshgrid</code> + <code>contourf</code></li><li>Muestreo mínimo: <code>combinations</code></li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 94 min (lectura 5; el resto es trabajo en equipo) -->
+<section class="slide">
+  <div class="kicker">P14 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: observables, TF, Taylor.</li>
+    <li><b>POE (15 min)</b>: el truco de magia con $k_{02}$.</li>
+    <li><b>Prueba a mano (30 min)</b>: $H(s)$, 4 contra 5, dos hipótesis.</li>
+    <li><b>Ajuste y valle (35 min)</b>: biexponencial y mapa de la RSS.</li>
+    <li><b>Reto (45 min)</b>: protocolo mínimo con CV($S_I$) &lt; 20 %.</li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P14 · Resultados esperados <span class="ilus">modelo ilustrativo</span></div>
+  <h2>Así deben salir tus números</h2>
+  <div class="row">
+    <div class="col"><h3>Ajuste y observables</h3>
+      <table style="font-size:21px"><tr><th></th><th>estimado ± EE</th><th>CV</th></tr>
+        <tr><td>$A_1$, $\lambda_1$</td><td>32.3 ± 2.0; 0.589 ± 0.074</td><td>6 %; 13 %</td></tr>
+        <tr><td>$A_2$, $\lambda_2$</td><td>17.4 ± 1.4; 0.068 ± 0.005</td><td>8 %; 7 %</td></tr>
+        <tr><td>$V_1$, $\beta_1$</td><td>10.1 L; 0.251 h⁻¹</td><td></td></tr>
+        <tr><td>$\alpha_1$, $\alpha_0$</td><td>0.658; 0.0402</td><td></td></tr></table>
+      <p style="font-size:20px">$k_{02}=0$: $k_{12}$ 0.251, $k_{21}$ 0.247, $k_{01}$ 0.160. $\;k_{01}=0$: $k_{12}$ 0.152, $k_{21}$ 0.407, $k_{02}$ 0.099.</p></div>
+    <div class="col"><h3>Hígado según la hipótesis</h3>
+      <table style="font-size:21px"><tr><th>$k_{02}$ (h⁻¹)</th><th>% por el hígado</th></tr>
+        <tr><td>0</td><td>0 %</td></tr><tr><td>0.025</td><td>16.7 %</td></tr><tr><td class="ok">0.05 (real)</td><td class="ok">37.5 %</td></tr><tr><td>0.075</td><td>64.3 %</td></tr><tr><td>0.10</td><td>100 %</td></tr></table>
+      <p style="font-size:20px">Misma curva en plasma. Bergman: 13 muestras → CV($S_I$) 14.0 %.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P14 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:23px"><li>Reportar las 4 $k$ «ajustadas» sin hipótesis</li><li>Confundir identificable con preciso</li><li>Olvidar $D$ al calcular $V_1$</li><li>Paso de diferencias muy chico o muy grande en $\mathbf J$</li><li>Muestrear solo después de 30 min</li></ul></div>
+    <div class="col card ok"><h3>Reto</h3>
+      <p style="font-size:23px">¿Cuál es el menor número de muestras (de 2, 4, 6, 8, 10, 15, 20, 30, 40, 60, 90, 120, 180 min) que da CV($S_I$) &lt; 20 % con $\sigma$ = 3? <span class="reveal" data-a="4 muestras: 8, 10, 60 y 90 min → CV(S_I) 19.2 %; pero p₂ queda con 85 %">ver</span></p>
+      <h3>Entregable</h3>
+      <p style="font-size:23px">Prueba a mano, mapa de la RSS y protocolo de muestreo con su tabla de CV.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min (cierre del taller) -->
+<section class="slide">
+  <div class="kicker">Cierre del taller · 30 min</div>
+  <h2>Exposición: identificabilidad estructural contra práctica</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Exposición (20 min)</h3>
+      <ul style="font-size:24px"><li>Cada equipo, 3 min</li><li>¿Qué pregunta de Ramón sí y cuál no contesta el plasma?</li><li>Su protocolo de muestreo y por qué</li></ul></div>
+    <div class="col card ind"><h3>Discusión (10 min)</h3>
+      <p style="font-size:25px">¿Qué medirías para separar hígado de riñón? ¿Cuánto cuesta y cuánto incomoda al paciente?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Identificar antes de estimar: ¿los datos pueden contestar?</li>
+    <li class="frag">TF: los coeficientes de $H(s)$ son los únicos observables.</li>
+    <li class="frag">2 compartimentos en plasma: 4 observables para 5 parámetros.</li>
+    <li class="frag">Una hipótesis cierra el sistema, pero decide la respuesta.</li>
+    <li class="frag">Práctica: cuándo muestrear importa tanto como cuántas veces.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> máxima verosimilitud, Bayes y el alta de Ramón: su plan de insulina.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const FNT='22px Inter,sans-serif';
+function frame(g,x0,y0,w,h,xl,yl){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();g.fillStyle=C.soft;g.font=FNT;g.fillText(xl,x0+w-110,y0+h+50);g.fillText(yl,x0+6,y0-10);}
+function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+function rng(s){return ()=>{s=(s*16807)%2147483647;return s/2147483647;};}
+function gauss(r){return (r()+r()+r()+r()+r()+r()-3)/Math.sqrt(0.5);}
+function inv3(m){const [a,b,c]=m[0],[d,e,f]=m[1],[g,h,i]=m[2];const A=e*i-f*h,B=-(d*i-f*g),Cc=d*h-e*g,det=a*A+b*B+c*Cc;if(Math.abs(det)<1e-300)return null;
+  return [[A/det,-(b*i-c*h)/det,(b*f-c*e)/det],[B/det,(a*i-c*g)/det,-(a*f-c*d)/det],[Cc/det,-(a*h-b*g)/det,(a*e-b*d)/det]];}
+
+// --- Truco de magia: 2 compartimentos
+(function(){
+  const cv=$('cv-mg'),g=cv.getContext('2d'),W=cv.width,H=cv.height,D=500,V1=10,TF=24;
+  function curve(k01,k21,k12,k02){const out=[];let q1=D,q2=0,el2=0;const dt=0.005;for(let i=0;i<=TF/dt;i++){if(i%20===0)out.push([i*dt,q1/V1]);const d1=-(k01+k21)*q1+k12*q2,d2=k21*q1-(k02+k12)*q2;el2+=dt*k02*q2;q1+=dt*d1;q2+=dt*d2;}
+    let a=k01+k21,dd=k02+k12,det=a*dd-k12*k21;const q2i=k21*D/det;return {out,hep:k02*q2i/D};}
+  const A=curve(0.1,0.3,0.2,0.05);
+  function draw(){const k02=+$('mg-k').value,dv=+$('mg-d').value,k12=0.25-k02,k21=0.06/(0.25-k02),k01=0.4-k21+dv;
+    $('mg-kv').textContent=k02.toFixed(3);$('mg-dv').textContent=(dv>=0?'+':'')+dv.toFixed(3);
+    $('mg-t').innerHTML='Tus parámetros (h⁻¹):<br>k01 '+k01.toFixed(3)+' · k21 '+k21.toFixed(3)+'<br>k12 '+k12.toFixed(3)+' · k02 '+k02.toFixed(3);
+    const B=curve(Math.max(0,k01),k21,k12,k02);let rss=0;B.out.forEach((p,i)=>{rss+=(p[1]-A.out[i][1])**2;});
+    $('mg-h').textContent=(B.hep*100).toFixed(1)+' %';$('mg-r').textContent=rss<1e-6?'0.000':rss.toFixed(rss<10?3:0);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=100,w=560,y0=40,h=400,X=t=>x0+t/TF*w,Y=c=>y0+h-c/55*h;
+    frame(g,x0,y0,w,h,'t (h)','C plasma (mg/L)');g.fillStyle=C.soft;g.font=FNT;[0,25,50].forEach(c=>g.fillText(c,x0-40,Y(c)+7));[0,6,12,18,24].forEach(t=>g.fillText(t,X(t)-10,y0+h+26));
+    line(g,A.out.map(p=>[X(p[0]),Y(p[1])]),C.ind,9);line(g,B.out.map(p=>[X(p[0]),Y(p[1])]),C.dep,3.5);
+    g.fillStyle=C.ind;g.fillText('equipo A',x0+w-140,y0+30);g.fillStyle=C.dep;g.fillText('tú',x0+w-140,y0+60);
+    const bx=720,by=60;g.fillStyle=C.soft;g.fillText('% eliminado',bx,by-14);
+    [['hígado',B.hep,C.acc],['riñón',1-B.hep,C.ok]].forEach((r,i)=>{g.fillStyle=r[2];g.fillRect(bx+i*140,by+320-300*r[1],90,300*r[1]);g.fillStyle=C.txt;g.fillText(r[0],bx+i*140,by+350);g.fillText((r[1]*100).toFixed(0)+' %',bx+i*140+10,by+310-300*r[1]);});
+    g.strokeStyle=C.soft;g.strokeRect(bx-10,by,300,320);}
+  ['mg-k','mg-d'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Valle de la RSS
+(function(){
+  const cv=$('cv-va'),g=cv.getContext('2d'),W=cv.width,H=cv.height,D=500,V=40,kh=0.15,kr=0.1,ts=[0.5,1,2,4,6,8,12,24],tu=[6,12,24,48];let uri=false;
+  function draw(){const nz=+$('va-n').value/100,r=rng(3);$('va-nv').textContent=(nz*100).toFixed(0)+' %';
+    const cd=ts.map(t=>D/V*Math.exp(-(kh+kr)*t)*(1+nz*gauss(r))),ud=tu.map(t=>D*kr/(kh+kr)*(1-Math.exp(-(kh+kr)*t))*(1+nz*gauss(r)));
+    const n=70,lo=0,hi=0.3,grid=[];let best=[1e99,0,0];
+    for(let i=0;i<n;i++){grid.push([]);for(let j=0;j<n;j++){const a=lo+(hi-lo)*(i+0.5)/n,b=lo+(hi-lo)*(j+0.5)/n,k=a+b;let s=0;
+      ts.forEach((t,q)=>{const m=D/V*Math.exp(-k*t);s+=((m-cd[q])/(nz*cd[q]))**2;});
+      if(uri)tu.forEach((t,q)=>{const m=D*b/k*(1-Math.exp(-k*t));s+=((m-ud[q])/(nz*ud[q]))**2;});
+      grid[i].push(s);if(s<best[0])best=[s,a,b];}}
+    const x0=110,y0=30,sz=420;g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=Math.log10(grid[i][j]-best[0]+1),u=Math.max(0,Math.min(1,1-v/3));
+      g.fillStyle=`rgb(${Math.round(28+u*227)},${Math.round(31+u*178)},${Math.round(43+u*59)})`;g.fillRect(x0+i*sz/n,y0+sz-(j+1)*sz/n,sz/n+1,sz/n+1);}
+    const X=a=>x0+a/hi*sz,Y=b=>y0+sz-b/hi*sz;g.strokeStyle=C.soft;g.lineWidth=2;g.strokeRect(x0,y0,sz,sz);
+    g.fillStyle=C.soft;g.font=FNT;[0,0.1,0.2,0.3].forEach(v=>{g.fillText(v,X(v)-14,y0+sz+28);g.fillText(v,x0-46,Y(v)+7);});g.fillText('k_h (h⁻¹)',x0+sz-100,y0+sz+56);g.fillText('k_r',x0-60,y0+16);
+    g.strokeStyle=C.ok;g.lineWidth=4;g.beginPath();g.arc(X(kh),Y(kr),12,0,7);g.stroke();g.fillStyle=C.acc;g.beginPath();g.arc(X(best[1]),Y(best[2]),8,0,7);g.fill();
+    g.fillStyle=C.txt;g.fillText('amarillo: RSS baja',x0+sz+40,y0+30);g.fillStyle=C.ok;g.fillText('○ real',x0+sz+40,y0+64);g.fillStyle=C.acc;g.fillText('● mínimo encontrado',x0+sz+40,y0+98);
+    g.fillStyle=C.soft;g.fillText(uri?'plasma + orina: un punto':'solo plasma: una recta',x0+sz+40,y0+150);g.fillText('(k_h + k_r = constante)',x0+sz+40,y0+182);
+    $('va-h').textContent=best[1].toFixed(3);$('va-r').textContent=best[2].toFixed(3);$('va-s').textContent=(best[1]+best[2]).toFixed(3);}
+  $('va-u').addEventListener('click',()=>{uri=!uri;$('va-u').textContent='orina medida: '+(uri?'sí':'no');$('va-u').classList.toggle('on',uri);draw();});
+  $('va-n').addEventListener('input',draw);draw();
+})();
+
+// --- Diseño de muestreo (Bergman)
+(function(){
+  const cv=$('cv-sd'),g=cv.getContext('2d'),W=cv.width,H=cv.height,Gb=90,cand=[2,4,6,8,10,15,20,30,40,60,90,120,180],p0=[0.025,5e-4,0.025];
+  const on=new Set([10,30,60,120,180]);
+  function sim(p){const [SG,SI,p2]=p;let G=300,X=0;const dt=0.1,out={},full=[];for(let i=0;i<=1800;i++){const t=i*dt;if(i%10===0)full.push([t,G]);cand.forEach(c=>{if(Math.abs(t-c)<dt/2)out[c]=G;});
+    const I=90*Math.exp(-0.08*t),dG=-(SG+X)*G+SG*Gb,dX=-p2*X+p2*SI*I;G+=dt*dG;X+=dt*dX;}return {out,full};}
+  const base=sim(p0),sens=[0,1,2].map(k=>{const dp=p0.slice();dp[k]*=1.01;const s=sim(dp).out;const o={};cand.forEach(c=>o[c]=(s[c]-base.out[c])/(0.01*p0[k]));return o;});
+  const box=$('sd-b');cand.forEach(c=>{const b=document.createElement('span');b.className='btn sm'+(on.has(c)?' on':'');b.textContent=c;b.addEventListener('click',()=>{on.has(c)?on.delete(c):on.add(c);b.classList.toggle('on');draw();});box.appendChild(b);});
+  function draw(){const sg=+$('sd-s').value;$('sd-sv').textContent=sg.toFixed(1)+' mg/dL';const ts=cand.filter(c=>on.has(c));$('sd-n').textContent=ts.length;
+    const F=[[0,0,0],[0,0,0],[0,0,0]];ts.forEach(t=>{for(let i=0;i<3;i++)for(let j=0;j<3;j++)F[i][j]+=sens[i][t]*sens[j][t]/(sg*sg);});
+    const Ci=ts.length>=3?inv3(F):null;const cvs=Ci?[0,1,2].map(k=>Math.sqrt(Math.abs(Ci[k][k]))/p0[k]*100):[NaN,NaN,NaN];
+    $('sd-c').textContent=Ci?(Ci[1][2]/Math.sqrt(Math.abs(Ci[1][1]*Ci[2][2]))).toFixed(2):'—';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=90,w=480,y0=40,h=400,X=t=>x0+t/180*w,Y=v=>y0+h-(v-60)/260*h;
+    frame(g,x0,y0,w,h,'t (min)','G (mg/dL)');g.fillStyle=C.soft;g.font=FNT;[100,200,300].forEach(v=>g.fillText(v,x0-48,Y(v)+7));[0,60,120,180].forEach(t=>g.fillText(t,X(t)-12,y0+h+26));
+    line(g,base.full.map(p=>[X(p[0]),Y(p[1])]),C.dep,3);ts.forEach(t=>{g.fillStyle=C.ind;g.beginPath();g.arc(X(t),Y(base.out[t]),9,0,7);g.fill();});
+    const bx=640,bw=90,by=60,bh=340,Yb=v=>by+bh-Math.min(v,100)/100*bh;g.strokeStyle=C.soft;g.beginPath();g.moveTo(bx-10,by);g.lineTo(bx-10,by+bh);g.lineTo(bx+300,by+bh);g.stroke();
+    [0,50,100].forEach(v=>g.fillText(v,bx-60,Yb(v)+7));g.fillText('CV (%)',bx-10,by-16);
+    g.setLineDash([6,6]);line(g,[[bx-10,Yb(20)],[bx+300,Yb(20)]],C.ok,2);g.setLineDash([]);g.fillStyle=C.ok;g.fillText('20 %',bx+250,Yb(20)-8);
+    ['S_G','S_I','p₂'].forEach((nm,k)=>{const v=cvs[k];g.fillStyle=isNaN(v)?C.line:(v<20?C.ok:C.acc);g.fillRect(bx+k*100,Yb(isNaN(v)?100:v),bw,by+bh-Yb(isNaN(v)?100:v));
+      g.fillStyle=C.txt;g.fillText(nm,bx+k*100+20,by+bh+30);g.fillText(isNaN(v)?'—':(v>999?'>999':v.toFixed(1)),bx+k*100+8,Yb(Math.min(isNaN(v)?100:v,100))-10);});}
+  $('sd-s').addEventListener('input',draw);draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 19 · Repaso del tercer parcial y monitor del paciente virtual</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:600 22px Inter,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #2a2e3d;background:#14161f;color:#e9ebf2;cursor:pointer}
+.fm td{font-size:22px;padding:6px 12px}
+.src{font-size:19px;color:#9aa0b4}
+.ctrl.sm{font-size:21px;gap:10px}.ctrl.sm b{min-width:96px}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 19">
+<div id="stage">
+
+<!-- ===================== REPASO (40 min antes del examen) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 19 · Tercer parcial</div>
+  <h1>Repaso: del <span class="ind">mecanismo</span><br>a los <span class="ok">parámetros</span></h1>
+  <div class="line"></div>
+  <h3>Unidad 4 · Modelado del sistema (S14–S16) · Unidad 5 · Modelado paramétrico (S17–S18) · Monitor del paciente virtual</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Examen teórico · 1 h</span>
+      <ul><li>A mano, con calculadora</li><li>Formulario de una hoja (el de hoy)</li><li>Problemas como los de hoy</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Desempeño · 1 h</span>
+      <ul><li>En Colab, individual</li><li>EDP, Markov, identificabilidad, estimación</li><li>Puedes usar tus cuadernos P10–P16</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Resto de la sesión</span>
+      <ul><li>Presentación del monitor del paciente virtual</li><li>3 min por equipo</li><li>Cierre del hilo de don Ramón</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Mapa del parcial</div>
+  <h2>Cinco semanas en un mapa</h2>
+  <svg viewBox="0 0 1420 560" width="1420" height="560">
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <rect x="20" y="10" width="1380" height="60" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="710" y="49" fill="#4CC9F0">Explicar el mecanismo (U4) y medir sus parámetros (U5)</text>
+      <g class="frag"><rect x="20" y="95" width="440" height="210" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/><text x="240" y="132" fill="#FFD166">S14 · lineal y distribuido</text><text x="240" y="170" font-size="22">Fick: flujo = D_L (P_A − P_c)</text><text x="240" y="204" font-size="22">EDP del capilar · método de líneas</text><text x="240" y="238" font-size="22">caminata: ⟨x²⟩ = 2Dt · Krogh</text><text x="240" y="272" font-size="22">P12 O₂ del alvéolo al tejido</text></g>
+      <g class="frag"><rect x="490" y="95" width="440" height="210" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/><text x="710" y="132" fill="#FFD166">S15 · no lineal y variable en t</text><text x="710" y="170" font-size="22">Nernst · circuito de la membrana</text><text x="710" y="204" font-size="22">HH (m, h, n) · FHN y nulclinas</text><text x="710" y="238" font-size="22">fenitoína MM · ventrículo E(t)</text><text x="710" y="272" font-size="22">P13 neurona y lazo P–V</text></g>
+      <g class="frag"><rect x="960" y="95" width="440" height="210" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/><text x="1180" y="132" fill="#FFD166">S16 · estocástico</text><text x="1180" y="170" font-size="22">Markov 2 estados: π_A = a/(a + b)</text><text x="1180" y="204" font-size="22">permanencia 1/β · Gillespie</text><text x="1180" y="238" font-size="22">Poisson · CV ∝ 1/√N</text><text x="1180" y="272" font-size="22">P10 célula β y sulfonilurea</text></g>
+      <g class="frag"><rect x="20" y="330" width="680" height="210" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/><text x="360" y="367" fill="#FFD166">S17 · identificabilidad</text><text x="360" y="405" font-size="22">estructural contra práctica</text><text x="360" y="439" font-size="22">TF: 2 compartimentos, 4 observables, 5 parámetros</text><text x="360" y="473" font-size="22">Taylor · matriz de información y CV</text><text x="360" y="507" font-size="22">P14 ¿se ve el hígado desde el plasma?</text></g>
+      <g class="frag"><rect x="720" y="330" width="680" height="210" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/><text x="1060" y="367" fill="#FFD166">S18 · estimación</text><text x="1060" y="405" font-size="22">máxima verosimilitud y modelo del error</text><text x="1060" y="439" font-size="22">Bayes: posterior ∝ verosimilitud × previa</text><text x="1060" y="473" font-size="22">Metropolis · tiempo en rango</text><text x="1060" y="507" font-size="22">P16 alta del paciente virtual</text></g>
+    </g>
+  </svg>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Formulario</div>
+  <h2>Lo que debes saber usar (no memorizar)</h2>
+  <div class="row">
+    <div class="col"><table class="fm">
+      <tr><td>Fick</td><td>$\dot V=D_L(P_A-P_c)$</td></tr>
+      <tr><td>Capilar</td><td>$P=P_A-(P_A-P_v)e^{-t/\tau_d}$</td></tr>
+      <tr><td>Nodo $i$</td><td>$(P_{i-1}-2P_i+P_{i+1})/\Delta x^2$</td></tr>
+      <tr><td>Difusión</td><td>$\langle x^2\rangle=2Dt$</td></tr>
+      <tr><td>Nernst (37 °C)</td><td>$E=\tfrac{61.5}{z}\log_{10}(C_e/C_i)$ mV</td></tr>
+      <tr><td>Michaelis–Menten</td><td>$C_{ss}=K_mR/(V_{max}-R)$</td></tr>
+      <tr><td>Elastancia</td><td>$P=E(t)(V-V_0)$</td></tr></table></div>
+    <div class="col"><table class="fm">
+      <tr><td>Markov</td><td>$\pi_A=a/(a+b)$; permanencia $\Delta t/b$</td></tr>
+      <tr><td>Poisson</td><td>$P(k)=\lambda^ke^{-\lambda}/k!$; CV $=1/\sqrt\lambda$</td></tr>
+      <tr><td>2 compart.</td><td>$\beta_1=k_{02}+k_{12}$, $\alpha_1=\sum k$</td></tr>
+      <tr><td></td><td>$\alpha_0=(k_{01}+k_{21})(k_{02}+k_{12})-k_{12}k_{21}$</td></tr>
+      <tr><td>Gaussiana</td><td>$\ln L=-n\ln(\sigma\sqrt{2\pi})-\text{RSS}/2\sigma^2$</td></tr>
+      <tr><td>Bayes</td><td>posterior $=$ previa × verosim. / suma</td></tr>
+      <tr><td>CV</td><td>EE / $\hat p$ × 100 %</td></tr></table></div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · 1 de 3</div>
+  <h2>Lineal, distribuido y no lineal (S14–S15)</h2>
+  <ol style="font-size:27px;line-height:1.7;padding-left:40px;margin:0">
+    <li>$\dot V_{O_2}$ = 280 mL/min, $D_L$ = 20 mL/(min·mmHg). ¿Gradiente medio? <span class="reveal" data-a="14 mmHg">ver</span></li>
+    <li>$P_A$ = 100, $P_v$ = 40, $\tau_d$ = 0.1 s, tránsito 0.3 s. ¿PO₂ al salir? <span class="reveal" data-a="100 − 60e⁻³ = 97.0 mmHg">ver</span></li>
+    <li>Tejido con bordes a 30 mmHg, 4 nodos, $M\Delta x^2/D$ = 1. ¿$\mathbf P$? <span class="reveal" data-a="(28, 27, 27, 28) mmHg">ver</span></li>
+    <li>Na⁺: 140 mM fuera, 14 dentro. ¿$E_{Na}$? <span class="reveal" data-a="61.5 mV">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · 2 de 3</div>
+  <h2>No lineal, variable en el tiempo y estocástico (S15–S16)</h2>
+  <ol start="5" style="font-size:27px;line-height:1.7;padding-left:40px;margin:0">
+    <li>Fenitoína: $V_{max}$ = 600 mg/día, $K_m$ = 5 mg/L, $R$ = 400. ¿$C_{ss}$? <span class="reveal" data-a="5·400/200 = 10 mg/L">ver</span></li>
+    <li>$E_{max}$ = 2.5 mmHg/mL, $V_0$ = 10 mL, fin de sístole a 120 mmHg. ¿Volumen? <span class="reveal" data-a="10 + 120/2.5 = 58 mL">ver</span></li>
+    <li>$a$ = 0.03, $b$ = 0.09, $\Delta t$ = 10 ms. ¿$\pi_A$ y tiempo medio abierto? <span class="reveal" data-a="0.25; 111 ms">ver</span></li>
+    <li>Vesículas con $\lambda\Delta t$ = 2. ¿$P(0)$ y $P(\ge1)$? <span class="reveal" data-a="0.135; 0.865">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · 3 de 3</div>
+  <h2>Identificabilidad y estimación (S17–S18)</h2>
+  <ol start="9" style="font-size:27px;line-height:1.7;padding-left:40px;margin:0">
+    <li>$\beta_1$ = 0.4, $\alpha_1$ = 1.0, $\alpha_0$ = 0.12 h⁻¹ y $k_{02}=0$. ¿$k_{12}$, $k_{01}$, $k_{21}$? <span class="reveal" data-a="0.4; 0.3; 0.3 h⁻¹">ver</span></li>
+    <li>¿Identificable? $y=\tfrac{D}{V}e^{-(k_h+k_r)t}$ midiendo solo plasma. <span class="reveal" data-a="V sí; k_h y k_r no (solo su suma)">ver</span></li>
+    <li>Datos 3, 5, 4 con $\sigma$ = 1. ¿$\hat\mu$ y $\ln L(\hat\mu)$? <span class="reveal" data-a="4; −3.757">ver</span></li>
+    <li>Previa 0.2; $P(E\mid A)$ = 0.9, $P(E\mid B)$ = 0.3. ¿Posterior de A? <span class="reveal" data-a="0.18/0.42 = 0.429">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide" id="s-lc">
+  <h2>Demo de repaso: lee la cadena de Markov</h2>
+  <div class="row">
+    <div class="col card" style="flex:2;align-items:center"><canvas id="cv-lc" width="960" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <p style="font-size:22px">Un canal durante 20 s. Estima sus tasas con la fracción abierta y la permanencia.</p>
+      <div class="ctrl sm">$\alpha$ <input id="lc-a" type="range" min="0.2" max="5" step="0.1" value="1"><b id="lc-av"></b></div>
+      <div class="ctrl sm">$\beta$ <input id="lc-b" type="range" min="0.2" max="8" step="0.1" value="2"><b id="lc-bv"></b></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><span class="btn" id="lc-ok">comprobar</span><span class="btn" id="lc-new">nuevo canal</span></div>
+      <p style="font-size:22px" id="lc-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <div class="kicker">Examen de desempeño · Colab · 1 h</div>
+  <h2>Qué vas a hacer en la computadora</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:26px;line-height:1.55;padding-left:34px;margin:0">
+        <li>Resolver una EDP 1-D con el método de líneas.</li>
+        <li>Simular una cadena de Markov y comparar con $\pi_A$.</li>
+        <li>Ajustar un modelo y reportar EE, CV y si es identificable.</li>
+        <li>Interpretar: una conclusión clínica en 3 líneas.</li></ol>
+    </div>
+    <div class="col card dep"><h3>Rúbrica · ponderación por confirmar</h3>
+      <table style="font-size:23px"><tr><td>Código que corre</td><td>20 %</td></tr><tr><td>Resultados correctos</td><td>40 %</td></tr><tr><td>Gráficas con ejes y unidades</td><td>20 %</td></tr><tr><td>Interpretación</td><td>20 %</td></tr></table>
+      <p style="font-size:21px">El peso del examen en Colab dentro del parcial se confirmará antes del examen.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <div class="kicker">Errores frecuentes en el parcial</div>
+  <h2>Revisa esto antes de entregar</h2>
+  <div class="row">
+    <div class="col card acc"><ul style="font-size:25px">
+      <li>μm contra cm en $D$; ms contra s</li><li>Nernst con el cociente al revés (dentro/fuera)</li><li>$\pi_A=a$ en vez de $a/(a+b)$</li><li>Dar las 4 $k$ de 2 compartimentos sin hipótesis</li></ul></div>
+    <div class="col card ok"><ul style="font-size:25px">
+      <li>Escribe la fórmula antes de sustituir</li><li>Revisa que las probabilidades sumen 1</li><li>Cuenta ecuaciones contra incógnitas</li><li>Responde la pregunta clínica</li></ul></div>
+  </div>
+</section>
+
+<!-- ===================== EXAMEN (2 h) ===================== -->
+<!-- tiempo: 120 min (examen teórico 1 h + desempeño en Colab 1 h; la diapositiva solo organiza) -->
+<section class="slide">
+  <div class="kicker">Examen · 2 h</div>
+  <h2>Tercer parcial</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Teórico (60 min)</h3>
+      <ul style="font-size:25px"><li>Individual, con calculadora y formulario</li><li>Muestra el procedimiento</li><li>Unidades en cada resultado</li></ul></div>
+    <div class="col card ok"><h3>Desempeño en Colab (60 min)</h3>
+      <ul style="font-size:25px"><li>Cuaderno en blanco + tus prácticas</li><li>Sube el <code>.ipynb</code> al terminar</li><li>Ponderación por confirmar</li></ul></div>
+  </div>
+</section>
+
+<!-- ===================== MONITOR DEL PACIENTE VIRTUAL (80 min) ===================== -->
+<!-- tiempo: 7 min -->
+<section class="slide">
+  <div class="kicker">Cierre del hilo · paciente virtual en la UCI</div>
+  <h2>18 semanas, un paciente</h2>
+  <svg viewBox="0 0 1420 470" width="1420" height="470">
+    <g font-size="21" text-anchor="middle" fill="#e9ebf2">
+      <line x1="40" y1="230" x2="1380" y2="230" stroke="#2a2e3d" stroke-width="6"/>
+      <g class="frag"><circle cx="110" cy="230" r="14" fill="#4CC9F0"/><text x="110" y="185" fill="#4CC9F0">S1–S4</text><text x="110" y="280">fármaco IV</text><text x="110" y="308">glucosa · lazos</text><text x="110" y="336">hemorragia</text></g>
+      <g class="frag"><circle cx="330" cy="230" r="14" fill="#06D6A0"/><text x="330" y="185" fill="#06D6A0">S5–S6</text><text x="330" y="280">teofilina</text><text x="330" y="308">Bergman con</text><text x="330" y="336">estrés</text></g>
+      <g class="frag"><circle cx="560" cy="230" r="14" fill="#FFD166"/><text x="560" y="185" fill="#FFD166">S8–S12</text><text x="560" y="280">fiebre · íleo</text><text x="560" y="308">etanol · suprarrenal</text><text x="560" y="336">crisis hipertensiva</text></g>
+      <g class="frag"><circle cx="800" cy="230" r="14" fill="#EF476F"/><text x="800" y="185" fill="#EF476F">S14–S15</text><text x="800" y="280">hipoxemia</text><text x="800" y="308">arritmia · bajo gasto</text><text x="800" y="336">fenitoína</text></g>
+      <g class="frag"><circle cx="1040" cy="230" r="14" fill="#B392F0"/><text x="1040" y="185" fill="#B392F0">S16–S17</text><text x="1040" y="280">sulfonilurea</text><text x="1040" y="308">¿y su hígado?</text></g>
+      <g class="frag"><circle cx="1270" cy="230" r="18" fill="#06D6A0"/><text x="1270" y="185" fill="#06D6A0">S18</text><text x="1270" y="280">alta con plan</text><text x="1270" y="308">de insulina</text></g>
+      <text x="710" y="430" font-size="22" fill="#9aa0b4">Cada práctica agregó un módulo a paciente_virtual.py y una señal al monitor</text>
+    </g>
+  </svg>
+</section>
+
+<!-- tiempo: 70 min (presentaciones de 3 min por equipo + preguntas) -->
+<section class="slide">
+  <div class="kicker">Presentación del monitor · 3 min por equipo</div>
+  <h2>Muestra tu monitor y defiende el alta de Ramón</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Qué mostrar</h3>
+      <ol style="font-size:24px;line-height:1.5;padding-left:30px;margin:0"><li>El monitor animado con sus señales</li><li>Un evento del semestre reproducido en vivo</li><li>Sus parámetros estimados (± EE)</li><li>El plan de alta y su % en rango</li></ol></div>
+    <div class="col card dep"><h3>Lista de cotejo</h3>
+      <table style="font-size:22px"><tr><td>Corre sin errores</td><td>✓</td></tr><tr><td>≥ 4 módulos integrados</td><td>✓</td></tr><tr><td>Ejes, unidades y límites clínicos</td><td>✓</td></tr><tr><td>Incertidumbre reportada</td><td>✓</td></tr><tr><td>Decisión clínica justificada</td><td>✓</td></tr></table>
+      <p style="font-size:21px">Equipos sin el hilo: su mejor práctica como monitor.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Distribuido: el espacio importa; se resuelve con nodos o partículas.</li>
+    <li class="frag">No lineal: umbrales y saturación; variable en el tiempo: $E(t)$.</li>
+    <li class="frag">Estocástico: Markov y Poisson; el promedio es la EDO.</li>
+    <li class="frag">Identifica antes de estimar; reporta siempre la incertidumbre.</li>
+    <li class="frag">El paciente virtual junta todo: modelar, estimar, validar, decidir.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> repaso general y examen final (50 % de la calificación final).</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+(function(){
+  const cv=$('cv-lc'),g=cv.getContext('2d'),W=cv.width,H=cv.height,dt=0.01,N=2000;let seed=19,al=1,be=2,tr=[],shown=false,fo=0,dwo=0,dwc=0;
+  const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  function gen(){al=Math.round((0.5+rnd()*3.5)*10)/10;be=Math.round((0.5+rnd()*5.5)*10)/10;tr=[];let s=rnd()<al/(al+be)?1:0;
+    for(let i=0;i<N;i++){tr.push(s);if(s){if(rnd()<be*dt)s=0;}else if(rnd()<al*dt)s=1;}
+    let o=0,ro=[],rc=[],run=1;for(let i=0;i<N;i++){o+=tr[i];if(i&&tr[i]===tr[i-1])run++;else if(i){(tr[i-1]?ro:rc).push(run);run=1;}}
+    fo=o/N;dwo=ro.length?ro.reduce((a,b)=>a+b,0)/ro.length*dt:NaN;dwc=rc.length?rc.reduce((a,b)=>a+b,0)/rc.length*dt:NaN;shown=false;$('lc-msg').textContent='';draw();}
+  function draw(){const a=+$('lc-a').value,b=+$('lc-b').value;$('lc-av').textContent=a.toFixed(1)+' s⁻¹';$('lc-bv').textContent=b.toFixed(1)+' s⁻¹';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=80,w=840,rows=4,per=N/rows;g.font='22px Inter,sans-serif';
+    for(let r=0;r<rows;r++){const y=40+r*95;g.strokeStyle=C.soft;g.lineWidth=1;g.beginPath();g.moveTo(x0,y+60);g.lineTo(x0+w,y+60);g.stroke();g.strokeStyle=C.ind;g.lineWidth=2.5;g.beginPath();
+      for(let i=0;i<per;i++){const v=tr[r*per+i],X=x0+i/per*w,Y=y+60-v*45;i?g.lineTo(X,Y):g.moveTo(X,Y);}g.stroke();g.fillStyle=C.soft;g.fillText((r*5)+' s',x0-60,y+66);}
+    g.fillStyle=C.txt;g.fillText('Tu modelo: π_A = '+(a/(a+b)).toFixed(2)+' · abierto '+(1/b).toFixed(2)+' s · cerrado '+(1/a).toFixed(2)+' s',x0,445);
+    if(shown){g.fillStyle=C.ok;g.fillText('Cadena: abierta '+(fo*100).toFixed(0)+' % · abierto '+dwo.toFixed(2)+' s · cerrado '+dwc.toFixed(2)+' s',x0,485);}}
+  ['lc-a','lc-b'].forEach(i=>$(i).addEventListener('input',draw));
+  $('lc-ok').addEventListener('click',()=>{shown=true;const a=+$('lc-a').value,b=+$('lc-b').value,m=$('lc-msg');m.textContent='Real: α = '+al.toFixed(1)+', β = '+be.toFixed(1)+' s⁻¹';
+    const ok=Math.abs(a-al)/al<0.25&&Math.abs(b-be)/be<0.25;m.className=ok?'ok':'acc';draw();});
+  $('lc-new').addEventListener('click',gen);gen();
+})();
+</script>
+</body>
+</html>

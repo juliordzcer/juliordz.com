@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 10 · Espacios de color</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:20px;padding:6px 12px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.bts{display:flex;gap:7px;flex-wrap:wrap}
+.sw{width:150px;height:110px;border-radius:14px;border:2px solid #2a2e3d}
+.cchip{display:inline-block;width:26px;height:26px;border-radius:6px;vertical-align:middle;border:1px solid #2a2e3d}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 10">
+<div id="stage">
+
+<!-- tiempo: 3 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 10 · Unidad 4</div>
+  <h1>El mismo color,<br>tres <span class="dep">coordenadas</span></h1>
+  <div class="line"></div>
+  <h3>4.1 Fundamentos del color (retoma 1.8: HSV, YCbCr, Lab) · 4.2 Transformación del color</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Luz, conos y tres números</li><li>RGB, CMY, HSV, YCbCr, Lab</li><li>Distancia de color ΔE</li><li>Balance de blancos</li><li>Deconvolución H&amp;E</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+      <ul><li><b>P8</b> Imágenes a color</li><li>Nube de color 3D del frotis</li><li>Canal verde en retina</li><li><code>rgb2hed</code> y balance con tu celular</li><li>Pipeline: <code>a_espacio()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>RGB → HSV y YCbCr a mano</li><li>ΔE entre colores del frotis</li><li>Ganancias de balance de blancos</li><li>Densidad óptica de una tinción</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>Mismo frotis, otro foco: ¿siguen siendo los mismos colores?</h2>
+  <div style="display:flex;gap:40px;justify-content:center;align-items:center">
+    <div style="text-align:center"><canvas id="hk-a" width="380" height="380"></canvas><p class="mini soft">luz blanca · núcleo <span class="ind">(104, 58, 150)</span></p></div>
+    <div style="text-align:center"><canvas id="hk-b" width="380" height="380"></canvas><p class="mini soft">foco amarillento · núcleo <span class="acc">(104, 52, 98)</span></p></div>
+  </div>
+  <p class="frag">En RGB cambian <b>los tres</b> números. Hoy: espacios donde el color «de la tinción» se separa del brillo y de la luz.</p>
+</section>
+
+<!-- tiempo: 25 min -->
+<!-- 4 Luz y conos -->
+<section class="slide">
+  <div class="kicker">4.1 Fundamentos del color</div>
+  <h2>Vemos color con tres tipos de cono: por eso bastan tres números</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Conos S, M, L: picos cerca de 445, 535 y 575 nm.</li>
+        <li class="frag">Todo color percibido = tres respuestas (teoría tricromática).</li>
+        <li class="frag">Brillo, <b>tono</b> (qué color) y <b>saturación</b> (qué tan puro).</li>
+        <li class="frag">Un <b>espacio de color</b> = un sistema de coordenadas para esos tres números.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-cones" width="600" height="330"></canvas>
+      <p class="mini soft">Sensibilidad relativa (aproximación gaussiana)</p></div>
+  </div>
+</section>
+
+<!-- 5 RGB y CMY -->
+<section class="slide">
+  <div class="kicker">4.1 Fundamentos del color · retoma 1.8</div>
+  <h2>RGB suma luz; CMY la resta</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">RGB · aditivo</span>
+      <p class="mini">Pantallas, cámaras, sensores. Cubo de lado 255.</p>
+      <p class="mini">Gris: diagonal $R=G=B$.</p>
+      <p class="mini soft">Problema: tono y brillo mezclados en los tres canales.</p></div>
+    <div class="col card vio"><span class="tag vio">CMY(K) · sustractivo</span>
+      <p>$$\begin{bmatrix}C\\M\\Y\end{bmatrix}=\begin{bmatrix}255\\255\\255\end{bmatrix}-\begin{bmatrix}R\\G\\B\end{bmatrix}$$</p>
+      <p class="mini soft">Impresoras y… <b>tinciones</b>: el colorante absorbe luz.</p></div>
+  </div>
+  <p class="frag mini">Núcleo (104, 58, 150) → CMY = <span class="dep">(151, 197, 105)</span>: absorbe sobre todo verde.</p>
+</section>
+
+<!-- 6 HSV -->
+<section class="slide">
+  <div class="kicker">4.1 Modelo HSV</div>
+  <h2>HSV separa «qué color» de «cuánta luz»</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">$V=\max$, $\;S=\dfrac{\max-\min}{\max}$, $\;\Delta=\max-\min$</p>
+      <p class="mini">$H=60°\times\begin{cases}\frac{G-B}{\Delta}\ (\text{mod }6)&\max=R\\ 2+\frac{B-R}{\Delta}&\max=G\\ 4+\frac{R-G}{\Delta}&\max=B\end{cases}$</p>
+      <ul><li class="frag">$H$: ángulo en la rueda (0° rojo, 120° verde, 240° azul).</li>
+        <li class="frag acc">Si $S\approx0$, $H$ no significa nada (grises).</li>
+        <li class="frag soft">HSI de G&amp;W: misma idea, $I=(R+G+B)/3$.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo resuelto · núcleo (104, 58, 150)</h3>
+      <p class="mini frag">$\max=150$ (B), $\min=58$, $\Delta=92$</p>
+      <p class="mini frag">$V=150/255=$ <span class="dep">0.588</span> · $S=92/150=$ <span class="dep">0.613</span></p>
+      <p class="mini frag">$H=60(4+\tfrac{104-58}{92})=60(4.5)=$ <span class="dep">270°</span>: violeta.</p>
+      <p class="mini frag">Con foco amarillo (104, 52, 98): $H=$ <span class="dep">307°</span>, $S=0.5$: se movió, pero sigue siendo violeta-magenta.</p></div>
+  </div>
+</section>
+
+<!-- 7 Demo conversor -->
+<section class="slide" id="s-conv">
+  <h2>Muévelo: un color en cuatro espacios</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="cv-wheel" width="360" height="360"></canvas><p class="mini soft">rueda H–S con el V elegido</p></div>
+    <div class="col card" style="gap:12px;justify-content:center">
+      <div class="ctrl">H <input id="cv-h" type="range" min="0" max="359" value="270"><b id="cv-hv"></b></div>
+      <div class="ctrl">S <input id="cv-s" type="range" min="0" max="100" value="61"><b id="cv-sv"></b></div>
+      <div class="ctrl">V <input id="cv-v" type="range" min="0" max="100" value="59"><b id="cv-vv"></b></div>
+      <div class="bts"><button class="btn" data-c="104,58,150">núcleo</button><button class="btn" data-c="214,118,132">eritrocito</button><button class="btn" data-c="236,214,222">fondo</button><button class="btn" data-c="214,196,226">citoplasma</button></div>
+    </div>
+    <div class="col card" style="gap:10px;justify-content:center">
+      <div id="cv-sw" class="sw"></div>
+      <p class="mini">RGB <b id="cv-rgb" class="ind"></b></p>
+      <p class="mini">YCbCr <b id="cv-ycc" class="vio"></b></p>
+      <p class="mini">Lab <b id="cv-lab" class="dep"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 YCbCr y Lab -->
+<section class="slide">
+  <div class="kicker">4.1 Modelos YCbCr y Lab</div>
+  <h2>YCbCr separa brillo de color; Lab mide distancias como el ojo</h2>
+  <div class="row">
+    <div class="col card vio"><span class="tag vio">YCbCr (JPEG, video)</span>
+      <p class="mini">$Y=0.299R+0.587G+0.114B$</p>
+      <p class="mini">$C_b=128-0.169R-0.331G+0.5B$</p>
+      <p class="mini">$C_r=128+0.5R-0.419G-0.081B$</p>
+      <p class="mini soft">$Y$ es el gris de S3. JPEG comprime más $C_b$, $C_r$ (S17).</p></div>
+    <div class="col card dep"><span class="tag dep">CIE L*a*b*</span>
+      <p class="mini">$L^*$: 0 (negro) a 100 (blanco).</p>
+      <p class="mini">$a^*$: verde (−) ↔ rojo (+) · $b^*$: azul (−) ↔ amarillo (+).</p>
+      <p class="mini">$\Delta E=\sqrt{\Delta L^2+\Delta a^2+\Delta b^2}$; ΔE ≈ 2.3 apenas se nota.</p>
+      <p class="mini soft">Se calcula vía XYZ con <code>rgb2lab</code>.</p></div>
+  </div>
+</section>
+
+<!-- 9 Ejemplo resuelto YCbCr y ΔE -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.1</div>
+  <h2>¿Qué tan distinto es un eritrocito del fondo?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Eritrocito $(214,118,132)$ a YCbCr:</p>
+      <ul><li class="frag">$Y=0.299(214)+0.587(118)+0.114(132)=$ <span class="dep">148.3</span></li>
+        <li class="frag">$C_b=128-36.1-39.1+66=$ <span class="dep">118.8</span></li>
+        <li class="frag">$C_r=128+107-49.4-10.7=$ <span class="dep">174.9</span>: muy rojo.</li>
+        <li class="frag">Fondo $(236,214,222)$: $Y=221.5$, $C_r=138.4$.</li></ul>
+    </div>
+    <div class="col card"><h3>En Lab</h3>
+      <table class="mini"><tr><th></th><th>$L^*$</th><th>$a^*$</th><th>$b^*$</th></tr>
+        <tr><td>eritrocito</td><td>60.71</td><td>38.89</td><td>9.17</td></tr>
+        <tr><td>fondo</td><td>87.58</td><td>8.94</td><td>−1.16</td></tr></table>
+      <p class="mini frag">$\Delta E=\sqrt{26.87^2+29.95^2+10.33^2}=$ <span class="dep">41.55</span></p>
+      <p class="mini frag">Núcleo contra citoplasma: ΔE = <span class="dep">62.3</span>. ¡Más fácil de separar!</p></div>
+  </div>
+</section>
+
+<!-- 10 Demo frotis por espacio -->
+<section class="slide" id="s-esp">
+  <h2>Elige el espacio y el canal: ¿dónde «salta» lo que buscas?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="es-rgb" width="300" height="300"></canvas><p class="mini soft">frotis sintético</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><div style="display:flex;gap:10px"><canvas id="es-0" width="200" height="200"></canvas><canvas id="es-1" width="200" height="200"></canvas><canvas id="es-2" width="200" height="200"></canvas></div>
+      <p class="mini soft" id="es-lbl"></p></div>
+  </div>
+  <div class="row" style="flex:0 0 auto;align-items:center">
+    <div class="bts"><button class="btn on" data-e="rgb">RGB</button><button class="btn" data-e="hsv">HSV</button><button class="btn" data-e="ycc">YCbCr</button><button class="btn" data-e="lab">Lab</button><button class="btn" data-e="cmy">CMY</button></div>
+    <p class="mini soft" style="margin:0">Busca un canal donde el núcleo sea lo único brillante.</p>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> convertir 3 colores del frotis a HSV y YCbCr; ΔE entre pares en Lab.</p></div>
+</section>
+
+<!-- tiempo: 20 min -->
+<!-- 11 Transformaciones de color -->
+<section class="slide">
+  <div class="kicker">4.2 Transformación del color</div>
+  <h2>Transformar color = aplicar $T$ a cada canal o a cada espacio</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$s_i=T_i(r_1,r_2,r_3),\quad i=1,2,3$$</p>
+      <ul><li class="frag">Por canal: gamma o ecualización en R, G, B por separado → <span class="acc">cambia el tono</span>.</li>
+        <li class="frag">Solo en $V$ (o $L^*$): mejora contraste sin cambiar tono.</li>
+        <li class="frag">Complemento: $255-RGB$, o $H+180°$.</li>
+        <li class="frag">Ganancias $k_R,k_G,k_B$: corrigen la luz (balance de blancos).</li></ul>
+    </div>
+    <div class="col card"><h3>Regla práctica</h3>
+      <p class="mini">Brillo y contraste: en $V$ o $L^*$.</p>
+      <p class="mini">Tono de la tinción: en $H$ o en $a^*,b^*$.</p>
+      <p class="mini">Cantidad de colorante: deconvolución de color.</p></div>
+  </div>
+</section>
+
+<!-- 12 Balance de blancos -->
+<section class="slide">
+  <div class="kicker">4.2 Balance de blancos</div>
+  <h2>Balancear = escalar cada canal para que el blanco sea blanco</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Mundo gris</span>
+      <p class="mini">Supone que la escena promedia gris.</p>
+      <p class="mini">$k_c=\bar{m}/m_c$, con $\bar m$ = media de las 3 medias.</p>
+      <p class="mini acc">Falla si la escena es de un color dominante.</p></div>
+    <div class="col card ok"><span class="tag ok">Parche blanco</span>
+      <p class="mini">Usa algo que sabes que es blanco (hoja, fondo del portaobjetos).</p>
+      <p class="mini">$k_c=255/w_c$</p>
+      <p class="mini soft">En P8: hoja blanca junto a la muestra.</p></div>
+  </div>
+  <div class="row">
+    <div class="col frag"><p class="mini">Medias (180, 160, 120): $\bar m=153.3$ → $k=$ <span class="dep">(0.852, 0.958, 1.278)</span></p></div>
+    <div class="col frag"><p class="mini">Hoja (250, 235, 180): $k=$ <span class="dep">(1.02, 1.085, 1.417)</span>; píxel (200, 150, 100) → <span class="dep">(204, 162.8, 141.7)</span></p></div>
+  </div>
+</section>
+
+<!-- 13 Demo balance -->
+<section class="slide" id="s-wb">
+  <h2>Muévelo: pinta el foco y corrígelo</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="wb-in" width="360" height="360"></canvas><p class="mini soft">con dominante (esquina: hoja blanca)</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="wb-out" width="360" height="360"></canvas><p class="mini soft">corregida</p></div>
+    <div class="col card" style="gap:12px;justify-content:center">
+      <div class="ctrl">Temperatura <input id="wb-t" type="range" min="-10" max="10" value="6"><b id="wb-tv"></b></div>
+      <div class="bts"><button class="btn" data-m="gw">mundo gris</button><button class="btn on" data-m="wp">parche blanco</button></div>
+      <p class="mini">Ganancias: <b id="wb-k" class="dep"></b></p>
+      <p class="mini">ΔE medio contra el original: <b id="wb-e" class="ok"></b></p>
+      <p class="mini soft">El frotis es rosado: ¿por qué el mundo gris lo deja azulado?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Deconvolución de color -->
+<section class="slide">
+  <div class="kicker">4.2 Deconvolución de color (H&amp;E, DAB)</div>
+  <h2>Cada tinción absorbe luz: separa cuánta hay de cada una</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Beer-Lambert por canal: $\;OD_c=-\log_{10}\dfrac{I_c}{I_0}$</p>
+      <p>$$OD=c_H\,\mathbf h+c_E\,\mathbf e+c_D\,\mathbf d\;\Rightarrow\;\mathbf c=OD\,M^{-1}$$</p>
+      <ul><li class="frag">$\mathbf h=(0.65,0.70,0.29)$: hematoxilina (núcleos).</li>
+        <li class="frag">$\mathbf e=(0.07,0.99,0.11)$ eosina · $\mathbf d=(0.27,0.57,0.78)$ DAB.</li>
+        <li class="frag">En OD las tinciones <b>se suman</b>; en RGB, no.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo resuelto</h3>
+      <p class="mini frag">Solo hematoxilina, $c_H=1$: $I_c=255\cdot10^{-h_c}$</p>
+      <p class="mini frag">$I=(255\cdot10^{-0.65},\,255\cdot10^{-0.70},\,255\cdot10^{-0.29})=$ <span class="dep">(57, 51, 131)</span></p>
+      <p class="mini frag">Píxel (120, 100, 170): $OD=$ <span class="dep">(0.327, 0.407, 0.176)</span></p>
+      <p class="mini frag soft"><code>rgb2hed</code> devuelve $OD/6$: el (57, 51, 131) da H = 0.167.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> ganancias de mundo gris y parche blanco; OD de 2 píxeles y color de una tinción pura.</p></div>
+</section>
+
+<!-- tiempo: 5 min -->
+<!-- 15 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>HSV de (214, 118, 132). <span class="reveal" data-a="H = 351.3°, S = 0.449, V = 0.839">ver</span></li>
+    <li>$Y$ de (236, 214, 222) y de su complemento. <span class="reveal" data-a="221.5 y 33.5 (suman 255)">ver</span></li>
+    <li>ΔE entre (34.34, 38.82, −43.00) y (81.44, 11.76, −12.58). <span class="reveal" data-a="62.3">ver</span></li>
+    <li>Píxel solo de DAB con $c_D=1$: su RGB. <span class="reveal" data-a="(137, 69, 42): café">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 3 min -->
+<!-- 16 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Tres conos → tres números; el espacio decide qué significan.</li>
+    <li class="frag">HSV y YCbCr separan brillo de color; Lab mide ΔE.</li>
+    <li class="frag">Balance: parche blanco si lo tienes; mundo gris si la escena es variada.</li>
+    <li class="frag">Tinciones: trabaja en densidad óptica, donde se suman.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P8. <b>Próxima semana:</b> segmentar por color, filtrar en color y Otsu: atrapa al leucocito.</p></div>
+</section>
+
+<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- P8-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P8 · 3 h</div>
+  <h2>P8 · Procesamiento y análisis de imágenes a color</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p>Convertir entre RGB, HSV, YCbCr y Lab, elegir el espacio que mejor separa cada estructura y corregir el color de una foto propia.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · frotis BCCD del Drive · <code>data.retina()</code> · <code>data.immunohistochemistry()</code> · tu celular y una hoja blanca.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>color.rgb2hsv</code>, <code>rgb2ycbcr</code>, <code>rgb2lab</code>, <code>rgb2hed</code></li>
+        <li><code>color.deltaE_cie76(lab1, lab2)</code></li>
+        <li><code>plotly.express.scatter_3d</code> (nube de color)</li>
+        <li><code>np.percentile</code> para el parche blanco</li></ul></div>
+  </div>
+</section>
+
+<!-- P8-b Concepto previo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>Cada función devuelve rangos distintos: revísalos antes de umbralar</h2>
+  <table class="mini">
+    <tr><th>función</th><th>canales</th><th>rango en skimage</th><th>ojo</th></tr>
+    <tr><td><code>rgb2hsv</code></td><td>H, S, V</td><td>los tres en [0, 1]</td><td>H = 0.75 es 270°</td></tr>
+    <tr><td><code>rgb2ycbcr</code></td><td>Y, Cb, Cr</td><td>Y en [16, 235], Cb y Cr en [16, 240]</td><td>no es la fórmula JPEG de clase</td></tr>
+    <tr><td><code>rgb2lab</code></td><td>L*, a*, b*</td><td>L* [0, 100]; a*, b* ≈ ±100</td><td>recibe float [0, 1] o uint8</td></tr>
+    <tr><td><code>rgb2hed</code></td><td>H, E, DAB</td><td>$OD/6$, ≥ 0</td><td>la E de un IHC sale casi cero</td></tr>
+  </table>
+  <p class="mini frag">Nube de color: con 512×512 píxeles hay 262 144 puntos. Toma una <b>muestra</b> de 5000 para que plotly no se congele.</p>
+</section>
+
+<!-- P8-c Código base 1 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Canales en cuatro espacios y nube de color</h2>
+<pre class="code">import numpy as np, matplotlib.pyplot as plt, plotly.express as px
+from skimage import data, color, img_as_float, io
+
+img = img_as_float(io.imread('frotis_bccd.jpg'))[..., :3]    <span class="cm"># del Drive</span>
+esp = {'RGB': img, 'HSV': color.rgb2hsv(img),
+       'YCbCr': color.rgb2ycbcr(img), 'Lab': color.rgb2lab(img)}
+fig, ax = plt.subplots(4, 3, figsize=(10, 13))
+for i, (n, e) in enumerate(esp.items()):
+    for k in range(3):
+        ax[i, k].imshow(e[..., k], cmap='gray'); ax[i, k].set_title(f'{n}[{k}]')
+
+idx = np.random.default_rng(0).choice(img.shape[0] * img.shape[1], 5000, replace=False)
+p = img.reshape(-1, 3)[idx]
+px.scatter_3d(x=p[:, 0], y=p[:, 1], z=p[:, 2],
+              color=[f'rgb({r*255:.0f},{g*255:.0f},{b*255:.0f})' for r, g, b in p],
+              color_discrete_map='identity').show()</pre>
+</section>
+
+<!-- P8-d Código base 2 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Retina, deconvolución H&amp;E y balance de blancos</h2>
+<pre class="code">ret = img_as_float(data.retina())
+print([round(ret[..., k][ret.mean(2) &gt; 0.1].mean(), 3) for k in range(3)])  <span class="cm"># R, G, B</span>
+
+ihc = data.immunohistochemistry()
+hed = color.rgb2hed(ihc)                    <span class="cm"># [..., 0] hematoxilina, [..., 2] DAB</span>
+print(color.rgb2hed(np.array([[[57, 51, 131]]], np.uint8)))
+
+def balance(img, metodo='parche'):
+    if metodo == 'gris':
+        m = img.reshape(-1, 3).mean(0); k = m.mean() / m
+    else:
+        k = 1 / np.percentile(img.reshape(-1, 3), 99, axis=0)   <span class="cm"># 1 % más claro</span>
+    return np.clip(img * k, 0, 1)
+
+ref = img_as_float(data.astronaut())
+foco = np.clip(ref * [1.0, 0.9, 0.65], 0, 1)                  <span class="cm"># foco amarillento</span>
+dE = lambda a, b: color.deltaE_cie76(color.rgb2lab(a), color.rgb2lab(b)).mean()
+print(dE(ref, foco), dE(ref, balance(foco, 'gris')), dE(ref, balance(foco)))</pre>
+</section>
+
+<!-- P8-e Pasos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · pasos</div>
+  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Cuadrícula de 12 canales del frotis; marca el mejor para núcleo, eritrocito y fondo</td><td>25 min</td></tr>
+    <tr><td>2</td><td>Nube 3D en RGB y en HSV: ¿cuántos grupos de color ves?</td><td>20 min</td></tr>
+    <tr><td>3</td><td>Retina: medias por canal y figura R, G, B; ¿dónde se ven mejor los vasos?</td><td>15 min</td></tr>
+    <tr><td>4</td><td>IHC: <code>rgb2hed</code>, figura H y DAB; reconstruye solo DAB con <code>hed2rgb</code></td><td>25 min</td></tr>
+    <tr><td>5</td><td>Foto propia con hoja blanca bajo foco cálido; balance con parche y mundo gris</td><td>30 min</td></tr>
+    <tr><td>6</td><td>ΔE entre núcleo, citoplasma, eritrocito y fondo (4 muestras de 5×5)</td><td>25 min</td></tr>
+    <tr><td>7</td><td>Conclusiones + <code>a_espacio(img, 'hsv' | 'lab' | 'hed')</code> en el Drive</td><td>40 min</td></tr>
+  </table>
+</section>
+
+<!-- P8-f Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Laboratorio · resultados esperados</div>
+  <h2>Con estos números compruebas tus conversiones</h2>
+  <div class="row">
+    <div class="col card"><h3>Colores del frotis</h3>
+      <table class="mini"><tr><th></th><th>HSV (H en °)</th><th>Lab</th></tr>
+        <tr><td><span class="cchip" style="background:rgb(104,58,150)"></span> núcleo</td><td>270, 0.613, 0.588</td><td>34.3, 38.8, −43.0</td></tr>
+        <tr><td><span class="cchip" style="background:rgb(214,118,132)"></span> eritrocito</td><td>351, 0.449, 0.839</td><td>60.7, 38.9, 9.2</td></tr>
+        <tr><td><span class="cchip" style="background:rgb(236,214,222)"></span> fondo</td><td>338, 0.093, 0.925</td><td>87.6, 8.9, −1.2</td></tr></table>
+      <p class="mini soft"><code>rgb2ycbcr</code> del núcleo: (86.6, 161.6, 141.6).</p></div>
+    <div class="col card"><h3>Otras comprobaciones</h3>
+      <table class="mini"><tr><td>Retina, medias R, G, B</td><td class="dep">0.813, 0.325, 0.235</td></tr>
+        <tr><td><code>rgb2hed</code> de (57, 51, 131)</td><td class="dep">H 0.167, E 0, D 0</td></tr>
+        <tr><td>ΔE medio con foco</td><td class="acc">14.68</td></tr>
+        <tr><td>tras mundo gris</td><td class="acc">16.47 (¡peor!)</td></tr>
+        <tr><td>tras parche blanco (p99)</td><td class="ok">1.40</td></tr></table></div>
+  </div>
+</section>
+
+<!-- P8-g Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Laboratorio · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Leer un PNG con canal alfa: usa <code>[..., :3]</code>.</li>
+        <li>OpenCV entrega BGR, no RGB.</li>
+        <li>Comparar H en grados con H en [0, 1].</li>
+        <li>Promediar H cerca de 0°/360°: el rojo «da» cian.</li>
+        <li>Balancear sobre una imagen ya saturada en un canal.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto</span>
+      <p class="mini">Gira el tono del frotis 180° en HSV y regresa a RGB. ¿Qué tinción parece ahora? Después aumenta solo $S$ ×1.5 y explica qué estructura gana contraste.</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Tabla «tarea → mejor espacio de color» con evidencia · figura de deconvolución · foto antes/después del balance · <code>a_espacio()</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+// conversiones
+function hsv(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d+6)%6;else if(mx===g)h=2+(b-r)/d;else h=4+(r-g)/d;}return[h*60,mx?d/mx:0,mx/255];}
+function hsv2rgb(h,s,v){const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r,g,b;[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return[(r+m)*255,(g+m)*255,(b+m)*255];}
+const ycc=(r,g,b)=>[.299*r+.587*g+.114*b,128-.168736*r-.331264*g+.5*b,128+.5*r-.418688*g-.081312*b];
+function lab(r,g,b){const l=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;};const R=l(r),G=l(g),B=l(b);
+  const X=(.4124*R+.3576*G+.1805*B)/.95047,Y=.2126*R+.7152*G+.0722*B,Z=(.0193*R+.1192*G+.9505*B)/1.08883;
+  const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;return[116*f(Y)-16,500*(f(X)-f(Y)),200*(f(Y)-f(Z))];}
+
+// Frotis sintético (mismo de S3)
+const W=200;const SM=(function(){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const img=new Float32Array(W*W*3);const BG=[236,214,222];for(let i=0;i<W*W;i++)for(let k=0;k<3;k++)img[3*i+k]=BG[k];
+  const cx=115,cy=92,cells=[];let tries=0;while(cells.length<16&&tries<2000){tries++;const r=9+rnd()*3,x=r+rnd()*(W-2*r),y=r+rnd()*(W-2*r);
+    if(Math.hypot(x-cx,y-cy)<36)continue;if(cells.every(c=>Math.hypot(c[0]-x,c[1]-y)>c[2]+r+1))cells.push([x,y,r]);}
+  for(let yy=0;yy<W;yy++)for(let xx=0;xx<W;xx++){const i=yy*W+xx;let px=null;
+    for(const[x,y,r]of cells){const d=Math.hypot(xx-x,yy-y)/r;if(d<=1){const pale=Math.exp(-1*(d/.45)**2)*.45;px=[214+pale*16,118+pale*60,132+pale*45];}}
+    if(Math.hypot(xx-cx,yy-cy)<27){px=[214,196,226];const lobes=[[cx-8,cy-6],[cx+7,cy-3],[cx,cy+9]];if(lobes.some(([a,b])=>Math.hypot(xx-a,yy-b)<9))px=[104,58,150];}
+    if(px)for(let k=0;k<3;k++)img[3*i+k]=px[k];}
+  for(let i=0;i<img.length;i++)img[i]=Math.max(0,Math.min(255,img[i]+(rnd()-.5)*10));return img;})();
+function drawRGB(cv,img){const t=document.createElement('canvas');t.width=t.height=W;const tg=t.getContext('2d'),id=tg.createImageData(W,W);
+  for(let i=0;i<W*W;i++){for(let k=0;k<3;k++)id.data[4*i+k]=img[3*i+k];id.data[4*i+3]=255;}tg.putImageData(id,0,0);const g=cv.getContext('2d');g.drawImage(t,0,0,cv.width,cv.height);}
+function drawGray(cv,a){let lo=Infinity,hi=-Infinity;for(const v of a){if(v<lo)lo=v;if(v>hi)hi=v;}const t=document.createElement('canvas');t.width=t.height=W;const tg=t.getContext('2d'),id=tg.createImageData(W,W);
+  for(let i=0;i<W*W;i++){const q=(a[i]-lo)/(hi-lo||1)*255;id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}tg.putImageData(id,0,0);cv.getContext('2d').drawImage(t,0,0,cv.width,cv.height);}
+const castOf=t=>[1+.012*Math.max(0,-t),1-.015*Math.abs(t)*(t>0?.6:.2),1-.06*t*(t>0?1:.4)];
+const applyCast=(img,k)=>img.map((v,i)=>Math.max(0,Math.min(255,v*k[i%3])));
+
+// Gancho
+drawRGB($('hk-a'),SM);drawRGB($('hk-b'),applyCast(SM,[1,.9,.65]));
+
+// Conos
+(function(){const g=$('cv-cones').getContext('2d'),Wd=600,H=330;g.fillStyle=C.panel;g.fillRect(0,0,Wd,H);const X=l=>40+(l-380)/(700-380)*(Wd-60),Y=v=>H-40-v*(H-70);
+  for(let l=380;l<=700;l+=2){const [r,gg,b]=(l<440?[(440-l)/60,0,1]:l<490?[0,(l-440)/50,1]:l<510?[0,1,(510-l)/20]:l<580?[(l-510)/70,1,0]:l<645?[1,(645-l)/65,0]:[1,0,0]).map(v=>Math.round(255*v*.55));g.fillStyle=`rgb(${r},${gg},${b})`;g.fillRect(X(l),H-32,X(l+2)-X(l)+1,10);}
+  [[445,22,C.ind,'S'],[535,40,C.ok,'M'],[575,45,C.acc,'L']].forEach(([m,s,col,n])=>{g.strokeStyle=col;g.lineWidth=3.5;g.beginPath();for(let l=380;l<=700;l+=2){const v=Math.exp(-(((l-m)/s)**2)/2);l===380?g.moveTo(X(l),Y(v)):g.lineTo(X(l),Y(v));}g.stroke();g.fillStyle=col;g.font='bold 20px Inter,sans-serif';g.fillText(n,X(m)-6,Y(1)-8);});
+  g.fillStyle=C.soft;g.font='15px Inter,sans-serif';[400,500,600,700].forEach(l=>g.fillText(l+' nm',X(l)-22,H-6));})();
+
+// Conversor
+(function(){function draw(){const h=+$('cv-h').value,s=$('cv-s').value/100,v=$('cv-v').value/100;$('cv-hv').textContent=h+'°';$('cv-sv').textContent=s.toFixed(2);$('cv-vv').textContent=v.toFixed(2);
+    const [r,g,b]=hsv2rgb(h,s,v).map(Math.round);$('cv-sw').style.background=`rgb(${r},${g},${b})`;$('cv-rgb').textContent=`(${r}, ${g}, ${b})`;
+    $('cv-ycc').textContent='('+ycc(r,g,b).map(x=>x.toFixed(1)).join(', ')+')';$('cv-lab').textContent='('+lab(r,g,b).map(x=>x.toFixed(1)).join(', ')+')';
+    const cv=$('cv-wheel'),gx=cv.getContext('2d'),R=170,id=gx.createImageData(360,360);
+    for(let y=0;y<360;y++)for(let x=0;x<360;x++){const dx=x-180,dy=y-180,d=Math.hypot(dx,dy),i=4*(y*360+x);if(d>R){id.data[i+3]=0;continue;}
+      const hh=(Math.atan2(-dy,dx)*180/Math.PI+360)%360,[rr,gg,bb]=hsv2rgb(hh,d/R,v);id.data[i]=rr;id.data[i+1]=gg;id.data[i+2]=bb;id.data[i+3]=255;}
+    gx.putImageData(id,0,0);const a=h*Math.PI/180;gx.strokeStyle='#fff';gx.lineWidth=3;gx.beginPath();gx.arc(180+s*R*Math.cos(a),180-s*R*Math.sin(a),9,0,7);gx.stroke();}
+  ['cv-h','cv-s','cv-v'].forEach(i=>$(i).addEventListener('input',draw));
+  document.querySelectorAll('#s-conv .btn').forEach(b=>b.onclick=()=>{const [r,g,bb]=b.dataset.c.split(',').map(Number),[h,s,v]=hsv(r,g,bb);$('cv-h').value=Math.round(h)%360;$('cv-s').value=Math.round(s*100);$('cv-v').value=Math.round(v*100);draw();});
+  draw();})();
+
+// Frotis por espacio
+(function(){drawRGB($('es-rgb'),SM);const NM={rgb:['R','G','B'],hsv:['H','S','V'],ycc:['Y','Cb','Cr'],lab:['L*','a*','b*'],cmy:['C','M','Y']};
+  function draw(e){const ch=[new Float32Array(W*W),new Float32Array(W*W),new Float32Array(W*W)];
+    for(let i=0;i<W*W;i++){const r=SM[3*i],g=SM[3*i+1],b=SM[3*i+2];let v=e==='rgb'?[r,g,b]:e==='hsv'?hsv(r,g,b):e==='ycc'?ycc(r,g,b):e==='lab'?lab(r,g,b):[255-r,255-g,255-b];
+      if(e==='hsv')v=[(v[0]+60)%360,v[1],v[2]];for(let k=0;k<3;k++)ch[k][i]=v[k];}
+    for(let k=0;k<3;k++)drawGray($('es-'+k),ch[k]);$('es-lbl').textContent=NM[e].join('   ·   ')+(e==='hsv'?'  (H girado 60° para no partir el rojo)':'');}
+  document.querySelectorAll('#s-esp .btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('#s-esp .btn').forEach(x=>x.classList.toggle('on',x===b));draw(b.dataset.e);});draw('rgb');})();
+
+// Balance de blancos
+(function(){let m='wp';const REF=Float32Array.from(SM),inP=i=>(i%W)<34&&Math.floor(i/W)<34;for(let i=0;i<W*W;i++)if(inP(i))for(let c=0;c<3;c++)REF[3*i+c]=248;
+  const LAB0=[];for(let i=0;i<W*W;i++)LAB0.push(lab(REF[3*i],REF[3*i+1],REF[3*i+2]));
+  function draw(){const t=+$('wb-t').value;$('wb-tv').textContent=t>0?'cálida +'+t:t<0?'fría '+t:'neutra';const k0=castOf(t),inp=applyCast(REF,k0);drawRGB($('wb-in'),inp);
+    let k;if(m==='gw'){const s=[0,0,0];for(let i=0;i<W*W;i++)for(let c=0;c<3;c++)s[c]+=inp[3*i+c];const mm=s.map(v=>v/(W*W)),mb=(mm[0]+mm[1]+mm[2])/3;k=mm.map(v=>mb/v);}
+    else{k=[0,1,2].map(c=>{let a=0,n=0;for(let i=0;i<W*W;i++)if(inP(i)){a+=inp[3*i+c];n++;}return 248/(a/n);});}
+    const out=applyCast(inp,k);drawRGB($('wb-out'),out);$('wb-k').textContent='('+k.map(v=>v.toFixed(2)).join(', ')+')';
+    let e=0;for(let i=0;i<W*W;i++){const L=lab(out[3*i],out[3*i+1],out[3*i+2]),L0=LAB0[i];e+=Math.hypot(L[0]-L0[0],L[1]-L0[1],L[2]-L0[2]);}$('wb-e').textContent=(e/(W*W)).toFixed(1);}
+  document.querySelectorAll('#s-wb .btn').forEach(b=>b.onclick=()=>{m=b.dataset.m;document.querySelectorAll('#s-wb .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('wb-t').addEventListener('input',draw);draw();})();
+</script>
+</body>
+</html>

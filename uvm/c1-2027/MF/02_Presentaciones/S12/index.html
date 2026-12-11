@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 12 · E/S de presión, Windkessel y deconvolución</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:19px;line-height:1.42;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 22px Inter,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #2a2e3d;background:#14161f;color:#e9ebf2;cursor:pointer}
+.btn.on{border-color:#4CC9F0;color:#4CC9F0}
+.ilus{display:inline-block;font-size:19px;font-weight:700;color:#B392F0;border:2px solid #B392F0;border-radius:999px;padding:1px 12px;margin-left:12px;letter-spacing:0;text-transform:none;vertical-align:middle;line-height:1.3}
+.src{font-size:19px;color:#9aa0b4}
+.ctrl.sm{font-size:21px;gap:10px}.ctrl.sm b{min-width:96px}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 12">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 12 · Unidad 3</div>
+  <h1>Bajar la presión <span class="dep">sin pasarse</span>:<br>Windkessel y nitroprusiato</h1>
+  <div class="line"></div>
+  <h3>3.5.2 E/S glucosa–insulina · 3.5.3 E/S presión con nitroprusiato · 3.5.4 Respuesta al impulso y deconvolución · 4.2.1 Windkessel (adelantado)</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Páncreas artificial: PID sobre un modelo E/S</li><li>Nitroprusiato: modelo de Slate</li><li>Windkessel: $R$ y $C$ de las arterias</li><li>Deconvolución: recuperar la entrada</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>P11</b> (adelantada) Modelos lineales</li><li>Crisis hipertensiva: Windkessel + bomba</li><li>Exposición + repaso para el examen 2</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Análogo eléctrico del Windkessel</li><li>$R$ y $C$ con la pendiente de $\ln P$</li><li>Dosis en estado estable</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana</div>
+  <h2>Crisis hipertensiva: PAM de 140 mmHg</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>Don Ramón (HTA de años) presenta 190/115 mmHg.</p>
+      <ul><li class="frag">Presión arterial media (PAM) ≈ 140 mmHg.</li><li class="frag">Se indica <b>nitroprusiato</b> IV en bomba: actúa en minutos.</li><li class="frag">Meta: bajar ≤ 25 % en la primera hora, sin hipotensión.</li></ul>
+      <p class="src">Whelton et al. (2018), guía ACC/AHA, <i>Hypertension</i> 71:e13. Caso <span class="ilus">ilustrativo</span></p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Lo que necesitamos</h3>
+      <p>Un modelo E/S: <b>infusión → PAM</b>.</p>
+      <p>Y un modelo de la <b>circulación</b> que explique la presión de cada latido.</p>
+      <p class="ok">Dos escalas: segundos (latido) y minutos (fármaco).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.5.2 E/S para glucosa en sangre por insulina</div>
+  <h2>Páncreas artificial: un PID decide la insulina</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$I_D=K_p\Big[(G-G_T)+\tfrac{1}{T_I}\!\int(G-G_T)\,dt+T_D\,\dot G\Big]$$</p>
+      <ul style="font-size:25px"><li class="frag">P: reacciona al error actual</li><li class="frag">I: a la hiperglucemia que persiste</li><li class="frag">D: a qué tan rápido sube (la comida)</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Lo que mostró el experimento</h3>
+      <p style="font-size:25px">Perros diabéticos, comida a la 4.ª hora, 3 ganancias $K_p$: más ganancia → <b>menor pico</b> posprandial, por más insulina temprana.</p>
+      <p class="src">Pantaleon et al. (2006, <i>Diabetes</i> 55:1995), en Cobelli y Carson, 2019, §4.8.2. Es la célula β P+D+I de la S3 hecha máquina.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.5.3 E/S para presión arterial con nitroprusiato</div>
+  <h2>El modelo del paciente de Slate y Sheppard</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\frac{\Delta P(s)}{U(s)}=\frac{K\,e^{-T_is}\left(1+\alpha\,e^{-T_cs}\right)}{\tau s+1}$$</p>
+      <ul style="font-size:24px"><li class="frag">$K$: sensibilidad (mmHg por mL/h), varía mucho entre pacientes</li><li class="frag">$T_i$: retardo de transporte; $T_c$: recirculación con fracción $\alpha$</li><li class="frag">Identificado con una entrada binaria seudoaleatoria y correlación cruzada (S10)</li></ul>
+    </div>
+    <div class="col card ind frag">
+      <h3>Valores nominales</h3>
+      <table style="font-size:23px"><tr><td>$K$</td><td>−0.72 mmHg/(mL/h)</td></tr><tr><td>$T_i$, $T_c$</td><td>30 s, 45 s</td></tr><tr><td>$\alpha$</td><td>0.4</td></tr><tr><td>$\tau$</td><td>40 s</td></tr></table>
+      <p class="src">Slate y Sheppard (1982, <i>IEE Proc A</i> 129:639), en Cobelli y Carson, 2019, §4.8.3; valores nominales tal como se citan en la literatura de control de nitroprusiato.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · el paciente nominal de Slate</div>
+  <h2>Bomba a 30 mL/h: ¿cuánto y cuándo baja la PAM?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> Sin recirculación: $\Delta P=K\,U=-0.72(30)=$ <b class="dep">−21.6 mmHg</b></p>
+      <p class="frag"><b>2.</b> Con recirculación: $K(1+\alpha)U=-0.72(1.4)(30)=$ <b class="dep">−30.2 mmHg</b></p>
+      <p class="frag"><b>3.</b> Empieza a bajar a los <b>30 s</b>; la recirculación entra a los <b>75 s</b></p>
+      <p class="frag"><b>4.</b> Estable en ≈ $T_c+T_i+3\tau=$ <b class="ok">≈ 3.3 min</b></p>
+    </div>
+    <div class="col card acc frag">
+      <h3>El peligro</h3>
+      <p style="font-size:25px">Si el paciente es 4 veces más sensible ($K=-2.88$), la misma bomba baja <b>121 mmHg</b>: hipotensión grave.</p>
+      <p style="font-size:24px">Por eso se titula poco a poco o con lazo cerrado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.2.1 Modelo circulatorio de Windkessel (adelantado)</div>
+  <h2>Las arterias son un globo elástico con una salida estrecha</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center;justify-content:center">
+      <svg viewBox="0 0 640 320" width="640" height="320">
+        <g font-size="24" fill="#e9ebf2" stroke-width="4">
+          <circle cx="90" cy="160" r="46" fill="none" stroke="#06D6A0"/><text x="70" y="168" fill="#06D6A0">Q</text>
+          <path d="M90 114 V50 H560 V114" fill="none" stroke="#9aa0b4"/><path d="M90 206 V270 H560 V206" fill="none" stroke="#9aa0b4"/>
+          <line x1="300" y1="50" x2="300" y2="135" stroke="#9aa0b4"/><line x1="265" y1="135" x2="335" y2="135" stroke="#4CC9F0"/><line x1="265" y1="152" x2="335" y2="152" stroke="#4CC9F0"/><line x1="300" y1="152" x2="300" y2="270" stroke="#9aa0b4"/>
+          <text x="350" y="152" fill="#4CC9F0">C</text>
+          <path d="M560 114 l-22 10 l44 14 l-44 14 l44 14 l-44 14 l22 10 v20" fill="none" stroke="#FFD166"/><text x="600" y="170" fill="#FFD166">R</text>
+          <text x="210" y="38" fill="#9aa0b4" stroke="none">P (presión arterial)</text>
+          <text x="150" y="305" fill="#9aa0b4" stroke="none">corazón · aorta elástica · resistencia</text>
+        </g>
+      </svg>
+    </div>
+    <div class="col">
+      <p>$$C\,\frac{dP}{dt}=Q(t)-\frac{P}{R}$$</p>
+      <ul style="font-size:24px"><li>$C$: distensibilidad, $\Delta V/\Delta P$ (mL/mmHg)</li><li>$R$: resistencia periférica (mmHg·s/mL)</li><li>Análogo eléctrico: $Q$ = corriente, $P$ = voltaje</li><li>Lineal e invariante → todo lo de la S11 aplica</li></ul>
+      <p class="src">Cobelli y Carson, 2019, §5.3.1; Westerhof, Lankhaar y Westerhof (2009, <i>Med Biol Eng Comput</i> 47:131).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.2.1 Windkessel · identificar $R$ y $C$</div>
+  <h2>En diástole no entra sangre: la presión cae exponencial</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$$Q=0\;\Rightarrow\;P(t)=P_{es}\,e^{-t/RC}$$</p>
+      <p class="frag">$$\ln P=\ln P_{es}-\frac{t}{\tau},\qquad \tau=RC$$</p>
+      <p class="frag" style="font-size:26px">Pendiente de $\ln P$ → $\tau$ (recta, S10).</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Separar $R$ de $C$</h3>
+      <p style="font-size:26px">Con el gasto cardiaco medido: $R=\dfrac{\text{PAM}}{\text{GC}}$</p>
+      <p style="font-size:26px">Después: $C=\dfrac{\tau}{R}$</p>
+      <p style="font-size:24px">Con $\tau$ sola no se distinguen: el mismo $\tau$ sale de muchas parejas $(R,C)$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · $R$ y $C$ de un adulto</div>
+  <h2>La diástole baja de 120 a 90 mmHg en 0.4 s</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> $\tau=\dfrac{0.4}{\ln(120/90)}=\dfrac{0.4}{0.288}=$ <b class="dep">1.39 s</b></p>
+      <p class="frag"><b>2.</b> GC = 5 L/min = 83.3 mL/s; PAM = 93 mmHg</p>
+      <p class="frag"><b>3.</b> $R=93/83.3=$ <b class="dep">1.12 mmHg·s/mL</b></p>
+      <p class="frag"><b>4.</b> $C=1.39/1.12=$ <b class="ok">1.25 mL/mmHg</b></p>
+    </div>
+    <div class="col card ind frag">
+      <h3>¿Es razonable?</h3>
+      <p style="font-size:25px">Del orden de lo reportado para adultos: $R\approx1$ mmHg·s/mL, $C\approx1$–2 mL/mmHg.</p>
+      <p style="font-size:24px">Con la edad $C$ baja: arterias rígidas.</p>
+      <p class="src">Westerhof et al. (2009). Datos <span class="ilus">ilustrativos</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide" id="s-wk">
+  <h2>Muévelo: Windkessel latido a latido</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-wk" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="btns" id="wk-b"><span class="btn on" data-z="0">2 elementos</span><span class="btn" data-z="0.05">3 elementos</span></div>
+      <div class="ctrl">$R$ <input id="wk-r" type="range" min="0.6" max="2" step="0.05" value="1.6"><b id="wk-rv"></b></div>
+      <div class="ctrl">$C$ <input id="wk-c" type="range" min="0.3" max="2.5" step="0.05" value="1"><b id="wk-cv"></b></div>
+      <div class="ctrl">FC <input id="wk-h" type="range" min="50" max="120" step="5" value="75"><b id="wk-hv"></b></div>
+      <p style="font-size:22px">Presión <b class="dep" id="wk-p"></b><br>Pulso <b class="acc" id="wk-pp"></b> · PAM <b class="ok" id="wk-m"></b></p>
+      <p class="src">Volumen latido 70 mL; $Z_c$ = 0.05 <span class="ilus">ilustrativos</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.5.4 Respuesta al impulso y deconvolución (superficial)</div>
+  <h2>Deconvolucionar: de la salida a la entrada</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$c(t)=\int_0^t g(t-\tau)\,u(\tau)\,d\tau\;\Rightarrow\;\mathbf c=\mathbf G\,\mathbf u$$</p>
+      <ul style="font-size:25px"><li class="frag">Conoces $g$ y mides $c$: ¿cuál fue $u$? (secreción de una glándula, infusión real)</li><li class="frag">Invertir $\mathbf G$ está <b>mal condicionado</b>: el ruido explota</li><li class="frag">Regularización: penaliza una $u$ rugosa con un peso $\lambda$</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Tikhonov</h3>
+      <p>$$\min_u\;\|\mathbf G\mathbf u-\mathbf c\|^2+\lambda\|\mathbf D\mathbf u\|^2$$</p>
+      <p style="font-size:24px">$\mathbf D$: diferencias. $\lambda$ chica: ruido; $\lambda$ grande: entrada aplanada.</p>
+      <p class="src">Cobelli y Carson, 2019, §4.9 y cap. 9.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide" id="s-dc">
+  <h2>Muévelo: ¿qué infundió realmente la bomba?</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-dc" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">ruido <input id="dc-n" type="range" min="0" max="2" step="0.1" value="0.5"><b id="dc-nv"></b></div>
+      <div class="ctrl">$\log_{10}\lambda$ <input id="dc-l" type="range" min="-4" max="3" step="0.25" value="0"><b id="dc-lv"></b></div>
+      <p style="font-size:22px">Error de la entrada<br><span class="acc">ingenua</span> <b id="dc-e0"></b> · <span class="ok">regularizada</span> <b id="dc-e1"></b></p>
+      <p class="src">$g$: 1er orden, $K$ = −21 mmHg por μg/kg/min, $\tau$ = 2.9 min, $\theta$ = 0.5 min <span class="ilus">ilustrativos</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>Diástole: 100 → 80 mmHg en 0.3 s. ¿$\tau$? <span class="reveal" data-a="0.3/ln(1.25) = 1.34 s">ver</span></li>
+    <li>PAM 105 mmHg, GC 6 L/min. ¿$R$? Con $\tau$ = 1.34 s, ¿$C$? <span class="reveal" data-a="R = 105/100 = 1.05 mmHg·s/mL; C = 1.28 mL/mmHg">ver</span></li>
+    <li>Paciente de Slate con $K=-0.72$ y $\alpha=0.4$: ¿qué bomba baja 20 mmHg? <span class="reveal" data-a="20/(0.72·1.4) = 19.8 mL/h">ver</span></li>
+    <li>Si $C$ baja a la mitad con la misma $R$, ¿qué pasa con $\tau$ y la presión de pulso? <span class="reveal" data-a="τ a la mitad; la presión de pulso sube">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>Análogo eléctrico del Windkessel</li><li>$\tau$, $R$ y $C$ de una diástole</li><li>Estado estable del modelo de Slate</li><li>Dosis para una PAM meta</li><li>Idea de la deconvolución</li></ul></div>
+    <div class="col card ind"><p style="font-size:26px"><b>Examen 2 (semana 13):</b> Unidad 3 (S8–S12). Teórico (1 h) + desempeño en Colab (1 h).</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P11 ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 11 (adelantada) · 2 h 30</div>
+  <h2>P11 · Desarrollo y evaluación de modelos lineales para sistemas fisiológicos</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: crisis hipertensiva, Windkessel + bomba de nitroprusiato</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Identificar $R$ y $C$ de don Ramón con su diástole y diseñar una infusión de nitroprusiato que baje la PAM con seguridad.</p></div>
+    <div class="col card dep"><h3>POE · predice</h3>
+      <p style="font-size:27px">Si las arterias se vuelven rígidas ($C$ a la mitad), con la misma PAM, ¿qué pasa con la presión de pulso?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P11 · Concepto: dos escalas de tiempo <span class="ilus">valores ilustrativos</span></div>
+  <h2>El latido dura segundos; el fármaco, minutos</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Latido (Windkessel)</h3>
+      <p style="font-size:24px">$Q(t)$ medio seno en sístole (0.3 s de 0.8 s), 70 mL por latido. Ramón: $R$ = 1.6 mmHg·s/mL, $C$ = 1.0 mL/mmHg → $\tau$ = 1.6 s.</p>
+      <p style="font-size:24px">PAM $=\overline{Q}\,R$ = 87.5 × 1.6 = 140 mmHg.</p></div>
+    <div class="col card dep"><h3>Nitroprusiato</h3>
+      <p style="font-size:24px">Efecto $e$ con $t_{1/2}$ ≈ 2 min y retardo de 0.5 min; dosis $u$ en μg/kg/min:</p>
+      <p>$$\tau_e\dot e=-e+u(t-0.5),\quad R=\frac{R_0}{1+0.15\,e}$$</p>
+      <p class="src">Rango de uso 0.3–10 μg/kg/min (ficha técnica). Ganancia 0.15 <span class="ilus">ilustrativa</span></p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P11 · Concepto: los datos <span class="ilus">datos ilustrativos</span></div>
+  <h2>Una diástole de don Ramón (presión aórtica)</h2>
+  <table style="font-size:25px">
+    <tr><th>$t$ desde el cierre aórtico (s)</th><td>0</td><td>0.1</td><td>0.2</td><td>0.3</td><td>0.4</td><td>0.5</td></tr>
+    <tr><th>$P$ (mmHg)</th><td>162.1</td><td>152.7</td><td>143.4</td><td>134.7</td><td>126.9</td><td>118.1</td></tr>
+  </table>
+  <div class="row">
+    <div class="col card"><p style="font-size:24px">Además: FC 75 lpm, volumen latido 70 mL (GC = 87.5 mL/s), PAM = 140 mmHg. Generados con el Windkessel de 2 elementos y ruido de 0.4 mmHg.</p></div>
+    <div class="col card ok"><p style="font-size:24px"><b>Meta clínica:</b> PAM ≤ 110 mmHg en menos de 10 min, sin bajar de 105 mmHg (−25 %).</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide" id="s-snp">
+  <h2>Muévelo: monitor de UCI con bomba de nitroprusiato</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.2;align-items:center"><canvas id="cv-snp" width="1020" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:10px">
+      <div class="ctrl sm">carga <input id="sn-c" type="range" min="0" max="6" step="0.25" value="0"><b id="sn-cv"></b></div>
+      <div class="ctrl sm">por <input id="sn-t" type="range" min="0" max="6" step="0.5" value="0"><b id="sn-tv"></b></div>
+      <div class="ctrl sm">luego <input id="sn-m" type="range" min="0" max="5" step="0.25" value="1.5"><b id="sn-mv"></b></div>
+      <div class="ctrl sm">sensibilidad × <input id="sn-g" type="range" min="0.5" max="3" step="0.25" value="1"><b id="sn-gv"></b></div>
+      <p style="font-size:22px">PAM ≤ 110 a los <b class="ok" id="sn-110"></b><br>PAM mínima <b class="acc" id="sn-min"></b><br>Veredicto <b id="sn-ver"></b></p>
+      <p class="src">Dosis en μg/kg/min; 80 kg; 200 μg/mL</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P11 · Código base en Colab</div>
+  <h2>Recta de $\ln P$ y simulación de la bomba</h2>
+  <div class="row">
+<pre class="code" style="flex:1.5;font-size:18px"><span class="k">from</span> scipy <span class="k">import</span> stats
+td = np.array([0, .1, .2, .3, .4, .5])
+Pd = np.array([162.1, 152.7, 143.4, 134.7, 126.9, 118.1])
+r  = stats.linregress(td, np.log(Pd)); tau = -1/r.slope
+R  = 140/87.5; C = tau/R                          <span class="c"># mmHg·s/mL, mL/mmHg</span>
+
+<span class="k">def</span> windkessel(R, C, T=0.8, Ts=0.3, SV=70, dt=1e-4, nlat=20):
+    Qm = SV*np.pi/(2*Ts); P = 80; out = []
+    <span class="k">for</span> i <span class="k">in</span> range(int(nlat*T/dt)):
+        tt = (i*dt) % T; Q = Qm*np.sin(np.pi*tt/Ts) <span class="k">if</span> tt &lt; Ts <span class="k">else</span> 0
+        P += dt*(Q - P/R)/C; out.append(P)
+    <span class="k">return</span> np.array(out)
+
+te, dt = 2/np.log(2), 0.001; t = np.arange(0, 20, dt)   <span class="c"># minutos</span>
+<span class="k">def</span> pam(u):                                    <span class="c"># u(t) en μg/kg/min</span>
+    e, out = 0, []
+    <span class="k">for</span> ti <span class="k">in</span> t:
+        e += dt*(-e + (u(ti-0.5) <span class="k">if</span> ti &gt;= 0.5 <span class="k">else</span> 0))/te
+        out.append(140/(1 + 0.15*e))
+    <span class="k">return</span> np.array(out)</pre>
+    <div class="col card" style="flex:.55"><ul style="font-size:22px"><li>Presión de pulso: <code>np.ptp</code> del último latido</li><li>Prueba $u$ constante y con carga</li><li>mL/h = $u$·80·60/200</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<section class="slide">
+  <div class="kicker">P11 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: Windkessel, $\tau=RC$, Slate.</li>
+    <li><b>POE (20 min)</b>: $C$ a la mitad en el simulador de latidos.</li>
+    <li><b>Identificar (30 min)</b>: $\tau$, $R$, $C$; compara 2 y 3 elementos.</li>
+    <li><b>Bomba (40 min)</b>: PAM con 1, 1.5, 2, 2.5 y 3 μg/kg/min.</li>
+    <li><b>Reto (45 min)</b>: esquema que cumpla la meta; paciente 2× sensible.</li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P11 · Resultados esperados <span class="ilus">modelo ilustrativo</span></div>
+  <h2>Así deben salir tus números</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:23px">$\tau$ = 1.59 s, $R$ = 1.60 mmHg·s/mL, $C$ = 0.99 mL/mmHg.</p>
+      <table style="font-size:21px"><tr><th>Latido</th><th>Sist./diast.</th><th>Pulso</th></tr>
+        <tr><td>Sano ($R$ 1.0, $C$ 1.5)</td><td>103 / 73</td><td>30</td></tr>
+        <tr><td>Ramón ($R$ 1.6, $C$ 1.0)</td><td>164 / 118</td><td>46</td></tr>
+        <tr><td>Ramón rígido ($C$ 0.5)</td><td class="acc">188 / 98</td><td class="acc">90</td></tr>
+        <tr><td>Ramón, 3 elementos</td><td>173 / 119</td><td>54</td></tr></table>
+    </div>
+    <div class="col"><h3>Bomba constante (μg/kg/min)</h3>
+      <table style="font-size:21px"><tr><th>$u$</th><th>PAM 10 min</th><th>final</th><th>≤ 110 a</th></tr>
+        <tr><td>1.0</td><td>122.3</td><td>121.8</td><td>—</td></tr>
+        <tr><td>1.5</td><td>115.1</td><td>114.3</td><td>—</td></tr>
+        <tr><td class="ok">2.0</td><td>108.6</td><td class="ok">107.7</td><td class="ok">7.4 min</td></tr>
+        <tr><td>2.5</td><td>102.9</td><td class="acc">101.9</td><td>4.2 min</td></tr>
+        <tr><td>3.0</td><td>97.7</td><td class="acc">96.6</td><td>3.2 min</td></tr></table>
+      <p style="font-size:21px">Carga 4.0 por 2 min y luego 2.0: ≤ 110 a los 2.2 min, mínima 107.7. 2.0 μg/kg/min = 48 mL/h.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P11 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:23px"><li>Ajustar la recta con puntos de la sístole</li><li>$\log_{10}$ en vez de $\ln$: $\tau$ sale mal por 2.3</li><li>GC en L/min con $R$ en mmHg·s/mL</li><li>Leer la presión del primer latido (transitorio)</li><li>Juzgar la bomba solo por la PAM final</li></ul></div>
+    <div class="col card ok"><h3>Reto</h3>
+      <p style="font-size:23px">Si Ramón fuera 2 veces más sensible, ¿qué dosis constante cumple la meta? <span class="reveal" data-a="u = 1.0: PAM final 140/1.3 = 107.7 (la mitad de la dosis)">ver</span></p>
+      <h3>Entregable</h3>
+      <p style="font-size:23px">$R$ y $C$ con su recta, perfil de infusión en mL/h y gráfica PAM(t) con los límites 110 y 105 mmHg.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min (cierre del taller) -->
+<section class="slide">
+  <div class="kicker">Cierre del taller · 30 min</div>
+  <h2>Exposición y repaso para el examen 2</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Exposición (15 min)</h3>
+      <p style="font-size:25px">Cada equipo, 3 min: su esquema de nitroprusiato y qué haría si la PAM bajara de 105.</p></div>
+    <div class="col card ind"><h3>Repaso (15 min)</h3>
+      <ul style="font-size:24px"><li>S8–S9: cosinor, autocorrelación, FFT, AR</li><li>S10: recta, LB, no lineal, IC</li><li>S11–S12: convolución, $G(s)$, Windkessel</li><li>Trae calculadora; Colab con P7–P11</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Un PID sobre un modelo E/S es un páncreas artificial.</li>
+    <li class="frag">Nitroprusiato: retardo, recirculación y sensibilidad variable.</li>
+    <li class="frag">Windkessel: $\tau=RC$ sale de la diástole; $R$ = PAM/GC.</li>
+    <li class="frag">Arterias rígidas → más presión de pulso.</li>
+    <li class="frag">Deconvolucionar exige regularizar.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> examen 2 (Unidad 3) y recuperación de prácticas.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const FNT='22px Inter,sans-serif';
+function frame(g,x0,y0,w,h,xl,yl){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();g.fillStyle=C.soft;g.font=FNT;g.fillText(xl,x0+w-100,y0+h+48);g.fillText(yl,x0+6,y0-10);}
+function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+function rng(s){return ()=>{s=(s*16807)%2147483647;return s/2147483647;};}
+function gauss(r){return (r()+r()+r()+r()+r()+r()-3)/Math.sqrt(0.5);}
+function wkSim(R,Cc,HR,Zc){const T=60/HR,Ts=0.3,Qm=70*Math.PI/(2*Ts),dt=5e-4;let P=80;const out=[];const nb=15;
+  for(let i=0;i<nb*T/dt;i++){const tt=(i*dt)%T,q=tt<Ts?Qm*Math.sin(Math.PI*tt/Ts):0;P+=dt*(q-P/R)/Cc;if(i*dt>=(nb-3)*T&&i%4===0)out.push([i*dt-(nb-3)*T,P+Zc*q]);}return {out,T};}
+
+// --- Windkessel
+(function(){
+  const cv=$('cv-wk'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let Z=0,res=null,k=0,run=false;
+  function calc(){const R=+$('wk-r').value,Cc=+$('wk-c').value,HR=+$('wk-h').value;res=wkSim(R,Cc,HR,Z);
+    $('wk-rv').textContent=R.toFixed(2);$('wk-cv').textContent=Cc.toFixed(2);$('wk-hv').textContent=HR+' lpm';
+    const ps=res.out.map(p=>p[1]),mx=Math.max(...ps),mn=Math.min(...ps),m=ps.reduce((a,b)=>a+b)/ps.length;
+    $('wk-p').textContent=mx.toFixed(0)+'/'+mn.toFixed(0)+' mmHg';$('wk-pp').textContent=(mx-mn).toFixed(0);$('wk-m').textContent=m.toFixed(0);}
+  function draw(i){
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const o=res.out,TT=3*res.T,x0=380,w=620,y0=40,h=400,X=t=>x0+t/TT*w,Y=p=>y0+h-(p-40)/180*h;
+    frame(g,x0,y0,w,h,'t (s)','P (mmHg)');g.fillStyle=C.soft;g.font=FNT;[60,100,140,180,220].forEach(p=>g.fillText(p,x0-48,Y(p)+7));
+    line(g,o.map(p=>[X(p[0]),Y(p[1])]),C.dep,3.5);const j=Math.min(o.length-1,i);g.fillStyle=C.txt;g.beginPath();g.arc(X(o[j][0]),Y(o[j][1]),8,0,7);g.fill();
+    const P=o[j][1],r=40+(P-60)/160*70,cy=250;g.fillStyle=C.acc+'55';g.strokeStyle=C.acc;g.lineWidth=5;
+    g.beginPath();g.moveTo(30,cy-30);g.lineTo(110,cy-30);g.bezierCurveTo(140,cy-r,260,cy-r,290,cy-12);g.lineTo(340,cy-12);g.lineTo(340,cy+12);g.lineTo(290,cy+12);g.bezierCurveTo(260,cy+r,140,cy+r,110,cy+30);g.lineTo(30,cy+30);g.closePath();g.fill();g.stroke();
+    g.fillStyle=C.txt;g.fillText('aorta',150,cy+r+40);g.fillText('R',300,cy-24);g.fillText(P.toFixed(0)+' mmHg',130,cy+8);
+  }
+  function loop(){if(!$('s-wk').classList.contains('on')){run=false;return;}k=(k+3)%res.out.length;draw(k);requestAnimationFrame(loop);}
+  $('wk-b').querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>{$('wk-b').querySelectorAll('.btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');Z=+b.dataset.z;calc();draw(k);}));
+  ['wk-r','wk-c','wk-h'].forEach(i=>$(i).addEventListener('input',()=>{calc();draw(k);}));calc();k=60;draw(k);
+  $('s-wk').addEventListener('enter',()=>{if(!run&&!location.search.includes('pdf')){run=true;requestAnimationFrame(loop);}});
+})();
+
+// --- Deconvolución
+(function(){
+  const cv=$('cv-dc'),g=cv.getContext('2d'),W=cv.width,H=cv.height,N=80,dt=0.25,K=-21,tau=2.885,th=2;
+  const ut=[];for(let i=0;i<N;i++){const t=i*dt;ut.push(t<2?0:(t<10?2:1));}
+  const gk=[];for(let i=0;i<N;i++)gk.push(i<th?0:K/tau*Math.exp(-(i-th)*dt/tau)*dt);
+  const G=[];for(let i=0;i<N;i++){G.push(new Array(N).fill(0));for(let j=0;j<=i;j++)G[i][j]=gk[i-j];}
+  function solve(A,b){const n=b.length;A=A.map(r=>r.slice());b=b.slice();for(let c=0;c<n;c++){let p=c;for(let q=c+1;q<n;q++)if(Math.abs(A[q][c])>Math.abs(A[p][c]))p=q;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];
+    for(let q=c+1;q<n;q++){const f=A[q][c]/A[c][c];if(!f)continue;for(let j=c;j<n;j++)A[q][j]-=f*A[c][j];b[q]-=f*b[c];}}
+    const x=new Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=b[i];for(let j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=s/A[i][i];}return x;}
+  function tik(y,lam){const n=N-th,A=[],b=[];for(let i=0;i<n;i++){A.push(new Array(n).fill(0));b.push(0);}
+    for(let r=th;r<N;r++)for(let i=0;i<n;i++){const gi=G[r][i];if(!gi)continue;b[i]+=gi*y[r];for(let j=0;j<n;j++)A[i][j]+=gi*G[r][j];}
+    for(let i=0;i<n;i++){A[i][i]+=1e-9;if(i>0){A[i][i]+=lam;A[i-1][i-1]+=lam;A[i][i-1]-=lam;A[i-1][i]-=lam;}}
+    return solve(A,b).concat(new Array(th).fill(NaN));}
+  function draw(){
+    const nz=+$('dc-n').value,ll=+$('dc-l').value,r=rng(5);$('dc-nv').textContent=nz.toFixed(1)+' mmHg';$('dc-lv').textContent=ll.toFixed(2);
+    const y=[];for(let i=0;i<N;i++){let s=0;for(let j=0;j<=i;j++)s+=G[i][j]*ut[j];y.push(s+nz*gauss(r));}
+    const u0=tik(y,0),u1=tik(y,Math.pow(10,ll)),err=u=>{let s=0,n=0;u.forEach((v,i)=>{if(!isNaN(v)){s+=(v-ut[i])**2;n++;}});return Math.sqrt(s/n);};
+    $('dc-e0').textContent=err(u0).toFixed(2);$('dc-e1').textContent=err(u1).toFixed(2);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=90,w=880,X=i=>x0+i/N*w;
+    frame(g,x0,30,w,170,'','ΔPAM medida (mmHg)');const Y1=v=>30+(-v)/45*170;g.fillStyle=C.soft;g.font=FNT;[0,-20,-40].forEach(v=>g.fillText(v,x0-48,Y1(v)+7));
+    g.fillStyle=C.ind;y.forEach((v,i)=>{g.beginPath();g.arc(X(i),Y1(v),4,0,7);g.fill();});
+    const y0=270,h=210,Y2=v=>y0+h-(v+1)/5*h;frame(g,x0,y0,w,h,'t (min)','infusión (μg/kg/min)');[0,2,4].forEach(v=>g.fillText(v,x0-30,Y2(v)+7));[0,5,10,15,20].forEach(t=>g.fillText(t,X(t/dt)-10,y0+h+26));
+    g.save();g.beginPath();g.rect(x0,y0,w,h);g.clip();
+    line(g,u0.map((v,i)=>[X(i),Y2(v)]).filter(p=>!isNaN(p[1])),C.acc+'aa',2);line(g,ut.map((v,i)=>[X(i),Y2(v)]),C.soft,3);line(g,u1.map((v,i)=>[X(i),Y2(v)]).filter(p=>!isNaN(p[1])),C.ok,4);g.restore();
+    g.fillStyle=C.soft;g.fillText('gris: real',x0+w-300,y0+20);g.fillStyle=C.acc;g.fillText('ingenua',x0+w-190,y0+20);g.fillStyle=C.ok;g.fillText('Tikhonov',x0+w-95,y0+20);
+  }
+  ['dc-n','dc-l'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Monitor y bomba de nitroprusiato
+(function(){
+  const cv=$('cv-snp'),g=cv.getContext('2d'),W=cv.width,H=cv.height,te=2/Math.log(2),dt=0.01,TF=20;let map=[],uu=[],k=0,run=false;
+  const beat=wkSim(1.6,1.0,75,0).out.map(p=>p[1]/140);
+  function calc(){const c=+$('sn-c').value,tc=+$('sn-t').value,m=+$('sn-m').value,s=+$('sn-g').value;
+    $('sn-cv').textContent=c.toFixed(2);$('sn-tv').textContent=tc+' min';$('sn-mv').textContent=m.toFixed(2);$('sn-gv').textContent=s.toFixed(2);
+    const u=t=>t<0?0:(t<tc?c:m);let e=0;map=[];uu=[];
+    for(let i=0;i<=TF/dt;i++){const t=i*dt;e+=dt*(-e+(t>=0.5?u(t-0.5):0))/te;if(i%10===0){map.push(140/(1+0.15*s*e));uu.push(u(t));}}
+    let t110=-1;map.forEach((v,i)=>{if(t110<0&&v<=110)t110=i/10;});const mn=Math.min(...map);
+    $('sn-110').textContent=t110<0?'nunca':t110.toFixed(1)+' min';$('sn-min').textContent=mn.toFixed(1)+' mmHg';
+    const ok=t110>=0&&t110<=10&&mn>=105,v=$('sn-ver');v.textContent=ok?'cumple':(mn<105?'hipotensión':'insuficiente');v.className=ok?'ok':'acc';}
+  function draw(i){
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=90,w=560,y0=40,h=400,X=t=>x0+t/TF*w,Y=p=>y0+h-(p-80)/70*h;
+    frame(g,x0,y0,w,h,'t (min)','PAM (mmHg)');g.fillStyle=C.soft;g.font=FNT;[80,100,120,140].forEach(p=>g.fillText(p,x0-48,Y(p)+7));[0,5,10,15,20].forEach(t=>g.fillText(t,X(t)-10,y0+h+26));
+    g.fillStyle=C.ok+'22';g.fillRect(x0,Y(110),X(TF)-x0,Y(105)-Y(110));g.setLineDash([6,6]);line(g,[[x0,Y(105)],[x0+w,Y(105)]],C.acc,2);line(g,[[X(10),y0],[X(10),y0+h]],C.vio,2);g.setLineDash([]);
+    g.fillStyle=C.acc;g.fillText('105',x0+w+8,Y(105)+7);g.fillStyle=C.ok;g.fillText('110',x0+w+8,Y(110)+7);
+    line(g,map.map((v,j)=>[X(j/10),Y(v)]),C.dep,4);const j=Math.min(map.length-1,i);g.fillStyle=C.txt;g.beginPath();g.arc(X(j/10),Y(map[j]),8,0,7);g.fill();
+    // monitor
+    const mx=720,my=40;g.fillStyle='#0b0c12';g.strokeStyle=C.soft;g.lineWidth=3;g.beginPath();g.roundRect(mx,my,280,250,16);g.fill();g.stroke();
+    const sc=map[j];const pts=[];for(let q=0;q<240;q++){const b=beat[(q*3+Math.floor(k*6))%beat.length];pts.push([mx+20+q,my+190-(b*sc-60)*0.9]);}line(g,pts,C.acc,2.5);
+    g.fillStyle=C.acc;g.font='bold 40px Inter,sans-serif';g.fillText(sc.toFixed(0),mx+170,my+60);g.font=FNT;g.fillText('PAM',mx+110,my+52);
+    g.fillStyle=C.soft;g.fillText('t = '+(j/10).toFixed(1)+' min',mx+20,my+235);
+    // bomba
+    const by=320;g.fillStyle='#14161f';g.strokeStyle=C.ind;g.beginPath();g.roundRect(mx,by,280,170,16);g.fill();g.stroke();
+    g.fillStyle=C.ind;g.font='bold 34px Inter,sans-serif';g.fillText((uu[j]*80*60/200).toFixed(0)+' mL/h',mx+20,by+60);g.font=FNT;g.fillStyle=C.txt;g.fillText(uu[j].toFixed(2)+' μg/kg/min',mx+20,by+100);
+    if(uu[j]>0){g.fillStyle=C.ind;const d=(Math.floor(k*4)%4)*12;g.beginPath();g.arc(mx+240,by+110+d,7,0,7);g.fill();}
+    g.fillStyle=C.soft;g.fillText('nitroprusiato',mx+20,by+145);
+  }
+  function loop(){if(!$('s-snp').classList.contains('on')){run=false;return;}k=(k+0.6)%map.length;draw(Math.floor(k));requestAnimationFrame(loop);}
+  ['sn-c','sn-t','sn-m','sn-g'].forEach(i=>$(i).addEventListener('input',()=>{calc();draw(Math.floor(k));}));calc();k=100;draw(100);
+  $('s-snp').addEventListener('enter',()=>{if(!run&&!location.search.includes('pdf')){run=true;k=0;requestAnimationFrame(loop);}});
+})();
+</script>
+</body>
+</html>

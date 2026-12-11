@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 8 · Del par diferencial al op-amp</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lnk{display:block;font-size:23px;padding:10px 16px;border:2px solid #2a2e3d;border-radius:12px;background:#1c1f2b;text-decoration:none;margin-bottom:10px}
+.lnk b{color:#e9ebf2}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 8">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 8 · Unidad 3</div>
+  <h1>Amplificar solo<br>la <span class="ind">diferencia</span></h1>
+  <div class="line"></div>
+  <h3>Par diferencial · Realimentación negativa · Fundamentos del amplificador operacional</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Par diferencial con dos BJT</li><li>Modo diferencial y modo común</li><li>Realimentación negativa</li><li>El op-amp ideal y sus reglas</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li>Fuente dual ±12 V</li><li><b>N7</b> Del par diferencial al op-amp</li><li>LM358: seguidor y comparador</li><li>Simulación en Falstad</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Discusión: ¿por qué «obedece» el op-amp?</li><li>Problemas del par diferencial</li><li>Realimentación y reglas de oro</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>El ECG llega enterrado bajo el ruido de la red</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2"><svg viewBox="0 0 760 470" width="760" height="470">
+      <rect x="0" y="0" width="760" height="470" rx="18" fill="#1c1f2b"/>
+      <g transform="translate(70,20)"><circle cx="380" cy="120" r="70" fill="none" stroke="#9aa0b4" stroke-width="4"/>
+      <path d="M380 190 V330 M380 230 L300 290 M380 230 L460 290 M380 330 L320 430 M380 330 L440 430" stroke="#9aa0b4" stroke-width="4" fill="none"/>
+      <circle cx="300" cy="290" r="14" fill="#EF476F"/><circle cx="460" cy="290" r="14" fill="#4CC9F0"/></g>
+      <text x="40" y="60" fill="#FFD166" font-size="24">60 Hz de la red: ≈ 1 V</text>
+      <text x="40" y="92" fill="#FFD166" font-size="22">llega igual a los dos electrodos</text>
+      <path d="M40 140 q20 -30 40 0 t40 0 t40 0 t40 0" stroke="#FFD166" stroke-width="3" fill="none"/>
+      <text x="530" y="400" fill="#06D6A0" font-size="24">corazón: ≈ 1 mV</text>
+      <text x="530" y="432" fill="#06D6A0" font-size="22">diferencia entre ellos</text>
+      <text x="330" y="345" fill="#EF476F" font-size="22">v₁</text><text x="560" y="305" fill="#4CC9F0" font-size="22">v₂</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:28px">
+        <li>La señal útil es <b>mil veces</b> más pequeña que el ruido.</li>
+        <li class="frag">El EC de S6 amplifica <span class="acc">todo</span> lo que entra por su base.</li>
+        <li class="frag">Necesitamos un amplificador que vea solo $v_1-v_2$.</li>
+        <li class="frag">Ese circuito es el <span class="ind">par diferencial</span>: la entrada de todo op-amp.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · 3.1 circuito del amplificador diferencial -->
+<!-- 4 Estructura -->
+<section class="slide">
+  <div class="kicker">3.1 Circuito del amplificador diferencial</div>
+  <h2>Dos emisores comunes que comparten la cola</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><svg viewBox="0 0 680 540" width="680" height="540">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none">
+        <path d="M200 60 H480"/><path d="M200 60 V100 M480 60 V100"/><path d="M200 200 V240 M480 200 V240"/>
+        <path d="M200 330 V370 H480 V330"/><path d="M340 370 V400 M340 500 V520"/>
+        <path d="M70 285 H160 M610 285 H520"/></g>
+      <rect x="180" y="100" width="40" height="100" rx="6" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/>
+      <rect x="460" y="100" width="40" height="100" rx="6" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/>
+      <rect x="320" y="400" width="40" height="100" rx="6" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/>
+      <g stroke="#e9ebf2" stroke-width="4" fill="none"><path d="M160 250 V320"/><path d="M160 270 L200 240"/><path d="M160 300 L200 330"/>
+        <path d="M520 250 V320"/><path d="M520 270 L480 240"/><path d="M520 300 L480 330"/></g>
+      <path d="M190 322 L200 330 L188 332" fill="#e9ebf2"/><path d="M490 322 L480 330 L492 332" fill="#e9ebf2"/>
+      <text x="230" y="160" fill="#e9ebf2" font-size="24">R_C</text><text x="510" y="160" fill="#e9ebf2" font-size="24">R_C</text>
+      <text x="372" y="460" fill="#B392F0" font-size="24">R_E (cola)</text>
+      <text x="300" y="48" fill="#EF476F" font-size="24">+V_CC</text><text x="300" y="535" fill="#4CC9F0" font-size="24">−V_EE</text>
+      <text x="20" y="276" fill="#EF476F" font-size="26">v₁</text><text x="620" y="276" fill="#4CC9F0" font-size="26">v₂</text>
+      <text x="110" y="232" fill="#FFD166" font-size="22">v_C1</text><text x="510" y="232" fill="#FFD166" font-size="22">v_C2</text>
+      <text x="120" y="300" fill="#9aa0b4" font-size="22">Q1</text><text x="535" y="300" fill="#9aa0b4" font-size="22">Q2</text>
+      <circle cx="200" cy="220" r="6" fill="#FFD166"/><circle cx="480" cy="220" r="6" fill="#FFD166"/>
+      <text x="350" y="395" fill="#9aa0b4" font-size="20">I_T</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>Dos transistores <b>iguales</b> con los emisores unidos.</li>
+        <li class="frag">Una sola resistencia de cola lleva $I_T$ a $-V_{EE}$.</li>
+        <li class="frag">$I_T$ se <span class="dep">reparte</span>: $I_{C1}+I_{C2}\approx I_T$.</li>
+        <li class="frag">Si $v_1=v_2$, mitad y mitad. Si $v_1>v_2$, Q1 se lleva más.</li>
+        <li class="frag">Dos fuentes: $\pm12$ V. Las entradas pueden estar en 0 V.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Análisis en CD -->
+<section class="slide">
+  <div class="kicker">3.1 Análisis en CD (entradas a 0 V)</div>
+  <h2>Primero la cola, después la mitad</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Emisores a $-0.7$ V, entonces $$I_T=\frac{V_{EE}-0.7}{R_E}$$</p>
+      <p class="frag">2. Cada lado: $I_C\approx I_T/2$</p>
+      <p class="frag">3. Colector: $V_C=V_{CC}-I_C R_C$</p>
+      <p class="frag">4. Resistencia dinámica: $r_e=26\text{ mV}/I_C$</p>
+    </div>
+    <div class="col card dep frag" style="flex:.9;justify-content:center">
+      <h3>Con los valores de N7</h3>
+      <p style="font-size:26px">$\pm12$ V, $R_C=R_E=4.7$ kΩ</p>
+      <p style="font-size:26px">$I_T=11.3/4.7\text{ k}=$ <b class="dep">2.40 mA</b></p>
+      <p style="font-size:26px">$I_C=$ <b class="dep">1.20 mA</b> · $V_C=$ <b class="dep">6.35 V</b></p>
+      <p style="font-size:26px">$r_e=26/1.20=$ <b class="dep">21.6 Ω</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Demo par diferencial -->
+<section class="slide">
+  <h2>Muévelo: la corriente de cola se reparte</h2>
+  <div class="row">
+    <div class="col" style="flex:1.05"><canvas id="cv-dp" width="700" height="560"></canvas></div>
+    <div class="col" style="gap:14px">
+      <canvas id="cv-dpt" width="720" height="300"></canvas>
+      <div class="ctrl">$v_d=v_1-v_2$ <input id="dp-d" type="range" min="-120" max="120" value="0"><b id="dp-dv"></b></div>
+      <div class="ctrl">$v_{cm}$ <input id="dp-c" type="range" min="-30" max="30" value="0"><b id="dp-cv"></b></div>
+      <p style="font-size:22px" id="dp-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Ganancias -->
+<section class="slide">
+  <div class="kicker">3.1 Ganancia diferencial y de modo común</div>
+  <h2>La diferencia se amplifica; lo común casi no</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Modo diferencial</span>
+      <p style="font-size:26px">$v_1$ sube y $v_2$ baja: una corriente crece y la otra baja lo mismo.</p>
+      <p class="big">$$A_d=\frac{R_C}{2r_e}$$</p>
+      <p class="soft" style="font-size:22px">Salida en un solo colector. Entre colectores: $R_C/r_e$.</p></div>
+    <div class="col card acc"><span class="tag acc">Modo común</span>
+      <p style="font-size:26px">$v_1$ y $v_2$ suben juntos: $I_T$ cambia muy poco, solo a través de $R_E$.</p>
+      <p class="big">$$A_{cm}\approx\frac{R_C}{2R_E}$$</p>
+      <p class="soft" style="font-size:22px">Mientras más grande $R_E$, menos pasa el ruido común.</p></div>
+  </div>
+  <p class="frag big" style="text-align:center">$\text{CMRR}=\dfrac{A_d}{A_{cm}}$ · en dB: $20\log_{10}\text{CMRR}$</p>
+</section>
+
+<!-- 8 Ejemplo resuelto N7 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · el par de N7</div>
+  <h2>±12 V, $R_C=R_E=4.7$ kΩ: ¿cuánto rechaza?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $r_e=21.6$ Ω (lo calculamos antes)</p>
+      <p class="frag">2. $A_d=4700/(2\cdot21.6)=$ <b class="ok">108.7</b></p>
+      <p class="frag">3. $A_{cm}=4700/(2\cdot4700)=$ <b class="acc">0.50</b></p>
+      <p class="frag">4. CMRR $=108.7/0.50\approx$ <b class="dep">218 → 46.8 dB</b></p>
+    </div>
+    <div class="col card acc frag" style="flex:.9;justify-content:center">
+      <h3>Con el ECG del gancho</h3>
+      <p style="font-size:26px">1 mV diferencial → <b class="ok">109 mV</b></p>
+      <p style="font-size:26px">1 V común → <b class="acc">500 mV</b></p>
+      <p style="font-size:26px">El ruido sigue ganando: hace falta más CMRR.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Fuente de cola -->
+<section class="slide">
+  <div class="kicker">3.1 Mejorar el rechazo</div>
+  <h2>Una fuente de corriente en la cola dispara el CMRR</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:26px">
+        <tr><th>Cola (misma $I_T=2.4$ mA)</th><th>$A_{cm}$</th><th>CMRR</th></tr>
+        <tr><td>4.7 kΩ (N7)</td><td>0.50</td><td>46.8 dB</td></tr>
+        <tr class="frag"><td>47 kΩ</td><td>0.050</td><td>66.7 dB</td></tr>
+        <tr class="frag"><td>100 kΩ (espejo simple)</td><td>0.024</td><td>73.3 dB</td></tr>
+        <tr class="frag"><td>1 MΩ (fuente buena)</td><td>0.0023</td><td class="ok">93.3 dB</td></tr>
+      </table>
+    </div>
+    <div class="col card ind" style="flex:.8;justify-content:center">
+      <p style="font-size:26px">Una fuente de corriente (S5: el BJT en activa) se comporta como una resistencia <b>enorme</b> sin pedir un voltaje enorme.</p>
+      <p class="frag" style="font-size:26px">Así lo hace el LM358 por dentro: CMRR típico de <b class="ok">80 dB</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Zona lineal -->
+<section class="slide">
+  <div class="kicker">3.1 ¿Cuánta señal aguanta?</div>
+  <h2>El par es lineal solo para unos milivolts</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:26px">
+        <tr><th>$v_d$</th><th>Ganancia real / ideal</th></tr>
+        <tr><td>5 mV</td><td>99.7 %</td></tr><tr><td>10 mV</td><td>98.8 %</td></tr>
+        <tr><td>20 mV</td><td>95.3 %</td></tr><tr><td>50 mV</td><td class="acc">77.5 %</td></tr><tr><td>100 mV</td><td class="acc">49.8 %</td></tr>
+      </table>
+    </div>
+    <div class="col card dep" style="justify-content:center">
+      <p style="font-size:26px">Con más de ≈ 100 mV toda $I_T$ se va por un lado: el par <b>conmuta</b>.</p>
+      <p class="frag" style="font-size:26px">Por eso en N7 metemos ≈ <b class="dep">10 mV</b> con un atenuador.</p>
+      <p class="frag soft" style="font-size:23px">Y por eso un op-amp sin realimentación es un comparador.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Cuadernillo 3.1 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 3.1</div>
+  <h2>Lo que vas a resolver del par diferencial</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>$I_T$, $I_C$, $V_C$ y $r_e$ de un par</li>
+      <li>$A_d$, $A_{cm}$ y CMRR en veces y en dB</li>
+      <li>Salida con señal diferencial + ruido común</li>
+      <li>Qué cola hace falta para un CMRR dado</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué al par no le importa que los dos electrodos «floten» juntos a 1 V?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · puente D: realimentación negativa -->
+<!-- 12 Idea de realimentación -->
+<section class="slide">
+  <div class="kicker">Puente D · Realimentación negativa</div>
+  <h2>Medir la salida y corregir la entrada</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 720 400" width="720" height="400">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+      <g stroke="#9aa0b4" stroke-width="3" fill="none">
+        <path d="M30 150 H140" marker-end="url(#ar)"/><path d="M200 150 H300" marker-end="url(#ar)"/><path d="M460 150 H690" marker-end="url(#ar)"/>
+        <path d="M600 150 V310 H470" marker-end="url(#ar)"/><path d="M330 310 H170 V185" marker-end="url(#ar)"/></g>
+      <circle cx="170" cy="150" r="30" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/>
+      <text x="150" y="146" fill="#e9ebf2" font-size="24">+</text><text x="174" y="176" fill="#e9ebf2" font-size="24">−</text>
+      <rect x="300" y="100" width="160" height="100" rx="12" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="380" y="160" fill="#FFD166" font-size="30" text-anchor="middle">A</text>
+      <rect x="330" y="270" width="140" height="80" rx="12" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="400" y="320" fill="#06D6A0" font-size="30" text-anchor="middle">β</text>
+      <text x="30" y="130" fill="#4CC9F0" font-size="24">v_in</text><text x="630" y="130" fill="#FFD166" font-size="24">v_out</text>
+      <text x="210" y="130" fill="#e9ebf2" font-size="22">error</text><text x="190" y="380" fill="#06D6A0" font-size="22">β·v_out regresa restando</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>Como la regadera: tocas el agua y corriges la llave.</li>
+        <li class="frag">El amplificador solo ve el <b>error</b>: $v_{in}-\beta v_{out}$.</li>
+        <li class="frag">Si $A$ es enorme, el error se hace casi cero.</li>
+        <li class="frag">Entonces $v_{out}\approx v_{in}/\beta$: lo deciden las resistencias.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Demo realimentación -->
+<section class="slide">
+  <div class="kicker">Puente D · $A_f=\dfrac{A}{1+A\beta}$</div>
+  <h2>Muévelo: aunque $A$ cambie mil veces, $A_f$ casi no</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><canvas id="cv-fb" width="860" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$A$ <input id="fb-a" type="range" min="10" max="60" value="50"><b id="fb-av"></b></div>
+      <div class="ctrl">$\beta$ <input id="fb-b" type="range" min="0" max="5" value="2"><b id="fb-bv"></b></div>
+      <p style="font-size:26px">$A_f=$ <b id="fb-af" class="dep"></b></p>
+      <p style="font-size:26px">$1/\beta=$ <b id="fb-ib" class="ok"></b></p>
+      <p style="font-size:22px" class="soft" id="fb-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Ejemplo realimentación -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · puente D</div>
+  <h2>Un chip con $A$ incierta da una ganancia exacta</h2>
+  <p>Un op-amp tiene $A=100\,000$ (puede ser la mitad en otro chip). Se realimenta con $\beta=0.1$.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $A_f=\dfrac{100\,000}{1+10\,000}=$ <b class="dep">9.9990</b></p>
+      <p class="frag">2. Con $A=50\,000$: $A_f=$ <b class="dep">9.9980</b></p>
+      <p class="frag">3. $A$ cayó 50 %; $A_f$ cambió <b class="ok">0.01 %</b>.</p>
+    </div>
+    <div class="col card ok frag" style="flex:.8;justify-content:center">
+      <p style="font-size:27px">Se «gasta» ganancia para comprar <b>precisión</b>.</p>
+      <p style="font-size:27px">Con $\beta=1$: $A_f\approx1$ → el <b>seguidor</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 40 min · 3.2 fundamentos del amplificador operacional -->
+<!-- 15 Por dentro -->
+<section class="slide">
+  <div class="kicker">3.2 Fundamentos del amplificador operacional</div>
+  <h2>Un op-amp es un par diferencial con mucha ganancia detrás</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="25" text-anchor="middle" fill="#e9ebf2">
+      <text x="60" y="120" fill="#EF476F">v+</text><text x="60" y="220" fill="#4CC9F0">v−</text>
+      <path d="M90 112 H150 M90 212 H150" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/>
+      <g class="frag"><rect x="155" y="70" width="300" height="190" rx="18" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="305" y="150">Par diferencial</text><text x="305" y="190" font-size="20" fill="#9aa0b4">CMRR alto, fuente de cola</text></g>
+      <g class="frag"><path d="M460 165 H530" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><rect x="535" y="70" width="300" height="190" rx="18" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="685" y="150">Etapa de ganancia</text><text x="685" y="190" font-size="20" fill="#9aa0b4">EC + capacitor interno</text></g>
+      <g class="frag"><path d="M840 165 H910" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><rect x="915" y="70" width="300" height="190" rx="18" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1065" y="150">Salida push-pull</text><text x="1065" y="190" font-size="20" fill="#9aa0b4">R de salida baja</text></g>
+      <g class="frag"><path d="M1220 165 H1300" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/><text x="1350" y="172" fill="#FFD166">v_out</text>
+      <text x="710" y="310" fill="#B392F0" font-size="24">En total: A ≈ 100 000 (100 dB) en el LM358</text></g>
+    </g>
+  </svg>
+  <p class="frag big">$$v_{out}=A\,(v_+-v_-)$$ limitado entre $-V_{sat}$ y $+V_{sat}$.</p>
+</section>
+
+<!-- 16 Símbolo y pines -->
+<section class="slide">
+  <div class="kicker">3.2 Símbolo y pines</div>
+  <h2>El LM358 trae dos op-amps en 8 patas</h2>
+  <div class="row">
+    <div class="col"><svg id="sv-358" viewBox="0 0 640 470" width="640" height="470"></svg></div>
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>Pin 8 a <span class="acc">+12 V</span>, pin 4 a <span class="ind">−12 V</span>.</li>
+        <li class="frag">La tierra <b>no</b> entra al chip: es la referencia de las señales.</li>
+        <li class="frag">Sin alimentación no hay salida: los dibujos suelen omitirla.</li>
+        <li class="frag">Capacitor de 0.1 µF de cada pin de alimentación a tierra.</li>
+        <li class="frag">Muesca o punto = pin 1 (como el LM339 de S1).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Ideal vs real -->
+<section class="slide">
+  <div class="kicker">3.2 Modelo ideal</div>
+  <h2>El op-amp ideal y el LM358 de tu kit</h2>
+  <table style="font-size:27px">
+    <tr><th>Parámetro</th><th>Ideal</th><th>LM358 (típico)</th><th>Consecuencia</th></tr>
+    <tr class="frag"><td>Ganancia $A$</td><td>∞</td><td>100 000</td><td>$v_+\approx v_-$ con realimentación</td></tr>
+    <tr class="frag"><td>Resistencia de entrada</td><td>∞</td><td>MΩ (polarización ≈ 20 nA)</td><td>no carga al sensor</td></tr>
+    <tr class="frag"><td>Resistencia de salida</td><td>0</td><td>decenas de Ω (lazo abierto)</td><td>maneja cargas de kΩ</td></tr>
+    <tr class="frag"><td>Salida máxima</td><td>±12 V</td><td>≈ +10.5 / −11 V</td><td>se satura antes de la fuente</td></tr>
+    <tr class="frag"><td>CMRR</td><td>∞</td><td>80 dB</td><td>rechaza el ruido común</td></tr>
+  </table>
+  <p class="frag soft">La semana 9 medimos las diferencias (offset, slew rate, ancho de banda).</p>
+</section>
+
+<!-- 18 Lazo abierto -->
+<section class="slide">
+  <div class="kicker">3.2 Sin realimentación</div>
+  <h2>En lazo abierto, el op-amp es un comparador</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$A=100\,000$ y $V_{sat}=10.5$ V: la zona lineal mide</p>
+      <p class="frag big">$$\frac{10.5\text{ V}}{100\,000}\approx0.1\text{ mV}$$</p>
+      <p class="frag">Cualquier diferencia mayor lo <span class="acc">satura</span>:</p>
+      <p class="frag">$v_+>v_-$ → $+V_{sat}$ · $v_+&lt;v_-$ → $-V_{sat}$</p>
+    </div>
+    <div class="col card" style="flex:1.1">
+      <canvas id="cv-ol" width="640" height="400"></canvas>
+      <div class="ctrl">Zoom <input id="ol-z" type="range" min="0" max="4" value="0"><b id="ol-zv"></b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Reglas de oro -->
+<section class="slide">
+  <div class="kicker">3.2 Las reglas de oro</div>
+  <h2>Con realimentación negativa, dos reglas resuelven todo</h2>
+  <div class="row">
+    <div class="col card dep"><span class="tag dep">Regla 1</span>
+      <p class="big">$v_+=v_-$</p>
+      <p style="font-size:25px">La salida hace lo necesario para que la diferencia sea ≈ 0.</p>
+      <p class="soft" style="font-size:22px">Solo vale si hay realimentación negativa y la salida no está saturada.</p></div>
+    <div class="col card ind"><span class="tag ind">Regla 2</span>
+      <p class="big">$i_+=i_-=0$</p>
+      <p style="font-size:25px">No entra corriente a las entradas.</p>
+      <p class="soft" style="font-size:22px">Real: nanoamperes, despreciables frente a mA.</p></div>
+  </div>
+  <p class="frag big" style="text-align:center">Realimentación negativa = salida conectada a la entrada <span class="ind">−</span>.</p>
+</section>
+
+<!-- 20 Seguidor -->
+<section class="slide">
+  <div class="kicker">3.2 El primer circuito: seguidor</div>
+  <h2>La salida copia la entrada sin cargarla</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 620 400" width="620" height="400">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M40 250 H220"/><path d="M220 150 H170 V70 H480 V200"/><path d="M380 200 H560"/></g>
+      <path d="M220 110 V290 L380 200 Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/>
+      <text x="232" y="160" fill="#4CC9F0" font-size="30">−</text><text x="232" y="262" fill="#EF476F" font-size="30">+</text>
+      <text x="40" y="236" fill="#4CC9F0" font-size="26">v_in</text><text x="490" y="186" fill="#FFD166" font-size="26">v_out</text>
+      <circle cx="480" cy="200" r="7" fill="#FFD166"/>
+      <text x="180" y="360" fill="#9aa0b4" font-size="22">Regla 1: v_out = v₋ = v₊ = v_in</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>$\beta=1$: ganancia exactamente 1.</li>
+        <li class="frag">Regla 2: el sensor no entrega corriente.</li>
+        <li class="frag">La carga la alimenta la fuente del op-amp.</li>
+        <li class="frag">Se llama <span class="ok">búfer</span>; lo usaremos a fondo en S11.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 21 Demo lazo abierto vs seguidor -->
+<section class="slide">
+  <h2>Muévelo: el mismo chip, con y sin realimentación</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-cmp" width="960" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="bar3"><button class="btn sel" id="cmp-m">Seguidor</button></div>
+      <div class="ctrl">Amplitud <input id="cmp-a" type="range" min="1" max="120" value="20"><b id="cmp-av"></b></div>
+      <div class="ctrl">$V_{ref}$ <input id="cmp-r" type="range" min="-50" max="50" value="0"><b id="cmp-rv"></b></div>
+      <p style="font-size:22px" id="cmp-msg" class="soft"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Ejemplo resuelto comparador -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.2</div>
+  <h2>¿Qué sale en cada caso? LM358 con ±12 V</h2>
+  <div class="row">
+    <div class="col card ind"><h3>a) Comparador</h3>
+      <p style="font-size:25px">$v_+=2.001$ V, $v_-=2.000$ V</p>
+      <p class="frag" style="font-size:25px">$A(v_+-v_-)=100\,000\times1\text{ mV}=100$ V</p>
+      <p class="frag" style="font-size:25px">No cabe: <b class="dep">+10.5 V</b> (saturado)</p></div>
+    <div class="col card ok"><h3>b) Seguidor</h3>
+      <p style="font-size:25px">$v_{in}=5$ V, carga de 1 kΩ</p>
+      <p class="frag" style="font-size:25px">$v_{out}=$ <b class="dep">5 V</b> · $i_{carga}=5$ mA</p>
+      <p class="frag" style="font-size:25px">Error: $v_d=5/100\,000=$ <b class="dep">50 µV</b></p></div>
+    <div class="col card dep"><h3>c) Comparador con senoidal</h3>
+      <p style="font-size:25px">$v_+=2\sin\omega t$, $v_-=1$ V</p>
+      <p class="frag" style="font-size:25px">Alto cuando $\sin\omega t>0.5$</p>
+      <p class="frag" style="font-size:25px">Ciclo de trabajo: <b class="dep">33.3 %</b></p></div>
+  </div>
+</section>
+
+<!-- 23 Cuadernillo 3.2 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · puente D y 3.2</div>
+  <h2>Realimentación y reglas de oro</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>$A_f$ con distintos $A$ y $\beta$</li>
+      <li>¿Satura o no? Comparadores en lazo abierto</li>
+      <li>Ciclo de trabajo de un comparador</li>
+      <li>Seguidor: corriente que pide la carga</li></ul></div>
+    <div class="col card"><h3>Discusión</h3>
+      <p>¿Por qué el op-amp «obedece» a las resistencias cuando hay realimentación, y por qué deja de hacerlo al saturarse?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · ejercicios y cierre -->
+<!-- 24 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Par con ±15 V y $R_C=R_E=10$ kΩ: $I_T$, $I_C$ y $V_C$. <span class="reveal" data-a="1.43 mA; 0.715 mA; 7.85 V">ver</span></li>
+    <li>Del mismo par: $r_e$ y $A_d$ (un colector). <span class="reveal" data-a="36.4 Ω; 137.5">ver</span></li>
+    <li>$A=200\,000$ y $\beta=0.01$. ¿$A_f$? <span class="reveal" data-a="99.95 (≈ 1/β = 100)">ver</span></li>
+    <li>Lazo abierto: $v_+=1.000$ V, $v_-=1.002$ V. ¿Salida? <span class="reveal" data-a="−V_sat ≈ −11 V">ver</span></li>
+  </ol>
+</section>
+
+<!-- 25 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Cola ideal de 2 mA, $R_C=4.7$ kΩ, +12 V: $V_C$ y $A_d$. <span class="reveal" data-a="7.3 V; 90.4">ver</span></li>
+    <li>¿Qué CMRR en dB tiene un par con $A_d=200$ y $A_{cm}=0.02$? <span class="reveal" data-a="10 000 → 80 dB">ver</span></li>
+    <li>Seguidor con $v_{in}=3$ V y carga de 470 Ω: ¿corriente de salida? ¿La da el sensor? <span class="reveal" data-a="6.4 mA; no: la da la fuente del op-amp">ver</span></li>
+    <li>¿Con qué $\beta$ obtienes $A_f\approx11$? <span class="reveal" data-a="β = 1/11 ≈ 0.091">ver</span></li>
+  </ol>
+</section>
+
+<!-- 26 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">El par diferencial amplifica $v_1-v_2$: $A_d=R_C/2r_e$.</li>
+    <li class="frag">Lo común casi no pasa: $A_{cm}\approx R_C/2R_E$; CMRR = $A_d/A_{cm}$.</li>
+    <li class="frag">Realimentación negativa: $A_f\approx1/\beta$, sin importar $A$.</li>
+    <li class="frag">Con realimentación: $v_+=v_-$ e $i=0$. Sin ella: comparador.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> el op-amp real (offset, saturación, slew rate, CMRR) y el amplificador de diferencia. Trae 4 resistencias de 10 kΩ.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N7 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N7 (sub. P7)</div>
+  <h2>N7 · Del par diferencial al amplificador operacional</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Medir el punto de operación, $A_d$, $A_{cm}$ y CMRR de un par diferencial con dos 2N3904, y comprobar con un LM358 que $v_+=v_-$ con realimentación y que sin ella satura.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz + fuente dual ±12 V</td></tr>
+        <tr><td>0:15–0:35</td><td>Par diferencial en CD</td></tr>
+        <tr><td>0:35–1:00</td><td>Modo diferencial y modo común</td></tr>
+        <tr><td>1:00–1:25</td><td>LM358: seguidor y comparador</td></tr>
+        <tr><td>1:25–1:45</td><td>Hoja de datos + reto</td></tr>
+        <tr><td>1:45–2:00</td><td>Cierre: calculado / simulado / medido</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Fuente dual -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · fuente dual</div>
+  <h2>Dos canales en serie dan ±12 V con tierra en medio</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 440" width="640" height="440">
+      <rect x="40" y="40" width="240" height="150" rx="14" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="160" y="105" fill="#e9ebf2" font-size="26" text-anchor="middle">CH1 · 12 V</text>
+      <rect x="40" y="250" width="240" height="150" rx="14" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="160" y="315" fill="#e9ebf2" font-size="26" text-anchor="middle">CH2 · 12 V</text>
+      <circle cx="240" cy="150" r="12" fill="#EF476F"/><circle cx="90" cy="150" r="12" fill="#2a2e3d" stroke="#e9ebf2" stroke-width="2"/>
+      <circle cx="240" cy="360" r="12" fill="#EF476F"/><circle cx="90" cy="360" r="12" fill="#2a2e3d" stroke="#e9ebf2" stroke-width="2"/>
+      <text x="232" y="180" fill="#9aa0b4" font-size="18">+</text><text x="84" y="180" fill="#9aa0b4" font-size="18">−</text>
+      <text x="232" y="390" fill="#9aa0b4" font-size="18">+</text><text x="84" y="390" fill="#9aa0b4" font-size="18">−</text>
+      <path d="M90 150 C90 230 240 260 240 360" stroke="#06D6A0" stroke-width="5" fill="none"/>
+      <path d="M240 150 H330 V80 H600" stroke="#EF476F" stroke-width="4" fill="none"/><text x="470" y="70" fill="#EF476F" font-size="26">+12 V</text>
+      <path d="M165 250 V225 H600" stroke="#06D6A0" stroke-width="4" fill="none"/><text x="470" y="215" fill="#06D6A0" font-size="26">GND (común)</text>
+      <path d="M90 360 V420 H600" stroke="#4CC9F0" stroke-width="4" fill="none"/><text x="470" y="410" fill="#4CC9F0" font-size="26">−12 V</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>Une el <b>−</b> de CH1 con el <b>+</b> de CH2: ese punto es GND.</li>
+        <li class="frag">Límite de corriente: <b>50 mA</b> por canal (N7 pide ≈ 5 mA).</li>
+        <li class="frag">El GND del generador y del osciloscopio va a ese punto común.</li>
+        <li class="frag">Sin fuente dual: 12 V + divisor 10 k/10 k + seguidor = <span class="dep">tierra virtual de 6 V</span>.</li>
+        <li class="frag acc">Enciende la fuente al final, ya con todo revisado.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Pines -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · hojas de datos</div>
+  <h2>2N3904: E-B-C con la cara plana al frente</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 560 420" width="560" height="420">
+      <path d="M150 60 H410 V230 A130 60 0 0 1 150 230 Z" fill="#2a2e3d" stroke="#e9ebf2" stroke-width="3"/>
+      <text x="280" y="140" fill="#e9ebf2" font-size="30" text-anchor="middle">2N3904</text><text x="280" y="180" fill="#9aa0b4" font-size="20" text-anchor="middle">cara plana</text>
+      <g stroke="#9aa0b4" stroke-width="8"><path d="M200 280 V390"/><path d="M280 290 V390"/><path d="M360 280 V390"/></g>
+      <text x="200" y="415" fill="#06D6A0" font-size="26" text-anchor="middle">E</text><text x="280" y="415" fill="#FFD166" font-size="26" text-anchor="middle">B</text><text x="360" y="415" fill="#EF476F" font-size="26" text-anchor="middle">C</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>Usa dos transistores <b>del mismo lote</b>: el par necesita gemelos.</li>
+        <li class="frag">Comprueba cada uno con la prueba de diodo (S5): B-E y B-C ≈ 0.65 V.</li>
+        <li class="frag">El BC547 tiene otro orden (C-B-E): no los mezcles.</li>
+        <li class="frag">Potencia por transistor en N7: $7.05\text{ V}\times1.2\text{ mA}\approx$ <b class="ok">8.5 mW</b> (límite 625 mW).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Montaje 1 -->
+<section class="slide">
+  <div class="kicker">Montaje 1 · 0:15–0:35</div>
+  <h2>Par diferencial en CD: las dos mitades deben ser iguales</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:25px;line-height:1.55;padding-left:34px">
+        <li>Arma el par como en la diapositiva 4: $R_C=4.7$ kΩ ×2, cola 4.7 kΩ.</li>
+        <li>Ambas bases a GND (con un cable).</li>
+        <li>Enciende y mide $V_E$, $V_{C1}$, $V_{C2}$ y $V_{R_E}$.</li>
+        <li>Calcula $I_T=V_{R_E}/R_E$ e $I_{C}=(12-V_C)/R_C$.</li>
+        <li>Si $V_{C1}$ y $V_{C2}$ difieren más de 0.5 V, cambia un transistor.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.8;justify-content:center">
+      <h3>Esperado</h3>
+      <table style="font-size:24px">
+        <tr><td>$V_E$</td><td>≈ −0.65 V</td></tr><tr><td>$I_T$</td><td>2.40 mA</td></tr>
+        <tr><td>$I_{C1}=I_{C2}$</td><td>1.20 mA</td></tr><tr><td>$V_{C1}=V_{C2}$</td><td>6.35 V</td></tr>
+        <tr><td>$P$ de la cola</td><td>27 mW (¼ W sobra)</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Montaje 2 -->
+<section class="slide">
+  <div class="kicker">Montaje 2 · 0:35–1:00</div>
+  <h2>10 mV diferenciales contra 1 V en modo común</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Diferencial</span>
+      <ol style="font-size:23px;line-height:1.5;padding-left:30px">
+        <li>Generador: senoidal 1 kHz, 1 V<sub>p</sub>.</li>
+        <li>Atenuador 10 kΩ / 100 Ω: base 1 recibe <b>9.9 mV<sub>p</sub></b>.</li>
+        <li>Base 2 a GND.</li>
+        <li>CH1 en el generador, CH2 en $C_2$ (acople CA).</li>
+      </ol>
+      <p style="font-size:23px">Esperado: $v_{C2}\approx$ <b class="ok">1.08 V<sub>p</sub></b> en fase; $v_{C1}$ igual e invertida.</p></div>
+    <div class="col card acc"><span class="tag acc">Modo común</span>
+      <ol style="font-size:23px;line-height:1.5;padding-left:30px">
+        <li>Quita el atenuador.</li>
+        <li>Une las dos bases y llévalas al generador (1 V<sub>p</sub>).</li>
+        <li>CH2 en $C_2$ (acople CA, 0.2 V/div).</li>
+      </ol>
+      <p style="font-size:23px">Esperado: $v_{C2}\approx$ <b class="acc">0.50 V<sub>p</sub></b>.</p>
+      <p style="font-size:23px">CMRR $\approx$ 109 / 0.50 ≈ <b class="dep">46.8 dB</b></p></div>
+  </div>
+</section>
+
+<!-- L6 Montaje 3 -->
+<section class="slide">
+  <div class="kicker">Montaje 3 · 1:00–1:25</div>
+  <h2>LM358: la misma pieza obedece o se satura</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:25px;line-height:1.55;padding-left:34px">
+        <li>Pin 8 a +12 V, pin 4 a −12 V, 0.1 µF en cada uno.</li>
+        <li><b>Seguidor</b> (op-amp A): pin 1 con pin 2; senoidal 1 V<sub>p</sub>, 100 Hz al pin 3.</li>
+        <li>Mide $v_{out}$ y $v_+-v_-$ con el multímetro en CD con $v_{in}=2$ V de CD.</li>
+        <li><b>Comparador</b> (op-amp B): triangular 2 V<sub>p</sub> al pin 5; pin 6 a un potenciómetro de 10 kΩ entre +12 V y GND.</li>
+        <li>Mueve $V_{ref}$ de 0 a 2 V y observa el ciclo de trabajo.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.75;justify-content:center">
+      <h3>Esperado</h3>
+      <table style="font-size:23px">
+        <tr><td>Seguidor</td><td>$v_{out}=v_{in}$; $v_d$ de pocos mV (offset, S9)</td></tr>
+        <tr><td>Comparador</td><td>cuadrada de ≈ +10.5 a −11 V</td></tr>
+        <tr><td>$V_{ref}=1$ V</td><td>alto el 25 % (triangular)</td></tr>
+        <tr><td>Potenciómetro</td><td>1.2 mA · 14 mW</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados</div>
+  <h2>Tabla de N7: calculado, simulado y medido</h2>
+  <table style="font-size:25px">
+    <tr><th>Magnitud</th><th>Calculado</th><th>Simulado (Falstad)</th><th>Medido</th></tr>
+    <tr><td>$I_T$ / $I_C$</td><td>2.40 / 1.20 mA</td><td>≈ 2.42 / 1.21 mA</td><td></td></tr>
+    <tr><td>$V_{C1}$, $V_{C2}$</td><td>6.35 V</td><td>≈ 6.3 V</td><td></td></tr>
+    <tr><td>$A_d$ (un colector)</td><td>108.7</td><td></td><td></td></tr>
+    <tr><td>$A_{cm}$</td><td>0.50</td><td></td><td></td></tr>
+    <tr><td>CMRR</td><td>218 · 46.8 dB</td><td></td><td></td></tr>
+    <tr><td>LM358 $\pm V_{sat}$</td><td>+10.5 / −11 V</td><td>+10.5 / −11 V</td><td></td></tr>
+  </table>
+  <p class="frag soft" style="font-size:24px">Diferencia aceptable: ±10 %. El 2N3904 real tiene $V_{BE}\approx0.65$ V y β entre 100 y 300.</p>
+</section>
+
+<!-- L8 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación previa (casa) · enlace en el reporte</div>
+  <h2>Ábrelo en Falstad antes de llegar al laboratorio</h2>
+  <div class="row">
+    <div class="col">
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%205.0E-6%2010%2050%205.0%2050%0At%20144%20208%20176%20208%200%201%200%200%20150%0At%20368%20208%20304%20208%200%201%200%200%20150%0Aw%20176%20224%20176%20256%200%0Aw%20304%20224%20304%20256%200%0Aw%20176%20256%20240%20256%200%0Aw%20240%20256%20304%20256%200%0Ar%20240%20256%20240%20336%200%204700%0AR%20240%20336%20240%20384%200%200%2040%20-12%200%200%200.5%0Ar%20176%20192%20176%20112%200%204700%0Ar%20304%20192%20304%20112%200%204700%0Aw%20176%20112%20240%20112%200%0Aw%20240%20112%20304%20112%200%0AR%20240%20112%20240%2064%200%200%2040%2012%200%200%200.5%0Av%2032%20288%2032%20208%200%201%201000%201%200%200%200.5%0Ag%2032%20288%2032%20320%200%0Ar%2032%20208%20112%20208%200%2010000%0Aw%20112%20208%20144%20208%200%0Ar%20112%20208%20112%20288%200%20100%0Ag%20112%20288%20112%20320%200%0Aw%20368%20208%20400%20208%200%0Ag%20400%20208%20400%20240%200%0AO%20176%20192%20112%20144%200%0AO%20304%20192%20400%20144%200%0Ax%20120%20136%20170%20142%200%2020%20vC1%0Ax%20360%20136%20410%20142%200%2020%20vC2%0Ao%2021%2064%200%202%202%209.765625E-5%200%0Ao%2022%2064%200%202%202%209.765625E-5%201" target="_blank"><b>N7-a</b> · Par diferencial con señal diferencial (atenuador 10 k/100)</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%205.0E-6%2010%2050%205.0%2050%0At%20144%20208%20176%20208%200%201%200%200%20150%0At%20368%20208%20304%20208%200%201%200%200%20150%0Aw%20176%20224%20176%20256%200%0Aw%20304%20224%20304%20256%200%0Aw%20176%20256%20240%20256%200%0Aw%20240%20256%20304%20256%200%0Ar%20240%20256%20240%20336%200%204700%0AR%20240%20336%20240%20384%200%200%2040%20-12%200%200%200.5%0Ar%20176%20192%20176%20112%200%204700%0Ar%20304%20192%20304%20112%200%204700%0Aw%20176%20112%20240%20112%200%0Aw%20240%20112%20304%20112%200%0AR%20240%20112%20240%2064%200%200%2040%2012%200%200%200.5%0Av%2032%20288%2032%20208%200%201%201000%201%200%200%200.5%0Ag%2032%20288%2032%20320%200%0Aw%2032%20208%20112%20208%200%0Aw%20112%20208%20144%20208%200%0Aw%20368%20208%20368%20420%200%0Aw%20368%20420%2064%20420%200%0AO%20176%20192%20112%20144%200%0AO%20304%20192%20400%20144%200%0Ax%20120%20136%20170%20142%200%2020%20vC1%0Ax%20360%20136%20410%20142%200%2020%20vC2%0Aw%2064%20420%2064%20208%200%0Aw%2032%20208%2064%20208%200%0Ao%2019%2064%200%202%201%209.765625E-5%200%0Ao%2020%2064%200%202%201%209.765625E-5%201" target="_blank"><b>N7-b</b> · El mismo par en modo común (bases unidas)</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%205.0E-6%2010%2050%205.0%2050%0Aa%20240%20128%20368%20128%208%2010.5%20-11%201000000%200%200%20100000%0Av%2096%20208%2096%20144%200%201%20100%201%200%200%200.5%0Ag%2096%20208%2096%20240%200%0Aw%2096%20144%20240%20144%200%0Aw%20240%20112%20240%2064%200%0Aw%20240%2064%20368%2064%200%0Aw%20368%2064%20368%20128%200%0Ar%20368%20128%20368%20208%200%2010000%0Ag%20368%20208%20368%20240%200%0AO%20368%20128%20432%20128%200%0Aa%20240%20352%20368%20352%209%2010.5%20-11%201000000%200%200%20100000%0Av%2096%20432%2096%20336%200%203%20100%202%200%200%200.5%0Ag%2096%20432%2096%20464%200%0Aw%2096%20336%20240%20336%200%0AR%20240%20368%20160%20368%200%200%2040%201%200%200%200.5%0Ar%20368%20352%20368%20432%200%2010000%0Ag%20368%20432%20368%20464%200%0AO%20368%20352%20432%20352%200%0Ax%20400%20100%20520%20106%200%2020%20seguidor%0Ax%20400%20324%20540%20330%200%2020%20comparador%0Ao%209%2064%200%202%202%209.765625E-5%200%0Ao%2017%2064%200%202%2016%209.765625E-5%201" target="_blank"><b>N7-c</b> · LM358: seguidor y comparador ($\pm V_{sat}$ = +10.5/−11 V)</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?startCircuit=trans-diffamp-cursrc.txt" target="_blank"><b>Ejemplo de Falstad</b> · Par con fuente de corriente en la cola</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/gdkft6FpGBz/editel" target="_blank"><b>Tinkercad</b> · Op-amp en protoboard (base: agrega la señal y arma el seguidor)</a>
+    </div>
+    <div class="col card ind" style="flex:.6;justify-content:center">
+      <ul style="font-size:23px">
+        <li>Clic derecho en un colector → «Ver en osciloscopio».</li>
+        <li>Cambia una $R_C$ a 5.1 kΩ: ¿qué le pasa a $A_{cm}$?</li>
+        <li>Exporta: Archivo → Exportar como enlace.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L9 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, hora extendida, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:22px">
+      <li>Olvidar −12 V en el pin 4: la salida no baja de 0</li><li>Tierras del generador y osciloscopio sueltas</li><li>Meter 1 V directo a una base en modo diferencial: satura</li><li>Transistores de lotes distintos</li></ul></div>
+    <div class="col card ind"><h3>Hora extendida</h3><ul style="font-size:22px">
+      <li>Hoja de datos del LM358: localiza el par diferencial (PNP) y su fuente de cola</li><li>Compara tu CMRR (≈ 47 dB) con el del chip (≈ 80 dB)</li></ul></div>
+    <div class="col card dep"><h3>Reto y entrega</h3><ul style="font-size:22px">
+      <li>Reto: con cola resistiva, CMRR $=(V_{EE}-0.7)/2V_T$. ¿Qué $V_{EE}$ da 60 dB? ¿Es práctico?</li>
+      <li>Entrega: tabla de N7, capturas de CH1/CH2 y enlaces de Falstad</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+
+// --- Par diferencial animado
+(function(){
+  const cv=$('cv-dp'),g=cv.getContext('2d'),W=cv.width,H=cv.height,ct=$('cv-dpt'),h=ct.getContext('2d');
+  const VT=0.026,RC=4700,RE=4700;let ph1=0,ph2=0,ic1=0,ic2=0;
+  // trayectorias: de +Vcc por RC hasta el nodo de emisores y a la cola
+  const L1=[[200,40],[200,250],[350,250],[350,520]],L2=[[500,40],[500,250],[350,250],[350,520]];
+  function len(P){let s=0;for(let k=1;k<P.length;k++)s+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);return s;}
+  function at(P,s){for(let k=1;k<P.length;k++){const l=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);if(s<=l)return[P[k-1][0]+(P[k][0]-P[k-1][0])*s/l,P[k-1][1]+(P[k][1]-P[k-1][1])*s/l];s-=l;}return P[P.length-1];}
+  const T1=len(L1),T2=len(L2);
+  function calc(){const vd=$('dp-d').value/1000,vc=$('dp-c').value/10;
+    const IT=Math.max(0,(vc-0.7+12)/RE);ic1=IT/(1+Math.exp(-vd/VT));ic2=IT-ic1;
+    $('dp-dv').textContent=(vd*1000).toFixed(0)+' mV';$('dp-cv').textContent=vc.toFixed(1)+' V';
+    const v1=12-ic1*RC,v2=12-ic2*RC;
+    $('dp-msg').innerHTML=`I<sub>T</sub> = ${(IT*1e3).toFixed(2)} mA · I<sub>C1</sub> = <span class="acc">${(ic1*1e3).toFixed(2)}</span> · I<sub>C2</sub> = <span class="ind">${(ic2*1e3).toFixed(2)}</span> mA<br>V<sub>C1</sub> = ${v1.toFixed(2)} V · V<sub>C2</sub> = ${v2.toFixed(2)} V · `+(Math.abs(vd)>0.1?'<span class="dep">conmutado: toda I<sub>T</sub> por un lado</span>':Math.abs(vd)<0.02?'<span class="ok">zona lineal</span>':'<span class="dep">empieza a recortar</span>');
+    return {vd,vc,IT,v1,v2};}
+  function frame(){
+    const s=calc();
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.soft;g.lineWidth=4;g.beginPath();g.moveTo(200,40);g.lineTo(500,40);g.moveTo(200,40);g.lineTo(200,250);g.moveTo(500,40);g.lineTo(500,250);g.moveTo(200,250);g.lineTo(500,250);g.moveTo(350,250);g.lineTo(350,520);g.stroke();
+    const box=(x,y,c,t)=>{g.fillStyle=C.panel;g.strokeStyle=c;g.lineWidth=3;g.fillRect(x-18,y,36,80);g.strokeRect(x-18,y,36,80);g.fillStyle=c;g.font='20px Inter,sans-serif';g.fillText(t,x+26,y+48);};
+    box(200,60,C.txt,'R_C');box(500,60,C.txt,'R_C');box(350,380,C.vio,'R_E');
+    g.fillStyle=C.panel;g.strokeStyle=C.txt;[[200,'Q1'],[500,'Q2']].forEach(([x,t])=>{g.beginPath();g.arc(x,200,34,0,7);g.fill();g.stroke();g.fillStyle=C.soft;g.fillText(t,x-(x<300?80:-44),206);g.fillStyle=C.panel;});
+    g.fillStyle=C.acc;g.font='22px Inter,sans-serif';g.fillText('v₁',40,206);g.fillStyle=C.ind;g.fillText('v₂',630,206);
+    g.strokeStyle=C.acc;g.lineWidth=3;g.beginPath();g.moveTo(70,200);g.lineTo(166,200);g.stroke();g.strokeStyle=C.ind;g.beginPath();g.moveTo(620,200);g.lineTo(534,200);g.stroke();
+    g.fillStyle=C.soft;g.font='20px Inter,sans-serif';g.fillText('+12 V',325,30);g.fillText('−12 V',325,550);
+    g.fillStyle=C.dep;g.fillText('V_C1 = '+s.v1.toFixed(2)+' V',20,158);g.fillText('V_C2 = '+s.v2.toFixed(2)+' V',545,158);
+    ph1+=ic1*900;ph2+=ic2*900;
+    for(let k=0;k<12;k++){let [x,y]=at(L1,(ph1+k*T1/12)%T1);g.fillStyle=C.acc;g.beginPath();g.arc(x,y,6,0,7);g.fill();
+      [x,y]=at(L2,(ph2+k*T2/12)%T2);g.fillStyle=C.ind;g.beginPath();g.arc(x,y,6,0,7);g.fill();}
+    // curva de transferencia
+    const w=ct.width,hh=ct.height,X=v=>50+(v+0.15)/0.3*(w-70),Y=i=>hh-40-i/0.0026*(hh-70);
+    h.fillStyle=C.panel;h.fillRect(0,0,w,hh);h.strokeStyle=C.soft;h.lineWidth=2;h.beginPath();h.moveTo(X(-0.15),Y(0));h.lineTo(X(0.15),Y(0));h.moveTo(X(0),Y(0));h.lineTo(X(0),15);h.stroke();
+    h.fillStyle=C.ok+'22';h.fillRect(X(-0.02),15,X(0.02)-X(-0.02),Y(0)-15);
+    h.font='17px Inter,sans-serif';h.fillStyle=C.soft;[-100,-50,50,100].forEach(m=>h.fillText(m,X(m/1000)-14,Y(0)+22));h.fillText('v_d (mV)',w-90,Y(0)-8);
+    [[C.acc,1],[C.ind,-1]].forEach(([c,sg])=>{h.strokeStyle=c;h.lineWidth=3;h.beginPath();for(let p=0;p<=300;p++){const v=-0.15+p/300*0.3,i=s.IT/(1+Math.exp(-sg*v/VT));p?h.lineTo(X(v),Y(i)):h.moveTo(X(v),Y(i));}h.stroke();});
+    h.fillStyle=C.acc;h.fillText('I_C1',X(0.1),Y(s.IT)-8);h.fillStyle=C.ind;h.fillText('I_C2',X(-0.14),Y(s.IT)-8);
+    h.fillStyle=C.txt;[ic1,ic2].forEach(i=>{h.beginPath();h.arc(X(s.vd),Y(i),7,0,7);h.fill();});
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// --- Realimentación
+(function(){
+  const cv=$('cv-fb'),g=cv.getContext('2d'),W=cv.width,H=cv.height,BS=[1,0.5,0.1,0.05,0.01,0.001];
+  function draw(){
+    const A=10**($('fb-a').value/10),b=BS[$('fb-b').value],Af=A/(1+A*b);
+    $('fb-av').textContent=A>=1e4?(A/1000).toFixed(0)+' k':A.toFixed(0);$('fb-bv').textContent=b;
+    $('fb-af').textContent=Af.toPrecision(5);$('fb-ib').textContent=(1/b).toPrecision(4);
+    const err=(1/b-Af)/(1/b)*100;$('fb-msg').textContent='Error respecto a 1/β: '+err.toFixed(err<0.1?3:1)+' %';
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const m=80,X=l=>m+(l-1)/5*(W-m-30),Y=l=>H-60-(l+0)/4*(H-100);
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(m,Y(0));g.lineTo(W-30,Y(0));g.moveTo(m,Y(0));g.lineTo(m,20);g.stroke();
+    g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let l=1;l<=6;l++)g.fillText('10'+['⁰','¹','²','³','⁴','⁵','⁶'][l],X(l)-14,Y(0)+26);for(let l=0;l<=3;l++)g.fillText('10'+['⁰','¹','²','³'][l],m-52,Y(l)+6);
+    g.fillText('A (lazo abierto)',W-180,Y(0)-10);g.fillText('A_f',m+8,30);
+    g.strokeStyle=C.ok;g.setLineDash([8,8]);g.beginPath();g.moveTo(m,Y(Math.log10(1/b)));g.lineTo(W-30,Y(Math.log10(1/b)));g.stroke();g.setLineDash([]);
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();for(let p=0;p<=400;p++){const l=1+p/400*5,a=10**l,af=a/(1+a*b);const y=Y(Math.log10(af));p?g.lineTo(X(l),y):g.moveTo(X(l),y);}g.stroke();
+    g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.moveTo(X(1),Y(0));g.lineTo(X(4),Y(3));g.stroke();
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(Math.log10(A)),Y(Math.log10(Af)),9,0,7);g.fill();
+    g.fillStyle=C.ok;g.fillText('1/β',W-70,Y(Math.log10(1/b))-10);g.fillStyle=C.soft;g.fillText('sin realimentación: A_f = A',X(1.2),Y(2.2));
+  }
+  ['fb-a','fb-b'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Pinout LM358
+(function(){
+  const pins=['OUT A','IN A−','IN A+','V− (−12 V)','IN B+','IN B−','OUT B','V+ (+12 V)'];
+  const sv=$('sv-358'),x0=230,y0=40,w=180,h=390,dy=h/4;let t=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="12" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/><path d="M${x0+w/2-26} ${y0} a26 26 0 0 0 52 0" fill="#14161f" stroke="#B392F0" stroke-width="3"/><text x="${x0+w/2}" y="${y0+h/2}" fill="#B392F0" font-size="28" text-anchor="middle">LM358</text>`;
+  const col=p=>p.startsWith('V+')?'#EF476F':p.startsWith('V−')?'#4CC9F0':p.startsWith('OUT')?'#FFD166':'#e9ebf2';
+  for(let k=0;k<4;k++){const y=y0+dy*(k+.5),pl=pins[k],pr=pins[7-k];
+    t+=`<rect x="${x0-34}" y="${y-12}" width="34" height="24" fill="#9aa0b4"/><text x="${x0+12}" y="${y+8}" font-size="20" fill="#9aa0b4">${k+1}</text><text x="${x0-44}" y="${y+8}" font-size="22" fill="${col(pl)}" text-anchor="end">${pl}</text>`;
+    t+=`<rect x="${x0+w}" y="${y-12}" width="34" height="24" fill="#9aa0b4"/><text x="${x0+w-12}" y="${y+8}" font-size="20" fill="#9aa0b4" text-anchor="end">${8-k}</text><text x="${x0+w+44}" y="${y+8}" font-size="22" fill="${col(pr)}">${pr}</text>`;}
+  sv.innerHTML=t;
+})();
+
+// --- Lazo abierto: curva de transferencia con zoom
+(function(){
+  const cv=$('cv-ol'),g=cv.getContext('2d'),W=cv.width,H=cv.height,A=1e5,ZS=[5,0.5,0.05,0.0005,0.0002];
+  function draw(){
+    const z=ZS[$('ol-z').value];$('ol-zv').textContent='±'+(z>=0.05?z+' V':(z*1000).toFixed(1)+' mV');
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const X=v=>40+(v+z)/(2*z)*(W-60),Y=v=>H/2-v/12*(H/2-30);
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(40,H/2);g.lineTo(W-20,H/2);g.moveTo(X(0),20);g.lineTo(X(0),H-20);g.stroke();
+    g.strokeStyle=C.line;[10.5,-11].forEach(v=>{g.beginPath();g.moveTo(40,Y(v));g.lineTo(W-20,Y(v));g.stroke();});
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();for(let p=0;p<=600;p++){const v=-z+p/600*2*z,o=Math.max(-11,Math.min(10.5,A*v));p?g.lineTo(X(v),Y(o)):g.moveTo(X(v),Y(o));}g.stroke();
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText('v₊ − v₋',W-90,H/2-10);g.fillText('+10.5 V',X(0)+8,Y(10.5)-8);g.fillText('−11 V',X(0)+8,Y(-11)+22);
+    g.fillText((-z>=-0.05?(-z*1000).toFixed(1)+' mV':-z+' V'),40,H/2+24);
+  }
+  $('ol-z').addEventListener('input',draw);draw();
+})();
+
+// --- Seguidor vs comparador
+(function(){
+  const cv=$('cv-cmp'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let fol=true,t=0;
+  $('cmp-m').onclick=()=>{fol=!fol;$('cmp-m').classList.toggle('sel',fol);$('cmp-m').textContent=fol?'Seguidor':'Lazo abierto';};
+  function frame(){
+    t+=0.01;const a=$('cmp-a').value/10,r=$('cmp-r').value/10;
+    $('cmp-av').textContent=a.toFixed(1)+' Vp';$('cmp-rv').textContent=r.toFixed(1)+' V';
+    const out=v=>fol?Math.max(-11,Math.min(10.5,v)):(v>r?10.5:-11);
+    let hi=0;for(let p=0;p<1000;p++){if(a*Math.sin(2*Math.PI*p/1000)>r)hi++;}
+    $('cmp-msg').innerHTML=fol?(a>10.5?'<span class="acc">La entrada supera la salida máxima: recorta</span>':'v<sub>out</sub> = v<sub>in</sub>: V<sub>ref</sub> no se usa'):`v<sub>−</sub> = V<sub>ref</sub>. Alto el <b class="dep">${(hi/10).toFixed(1)} %</b> del tiempo`;
+    g.fillStyle='#0d1a14';g.fillRect(0,0,W,H);
+    const mx=30,my=20,gw=W-60,gh=H-70;g.strokeStyle='#1f3b2e';g.lineWidth=1;
+    for(let k=0;k<=10;k++){g.beginPath();g.moveTo(mx+k*gw/10,my);g.lineTo(mx+k*gw/10,my+gh);g.stroke();}
+    for(let k=0;k<=8;k++){g.beginPath();g.moveTo(mx,my+k*gh/8);g.lineTo(mx+gw,my+k*gh/8);g.stroke();}
+    const Y=v=>my+gh/2-v/5*gh/8;
+    if(!fol){g.strokeStyle='#B392F0';g.setLineDash([8,8]);g.lineWidth=2;g.beginPath();g.moveTo(mx,Y(r));g.lineTo(mx+gw,Y(r));g.stroke();g.setLineDash([]);}
+    [[v=>v,'#FFE066',3],[out,'#4CC9F0',3]].forEach(([f,c,lw])=>{g.strokeStyle=c;g.lineWidth=lw;g.beginPath();for(let p=0;p<=600;p++){const ph=p/600*4*Math.PI-t*3,y=f(a*Math.sin(ph));p?g.lineTo(mx+p/600*gw,Y(y)):g.moveTo(mx,Y(y));}g.stroke();});
+    g.font='18px Inter,sans-serif';g.fillStyle='#FFE066';g.fillText('CH1 v_in 5 V/div',mx+6,my+gh+28);g.fillStyle='#4CC9F0';g.fillText('CH2 v_out 5 V/div',mx+260,my+gh+28);
+    if(!fol){g.fillStyle='#B392F0';g.fillText('V_ref',mx+gw-70,Y(r)-8);}
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>

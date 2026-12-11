@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 18 · Modelos con ecuaciones diferenciales</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+ol.ex li{padding:6px 0}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+table.nm td{font-variant-numeric:tabular-nums}
+.rule{font-size:34px;text-align:center}
+.step{display:inline-block;min-width:34px;height:34px;border-radius:50%;background:#2a2e3d;color:#FFD166;text-align:center;font-weight:800;line-height:34px;margin-right:10px;font-size:22px}
+pre.code{font:500 19px/1.5 "JetBrains Mono",monospace;background:#14161f;border:2px solid #2a2e3d;border-radius:14px;padding:16px 20px;margin:0;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}pre.code .n{color:#FFD166}
+.pc{font-size:.62em;font-weight:600;color:var(--vio);border:1.5px dashed var(--vio);border-radius:8px;padding:1px 8px;white-space:nowrap;vertical-align:middle}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 18">
+<div id="stage">
+
+<!-- tiempo: 10 min · Bloque 1: inicio y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 18 · Unidad 4</div>
+  <h1>Modelos que se escriben<br>como <span class="ok">ecuaciones</span></h1>
+  <div class="line"></div>
+  <h3>Radiactividad · Enfriamiento · Cinética de orden 0, 1 y 2 · Bolo e infusión · Oscilador · Ecuación característica</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Decaimiento y enfriamiento</li><li>Cinética de orden 0, 1 y 2</li><li>Farmacocinética: bolo e infusión</li><li>Oscilador y segundo orden</li><li>Jigsaw de modelos · KWL</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N14</b> Modelo compartimental</li><li>Ajuste a los datos</li><li>Bolo contra infusión</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C16</b> Modelos con EDO</li><li><b>Entrega E4</b>: cierra el expediente</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Repaso -->
+<section class="slide">
+  <h2>Repaso de la semana 17 <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol class="ex">
+    <li>Resuelve $y'=-0.5y$, $y(0)=4$. <span class="reveal" data-a="y = 4e^(−0.5t)">ver</span></li>
+    <li>Orden de $y''+y=0$. <span class="reveal" data-a="2">ver</span></li>
+    <li>Euler: $y'=2y$, $y(0)=1$, $h=0.1$: $y(0.1)$ <span class="reveal" data-a="1.2 (exacta 1.221)">ver</span></li>
+    <li>Equilibrio de $T'=-0.1(T-20)$. <span class="reveal" data-a="T = 20">ver</span></li>
+  </ol>
+</section>
+
+<!-- 4 Gancho -->
+<section class="slide">
+  <div class="kicker">Pregunta de hoy · expediente E4</div>
+  <h2>¿Qué es mejor: una taza o un goteo constante de cafeína?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Bolo: sube de golpe y baja.</li>
+        <li class="frag">Infusión: entra a ritmo fijo $R$ y sale a $kC$.</li>
+        <li class="frag">$\dfrac{dC}{dt}=R-kC$: una separable más.</li>
+        <li class="frag dep">Hoy: una sola idea, muchos modelos.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-hook" width="620" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · Bloque 2: decaimiento radiactivo y enfriamiento (4.4) -->
+<!-- 5 Radiactividad -->
+<section class="slide">
+  <div class="kicker">4.4 Decaimiento radiactivo</div>
+  <h2>Cada núcleo tiene la misma probabilidad de decaer: $N'=-\lambda N$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">$N(t)=N_0e^{-\lambda t}$, $\lambda=\dfrac{\ln2}{t_{1/2}}$</p>
+      <p class="mini frag"><b>Tecnecio-99m</b> (imagen médica): $t_{1/2}=6$ h.</p>
+      <p class="mini frag">Dosis de 20 mCi: tras 24 h = 4 vidas medias → $20/2^4=$ <span class="dep">1.25 mCi</span></p>
+    </div>
+    <div class="col card">
+      <p class="mini"><b>Carbono-14</b>: $t_{1/2}=5730$ años.</p>
+      <p class="mini frag">Un hueso conserva 30 % del C-14:</p>
+      <p class="mini frag">$t=\dfrac{\ln0.3}{-\lambda}=$ <span class="dep">≈ 9950 años</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Newton -->
+<section class="slide">
+  <div class="kicker">4.4 Ley de enfriamiento de Newton</div>
+  <h2>La diferencia de temperatura decae como un fármaco</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p class="rule">$T(t)=T_a+(T_0-T_a)\,e^{-kt}$</p>
+      <p class="mini">Resuelta la semana 17 por separación.</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Autoclave a 121 °C, cuarto a 25 °C, $k=0.05$ min⁻¹.</li>
+        <li class="frag">¿Cuándo baja a 40 °C? $e^{-0.05t}=\dfrac{15}{96}$</li>
+        <li class="frag">$t=\dfrac{\ln(96/15)}{0.05}\approx$ <span class="dep">37.1 min</span></li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · Bloque 3: cinética de orden 0, 1 y 2 (4.4) -->
+<!-- 7 Órdenes -->
+<section class="slide">
+  <div class="kicker">4.4 Cinética química</div>
+  <h2>El orden de reacción decide la forma de la EDO</h2>
+  <table>
+    <tr><th>Orden</th><th>EDO</th><th>Solución</th><th>$t_{1/2}$</th></tr>
+    <tr class="frag"><td class="ind">0</td><td>$\dfrac{d[A]}{dt}=-k$</td><td>$[A]=[A]_0-kt$</td><td>$\dfrac{[A]_0}{2k}$</td></tr>
+    <tr class="frag"><td class="ok">1</td><td>$\dfrac{d[A]}{dt}=-k[A]$</td><td>$[A]=[A]_0e^{-kt}$</td><td>$\dfrac{\ln2}{k}$</td></tr>
+    <tr class="frag"><td class="vio">2</td><td>$\dfrac{d[A]}{dt}=-k[A]^2$</td><td>$\dfrac1{[A]}=\dfrac1{[A]_0}+kt$</td><td>$\dfrac{1}{k[A]_0}$</td></tr>
+  </table>
+  <p class="frag mini soft">Solo en orden 1 la vida media no depende de cuánto había al inicio.</p>
+</section>
+
+<!-- 8 Orden 2 resuelto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · orden 2 por separación</div>
+  <h2>$\dfrac{d[A]}{dt}=-k[A]^2$ se separa igual que las demás</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$[A]^{-2}d[A]=-k\,dt$</p>
+      <p class="mini frag"><span class="step">2</span>$-[A]^{-1}=-kt+K$</p>
+      <p class="mini frag"><span class="step">3</span>$t=0$: $K=-1/[A]_0$ → $\dfrac1{[A]}=\dfrac1{[A]_0}+kt$</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Gráfica de $1/[A]$ contra $t$: <b>recta</b> de pendiente $k$.</li>
+        <li class="frag">Orden 1: la recta es $\ln[A]$ contra $t$.</li>
+        <li class="frag">Orden 0: la recta es $[A]$ contra $t$.</li>
+        <li class="frag dep">Así se averigua el orden con datos.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Demo órdenes -->
+<section class="slide" id="s-or">
+  <div class="kicker">Demo · tres órdenes, misma concentración inicial</div>
+  <h2>Cambia la escala del eje y busca cuál se vuelve recta</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-or" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="btns" id="or-b"><button class="sel">[A]</button><button>ln [A]</button><button>1/[A]</button></div>
+      <div class="ctrl">$t$ <input id="or-t" type="range" min="0" max="45" value="30"><b id="or-tv"></b></div>
+      <p class="mini" id="or-out"></p>
+      <p class="mini soft">$[A]_0=0.5$ M · <span class="ind">orden 0</span>, <span class="ok">1</span>, <span class="vio">2</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo resuelto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · comparar órdenes</div>
+  <h2>Con $[A]_0=0.5$ M, ¿cuánto queda a los 30 s?</h2>
+  <table class="mini nm">
+    <tr><th>Orden</th><th>$k$</th><th>$[A](30)$</th><th>$t_{1/2}$</th></tr>
+    <tr class="frag"><td class="ind">0</td><td>0.01 M/s</td><td>$0.5-0.3=$ 0.200 M</td><td>25 s</td></tr>
+    <tr class="frag"><td class="ok">1</td><td>0.02 s⁻¹</td><td>$0.5e^{-0.6}=$ 0.274 M</td><td>34.7 s</td></tr>
+    <tr class="frag"><td class="vio">2</td><td>0.04 M⁻¹s⁻¹</td><td>$1/(2+1.2)=$ 0.313 M</td><td>50 s</td></tr>
+  </table>
+  <p class="frag mini">Orden 0 llega a cero en $t=[A]_0/k=50$ s; las otras nunca llegan.</p>
+</section>
+
+<!-- 11 Tu turno cinética -->
+<section class="slide">
+  <h2>Tu turno: decaimiento y cinética</h2>
+  <ol class="ex">
+    <li>Yodo-131 ($t_{1/2}=8$ días): fracción que queda a los 24 días. <span class="reveal" data-a="1/8 = 12.5 %">ver</span></li>
+    <li>Orden 1, $k=0.1$ min⁻¹: tiempo para quedar 10 %. <span class="reveal" data-a="ln 10/0.1 ≈ 23 min">ver</span></li>
+    <li>Orden 2, $[A]_0=1$ M, $k=0.5$ M⁻¹min⁻¹: $[A](4)$. <span class="reveal" data-a="1/(1 + 2) = 0.333 M">ver</span></li>
+    <li>Orden 0, $[A]_0=0.8$ M, $k=0.02$ M/min: vida media. <span class="reveal" data-a="0.8/0.04 = 20 min">ver</span></li>
+  </ol>
+</section>
+
+<!-- 12 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C16</div>
+  <h2>Problemas 1 a 5: decaimiento, enfriamiento y cinética</h2>
+  <ul>
+    <li>Isótopos médicos y datación.</li>
+    <li>Enfriamiento de un autoclave.</li>
+    <li>Orden 0, 1 y 2: concentración y vida media.</li>
+    <li>Identificar el orden con una gráfica lineal.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 25 min · Bloque 4: farmacocinética (4.4) -->
+<!-- 13 Compartimento -->
+<section class="slide">
+  <div class="kicker">4.4 Farmacocinética · modelo de un compartimento</div>
+  <h2>Lo que cambia = lo que entra − lo que sale</h2>
+  <svg viewBox="0 0 1420 300" width="1420" height="300">
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <rect x="560" y="60" width="300" height="160" rx="20" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/>
+      <text x="710" y="125" font-size="30" fill="#FFD166">Plasma</text><text x="710" y="165" font-size="22" fill="#9aa0b4">V = 42 L · C(t)</text>
+      <line x1="300" y1="140" x2="550" y2="140" stroke="#4CC9F0" stroke-width="5"/><polygon points="550,128 570,140 550,152" fill="#4CC9F0"/>
+      <text x="420" y="115" fill="#4CC9F0">entra: R</text><text x="420" y="185" font-size="20" fill="#9aa0b4">(mg/L por h)</text>
+      <line x1="870" y1="140" x2="1120" y2="140" stroke="#EF476F" stroke-width="5"/><polygon points="1120,128 1140,140 1120,152" fill="#EF476F"/>
+      <text x="1000" y="115" fill="#EF476F">sale: kC</text><text x="1000" y="185" font-size="20" fill="#9aa0b4">hígado y riñón</text>
+      <text x="710" y="280" font-size="30" fill="#06D6A0">dC/dt = R − kC</text>
+    </g>
+  </svg>
+  <p class="mini frag">Bolo: $R=0$ y $C(0)=D/V$ · Infusión: $R=k_0/V$ (con $k_0$ en mg/h) y $C(0)=0$.</p>
+</section>
+
+<!-- 14 Infusión resuelta -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · infusión constante</div>
+  <h2>$C'=R-kC$, $C(0)=0$ sube hacia $C_{ss}=R/k$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$\dfrac{dC}{R-kC}=dt$ → $-\tfrac1k\ln|R-kC|=t+K$</p>
+      <p class="mini frag"><span class="step">2</span>$R-kC=Ae^{-kt}$; $C(0)=0$ → $A=R$</p>
+      <p class="mini frag"><span class="step">3</span><span class="dep">$C(t)=\dfrac{R}{k}\left(1-e^{-kt}\right)$</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$t\to\infty$: estado estacionario $C_{ss}=R/k$.</li>
+        <li class="frag">Entra lo mismo que sale: $C'=0$.</li>
+        <li class="frag">Al 90 % de $C_{ss}$ en $t=\ln10/k\approx3.3\,t_{1/2}$.</li>
+        <li class="frag soft">Misma forma que Newton con $T_a=C_{ss}$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Cafeína infusión -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · respuesta al gancho</div>
+  <h2>Para mantener 2 mg/L de cafeína hacen falta 11.6 mg/h</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$C_{ss}=\dfrac{k_0}{Vk}$ → $k_0=2(42)(0.1386)=$ <span class="dep">11.6 mg/h</span></p>
+      <p class="mini frag"><span class="step">2</span>90 % de $C_{ss}$: $\ln10/0.1386=$ <span class="dep">16.6 h</span></p>
+      <p class="mini frag"><span class="step">3</span>Dosis de carga para llegar ya: $C_{ss}V=$ <span class="dep">84 mg</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">El goteo evita el pico de 2.05 y el valle de la noche.</li>
+        <li class="frag">En 24 h entran 279 mg: como casi tres tazas.</li>
+        <li class="frag soft">Con cafeína se trata la apnea del prematuro, con dosis por kilo.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Bateman como EDO -->
+<section class="slide">
+  <div class="kicker">4.4 Farmacocinética oral</div>
+  <h2>Bateman sale de dos compartimentos: intestino y plasma</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Intestino: $G'=-k_aG$ · Plasma: $C'=\dfrac{k_a}{V}G-k_eC$</p>
+      <p class="mini frag">$G=D\,e^{-k_at}$ (separable) → la entrada al plasma decae.</p>
+      <p class="mini frag">Resolviendo: $C=\dfrac{Dk_a}{V(k_a-k_e)}\left(e^{-k_et}-e^{-k_at}\right)$ ✓</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Es el modelo del expediente desde la semana 5.</li>
+        <li class="frag">Además cumple una EDO de 2.º orden: $C''+(k_a+k_e)C'+k_ak_eC=0$.</li>
+        <li class="frag soft">Ese tipo de ecuación lo resolvemos en el bloque siguiente.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Tu turno farmaco -->
+<section class="slide">
+  <h2>Tu turno: farmacocinética</h2>
+  <ol class="ex">
+    <li>Bolo de 500 mg, $V=50$ L, $k=0.2$ h⁻¹: $C(5)$. <span class="reveal" data-a="10e^(−1) ≈ 3.68 mg/L">ver</span></li>
+    <li>Infusión $k_0=10$ mg/h, $V=42$ L, $k=0.1386$: $C_{ss}$. <span class="reveal" data-a="10/(42·0.1386) ≈ 1.72 mg/L">ver</span></li>
+    <li>La misma infusión: $C(6)$. <span class="reveal" data-a="1.72(1 − e^(−0.83)) ≈ 0.97 mg/L">ver</span></li>
+    <li>Si se detiene a las 6 h, ¿$C(12)$? <span class="reveal" data-a="0.97e^(−0.83) ≈ 0.42 mg/L">ver</span></li>
+  </ol>
+</section>
+
+<!-- 18 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C16</div>
+  <h2>Problemas 6 a 9: bolo, infusión y estado estacionario</h2>
+  <ul>
+    <li>Resolver $C'=R-kC$ por separación.</li>
+    <li>Tasa de infusión para una $C_{ss}$ deseada.</li>
+    <li>Dosis de carga e infusión que se detiene.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 25 min · Bloque 5: segundo orden y oscilador (4.3, 4.4) -->
+<!-- 19 Oscilador -->
+<section class="slide">
+  <div class="kicker">4.4 Oscilador armónico</div>
+  <h2>Un resorte empuja hacia el centro: $m\,x''=-k\,x$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">$x''+\omega^2x=0$, $\omega=\sqrt{k/m}$</p>
+      <p class="mini frag">Solución: $x=A\cos\omega t+B\sin\omega t$</p>
+      <p class="mini frag">$m=0.5$ kg, $k=8$ N/m: $\omega=4$ rad/s, periodo $\tfrac{2\pi}{4}=$ <span class="dep">1.57 s</span></p>
+      <p class="mini frag">$x(0)=0.1$ m, $x'(0)=0$ → $x=0.1\cos4t$</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Orden 2: dos datos iniciales (posición y velocidad).</li>
+        <li class="frag">Modelos: enlaces que vibran (espectroscopía IR), cuerdas vocales, péndulo.</li>
+        <li class="frag soft">Comprueba: $x''=-16x$ ✓</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Ecuación característica -->
+<section class="slide">
+  <div class="kicker">4.3 Segundo orden con coeficientes constantes</div>
+  <h2>Prueba $y=e^{rt}$: la EDO se vuelve una cuadrática</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p class="mini">$y''+a\,y'+b\,y=0$ con $y=e^{rt}$:</p>
+      <p class="rule">$r^2+a\,r+b=0$</p>
+      <p class="mini">ecuación característica</p>
+    </div>
+    <div class="col">
+      <table class="mini">
+        <tr><th>Raíces</th><th>Solución general</th></tr>
+        <tr class="frag"><td>reales $r_1\ne r_2$</td><td>$C_1e^{r_1t}+C_2e^{r_2t}$</td></tr>
+        <tr class="frag"><td>complejas $\alpha\pm i\beta$</td><td>$e^{\alpha t}(A\cos\beta t+B\sin\beta t)$</td></tr>
+      </table>
+      <p class="mini frag soft">Raíz doble $r$: $(C_1+C_2t)e^{rt}$ (solo se menciona).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 21 Ejemplo reales -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · raíces reales</div>
+  <h2>$y''-5y'+6y=0$, $y(0)=1$, $y'(0)=0$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$r^2-5r+6=(r-2)(r-3)=0$</p>
+      <p class="mini frag"><span class="step">2</span>$y=C_1e^{2t}+C_2e^{3t}$</p>
+      <p class="mini frag"><span class="step">3</span>$C_1+C_2=1$, $2C_1+3C_2=0$ → $C_1=3$, $C_2=-2$</p>
+      <p class="mini frag"><span class="step">4</span><span class="dep">$y=3e^{2t}-2e^{3t}$</span></p>
+    </div>
+    <div class="col card">
+      <h3>Bateman otra vez</h3>
+      <p class="mini frag">$r^2+(k_a+k_e)r+k_ak_e=(r+k_a)(r+k_e)$</p>
+      <p class="mini frag">Raíces $-k_a$ y $-k_e$ → $C_1e^{-k_at}+C_2e^{-k_et}$ ✓</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Ejemplo complejas -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · raíces complejas</div>
+  <h2>$y''+2y'+5y=0$: oscila y se apaga</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$r=\dfrac{-2\pm\sqrt{4-20}}{2}=-1\pm2i$</p>
+      <p class="mini frag"><span class="step">2</span><span class="dep">$y=e^{-t}(A\cos2t+B\sin2t)$</span></p>
+      <p class="mini frag"><span class="step">3</span>$y(0)=1$, $y'(0)=-1$ → $A=1$, $B=0$</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$\alpha=-1$: la amplitud se apaga como $e^{-t}$.</li>
+        <li class="frag">$\beta=2$: oscila con periodo $\pi$.</li>
+        <li class="frag">El término $2y'$ es la <b>fricción</b>.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 23 Demo oscilador -->
+<section class="slide" id="s-os">
+  <div class="kicker">Demo · oscilador amortiguado</div>
+  <h2>Sube la fricción: las raíces dejan de ser complejas y ya no oscila</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-os" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <p class="mini">$y''+a\,y'+b\,y=0$, $y(0)=1$, $y'(0)=0$</p>
+      <div class="ctrl">$a$ <input id="os-a" type="range" min="0" max="80" value="20"><b id="os-av"></b></div>
+      <div class="ctrl">$b$ <input id="os-b" type="range" min="10" max="160" value="50"><b id="os-bv"></b></div>
+      <p class="mini" id="os-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 24 Tu turno segundo orden -->
+<section class="slide">
+  <h2>Tu turno: segundo orden</h2>
+  <ol class="ex">
+    <li>$y''-y'-2y=0$: solución general. <span class="reveal" data-a="r = 2, −1: C₁e^(2t) + C₂e^(−t)">ver</span></li>
+    <li>$y''+9y=0$, $y(0)=0$, $y'(0)=6$. <span class="reveal" data-a="y = 2 sin 3t">ver</span></li>
+    <li>$y''+4y'+13y=0$: solución general. <span class="reveal" data-a="r = −2 ± 3i: e^(−2t)(A cos 3t + B sin 3t)">ver</span></li>
+    <li>Periodo de $m=2$ kg con $k=18$ N/m. <span class="reveal" data-a="ω = 3: 2π/3 ≈ 2.09 s">ver</span></li>
+  </ol>
+</section>
+
+<!-- 25 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C16</div>
+  <h2>Problemas 10 a 12: segundo orden y oscilador</h2>
+  <ul>
+    <li>Ecuación característica con raíces reales.</li>
+    <li>Raíces complejas: oscilación amortiguada.</li>
+    <li>Oscilador con datos iniciales.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 15 min · Bloque 6: jigsaw de modelos y KWL -->
+<!-- 26 Jigsaw -->
+<section class="slide">
+  <div class="kicker">Actividad · jigsaw de modelos · 10 min</div>
+  <h2>Cada equipo se vuelve experto en un modelo y lo explica</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">1 · Radiactivo</span><p class="mini">Tc-99m: ¿cuándo queda 1 %?</p></div>
+    <div class="col card ok"><span class="tag ok">2 · Newton</span><p class="mini">Hora de muerte con dos temperaturas.</p></div>
+    <div class="col card vio"><span class="tag vio">3 · Cinética</span><p class="mini">Decide el orden con una tabla.</p></div>
+    <div class="col card dep"><span class="tag dep">4 · Infusión</span><p class="mini">Tasa para $C_{ss}=10$ mg/L.</p></div>
+  </div>
+  <p class="mini" style="margin-top:14px">5 min en el grupo de expertos · 5 min en el equipo mixto: EDO, solución, un número con unidades.</p>
+</section>
+
+<!-- 27 Jigsaw respuestas -->
+<section class="slide">
+  <div class="kicker">Jigsaw · respuestas</div>
+  <h2>Cuatro modelos, una misma receta</h2>
+  <table class="mini">
+    <tr><th>Equipo</th><th>Dato</th><th>Respuesta</th></tr>
+    <tr><td class="ind">1</td><td>$t_{1/2}=6$ h, 1 %</td><td class="reveal" data-a="6 ln 100/ln 2 ≈ 39.9 h">ver</td></tr>
+    <tr><td class="ok">2</td><td>30 °C a las 0 h y 28 °C a la 1 h; cuarto a 20 °C; normal 37 °C</td><td class="reveal" data-a="k = ln(10/8) = 0.223 h⁻¹; t = ln(17/10)/0.223 ≈ 2.4 h antes">ver</td></tr>
+    <tr><td class="vio">3</td><td>$1/[A]$: 2, 3, 4, 5 cada 10 s</td><td class="reveal" data-a="Recta en 1/[A]: orden 2, k = 0.1 M⁻¹s⁻¹">ver</td></tr>
+    <tr><td class="dep">4</td><td>$V=40$ L, $k=0.25$ h⁻¹</td><td class="reveal" data-a="k₀ = 10 · 40 · 0.25 = 100 mg/h">ver</td></tr>
+  </table>
+</section>
+
+<!-- 28 KWL -->
+<section class="slide">
+  <div class="kicker">Actividad · KWL · cierre de la unidad 4 · 5 min</div>
+  <h2>Completa la columna L del cuadro de EDO</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">K · semana 17</span><p class="mini">Relee qué procesos de tu carrera cambian a tasa conocida.</p></div>
+    <div class="col card dep"><span class="tag dep">W · semana 17</span><p class="mini">¿Se respondieron tus preguntas? ✓ o ✗.</p></div>
+    <div class="col card ok"><span class="tag ok">L · hoy</span><p class="mini">Tres modelos que ya sabes resolver y uno que solo Euler resuelve.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 60 min · Bloque 7: taller N14 y E4 -->
+<!-- 29 Taller N14 -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h</div>
+  <h2>N14 · Modelo compartimental: bolo contra infusión</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> ajustar $k_e$ a los datos de la cafeína, resolver el bolo y la infusión con esa $k_e$ y diseñar una infusión que mantenga 2 mg/L.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Ajuste (15 min)</b>: recta de $\ln C$.</li>
+        <li><b>Bolo e infusión (15 min)</b>: fórmulas y Colab.</li>
+        <li><b>Diseño (10 min)</b>: $k_0$ y dosis de carga.</li>
+        <li><b>E4 (20 min)</b>: integrar al expediente.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">Cuenta de Google · notebook <b>N14_compartimento.ipynb</b> (enlace del docente) · tabla de cafeína · formulario de EDO</p>
+      <p class="mini soft">Entrega: ajuste, dos gráficas, diseño de infusión y E4.</p></div>
+  </div>
+</section>
+
+<!-- 30 Ajuste -->
+<section class="slide">
+  <div class="kicker">Taller N14 · concepto nuevo · ajuste lineal</div>
+  <h2>Si $C=Ae^{-kt}$, entonces $\ln C$ es una recta de pendiente $-k$</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5">
+<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np
+t = np.array([4, 6, 8, 10, 12, 24])     <span class="c"># fase de eliminación</span>
+C = np.array([1.39,1.09,0.86,0.61,0.46,0.09])
+m, b = np.polyfit(t, np.log(C), 1)     <span class="c"># recta de ln C</span>
+k, A = -m, np.exp(b)
+print(k, A, np.log(2) / k)             <span class="c"># k, A, vida media</span>
+V, Css = <span class="n">42, 2.0</span>                          <span class="c"># ← meta</span>
+print(<span class="n">'k0 ='</span>, Css * V * k, <span class="n">'mg/h'</span>)</pre>
+    </div>
+    <div class="col">
+      <ul class="mini"><li><code>polyfit(..., 1)</code>: mejor recta (semana 2).</li>
+        <li>Solo datos de 4 h en adelante: ya no hay absorción.</li>
+        <li class="acc">Usa <code>np.log</code>, no <code>log10</code>.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 31 Demo infusión -->
+<section class="slide" id="s-in">
+  <div class="kicker">Taller N14 · demo</div>
+  <h2>Diseña la infusión: tasa, duración y dosis de carga</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-in" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:10px">
+      <div class="ctrl">$k_0$ <input id="in-r" type="range" min="0" max="300" value="116"><b id="in-rv"></b></div>
+      <div class="ctrl">fin <input id="in-t" type="range" min="2" max="48" value="36"><b id="in-tv"></b></div>
+      <div class="ctrl">carga <input id="in-c" type="range" min="0" max="150" value="0"><b id="in-cv"></b></div>
+      <p class="mini" id="in-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 32 Resultados -->
+<section class="slide">
+  <div class="kicker">Taller N14 · resultados esperados</div>
+  <h2>El ajuste devuelve la vida media de 5 h del expediente</h2>
+  <table class="mini nm">
+    <tr><th>Cantidad</th><th>Valor esperado</th></tr>
+    <tr><td>$k_e$ ajustada</td><td class="reveal" data-a="0.138 h⁻¹">ver</td></tr>
+    <tr><td>$A$ (ordenada al origen)</td><td class="reveal" data-a="2.47 mg/L">ver</td></tr>
+    <tr><td>Vida media</td><td class="reveal" data-a="5.0 h">ver</td></tr>
+    <tr><td>$k_0$ para $C_{ss}=2$ mg/L</td><td class="reveal" data-a="11.6 mg/h">ver</td></tr>
+    <tr><td>$C(24)$ con esa infusión, sin carga</td><td class="reveal" data-a="1.93 mg/L (96 % de Css)">ver</td></tr>
+    <tr><td>Dosis de carga</td><td class="reveal" data-a="84 mg">ver</td></tr>
+  </table>
+  <p class="frag mini soft">$A=2.47$ es mayor que $D/V=2.38$: la absorción aún «empuja» la cola (Bateman).</p>
+</section>
+
+<!-- 33 Cierre taller -->
+<section class="slide">
+  <div class="kicker">Taller N14 · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>Incluir el punto de 0 h en el ajuste ($\ln0$).</li><li>Confundir $k_0$ (mg/h) con $R$ (mg/L/h).</li><li>Olvidar que al parar decae con la misma $k$.</li></ul></div>
+    <div class="col card vio"><h3>Reto</h3>
+      <p class="mini">¿Cuánto tarda en bajar a 0.5 mg/L si se para en $C_{ss}=2$? <span class="reveal" data-a="ln 4/0.1386 = 10 h (dos vidas medias)">ver</span></p>
+      <p class="mini">¿Qué $k_0$ y carga para 3 mg/L? <span class="reveal" data-a="17.5 mg/h y 126 mg">ver</span></p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Ajuste con su gráfica.</li><li>Bolo e infusión en una figura.</li><li>Diseño con números.</li></ul></div>
+  </div>
+</section>
+
+<!-- 34 E4 -->
+<section class="slide">
+  <div class="kicker">Expediente del fármaco · Entrega E4</div>
+  <h2>E4 · La cafeína como ecuación diferencial</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="ex" style="font-size:25px;line-height:1.5">
+        <li>Resuelve $C'=-kC$ por separación y compárala con los datos (S17).</li>
+        <li>$k_e$ con el ajuste de $\ln C$ y su vida media (N14).</li>
+        <li>Resuelve $C'=R-kC$ y calcula $C_{ss}$ (S18).</li>
+        <li>Diseño: $k_0$ y dosis de carga para 2 mg/L.</li>
+        <li>Conclusión del expediente: E1 a E4 en una página.</li>
+      </ol>
+    </div>
+    <div class="col card dep"><h3>Formato</h3>
+      <p class="mini">PDF de 2 a 3 páginas por equipo · gráficas de Colab · cada número con unidades.</p>
+      <p class="mini soft">Cuenta dentro del 20 % de problemas y quiz. Fecha <span class="pc">por confirmar con el docente</span></p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<!-- 35 Mapa examen -->
+<section class="slide">
+  <div class="kicker">Examen 3 · semana 19</div>
+  <h2>Lo que entra: unidades 3 y 4</h2>
+  <table class="mini">
+    <tr><th>Semana</th><th>Temas</th><th>Repasa</th></tr>
+    <tr><td>S14</td><td>Riemann, trapecios, antiderivadas, teorema fundamental</td><td>C12</td></tr>
+    <tr><td>S15</td><td>integrales inmediatas, trigonométricas, cambio neto</td><td>C13</td></tr>
+    <tr><td>S16</td><td>sustitución, por partes, AUC y bioequivalencia</td><td>C14</td></tr>
+    <tr><td>S17</td><td>EDO, separables, campo de pendientes, Euler</td><td>C15</td></tr>
+    <tr><td>S18</td><td>modelos con EDO, segundo orden</td><td>C16</td></tr>
+  </table>
+  <p class="frag mini">Formularios de integración y de EDO <span class="pc">por confirmar con el docente</span> · Calculadora en RAD <span class="pc">por confirmar con el docente</span></p>
+</section>
+
+<!-- 36 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Cambio = entra − sale: así se escriben casi todos los modelos.</li>
+    <li class="frag">Orden 0, 1, 2: rectas en $[A]$, $\ln[A]$ y $1/[A]$.</li>
+    <li class="frag">Infusión: $C=\frac{R}{k}(1-e^{-kt})$, estacionario $R/k$.</li>
+    <li class="frag">Segundo orden: $r^2+ar+b=0$; complejas → oscila.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana: Examen 3</b> (unidades 3 y 4). Entrega E4 y repasa con C12–C16.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,60];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y,3),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]+46);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.dot=(x,y,col,r=7)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);g.fillStyle=col;g.fill();};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const pick=(id,cb)=>{const bs=[...$(id).children];bs.forEach((b,k)=>b.onclick=()=>{bs.forEach((x,j)=>x.classList.toggle('sel',j===k));cb(k);});};
+const KE=Math.log(2)/5,V=42;
+const bat=(ka,ke)=>{const A=100*ka/(42*(ka-ke));return t=>t<0?0:A*(Math.exp(-ke*t)-Math.exp(-ka*t));};
+const DT=[[0,0],[0.5,1.79],[1,2.03],[2,1.84],[3,1.62],[4,1.39],[6,1.09],[8,0.86],[10,0.61],[12,0.46],[24,0.09]];
+
+// --- Gancho: taza contra goteo
+(function(){
+  const P=Plot($('cv-hook'),{x0:0,x1:36,y0:0,y1:2.6,dx:6,dy:0.5,xl:'t (h)',yl:'C (mg/L)'}),Cs=2;
+  P.clear();P.axes();P.fn(bat(3,KE),C.acc,4);P.fn(t=>Cs*(1-Math.exp(-KE*t)),C.ind,4);P.seg(0,Cs,36,Cs,C.ok,2,[8,6]);
+  P.txt('taza (100 mg)',4,2.25,C.acc,20);P.txt('goteo 11.6 mg/h',20,1.6,C.ind,20);P.txt('Css = 2',29,2.1,C.ok,18);
+})();
+
+// --- Órdenes de reacción
+(function(){
+  let mode=0;pick('or-b',k=>{mode=k;draw();});
+  const A0=0.5,f=[t=>Math.max(A0-0.01*t,1e-9),t=>A0*Math.exp(-0.02*t),t=>1/(1/A0+0.04*t)],col=[C.ind,C.ok,C.vio];
+  const tr=[v=>v,v=>Math.log(v),v=>1/v],win=[[0,0.55,0.1,'[A] (M)'],[-3.5,-0.5,0.5,'ln [A]'],[0,6,1,'1/[A] (1/M)']];
+  function draw(){
+    const tt=+$('or-t').value;$('or-tv').textContent=tt+' s';const w=win[mode];
+    const P=Plot($('cv-or'),{x0:0,x1:45,y0:w[0],y1:w[1],dx:5,dy:w[2],xl:'t (s)',yl:w[3]});P.clear();P.axes();
+    f.forEach((q,i)=>{const e=i===0?49.99:45;P.fn(t=>tr[mode](q(t)),col[i],4,0,Math.min(45,e));P.dot(tt,tr[mode](q(tt)),col[i],7);});
+    P.seg(tt,w[0],tt,w[1],C.soft,1,[4,4]);
+    $('or-out').innerHTML='[A]('+tt+') en M:<br><span class="ind">orden 0: '+(tt<50?f[0](tt):0).toFixed(3)+'</span><br><span class="ok">orden 1: '+f[1](tt).toFixed(3)+'</span><br><span class="vio">orden 2: '+f[2](tt).toFixed(3)+'</span><br><span class="soft">recta: orden '+['0','1','2'][mode]+'</span>';
+  }
+  on(['or-t'],draw);
+})();
+
+// --- Oscilador amortiguado
+(function(){
+  function draw(){
+    const a=$('os-a').value/10,b=$('os-b').value/10;$('os-av').textContent=a.toFixed(1);$('os-bv').textContent=b.toFixed(1);
+    const D=a*a-4*b;let y,txt;
+    if(D<-1e-9){const al=-a/2,be=Math.sqrt(-D)/2,B=-al/be;y=t=>Math.exp(al*t)*(Math.cos(be*t)+B*Math.sin(be*t));txt='r = '+al.toFixed(2)+' ± '+be.toFixed(2)+'i<br><b class="vio">complejas: oscila</b><br>periodo = '+(2*Math.PI/be).toFixed(2);}
+    else if(D>1e-9){const r1=(-a+Math.sqrt(D))/2,r2=(-a-Math.sqrt(D))/2,c2=r1/(r1-r2),c1=1-c2;y=t=>c1*Math.exp(r1*t)+c2*Math.exp(r2*t);txt='r = '+r1.toFixed(2)+', '+r2.toFixed(2)+'<br><b class="ok">reales: no oscila</b>';}
+    else{const r=-a/2;y=t=>(1-r*t)*Math.exp(r*t);txt='r = '+r.toFixed(2)+' (doble)<br><b class="dep">crítico</b>';}
+    const P=Plot($('cv-os'),{x0:0,x1:10,y0:-1.1,y1:1.1,dx:1,dy:0.5,xl:'t',yl:'y'});P.clear();P.axes();
+    if(a>0)P.fn(t=>Math.exp(-a*t/2),'#3a4058',2);if(a>0)P.fn(t=>-Math.exp(-a*t/2),'#3a4058',2);P.fn(y,C.ind,4);
+    $('os-out').innerHTML='r² + '+a.toFixed(1)+'r + '+b.toFixed(1)+' = 0<br>Δ = a² − 4b = '+D.toFixed(2)+'<br>'+txt;
+  }
+  on(['os-a','os-b'],draw);
+})();
+
+// --- Diseño de infusión
+(function(){
+  function draw(){
+    const k0=$('in-r').value/10,T=+$('in-t').value,L=+$('in-c').value;$('in-rv').textContent=k0.toFixed(1)+' mg/h';$('in-tv').textContent=T+' h';$('in-cv').textContent=L+' mg';
+    const R=k0/V,Cs=R/KE,c=t=>{const inf=t<=T?Cs*(1-Math.exp(-KE*t)):Cs*(1-Math.exp(-KE*T))*Math.exp(-KE*(t-T));return inf+L/V*Math.exp(-KE*t);};
+    const P=Plot($('cv-in'),{x0:0,x1:48,y0:0,y1:4,dx:6,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});P.clear();P.axes();
+    P.fn(bat(3,KE),'#5a6078',2);DT.forEach(([t,v])=>P.dot(t,v,C.vio,5));P.seg(0,Cs,48,Cs,C.ok,2,[8,6]);P.seg(T,0,T,4,C.soft,1,[4,4]);P.fn(c,C.ind,4);
+    $('in-out').innerHTML='C<sub>ss</sub> = <b class="ok">'+Cs.toFixed(2)+' mg/L</b><br>C(24) = <b class="dep">'+c(24).toFixed(2)+'</b><br>dosis total = '+(k0*T+L).toFixed(0)+' mg<br><span class="soft">gris: una taza (Bateman)</span>';
+  }
+  on(['in-r','in-t','in-c'],draw);
+})();
+</script>
+</body>
+</html>

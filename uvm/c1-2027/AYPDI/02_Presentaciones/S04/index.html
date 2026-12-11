@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 4 · Intensidad e histogramas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:22px;line-height:1.45;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.eq td,.eq th{text-align:center;padding:8px 10px}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 4">
+<div id="stage">
+
+<!-- tiempo: 3 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 4 · Unidad 2</div>
+  <h1>Cambiar cada píxel<br>para <span class="dep">ver</span> lo que importa</h1>
+  <div class="line"></div>
+  <h3>2.1 Transformaciones de intensidad · 2.2 Histogramas · 2.3 Operaciones aritméticas y lógicas</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Negativo, logaritmo, gamma</li><li>Ventana y nivel en TC</li><li>Histograma y ecualización</li><li>Promedio, resta, AND</li><li>Briefing y quiz de P3</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+      <ul><li><b>P3</b> Transformaciones e histogramas</li><li>Curva + imagen + histograma</li><li>Ventana/nivel en HU, CLAHE</li><li>Promedio de N imágenes, máscara</li><li>Pipeline: <code>mejorar_contraste()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Negativo y gamma en matriz 4×4</li><li>Ventana/nivel a mano</li><li>Ecualizar un histograma de 8 niveles</li><li>Ruido al promediar</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>Mismo corte de TC, tres imágenes distintas</h2>
+  <div style="display:flex;gap:40px;justify-content:center">
+    <div style="text-align:center"><canvas class="hk" data-w="1500" data-l="-600" width="400" height="400"></canvas><p class="mini ind">Pulmón · W 1500, L −600</p></div>
+    <div style="text-align:center"><canvas class="hk" data-w="400" data-l="40" width="400" height="400"></canvas><p class="mini dep">Tejido blando · W 400, L 40</p></div>
+    <div style="text-align:center"><canvas class="hk" data-w="1800" data-l="400" width="400" height="400"></canvas><p class="mini ok">Hueso · W 1800, L 400</p></div>
+  </div>
+  <p class="frag">Nadie cambió el paciente ni el equipo: solo una <b>función</b> que convierte cada valor en un gris. ¿Cuál?</p>
+</section>
+
+<!-- tiempo: 18 min -->
+<!-- 4 Operación de punto -->
+<section class="slide">
+  <div class="kicker">2.1 Transformaciones de intensidad</div>
+  <h2>Operación de punto: la salida depende solo del mismo píxel</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$s=T(r)$$</p>
+      <ul><li>$r$: intensidad de entrada · $s$: de salida · $L$ niveles (256).</li>
+        <li class="frag">Se aplica igual a <b>todos</b> los píxeles: es una tabla de 256 valores (LUT).</li>
+        <li class="frag">La gráfica $s$ vs $r$ es la <span class="dep">curva de transferencia</span>.</li>
+        <li class="frag">Pendiente &gt; 1: estira el contraste; &lt; 1: lo comprime.</li></ul>
+    </div>
+    <div class="col card">
+      <h3>Comparación</h3>
+      <p class="mini"><b class="ind">Punto</b> (hoy): $s(x,y)=T(r(x,y))$</p>
+      <p class="mini"><b class="vio">Vecindad</b> (S5): usa una ventana alrededor de $(x,y)$</p>
+      <p class="mini"><b class="ok">Frecuencia</b> (S6): usa toda la imagen</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Funciones básicas -->
+<section class="slide">
+  <div class="kicker">2.1 Transformaciones de intensidad</div>
+  <h2>Cuatro curvas para empezar</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Negativo</span><p>$$s=L-1-r$$</p><p class="soft mini">Mamografía: tejido claro sobre fondo oscuro.</p></div>
+    <div class="col card vio"><span class="tag vio">Logaritmo</span><p>$$s=c\,\ln(1+r)$$</p><p class="soft mini">Abre los oscuros. Espectros de Fourier (S6).</p></div>
+    <div class="col card dep"><span class="tag dep">Gamma</span><p>$$s=255\left(\tfrac{r}{255}\right)^{\gamma}$$</p><p class="soft mini">$\gamma&lt;1$ aclara, $\gamma&gt;1$ oscurece.</p></div>
+    <div class="col card ok"><span class="tag ok">Por tramos</span><p>$$[r_1,r_2]\to[0,255]$$</p><p class="soft mini">Estiramiento lineal; fuera del rango satura.</p></div>
+  </div>
+  <p class="frag mini soft">Con $L=256$ y el logaritmo: $c=255/\ln 256=45.99$ para que $r=255$ dé $s=255$.</p>
+</section>
+
+<!-- 6 Demo curva -->
+<section class="slide" id="s-tf">
+  <h2>Muévelo: curva, imagen e histograma juntos</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 420px;gap:10px"><canvas id="tf-img" width="400" height="400"></canvas>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn on" data-t="id">identidad</button><button class="btn" data-t="neg">negativo</button><button class="btn" data-t="log">log</button><button class="btn" data-t="gam">gamma</button><button class="btn" data-t="str">tramos</button></div></div>
+    <div class="col" style="gap:10px">
+      <div style="display:flex;gap:16px"><canvas id="tf-cur" width="330" height="330"></canvas><canvas id="tf-his" width="420" height="330"></canvas></div>
+      <div class="ctrl">$\gamma$ <input id="tf-g" type="range" min="-12" max="12" value="0"><b id="tf-gv"></b></div>
+      <div class="ctrl">$r_1$ <input id="tf-r1" type="range" min="0" max="250" value="70"><b id="tf-r1v"></b></div>
+      <div class="ctrl">$r_2$ <input id="tf-r2" type="range" min="5" max="255" value="150"><b id="tf-r2v"></b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Ejemplo resuelto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Tres transformaciones sobre el mismo píxel</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Negativo de $r=200$: $255-200=$ <span class="dep">55</span></li>
+        <li class="frag">Log de $r=10$: $45.99\ln 11=$ <span class="dep">110.3</span> · ¡un 10 se vuelve 110!</li>
+        <li class="frag">Gamma 0.5 de $r=64$: $255(64/255)^{0.5}=$ <span class="dep">127.7</span></li>
+        <li class="frag">Gamma 2 de $r=64$: $255(64/255)^{2}=$ <span class="dep">16.1</span></li></ul>
+    </div>
+    <div class="col card"><h3>Lectura</h3>
+      <p class="frag mini">Log y $\gamma&lt;1$ dan pendiente alta en los oscuros: <b>separan</b> detalles de sombra.</p>
+      <p class="frag mini">$\gamma&gt;1$ los aplasta y separa los claros.</p>
+      <p class="frag mini acc">Lo que una curva junta (pendiente &lt; 1) ya no se puede separar después.</p></div>
+  </div>
+</section>
+
+<!-- 8 Ventana nivel teoría -->
+<section class="slide">
+  <div class="kicker">2.1 Transformaciones de intensidad · TC</div>
+  <h2>La TC mide en Hounsfield; la pantalla solo tiene 256 grises</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini"><tr><th>Tejido</th><th>HU aprox.</th></tr>
+        <tr><td>Aire</td><td>−1000</td></tr><tr><td>Pulmón</td><td>−900 a −500</td></tr><tr><td>Grasa</td><td>−100</td></tr>
+        <tr><td>Agua</td><td>0</td></tr><tr><td>Tejido blando</td><td>20 a 80</td></tr><tr><td>Hueso</td><td>400 a 1000+</td></tr></table>
+    </div>
+    <div class="col card">
+      <p>Ventana de ancho $W$ centrada en el nivel $L$:</p>
+      <p class="big">$$s=255\,\frac{HU-(L-W/2)}{W}$$</p>
+      <p class="mini">recortado a $[0,255]$. Todo lo que queda abajo es negro; arriba, blanco.</p>
+      <p class="frag mini dep">Es un estiramiento por tramos con $r_1=L-W/2$, $r_2=L+W/2$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Demo ventana -->
+<section class="slide" id="s-wl">
+  <h2>Ajusta ventana y nivel como en un visor clínico</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 520px"><canvas id="wl-img" width="512" height="512" style="cursor:crosshair"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div style="display:flex;gap:10px"><button class="btn" data-p="1500,-600">pulmón</button><button class="btn on" data-p="400,40">tejido blando</button><button class="btn" data-p="1800,400">hueso</button><button class="btn" data-p="80,50">estrecha</button></div>
+      <div class="ctrl">W <input id="wl-w" type="range" min="20" max="3000" value="400"><b id="wl-wv"></b></div>
+      <div class="ctrl">L <input id="wl-l" type="range" min="-1000" max="1000" value="40"><b id="wl-lv"></b></div>
+      <canvas id="wl-cur" width="640" height="150"></canvas>
+      <p class="mini">Bajo el cursor: <b id="wl-hu" class="dep">mueve el cursor</b></p>
+      <p class="mini soft">Hay una lesión de 70 HU en el músculo (tejido de 40 HU). ¿Con qué ventana aparece?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo ventana -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿Qué gris le toca a cada tejido?</h2>
+  <div class="row">
+    <div class="col">
+      <p>Ventana de tejido blando: $W=400$, $L=40$.</p>
+      <ul><li class="frag">Rango visible: $40\pm200=[-160,\,240]$ HU</li>
+        <li class="frag">HU = 100: $255\cdot\dfrac{100+160}{400}=$ <span class="dep">165.75 → 166</span></li>
+        <li class="frag">HU = −50: $255\cdot\dfrac{110}{400}=$ <span class="dep">70.1 → 70</span></li>
+        <li class="frag">HU = −800 (pulmón): abajo de −160 → <span class="dep">0</span>, negro.</li></ul>
+    </div>
+    <div class="col card">
+      <h3>Ventana estrecha $W=80$, $L=40$</h3>
+      <p class="frag">Tejido 40 HU → <span class="dep">127.5</span>; lesión 60 HU → <span class="dep">191.25</span></p>
+      <p class="frag mini">Con $W=400$ la diferencia sería solo $255\cdot20/400=12.75$ grises: casi invisible.</p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> negativo y gamma de una matriz 4×4; ventana/nivel de 5 tejidos.</p></div>
+</section>
+
+<!-- tiempo: 14 min -->
+<!-- 11 Histograma -->
+<section class="slide">
+  <div class="kicker">2.2 Histogramas</div>
+  <h2>El histograma cuenta cuántos píxeles hay de cada gris</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$h(r_k)=n_k\qquad p(r_k)=\frac{n_k}{MN}$$</p>
+      <ul><li class="frag">Pierde la posición: dos imágenes distintas pueden tener el mismo.</li>
+        <li class="frag">Oscura: montón a la izquierda. Clara: a la derecha.</li>
+        <li class="frag">Bajo contraste: montón angosto. Alto: repartido.</li>
+        <li class="frag">Sirve para elegir umbrales (S11) y diagnosticar ruido (S8).</li></ul>
+    </div>
+    <div class="col card"><canvas id="h-shapes" width="560" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- 12 Ecualización teoría -->
+<section class="slide">
+  <div class="kicker">2.2 Histogramas</div>
+  <h2>Ecualizar: usar la acumulada como curva</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$s_k=(L-1)\sum_{j=0}^{k}p(r_j)$$</p>
+      <ul><li class="frag">Es una transformación de punto: $T$ = CDF escalada.</li>
+        <li class="frag">Donde hay muchos píxeles, la CDF sube rápido: <b>estira</b> ese rango.</li>
+        <li class="frag">Automática: no hay parámetros.</li>
+        <li class="frag acc">También estira el ruido del fondo.</li></ul>
+    </div>
+    <div class="col card"><h3>CLAHE (en la práctica)</h3>
+      <p class="mini">Ecualiza por <b>mosaicos</b> y limita cuánto puede subir cada barra (<i>clip limit</i>).</p>
+      <p class="mini">Mejora el contraste local sin disparar el ruido. Muy usado en radiografía y retina.</p></div>
+  </div>
+</section>
+
+<!-- 13 Ejemplo resuelto ecualización -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Ecualizar a mano una imagen oscura de 64 píxeles y 8 niveles</h2>
+  <table class="eq">
+    <tr><th>$r_k$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+    <tr><th>$n_k$</th><td>10</td><td>18</td><td>14</td><td>9</td><td>6</td><td>4</td><td>2</td><td>1</td></tr>
+    <tr class="frag"><th>$p_k$</th><td>0.156</td><td>0.281</td><td>0.219</td><td>0.141</td><td>0.094</td><td>0.063</td><td>0.031</td><td>0.016</td></tr>
+    <tr class="frag"><th>CDF</th><td>0.156</td><td>0.438</td><td>0.656</td><td>0.797</td><td>0.891</td><td>0.953</td><td>0.984</td><td>1</td></tr>
+    <tr class="frag"><th>$7\cdot$CDF</th><td>1.09</td><td>3.06</td><td>4.59</td><td>5.58</td><td>6.23</td><td>6.67</td><td>6.89</td><td>7</td></tr>
+    <tr class="frag"><th>$s_k$</th><td class="dep">1</td><td class="dep">3</td><td class="dep">5</td><td class="dep">6</td><td class="dep">6</td><td class="dep">7</td><td class="dep">7</td><td class="dep">7</td></tr>
+  </table>
+  <p class="frag">Nuevo histograma: nivel 1 → 10, 3 → 18, 5 → 14, 6 → 15, 7 → 7. Más repartido, pero <b>no plano</b>: en discreto no se puede.</p>
+</section>
+
+<!-- 14 Demo ecualización -->
+<section class="slide" id="s-eq">
+  <h2>Compáralo: original contra ecualizada</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 420px;gap:12px"><canvas id="eq-img" width="400" height="400"></canvas>
+      <div style="display:flex;gap:10px"><button class="btn on" id="eq-o">original</button><button class="btn" id="eq-e">ecualizada</button></div></div>
+    <div class="col card"><canvas id="eq-his" width="760" height="460"></canvas>
+      <p class="mini"><span class="vio">■</span> histograma &nbsp; <span class="dep">—</span> CDF (= la curva que se aplica)</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<!-- 15 Aritmética -->
+<section class="slide">
+  <div class="kicker">2.3 Operaciones aritméticas y lógicas</div>
+  <h2>Sumar, restar y promediar imágenes píxel a píxel</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Promedio de N</span>
+      <p class="mini">Ruido independiente de desviación $\sigma$: el promedio queda con</p><p class="big">$$\sigma_N=\frac{\sigma}{\sqrt N}$$</p><p class="soft mini">Microscopía de baja luz, ecocardiografía.</p></div>
+    <div class="col card acc"><span class="tag acc">Resta</span>
+      <p class="mini">Angiografía por sustracción: imagen con contraste − imagen sin contraste = solo los vasos.</p><p class="soft mini">También: detectar cambios entre dos estudios.</p></div>
+    <div class="col card vio"><span class="tag vio">Multiplicar</span>
+      <p class="mini">Por una máscara de 0 y 1: conserva solo la región de interés.</p><p class="soft mini">Corregir sombreado: dividir entre la imagen del campo vacío.</p></div>
+  </div>
+</section>
+
+<!-- 16 Demo promedio -->
+<section class="slide" id="s-avg">
+  <h2>Promedia N tomas ruidosas: el ruido baja como $1/\sqrt N$</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 460px"><canvas id="av-img" width="440" height="440"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">N <input id="av-n" type="range" min="0" max="6" value="0"><b id="av-nv"></b></div>
+      <p>Ruido medido en el fondo: <b id="av-s" class="dep"></b></p>
+      <p>Teoría $40/\sqrt N$: <b id="av-t" class="ind"></b></p>
+      <canvas id="av-plot" width="600" height="220"></canvas>
+      <p class="mini soft">Para bajar el ruido a la mitad necesitas 4 veces más tomas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Lógicas -->
+<section class="slide">
+  <div class="kicker">2.3 Operaciones aritméticas y lógicas</div>
+  <h2>Las lógicas trabajan con máscaras de verdadero y falso</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>AND</b>: píxeles que están en las dos máscaras (pulmón <i>y</i> zona oscura).</li>
+        <li class="frag"><b>OR</b>: unir regiones (pulmón izquierdo <i>o</i> derecho).</li>
+        <li class="frag"><b>NOT</b>: invertir (todo menos el fondo).</li>
+        <li class="frag">Medir solo en la ROI: <code>img[mask].mean()</code>.</li></ul>
+    </div>
+    <div class="col card acc"><h3>Cuidado con <code>uint8</code></h3>
+      <p class="mini">En NumPy: <code>np.uint8(200) + np.uint8(100)</code> = <span class="acc">44</span> (da la vuelta: 300 − 256).</p>
+      <p class="mini">Y <code>np.uint8(50) − np.uint8(100)</code> = <span class="acc">206</span>.</p>
+      <p class="mini ok">Convierte antes: <code>img.astype(float)</code> o usa <code>cv2.add</code>, que satura en 255.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> ecualiza un histograma de 8 niveles; ¿cuántas tomas para bajar el ruido de 20 a 2?</p></div>
+</section>
+
+<!-- tiempo: 6 min -->
+<!-- 18 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Gamma 0.4 de $r=100$ (8 bits). <span class="reveal" data-a="175.4">ver</span></li>
+    <li>Ventana W = 1500, L = −600. ¿Gris de −800 HU? <span class="reveal" data-a="93.5 → 94">ver</span></li>
+    <li>Ventana W = 80, L = 40. ¿Gris de 30 HU? <span class="reveal" data-a="95.6 → 96">ver</span></li>
+    <li>$\sigma=20$. ¿Ruido al promediar 16 tomas? ¿Cuántas para $\sigma=2$? <span class="reveal" data-a="5; 100 tomas">ver</span></li>
+    <li>Ecualiza: $n=[0,0,5,20,25,10,4,0]$ (64 px, 8 niveles). <span class="reveal" data-a="s = [0,0,1,3,5,7,7,7]">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 3 min -->
+<!-- 19 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Operación de punto: $s=T(r)$, una tabla de 256 valores.</li>
+    <li class="frag">Ventana/nivel = estiramiento de $[L-W/2,\,L+W/2]$ a $[0,255]$.</li>
+    <li class="frag">Ecualizar = usar la CDF como curva; CLAHE lo hace por zonas.</li>
+    <li class="frag">Promediar N reduce el ruido a $\sigma/\sqrt N$; cuidado con <code>uint8</code>.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P3. <b>Próxima semana:</b> la ventana se mueve: convolución y filtros de suavizado.</p></div>
+</section>
+
+<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- P3-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P3 · 3 h</div>
+  <h2>P3 · Transformaciones de intensidad e histogramas</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p>Elegir y justificar la transformación de intensidad que mejor muestra una estructura, leyendo curva e histograma.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · radiografías de tórax (Kermany) y Montgomery con máscara de pulmón · <code>CT_small.dcm</code> · Drive del curso.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>exposure.adjust_gamma(img, g)</code>, <code>adjust_log</code></li>
+        <li><code>exposure.rescale_intensity(img, in_range=(r1, r2))</code></li>
+        <li><code>exposure.equalize_hist</code>, <code>equalize_adapthist</code> (CLAHE)</li>
+        <li><code>np.histogram(img, bins=256, range=(0, 256))</code></li>
+        <li><code>np.clip</code> para la ventana/nivel</li></ul></div>
+  </div>
+</section>
+
+<!-- P3-b Figura de 3 paneles -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>Cada transformación se entrega como figura de tres paneles</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <rect x="20" y="20" width="420" height="250" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="230" y="140">imagen transformada</text><text x="230" y="176" font-size="19" fill="#9aa0b4">imshow(s, cmap='gray', vmin=0, vmax=255)</text>
+      <rect x="500" y="20" width="420" height="250" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/>
+      <path d="M540 250 Q640 120 880 50" stroke="#FFD166" stroke-width="4" fill="none"/><text x="710" y="250" font-size="20" fill="#9aa0b4">curva s = T(r)</text>
+      <rect x="980" y="20" width="420" height="250" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/>
+      <g fill="#B392F0"><rect x="1020" y="200" width="30" height="50"/><rect x="1060" y="150" width="30" height="100"/><rect x="1100" y="110" width="30" height="140"/><rect x="1140" y="160" width="30" height="90"/><rect x="1180" y="210" width="30" height="40"/><rect x="1220" y="190" width="30" height="60"/><rect x="1260" y="225" width="30" height="25"/></g>
+      <text x="1190" y="60" font-size="20" fill="#9aa0b4">histograma de s</text>
+      <text x="710" y="315" font-size="20" fill="#9aa0b4">Sin vmin/vmax, matplotlib reescala solo y «esconde» tu transformación.</text>
+    </g>
+  </svg>
+</section>
+
+<!-- P3-c Código base 1 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Curva, imagen e histograma en una función</h2>
+<pre class="code">import numpy as np, matplotlib.pyplot as plt
+from skimage import io, exposure, img_as_ubyte
+
+img = img_as_ubyte(io.imread('rx_torax.png', as_gray=True))
+r = np.arange(256)
+T = {'negativo': 255 - r,
+     'log':      45.99 * np.log1p(r),
+     'gamma0.5': 255 * (r / 255) ** 0.5,
+     'tramos':   np.clip((r - 70) / (150 - 70) * 255, 0, 255)}
+
+def tres_paneles(img, lut, nombre):
+    s = lut.astype(np.uint8)[img]                  <span class="cm"># aplicar la LUT</span>
+    f, ax = plt.subplots(1, 3, figsize=(13, 4))
+    ax[0].imshow(s, cmap='gray', vmin=0, vmax=255); ax[0].set_title(nombre)
+    ax[1].plot(r, lut); ax[1].set_xlabel('r'); ax[1].set_ylabel('s')
+    ax[2].hist(s.ravel(), 256, range=(0, 256)); plt.show()
+
+for k, lut in T.items(): tres_paneles(img, lut, k)</pre>
+</section>
+
+<!-- P3-d Código base 2 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Ventana/nivel, CLAHE, promedio y máscara</h2>
+<pre class="code">import pydicom; from pydicom.data import get_testdata_file
+ds = pydicom.dcmread(get_testdata_file('CT_small.dcm'))
+hu = ds.pixel_array * float(ds.RescaleSlope) + float(ds.RescaleIntercept)
+
+def ventana(hu, W, L):
+    return np.clip((hu - (L - W/2)) / W * 255, 0, 255).astype(np.uint8)
+
+clahe = exposure.equalize_adapthist(img, clip_limit=0.02, kernel_size=64)
+
+rng = np.random.default_rng(0)
+tomas = [img + rng.normal(0, 20, img.shape) for _ in range(16)]
+prom  = np.mean(tomas, axis=0)                    <span class="cm"># float: sin desbordes</span>
+
+mask = io.imread('mascara_pulmon.png') &gt; 0       <span class="cm"># Montgomery</span>
+print('media en pulmón:', img[mask].mean(), ' fuera:', img[~mask].mean())</pre>
+</section>
+
+<!-- P3-e Pasos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · pasos</div>
+  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Cuatro transformaciones sobre la radiografía con figura de 3 paneles</td><td>35 min</td></tr>
+    <tr><td>2</td><td>Ecualización global contra CLAHE (3 <i>clip limits</i>, 2 tamaños de mosaico)</td><td>25 min</td></tr>
+    <tr><td>3</td><td>Ventana/nivel en <code>CT_small.dcm</code>: pulmón, tejido blando y hueso</td><td>25 min</td></tr>
+    <tr><td>4</td><td>Promedio de N = 1, 4, 16, 64 tomas: tabla de ruido medido contra $\sigma/\sqrt N$</td><td>25 min</td></tr>
+    <tr><td>5</td><td>Máscara de pulmón (Montgomery): AND con zona oscura, media dentro y fuera</td><td>30 min</td></tr>
+    <tr><td>6</td><td>Tabla «para ver X uso T con parámetros…» + <code>mejorar_contraste()</code></td><td>40 min</td></tr>
+  </table>
+</section>
+
+<!-- P3-f Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Laboratorio · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3><code>CT_small.dcm</code> en HU</h3>
+      <table class="mini"><tr><td>Rango</td><td class="dep">−896 a 1167</td></tr><tr><td>Media</td><td class="dep">−119.1</td></tr>
+        <tr><td>Con W 400, L 40: negros (&lt; −160)</td><td class="dep">23 %</td></tr><tr><td>blancos (&gt; 240)</td><td class="dep">8.7 %</td></tr></table></div>
+    <div class="col card"><h3>Promedio, $\sigma=20$ (semilla 0)</h3>
+      <table class="mini"><tr><th>N</th><th>medido</th><th>$20/\sqrt N$</th></tr>
+        <tr><td>1</td><td>19.99</td><td>20</td></tr><tr><td>4</td><td>10.01</td><td>10</td></tr><tr><td>16</td><td>5.00</td><td>5</td></tr><tr><td>64</td><td>2.51</td><td>2.5</td></tr></table></div>
+  </div>
+</section>
+
+<!-- P3-g Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Laboratorio · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li><code>imshow</code> sin <code>vmin/vmax</code>: todas las curvas «se ven igual».</li>
+        <li>Sumar <code>uint8</code> y que dé la vuelta.</li>
+        <li><code>equalize_hist</code> devuelve float 0–1, no 0–255.</li>
+        <li>Ventana/nivel sobre el valor crudo, no en HU.</li>
+        <li>Máscara de otro tamaño que la imagen.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto</span>
+      <p class="mini">Encuentra la ventana más estrecha en la que todavía distingues pulmón de grasa en <code>CT_small</code>, y explica qué perdiste.</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">4 figuras de 3 paneles · tabla de parámetros con justificación · tabla de ruido vs N · <code>mejorar_contraste(img, metodo)</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function show(cv,arr,N){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const q=Math.max(0,Math.min(255,arr[i]));id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}
+  tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+function hist(a){const h=new Array(256).fill(0);for(const v of a)h[Math.max(0,Math.min(255,Math.round(v)))]++;return h;}
+function drawHist(cv,h,col,x0,y0,w,hh,cdf){const g=cv.getContext('2d');const mx=Math.max(...h);g.fillStyle=col;
+  h.forEach((n,k)=>{const b=n/mx*hh;g.fillRect(x0+k*w/256,y0+hh-b,Math.max(1.5,w/256),b);});
+  if(cdf){let s=0,T=h.reduce((a,b)=>a+b,0);g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();h.forEach((n,k)=>{s+=n;const y=y0+hh-s/T*hh;k?g.lineTo(x0+k*w/256,y):g.moveTo(x0,y);});g.stroke();}}
+
+// TC sintética de tórax en HU (256×256)
+const N=256,HU=new Float32Array(N*N);
+(function(){const E=(x,y,cx,cy,a,b)=>((x-cx)/a)**2+((y-cy)/b)**2<=1;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=(c+.5)/N*2-1,y=(r+.5)/N*2-1;let v=-1000;
+    if(E(x,y,0,0,.92,.66))v=-100; if(E(x,y,0,0,.84,.58))v=40;
+    if(E(x,y,-.38,-.05,.27,.4)||E(x,y,.38,-.05,.27,.4))v=-850;
+    if(E(x,y,.05,.1,.2,.18))v=50; if(E(x,y,-.06,.3,.05,.05))v=150;
+    if(E(x,y,0,.45,.09,.09))v=700; if(E(x,y,0,.45,.05,.05))v=250;
+    if(E(x,y,-.42,-.22,.035,.035))v=-20; if(E(x,y,.42,.42,.06,.05))v=70;
+    for(let k=0;k<8;k++){const t=Math.PI*(.18+k*.09);if(E(x,y,.84*Math.cos(t),.58*Math.sin(t),.04,.04)||E(x,y,.84*Math.cos(t),-.58*Math.sin(t),.04,.04))v=800;}
+    HU[r*N+c]=v+10*gauss();}})();
+const win=(h,W,L)=>(h-(L-W/2))/W*255;
+
+// Gancho
+document.querySelectorAll('.hk').forEach(cv=>{const W=+cv.dataset.w,L=+cv.dataset.l;show(cv,HU.map(h=>win(h,W,L)),N);});
+
+// Imagen de bajo contraste (fantoma 60..140)
+const EL=[[1,.69,.92,0,0,0],[-.8,.6624,.874,0,-.0184,0],[-.2,.11,.31,.22,0,-18],[-.2,.16,.41,-.22,0,18],[.1,.21,.25,0,.35,0],[.1,.046,.046,0,.1,0],[.1,.046,.046,0,-.1,0],[.1,.046,.023,-.08,-.605,0],[.1,.023,.023,0,-.606,0],[.1,.023,.046,.06,-.605,0]];
+const M=200,LOW=new Float32Array(M*M);
+for(let r=0;r<M;r++)for(let c=0;c<M;c++){const x=(c+.5)/M*2-1,y=1-(r+.5)/M*2;let v=0;
+  for(const[A,a,b,x0,y0,ph]of EL){const t=ph*Math.PI/180,dx=x-x0,dy=y-y0,u=dx*Math.cos(t)+dy*Math.sin(t),w=-dx*Math.sin(t)+dy*Math.cos(t);if(u*u/(a*a)+w*w/(b*b)<=1)v+=A;}
+  LOW[r*M+c]=Math.round(Math.max(0,Math.min(255,45+Math.min(v,.5)*170+4*gauss())));}
+
+// Demo curva
+(function(){let T='id';const ci=$('tf-cur'),gc=ci.getContext('2d'),hi=$('tf-his'),gh=hi.getContext('2d');
+  function lut(){const g=2**($('tf-g').value/6),r1=+$('tf-r1').value,r2=Math.max(r1+1,+$('tf-r2').value),L=[];
+    $('tf-gv').textContent=g.toFixed(2);$('tf-r1v').textContent=r1;$('tf-r2v').textContent=r2;
+    for(let r=0;r<256;r++)L.push(T==='neg'?255-r:T==='log'?45.99*Math.log(1+r):T==='gam'?255*(r/255)**g:T==='str'?Math.max(0,Math.min(255,(r-r1)/(r2-r1)*255)):r);return L;}
+  function draw(){const L=lut(),out=LOW.map(v=>L[v]);show($('tf-img'),out,M);
+    gc.fillStyle=C.panel;gc.fillRect(0,0,330,330);gc.strokeStyle=C.line;gc.strokeRect(30,10,290,290);gc.strokeStyle=C.soft;gc.setLineDash([5,5]);gc.beginPath();gc.moveTo(30,300);gc.lineTo(320,10);gc.stroke();gc.setLineDash([]);
+    gc.strokeStyle=C.dep;gc.lineWidth=4;gc.beginPath();L.forEach((s,r)=>{const x=30+r/255*290,y=300-s/255*290;r?gc.lineTo(x,y):gc.moveTo(x,y);});gc.stroke();gc.lineWidth=1;
+    gc.fillStyle=C.soft;gc.font='16px Inter,sans-serif';gc.fillText('r →',290,322);gc.fillText('s',8,24);
+    gh.fillStyle=C.panel;gh.fillRect(0,0,420,330);drawHist(hi,hist(LOW),C.soft+'88',20,20,380,130);drawHist(hi,hist(out),C.vio,20,180,380,130);
+    gh.fillStyle=C.soft;gh.fillText('histograma de entrada',24,18);gh.fillStyle=C.vio;gh.fillText('histograma de salida',24,178);}
+  document.querySelectorAll('#s-tf .btn').forEach(b=>b.onclick=()=>{T=b.dataset.t;document.querySelectorAll('#s-tf .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  ['tf-g','tf-r1','tf-r2'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Demo ventana/nivel
+(function(){const cv=$('wl-img'),cu=$('wl-cur'),g=cu.getContext('2d');
+  function draw(){const W=+$('wl-w').value,L=+$('wl-l').value;$('wl-wv').textContent=W;$('wl-lv').textContent=L;show(cv,HU.map(h=>win(h,W,L)),N);
+    g.fillStyle=C.panel;g.fillRect(0,0,640,150);const X=h=>20+(h+1000)/2200*600;
+    [[-1000,'aire'],[-850,'pulmón'],[-100,'grasa'],[40,'tejido'],[700,'hueso']].forEach(([h,t],k)=>{g.fillStyle=C.soft;g.font='14px Inter,sans-serif';g.fillText(t,X(h)-14,k%2?148:134);g.fillRect(X(h),118,2,10);});
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();for(let h=-1000;h<=1200;h+=5){const s=Math.max(0,Math.min(255,win(h,W,L))),x=X(h),y=110-s/255*95;h>-1000?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+    g.fillStyle=C.soft;g.fillText('HU →',590,20);}
+  cv.addEventListener('mousemove',e=>{const b=cv.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/b.width*N),r=Math.floor((e.clientY-b.top)/b.height*N);
+    const h=HU[r*N+c],W=+$('wl-w').value,L=+$('wl-l').value;$('wl-hu').textContent=Math.round(h)+' HU → gris '+Math.round(Math.max(0,Math.min(255,win(h,W,L))));});
+  document.querySelectorAll('#s-wl .btn').forEach(b=>b.onclick=()=>{const[w,l]=b.dataset.p.split(',');$('wl-w').value=w;$('wl-l').value=l;document.querySelectorAll('#s-wl .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  ['wl-w','wl-l'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Formas de histograma
+(function(){const cv=$('h-shapes'),g=cv.getContext('2d');g.fillStyle=C.panel;g.fillRect(0,0,560,440);
+  const sh=[['oscura',60,25],['clara',195,25],['bajo contraste',128,10],['alto contraste',128,70]];g.font='18px Inter,sans-serif';
+  sh.forEach(([t,mu,sd],k)=>{const x0=20+(k%2)*275,y0=20+Math.floor(k/2)*215;g.fillStyle=C.soft;g.fillText(t,x0,y0+14);
+    g.fillStyle=k<2?C.ind:C.vio;for(let r=0;r<256;r+=4){const v=Math.exp(-0.5*((r-mu)/sd)**2);g.fillRect(x0+r/256*250,y0+180-v*150,3,v*150);}
+    g.fillStyle=C.line;g.fillRect(x0,y0+182,250,2);});})();
+
+// Demo ecualización
+(function(){const h=hist(LOW),cdf=[];let s=0;const T=M*M;h.forEach(n=>{s+=n;cdf.push(Math.round(255*s/T));});const EQ=LOW.map(v=>cdf[v]);
+  const cv=$('eq-his'),g=cv.getContext('2d');let e=false;
+  function draw(){show($('eq-img'),e?EQ:LOW,M);g.fillStyle=C.panel;g.fillRect(0,0,760,460);drawHist(cv,hist(e?EQ:LOW),C.vio,30,30,700,380,true);
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';g.fillText('0',30,440);g.fillText('255',700,440);
+    $('eq-o').classList.toggle('on',!e);$('eq-e').classList.toggle('on',e);}
+  $('eq-o').onclick=()=>{e=false;draw();};$('eq-e').onclick=()=>{e=true;draw();};draw();})();
+
+// Demo promedio
+(function(){const S=128,base=new Float32Array(S*S);for(let r=0;r<S;r++)for(let c=0;c<S;c++)base[r*S+c]=LOW[Math.floor(r*M/S)*M+Math.floor(c*M/S)]*1.6-30;
+  const pl=$('av-plot'),g=pl.getContext('2d');
+  function draw(){const n=2**+$('av-n').value;$('av-nv').textContent=n;const acc=new Float32Array(S*S);
+    for(let k=0;k<n;k++)for(let i=0;i<S*S;i++)acc[i]+=base[i]+40*gauss();for(let i=0;i<S*S;i++)acc[i]/=n;
+    show($('av-img'),acc.map(v=>v+20),S);
+    let m=0,q=0,cnt=0;for(let r=2;r<18;r++)for(let c=2;c<18;c++){const v=acc[r*S+c]-base[r*S+c];m+=v;q+=v*v;cnt++;}m/=cnt;const sd=Math.sqrt(q/cnt-m*m);
+    $('av-s').textContent=sd.toFixed(1);$('av-t').textContent=(40/Math.sqrt(n)).toFixed(1);
+    g.fillStyle=C.panel;g.fillRect(0,0,600,220);g.strokeStyle=C.ind;g.lineWidth=3;g.beginPath();for(let x=1;x<=64;x+=.5){const px=30+(Math.log2(x))/6*540,py=190-40/Math.sqrt(x)/40*160;x>1?g.lineTo(px,py):g.moveTo(px,py);}g.stroke();
+    g.fillStyle=C.dep;g.beginPath();g.arc(30+Math.log2(n)/6*540,190-sd/40*160,8,0,7);g.fill();
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';[1,2,4,8,16,32,64].forEach((x,k)=>g.fillText(x,26+k*90,212));g.fillText('σ',8,30);}
+  $('av-n').addEventListener('input',draw);draw();})();
+</script>
+</body>
+</html>

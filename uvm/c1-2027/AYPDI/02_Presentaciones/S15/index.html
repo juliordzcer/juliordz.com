@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 15 · Regiones y watershed</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:20px;padding:6px 12px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.bts{display:flex;gap:7px;flex-wrap:wrap}
+.gn{display:grid;gap:3px;font-size:20px;text-align:center}
+.gn div{background:#1c1f2b;border-radius:5px;width:44px;padding:5px 0}
+.gn div.y{background:#FFD166;color:#14161f;font-weight:700}
+.gn div.s{background:#06D6A0;color:#14161f;font-weight:700}
+.gn div.b{background:#4CC9F0;color:#14161f;font-weight:700}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 15">
+<div id="stage">
+
+<!-- tiempo: 2 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 15 · Unidad 6</div>
+  <h1>Separar las células que <span class="dep">se tocan</span></h1>
+  <div class="line"></div>
+  <h3>6.4 Segmentación basada en regiones · 6.5 Segmentación con análisis morfológico · briefing de P12</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Crecimiento de regiones</li><li>Dividir y fusionar</li><li>Watershed: inundar el relieve</li><li>Transformada de distancia + marcadores</li><li>Briefing y quiz de P12</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+      <ul><li><b>P12</b> Watershed y contornos activos</li><li>Separar los grupos de P11</li><li><i>Snake</i> y Chan-Vese en una lesión</li><li>Coeficiente Dice</li><li>Pipeline: <code>separar_pegadas()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Crecimiento de regiones en 6×6</li><li>Inundación de un perfil 1D</li><li>Transformada de distancia</li><li>Elegir $h$ y calcular Dice</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>P11 dejó 6 grupos: el área dice «son 2», pero no dónde cortar</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="hk" width="380" height="380"></canvas><p class="mini soft">rojo: un solo objeto con dos células</p></div>
+    <div class="col">
+      <ul><li class="frag">Una erosión fuerte las separa… y también encoge todas.</li>
+        <li class="frag">El umbral no ayuda: las dos células tienen el mismo gris.</li>
+        <li class="frag">Idea: el centro de cada célula está <b>lejos del fondo</b>.</li>
+        <li class="frag ok">Si la distancia es una montaña, cada célula es un pico y el corte va en el valle.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<!-- 4 Crecimiento de regiones -->
+<section class="slide">
+  <div class="kicker">6.4 Segmentación basada en regiones · crecimiento</div>
+  <h2>Crecer desde una semilla mientras el vecino se parezca</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="mini" style="padding-left:30px;display:flex;flex-direction:column;gap:8px">
+        <li>Elige la semilla $s$ (clic, máximo local o marcador).</li>
+        <li>Agrega cada vecino (8-conexo) que cumpla el predicado $Q$.</li>
+        <li class="frag">Ejemplo de $Q$: $|f(x,y)-f(s)|\le T$.</li>
+        <li class="frag">Repite con los nuevos píxeles hasta que nadie entre.</li></ol>
+      <p class="mini frag acc">$T$ chico: región incompleta. $T$ grande: se «fuga» al fondo.</p>
+    </div>
+    <div class="col card"><h3>Dividir y fusionar</h3>
+      <p class="mini">Parte la imagen en 4 mientras un cuadro no sea homogéneo (árbol cuaternario).</p>
+      <p class="mini frag">Luego fusiona vecinos que juntos cumplan $Q$.</p>
+      <p class="mini frag soft">Mismo predicado, sin semilla; deja bordes en escalera.</p></div>
+  </div>
+</section>
+
+<!-- 5 Ejemplo resuelto crecimiento -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 6.4</div>
+  <h2>Semilla en (2, 2) = 90: ¿qué $T$ recupera la célula completa?</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col card" style="flex:0 0 auto;align-items:center"><h3>$T=10$</h3><div class="gn" id="rg10" style="grid-template-columns:repeat(6,44px)"></div></div>
+    <div class="col card frag" style="flex:0 0 auto;align-items:center"><h3>$T=15$</h3><div class="gn" id="rg15" style="grid-template-columns:repeat(6,44px)"></div></div>
+    <div class="col">
+      <ul class="mini">
+        <li class="frag">$T=5$: entra solo 85–95 → <span class="dep">5 px</span>.</li>
+        <li class="frag">$T=10$: 80–100 → <span class="dep">12 px</span>; falta el 79.</li>
+        <li class="frag">$T=15$ a 25: <span class="ok">13 px</span>, la célula completa.</li>
+        <li class="frag">$T=30$: entra el 60 → <span class="acc">fuga</span> a la otra estructura.</li></ul></div>
+  </div>
+</section>
+
+<!-- 6 Demo crecimiento -->
+<section class="slide" id="s-rg">
+  <h2>Muévelo: clic para poner la semilla y mira crecer la región</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="rg-a" width="432" height="432"></canvas><p class="mini soft">semilla: cuadro verde · región: amarillo</p></div>
+    <div class="col card" style="gap:14px;justify-content:center">
+      <div class="ctrl">$T$ <input id="rg-t" type="range" min="2" max="80" value="20"><b id="rg-tv"></b></div>
+      <div class="bts"><button class="btn" id="rg-p">▶ crecer</button><button class="btn" id="rg-f">al final</button></div>
+      <p class="mini" id="rg-msg"></p>
+      <p class="mini soft">Prueba una semilla en la célula de la izquierda (más pálida en un lado) y sube $T$ hasta que se fugue.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min -->
+<!-- 7 Watershed -->
+<section class="slide">
+  <div class="kicker">6.4 Watershed (líneas divisorias)</div>
+  <h2>Ve la imagen como relieve y súbele el agua</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Cada mínimo es una <b>cuenca</b>; el agua sube igual en todas.</li>
+        <li class="frag">Donde dos cuencas se tocarían se levanta un <b>dique</b>.</li>
+        <li class="frag">Los diques son la segmentación: contornos cerrados de 1 px.</li>
+        <li class="frag acc">Sobre el gradiente con ruido: miles de mínimos → sobresegmentación.</li>
+        <li class="frag ok">Solución: inundar solo desde <b>marcadores</b>.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 auto">
+      <svg viewBox="0 0 460 300" width="460" height="300">
+        <path d="M10 60 L60 140 L100 230 L140 170 L180 110 L220 200 L260 250 L300 180 L340 90 L380 160 L420 240 L450 120" fill="none" stroke="#e9ebf2" stroke-width="4"/>
+        <path d="M78 196 L122 196 L100 230 Z" fill="#4CC9F0" opacity=".7"/>
+        <path d="M200 160 L282 160 L260 250 L220 200 Z" fill="#06D6A0" opacity=".7"/>
+        <path d="M360 160 L380 160 L420 240 L436 160 Z" fill="#B392F0" opacity=".7"/>
+        <line x1="180" y1="108" x2="180" y2="40" stroke="#EF476F" stroke-width="5"/><line x1="340" y1="88" x2="340" y2="40" stroke="#EF476F" stroke-width="5"/>
+        <text x="180" y="30" font-size="19" fill="#EF476F" text-anchor="middle">dique</text><text x="340" y="30" font-size="19" fill="#EF476F" text-anchor="middle">dique</text>
+        <text x="230" y="290" font-size="18" fill="#9aa0b4" text-anchor="middle">tres cuencas = tres regiones</text>
+      </svg></div>
+  </div>
+</section>
+
+<!-- 8 Ejemplo resuelto 1D -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · inundación en 1D</div>
+  <h2>Un perfil con tres mínimos: ¿dónde quedan los diques?</h2>
+  <p class="mini">$f=[6, 4, 2, \mathbf{1}, 3, 5, 8, 5, 3, \mathbf{2}, 4, 7, 4, \mathbf{2}, 3, 6]$ (posiciones 0–15)</p>
+  <div class="row">
+    <div class="col card"><h3>Todos los mínimos (3, 9, 13)</h3>
+      <ul class="mini"><li class="frag">Nivel 2: hay agua en 3 y en 9, 13.</li>
+        <li class="frag">Nivel 7: las cuencas de 9 y 13 se tocan en la posición 11.</li>
+        <li class="frag">Nivel 8: las de 3 y 9 se tocan en la posición 6.</li>
+        <li class="frag ok">Regiones: 0–6 · 7–10 · 11–15.</li></ul></div>
+    <div class="col card frag"><h3>Solo marcadores en 3 y 13</h3>
+      <ul class="mini"><li>La cuenca de 9 no tiene marcador.</li>
+        <li>Se llena desde la derecha: su paso más bajo es 7 (pos. 11) &lt; 8 (pos. 6).</li>
+        <li class="ok">Regiones: 0–6 · 7–15; un solo dique.</li></ul></div>
+  </div>
+</section>
+
+<!-- 9 Demo inundación -->
+<section class="slide" id="s-fl">
+  <h2>Muévelo: sube el nivel del agua</h2>
+  <canvas id="fl-a" width="1300" height="400"></canvas>
+  <div class="row" style="flex:0 0 auto;align-items:center">
+    <div class="ctrl">Nivel del agua <input id="fl-l" type="range" min="0" max="9" step="0.5" value="4"><b id="fl-lv"></b></div>
+    <div class="bts"><button class="btn on" data-m="3">3 marcadores (todos los mínimos)</button><button class="btn" data-m="2">2 marcadores (3 y 13)</button></div>
+    <p class="mini" id="fl-msg" style="margin:0"></p>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> crecimiento de regiones con varios $T$ e inundación de un perfil con y sin marcadores.</p></div>
+</section>
+
+<!-- tiempo: 15 min -->
+<!-- 10 Transformada de distancia -->
+<section class="slide">
+  <div class="kicker">6.5 Segmentación usando análisis morfológico</div>
+  <h2>La transformada de distancia convierte la máscara en montañas</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col card" style="flex:0 0 auto;align-items:center"><h3>Distancia $D_4$ al fondo</h3><div class="gn" id="dt4" style="grid-template-columns:repeat(11,44px)"></div></div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Picos: $D=3$ en (3, 3) y (3, 7), uno por célula.</li>
+        <li class="frag">Cuello: $D=1$ en (3, 5): ahí va el dique.</li>
+        <li class="frag">Watershed sobre $-D$: cada pico es un mínimo.</li>
+        <li class="frag">La misma $D$ de S2 (vecindad y distancias).</li></ul></div>
+  </div>
+</section>
+
+<!-- 11 h-maxima -->
+<section class="slide">
+  <div class="kicker">6.5 Marcadores con h-máximos</div>
+  <h2>Solo cuentan los picos que sobresalen al menos $h$</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Un pico de altura $p$ con paso (silla) $s$ es marcador si $p-s\ge h$.</li>
+        <li class="frag">Dos discos de radio $r$ con centros a $d$: $p=r$, $\;s=\sqrt{r^2-(d/2)^2}$.</li>
+        <li class="frag">$r=10$, $d=16$: $s=6$ → se separan si $h&lt;$ <span class="dep">4</span>.</li>
+        <li class="frag acc">$h$ chico: el ruido del borde crea picos falsos (sobresegmentación).</li>
+        <li class="frag acc">$h$ grande: se pierden células muy encimadas (subsegmentación).</li></ul>
+    </div>
+    <div class="col card"><h3>Receta</h3>
+      <ol class="mini" style="padding-left:26px;display:flex;flex-direction:column;gap:6px">
+        <li>Máscara limpia (P9–P10).</li>
+        <li>$D$ = <code>distance_transform_edt</code>.</li>
+        <li>Marcadores = <code>h_maxima(D, h)</code> etiquetados.</li>
+        <li><code>watershed(-D, marcadores, mask=m)</code>.</li>
+        <li>Medir otra vez (P11).</li></ol></div>
+  </div>
+</section>
+
+<!-- 12 Demo distancia + watershed -->
+<section class="slide" id="s-dt">
+  <h2>Muévelo: acerca las células y cambia $h$</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="dt-a" width="340" height="340"></canvas><p class="mini soft">$D$ y marcadores (amarillo)</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="dt-b" width="340" height="340"></canvas><p class="mini soft">watershed: una región por color</p></div>
+    <div class="col card" style="gap:12px;justify-content:center">
+      <div class="ctrl">Distancia entre centros $d$ <input id="dt-d" type="range" min="10" max="36" value="22"><b id="dt-dv"></b></div>
+      <div class="ctrl">$h$ <input id="dt-h" type="range" min="0.5" max="10" step="0.5" value="2"><b id="dt-hv"></b></div>
+      <p class="mini" id="dt-msg"></p>
+      <p class="mini soft">Tres células de radio 16: dos se acercan, una está sola.</p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> crecimiento de regiones en 6×6, inundación de un perfil 1D, transformada de distancia de dos células y elección de $h$.</p></div>
+</section>
+
+<!-- tiempo: 7 min -->
+<!-- 13 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Semilla 100, $T=10$. ¿Entran 95, 112, 108 y 89? <span class="reveal" data-a="Entran 95 y 108; quedan fuera 112 y 89">ver</span></li>
+    <li>Picos de $D$: 9.9 y 7.2; silla 6.5. ¿Cuántos marcadores con $h=1$ y con $h=0.5$? <span class="reveal" data-a="h = 1: uno (7.2 − 6.5 = 0.7 < 1); h = 0.5: dos">ver</span></li>
+    <li>Discos de $r=10$ con centros a $d=12$. ¿Hasta qué $h$ se separan? <span class="reveal" data-a="s = √(100 − 36) = 8 → h < 2">ver</span></li>
+    <li>Máscara de 300 px, referencia de 320 px, coinciden 280. Dice. <span class="reveal" data-a="2·280/620 = 0.903">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 6 min -->
+<!-- 14 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Crecer regiones: semilla + predicado; $T$ decide entre incompleta y fuga.</li>
+    <li class="frag">Watershed: cuencas y diques; sin marcadores, sobresegmenta.</li>
+    <li class="frag">Distancia + h-máximos: un marcador por célula, corte en el cuello.</li>
+    <li class="frag">El conteo correcto no basta: revisa que cada región tenga una célula.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P12. <b>Próxima semana:</b> wavelets, la transformada que sí dice <i>dónde</i> está cada frecuencia.</p></div>
+</section>
+
+<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- P12-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P12 · 3 h</div>
+  <h2>P12 · Watershed y contornos activos</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p>Separar estructuras adyacentes con watershed controlado por marcadores y delinear una lesión con contornos activos, validando contra una referencia con Dice.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · máscara y centros del frotis de P11 · lesión sintética con speckle · BUSI o ISIC (traen máscara) · BBBC039.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>ndi.distance_transform_edt</code>, <code>morphology.h_maxima</code></li>
+        <li><code>feature.peak_local_max</code>, <code>segmentation.watershed</code></li>
+        <li><code>segmentation.active_contour</code> (<i>snake</i>)</li>
+        <li><code>morphological_chan_vese</code></li>
+        <li><code>plotly.graph_objects.Surface</code> para el relieve 3D</li></ul></div>
+  </div>
+</section>
+
+<!-- P12-b Concepto previo: contornos activos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>Contornos activos: una curva que minimiza su energía</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Snake (Kass et al.)</span>
+      <p class="mini">$E=\displaystyle\oint \alpha|v'|^2+\beta|v''|^2\;-\;w_e|\nabla I|^2\,ds$</p>
+      <ul class="mini"><li>$\alpha$: elástica (se encoge); $\beta$: rígida (suave).</li>
+        <li>Se pega a bordes fuertes; necesita empezar cerca.</li>
+        <li><code>gamma</code>: paso de tiempo.</li></ul></div>
+    <div class="col card vio"><span class="tag vio">Chan-Vese</span>
+      <p class="mini">$E=\mu\,\text{long.}+\lambda_1\!\sum_{\text{dentro}}(I-c_1)^2+\lambda_2\!\sum_{\text{fuera}}(I-c_2)^2$</p>
+      <ul class="mini"><li>No usa bordes: separa dos medias $c_1$, $c_2$.</li>
+        <li>Funciona con bordes difusos (ecografía).</li>
+        <li>Versión morfológica: rápida y estable.</li></ul></div>
+  </div>
+  <p class="mini frag">Validación: $\text{Dice}=\dfrac{2|A\cap B|}{|A|+|B|}$ (1 = idénticas). IoU $=|A\cap B|/|A\cup B|$.</p>
+</section>
+
+<!-- P12-c Concepto previo: relieve -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>Ver el relieve en 3D antes de inundarlo</h2>
+  <div class="row">
+    <div class="col">
+<pre class="code" style="font-size:19px">import plotly.graph_objects as go
+Z = D[60:130, 60:130]       <span class="cm"># un grupo</span>
+agua = np.full_like(Z, nivel)
+fig = go.Figure(go.Surface(z=Z))
+fig.add_trace(go.Surface(z=agua,
+    opacity=0.4, showscale=False))
+fig.show()</pre>
+      <p class="mini">Haz <code>nivel</code> un <code>ipywidgets.FloatSlider</code> de 0 a <code>D.max()</code>.</p></div>
+    <div class="col card acc"><span class="tag acc">Cuidado</span>
+      <ul class="mini" style="gap:8px"><li>Watershed inunda <b>mínimos</b>: pásale $-D$, no $D$.</li>
+        <li>Sin <code>mask=m</code> el fondo también se reparte.</li>
+        <li>Marcadores sin etiquetar = un solo marcador.</li>
+        <li><i>Snake</i>: imagen en [0, 1] y suavizada; coordenadas (fila, columna).</li></ul></div>
+  </div>
+</section>
+
+<!-- P12-d Código base 1 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Watershed con h-máximos sobre el frotis de P11</h2>
+<pre class="code">from skimage import segmentation, feature
+<span class="cm"># m: máscara limpia de P11 · cs: centros reales de las 30 células</span>
+D = ndi.distance_transform_edt(m)
+for h in (0.5, 1, 2, 3, 4, 6):
+    mk = measure.label(morphology.h_maxima(D, h))
+    ws = segmentation.watershed(-D, mk, mask=m)
+    lab = [ws[int(round(a)), int(round(b))] for a, b in cs]
+    n = np.bincount(lab, minlength=ws.max() + 1)[1:]       <span class="cm"># células por región</span>
+    print(h, ws.max(), (n == 1).sum())
+
+co = feature.peak_local_max(D, min_distance=5, labels=measure.label(m))
+mk = np.zeros(m.shape, int); mk[tuple(co.T)] = np.arange(1, len(co) + 1)
+ws = segmentation.watershed(-D, mk, mask=m)
+print(segmentation.watershed(filters.sobel(im)).max())     <span class="cm"># sin marcadores</span>
+
+def separar_pegadas(mascara, h=0.5):                       <span class="cm"># TODO: para mi_pipeline.py</span>
+    ...</pre>
+</section>
+
+<!-- P12-e Código base 2 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2><i>Snake</i> y Chan-Vese sobre una lesión con speckle</h2>
+<pre class="code">from skimage.draw import polygon
+dice = lambda a, b: 2 * (a &amp; b).sum() / (a.sum() + b.sum())
+rng = np.random.default_rng(2); M = 200
+y, x = np.mgrid[:M, :M]
+ref = (((x - 105) / 55)**2 + ((y - 95) / 38)**2 &lt; 1) | (((x - 140) / 18)**2 + ((y - 118) / 14)**2 &lt; 1)
+us = np.clip(np.where(ref, 70, 130) * rng.gamma(3, 1 / 3, (M, M)), 0, 255) / 255
+
+s = np.linspace(0, 2 * np.pi, 200)
+init = np.c_[100 + 60 * np.sin(s), 110 + 80 * np.cos(s)]   <span class="cm"># (fila, columna)</span>
+snake = segmentation.active_contour(filters.gaussian(us, 3), init,
+                                    alpha=0.015, beta=10, gamma=0.001)
+m_sn = np.zeros_like(ref); rr, cc = polygon(snake[:, 0], snake[:, 1], ref.shape); m_sn[rr, cc] = 1
+
+evo = []                                                   <span class="cm"># una máscara por iteración</span>
+cv = segmentation.morphological_chan_vese(filters.gaussian(us, 2), 60, init_level_set='disk',
+        smoothing=2, iter_callback=lambda ls: evo.append(ls.copy())).astype(bool)
+print(dice(m_sn, ref), dice(cv, ref), dice(us &lt; filters.threshold_otsu(us), ref))</pre>
+</section>
+
+<!-- P12-f Pasos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · pasos</div>
+  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Relieve 3D de $D$ con slider de nivel del agua sobre un grupo de P11</td><td>15 min</td></tr>
+    <tr><td>2</td><td>Watershed sin marcadores sobre Sobel: cuenta regiones</td><td>10 min</td></tr>
+    <tr><td>3</td><td>Barrido de $h$: regiones y células bien separadas; elige $h$</td><td>25 min</td></tr>
+    <tr><td>4</td><td>Vuelve a medir con <code>medir()</code>: ¿cambia el histograma de diámetros?</td><td>15 min</td></tr>
+    <tr><td>5</td><td><i>Snake</i>: varía $\alpha$, $\beta$ y el contorno inicial; Dice</td><td>25 min</td></tr>
+    <tr><td>6</td><td>Chan-Vese animado con <code>iter_callback</code>; Dice por iteración; BUSI o ISIC</td><td>30 min</td></tr>
+    <tr><td>7</td><td>BBBC039: watershed contra la máscara de referencia (Dice y conteo)</td><td>20 min</td></tr>
+    <tr><td>8</td><td>Conclusiones + <code>separar_pegadas()</code> en el Drive</td><td>40 min</td></tr>
+  </table>
+</section>
+
+<!-- P12-g Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Laboratorio · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>Frotis de P11 (30 células)</h3>
+      <table class="mini"><tr><th>marcadores</th><th>regiones</th><th>bien separadas</th></tr>
+        <tr><td>ninguno (Sobel)</td><td class="acc">11 822</td><td>—</td></tr>
+        <tr><td>$h=0.5$</td><td>31</td><td class="ok">30</td></tr>
+        <tr><td>$h=1$ a 3</td><td>30</td><td class="acc">28</td></tr>
+        <tr><td>$h=4$</td><td>29</td><td>26</td></tr>
+        <tr><td>$h=6$</td><td>26</td><td>22</td></tr>
+        <tr><td><code>min_distance=5</code></td><td class="ok">30</td><td class="ok">30</td></tr></table>
+      <p class="mini soft">Con $h$ de 1 a 3 el conteo «acierta» por casualidad: un par sigue junto y otra célula se parte.</p></div>
+    <div class="col card"><h3>Lesión (Dice contra la referencia)</h3>
+      <table class="mini"><tr><td>Otsu sin suavizar</td><td class="acc">0.38</td></tr>
+        <tr><td><i>Snake</i> ($\alpha$ 0.015, $\beta$ 10)</td><td class="ok">0.966</td></tr>
+        <tr><td>Chan-Vese, iteración 10</td><td>0.63</td></tr>
+        <tr><td>iteración 30</td><td>0.85</td></tr>
+        <tr><td>iteración 60</td><td class="ok">0.986</td></tr></table>
+      <p class="mini soft">Contorno inicial: Dice 0.62.</p></div>
+  </div>
+</section>
+
+<!-- P12-h Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Laboratorio · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Watershed sobre $D$ en vez de $-D$.</li>
+        <li>Olvidar <code>mask=m</code>: regiones en el fondo.</li>
+        <li>Juzgar solo por el conteo total.</li>
+        <li><i>Snake</i> con la imagen en 0–255: no se mueve.</li>
+        <li>Chan-Vese con la máscara invertida: Dice ≈ 0.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto</span>
+      <p class="mini">Combina: marcadores de <code>peak_local_max</code> y watershed sobre el gradiente (no sobre $-D$). ¿Los diques siguen mejor el borde real?</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Conteo antes/después del watershed · tabla de $h$ · Dice de <i>snake</i> y Chan-Vese · <code>separar_pegadas()</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const PAL=[[76,201,240],[6,214,160],[179,146,240],[255,209,102],[239,71,111],[255,140,66],[120,220,255],[200,240,120]];
+const $=id=>document.getElementById(id);
+function mkRnd(s){let seed=s;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;r.g=()=>{let u=r()||1e-9,v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};return r;}
+function blit(cv,N,fn){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const c=fn(i);id.data[4*i]=c[0];id.data[4*i+1]=c[1];id.data[4*i+2]=c[2];id.data[4*i+3]=255;}tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+function label(m,N){const lb=new Int32Array(N*N);let n=0;for(let i=0;i<N*N;i++){if(!m[i]||lb[i])continue;n++;const st=[i];lb[i]=n;
+  while(st.length){const j=st.pop();const y=Math.floor(j/N),x=j%N;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=N||xx>=N)continue;const k=yy*N+xx;if(m[k]&&!lb[k]){lb[k]=n;st.push(k);}}}}return{lb,n};}
+function edt(m,N){const bd=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(m[i])continue;let nb=false;for(let dy=-1;dy<=1&&!nb;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy>=0&&xx>=0&&yy<N&&xx<N&&m[yy*N+xx]){nb=true;break;}}if(nb)bd.push([y,x]);}
+  const D=new Float32Array(N*N);for(let i=0;i<N*N;i++){if(!m[i])continue;const y=Math.floor(i/N),x=i%N;let b=1e9;for(const[a,c]of bd){const d=(a-y)**2+(c-x)**2;if(d<b)b=d;}D[i]=Math.sqrt(b);}return D;}
+function hmax(D,m,N,h){let r=D.map((v,i)=>m[i]?Math.max(0,v-h):0);let ch=true,it=0;while(ch&&it<300){ch=false;it++;const o=new Float32Array(r);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(!m[i])continue;let v=r[i];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=N||xx>=N)continue;const q=r[yy*N+xx];if(q>v)v=q;}v=Math.min(v,D[i]);if(v>o[i]+1e-6){o[i]=v;ch=true;}}r=o;}
+  return label(D.map((v,i)=>m[i]&&v-r[i]>=h-1e-4?1:0),N);}
+function wshed(D,m,mk,N){const L=new Int32Array(mk);const H=[];const push=(p,i)=>{H.push([p,i]);let k=H.length-1;while(k>0){const q=(k-1)>>1;if(H[q][0]>=H[k][0])break;[H[q],H[k]]=[H[k],H[q]];k=q;}};
+  const pop=()=>{const t=H[0],e=H.pop();if(H.length){H[0]=e;let k=0;for(;;){const a=2*k+1,b=a+1;let s=k;if(a<H.length&&H[a][0]>H[s][0])s=a;if(b<H.length&&H[b][0]>H[s][0])s=b;if(s===k)break;[H[s],H[k]]=[H[k],H[s]];k=s;}}return t;};
+  for(let i=0;i<N*N;i++)if(L[i])push(D[i],i);
+  while(H.length){const[,i]=pop();const y=Math.floor(i/N),x=i%N;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=N||xx>=N)continue;const k=yy*N+xx;if(m[k]&&!L[k]){L[k]=L[i];push(D[k],k);}}}return L;}
+
+// Gancho: grupos de dos
+(function(){const N=110,m=new Uint8Array(N*N),cs=[[25,25],[25,85],[60,55],[90,20],[88,90]],pairs=[[[55,20],[66,31]],[[30,55],[38,68]]];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(cs.some(([a,b])=>Math.hypot(x-b,y-a)<10))m[i]=1;if(pairs.some(p=>p.some(([a,b])=>Math.hypot(x-b,y-a)<10)))m[i]=2;}
+  blit($('hk'),N,i=>m[i]===2?[239,71,111]:m[i]?[6,214,160]:[28,31,43]);})();
+
+// Ejemplo crecimiento
+(function(){const G=[[20,22,25,60,62,61],[21,80,84,83,60,59],[23,82,90,88,85,58],[24,79,87,95,81,57],[22,25,83,80,30,28],[21,23,26,27,29,31]];
+  function grow(T){const v=G[2][2],R=new Set(['2,2']),st=[[2,2]];while(st.length){const[y,x]=st.pop();for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>5||xx>5||R.has(yy+','+xx))continue;if(Math.abs(G[yy][xx]-v)<=T){R.add(yy+','+xx);st.push([yy,xx]);}}}return R;}
+  [[10,'rg10'],[15,'rg15']].forEach(([T,id])=>{const R=grow(T);$(id).innerHTML=G.flatMap((r,y)=>r.map((v,x)=>`<div class="${y===2&&x===2?'s':R.has(y+','+x)?'y':''}">${v}</div>`)).join('');});})();
+
+// Demo crecimiento de regiones
+(function(){const N=24,S=432/N,r=mkRnd(9),A=new Float32Array(N*N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=40+3*r.g();const d1=Math.hypot(x-7,y-11),d2=Math.hypot(x-17,y-12);if(d1<5.5)v=150+6*(x-7)+3*r.g();if(d2<4.5)v=200+3*r.g();if(Math.abs(x-12)<1&&Math.abs(y-11)<1.5)v=110;A[y*N+x]=v;}
+  let seed=11*N+7,timer=null,order=[],shown=0;
+  function grow(){const T=+$('rg-t').value,v=A[seed],seen=new Uint8Array(N*N),q=[seed];seen[seed]=1;order=[seed];
+    while(q.length){const i=q.shift(),y=Math.floor(i/N),x=i%N;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=N||xx>=N)continue;const k=yy*N+xx;if(!seen[k]&&Math.abs(A[k]-v)<=T){seen[k]=1;q.push(k);order.push(k);}}}}
+  function draw(){const g=$('rg-a').getContext('2d');g.fillStyle=C.bg;g.fillRect(0,0,432,432);const inR=new Uint8Array(N*N);for(let k=0;k<shown;k++)inR[order[k]]=1;
+    for(let i=0;i<N*N;i++){const q=Math.round(A[i]);g.fillStyle=inR[i]?'rgba(255,209,102,1)':`rgb(${q},${q},${q})`;g.fillRect((i%N)*S+1,Math.floor(i/N)*S+1,S-2,S-2);}
+    g.strokeStyle=C.ok;g.lineWidth=4;g.strokeRect((seed%N)*S+1,Math.floor(seed/N)*S+1,S-2,S-2);
+    $('rg-tv').textContent=$('rg-t').value;$('rg-msg').innerHTML='Semilla '+Math.round(A[seed])+' · región <b class="dep">'+shown+'</b> px'+(shown===order.length?(order.length>140?' · <span class="acc">¡fuga!</span>':' · terminado'):'');}
+  function fin(){clearInterval(timer);grow();shown=order.length;draw();}
+  function play(){clearInterval(timer);grow();shown=1;draw();timer=setInterval(()=>{shown=Math.min(order.length,shown+2);draw();if(shown>=order.length)clearInterval(timer);},40);}
+  $('rg-a').addEventListener('click',e=>{const b=$('rg-a').getBoundingClientRect();const x=Math.floor((e.clientX-b.left)/b.width*N),y=Math.floor((e.clientY-b.top)/b.height*N);seed=Math.min(N-1,Math.max(0,y))*N+Math.min(N-1,Math.max(0,x));fin();});
+  $('rg-p').onclick=play;$('rg-f').onclick=fin;$('rg-t').addEventListener('input',fin);fin();})();
+
+// Demo inundación 1D
+(function(){const f=[6,4,2,1,3,5,8,5,3,2,4,7,4,2,3,6],n=f.length;let mode='3';const W=1300,H=400,bw=W/n,sy=v=>H-30-v*38;
+  function draw(){const L=+$('fl-l').value;$('fl-lv').textContent=L.toFixed(1);const mk=mode==='3'?[3,9,13]:[3,13];
+    const t=new Array(n).fill(1e9),lab=new Array(n).fill(-1);
+    mk.forEach((p,k)=>{for(let i=0;i<n;i++){let mx=0;for(let j=Math.min(i,p);j<=Math.max(i,p);j++)mx=Math.max(mx,f[j]);if(mx<t[i]){t[i]=mx;lab[i]=k;}else if(mx===t[i]&&lab[i]!==k){lab[i]=lab[i];}}});
+    const g=$('fl-a').getContext('2d');g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const cols=['rgba(76,201,240,.75)','rgba(6,214,160,.75)','rgba(179,146,240,.75)'];
+    for(let i=0;i<n;i++){if(t[i]<=L){g.fillStyle=cols[mode==='3'?lab[i]:lab[i]===0?0:2];g.fillRect(i*bw,sy(L),bw,sy(f[i])-sy(L));}}
+    g.fillStyle='#6b7088';for(let i=0;i<n;i++)g.fillRect(i*bw+2,sy(f[i]),bw-4,H-30-sy(f[i]));
+    g.strokeStyle=C.txt;g.lineWidth=3;g.beginPath();for(let i=0;i<n;i++){g.lineTo(i*bw+bw/2,sy(f[i]));}g.stroke();
+    let dams=[];for(let i=0;i<n-1;i++){if(t[i]<=L&&t[i+1]<=L&&lab[i]!==lab[i+1])dams.push(f[i]>f[i+1]?i:i+1);}
+    for(let i=1;i<n-1;i++){if(f[i]>f[i-1]&&f[i]>f[i+1]&&L>=f[i]&&lab[i-1]!==lab[i+1]&&!dams.includes(i))dams.push(i);}
+    g.strokeStyle=C.acc;g.lineWidth=6;dams.forEach(i=>{g.beginPath();g.moveTo(i*bw+bw/2,sy(f[i]));g.lineTo(i*bw+bw/2,12);g.stroke();});
+    g.fillStyle=C.soft;g.font='18px sans-serif';for(let i=0;i<n;i++)g.fillText(i,i*bw+bw/2-6,H-8);
+    g.strokeStyle=C.dep;g.setLineDash([8,6]);g.lineWidth=2;g.beginPath();g.moveTo(0,sy(L));g.lineTo(W,sy(L));g.stroke();g.setLineDash([]);
+    mk.forEach(p=>{g.fillStyle=C.dep;g.beginPath();g.arc(p*bw+bw/2,sy(f[p])-14,8,0,7);g.fill();});
+    $('fl-msg').innerHTML='Diques: <b class="acc">'+(dams.length?dams.sort((a,b)=>a-b).map(i=>'pos. '+i).join(', '):'ninguno aún')+'</b>';}
+  document.querySelectorAll('#s-fl .btn').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#s-fl .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('fl-l').addEventListener('input',draw);draw();})();
+
+// Ejemplo D4
+(function(){const S=["...........",".###...###.",".####.####.",".#########.",".####.####.",".###...###.","..........."],N=S.length,M=S[0].length;
+  const D=S.map(r=>[...r].map(c=>c==='#'?99:0));for(let it=0;it<10;it++)for(let y=0;y<N;y++)for(let x=0;x<M;x++){if(!D[y][x])continue;const v=1+Math.min(y>0?D[y-1][x]:0,y<N-1?D[y+1][x]:0,x>0?D[y][x-1]:0,x<M-1?D[y][x+1]:0);D[y][x]=Math.min(D[y][x],v);}
+  $('dt4').innerHTML=D.flatMap((r,y)=>r.map((v,x)=>`<div class="${v===3?'y':(y===3&&x===5)?'b':''}">${v||'·'}</div>`)).join('');})();
+
+// Demo distancia + watershed
+(function(){const N=110,R=16;
+  function draw(){const d=+$('dt-d').value,h=+$('dt-h').value;$('dt-dv').textContent=d+' px';$('dt-hv').textContent=h.toFixed(1);
+    const cs=[[38,55-d/2],[38,55+d/2],[82,55]],m=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(cs.some(([a,b])=>Math.hypot(x-b,y-a)<R))m[y*N+x]=1;
+    const D=edt(m,N),mk=hmax(D,m,N,h),L=wshed(D,m,mk.lb,N);let mx=0;D.forEach(v=>{if(v>mx)mx=v;});
+    blit($('dt-a'),N,i=>mk.lb[i]?[255,209,102]:m[i]?[0,1,2].map(k=>Math.round(D[i]/mx*[120,220,255][k])):[28,31,43]);
+    blit($('dt-b'),N,i=>L[i]?PAL[(L[i]-1)%PAL.length]:[28,31,43]);
+    const s=d/2<R?Math.sqrt(R*R-(d/2)**2):0,lim=R-s;
+    $('dt-msg').innerHTML='Regiones: <b class="'+(mk.n===3?'ok':'acc')+'">'+mk.n+'</b> de 3 células<br>Silla teórica $s$ = '+s.toFixed(1)+' → se separan si $h$ &lt; '+lim.toFixed(1);
+    if(window.renderMathInElement)renderMathInElement($('dt-msg'),{delimiters:[{left:'$',right:'$',display:false}]});}
+  $('dt-d').addEventListener('input',draw);$('dt-h').addEventListener('input',draw);draw();})();
+</script>
+</body>
+</html>

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 14 · Riemann, antiderivadas y teorema fundamental</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+ol.ex li{padding:6px 0}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+table.nm td{font-variant-numeric:tabular-nums}
+.rule{font-size:34px;text-align:center}
+.step{display:inline-block;min-width:34px;height:34px;border-radius:50%;background:#2a2e3d;color:#FFD166;text-align:center;font-weight:800;line-height:34px;margin-right:10px;font-size:22px}
+pre.code{font:500 19px/1.5 "JetBrains Mono",monospace;background:#14161f;border:2px solid #2a2e3d;border-radius:14px;padding:16px 20px;margin:0;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}pre.code .n{color:#FFD166}
+.pz{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pz div{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:10px 14px;font-size:26px}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 14">
+<div id="stage">
+
+<!-- tiempo: 20 min · Bloque 1: inicio, retro del examen 2 y gancho -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 14 · Unidad 3</div>
+  <h1>Sumar rebanadas<br>para medir el <span class="ok">área</span></h1>
+  <div class="line"></div>
+  <h3>Sumas de Riemann · Antiderivadas · Integral indefinida y definida · Teorema fundamental</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Retro del examen 2</li><li>Sumas de Riemann y trapecios</li><li>Antiderivadas y constante $C$</li><li>Integral definida</li><li>Teorema fundamental</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N11</b> Área bajo la curva</li><li>AUC de la cafeína</li><li>Rectángulos y trapecios en Colab</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C12</b> Riemann y antiderivadas</li><li>Empieza la unidad 3: <b>la integral</b></li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Retro examen 2 -->
+<section class="slide">
+  <div class="kicker">Retroalimentación · examen 2 · 15 min</div>
+  <h2>Revisa tu examen antes de seguir</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Compara con el solucionario parte por parte.</li>
+        <li>Marca el tipo de error: concepto, regla, álgebra, lectura.</li>
+        <li>Rehaz <b>un</b> ejercicio fallado en tu cuaderno.</li>
+        <li class="soft">E2 regresa con comentarios.</li></ul>
+    </div>
+    <div class="col card acc"><h3>Lo que usaremos al revés</h3>
+      <ul class="mini"><li>Regla de la potencia: $(x^n)'=nx^{n-1}$</li><li>Cadena: $(e^{-kt})'=-ke^{-kt}$</li><li>Diferencial: $dy=f'(x)\,dx$</li></ul>
+      <p class="mini soft">Integrar es deshacer estas reglas.</p></div>
+  </div>
+</section>
+
+<!-- 4 Gancho -->
+<section class="slide">
+  <div class="kicker">Pregunta de hoy · expediente E3</div>
+  <h2>¿Cuánta cafeína «vio» tu cuerpo en todo el día?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>El pico (2.05 mg/L) no basta: importa también cuánto dura.</li>
+        <li class="frag">La <b>exposición total</b> es el área bajo $C(t)$: el <span class="ok">AUC</span>.</li>
+        <li class="frag">Unidades: mg/L × h = <b>mg·h/L</b>.</li>
+        <li class="frag dep">Hoy: medir áreas con rectángulos y trapecios.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-hook" width="620" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- tiempo: 40 min · Bloque 2: sumas de Riemann y trapecios (3.1.1) -->
+<!-- 5 Área de rectángulos -->
+<section class="slide">
+  <div class="kicker">3.1.1 El problema del área</div>
+  <h2>Si la tasa es constante a trozos, el total es una suma de rectángulos</h2>
+  <div class="row">
+    <div class="col card"><canvas id="cv-inf" width="620" height="420"></canvas></div>
+    <div class="col">
+      <p class="mini">Bomba de infusión: 100 mL/h la 1.ª hora, 50 mL/h dos horas y 25 mL/h una hora.</p>
+      <p class="frag">Volumen $=100(1)+50(2)+25(1)$</p>
+      <p class="frag">$=$ <span class="dep">225 mL</span></p>
+      <p class="mini frag">Tasa × tiempo = <b>área</b> del rectángulo.</p>
+      <p class="mini frag soft">Si la tasa cambia todo el tiempo, ¿cómo se suma?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Rectángulos bajo curva -->
+<section class="slide">
+  <div class="kicker">3.1.1 Aproximar con rectángulos</div>
+  <h2>Corta el intervalo en rebanadas y trata cada una como rectángulo</h2>
+  <div class="row">
+    <div class="col card"><canvas id="cv-reb" width="620" height="420"></canvas></div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Ancho de cada rebanada: $\Delta x=\dfrac{b-a}{n}$.</li>
+        <li class="frag">Altura: el valor de $f$ en un punto de la rebanada.</li>
+        <li class="frag">Área aproximada: $\sum$ altura × ancho.</li>
+        <li class="frag dep">Más rebanadas → mejor aproximación.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Sigma -->
+<section class="slide">
+  <div class="kicker">3.1.1 Notación sigma</div>
+  <h2>$\Sigma$ es una forma corta de escribir «suma todos»</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="rule">$\displaystyle\sum_{i=1}^{n} a_i=a_1+a_2+\cdots+a_n$</p>
+      <p class="frag">$\displaystyle\sum_{i=1}^{4} i^2=1+4+9+16=$ <span class="dep">30</span></p>
+      <p class="frag">$\displaystyle\sum_{i=1}^{5} 3=3+3+3+3+3=$ <span class="dep">15</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$i$ es el contador: va de 1 a $n$.</li>
+        <li class="frag">$\sum c\,a_i=c\sum a_i$ (la constante sale).</li>
+        <li class="frag">$\sum(a_i+b_i)=\sum a_i+\sum b_i$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Suma de Riemann -->
+<section class="slide">
+  <div class="kicker">3.1.1 Suma de Riemann</div>
+  <h2>Tres formas de elegir la altura de cada rectángulo</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p class="rule">$S_n=\displaystyle\sum_{i=1}^{n} f(x_i^*)\,\Delta x$</p>
+      <p class="mini">$\Delta x=\dfrac{b-a}{n}$, $\quad x_i^*$ = punto de la rebanada $i$</p>
+    </div>
+    <div class="col">
+      <table class="mini">
+        <tr><th>Regla</th><th>$x_i^*$</th></tr>
+        <tr class="frag"><td class="ind">Izquierda</td><td>$a+(i-1)\Delta x$</td></tr>
+        <tr class="frag"><td class="acc">Derecha</td><td>$a+i\,\Delta x$</td></tr>
+        <tr class="frag"><td class="ok">Punto medio</td><td>$a+\left(i-\tfrac12\right)\Delta x$</td></tr>
+      </table>
+      <p class="mini frag soft">Si $f$ crece, la izquierda queda corta y la derecha se pasa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Ejemplo x^2 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · suma de Riemann</div>
+  <h2>Área bajo $f(x)=x^2$ en $[0,2]$ con $n=4$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini frag"><span class="step">1</span>$\Delta x=\dfrac{2-0}{4}=0.5$; puntos $0,\ 0.5,\ 1,\ 1.5,\ 2$</p>
+      <p class="mini frag"><span class="step">2</span>Izquierda: $0.5(0+0.25+1+2.25)=$ <span class="ind">1.75</span></p>
+      <p class="mini frag"><span class="step">3</span>Derecha: $0.5(0.25+1+2.25+4)=$ <span class="acc">3.75</span></p>
+      <p class="mini frag"><span class="step">4</span>Medio: $0.5(0.0625+0.5625+1.5625+3.0625)=$ <span class="ok">2.625</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">El área real está entre 1.75 y 3.75.</li>
+        <li class="frag">El punto medio se acerca mucho más.</li>
+        <li class="frag dep">Valor exacto: $8/3\approx2.667$ (lo probaremos hoy).</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Demo Riemann -->
+<section class="slide" id="s-rs">
+  <div class="kicker">Demo · rectángulos que se afinan</div>
+  <h2>Sube $n$: las cuatro sumas se juntan en el área exacta</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-rs" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="btns" id="rs-f"></div>
+      <div class="btns" id="rs-m"></div>
+      <div class="ctrl">$n$ <input id="rs-n" type="range" min="1" max="60" value="4"><b id="rs-nv"></b></div>
+      <p class="mini" id="rs-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Límite -->
+<section class="slide">
+  <div class="kicker">3.1.1 De la suma al límite</div>
+  <h2>La integral definida es el límite de las sumas de Riemann</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini nm">
+        <tr><th>$n$</th><th>Izquierda</th><th>Derecha</th><th>Medio</th></tr>
+        <tr><td>4</td><td>1.750</td><td>3.750</td><td>2.625</td></tr>
+        <tr class="frag"><td>8</td><td>2.188</td><td>3.188</td><td>2.656</td></tr>
+        <tr class="frag"><td>100</td><td>2.627</td><td>2.707</td><td>2.667</td></tr>
+      </table>
+    </div>
+    <div class="col card dep">
+      <p class="rule">$\displaystyle\int_a^b f(x)\,dx=\lim_{n\to\infty}\sum_{i=1}^{n} f(x_i^*)\Delta x$</p>
+      <p class="mini frag">$\int$ es una «S» alargada de suma; $dx$ es el ancho infinitesimal.</p>
+      <p class="mini frag soft">Mismo espíritu que la derivada: un límite (semana 8).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Trapecio -->
+<section class="slide">
+  <div class="kicker">Puente · regla del trapecio</div>
+  <h2>Unir los puntos con rectas da trapecios: promedio de izquierda y derecha</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="rule">$T=\displaystyle\sum_{i=1}^{n}\frac{f(x_{i-1})+f(x_i)}{2}\,\Delta x_i$</p>
+      <p class="mini frag">$x^2$ en $[0,2]$, $n=4$: $T=\dfrac{1.75+3.75}{2}=$ <span class="dep">2.75</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Solo usa los <b>datos medidos</b>: no necesita fórmula.</li>
+        <li class="frag">Los $\Delta x_i$ pueden ser <b>distintos</b>: 0.5 h, 1 h, 12 h…</li>
+        <li class="frag ok">Es como se calcula el AUC en farmacología.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Ejemplo AUC 0-4 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · datos de la cafeína</div>
+  <h2>AUC de 0 a 4 h con cinco trapecios</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini nm">
+        <tr><th>Intervalo (h)</th><th>$\Delta t$</th><th>Promedio de $C$</th><th>Área</th></tr>
+        <tr class="frag"><td>0 – 0.5</td><td>0.5</td><td>(0 + 1.79)/2</td><td>0.448</td></tr>
+        <tr class="frag"><td>0.5 – 1</td><td>0.5</td><td>(1.79 + 2.03)/2</td><td>0.955</td></tr>
+        <tr class="frag"><td>1 – 2</td><td>1</td><td>(2.03 + 1.84)/2</td><td>1.935</td></tr>
+        <tr class="frag"><td>2 – 3</td><td>1</td><td>(1.84 + 1.62)/2</td><td>1.730</td></tr>
+        <tr class="frag"><td>3 – 4</td><td>1</td><td>(1.62 + 1.39)/2</td><td>1.505</td></tr>
+      </table>
+    </div>
+    <div class="col card dep" style="flex:.55">
+      <h3>Suma</h3>
+      <p class="frag big">6.57 mg·h/L</p>
+      <p class="mini frag soft">El taller N11 sigue hasta 24 h.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Tu turno Riemann -->
+<section class="slide">
+  <h2>Tu turno: sumas de Riemann y trapecios</h2>
+  <ol class="ex">
+    <li>$\int_0^3(x+1)\,dx$ con $n=3$, extremo derecho. <span class="reveal" data-a="1(2 + 3 + 4) = 9">ver</span></li>
+    <li>La misma con extremo izquierdo. ¿Y el promedio? <span class="reveal" data-a="6; (9 + 6)/2 = 7.5 = valor exacto">ver</span></li>
+    <li>$\int_0^1 x^2\,dx$ con $n=2$, punto medio. <span class="reveal" data-a="0.5(0.0625 + 0.5625) = 0.3125">ver</span></li>
+    <li>Trapecios con $C(0)=0$, $C(2)=1.84$, $C(4)=1.39$. <span class="reveal" data-a="1.84 + 3.23 = 5.07 mg·h/L">ver</span></li>
+  </ol>
+</section>
+
+<!-- 15 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C12</div>
+  <h2>Problemas 1 a 4: sumas y trapecios</h2>
+  <ul>
+    <li>Notación sigma.</li>
+    <li>Sumas izquierda, derecha y punto medio con $n=4$.</li>
+    <li>Regla del trapecio con pasos desiguales.</li>
+    <li>AUC de una tabla de concentraciones.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 35 min · Bloque 3: antiderivadas, integral indefinida y representación gráfica (3.1.1–3.1.3) -->
+<!-- 16 Antiderivación -->
+<section class="slide">
+  <div class="kicker">3.1.1 Antiderivación</div>
+  <h2>Antiderivar es preguntar: ¿qué función tiene esta derivada?</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$F$ es antiderivada de $f$ si $F'(x)=f(x)$.</p>
+      <p class="frag">$f(x)=2x$ → $F(x)=x^2$, porque $(x^2)'=2x$</p>
+      <p class="frag">$f(x)=3x^2$ → $F(x)=x^3$</p>
+      <p class="frag">$f(x)=\cos x$ → $F(x)=\sin x$</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Derivar: de $F$ a $f$. Antiderivar: de $f$ a $F$.</li>
+        <li class="frag acc">Pero $x^2+5$ y $x^2-3$ también tienen derivada $2x$.</li>
+        <li class="frag dep">Hay infinitas antiderivadas: difieren en una constante.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Integral indefinida -->
+<section class="slide">
+  <div class="kicker">3.1.2 Integral indefinida y constante de integración</div>
+  <h2>La integral indefinida es toda la familia: $F(x)+C$</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p class="rule">$\displaystyle\int f(x)\,dx=F(x)+C$</p>
+      <p class="mini">$\int$ signo · $f$ integrando · $dx$ variable · $C$ constante</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$\int 2x\,dx=x^2+C$</li>
+        <li class="frag">Comprobación: deriva el resultado y debe salir el integrando.</li>
+        <li class="frag acc">Sin $+C$ la respuesta está incompleta.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Potencia -->
+<section class="slide">
+  <div class="kicker">3.1.2 Primeras reglas</div>
+  <h2>La potencia se integra subiendo el exponente y dividiendo</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p class="rule">$\displaystyle\int x^n\,dx=\frac{x^{n+1}}{n+1}+C,\quad n\ne-1$</p>
+      <p class="mini frag">$\int k\,f\,dx=k\int f\,dx$ · $\int(f\pm g)\,dx=\int f\pm\int g$</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$\int x^4dx=\dfrac{x^5}{5}+C$</li>
+        <li class="frag">$\int 5\,dx=5x+C$</li>
+        <li class="frag">$\int\sqrt x\,dx=\int x^{1/2}dx=\tfrac23x^{3/2}+C$</li>
+        <li class="frag soft">$n=-1$ da $\ln|x|$: semana 15.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Demo familia -->
+<section class="slide" id="s-fam">
+  <div class="kicker">Demo · 3.1.3 representación gráfica</div>
+  <h2>Cambiar $C$ sube o baja la curva; la pendiente no cambia</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-fam" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <p class="mini">$f(x)=x^2-1$ → $F(x)=\tfrac{x^3}{3}-x+C$</p>
+      <div class="ctrl">$C$ <input id="fm-c" type="range" min="-30" max="30" value="0"><b id="fm-cv"></b></div>
+      <div class="ctrl">$x$ <input id="fm-x" type="range" min="-250" max="250" value="150"><b id="fm-xv"></b></div>
+      <p class="mini" id="fm-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Condición inicial -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · condición inicial</div>
+  <h2>Un dato inicial elige una sola curva de la familia</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Una plántula crece a $h'(t)=0.6t+1$ cm/día y mide 5 cm al inicio.</p>
+      <p class="mini frag"><span class="step">1</span>$h(t)=\int(0.6t+1)\,dt=0.3t^2+t+C$</p>
+      <p class="mini frag"><span class="step">2</span>$h(0)=5\Rightarrow C=5$</p>
+      <p class="mini frag"><span class="step">3</span>$h(t)=0.3t^2+t+5$</p>
+      <p class="mini frag"><span class="step">4</span>$h(10)=30+10+5=$ <span class="dep">45 cm</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">«Solución general» con $C$; «particular» con el dato.</li>
+        <li class="frag">Es la primera ecuación diferencial del curso: $h'=0.6t+1$.</li>
+        <li class="frag soft">Las retomamos en la semana 17.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 21 Ejemplo polinomio -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · polinomio</div>
+  <h2>Integra término por término y comprueba derivando</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag">$\displaystyle\int(6x^2-4x+5)\,dx$</p>
+      <p class="frag">$=6\cdot\dfrac{x^3}{3}-4\cdot\dfrac{x^2}{2}+5x+C$</p>
+      <p class="frag">$=$ <span class="dep">$2x^3-2x^2+5x+C$</span></p>
+    </div>
+    <div class="col card ok">
+      <h3>Comprobación</h3>
+      <p class="frag">$\dfrac{d}{dx}\left(2x^3-2x^2+5x+C\right)=6x^2-4x+5$ ✓</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Rompecabezas -->
+<section class="slide">
+  <div class="kicker">Actividad · rompecabezas en parejas · 5 min</div>
+  <h2>Une cada función con una antiderivada</h2>
+  <div class="row">
+    <div class="col"><div class="pz"><div>1. $2x$</div><div>2. $3x^2$</div><div>3. $1$</div><div>4. $x$</div><div>5. $4x^3+1$</div><div>6. $0$</div></div></div>
+    <div class="col"><div class="pz"><div class="vio">A. $x^3+7$</div><div class="vio">B. $x^2-5$</div><div class="vio">C. $x^4+x$</div><div class="vio">D. $x$</div><div class="vio">E. $x^2/2$</div><div class="vio">F. $8$</div></div></div>
+  </div>
+  <p class="mini" style="margin-top:14px">Respuesta: <span class="reveal" data-a="1B · 2A · 3D · 4E · 5C · 6F">ver</span></p>
+</section>
+
+<!-- 23 Tu turno antiderivadas -->
+<section class="slide">
+  <h2>Tu turno: antiderivadas</h2>
+  <ol class="ex">
+    <li>$\int(4x^3-2x)\,dx$ <span class="reveal" data-a="x⁴ − x² + C">ver</span></li>
+    <li>$\int(x^2+3)\,dx$ <span class="reveal" data-a="x³/3 + 3x + C">ver</span></li>
+    <li>$\int 6\sqrt x\,dx$ <span class="reveal" data-a="4x^(3/2) + C">ver</span></li>
+    <li>$F'(x)=6x^2+1$ y $F(0)=2$: halla $F$. <span class="reveal" data-a="F(x) = 2x³ + x + 2">ver</span></li>
+  </ol>
+</section>
+
+<!-- 24 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C12</div>
+  <h2>Problemas 5 a 8: antiderivadas</h2>
+  <ul>
+    <li>Integrales indefinidas de polinomios y raíces.</li>
+    <li>Comprobar derivando.</li>
+    <li>Solución particular con una condición inicial.</li>
+    <li>Leer la familia $F+C$ en una gráfica.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 25 min · Bloque 4: integral definida y teorema fundamental (3.1.2 + puente) -->
+<!-- 25 Integral definida -->
+<section class="slide">
+  <div class="kicker">3.1.2 Integral definida</div>
+  <h2>La integral definida es un número: el área con signo</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">$\displaystyle\int_a^b f(x)\,dx$: $a$ límite inferior, $b$ superior.</p>
+      <p class="mini frag">Arriba del eje suma; <span class="acc">abajo del eje resta</span>.</p>
+      <p class="mini frag">$\int_a^a f\,dx=0$ · $\int_b^a f=-\int_a^b f$</p>
+      <p class="mini frag">$\int_a^b f+\int_b^c f=\int_a^c f$</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Indefinida → familia de funciones ($+C$).</li>
+        <li class="frag">Definida → un número con unidades.</li>
+        <li class="frag dep">¿Cómo se conectan? Con el teorema fundamental.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 26 Demo acumulación -->
+<section class="slide" id="s-ac">
+  <div class="kicker">Demo · la función de acumulación</div>
+  <h2>El área acumulada crece con pendiente igual a $f(x)$</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-ac" width="820" height="560"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="btns" id="ac-b"></div>
+      <div class="ctrl">$x$ <input id="ac-x" type="range" min="0" max="1000" value="500"><b id="ac-xv"></b></div>
+      <p class="mini" id="ac-out"></p>
+      <p class="mini soft">Arriba: $f$ y el área de $a$ a $x$ · abajo: $A(x)$ y su tangente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 27 TFC -->
+<section class="slide">
+  <div class="kicker">Puente · teorema fundamental del cálculo</div>
+  <h2>Derivar e integrar son operaciones inversas</h2>
+  <div class="row">
+    <div class="col card ind">
+      <h3>Parte 1</h3>
+      <p>Si $A(x)=\displaystyle\int_a^x f(t)\,dt$, entonces $A'(x)=f(x)$.</p>
+      <p class="mini soft">El área acumulada es una antiderivada.</p>
+    </div>
+    <div class="col card dep">
+      <h3>Parte 2</h3>
+      <p>$\displaystyle\int_a^b f(x)\,dx=F(b)-F(a)$</p>
+      <p class="mini soft">con cualquier antiderivada $F$: la $C$ se cancela.</p>
+    </div>
+  </div>
+  <p class="frag mini" style="margin-top:12px">Se escribe $\big[F(x)\big]_a^b=F(b)-F(a)$. Sin rectángulos: solo una resta.</p>
+</section>
+
+<!-- 28 Ejemplo TFC -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · teorema fundamental</div>
+  <h2>El área bajo $x^2$ en $[0,2]$ vale exactamente $8/3$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag">$\displaystyle\int_0^2x^2\,dx=\left[\frac{x^3}{3}\right]_0^2=\frac83-0=$ <span class="dep">2.667</span></p>
+      <p class="frag">$\displaystyle\int_1^4(2x+1)\,dx=\big[x^2+x\big]_1^4=20-2=$ <span class="dep">18</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Coincide con el límite de la tabla de Riemann.</li>
+        <li class="frag">El trapecio con $n=4$ (2.75) se pasó por 0.083.</li>
+        <li class="frag">Comprueba el segundo con un trapecio: es una recta.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 29 Cambio neto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · lo que se acumula</div>
+  <h2>Integrar una tasa da el cambio total</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Plántula: $h'(t)=0.6t+1$ cm/día.</p>
+      <p class="frag">$\displaystyle\int_0^{10}(0.6t+1)\,dt=\big[0.3t^2+t\big]_0^{10}=$ <span class="dep">40 cm</span></p>
+      <p class="mini frag">Igual a $h(10)-h(0)=45-5$: no hizo falta la $C$.</p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Tasa de infusión → dosis total.</li>
+        <li class="frag">Velocidad de reacción → moles formados.</li>
+        <li class="frag">Concentración → exposición (AUC).</li>
+        <li class="frag soft">Semana 15: «cambio neto» con más funciones.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 30 Tu turno definidas -->
+<section class="slide">
+  <h2>Tu turno: integrales definidas</h2>
+  <ol class="ex">
+    <li>$\int_0^3x^2\,dx$ <span class="reveal" data-a="27/3 = 9">ver</span></li>
+    <li>$\int_1^2(3x^2-2x)\,dx$ <span class="reveal" data-a="[x³ − x²] de 1 a 2 = 4 − 0 = 4">ver</span></li>
+    <li>$\int_{-1}^{1}x^3\,dx$ y por qué. <span class="reveal" data-a="0: el área de abajo cancela la de arriba">ver</span></li>
+    <li>$\int_0^4\sqrt x\,dx$ <span class="reveal" data-a="(2/3)·4^(3/2) = 16/3 ≈ 5.33">ver</span></li>
+  </ol>
+</section>
+
+<!-- 31 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C12</div>
+  <h2>Problemas 9 a 12: definida y teorema fundamental</h2>
+  <ul>
+    <li>Integrales definidas de polinomios.</li>
+    <li>Área con signo y propiedades.</li>
+    <li>Riemann contra valor exacto.</li>
+    <li>Cambio total a partir de una tasa.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 55 min · Bloque 5: taller N11 -->
+<!-- 32 Taller N11 -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h</div>
+  <h2>N11 · El área bajo la curva de la cafeína</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> calcular el AUC de los datos con rectángulos y trapecios, compararlo con el modelo y estimar el área que falta después de 24 h.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Concepto (10 min)</b>: pasos desiguales y cola.</li>
+        <li><b>Colab (15 min)</b>: ejecutar las tres sumas.</li>
+        <li><b>Muestreo (15 min)</b>: menos datos, ¿qué pasa?</li>
+        <li><b>Entrega (15 min)</b>: tabla y conclusiones.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">Cuenta de Google · notebook <b>N11_area.ipynb</b> (enlace del docente) · tabla de cafeína · calculadora</p>
+      <p class="mini soft">Entrega: tabla de sumas, gráfica y tres conclusiones.</p></div>
+  </div>
+</section>
+
+<!-- 33 Concepto: cola -->
+<section class="slide">
+  <div class="kicker">Taller N11 · concepto nuevo</div>
+  <h2>El último dato no es el final: falta la cola hasta $t\to\infty$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Después de 24 h aún quedan 0.09 mg/L.</p>
+      <p class="mini frag">La cola decae como $C_{24}e^{-k_e(t-24)}$; su área es</p>
+      <p class="rule frag">$\text{AUC}_{24\to\infty}=\dfrac{C_{24}}{k_e}$</p>
+      <p class="mini frag">$=0.09/0.1386\approx$ <span class="dep">0.65 mg·h/L</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$\text{AUC}_{0\to\infty}=\text{AUC}_{0\to24}+\text{cola}$.</li>
+        <li class="frag">Si la cola pasa del 20 %, el muestreo fue corto.</li>
+        <li class="frag soft">La fórmula $C/k$ la demostrarás en la semana 16.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 34 Código -->
+<section class="slide">
+  <div class="kicker">Taller N11 · el notebook</div>
+  <h2>Tres sumas con los mismos datos</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6">
+<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np
+t = np.array([0,0.5,1,2,3,4,6,8,10,12,24])
+C = np.array([0,1.79,2.03,1.84,1.62,1.39,1.09,0.86,0.61,0.46,0.09])
+dt  = np.diff(t)                 <span class="c"># anchos desiguales</span>
+izq = np.sum(C[:-1] * dt)        <span class="c"># altura a la izquierda</span>
+der = np.sum(C[1:]  * dt)        <span class="c"># altura a la derecha</span>
+trap = np.trapezoid(C, t)        <span class="c"># np.trapz en NumPy viejo</span>
+ke = <span class="n">0.1386</span>                       <span class="c"># ← de la semana 10</span>
+cola = C[-1] / ke
+print(izq, der, trap, cola, trap + cola)</pre>
+    </div>
+    <div class="col">
+      <ul class="mini"><li><code>np.diff</code>: los anchos $\Delta t_i$.</li>
+        <li><code>C[:-1]</code>: todos menos el último.</li>
+        <li><code>C[1:]</code>: todos menos el primero.</li>
+        <li class="acc">No edites la tabla: es la del expediente.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 35 Demo muestreo -->
+<section class="slide" id="s-n11">
+  <div class="kicker">Taller N11 · demo</div>
+  <h2>Quita datos y mira cómo cambia el AUC</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-n11" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="btns" id="n11-s"><button class="sel">11 datos</button><button>6 datos</button><button>5 datos</button></div>
+      <div class="btns" id="n11-m"><button class="sel">Trapecio</button><button>Izquierda</button><button>Derecha</button></div>
+      <p class="mini" id="n11-out"></p>
+      <p class="mini soft">Línea gris: modelo de Bateman (AUC₀₋₂₄ = 16.53).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 36 Pasos -->
+<section class="slide">
+  <div class="kicker">Taller N11 · paso a paso</div>
+  <h2>Cinco pasos en Colab</h2>
+  <ol class="ex" style="font-size:27px;line-height:1.6">
+    <li>Abre el enlace → <b>Archivo → Guardar una copia en Drive</b>.</li>
+    <li>Ejecuta la celda (<b>Shift + Enter</b>) y anota las cinco cifras.</li>
+    <li>Repite con 6 datos: <code>[0,1,3,6,10,24]</code>.</li>
+    <li>Repite con 5 datos: <code>[0,1,4,8,24]</code>.</li>
+    <li>Calcula a mano el trapecio de 0 a 4 h y compáralo con Colab.</li>
+  </ol>
+</section>
+
+<!-- 37 Resultados -->
+<section class="slide">
+  <div class="kicker">Taller N11 · resultados esperados</div>
+  <h2>Los trapecios dan 16.84 mg·h/L, cerca del modelo</h2>
+  <table class="mini nm">
+    <tr><th>Cálculo (0 a 24 h)</th><th>11 datos</th><th>6 datos</th><th>5 datos</th></tr>
+    <tr><td>Rectángulos izquierda</td><td class="reveal" data-a="19.81">ver</td><td>—</td><td>—</td></tr>
+    <tr><td>Rectángulos derecha</td><td class="reveal" data-a="13.88">ver</td><td>—</td><td>—</td></tr>
+    <tr><td>Trapecios</td><td class="reveal" data-a="16.84">ver</td><td class="reveal" data-a="17.03">ver</td><td class="reveal" data-a="18.24">ver</td></tr>
+    <tr><td>Cola $C_{24}/k_e$</td><td class="reveal" data-a="0.65">ver</td><td>0.65</td><td>0.65</td></tr>
+    <tr><td>AUC₀₋∞ (trapecio + cola)</td><td class="reveal" data-a="17.49">ver</td><td class="reveal" data-a="17.68">ver</td><td class="reveal" data-a="18.89">ver</td></tr>
+  </table>
+  <ul class="mini">
+    <li class="frag">Modelo: AUC₀₋₂₄ = 16.53 y AUC₀₋∞ $=D/(V k_e)=$ 17.17 mg·h/L.</li>
+    <li class="frag">Con pocos datos, el trapecio largo de 8 a 24 h <b>sobrestima</b>: la curva es cóncava arriba.</li>
+  </ul>
+</section>
+
+<!-- 38 Cierre taller -->
+<section class="slide">
+  <div class="kicker">Taller N11 · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>Usar un solo $\Delta t$ cuando los pasos son desiguales.</li><li>Olvidar las unidades: mg·h/L.</li><li>Dejar fuera la cola.</li></ul></div>
+    <div class="col card vio"><h3>Reto</h3>
+      <p class="mini">¿Qué porcentaje del AUC₀₋∞ es la cola? <span class="reveal" data-a="0.65/17.49 ≈ 3.7 %: el muestreo de 24 h basta">ver</span></p>
+      <p class="mini">¿Por qué la izquierda sobrestima después del pico? <span class="reveal" data-a="La curva baja: la altura izquierda es la mayor de cada rebanada">ver</span></p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Tabla de sumas (tres muestreos).</li><li>Captura de la gráfica.</li><li>Tres conclusiones.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<!-- 39 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Área ≈ suma de rectángulos $\sum f(x_i^*)\Delta x$; el límite es $\int_a^b f\,dx$.</li>
+    <li class="frag">Trapecios: el AUC de datos medidos, con pasos desiguales.</li>
+    <li class="frag">$\int f\,dx=F+C$: toda la familia de antiderivadas.</li>
+    <li class="frag">Teorema fundamental: $\int_a^b f\,dx=F(b)-F(a)$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> integrales inmediatas (exponencial, $1/x$, seno y coseno) y de la tasa de infusión a la dosis total.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+const rgba=(h,a)=>'rgba('+parseInt(h.slice(1,3),16)+','+parseInt(h.slice(3,5),16)+','+parseInt(h.slice(5,7),16)+','+a+')';
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,60];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y,3),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]+46);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.area=(f,a,b,col,N=300)=>{P.clip();g.fillStyle=col;g.beginPath();g.moveTo(P.X(a),P.Y(0));for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;g.lineTo(P.X(x),P.Y(f(x)));}g.lineTo(P.X(b),P.Y(0));g.closePath();g.fill();g.restore();};
+  P.poly=(pts,fill,stroke)=>{P.clip();g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y)));g.closePath();if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke();}g.restore();};
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.dot=(x,y,col,r=7)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);g.fillStyle=col;g.fill();};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const pick=(id,cb)=>{const bs=[...$(id).children];bs.forEach((b,k)=>b.onclick=()=>{bs.forEach((x,j)=>x.classList.toggle('sel',j===k));cb(k);});};
+const bat=(ka,ke)=>{const A=100*ka/(42*(ka-ke));return{C:t=>t<0?0:A*(Math.exp(-ke*t)-Math.exp(-ka*t))};};
+const KE=Math.log(2)/5,B0=bat(3,KE);
+const DT=[[0,0],[0.5,1.79],[1,2.03],[2,1.84],[3,1.62],[4,1.39],[6,1.09],[8,0.86],[10,0.61],[12,0.46],[24,0.09]];
+const trap=pts=>{let s=0;for(let i=1;i<pts.length;i++)s+=(pts[i][1]+pts[i-1][1])/2*(pts[i][0]-pts[i-1][0]);return s;};
+
+// --- Gancho: AUC de los datos
+(function(){
+  const P=Plot($('cv-hook'),{x0:0,x1:24,y0:0,y1:2.5,dx:4,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  P.clear();P.axes();P.poly([[0,0],...DT,[24,0]],rgba(C.ok,.25));P.fn(B0.C,C.soft,2);
+  for(let i=0;i<DT.length-1;i++)P.seg(DT[i][0],DT[i][1],DT[i+1][0],DT[i+1][1],C.ok,3);
+  DT.forEach(([t,c])=>P.dot(t,c,C.vio,6));P.txt('AUC ≈ 16.8 mg·h/L',9,1.4,C.ok,22);
+})();
+
+// --- Infusión a trozos
+(function(){
+  const P=Plot($('cv-inf'),{x0:0,x1:5,y0:0,y1:120,dx:1,dy:20,xl:'t (h)',yl:'tasa (mL/h)'});
+  P.clear();P.axes();
+  [[0,1,100],[1,3,50],[3,4,25]].forEach(([a,b,r],i)=>{P.poly([[a,0],[a,r],[b,r],[b,0]],rgba(C.ind,.3),C.ind);P.txt(String(r*(b-a))+' mL',(a+b)/2,r/2,C.dep,22,'center');});
+})();
+
+// --- Rebanadas sobre la curva de cafeína
+(function(){
+  const P=Plot($('cv-reb'),{x0:0,x1:12,y0:0,y1:2.5,dx:2,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  P.clear();P.axes();const n=6,h=2;
+  for(let i=0;i<n;i++){const a=i*h,y=B0.C(a+h/2);P.poly([[a,0],[a,y],[a+h,y],[a+h,0]],rgba(C.ok,.25),C.ok);P.dot(a+h/2,y,C.dep,5);}
+  P.fn(B0.C,C.acc,4);P.txt('Δt = 2 h',1,0.25,C.txt,20);
+})();
+
+// --- Demo de Riemann
+(function(){
+  const F=[{n:'x²',f:x=>x*x,a:0,b:2,w:[0,2.1,0,4.4],dx:0.5,dy:1,ex:8/3,xl:'x',yl:'y'},
+    {n:'cafeína',f:B0.C,a:0,b:12,w:[0,12.5,0,2.6],dx:2,dy:0.5,ex:13.7632,xl:'t (h)',yl:'C (mg/L)'},
+    {n:'sen x',f:Math.sin,a:0,b:Math.PI,w:[0,3.3,0,1.25],dx:0.5,dy:0.25,ex:2,xl:'x',yl:'y'}];
+  const M=['Izquierda','Derecha','Medio','Trapecio'],MC=[C.ind,C.acc,C.ok,C.dep];let cf=0,cm=0;
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;if(!k)b.className='sel';$('rs-f').appendChild(b);});
+  M.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q;if(!k)b.className='sel';$('rs-m').appendChild(b);});
+  pick('rs-f',k=>{cf=k;draw();});pick('rs-m',k=>{cm=k;draw();});
+  function draw(){
+    const q=F[cf],n=+$('rs-n').value,h=(q.b-q.a)/n;$('rs-nv').textContent=n;
+    const P=Plot($('cv-rs'),{x0:q.w[0],x1:q.w[1],y0:q.w[2],y1:q.w[3],dx:q.dx,dy:q.dy,xl:q.xl,yl:q.yl});P.clear();P.axes();
+    let S=0;const col=MC[cm];
+    for(let i=0;i<n;i++){const xl=q.a+i*h,xr=xl+h;
+      if(cm===3){const y0=q.f(xl),y1=q.f(xr);S+=(y0+y1)/2*h;P.poly([[xl,0],[xl,y0],[xr,y1],[xr,0]],rgba(col,.3),n<=40?col:null);}
+      else{const xs=cm===0?xl:cm===1?xr:xl+h/2,y=q.f(xs);S+=y*h;P.poly([[xl,0],[xl,y],[xr,y],[xr,0]],rgba(col,.3),n<=40?col:null);}}
+    P.fn(q.f,C.txt,3);
+    $('rs-out').innerHTML=M[cm]+', n = '+n+'<br>suma = <b style="color:'+col+'">'+S.toFixed(4)+'</b><br>exacto = <b class="dep">'+q.ex.toFixed(4)+'</b><br>error = '+(S-q.ex).toFixed(4);
+  }
+  on(['rs-n'],draw);
+})();
+
+// --- Familia F + C
+(function(){
+  const F=x=>x**3/3-x,f=x=>x*x-1,cv=$('cv-fam');
+  function draw(){
+    const c=$('fm-c').value/10,x=$('fm-x').value/100;$('fm-cv').textContent=c.toFixed(1);$('fm-xv').textContent=x.toFixed(2);
+    const P=Plot(cv,{x0:-2.6,x1:2.6,y0:-4,y1:4,dx:1,dy:1,xl:'x',yl:'F(x) + C'});P.clear();P.axes();
+    for(let k=-3;k<=3;k++){P.fn(t=>F(t)+k,'#3a4058',2);const m=f(x);P.seg(x-0.35,F(x)+k-0.35*m,x+0.35,F(x)+k+0.35*m,'#5a6078',2);}
+    P.fn(t=>F(t)+c,C.ok,4);const m=f(x);P.seg(x-0.6,F(x)+c-0.6*m,x+0.6,F(x)+c+0.6*m,C.dep,3,[8,6]);P.dot(x,F(x)+c,C.dep,8);
+    $('fm-out').innerHTML='F('+x.toFixed(2)+') = <b class="ok">'+(F(x)+c).toFixed(3)+'</b><br>pendiente = f(x) = <b class="dep">'+m.toFixed(3)+'</b><br><span class="soft">igual en todas las curvas</span>';
+  }
+  on(['fm-c','fm-x'],draw);
+})();
+
+// --- Función de acumulación
+(function(){
+  const F=[{n:'2 − x',f:x=>2-x,a:0,b:4,w1:[-2.2,2.2,0.5],w2:[-0.5,2.4,0.5],xl:'x'},
+    {n:'x²',f:x=>x*x,a:0,b:2,w1:[0,4.2,1],w2:[0,2.9,0.5],xl:'x'},
+    {n:'cafeína',f:B0.C,a:0,b:24,w1:[0,2.5,0.5],w2:[0,18,4],xl:'t (h)'}];
+  let cf=0;F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;if(!k)b.className='sel';$('ac-b').appendChild(b);});
+  pick('ac-b',k=>{cf=k;draw();});const cv=$('cv-ac');
+  function draw(){
+    const q=F[cf],x=q.a+(q.b-q.a)*$('ac-x').value/1000,N=600;$('ac-xv').textContent=x.toFixed(2);
+    const A=[0];for(let i=1;i<=N;i++){const s0=q.a+(q.b-q.a)*(i-1)/N,s1=q.a+(q.b-q.a)*i/N;A.push(A[i-1]+(q.f(s0)+q.f(s1))/2*(s1-s0));}
+    const Af=s=>{const u=(s-q.a)/(q.b-q.a)*N,i=Math.max(0,Math.min(N-1,Math.floor(u)));return A[i]+(A[i+1]-A[i])*(u-i);};
+    const dx=(q.b-q.a)/4;
+    const P=Plot(cv,{x0:q.a,x1:q.b,y0:q.w1[0],y1:q.w1[1],dx,dy:q.w1[2],yl:'f',m:[70,24,14,300]});P.clear();P.axes();
+    P.area(t=>Math.max(0,q.f(t)),q.a,x,rgba(C.ok,.35));P.area(t=>Math.min(0,q.f(t)),q.a,x,rgba(C.acc,.35));
+    P.fn(q.f,C.ind,4);P.seg(x,q.w1[0],x,q.w1[1],C.soft,1,[4,4]);P.dot(x,q.f(x),C.ind,7);
+    const Q=Plot(cv,{x0:q.a,x1:q.b,y0:q.w2[0],y1:q.w2[1],dx,dy:q.w2[2],xl:q.xl,yl:'A(x)',m:[70,24,300,60]});Q.axes();
+    Q.fn(Af,'#3a4058',2);Q.fn(Af,C.dep,4,q.a,x);const ax=Af(x),m=q.f(x),L=(q.b-q.a)/8;Q.seg(x-L,ax-L*m,x+L,ax+L*m,C.ok,3,[8,6]);Q.dot(x,ax,C.dep,7);
+    $('ac-out').innerHTML='A(x) = <b class="dep">'+ax.toFixed(3)+'</b><br>pendiente de A = <b class="ok">'+m.toFixed(3)+'</b><br>f(x) = <b class="ind">'+m.toFixed(3)+'</b>';
+  }
+  on(['ac-x'],draw);
+})();
+
+// --- Taller N11: muestreo
+(function(){
+  const S=[[0,1,2,3,4,5,6,7,8,9,10],[0,2,4,6,8,10],[0,2,5,7,10]],M=['Trapecio','Izquierda','Derecha'],MC=[C.ok,C.ind,C.acc];let cs=0,cm=0;
+  pick('n11-s',k=>{cs=k;draw();});pick('n11-m',k=>{cm=k;draw();});
+  function draw(){
+    const pts=S[cs].map(i=>DT[i]);const P=Plot($('cv-n11'),{x0:0,x1:24,y0:0,y1:2.5,dx:4,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});P.clear();P.axes();
+    let s=0;const col=MC[cm];
+    for(let i=1;i<pts.length;i++){const [a,ya]=pts[i-1],[b,yb]=pts[i];
+      if(cm===0){P.poly([[a,0],[a,ya],[b,yb],[b,0]],rgba(col,.3),col);s+=(ya+yb)/2*(b-a);}
+      else{const y=cm===1?ya:yb;P.poly([[a,0],[a,y],[b,y],[b,0]],rgba(col,.3),col);s+=y*(b-a);}}
+    P.fn(B0.C,C.soft,2);pts.forEach(([t,c])=>P.dot(t,c,C.vio,7));
+    const tail=0.09/0.1386;
+    $('n11-out').innerHTML=M[cm]+' · '+pts.length+' datos<br>AUC₀₋₂₄ = <b style="color:'+col+'">'+s.toFixed(2)+'</b> mg·h/L<br>con cola: '+(s+tail).toFixed(2)+'<br><span class="soft">diferencia con el modelo: '+(s-16.53).toFixed(2)+'</span>';
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

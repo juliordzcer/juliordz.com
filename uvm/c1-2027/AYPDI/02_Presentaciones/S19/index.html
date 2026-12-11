@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 19 · Repaso y examen 3</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:19px;padding:6px 11px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.ok{background:#06D6A0;color:#14161f;border-color:#06D6A0}.btn.bad{background:#EF476F;color:#14161f;border-color:#EF476F}
+ol.ex{font-size:27px;line-height:1.6;padding-left:44px;display:flex;flex-direction:column;gap:14px}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 19">
+<div id="stage">
+
+<!-- tiempo: 4 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 19 · Repaso del tercer parcial</div>
+  <h1>Unidades 6, 7 y 8<br>en una <span class="dep">hora</span></h1>
+  <div class="line"></div>
+  <h3>Segmentación y medición · wavelets · compresión y pérdida de información · pipeline integrado</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Mapa de temas U6–U8</li><li>Fórmulas que debes dominar</li><li>Juego: ¿qué le hicieron a la imagen?</li><li>10 ejercicios tipo examen</li></ul></div>
+    <div class="col card acc"><span class="tag acc">Examen · 3 h</span>
+      <ul><li>Teórico escrito (1 h)</li><li>Desempeño en Colab (2 h)</li><li>40 % del parcial</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Guía de repaso U6–U8</li><li>Problemas de S14 a S18 resueltos</li><li>Tráelo: sirve para estudiar, no se consulta</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Formato -->
+<section class="slide">
+  <h2>Cómo es el examen</h2>
+  <div class="row">
+    <div class="col card"><h3>Teórico · 1 h</h3>
+      <ul class="mini" style="gap:10px"><li>Cálculos a mano: máscaras de punto y línea, umbral iterativo, área/perímetro/circularidad, crecimiento de regiones, inundación 1D, Haar, umbral suave, entropía, Huffman, RLE, MSE/PSNR, Dice.</li>
+        <li>Concepto: qué segmentación usar, por qué Fourier no localiza, qué se pierde en JPEG.</li>
+        <li>Calculadora sí; celular no.</li></ul></div>
+    <div class="col card"><h3>Desempeño · 2 h en Colab</h3>
+      <ul class="mini" style="gap:10px"><li>Segmentar, separar con watershed y medir en µm.</li>
+        <li>Quitar ruido con wavelets y comparar PSNR.</li>
+        <li>Curva tasa-distorsión y efecto de JPEG en el conteo.</li>
+        <li>Puedes usar tus notebooks de P11–P16 y <code>mi_pipeline.py</code>.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 4 Mapa -->
+<section class="slide">
+  <div class="kicker">Mapa de temas</div>
+  <h2>De la máscara a la medida, y cuánto aguanta la imagen</h2>
+  <svg viewBox="0 0 1420 560" width="1420" height="560">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="22" text-anchor="middle" fill="#e9ebf2">
+      <text x="230" y="30" fill="#06D6A0" font-size="24" font-weight="700">U6 · Segmentar</text>
+      <text x="700" y="30" fill="#B392F0" font-size="24" font-weight="700">U7 · Wavelets</text>
+      <text x="1180" y="30" fill="#FFD166" font-size="24" font-weight="700">U8 · Compresión</text>
+      <g class="frag"><rect x="40" y="60" width="380" height="120" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="230" y="105">S14 Discontinuidades y umbral</text><text x="230" y="142" font-size="18" fill="#9aa0b4">punto, línea, LoG · iterativo · medir</text></g>
+      <g class="frag"><line x1="230" y1="185" x2="230" y2="235" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="40" y="240" width="380" height="120" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="230" y="285">S15 Regiones y watershed</text><text x="230" y="322" font-size="18" fill="#9aa0b4">crecimiento · distancia · h-máximos</text></g>
+      <g class="frag"><line x1="425" y1="120" x2="505" y2="120" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="510" y="60" width="380" height="120" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="700" y="105">S16 Haar y multirresolución</text><text x="700" y="142" font-size="18" fill="#9aa0b4">LL, H, V, D · umbral duro/suave</text></g>
+      <g class="frag"><line x1="895" y1="120" x2="985" y2="120" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="990" y="60" width="380" height="120" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="1180" y="105">S17 Compresión</text><text x="1180" y="142" font-size="18" fill="#9aa0b4">H · RLE · Huffman · LZW · DCT/JPEG</text></g>
+      <g class="frag"><line x1="1180" y1="185" x2="1180" y2="235" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="990" y="240" width="380" height="120" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="1180" y="285">S18 Pérdida e integración</text><text x="1180" y="322" font-size="18" fill="#9aa0b4">MSE, PSNR, SSIM · DICOM · validar</text></g>
+      <g class="frag"><rect x="190" y="410" width="1040" height="120" rx="16" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+        <text x="710" y="455" font-size="21" fill="#9aa0b4">Hilo del pipeline</text>
+        <text x="710" y="497" font-size="21">segmentar → limpiar() → separar_pegadas() → medir() → denoise_wavelet() → probar_compresion()</text></g>
+    </g>
+  </svg>
+</section>
+
+<!-- 5 Fórmulas -->
+<section class="slide">
+  <div class="kicker">Lo que debes saber de memoria</div>
+  <h2>Doce fórmulas del parcial</h2>
+  <div class="row">
+    <div class="col"><table class="mini">
+      <tr><td>Punto</td><td>centro 8, vecinos −1; $|R|\ge T$</td></tr>
+      <tr><td>Iterativo</td><td>$T=\tfrac12(m_1+m_2)$ hasta que no cambie</td></tr>
+      <tr><td>Circularidad</td><td>$C=4\pi A/P^2$; $d=\sqrt{4A/\pi}$</td></tr>
+      <tr><td>Calibración</td><td>longitud × $s$, área × $s^2$</td></tr>
+      <tr><td>Silla de 2 discos</td><td>$s=\sqrt{r^2-(d/2)^2}$, separa si $h&lt;r-s$</td></tr>
+      <tr><td>Dice</td><td>$2|A\cap B|/(|A|+|B|)$</td></tr></table></div>
+    <div class="col"><table class="mini">
+      <tr><td>Haar</td><td>$a=(x_0+x_1)/2$, $d=(x_0-x_1)/2$</td></tr>
+      <tr><td>Umbral suave</td><td>$\operatorname{sgn}(x)\max(|x|-T,0)$</td></tr>
+      <tr><td>Universal</td><td>$T=\hat\sigma\sqrt{2\ln N}$, $\hat\sigma=\text{med}|D_1|/0.6745$</td></tr>
+      <tr><td>Entropía</td><td>$H=-\sum p\log_2 p$; $\bar L=\sum p\,\ell$</td></tr>
+      <tr><td>Razón</td><td>$C=b_1/b_2$, $R=1-1/C$</td></tr>
+      <tr><td>PSNR</td><td>$10\log_{10}(255^2/\text{MSE})$</td></tr></table></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 6 Demo de repaso -->
+<section class="slide" id="s-quiz">
+  <h2>Juego: ¿qué le hicieron a la imagen?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="q-a" width="330" height="330"></canvas><p class="mini soft">antes</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="q-b" width="330" height="330"></canvas><p class="mini soft">después</p></div>
+    <div class="col card" style="gap:12px">
+      <div id="q-opts" style="display:flex;gap:7px;flex-wrap:wrap"></div>
+      <p class="mini" id="q-msg">Elige una respuesta.</p>
+      <p>Aciertos: <b id="q-sc" class="dep">0 / 0</b></p>
+      <button class="btn" id="q-next" style="align-self:flex-start">otra imagen</button>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<!-- 7 Ejercicios U6 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · U6</div>
+  <h2>Discontinuidades, umbral, medición y watershed</h2>
+  <ol class="ex">
+    <li>Máscara de punto en [[12, 10, 11], [9, 60, 10], [11, 12, 10]]. <span class="reveal" data-a="R = 480 − 85 = 395">ver</span></li>
+    <li>Iterativo con $n=[3, 5, 2, 0, 1, 4, 6, 3]$ y $T_0=3.5$. ¿Coincide con Otsu? <span class="reveal" data-a="m = 0.9 y 5.786 → T = 3.343 (estable); Otsu: k* = 2 o 3 (empate, el nivel 3 está vacío): misma partición 0–3 / 4–7">ver</span></li>
+    <li>$A=520$ px, $P=95$ px, $s=0.4$ µm/px: $C$, área y diámetro equivalente. <span class="reveal" data-a="C = 0.724 (posible grupo); 83.2 µm²; 10.29 µm">ver</span></li>
+    <li>Discos de $r=8$ con centros a $d=10$: silla de $D$ y $h$ máximo. <span class="reveal" data-a="s = √39 = 6.24 → h < 1.76">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<!-- 8 Ejercicios U7 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · U7</div>
+  <h2>Haar y umbral</h2>
+  <ol class="ex" start="5">
+    <li>Haar (promedios), dos niveles, de $[12, 8, 6, 6, 10, 14, 3, 5]$. <span class="reveal" data-a="a1 = [10, 6, 12, 4], d1 = [2, 0, −2, −1]; a2 = [8, 8], d2 = [2, 4]">ver</span></li>
+    <li>Umbral suave $T=2$ a $[5, -1.5, -3, 0.5]$; ¿y duro? <span class="reveal" data-a="suave [3, 0, −1, 0]; duro [5, 0, −3, 0]">ver</span></li>
+  </ol>
+  <p class="mini soft">Recuerda: el umbral se aplica a los detalles, nunca a la aproximación.</p>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 9 Ejercicios U8 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · U8</div>
+  <h2>Entropía, Huffman, JPEG y fidelidad</h2>
+  <ol class="ex" start="7">
+    <li>$n=[16, 8, 4, 2, 2]$: $H$, longitudes de Huffman, $\bar L$ y $C$ contra 3 bits. <span class="reveal" data-a="H = 1.875; 1, 2, 3, 4, 4; L = 1.875; C = 1.6">ver</span></li>
+    <li>DC de $Q$ con $q=80$ (referencia 16). <span class="reveal" data-a="⌊(16·40 + 50)/100⌋ = 6">ver</span></li>
+    <li>Errores $[3, -3, 0, 0, 1, -1, 2, 0]$: MSE y PSNR. <span class="reveal" data-a="MSE = 24/8 = 3; PSNR = 43.4 dB">ver</span></li>
+    <li>Máscara 200 px, referencia 180 px, intersección 160 px: Dice e IoU. <span class="reveal" data-a="0.842 y 0.727">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 9 min -->
+<!-- 10 Errores frecuentes -->
+<section class="slide">
+  <h2>Errores que más puntos cuestan</h2>
+  <div class="row">
+    <div class="col card acc"><ul class="mini" style="gap:12px">
+      <li>Área × $s$ en vez de × $s^2$.</li><li>Watershed sobre $D$ y no sobre $-D$; olvidar <code>mask</code>.</li>
+      <li>Juzgar la segmentación solo por el conteo total.</li><li>Umbralizar la aproximación de la DWT.</li></ul></div>
+    <div class="col card acc"><ul class="mini" style="gap:12px">
+      <li>Huffman con códigos que son prefijo de otros.</li><li>Olvidar restar 128 antes de la DCT.</li>
+      <li>PSNR con $L_{\max}=255$ en imágenes de [0, 1].</li><li>Confundir sensibilidad con precisión.</li></ul></div>
+  </div>
+</section>
+
+<!-- 11 Checklist desempeño -->
+<section class="slide">
+  <h2>Antes del examen de desempeño, comprueba que sabes…</h2>
+  <ul class="mini" style="gap:12px">
+    <li class="frag">Etiquetar, medir con <code>regionprops_table</code> y calibrar en µm.</li>
+    <li class="frag">Separar células pegadas con distancia + marcadores y verificar cada región.</li>
+    <li class="frag">DWT con <code>pywt</code>, umbral universal y PSNR contra la limpia.</li>
+    <li class="frag">Guardar en JPEG/PNG/WebP a un <code>BytesIO</code>: bytes, PSNR, SSIM.</li>
+    <li class="frag">Validar un conteo con VP, FP y FN.</li>
+  </ul>
+  <div class="card dep frag"><p class="mini"><b>Próxima semana:</b> repaso general del semestre y examen final (integra todo el curso, 50 % de la calificación).</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let seed=19;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const N=128,PAL=[[76,201,240],[6,214,160],[179,146,240],[255,209,102],[239,71,111],[255,140,66]];
+const cl=v=>Math.max(0,Math.min(255,v));
+function show(cv,a){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const c=typeof a[0]==='number'?[a[i],a[i],a[i]]:a[i];for(let k=0;k<3;k++)id.data[4*i+k]=cl(c[k]);id.data[4*i+3]=255;}tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+const P=(a,x,y)=>a[Math.min(N-1,Math.max(0,y))*N+Math.min(N-1,Math.max(0,x))];
+function boxMean(a,r){const o=new Float64Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0,c=0;for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){s+=P(a,x+j,y+i);c++;}o[y*N+x]=s/c;}return o;}
+function conv(a,K){const r=(Math.sqrt(K.length)-1)/2,w=2*r+1,o=new Float64Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0;for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)s+=K[(i+r)*w+j+r]*P(a,x+j,y+i);o[y*N+x]=s;}return o;}
+function label(m){const lb=new Int32Array(N*N);let n=0;const reg=[];for(let i=0;i<N*N;i++){if(!m[i]||lb[i])continue;n++;const st=[i],px=[];lb[i]=n;while(st.length){const j=st.pop();px.push(j);const y=Math.floor(j/N),x=j%N;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=N||xx>=N)continue;const k=yy*N+xx;if(m[k]&&!lb[k]){lb[k]=n;st.push(k);}}}reg.push(px);}return{lb,n,reg};}
+function stretch(a){let lo=Infinity,hi=-Infinity;for(const v of a){if(v<lo)lo=v;if(v>hi)hi=v;}return a.map(v=>(v-lo)/(hi-lo||1)*255);}
+// Frotis sintético con pegadas, parásitos y luz desigual
+const CS=[];while(CS.length<16){const c=[10+rnd()*(N-20),10+rnd()*(N-20)];if(CS.every(d=>Math.hypot(c[0]-d[0],c[1]-d[1])>13))CS.push(c);}
+const IN=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(CS.some(([a,b])=>Math.hypot(x-b,y-a)<8))IN[y*N+x]=1;
+const G0=new Float64Array(N*N);for(let i=0;i<N*N;i++){const x=i%N;G0[i]=200-(IN[i]?70:0)+3*gauss();}
+const GR=G0.map((v,i)=>v-70*(i%N)/N);
+const MASK=G0.map(v=>v<160?255:0);for(let k=0;k<60;k++)MASK[Math.floor(rnd()*N*N)]=255;
+const otsu=a=>{const h=new Array(256).fill(0);a.forEach(v=>h[Math.round(cl(v))]++);let s=0;for(let k=0;k<256;k++)s+=k*h[k];let w0=0,s0=0,b=-1,T=0;for(let k=0;k<255;k++){w0+=h[k];s0+=k*h[k];if(!w0||w0===N*N)continue;const m0=s0/w0,m1=(s-s0)/(N*N-w0),sb=w0*(N*N-w0)*(m0-m1)**2;if(sb>b){b=sb;T=k;}}return T;};
+function edt(m){const bd=[];for(let i=0;i<N*N;i++){if(m[i])continue;const y=Math.floor(i/N),x=i%N;if([[0,1],[1,0],[0,-1],[-1,0]].some(([dy,dx])=>{const yy=y+dy,xx=x+dx;return yy>=0&&xx>=0&&yy<N&&xx<N&&m[yy*N+xx];}))bd.push([y,x]);}
+  const D=new Float64Array(N*N);for(let i=0;i<N*N;i++){if(!m[i])continue;const y=Math.floor(i/N),x=i%N;let b=1e9;for(const[a,c]of bd){const d=(a-y)**2+(c-x)**2;if(d<b)b=d;}D[i]=Math.sqrt(b);}return D;}
+function wshed(D,m){const L=new Int32Array(N*N);let n=0;for(let i=0;i<N*N;i++){if(!m[i])continue;const y=Math.floor(i/N),x=i%N;let mx=true;for(let dy=-4;dy<=4&&mx;dy++)for(let dx=-4;dx<=4;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=N||xx>=N)continue;if(D[yy*N+xx]>D[i]){mx=false;break;}}if(mx&&D[i]>3){let near=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const yy=y+dy,xx=x+dx;if(yy>=0&&xx>=0&&yy<N&&xx<N&&L[yy*N+xx])near=L[yy*N+xx];}L[i]=near||++n;}}
+  const order=[];for(let i=0;i<N*N;i++)if(m[i]&&!L[i])order.push(i);order.sort((a,b)=>D[b]-D[a]);let ch=true;while(ch){ch=false;for(const i of order){if(L[i])continue;const y=Math.floor(i/N),x=i%N;for(let dy=-1;dy<=1&&!L[i];dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=N||xx>=N)continue;const k=yy*N+xx;if(L[k]){L[i]=L[k];ch=true;break;}}}}return L;}
+const S2=Math.SQRT1_2;function haar(a,n=N){const o=Float64Array.from(a),h=n/2,t=new Float64Array(N);for(let y=0;y<n;y++){for(let x=0;x<h;x++){const p=o[y*N+2*x],q=o[y*N+2*x+1];t[x]=(p+q)*S2;t[h+x]=(p-q)*S2;}for(let x=0;x<n;x++)o[y*N+x]=t[x];}
+  for(let x=0;x<n;x++){for(let y=0;y<h;y++){const p=o[2*y*N+x],q=o[(2*y+1)*N+x];t[y]=(p+q)*S2;t[h+y]=(p-q)*S2;}for(let y=0;y<n;y++)o[y*N+x]=t[y];}return o;}
+function ihaar(a,n=N){const o=Float64Array.from(a),h=n/2,t=new Float64Array(N);for(let x=0;x<n;x++){for(let y=0;y<h;y++){const s=o[y*N+x],d=o[(h+y)*N+x];t[2*y]=(s+d)*S2;t[2*y+1]=(s-d)*S2;}for(let y=0;y<n;y++)o[y*N+x]=t[y];}
+  for(let y=0;y<n;y++){for(let x=0;x<h;x++){const s=o[y*N+x],d=o[y*N+h+x];t[2*x]=(s+d)*S2;t[2*x+1]=(s-d)*S2;}for(let x=0;x<n;x++)o[y*N+x]=t[x];}return o;}
+function jpeg(a,q){const s=q<50?5000/q:200-2*q,Q=[16,11,10,16,24,40,51,61,12,12,14,19,26,58,60,55,14,13,16,24,40,57,69,56,14,17,22,29,51,87,80,62,18,22,37,56,68,109,103,77,24,35,55,64,81,104,113,92,49,64,78,87,103,121,120,101,72,92,95,98,112,100,103,99].map(v=>Math.max(1,Math.floor((v*s+50)/100)));
+  const al=u=>u?Math.sqrt(.25):Math.sqrt(.125),Cc=[];for(let u=0;u<8;u++){Cc.push([]);for(let x=0;x<8;x++)Cc[u].push(al(u)*Math.cos((2*x+1)*u*Math.PI/16));}const o=new Float64Array(N*N);
+  for(let by=0;by<N;by+=8)for(let bx=0;bx<N;bx+=8){const F=new Float64Array(64);for(let u=0;u<8;u++)for(let v=0;v<8;v++){let t=0;for(let x=0;x<8;x++)for(let y=0;y<8;y++)t+=(a[(by+x)*N+bx+y]-128)*Cc[u][x]*Cc[v][y];F[u*8+v]=Math.round(t/Q[u*8+v])*Q[u*8+v];}
+    for(let x=0;x<8;x++)for(let y=0;y<8;y++){let t=0;for(let u=0;u<8;u++)for(let v=0;v<8;v++)t+=F[u*8+v]*Cc[u][x]*Cc[v][y];o[(by+x)*N+bx+y]=t+128;}}return o;}
+const OPS={
+  'umbral global (Otsu)':()=>{const T=otsu(G0);return[G0,G0.map(v=>v<=T?255:0)];},
+  'umbral local':()=>{const mu=boxMean(GR,12);return[GR,GR.map((v,i)=>v<mu[i]-8?255:0)];},
+  'detección de puntos':()=>{const A=G0.map(v=>v);for(let k=0;k<25;k++)A[Math.floor(rnd()*N*N)]+=90;return[A,stretch(conv(A,[-1,-1,-1,-1,8,-1,-1,-1,-1]).map(Math.abs))];},
+  'LoG (cruces por cero)':()=>{const L=conv(boxMean(boxMean(G0,1),1),[0,1,0,1,-4,1,0,1,0]);return[G0,L.map((v,i)=>{const r=L[Math.min(N*N-1,i+1)],d=L[Math.min(N*N-1,i+N)];return(v*r<0&&Math.abs(v-r)>4)||(v*d<0&&Math.abs(v-d)>4)?255:0;})];},
+  'crecimiento de regiones':()=>{const[sy,sx]=CS[0].map(Math.round),s0=sy*N+sx,v=G0[s0],R=new Uint8Array(N*N),st=[s0];R[s0]=1;while(st.length){const j=st.pop(),y=Math.floor(j/N),x=j%N;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=N||xx>=N)continue;const k=yy*N+xx;if(!R[k]&&Math.abs(G0[k]-v)<=12){R[k]=1;st.push(k);}}}
+    return[G0,Array.from(G0,(g,i)=>R[i]?[255,209,102]:[g,g,g])];},
+  'transformada de distancia':()=>{const m=MASK.map(v=>v>0?1:0);return[MASK,stretch(edt(m))];},
+  'watershed con marcadores':()=>{const m=IN,D=edt(m),L=wshed(D,m);return[MASK,Array.from(L,v=>v?PAL[(v-1)%PAL.length]:[28,31,43])];},
+  'DWT de Haar (1 nivel)':()=>{const w=haar(G0),h=N/2;return[G0,Array.from(w,(v,i)=>{const y=Math.floor(i/N),x=i%N;return y<h&&x<h?v/2:Math.abs(v)*3;})];},
+  'umbral wavelet (quitar ruido)':()=>{const A=G0.map(v=>v+25*gauss());let w=haar(haar(haar(A),64),32);const h=16;for(let i=0;i<N*N;i++){const y=Math.floor(i/N),x=i%N;if(y<h&&x<h)continue;const T=55;w[i]=Math.sign(w[i])*Math.max(Math.abs(w[i])-T,0);}return[A,ihaar(ihaar(ihaar(w,32),64))];},
+  'JPEG de calidad baja':()=>[G0,jpeg(G0,4)],
+  'filtro por área (quita grupos y polvo)':()=>{const m=MASK.map(v=>v?1:0),L=label(m),out=new Float64Array(N*N);L.reg.forEach(px=>{const a=px.length;if(a>=120&&a<=260)px.forEach(j=>out[j]=255);});return[MASK,out];}};
+const names=Object.keys(OPS),cache={};let cur=0,ok=0,tot=0,answered=false;
+names.forEach(n=>{const b=document.createElement('button');b.className='btn';b.textContent=n;b.onclick=()=>{if(answered)return;answered=true;tot++;
+  if(n===names[cur]){ok++;b.classList.add('ok');$('q-msg').textContent='¡Correcto!';}else{b.classList.add('bad');$('q-msg').textContent='No: era «'+names[cur]+'».';}
+  $('q-sc').textContent=ok+' / '+tot;};$('q-opts').appendChild(b);});
+function next(){cur=Math.floor(rnd()*names.length);answered=false;document.querySelectorAll('#q-opts .btn').forEach(b=>b.className='btn');$('q-msg').textContent='Elige una respuesta.';
+  const[a,b]=cache[cur]||(cache[cur]=OPS[names[cur]]());show($('q-a'),a);show($('q-b'),b);}
+$('q-next').onclick=next;next();
+</script>
+</body>
+</html>

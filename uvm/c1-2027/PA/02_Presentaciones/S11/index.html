@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 11 · Visualización de datos con matplotlib y pandas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 11">
+<div id="stage">
+<!-- ===================== CLASE 1 h ===================== -->
+<!-- tiempo: 10 min · Apertura -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 11 · Unidad 4</div>
+  <h1>Antes de concluir,<br><span class="ind">grafica</span></h1>
+  <div class="line"></div>
+  <h3>Visualización de datos · matplotlib · pandas · Estadísticas del juego · P8</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>4.3 Módulos de representación visual</li><li>Elegir la gráfica por la pregunta</li><li>pandas: tabla, filtro, <code>groupby</code></li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li>El juego guarda <code>partidas.csv</code></li><li>Subgráficas y <code>savefig</code></li><li><b>P8</b> Representación visual de datos</li><li>Entregable: gráficas en notebook</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Elegir y leer gráficas</li><li>Cálculos con pandas</li><li>Debate: ¿gráfica honesta?</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 10</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>¿Qué valor tiene <code>__name__</code> en el archivo que ejecutas? <span class="reveal" data-a='"__main__"'>ver</span></li>
+    <li><code>statistics.median([82, 95, 77, 90, 130])</code> <span class="reveal" data-a="90">ver</span></li>
+    <li>¿Es <code>pandas</code> parte de la biblioteca estándar? <span class="reveal" data-a="No: se instala con pip (en Colab ya viene)">ver</span></li>
+    <li>¿Qué bloque corre siempre en un <code>try</code>? <span class="reveal" data-a="finally">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Caso</div>
+  <h2>Cuatro conjuntos con las mismas estadísticas</h2>
+  <div class="row">
+    <div class="col"><table>
+      <tr><th>Estadística</th><th>I</th><th>II</th><th>III</th><th>IV</th></tr>
+      <tr><td>media de x</td><td>9</td><td>9</td><td>9</td><td>9</td></tr>
+      <tr><td>varianza de x</td><td>11</td><td>11</td><td>11</td><td>11</td></tr>
+      <tr><td>media de y</td><td>7.50</td><td>7.50</td><td>7.50</td><td>7.50</td></tr>
+      <tr><td>correlación</td><td>0.816</td><td>0.816</td><td>0.816</td><td>0.817</td></tr>
+      <tr><td>recta</td><td colspan="4">y = 3.00 + 0.50 x en los cuatro</td></tr></table></div>
+    <div class="col"><ul class="mini">
+      <li>Cuarteto de Anscombe (1973): 11 puntos por conjunto.</li>
+      <li class="frag">Con la tabla, los cuatro parecen <b>iguales</b>.</li>
+      <li class="frag">¿Lo son? Veámoslos en la siguiente diapositiva.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-ans">
+  <h2>Tócalo: el cuarteto de Anscombe</h2>
+  <div class="row">
+    <div class="col" style="flex:1.45;align-items:center"><canvas id="an-cv" width="760" height="560" style="border-radius:12px"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div id="an-sel" style="display:flex;gap:10px"></div>
+      <label class="ctrl"><input type="checkbox" id="an-line" checked> recta de ajuste</label>
+      <pre class="out sm" id="an-st" style="min-height:150px"></pre>
+      <p class="mini" id="an-msg" style="min-height:110px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 50 min · 4.3 Módulos de representación visual de datos -->
+<section class="slide">
+  <div class="kicker">4.3 Visualización</div>
+  <h2>Una buena gráfica responde <b>una</b> pregunta</h2>
+  <div class="row">
+    <div class="col"><ul>
+      <li>El ojo compara longitudes y posiciones mejor que números.</li>
+      <li class="frag">Revela lo que el promedio esconde: forma, atípicos, tendencias.</li>
+      <li class="frag">Antes de dibujar, escribe la pregunta en el título.</li>
+      <li class="frag">Bibliotecas: <code>matplotlib</code> (base), <code>pandas.plot</code>, <code>seaborn</code> (estadística).</li></ul></div>
+    <div class="col card dep frag"><h3>Ejemplo</h3><p class="mini">Mal título: «Gráfica de puntos».</p><p class="mini">Buen título: «¿Mejora Ana con cada partida?»</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.3 matplotlib</div>
+  <h2>Anatomía: una figura contiene ejes</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 680 470" width="680" height="470">
+      <rect x="10" y="10" width="660" height="450" rx="10" fill="none" stroke="#B392F0" stroke-width="3" stroke-dasharray="8 6"/><text x="24" y="40" fill="#B392F0" font-size="22">Figure (fig)</text>
+      <rect x="90" y="70" width="540" height="310" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="500" y="100" fill="#4CC9F0" font-size="22">Axes (ax)</text>
+      <text x="360" y="62" text-anchor="middle" fill="#e9ebf2" font-size="22">set_title</text>
+      <text x="360" y="440" text-anchor="middle" fill="#FFD166" font-size="22">set_xlabel</text>
+      <text x="40" y="230" fill="#FFD166" font-size="22" transform="rotate(-90 40 230)" text-anchor="middle">set_ylabel</text>
+      <polyline points="120,330 210,290 300,300 390,230 480,250 570,150" fill="none" stroke="#06D6A0" stroke-width="4"/>
+      <rect x="440" y="290" width="170" height="70" rx="8" fill="#14161f" stroke="#2a2e3d"/><line x1="455" y1="325" x2="495" y2="325" stroke="#06D6A0" stroke-width="4"/><text x="505" y="332" fill="#e9ebf2" font-size="20">legend</text>
+      <g fill="#9aa0b4" font-size="17"><text x="120" y="405">1</text><text x="300" y="405">3</text><text x="480" y="405">5</text><text x="70" y="335">2</text><text x="70" y="160">9</text></g>
+    </svg></div>
+    <div class="col"><pre class="py sm">
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots()
+ax.plot([1, 3, 5], [3, 4, 6],
+        label="Ana")
+ax.set_title("¿Mejora Ana?")
+ax.set_xlabel("partida")
+ax.set_ylabel("puntos")
+ax.legend()
+plt.show()</pre>
+      <p class="mini frag"><code>Figure</code>: la hoja. <code>Axes</code>: cada gráfica dentro de ella.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.3 matplotlib</div>
+  <h2>Dos estilos: <code>plt.</code> rápido, <code>ax.</code> controlado</h2>
+  <div class="row">
+    <div class="col card"><h3>Estilo «plt» (rápido)</h3><pre class="py xs">
+plt.plot(x, y)
+plt.title("FC en reposo")
+plt.xlabel("min")
+plt.show()</pre>
+      <p class="mini">Bien para una sola gráfica en Colab.</p></div>
+    <div class="col card ok"><h3>Estilo «ax» (recomendado)</h3><pre class="py xs">
+fig, ax = plt.subplots(1, 2)
+ax[0].plot(x, y)
+ax[0].set_title("FC")
+ax[1].hist(y)
+fig.savefig("fc.png", dpi=150)</pre>
+      <p class="mini">Varias gráficas, guardar archivo, Tkinter (S16).</p></div>
+  </div>
+  <p class="frag mini">Equivalencias: <code>plt.title</code> ↔ <code>ax.set_title</code>; <code>plt.xlabel</code> ↔ <code>ax.set_xlabel</code>.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.3 Elegir la gráfica</div>
+  <h2>La pregunta decide la forma</h2>
+  <table>
+    <tr><th>Pregunta</th><th>Gráfica</th><th>matplotlib</th></tr>
+    <tr class="frag"><td>¿Cómo cambia con el tiempo?</td><td class="ok">línea</td><td><code>ax.plot</code></td></tr>
+    <tr class="frag"><td>¿Qué grupo es mayor?</td><td class="dep">barras</td><td><code>ax.bar</code></td></tr>
+    <tr class="frag"><td>¿Cómo se reparten los valores?</td><td class="ind">histograma, caja</td><td><code>ax.hist</code>, <code>ax.boxplot</code></td></tr>
+    <tr class="frag"><td>¿Se relacionan dos variables?</td><td class="vio">dispersión</td><td><code>ax.scatter</code></td></tr>
+    <tr class="frag"><td>¿Qué parte del total?</td><td>barras apiladas</td><td><code>ax.bar(..., bottom=)</code></td></tr>
+  </table>
+  <p class="frag mini">El pastel solo funciona con 2 o 3 partes muy distintas: el ojo compara mal ángulos.</p>
+</section>
+
+<section class="slide" id="s-pick">
+  <h2>Tócalo: misma tabla, cuatro preguntas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.45;align-items:center"><canvas id="pk-cv" width="760" height="500" style="border-radius:12px"></canvas>
+      <p class="lbl">partidas.csv: 12 partidas de Ana y Luis</p></div>
+    <div class="col card" style="gap:12px">
+      <p class="lbl">Pregunta</p><div id="pk-q" style="display:flex;flex-direction:column;gap:8px"></div>
+      <p class="lbl">Gráfica</p><div id="pk-g" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <p class="mini" id="pk-msg" style="min-height:80px"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.3 Línea y barras</div>
+  <h2>Tendencia con línea, comparación con barras</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+partida_ana = [1, 3, 5, 7, 9, 11]
+puntos_ana  = [3, 5, 4, 7, 6, 9]
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+ax[0].plot(partida_ana, puntos_ana,
+           marker="o", label="Ana")
+ax[0].set(title="¿Mejora Ana?",
+          xlabel="partida", ylabel="puntos")
+ax[1].bar(["Ana", "Luis"], [5.67, 5.33])
+ax[1].set(title="Promedio de puntos",
+          ylim=(0, 10))</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>marker="o"</code>: marca cada dato real.</li>
+      <li class="frag"><code>ax.set(...)</code> pone título y etiquetas de un jalón.</li>
+      <li class="frag">Barras: el eje <code>y</code> <b>empieza en 0</b> (<code>ylim</code>).</li>
+      <li class="frag">Las barras dicen «casi iguales»; la línea dice «Ana mejora».</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.3 Distribución y relación</div>
+  <h2>Histograma y dispersión</h2>
+  <div class="row">
+    <div class="col" style="flex:1.45"><pre class="py sm">
+puntos = [3, 6, 5, 2, 4, 8, 7, 5, 6, 7, 9, 4]
+dur = [32, 48, 41, 25, 38, 60, 55, 44, 50, 52, 64, 36]
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+ax[0].hist(puntos, bins=range(1, 11),
+           edgecolor="white")
+ax[0].set(xlabel="puntos", ylabel="partidas")
+ax[1].scatter(dur, puntos)
+ax[1].set(xlabel="duración (s)",
+          ylabel="puntos")</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>bins</code>: los cortes de las barras; prueba varios.</li>
+      <li class="frag">Histograma: barras <b>pegadas</b>, eje x numérico.</li>
+      <li class="frag">Dispersión: cada punto es una partida.</li>
+      <li class="frag">Aquí la correlación es 0.994: quien dura más, junta más.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.3 Diagrama de caja</div>
+  <h2>La caja resume cinco números</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 430" width="640" height="430">
+      <line x1="60" y1="200" x2="160" y2="200" stroke="#e9ebf2" stroke-width="3"/><line x1="60" y1="170" x2="60" y2="230" stroke="#e9ebf2" stroke-width="3"/>
+      <rect x="160" y="140" width="220" height="120" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/>
+      <line x1="250" y1="140" x2="250" y2="260" stroke="#FFD166" stroke-width="5"/>
+      <line x1="380" y1="200" x2="500" y2="200" stroke="#e9ebf2" stroke-width="3"/><line x1="500" y1="170" x2="500" y2="230" stroke="#e9ebf2" stroke-width="3"/>
+      <circle cx="580" cy="200" r="10" fill="none" stroke="#EF476F" stroke-width="3"/>
+      <g font-size="20" text-anchor="middle"><text x="160" y="120" fill="#4CC9F0">Q1</text><text x="250" y="120" fill="#FFD166">mediana</text><text x="380" y="120" fill="#4CC9F0">Q3</text>
+      <text x="60" y="270" fill="#9aa0b4">bigote</text><text x="500" y="270" fill="#9aa0b4">bigote</text><text x="580" y="250" fill="#EF476F">atípico</text>
+      <text x="270" y="320" fill="#e9ebf2">RIC = Q3 − Q1 (50 % central)</text><text x="320" y="370" fill="#9aa0b4">bigotes: hasta 1.5 × RIC</text></g>
+    </svg></div>
+    <div class="col"><pre class="py sm">
+ax.boxplot([imc_grupo1, imc_grupo2])
+ax.set_xticks([1, 2], ["grupo 1", "grupo 2"])</pre>
+      <ul class="mini"><li class="frag">Compara distribuciones de varios grupos lado a lado.</li>
+      <li class="frag">Puntos fuera de los bigotes: posibles atípicos (o errores de captura).</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-box">
+  <h2>Tócalo: mueve un dato y mira la caja</h2>
+  <div class="row">
+    <div class="col" style="flex:1.45;align-items:center"><canvas id="bx-cv" width="760" height="460" style="border-radius:12px"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <p class="mini">FC en reposo de 11 pacientes (lpm). Mueve el último:</p>
+      <label class="ctrl">último <input type="range" id="bx-v" min="50" max="160" step="1" value="88"><b id="bx-vv"></b></label>
+      <pre class="out sm" id="bx-st" style="min-height:220px"></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.3 Gráficas honestas</div>
+  <h2>Cuatro trampas que engañan sin mentir en los números</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Evita</h3><ul class="mini">
+      <li>Barras con eje y que no empieza en 0</li><li>Pastel 3D o con 8 rebanadas</li><li>Ejes sin unidades</li><li>Rojo y verde como única diferencia</li></ul></div>
+    <div class="col card ok"><h3>Haz</h3><ul class="mini">
+      <li><code>ax.set_ylim(0, ...)</code> en barras</li><li>Barras ordenadas de mayor a menor</li><li>«IMC (kg/m²)», «tiempo (s)»</li><li>Colores + marcadores o etiquetas directas</li></ul></div>
+  </div>
+  <p class="frag mini">5.67 contra 5.33 con eje desde 5.2 parece el doble: es 6 % más.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.3 pandas</div>
+  <h2>pandas: una hoja de cálculo dentro de Python</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+import pandas as pd
+p = pd.read_csv("partidas.csv")
+p.head(3)
+p.shape                  # (12, 4)
+p["puntos"].mean()       # 5.5
+p.describe()</pre>
+      <pre class="out xs frag">
+   partida jugador  puntos  duracion_s
+0        1     Ana       3          32
+1        2    Luis       6          48
+2        3     Ana       5          41</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>DataFrame</code>: tabla; cada columna es una <code>Series</code>.</li>
+      <li class="frag">Convierte tipos solo: <code>puntos</code> ya es número (en S5 era <code>str</code>).</li>
+      <li class="frag"><code>describe</code>: conteo, media, cuartiles en una línea.</li>
+      <li class="frag">Viene en Colab; en tu PC: <code>pip install pandas matplotlib</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.3 pandas</div>
+  <h2>Filtrar, agrupar y graficar</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+buenas = p[p["puntos"] >= 6]          # filtro
+len(buenas)                           # 6
+g = p.groupby("jugador")["puntos"].mean()
+g.round(2)
+g.plot(kind="bar", ylim=(0, 10),
+       title="Promedio por jugador")</pre>
+      <pre class="out sm frag">jugador
+Ana     5.67
+Luis    5.33</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Filtro: una condición entre corchetes.</li>
+      <li class="frag"><code>groupby</code>: parte, aplica, junta.</li>
+      <li class="frag"><code>.plot</code> de pandas usa matplotlib por dentro.</li>
+      <li class="frag">Varias medidas: <code>.agg(["mean", "max", "sum"])</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿Quién juega mejor, Ana o Luis?</h2>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+    <li class="frag"><code>p.groupby("jugador")["puntos"].agg(["mean", "max", "sum"])</code></li>
+    <li class="frag">Ana: media <span class="dep">5.67</span>, máximo 9, total 34 · Luis: media <span class="dep">5.33</span>, máximo 8, total 32.</li>
+    <li class="frag">Diferencia pequeña: 0.33 puntos por partida.</li>
+    <li class="frag">La línea por partida: Ana 3 → 9 (sube); Luis 6, 2, 8, 5, 7, 4 (sin tendencia).</li>
+    <li class="frag">Respuesta: empatan en promedio, pero <b>Ana va mejorando</b>; solo se ve al graficar.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · gráficas y pandas</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li>«¿Cómo cambia la FC durante 10 min de carrera?»: ¿qué gráfica? <span class="reveal" data-a="línea (ax.plot)">ver</span></li>
+    <li><code>p["puntos"].median()</code> <span class="reveal" data-a="5.5">ver</span></li>
+    <li><code>p.groupby("jugador")["duracion_s"].mean()</code> para Luis <span class="reveal" data-a="44.17 s">ver</span></li>
+    <li>Sistólicas 118, 121, 125, 119, 240: ¿qué gráfica delata el 240? <span class="reveal" data-a="caja (sale como atípico) o histograma">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás de la clase</h2>
+  <ul>
+    <li>Elegir la gráfica para 6 preguntas clínicas.</li>
+    <li>Leer cuartiles y atípicos de un diagrama de caja.</li>
+    <li>Filtros y <code>groupby</code> sobre <code>partidas.csv</code>.</li>
+    <li>Debate: corrige una gráfica engañosa.</li>
+  </ul>
+</section>
+
+<!-- ===================== TALLER 3 h ===================== -->
+<!-- tiempo: 40 min · Datos del juego, subgráficas -->
+<section class="slide">
+  <div class="kicker">Taller · Datos del juego</div>
+  <h2>El juego anota cada partida en un CSV</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><pre class="py xs" style="font-size:17.5px">
+# juego/registro.py
+import csv
+import os
+from datetime import datetime
+
+def guardar_partida(ruta, jugador, puntos, duracion):
+    nuevo = not os.path.exists(ruta)
+    with open(ruta, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if nuevo:
+            w.writerow(["fecha", "jugador", "puntos", "duracion_s"])
+        w.writerow([datetime.now().isoformat(timespec="seconds"),
+                    jugador, puntos, duracion])
+
+# en main.py, al terminar main():
+# guardar_partida("partidas.csv", "Ana", puntos,
+#                 round(cuadro / FPS, 1))</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Modo <code>"a"</code>: agrega al final sin borrar (S5).</li>
+      <li class="frag">Encabezado solo si el archivo es nuevo.</li>
+      <li class="frag">Un módulo más en el paquete (S10).</li>
+      <li class="frag">Juega 10 partidas: ya tienes datos propios.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Colab</div>
+  <h2>Del CSV al notebook en tres pasos</h2>
+  <div class="row">
+    <div class="col"><ol class="steps" style="padding-left:34px;display:flex;flex-direction:column;gap:12px">
+      <li>Sube <code>partidas.csv</code> al panel de archivos de Colab (o a Drive).</li>
+      <li class="frag"><code>p = pd.read_csv("partidas.csv", parse_dates=["fecha"])</code></li>
+      <li class="frag">Una celda por pregunta: título, gráfica, conclusión en texto.</li></ol></div>
+    <div class="col card dep frag"><h3>Celda de texto</h3><p class="mini">«<b>Pregunta:</b> ¿mejora Ana? <b>Gráfica:</b> línea de puntos por partida. <b>Respuesta:</b> sí, de 3 a 9 en 6 partidas.»</p>
+      <p class="mini">Así el notebook se lee como un reporte.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Subgráficas</div>
+  <h2>Cuatro gráficas en una figura</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><pre class="py sm">
+fig, ax = plt.subplots(2, 2, figsize=(11, 8))
+ax[0, 0].hist(...)        # fila 0, columna 0
+ax[0, 1].scatter(...)
+ax[1, 0].bar(...)
+ax[1, 1].boxplot(...)
+fig.suptitle("Mis partidas")
+fig.tight_layout()        # sin encimar textos
+fig.savefig("partidas.png", dpi=150)</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>ax</code> es una matriz: <code>ax[fila, columna]</code> (como el tablero de S6).</li>
+      <li class="frag"><code>figsize</code> en pulgadas; <code>dpi</code> = puntos por pulgada.</li>
+      <li class="frag">11 × 8 in a 150 dpi = <span class="dep">1650 × 1200 px</span>.</li>
+      <li class="frag"><code>savefig</code> antes de <code>show</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · pandas</div>
+  <h2>Columnas nuevas y grupos por rangos</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="py sm">
+p["pts_por_min"] = p["puntos"] / (p["duracion_s"] / 60)
+p["pts_por_min"].round(1).head(3)
+
+p["nivel"] = pd.cut(p["puntos"], bins=[0, 3, 6, 10],
+                    labels=["bajo", "medio", "alto"])
+p["nivel"].value_counts()</pre>
+      <pre class="out sm frag">5.6 · 7.5 · 7.3
+medio 6 · alto 4 · bajo 2</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Operar con columnas completas: sin <code>for</code>.</li>
+      <li class="frag"><code>pd.cut</code>: rangos (0, 3], (3, 6], (6, 10].</li>
+      <li class="frag"><code>value_counts</code> cuenta cada categoría.</li>
+      <li class="frag">Lo mismo haremos con grupos de edad en la P8.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · taller</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li><code>plt.subplots(3, 2)</code>: ¿cómo accedes a la gráfica de abajo a la derecha? <span class="reveal" data-a="ax[2, 1]">ver</span></li>
+    <li><code>figsize=(8, 6)</code>, <code>dpi=100</code>: ¿tamaño del PNG? <span class="reveal" data-a="800 × 600 px">ver</span></li>
+    <li><code>pd.cut([3, 6, 7], bins=[0, 3, 6, 10])</code>: ¿en qué rango cae el 6? <span class="reveal" data-a="(3, 6]: el borde derecho se incluye">ver</span></li>
+    <li>¿Por qué el modo <code>"a"</code> y no <code>"w"</code> en <code>guardar_partida</code>? <span class="reveal" data-a='"w" borraría las partidas anteriores'>ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 125 min · Práctica P8 -->
+<section class="slide">
+  <div class="kicker">Práctica P8 · taller</div>
+  <h2>P8 · Representación visual de datos en Python</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3><p class="mini">Explorar con pandas y matplotlib dos conjuntos de datos: tus partidas y un registro clínico real, y responder preguntas con gráficas.</p></div>
+    <div class="col card"><h3>Material</h3><p class="mini">Google Colab (o Python con pandas, matplotlib y scikit-learn) · <code>partidas.csv</code> · equipo de 2</p></div>
+    <div class="col card dep"><h3>Entregable</h3><p class="mini"><code>S11/P8.ipynb</code> con 8 gráficas, cada una con pregunta y respuesta, y el reporte</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P8 · Pasos y tiempos</div>
+  <h2>El plan de la práctica</h2>
+  <table>
+    <tr><th>Min</th><th>Paso</th><th>Evidencia</th></tr>
+    <tr><td class="dep">15</td><td>1. <code>guardar_partida</code> y 10 partidas por persona</td><td><code>partidas.csv</code></td></tr>
+    <tr><td class="dep">25</td><td>2. Parte A: 4 gráficas de tus partidas</td><td>figura 2 × 2</td></tr>
+    <tr><td class="dep">15</td><td>3. Cargar y explorar el registro de diabetes</td><td><code>describe</code></td></tr>
+    <tr><td class="dep">30</td><td>4. Parte B: 4 gráficas clínicas</td><td>tabla de resultados</td></tr>
+    <tr><td class="dep">25</td><td>5. Reto: elige dos</td><td>celdas extra</td></tr>
+    <tr><td class="dep">15</td><td>6. Conclusiones, reporte y commit</td><td>repo en GitHub</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">P8 · Datos reales</div>
+  <h2>El registro de diabetes de Efron et al. (2004)</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:23px">
+      <tr><th>Columna</th><th>Qué es</th></tr>
+      <tr><td><code>age</code></td><td>edad (años)</td></tr>
+      <tr><td><code>sex</code></td><td>sexo, codificado 1 o 2</td></tr>
+      <tr><td><code>bmi</code></td><td>índice de masa corporal (kg/m²)</td></tr>
+      <tr><td><code>bp</code></td><td>presión arterial media (mm Hg)</td></tr>
+      <tr><td><code>s1</code>–<code>s6</code></td><td>seis mediciones en sangre (<code>s6</code>: glucosa)</td></tr>
+      <tr><td><code>target</code></td><td>progresión de la enfermedad a 1 año</td></tr></table></div>
+    <div class="col"><ul class="mini">
+      <li>442 pacientes reales, sin datos faltantes.</li>
+      <li class="frag">Viene dentro de scikit-learn: funciona sin internet y en Colab.</li>
+      <li class="frag">Datos anonimizados; el código de sexo no dice cuál es cuál.</li>
+      <li class="frag"><code>scaled=False</code>: unidades originales.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P8 · Código base (1/2)</div>
+  <h2>Cargar, renombrar y explorar</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><pre class="py xs" style="font-size:18.5px">
+import matplotlib.pyplot as plt
+import pandas as pd
+from sklearn.datasets import load_diabetes
+
+df = load_diabetes(as_frame=True, scaled=False).frame
+df = df.rename(columns={"age": "edad", "sex": "sexo",
+    "bmi": "imc", "bp": "presion", "s6": "glucosa",
+    "target": "progresion"})
+print(df.shape)
+df[["edad", "imc", "presion", "progresion"]].describe().round(1)
+df["grupo_edad"] = pd.cut(df["edad"], bins=[18, 39, 59, 79],
+                          labels=["19–39", "40–59", "60–79"])</pre></div>
+    <div class="col"><pre class="out xs frag">
+(442, 11)
+       edad   imc  presion  progresion
+mean   48.5  26.4     94.6       152.1
+std    13.1   4.4     13.8        77.1
+min    19.0  18.0     62.0        25.0
+50%    50.0  25.7     93.0       140.5
+max    79.0  42.2    133.0       346.0</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P8 · Código base (2/2)</div>
+  <h2>Cuatro preguntas, cuatro gráficas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="py xs" style="font-size:16.5px;line-height:1.36">
+fig, ax = plt.subplots(2, 2, figsize=(11, 8))
+ax[0, 0].hist(df["imc"], bins=range(18, 44, 2), edgecolor="white")
+ax[0, 0].set(title="Distribución del IMC", xlabel="IMC (kg/m²)",
+             ylabel="pacientes")
+ax[0, 1].scatter(df["imc"], df["progresion"], s=12, alpha=0.6)
+ax[0, 1].set(title="IMC contra progresión", xlabel="IMC (kg/m²)",
+             ylabel="progresión a 1 año")
+prom = df.groupby("grupo_edad", observed=True)["progresion"].mean()
+ax[1, 0].bar(prom.index, prom.values)
+ax[1, 0].set(title="Progresión media por edad", xlabel="años")
+ax[1, 1].boxplot([df.loc[df["sexo"] == 1, "imc"],
+                  df.loc[df["sexo"] == 2, "imc"]])
+ax[1, 1].set_xticks([1, 2], ["sexo 1", "sexo 2"])
+ax[1, 1].set(title="IMC por sexo", ylabel="IMC (kg/m²)")
+fig.tight_layout()
+fig.savefig("diabetes.png", dpi=100)</pre></div>
+    <div class="col" style="flex:.6"><ul class="mini"><li>Una pregunta por gráfica, escrita en el título.</li><li class="frag"><code>observed=True</code>: solo grupos con datos.</li><li class="frag"><code>loc[condición, columna]</code>: filtra filas y elige columna.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P8 · Figura esperada</div>
+  <h2>Así debe verse tu <code>diabetes.png</code></h2>
+  <div class="row">
+    <div class="col" style="flex:1.6;align-items:center"><img src="diabetes.png" alt="Figura esperada de la P8" style="height:575px;border-radius:10px"></div>
+    <div class="col"><ul class="mini">
+      <li>Histograma: pico en 24–26 kg/m², cola a la derecha.</li>
+      <li class="frag">Dispersión: nube que sube, pero ancha.</li>
+      <li class="frag">Barras: la progresión crece con la edad.</li>
+      <li class="frag">Cajas: medianas parecidas; atípicos solo arriba.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P8 · Qué medir</div>
+  <h2>Resultados esperados (pandas 3.1, scikit-learn 1.10)</h2>
+  <table style="font-size:23px">
+    <tr><th>Pregunta</th><th>Esperado</th></tr>
+    <tr><td>¿Cuántos pacientes y por sexo?</td><td class="dep">442: sexo 1 = 235, sexo 2 = 207</td></tr>
+    <tr><td>¿Qué IMC es más común?</td><td class="dep">24–26 kg/m² (92 pacientes); mediana 25.7</td></tr>
+    <tr><td>¿Cuántos con IMC ≥ 30?</td><td class="dep">99 (22.4 %)</td></tr>
+    <tr><td>Correlación IMC–progresión</td><td class="dep">0.59 (presión 0.44, edad 0.19)</td></tr>
+    <tr><td>Progresión media por edad</td><td class="dep">134.3 · 153.1 · 170.4</td></tr>
+    <tr><td>Atípicos de IMC en la caja</td><td class="dep">sexo 1: 1 · sexo 2: 6 (todos altos)</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">P8 · Interpretar</div>
+  <h2>Lo que la gráfica sí y no dice</h2>
+  <div class="row">
+    <div class="col card ok"><h3>Sí</h3><ul class="mini">
+      <li>A mayor IMC, mayor progresión <b>en promedio</b></li><li>La nube es ancha: el IMC no basta para predecir</li><li>Los mayores progresan más en promedio</li></ul></div>
+    <div class="col card acc"><h3>No</h3><ul class="mini">
+      <li>Que bajar de peso cause menor progresión (correlación ≠ causa)</li><li>Que aplique a cualquier población (442 pacientes de un estudio)</li><li>Diagnósticos individuales</li></ul></div>
+  </div>
+  <p class="frag mini">Escribe tus conclusiones con «se asocia con», no con «provoca».</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">P8 · Errores comunes</div>
+  <h2>Lo que más falla en esta práctica</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores</h3><ul class="mini">
+      <li>Olvidar <code>scaled=False</code>: valores raros cerca de 0</li><li><code>KeyError</code>: la columna se renombró</li><li>Títulos y ejes sin unidades</li><li>Barras de un histograma separadas: es <code>bar</code>, no <code>hist</code></li><li><code>savefig</code> después de <code>show</code>: PNG en blanco</li></ul></div>
+    <div class="col card dep"><h3>Cómo probar</h3><ul class="mini">
+      <li><code>df.shape</code> debe ser (442, 11)</li><li>Compara con la tabla de resultados</li><li>Abre el PNG guardado</li><li>Lee tu gráfica a otro equipo sin explicarla</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P8 · Reto final</div>
+  <h2>Ve más allá (elige dos)</h2>
+  <ul>
+    <li>Mapa de calor de correlaciones con <code>ax.imshow(df.corr(numeric_only=True))</code>.</li>
+    <li>La misma figura con <code>seaborn</code> (<code>sns.histplot</code>, <code>sns.boxplot</code>).</li>
+    <li>Dispersión coloreada por grupo de edad con leyenda.</li>
+    <li>Tus partidas: media móvil de 3 con <code>p["puntos"].rolling(3).mean()</code>.</li>
+  </ul>
+  <div class="card ok frag"><p class="mini"><b>Reporte:</b> 8 gráficas con pregunta, respuesta y una limitación de los datos; una gráfica engañosa corregida para el debate.</p></div>
+</section>
+
+<!-- tiempo: 15 min · Cierre -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás del taller</h2>
+  <ul>
+    <li>Indexar subgráficas y calcular tamaños en píxeles.</li>
+    <li>Columnas nuevas, <code>pd.cut</code> y <code>value_counts</code>.</li>
+    <li>Leer el registro de diabetes con filtros.</li>
+    <li>Preparar tu postura para el debate.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Mismas estadísticas no son mismos datos: grafica.</li>
+    <li class="frag">La pregunta elige la gráfica: línea, barras, histograma, caja, dispersión.</li>
+    <li class="frag"><code>fig, ax = plt.subplots()</code> + títulos y unidades.</li>
+    <li class="frag">pandas: <code>read_csv</code>, filtro, <code>groupby</code>, <code>plot</code>.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> almacenamiento. Puntajes en JSON y SQLite y la versión final del juego.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// utilidades de gráficas en canvas
+function ejes(g,W,H,L,B,T,R,x0,x1,y0,y1,xs,ys,xl,yl){
+  g.fillStyle='#1c1f2b';g.fillRect(0,0,W,H);const PW=W-L-R,PH=H-T-B;
+  const X=x=>L+(x-x0)/(x1-x0)*PW,Y=y=>T+PH-(y-y0)/(y1-y0)*PH;
+  g.strokeStyle=C.line;g.lineWidth=1;g.fillStyle=C.soft;g.font='16px sans-serif';
+  xs.forEach(v=>{g.beginPath();g.moveTo(X(v),T);g.lineTo(X(v),T+PH);g.stroke();g.textAlign='center';g.fillText(v,X(v),T+PH+22);});
+  ys.forEach(v=>{g.beginPath();g.moveTo(L,Y(v));g.lineTo(L+PW,Y(v));g.stroke();g.textAlign='right';g.fillText(v,L-8,Y(v)+5);});
+  g.textAlign='center';g.fillStyle=C.txt;g.font='18px sans-serif';if(xl)g.fillText(xl,L+PW/2,H-8);
+  if(yl){g.save();g.translate(18,T+PH/2);g.rotate(-Math.PI/2);g.fillText(yl,0,0);g.restore();}g.textAlign='left';
+  return {X,Y};
+}
+function cuantil(s,q){const p=(s.length-1)*q,i=Math.floor(p),f=p-i;return i+1<s.length?s[i]+f*(s[i+1]-s[i]):s[i];}
+
+// --- Cuarteto de Anscombe
+(function(){
+  const x=[10,8,13,9,11,14,6,4,12,7,5],x4=[8,8,8,8,8,8,8,19,8,8,8];
+  const Y={I:[8.04,6.95,7.58,8.81,8.33,9.96,7.24,4.26,10.84,4.82,5.68],II:[9.14,8.14,8.74,8.77,9.26,8.10,6.13,3.10,9.13,7.26,4.74],
+    III:[7.46,6.77,12.74,7.11,7.81,8.84,6.08,5.39,8.15,6.42,5.73],IV:[6.58,5.76,7.71,8.84,8.47,7.04,5.25,12.50,5.56,7.91,6.89]};
+  const MSG={I:'Relación lineal con ruido: aquí la recta sí describe los datos.',II:'Es una <b>curva</b>: la recta es el modelo equivocado.',
+    III:'Lineal perfecta salvo <b>un atípico</b> que inclina la recta.',IV:'x casi constante: <b>un solo punto</b> crea toda la «correlación».'};
+  let cur='I';const cv=$('an-cv'),g=cv.getContext('2d');
+  $('an-sel').innerHTML=Object.keys(Y).map(k=>`<button class="btn" data-k="${k}" style="min-width:70px">${k}</button>`).join('');
+  function draw(){
+    const xx=cur==='IV'?x4:x,yy=Y[cur],n=11,mx=xx.reduce((a,b)=>a+b)/n,my=yy.reduce((a,b)=>a+b)/n;
+    const sxx=xx.reduce((a,v)=>a+(v-mx)**2,0),syy=yy.reduce((a,v)=>a+(v-my)**2,0),sxy=xx.reduce((a,v,i)=>a+(v-mx)*(yy[i]-my),0);
+    const b=sxy/sxx,a=my-b*mx,r=sxy/Math.sqrt(sxx*syy);
+    const {X,Y:Yp}=ejes(g,cv.width,cv.height,60,50,20,20,2,20,2,14,[4,8,12,16,20],[4,6,8,10,12,14],'x','y');
+    if($('an-line').checked){g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();g.moveTo(X(2),Yp(a+b*2));g.lineTo(X(20),Yp(a+b*20));g.stroke();}
+    g.fillStyle=C.ind;xx.forEach((v,i)=>{g.beginPath();g.arc(X(v),Yp(yy[i]),9,0,7);g.fill();});
+    $('an-st').textContent=`conjunto ${cur}\nmedia x = ${mx.toFixed(2)}   var x = ${(sxx/10).toFixed(2)}\nmedia y = ${my.toFixed(2)}   var y = ${(syy/10).toFixed(2)}\nr = ${r.toFixed(3)}\ny = ${a.toFixed(2)} + ${b.toFixed(2)} x`;
+    $('an-msg').innerHTML=MSG[cur];
+    document.querySelectorAll('#an-sel .btn').forEach(e=>e.style.background=e.dataset.k===cur?'#2a3350':'');
+  }
+  document.querySelectorAll('#an-sel .btn').forEach(e=>e.onclick=()=>{cur=e.dataset.k;draw();});
+  $('an-line').addEventListener('change',draw);draw();
+})();
+
+// --- Elegir la gráfica según la pregunta
+(function(){
+  const P={jug:['Ana','Luis','Ana','Luis','Ana','Luis','Ana','Luis','Ana','Luis','Ana','Luis'],pts:[3,6,5,2,4,8,7,5,6,7,9,4],dur:[32,48,41,25,38,60,55,44,50,52,64,36]};
+  const Q=[['¿Mejora Ana con cada partida?','linea'],['¿Quién promedia más puntos?','barras'],['¿Cómo se reparten los puntos?','hist'],['¿Más duración, más puntos?','disp']];
+  const G={linea:'línea',barras:'barras',hist:'histograma',disp:'dispersión'};
+  const WHY={linea:'La línea por partida muestra la tendencia: Ana sube de 3 a 9.',barras:'Barras desde 0: Ana 5.67 contra Luis 5.33, casi empate.',hist:'Histograma: la mayoría entre 4 y 7 puntos; nada en 1 ni 10.',disp:'Dispersión: los puntos forman casi una recta (r = 0.994).'};
+  let q=0,gr='linea';const cv=$('pk-cv'),g=cv.getContext('2d');
+  $('pk-q').innerHTML=Q.map((x,i)=>`<button class="btn" data-q="${i}" style="text-align:left;font-size:20px">${x[0]}</button>`).join('');
+  $('pk-g').innerHTML=Object.entries(G).map(([k,v])=>`<button class="btn" data-g="${k}" style="font-size:20px">${v}</button>`).join('');
+  function draw(){
+    const W=cv.width,H=cv.height;
+    if(gr==='linea'){const {X,Y}=ejes(g,W,H,60,50,20,20,0,13,0,10,[1,3,5,7,9,11],[0,2,4,6,8,10],'partida','puntos');
+      [['Ana',C.ind],['Luis',C.dep]].forEach(([n,c])=>{g.strokeStyle=c;g.fillStyle=c;g.lineWidth=3;g.beginPath();let k=0;P.jug.forEach((j,i)=>{if(j!==n)return;const px=X(i+1),py=Y(P.pts[i]);k++?g.lineTo(px,py):g.moveTo(px,py);});g.stroke();
+        P.jug.forEach((j,i)=>{if(j===n){g.beginPath();g.arc(X(i+1),Y(P.pts[i]),7,0,7);g.fill();}});});
+      g.font='20px sans-serif';g.fillStyle=C.ind;g.fillText('Ana',W-90,40);g.fillStyle=C.dep;g.fillText('Luis',W-90,66);}
+    if(gr==='barras'){const {X,Y}=ejes(g,W,H,60,50,20,20,0,2,0,10,[],[0,2,4,6,8,10],'','puntos promedio');
+      [['Ana',34/6,C.ind],['Luis',32/6,C.dep]].forEach(([n,v,c],i)=>{g.fillStyle=c;g.fillRect(X(i+0.2),Y(v),X(i+0.8)-X(i+0.2),Y(0)-Y(v));g.fillStyle=C.txt;g.font='20px sans-serif';g.textAlign='center';g.fillText(n+' '+v.toFixed(2),X(i+0.5),Y(v)-10);g.textAlign='left';});}
+    if(gr==='hist'){const {X,Y}=ejes(g,W,H,60,50,20,20,1,11,0,4,[1,2,3,4,5,6,7,8,9,10,11],[0,1,2,3,4],'puntos','partidas');
+      const c={};P.pts.forEach(v=>c[v]=(c[v]||0)+1);g.fillStyle=C.ind;for(let v=1;v<=10;v++){const n=c[v]||0;g.fillRect(X(v)+1,Y(n),X(v+1)-X(v)-2,Y(0)-Y(n));}}
+    if(gr==='disp'){const {X,Y}=ejes(g,W,H,60,50,20,20,20,70,0,10,[20,30,40,50,60,70],[0,2,4,6,8,10],'duración (s)','puntos');
+      P.dur.forEach((d,i)=>{g.fillStyle=P.jug[i]==='Ana'?C.ind:C.dep;g.beginPath();g.arc(X(d),Y(P.pts[i]),8,0,7);g.fill();});}
+    const ok=Q[q][1]===gr;
+    $('pk-msg').innerHTML=(ok?'<span class="ok">✓ Responde la pregunta.</span> ':'<span class="acc">✗ No responde esta pregunta.</span> ')+WHY[gr];
+    document.querySelectorAll('#pk-q .btn').forEach(e=>e.style.background=+e.dataset.q===q?'#2a3350':'');
+    document.querySelectorAll('#pk-g .btn').forEach(e=>e.style.background=e.dataset.g===gr?'#2a3350':'');
+  }
+  document.querySelectorAll('#pk-q .btn').forEach(e=>e.onclick=()=>{q=+e.dataset.q;draw();});
+  document.querySelectorAll('#pk-g .btn').forEach(e=>e.onclick=()=>{gr=e.dataset.g;draw();});
+  draw();
+})();
+
+// --- Diagrama de caja con un dato móvil (cuartiles como numpy/matplotlib)
+(function(){
+  const base=[62,68,70,72,74,75,77,79,81,84];const cv=$('bx-cv'),g=cv.getContext('2d');
+  function draw(){
+    const v=+$('bx-v').value;$('bx-vv').textContent=v+' lpm';
+    const d=[...base,v],s=[...d].sort((a,b)=>a-b),q1=cuantil(s,.25),me=cuantil(s,.5),q3=cuantil(s,.75),iqr=q3-q1,lo=q1-1.5*iqr,hi=q3+1.5*iqr;
+    const wl=Math.min(...s.filter(x=>x>=lo)),wh=Math.max(...s.filter(x=>x<=hi)),out=s.filter(x=>x<lo||x>hi);
+    const {X}=ejes(g,cv.width,cv.height,40,50,20,30,40,170,0,1,[40,60,80,100,120,140,160],[],'FC (lpm)','');
+    const yc=230;g.strokeStyle=C.txt;g.lineWidth=3;
+    g.beginPath();g.moveTo(X(wl),yc);g.lineTo(X(q1),yc);g.moveTo(X(q3),yc);g.lineTo(X(wh),yc);g.moveTo(X(wl),yc-40);g.lineTo(X(wl),yc+40);g.moveTo(X(wh),yc-40);g.lineTo(X(wh),yc+40);g.stroke();
+    g.fillStyle='#24283a';g.fillRect(X(q1),yc-70,X(q3)-X(q1),140);g.strokeStyle=C.ind;g.strokeRect(X(q1),yc-70,X(q3)-X(q1),140);
+    g.strokeStyle=C.dep;g.lineWidth=5;g.beginPath();g.moveTo(X(me),yc-70);g.lineTo(X(me),yc+70);g.stroke();
+    g.lineWidth=3;out.forEach(o=>{g.strokeStyle=C.acc;g.beginPath();g.arc(X(o),yc,10,0,7);g.stroke();});
+    d.forEach((x,i)=>{g.fillStyle=i===10?C.acc:C.soft;g.beginPath();g.arc(X(x),yc+120,6,0,7);g.fill();});
+    g.fillStyle=C.soft;g.font='16px sans-serif';g.fillText('datos',X(40)+4,yc+125);
+    $('bx-st').textContent=`Q1      = ${q1}\nmediana = ${me}\nQ3      = ${q3}\nRIC     = ${iqr}\nlímites = [${lo}, ${hi}]\nbigotes = ${wl} a ${wh}\natípicos: ${out.length?out.join(', '):'ninguno'}`;
+  }
+  $('bx-v').addEventListener('input',draw);draw();window.bxSet=v=>{$('bx-v').value=v;draw();};
+})();
+
+</script>
+</body>
+</html>

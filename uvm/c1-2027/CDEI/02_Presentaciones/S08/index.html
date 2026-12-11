@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 8 · Incrementos y derivada</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+ol.ex li{padding:6px 0}
+td.c,th.c{text-align:center}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+table.nm td{font-variant-numeric:tabular-nums}
+#tl-t td,#tl-t th{padding:5px 12px;font-size:21px}
+.step{display:inline-block;min-width:34px;height:34px;border-radius:50%;background:#2a2e3d;color:#FFD166;text-align:center;font-weight:800;line-height:34px;margin-right:10px;font-size:22px}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 8">
+<div id="stage">
+
+<!-- tiempo: 25 min · Bloque 1: inicio, retro del examen 1 y KWL -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 8 · Unidad 2</div>
+  <h1>Medir el cambio<br>en un <span class="dep">instante</span></h1>
+  <div class="line"></div>
+  <h3>Notación Δ · Incrementos · Razón de cambio · Cociente incremental · Cuatro pasos · Recta tangente</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Retro del examen 1 y KWL</li><li>Notación Δ e incrementos</li><li>Razón de cambio media</li><li>Derivada por cuatro pasos</li><li>Recta tangente</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N7</b> De la secante a la tangente</li><li>Velocidad media e instantánea</li><li>Datos de cafeína</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C07</b> Incrementos y cuatro pasos</li><li>Cuadro KWL de la unidad 2</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Retro examen -->
+<section class="slide">
+  <div class="kicker">Retro del examen 1 · 10 min</div>
+  <h2>Clasifica cada error antes de corregirlo</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini">
+        <tr><th>Tipo</th><th>Ejemplo típico</th><th>Remedio</th></tr>
+        <tr class="frag"><td class="acc">Concepto</td><td>confundir dominio con rango</td><td>releer la definición</td></tr>
+        <tr class="frag"><td class="dep">Álgebra</td><td>$(a+b)^2=a^2+b^2$</td><td>desarrollar con calma</td></tr>
+        <tr class="frag"><td class="vio">Cálculo</td><td>$\sin$ en grados</td><td>revisar modo RAD</td></tr>
+        <tr class="frag"><td class="ind">Lectura</td><td>respuesta sin unidades</td><td>subrayar lo que se pide</td></tr>
+      </table>
+    </div>
+    <div class="col card ok" style="flex:.6">
+      <h3>Tu tarea</h3>
+      <p class="mini">Marca cada error con su tipo y rehaz <b>dos</b> problemas en el cuadernillo.</p>
+      <p class="mini soft">El álgebra de la unidad 1 es la herramienta de toda la unidad 2.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Puente desde el examen -->
+<section class="slide">
+  <div class="kicker">Del examen a la unidad 2</div>
+  <h2>Un límite del examen era una derivada disfrazada</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$\displaystyle\lim_{x\to4}\frac{x^2-16}{x-4}=\lim_{x\to4}(x+4)=$ <span class="dep">8</span></p>
+      <p class="frag">Es la pendiente de las secantes de $y=x^2$ entre $4$ y $x$.</p>
+      <p class="frag">Cuando $x\to4$, la secante se vuelve <span class="dep">tangente</span>: su pendiente es 8.</p>
+    </div>
+    <div class="col card"><canvas id="cv-br" width="600" height="420"></canvas></div>
+  </div>
+</section>
+
+<!-- 5 KWL -->
+<section class="slide">
+  <div class="kicker">Actividad · KWL · 10 min</div>
+  <h2>¿Qué sabes ya sobre «cambio»?</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">K · Lo que sé</span><p class="mini">¿Qué es una pendiente? ¿Qué significa «velocidad»? ¿Qué es $\lim$?</p></div>
+    <div class="col card dep"><span class="tag dep">W · Lo que quiero saber</span><p class="mini">Escribe dos preguntas sobre cambio en tu carrera: reacción, crecimiento, dosis.</p></div>
+    <div class="col card ok"><span class="tag ok">L · Lo que aprendí</span><p class="mini">Se llena en la semana 12, al cerrar la unidad.</p></div>
+  </div>
+  <p class="frag soft">Individual 5 min · pares 3 min · dos o tres voces al grupo 2 min.</p>
+</section>
+
+<!-- 6 Gancho -->
+<section class="slide">
+  <div class="kicker">Pregunta de hoy</div>
+  <h2>A las 4 h, ¿a qué ritmo <span class="dep">baja</span> la cafeína?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>En la semana 6 lo estimamos con secantes cada vez más cortas.</li>
+        <li class="frag">$h=2$: $-0.174$ · $h=0.1$: $-0.197$ · $h\to0$: <span class="dep">$-0.199$</span> mg/L por h.</li>
+        <li class="frag">Hoy le damos nombre: <b>derivada</b>, $C'(4)$.</li>
+        <li class="frag">Y un método para obtenerla <b>con álgebra</b>, sin tablas.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-hook" width="620" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · Bloque 2: notación Δ e incrementos (2.1.1–2.1.2) -->
+<!-- 7 Notación delta -->
+<section class="slide">
+  <div class="kicker">2.1.1 Notación Δ</div>
+  <h2>Δ significa «valor final menos valor inicial»</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="big">$$\Delta x=x_2-x_1\qquad \Delta y=y_2-y_1$$</p>
+      <p class="mini frag">Se lee «incremento de $x$», «delta $x$». Es <b>un solo símbolo</b>: no es $\Delta\cdot x$.</p>
+      <p class="mini frag acc">Un incremento negativo significa que la variable <b>disminuyó</b>.</p>
+    </div>
+    <div class="col card">
+      <h3>Con la tabla de cafeína</h3>
+      <p class="frag">De $t=2$ a $t=4$ h: $\Delta t=$ <span class="ind">2 h</span></p>
+      <p class="frag">$\Delta C=1.39-1.84=$ <span class="dep">−0.45 mg/L</span></p>
+      <p class="mini frag soft">En 2 h la concentración bajó 0.45 mg/L.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Incrementos de variables -->
+<section class="slide">
+  <div class="kicker">2.1.2 Incremento de variables</div>
+  <h2>Mueves la independiente; la dependiente responde</h2>
+  <div class="row">
+    <div class="col card">
+      <p>Si $y=f(x)$ y $x$ pasa a $x+\Delta x$:</p>
+      <p class="big">$$\Delta y=f(x+\Delta x)-f(x)$$</p>
+      <p class="mini frag"><span class="ind">$\Delta x$</span> lo eliges tú (independiente).</p>
+      <p class="mini frag"><span class="dep">$\Delta y$</span> lo calcula la función (dependiente).</p>
+    </div>
+    <div class="col card">
+      <p>$f(x)=x^2$ desde $x=3$:</p>
+      <table class="mini nm frag">
+        <tr><th>$\Delta x$</th><th>$f(3+\Delta x)$</th><th>$\Delta y$</th></tr>
+        <tr><td class="ind">1</td><td>16</td><td class="dep">7</td></tr>
+        <tr><td class="ind">0.5</td><td>12.25</td><td class="dep">3.25</td></tr>
+        <tr><td class="ind">0.1</td><td>9.61</td><td class="dep">0.61</td></tr>
+      </table>
+      <p class="mini frag soft">$\Delta y$ no es proporcional a $\Delta x$: la curva se dobla.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Demo cuadrado -->
+<section class="slide" id="s-sq">
+  <div class="kicker">Demo · el incremento de un área</div>
+  <h2>Agranda el cuadrado: ¿de dónde sale $\Delta y$?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg id="sv-sq" viewBox="0 0 640 540" width="640" height="540"></svg></div>
+    <div class="col card" style="gap:16px;justify-content:center">
+      <div class="ctrl">$x$ <input id="sq-x" type="range" min="10" max="35" value="30"><b id="sq-xv"></b></div>
+      <div class="ctrl">$\Delta x$ <input id="sq-d" type="range" min="0" max="15" value="8"><b id="sq-dv"></b></div>
+      <p class="mini">$\Delta y=(x+\Delta x)^2-x^2=$ <span class="dep">$2x\,\Delta x$</span> $+$ <span class="acc">$(\Delta x)^2$</span></p>
+      <p class="mini" id="sq-out"></p>
+      <p class="mini soft">Con $\Delta x$ pequeño, la esquina roja casi desaparece.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo resuelto incremento -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · incremento</div>
+  <h2>Una célula esférica crece de 10 a 10.5 µm de radio</h2>
+  <div class="row">
+    <div class="col card">
+      <p>Volumen de una esfera: $V(r)=\tfrac43\pi r^3$</p>
+      <p class="frag">1. $\Delta r=10.5-10=$ <span class="ind">0.5 µm</span></p>
+      <p class="frag">2. $V(10)=\tfrac43\pi(1000)\approx4188.8$ µm³</p>
+      <p class="frag">3. $V(10.5)=\tfrac43\pi(1157.625)\approx4849.0$ µm³</p>
+      <p class="frag">4. $\Delta V\approx$ <span class="dep">660 µm³</span></p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">El radio creció 5 %; el volumen, ≈ 16 %.</li>
+        <li class="frag">En la semana 11 lo estimaremos sin elevar al cubo: <b>diferencial</b>.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Tu turno incrementos -->
+<section class="slide">
+  <h2>Tu turno: incrementos</h2>
+  <ol class="ex">
+    <li>$f(x)=x^3$, $x$ pasa de 2 a 2.5. $\Delta x$ y $\Delta y$. <span class="reveal" data-a="Δx = 0.5; Δy = 15.625 − 8 = 7.625">ver</span></li>
+    <li>La temperatura sube de 36.8 a 38.3 °C. $\Delta T$ <span class="reveal" data-a="1.5 °C">ver</span></li>
+    <li>$f(x)=5x-3$ con $\Delta x=0.2$, en cualquier $x$. $\Delta y$ <span class="reveal" data-a="1.0 (en una recta Δy = m·Δx)">ver</span></li>
+    <li>$N(t)=1000\cdot2^{t/20}$, de $t=20$ a $t=40$ min. $\Delta N$ <span class="reveal" data-a="4000 − 2000 = 2000 UFC/mL">ver</span></li>
+  </ol>
+</section>
+
+<!-- 12 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C07</div>
+  <h2>Problemas 1 a 3: incrementos</h2>
+  <ul>
+    <li>Leer $\Delta t$ y $\Delta C$ en la tabla de cafeína.</li>
+    <li>Calcular $\Delta y$ para funciones polinomiales y exponenciales.</li>
+    <li>Incremento de un volumen o un área con contexto.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 20 min · Bloque 3: razón de cambio y cociente incremental (2.2.1) -->
+<!-- 13 Razón de cambio -->
+<section class="slide">
+  <div class="kicker">2.2.1 Razones y razón de cambio</div>
+  <h2>Una razón de cambio compara dos incrementos</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="big">$$\text{razón media}=\frac{\Delta y}{\Delta x}$$</p>
+      <p class="mini frag">Unidades: <b>unidades de $y$ por unidad de $x$</b>.</p>
+      <p class="mini frag">Gráficamente: pendiente de la <span class="ind">secante</span> entre dos puntos.</p>
+    </div>
+    <div class="col">
+      <table class="mini">
+        <tr><th>Fenómeno</th><th>Razón</th><th>Unidades</th></tr>
+        <tr class="frag"><td>Eliminación</td><td>$\Delta C/\Delta t$</td><td>mg/L por h</td></tr>
+        <tr class="frag"><td>Reacción</td><td>$\Delta[A]/\Delta t$</td><td>M/s</td></tr>
+        <tr class="frag"><td>Cultivo</td><td>$\Delta N/\Delta t$</td><td>UFC/mL por h</td></tr>
+        <tr class="frag"><td>Calibración</td><td>$\Delta A/\Delta c$</td><td>L/mg</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Ejemplo resuelto tasas de la tabla -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · razón media con datos</div>
+  <h2>La cafeína no baja al mismo ritmo todo el día</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini nm">
+        <tr><th>Intervalo (h)</th><th>$\Delta C$ (mg/L)</th><th>$\Delta C/\Delta t$ (mg/L/h)</th></tr>
+        <tr class="frag"><td>0 → 0.5</td><td>+1.79</td><td class="ok">+3.58</td></tr>
+        <tr class="frag"><td>1 → 2</td><td>−0.19</td><td class="dep">−0.19</td></tr>
+        <tr class="frag"><td>2 → 4</td><td>−0.45</td><td class="dep">−0.225</td></tr>
+        <tr class="frag"><td>4 → 8</td><td>−0.53</td><td class="dep">−0.1325</td></tr>
+        <tr class="frag"><td>12 → 24</td><td>−0.37</td><td class="dep">−0.031</td></tr>
+      </table>
+    </div>
+    <div class="col card" style="flex:.7">
+      <ul class="mini"><li class="frag">Positiva: absorción (sube).</li>
+        <li class="frag">Negativa: eliminación (baja).</li>
+        <li class="frag">Cada vez más cerca de 0: el descenso <b>se frena</b>.</li>
+        <li class="frag acc">Una razón media oculta lo que pasa dentro del intervalo.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Ejemplo resuelto química -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · velocidad media de reacción</div>
+  <h2>Un reactivo se consume: su razón de cambio es negativa</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$[A]$ baja de 0.80 M a 0.50 M en 30 s.</p>
+      <p class="frag">1. $\Delta[A]=0.50-0.80=-0.30$ M</p>
+      <p class="frag">2. $\dfrac{\Delta[A]}{\Delta t}=\dfrac{-0.30}{30}=$ <span class="dep">−0.010 M/s</span></p>
+      <p class="frag">3. La velocidad de reacción se reporta positiva: $v=-\dfrac{\Delta[A]}{\Delta t}=0.010$ M/s.</p>
+    </div>
+    <div class="col card">
+      <p>Cultivo: 1000 UFC/mL → 64 000 UFC/mL en 2 h.</p>
+      <p class="frag">$\dfrac{\Delta N}{\Delta t}=\dfrac{63\,000}{2}=$ <span class="dep">31 500 UFC/mL por h</span></p>
+      <p class="mini frag soft">Promedio engañoso: al inicio crece despacio y al final muy rápido.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Cociente incremental -->
+<section class="slide">
+  <div class="kicker">2.2.1 Cociente incremental</div>
+  <h2>El cociente incremental es la razón media escrita con letras</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="big">$$\frac{\Delta y}{\Delta x}=\frac{f(x+\Delta x)-f(x)}{\Delta x}$$</p>
+      <p class="mini frag">Depende de <b>dos</b> cosas: el punto $x$ y el tamaño $\Delta x$.</p>
+    </div>
+    <div class="col card">
+      <p>Para $f(x)=x^2$:</p>
+      <p class="frag">$\dfrac{(x+\Delta x)^2-x^2}{\Delta x}=\dfrac{2x\Delta x+(\Delta x)^2}{\Delta x}=$ <span class="dep">$2x+\Delta x$</span></p>
+      <table class="mini nm frag">
+        <tr><th>en $x=3$, $\Delta x$</th><td>1</td><td>0.5</td><td>0.1</td><td>0.01</td></tr>
+        <tr><th>$\Delta y/\Delta x$</th><td class="dep">7</td><td class="dep">6.5</td><td class="dep">6.1</td><td class="dep">6.01</td></tr>
+      </table>
+      <p class="mini frag ok">Se acerca a 6 = $2(3)$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Tu turno razón -->
+<section class="slide">
+  <h2>Tu turno: razón de cambio</h2>
+  <ol class="ex">
+    <li>Razón media de $f(x)=x^2$ entre $x=1$ y $x=3$. <span class="reveal" data-a="(9 − 1)/2 = 4">ver</span></li>
+    <li>Razón media de $f(x)=1/x$ entre $x=1$ y $x=2$. <span class="reveal" data-a="(0.5 − 1)/1 = −0.5">ver</span></li>
+    <li>Un bebé pesa 3.2 kg al nacer y 7.4 kg a los 6 meses. <span class="reveal" data-a="0.7 kg por mes">ver</span></li>
+    <li>Cociente incremental de $f(x)=2x^2+3x$. <span class="reveal" data-a="4x + 2Δx + 3">ver</span></li>
+  </ol>
+</section>
+
+<!-- 18 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C07</div>
+  <h2>Problemas 4 a 6: razón de cambio</h2>
+  <ul>
+    <li>Razones medias en la tabla de cafeína, con unidades.</li>
+    <li>Velocidad media de una reacción y de un cultivo.</li>
+    <li>Cociente incremental de una cuadrática y su valor para varios $\Delta x$.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 35 min · Bloque 4: derivada por los cuatro pasos (2.2.2) -->
+<!-- 19 Definición -->
+<section class="slide">
+  <div class="kicker">2.2.2 La derivada</div>
+  <h2>La derivada es la razón de cambio <span class="dep">instantánea</span></h2>
+  <div class="row">
+    <div class="col card">
+      <p class="big">$$f'(x)=\lim_{\Delta x\to0}\frac{f(x+\Delta x)-f(x)}{\Delta x}$$</p>
+      <p class="mini frag">Notaciones: $f'(x)$ · $y'$ · $\dfrac{dy}{dx}$ · $\dfrac{dC}{dt}$</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Razón media: <span class="ind">secante</span>, un intervalo.</li>
+        <li class="frag">Derivada: <span class="dep">tangente</span>, un instante.</li>
+        <li class="frag">Sus unidades son las de la razón media.</li>
+        <li class="frag">$\frac{dy}{dx}$ <b>no</b> es una fracción (todavía): es un límite.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Cuatro pasos -->
+<section class="slide">
+  <div class="kicker">2.2.2 Regla general</div>
+  <h2>Cuatro pasos para derivar con la definición</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag"><span class="step">1</span>Sustituye: $f(x+\Delta x)$</p>
+      <p class="frag"><span class="step">2</span>Resta: $\Delta y=f(x+\Delta x)-f(x)$</p>
+      <p class="frag"><span class="step">3</span>Divide entre $\Delta x$ y <b>simplifica</b></p>
+      <p class="frag"><span class="step">4</span>Límite: $\Delta x\to0$</p>
+    </div>
+    <div class="col card acc" style="flex:.7">
+      <h3>Clave</h3>
+      <p class="mini">En el paso 3 debe cancelarse $\Delta x$. Si no se cancela, revisa el álgebra.</p>
+      <p class="mini soft">Si sustituyes $\Delta x=0$ antes de simplificar, obtienes $\frac00$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 21 Ejemplo 1 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · polinomio</div>
+  <h2>Deriva $f(x)=3x^2-5x+2$ con cuatro pasos</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.5">
+      <p class="mini frag"><span class="step">1</span>$f(x+\Delta x)=3x^2+6x\Delta x+3(\Delta x)^2-5x-5\Delta x+2$</p>
+      <p class="mini frag"><span class="step">2</span>$\Delta y=6x\Delta x+3(\Delta x)^2-5\Delta x$</p>
+      <p class="mini frag"><span class="step">3</span>$\dfrac{\Delta y}{\Delta x}=6x+3\Delta x-5$</p>
+      <p class="mini frag"><span class="step">4</span>$f'(x)=\lim_{\Delta x\to0}(6x+3\Delta x-5)=$ <span class="dep">$6x-5$</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">$f'(2)=7$: en $x=2$ sube 7 por unidad.</li>
+        <li class="frag">$f'(x)=0$ en $x=\tfrac56$: tangente horizontal (el vértice).</li>
+        <li class="frag soft">El $+2$ desapareció en el paso 2.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Ejemplo 2 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · recíproca</div>
+  <h2>Deriva $f(x)=\dfrac1x$: el paso 2 pide común denominador</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.4">
+      <p class="mini frag"><span class="step">1</span>$f(x+\Delta x)=\dfrac{1}{x+\Delta x}$</p>
+      <p class="mini frag"><span class="step">2</span>$\Delta y=\dfrac{1}{x+\Delta x}-\dfrac1x=\dfrac{x-(x+\Delta x)}{x(x+\Delta x)}=\dfrac{-\Delta x}{x(x+\Delta x)}$</p>
+      <p class="mini frag"><span class="step">3</span>$\dfrac{\Delta y}{\Delta x}=\dfrac{-1}{x(x+\Delta x)}$</p>
+      <p class="mini frag"><span class="step">4</span>$f'(x)=$ <span class="dep">$-\dfrac{1}{x^2}$</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Siempre negativa: $1/x$ siempre baja.</li>
+        <li class="frag">$f'(2)=-\tfrac14$; $f'(0.5)=-4$: cerca de 0 cae más rápido.</li>
+        <li class="frag soft">Así decrece la velocidad de MM con dobles recíprocos.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 23 Ejemplo 3 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · raíz</div>
+  <h2>Deriva $f(x)=\sqrt x$: el paso 3 pide racionalizar</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.4">
+      <p class="mini frag"><span class="step">2</span>$\Delta y=\sqrt{x+\Delta x}-\sqrt x$</p>
+      <p class="mini frag"><span class="step">3</span>$\dfrac{\sqrt{x+\Delta x}-\sqrt x}{\Delta x}\cdot\dfrac{\sqrt{x+\Delta x}+\sqrt x}{\sqrt{x+\Delta x}+\sqrt x}=\dfrac{1}{\sqrt{x+\Delta x}+\sqrt x}$</p>
+      <p class="mini frag"><span class="step">4</span>$f'(x)=$ <span class="dep">$\dfrac{1}{2\sqrt x}$</span></p>
+    </div>
+    <div class="col">
+      <ul class="mini"><li class="frag">Es la técnica de la semana 6: multiplicar por el conjugado.</li>
+        <li class="frag">$f'(4)=\tfrac14$; $f'(100)=\tfrac1{20}$: crece cada vez más despacio.</li>
+        <li class="frag acc">En $x=0$ no existe: tangente vertical.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 24 Ejemplo contexto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · en contexto</div>
+  <h2>Una plántula crece $h(t)=0.5t^2+t$ cm en $t$ días</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag">1–2. $\Delta h=0.5(2t\Delta t+\Delta t^2)+\Delta t=t\Delta t+0.5\Delta t^2+\Delta t$</p>
+      <p class="frag">3. $\dfrac{\Delta h}{\Delta t}=t+0.5\Delta t+1$</p>
+      <p class="frag">4. $h'(t)=$ <span class="dep">$t+1$</span> cm/día</p>
+    </div>
+    <div class="col card">
+      <p class="frag">A los 4 días: $h'(4)=$ <span class="dep">5 cm/día</span></p>
+      <p class="frag">Media de 0 a 4 días: $\dfrac{h(4)-h(0)}{4}=\dfrac{12}{4}=3$ cm/día.</p>
+      <p class="mini frag soft">La razón media (3) y la instantánea (5) responden preguntas distintas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 25 Tu turno 4 pasos -->
+<section class="slide">
+  <h2>Tu turno: cuatro pasos</h2>
+  <ol class="ex">
+    <li>$f(x)=x^2+x$ <span class="reveal" data-a="f′(x) = 2x + 1">ver</span></li>
+    <li>$f(x)=4-x^2$; calcula $f'(1)$. <span class="reveal" data-a="f′(x) = −2x; f′(1) = −2">ver</span></li>
+    <li>$f(x)=\dfrac{1}{x+1}$; calcula $f'(1)$. <span class="reveal" data-a="−1/(x + 1)²; f′(1) = −1/4">ver</span></li>
+    <li>$f(x)=x^3$ (usa $(a+b)^3$). <span class="reveal" data-a="Δy/Δx = 3x² + 3xΔx + Δx² → 3x²">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 15 min · Bloque 5: tangente y gráfica de la derivada -->
+<!-- 26 Recta tangente -->
+<section class="slide">
+  <div class="kicker">2.2.2 Representación gráfica</div>
+  <h2>La derivada es la pendiente de la recta tangente</h2>
+  <div class="row">
+    <div class="col card">
+      <p>Tangente a $y=f(x)$ en $x=a$:</p>
+      <p class="big">$$y-f(a)=f'(a)\,(x-a)$$</p>
+      <p class="mini frag">Ej.: $f=x^2$ en $a=3$: $f(3)=9$, $f'(3)=6$</p>
+      <p class="mini frag">$y-9=6(x-3)\ \Rightarrow$ <span class="dep">$y=6x-9$</span></p>
+      <p class="mini frag">Ej.: $f=1/x$ en $a=2$: <span class="dep">$y=-\tfrac14x+1$</span></p>
+    </div>
+    <div class="col card"><canvas id="cv-tan" width="600" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- 27 Demo zoom -->
+<section class="slide" id="s-zoom">
+  <div class="kicker">Demo · linealidad local</div>
+  <h2>Acércate mucho: la curva se vuelve su tangente</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-zm" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="btns" id="zm-b"></div>
+      <div class="ctrl">$a$ <input id="zm-a" type="range" min="0" max="100" value="60"><b id="zm-av"></b></div>
+      <div class="ctrl">zoom <input id="zm-z" type="range" min="0" max="300" value="0"><b id="zm-zv"></b></div>
+      <p class="mini" id="zm-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 28 Demo derivada dibujada -->
+<section class="slide" id="s-drv">
+  <div class="kicker">Demo · la derivada también es una función</div>
+  <h2>Recorre la curva y dibuja la pendiente punto a punto</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-dv" width="820" height="560"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="btns" id="dv-b"></div>
+      <div class="ctrl">$x$ <input id="dv-x" type="range" min="0" max="400" value="120"><b id="dv-xv"></b></div>
+      <p class="mini" id="dv-out"></p>
+      <p class="mini soft">Arriba: $f$ y su tangente. Abajo: el valor de la pendiente queda marcado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 29 Lectura gráfica -->
+<section class="slide">
+  <div class="kicker">2.2.2 Lectura gráfica</div>
+  <h2>El signo de $f'$ dice si la curva sube o baja</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini">
+        <tr><th>Si…</th><th>la curva…</th><th>Cafeína</th></tr>
+        <tr class="frag"><td class="ok">$f'>0$</td><td>sube</td><td>absorción (0 a 1 h)</td></tr>
+        <tr class="frag"><td class="acc">$f'<0$</td><td>baja</td><td>eliminación</td></tr>
+        <tr class="frag"><td class="dep">$f'=0$</td><td>tangente horizontal</td><td>el pico, $t\approx1.1$ h</td></tr>
+      </table>
+    </div>
+    <div class="col card">
+      <h3>¿Cuándo no existe $f'(a)$?</h3>
+      <ul class="mini"><li class="frag">Pico: $|x|$ en 0 (laterales $-1$ y $1$).</li>
+        <li class="frag">Salto o hueco: no es continua.</li>
+        <li class="frag">Tangente vertical: $\sqrt[3]{x}$ en 0.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 30 Tu turno tangente -->
+<section class="slide">
+  <h2>Tu turno: tangentes y lectura</h2>
+  <ol class="ex">
+    <li>Tangente a $y=x^3$ en $x=1$. <span class="reveal" data-a="f′(1) = 3: y = 3x − 2">ver</span></li>
+    <li>Tangente a $y=\sqrt x$ en $x=4$. <span class="reveal" data-a="y = x/4 + 1">ver</span></li>
+    <li>¿Dónde tiene tangente horizontal $y=x^2-6x$? <span class="reveal" data-a="2x − 6 = 0 → x = 3">ver</span></li>
+    <li>¿Qué signo tiene $C'(t)$ a las 10 h? ¿Qué significa? <span class="reveal" data-a="Negativo: la cafeína se está eliminando">ver</span></li>
+  </ol>
+</section>
+
+<!-- 31 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C07</div>
+  <h2>Problemas 7 a 12: cuatro pasos y tangente</h2>
+  <ul>
+    <li>Derivar con cuatro pasos: polinomios, $\frac{1}{x+a}$, $\sqrt{ax+b}$.</li>
+    <li>Ecuación de la recta tangente en un punto.</li>
+    <li>Dónde la tangente es horizontal.</li>
+    <li>Razón media contra instantánea en un modelo de crecimiento.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 60 min · Bloque 6: taller N7 -->
+<!-- 32 Taller N7 -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h</div>
+  <h2>N7 · De la secante a la tangente con datos reales</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> estimar la velocidad de eliminación de la cafeína con datos y compararla con la derivada del modelo.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Concepto (10 min)</b>: tres formas de estimar $C'$.</li>
+        <li><b>Datos (15 min)</b>: razones en la tabla.</li>
+        <li><b>Modelo (15 min)</b>: secantes con $h\to0$ en GeoGebra.</li>
+        <li><b>Comparar (10 min)</b>: datos contra modelo.</li>
+        <li><b>Reto y entrega (10 min)</b>.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">geogebra.org/classic · tabla de cafeína (S1) · calculadora</p>
+      <p class="mini soft">Entrega: tabla de estimaciones + captura de la secante y la tangente + respuestas.</p></div>
+  </div>
+</section>
+
+<!-- 33 Concepto: diferencias -->
+<section class="slide">
+  <div class="kicker">Taller N7 · concepto nuevo</div>
+  <h2>Con datos solo hay secantes: elige la mejor</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini"><span class="ind">Adelante</span>: $\dfrac{C(t+h)-C(t)}{h}$</p>
+      <p class="mini"><span class="acc">Atrás</span>: $\dfrac{C(t)-C(t-h)}{h}$</p>
+      <p class="mini"><span class="ok">Centrada</span>: $\dfrac{C(t+h)-C(t-h)}{2h}$</p>
+      <p class="mini frag">La centrada usa un punto a cada lado: sus errores se compensan.</p>
+    </div>
+    <div class="col card"><canvas id="cv-3d" width="600" height="420"></canvas></div>
+  </div>
+</section>
+
+<!-- 34 Demo taller -->
+<section class="slide" id="s-fd">
+  <div class="kicker">Taller N7 · demo</div>
+  <h2>Achica $h$ y compara las tres secantes con la tangente</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-fd" width="820" height="540"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">$t_0$ <input id="fd-t" type="range" min="10" max="120" value="40"><b id="fd-tv"></b></div>
+      <div class="ctrl">$h$ <input id="fd-h" type="range" min="1" max="30" value="20"><b id="fd-hv"></b></div>
+      <table class="mini nm" id="tl-t"></table>
+      <p class="mini soft">Línea punteada: tangente del modelo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 35 Pasos GeoGebra -->
+<section class="slide">
+  <div class="kicker">Taller N7 · paso a paso</div>
+  <h2>La secante que se vuelve tangente, en GeoGebra</h2>
+  <ol class="ex" style="font-size:26px;line-height:1.55">
+    <li>Modelo: <code>C(x) = 2.496 (exp(-0.1386 x) - exp(-3 x))</code></li>
+    <li>Deslizador <code>h</code> de 0.001 a 2; punto <code>A = (4, C(4))</code>.</li>
+    <li><code>B = (4 + h, C(4 + h))</code> y <code>s = Recta(A, B)</code>.</li>
+    <li><code>m = (C(4 + h) - C(4)) / h</code>; compara con <code>C'(4)</code>.</li>
+    <li>Mueve <code>h</code> hacia 0 y anota $m$ para 2, 1, 0.1 y 0.01.</li>
+  </ol>
+  <p class="frag acc mini">Usa punto decimal y deja $x$ como variable: GeoGebra grafica en $x$, no en $t$.</p>
+</section>
+
+<!-- 36 Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Taller N7 · resultados esperados</div>
+  <h2>La centrada llega antes a $C'(4)=-0.1987$ mg/L/h</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini nm">
+        <tr><th>Modelo, $h$</th><th class="ind">Adelante</th><th class="acc">Atrás</th><th class="ok">Centrada</th></tr>
+        <tr><td>2</td><td>−0.1736</td><td>−0.2260</td><td>−0.1998</td></tr>
+        <tr><td>1</td><td>−0.1856</td><td>−0.2129</td><td>−0.1992</td></tr>
+        <tr><td>0.1</td><td>−0.1974</td><td>−0.2001</td><td>−0.1987</td></tr>
+        <tr><td>0.01</td><td>−0.1986</td><td>−0.1989</td><td>−0.1987</td></tr>
+      </table>
+    </div>
+    <div class="col card" style="flex:.8">
+      <h3>Con los datos de la tabla</h3>
+      <p class="mini">$t=4$: adelante (4→6) −0.150 · atrás (3→4) −0.230 · centrada (2→6) <span class="ok">−0.188</span></p>
+      <p class="mini">$t=8$: centrada (6→10) <span class="ok">−0.120</span>; modelo −0.114</p>
+      <p class="mini soft">Los datos tienen ruido de medición: no esperes coincidencia exacta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 37 Errores, reto, entrega -->
+<section class="slide">
+  <div class="kicker">Taller N7 · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>Restar al revés: $C_1-C_2$.</li><li>Olvidar dividir entre $2h$ en la centrada.</li><li>Reportar sin unidades.</li></ul></div>
+    <div class="col card vio"><h3>Reto</h3>
+      <p class="mini">¿En qué intervalo de la tabla cae más rápido la cafeína? <span class="reveal" data-a="3 → 4 h: −0.23 mg/L/h">ver</span></p>
+      <p class="mini">¿A qué hora $C'(t)=0$ en el modelo? <span class="reveal" data-a="≈ 1.07 h: el pico (lo probaremos en S12)">ver</span></p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Tabla de razones (datos).</li><li>Tabla adelante/atrás/centrada (modelo).</li><li>Captura con secante y tangente.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<!-- 38 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$\Delta x=x_2-x_1$; $\Delta y=f(x+\Delta x)-f(x)$.</li>
+    <li class="frag">Razón media $\Delta y/\Delta x$: pendiente de la secante, con unidades.</li>
+    <li class="frag">Derivada: límite del cociente incremental cuando $\Delta x\to0$.</li>
+    <li class="frag">Cuatro pasos: sustituir, restar, dividir y simplificar, límite.</li>
+    <li class="frag">Tangente: $y-f(a)=f'(a)(x-a)$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> reglas para derivar sin cuatro pasos. Trae tu formulario de derivación iniciado.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,56];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x,o.dp||2),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y,o.dp||2),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]-10);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.line=(x0,y0,mm,col,lw=2,dash)=>P.seg(o.x0,y0+mm*(o.x0-x0),o.x1,y0+mm*(o.x1-x0),col,lw,dash);
+  P.dot=(x,y,col,r=7,hollow)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);if(hollow){g.fillStyle=o.bg||C.bg;g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();}else{g.fillStyle=col;g.fill();}};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const KA=3,KE=Math.log(2)/5,AC=100*KA/(42*(KA-KE));
+const Cf=t=>t<0?0:AC*(Math.exp(-KE*t)-Math.exp(-KA*t));
+const dCf=t=>AC*(-KE*Math.exp(-KE*t)+KA*Math.exp(-KA*t));
+const DT=[[0,0],[0.5,1.79],[1,2.03],[2,1.84],[3,1.62],[4,1.39],[6,1.09],[8,0.86],[10,0.61],[12,0.46],[24,0.09]];
+
+// --- Puente: secantes de x^2 en 4
+(function(){
+  const P=Plot($('cv-br'),{x0:0,x1:7,y0:-2,y1:40,dx:1,dy:5,xl:'x',yl:'y'});
+  P.clear();P.axes();P.fn(x=>x*x,C.ok,4);
+  [[6.5,C.soft],[5.5,C.vio],[4.6,C.ind]].forEach(([x,c])=>{P.line(4,16,(x*x-16)/(x-4),c,2);P.dot(x,x*x,c,6);});
+  P.line(4,16,8,C.dep,3,[8,6]);P.dot(4,16,C.txt,8);P.txt('tangente: m = 8',0.3,30,C.dep,20);
+})();
+
+// --- Gancho
+(function(){
+  const P=Plot($('cv-hook'),{x0:0,x1:12,y0:-0.3,y1:2.4,dx:2,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  P.clear();P.axes();P.fn(Cf,C.acc,3);DT.forEach(([t,c])=>t<=12&&P.dot(t,c,C.dep,5));
+  P.line(4,Cf(4),dCf(4),C.dep,3,[8,6]);P.dot(4,Cf(4),C.txt,8);P.txt('pendiente = C′(4)',4.6,1.95,C.dep,20);
+})();
+
+// --- Cuadrado
+(function(){
+  const sv=$('sv-sq');
+  function draw(){
+    const x=$('sq-x').value/10,d=$('sq-d').value/10;$('sq-xv').textContent=x.toFixed(1);$('sq-dv').textContent=d.toFixed(1);
+    const s=95,o=40,X=x*s,D=d*s;
+    sv.innerHTML=`<rect x="${o}" y="${o}" width="${X}" height="${X}" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/>
+      <rect x="${o+X}" y="${o}" width="${D}" height="${X}" fill="#FFD16633" stroke="#FFD166" stroke-width="3"/>
+      <rect x="${o}" y="${o+X}" width="${X}" height="${D}" fill="#FFD16633" stroke="#FFD166" stroke-width="3"/>
+      <rect x="${o+X}" y="${o+X}" width="${D}" height="${D}" fill="#EF476F55" stroke="#EF476F" stroke-width="3"/>
+      <text x="${o+X/2}" y="${o+X/2+10}" fill="#4CC9F0" font-size="30" text-anchor="middle">x²</text>
+      ${D>34?`<text x="${o+X+D/2}" y="${o+X/2+8}" fill="#FFD166" font-size="22" text-anchor="middle">xΔx</text><text x="${o+X/2}" y="${o+X+D/2+8}" fill="#FFD166" font-size="22" text-anchor="middle">xΔx</text>`:''}
+      <text x="${o+X/2}" y="${o-10}" fill="#9aa0b4" font-size="20" text-anchor="middle">x</text>
+      ${D>18?`<text x="${o+X+D/2}" y="${o-10}" fill="#9aa0b4" font-size="20" text-anchor="middle">Δx</text>`:''}`;
+    const dy=2*x*d+d*d;
+    $('sq-out').innerHTML='$2x\\Delta x$ = <b class="dep">'+(2*x*d).toFixed(2)+'</b> · $(\\Delta x)^2$ = <b class="acc">'+(d*d).toFixed(2)+'</b><br>$\\Delta y$ = <b>'+dy.toFixed(2)+'</b> · $\\Delta y/\\Delta x$ = <b class="ok">'+(d?(dy/d).toFixed(2):'—')+'</b>';
+    if(window.renderMathInElement)renderMathInElement($('sq-out'),{delimiters:[{left:'$',right:'$',display:false}]});
+  }
+  on(['sq-x','sq-d'],draw);addEventListener('load',draw);
+})();
+
+// --- Tangentes ejemplo
+(function(){
+  const P=Plot($('cv-tan'),{x0:0,x1:5,y0:-2,y1:16,dx:1,dy:2,xl:'x',yl:'y'});
+  P.clear();P.axes();P.fn(x=>x*x,C.ok,4);P.line(3,9,6,C.dep,3);P.dot(3,9,C.txt,8);
+  P.fn(x=>1/x,C.vio,4,0.05,5);P.line(2,0.5,-0.25,C.ind,3);P.dot(2,0.5,C.txt,8);
+  P.txt('y = x²',1.5,13,C.ok,20);P.txt('y = 6x − 9',0.2,-1.2,C.dep,20);P.txt('y = 1/x',0.55,5,C.vio,20);P.txt('y = −x/4 + 1',3.1,1.4,C.ind,20);
+})();
+
+// --- Zoom
+(function(){
+  const F=[{n:'x²',f:x=>x*x,d:x=>2*x,a:[-2,3]},{n:'√x',f:x=>Math.sqrt(x),d:x=>0.5/Math.sqrt(x),a:[0.2,6]},{n:'|x − 1|',f:x=>Math.abs(x-1),d:x=>x>1?1:-1,a:[-1,3]},{n:'C(t)',f:Cf,d:dCf,a:[0.3,12]}];
+  let cur=0;const cv=$('cv-zm');
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;b.onclick=()=>{cur=k;sel();if(k===2)$('zm-a').value=50;draw();};$('zm-b').appendChild(b);});
+  const sel=()=>[...$('zm-b').children].forEach((b,k)=>b.classList.toggle('sel',k===cur));
+  function draw(){
+    const q=F[cur],a=q.a[0]+(q.a[1]-q.a[0])*$('zm-a').value/100,z=Math.pow(10,$('zm-z').value/100),w=2/z,ya=q.f(a);
+    $('zm-av').textContent=a.toFixed(2);$('zm-zv').textContent='×'+(z<10?z.toFixed(1):Math.round(z));
+    const P=Plot(cv,{x0:a-w,x1:a+w,y0:ya-w*0.66,y1:ya+w*0.66,dx:w/2,dy:w/3,dp:3,xl:'x',yl:'y'});
+    P.clear();P.axes();const m=q.d(a);
+    P.line(a,ya,m,C.dep+'aa',2,[8,6]);P.fn(q.f,C.ok,4);P.dot(a,ya,C.txt,7);
+    const h=w/100,ms=(q.f(a+h)-q.f(a-h))/(2*h);
+    $('zm-out').innerHTML='pendiente de la tangente: <b class="dep">'+(cur===2&&Math.abs(a-1)<0.02?'no existe':m.toFixed(4))+'</b><br>'+(cur===2&&Math.abs(a-1)<0.02?'<b class="acc">en el pico la curva nunca se ve recta</b>':'Con zoom alto, curva y tangente <b class="ok">se confunden</b>.');
+  }
+  sel();on(['zm-a','zm-z'],draw);
+})();
+
+// --- Derivada dibujada
+(function(){
+  const F=[{n:'x²',f:x=>x*x,d:x=>2*x,w:[-3,3,-1,9],wd:[-6,6]},{n:'x³ − 3x',f:x=>x**3-3*x,d:x=>3*x*x-3,w:[-2.5,2.5,-5,5],wd:[-4,10]},{n:'sen x',f:Math.sin,d:Math.cos,w:[0,6.3,-1.3,1.3],wd:[-1.3,1.3]},{n:'C(t)',f:Cf,d:dCf,w:[0,12,0,2.3],wd:[-0.5,1.5]}];
+  let cur=0;const cv=$('cv-dv');
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;b.onclick=()=>{cur=k;sel();draw();};$('dv-b').appendChild(b);});
+  const sel=()=>[...$('dv-b').children].forEach((b,k)=>b.classList.toggle('sel',k===cur));
+  const g=cv.getContext('2d');
+  function draw(){
+    const q=F[cur],[x0,x1,y0,y1]=q.w,x=x0+(x1-x0)*$('dv-x').value/400;
+    const top=Plot(cv,{x0,x1,y0,y1,dx:(x1-x0)/6,dy:(y1-y0)/4,m:[70,24,14,310],xl:'',yl:'f(x)'});
+    g.fillStyle=C.bg;g.fillRect(0,0,cv.width,cv.height);top.axes();
+    top.fn(q.f,C.ok,4);top.line(x,q.f(x),q.d(x),C.dep,2,[8,6]);top.dot(x,q.f(x),C.txt,7);
+    const bot=Plot(cv,{x0,x1,y0:q.wd[0],y1:q.wd[1],dx:(x1-x0)/6,dy:(q.wd[1]-q.wd[0])/4,m:[70,24,330,40],xl:'x',yl:"f′(x)"});
+    bot.axes();bot.fn(q.d,C.vio+'55',3,x0,x1);bot.fn(q.d,C.vio,4,x0,x);bot.dot(x,q.d(x),C.dep,7);
+    const m=q.d(x);$('dv-xv').textContent=x.toFixed(2);
+    $('dv-out').innerHTML='x = '+x.toFixed(2)+'<br>pendiente f′(x) = <b class="dep">'+m.toFixed(3)+'</b><br>'+(Math.abs(m)<0.03*(q.wd[1]-q.wd[0])?'<b class="dep">tangente horizontal</b>':m>0?'<b class="ok">la curva sube</b>':'<b class="acc">la curva baja</b>');
+  }
+  sel();on(['dv-x'],draw);
+})();
+
+// --- Tres secantes (esquema)
+(function(){
+  const P=Plot($('cv-3d'),{x0:1,x1:8,y0:0.4,y1:2.2,dx:1,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  P.clear();P.axes();P.fn(Cf,C.soft,3);const t=4,h=2;
+  P.line(t,Cf(t),(Cf(t+h)-Cf(t))/h,C.ind,3);P.line(t,Cf(t),(Cf(t)-Cf(t-h))/h,C.acc,3);
+  P.line(t-h,Cf(t-h),(Cf(t+h)-Cf(t-h))/(2*h),C.ok,3);P.line(t,Cf(t),dCf(t),C.dep,2,[8,6]);
+  [t-h,t,t+h].forEach(s=>P.dot(s,Cf(s),C.txt,6));P.txt('h = 2 h, t = 4 h',5.2,2.0,C.soft,19);
+})();
+
+// --- Demo taller: adelante, atrás, centrada
+(function(){
+  const P=Plot($('cv-fd'),{x0:0,x1:14,y0:-0.4,y1:2.4,dx:2,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  function draw(){
+    const t=$('fd-t').value/10,h=$('fd-h').value/10;$('fd-tv').textContent=t.toFixed(1)+' h';$('fd-hv').textContent=h.toFixed(1)+' h';
+    P.clear();P.axes();P.fn(Cf,C.soft,3);DT.forEach(([a,c])=>a<=14&&P.dot(a,c,C.vio,4));
+    const fw=(Cf(t+h)-Cf(t))/h,bw=(Cf(t)-Cf(t-h))/h,ce=(Cf(t+h)-Cf(t-h))/(2*h),ex=dCf(t);
+    P.line(t,Cf(t),fw,C.ind,2);P.line(t,Cf(t),bw,C.acc,2);P.line(t-h,Cf(t-h),ce,C.ok,3);P.line(t,Cf(t),ex,C.dep,2,[8,6]);
+    [t-h,t+h].forEach(s=>P.dot(s,Cf(s),C.txt,6));P.dot(t,Cf(t),C.dep,8);
+    const e=v=>Math.abs(v-ex).toFixed(4);
+    $('tl-t').innerHTML='<tr><th></th><th>m</th><th>error</th></tr><tr><td class="ind">adelante</td><td>'+fw.toFixed(4)+'</td><td>'+e(fw)+'</td></tr><tr><td class="acc">atrás</td><td>'+bw.toFixed(4)+'</td><td>'+e(bw)+'</td></tr><tr><td class="ok">centrada</td><td>'+ce.toFixed(4)+'</td><td>'+e(ce)+'</td></tr><tr><td class="dep">C′(t₀)</td><td>'+ex.toFixed(4)+'</td><td>—</td></tr>';
+  }
+  on(['fd-t','fd-h'],draw);
+})();
+</script>
+</body>
+</html>

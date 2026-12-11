@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 10 · Perturbación, dos variables y regresión</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:19px;line-height:1.42;font-family:"JetBrains Mono","Fira Code",monospace;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 22px Inter,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #2a2e3d;background:#14161f;color:#e9ebf2;cursor:pointer}
+.btn.on{border-color:#4CC9F0;color:#4CC9F0}
+.ilus{display:inline-block;font-size:19px;font-weight:700;color:#B392F0;border:2px solid #B392F0;border-radius:999px;padding:1px 12px;margin-left:12px;letter-spacing:0;text-transform:none;vertical-align:middle;line-height:1.3}
+.src{font-size:19px;color:#9aa0b4}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 10">
+<div id="stage">
+
+<!-- ===================== CLASE (60 min) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 10 · Unidad 3</div>
+  <h1>¿Recta o <span class="dep">curva</span>?<br>Regresión con el etanol</h1>
+  <div class="line"></div>
+  <h3>3.3 Una variable ante una perturbación · 3.4 Dos variables causales · 3.4.1 Hormona/hormona y sustrato/hormona · 5.2.1–5.2.2 Regresión lineal y no lineal</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Respuesta a una perturbación</li><li>Dos variables: correlación cruzada</li><li>Parámetros lineales y no lineales</li><li>Recta a mano y ajuste no lineal</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li><b>P15</b> (adelantada) Estimación lineal y no lineal</li><li>Etanol: Widmark contra Michaelis–Menten</li><li>Exposición: perturbación contra dos variables</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Recta por mínimos cuadrados a mano</li><li>Linealizar Michaelis–Menten</li><li>Retrocalcular la alcoholemia</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Caso de la semana</div>
+  <h2>¿Don Ramón manejaba alcoholizado?</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p>Accidente a las 22:00. Muestra de sangre a la 01:00.</p>
+      <ul><li class="frag">Alcoholemia medida: <b>0.45 g/L</b>.</li><li class="frag">Límite para conducir en la CDMX: <b>0.8 g/L</b> en sangre.</li><li class="frag">¿Cuánto tenía <b>3 h antes</b>?</li></ul>
+      <p class="src">Reglamento de Tránsito de la Ciudad de México, art. 50. Datos del caso <span class="ilus">ilustrativos</span></p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Dos modelos, dos respuestas</h3>
+      <p><b>Recta</b> (Widmark): baja lo mismo cada hora.</p>
+      <p><b>Curva</b> (Michaelis–Menten): baja más lento cuando queda poco.</p>
+      <p class="ok">La decisión legal depende del modelo y de su incertidumbre.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.3 Una variable en respuesta a una perturbación</div>
+  <h2>Medimos la respuesta a algo que le hicimos al cuerpo</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Glucosa en casa (DM1)</span>
+      <p style="font-size:25px">4 mediciones al día durante 21 días, con insulina y comidas.</p>
+      <p>$$G_t=D_t+C_t+T_t+R_t$$</p>
+      <p style="font-size:23px">patrón diario + ciclo + tendencia + ruido</p>
+      <p class="src">Deutsch et al. (1994), en Cobelli y Carson, 2019, §4.6.1.</p></div>
+    <div class="col card dep"><span class="tag dep">Broncodilatador (EPOC)</span>
+      <p style="font-size:25px">Respuesta a la teofilina en estado estable:</p>
+      <p>$$\text{FVC}=m\,C_p+i$$</p>
+      <p style="font-size:23px">$m$: sensibilidad · $i$: FVC sin fármaco</p>
+      <p class="src">Whiting, Kelman y Struthers (1984), en Cobelli y Carson, 2019, §4.6.2.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · la recta del broncodilatador</div>
+  <h2>¿Qué concentración da una FVC de 3.0 L?</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:25px"><tr><th>$C_p$ (mg/L)</th><td>5</td><td>10</td><td>15</td></tr><tr><th>FVC (L)</th><td>2.6</td><td>2.9</td><td>3.2</td></tr></table>
+      <p class="src">Datos <span class="ilus">valores ilustrativos</span></p>
+    </div>
+    <div class="col">
+      <p class="frag"><b>1.</b> $m=\dfrac{3.2-2.6}{15-5}=$ <b class="dep">0.06</b> L por mg/L</p>
+      <p class="frag"><b>2.</b> $i=2.6-0.06(5)=$ <b class="dep">2.3 L</b></p>
+      <p class="frag"><b>3.</b> $C_p=\dfrac{3.0-2.3}{0.06}=$ <b class="ok">11.7 mg/L</b></p>
+      <p class="frag" style="font-size:25px">Dentro del rango usual de la teofilina (S5).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.4 Dos variables causalmente relacionadas</div>
+  <h2>Una manda y la otra responde con retardo</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:26px"><li class="frag"><b>Hormona/hormona</b>: LH → testosterona, ACTH → cortisol</li><li class="frag"><b>Sustrato/hormona</b>: glucosa → insulina (péptido C)</li><li class="frag"><b>Correlación cruzada</b> $r_{xy}(k)$: pico en el retardo</li><li class="frag"><b>Cross-ApEn</b>: sincronía; empeora de sano a DM2</li></ul>
+      <p class="src">Cobelli y Carson, 2019, §4.7.1; Pincus et al. (1996) para LH–testosterona.</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Correlación cruzada</h3>
+      <p>$$r_{xy}(k)=\frac{\sum_t(x_t-\bar x)(y_{t+k}-\bar y)}{\sqrt{\sum(x_t-\bar x)^2\sum(y_t-\bar y)^2}}$$</p>
+      <p style="font-size:24px">Igual que la autocorrelación (S8), pero entre dos series.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide" id="s-xc">
+  <h2>Muévelo: encuentra el retardo ACTH → cortisol</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-xc" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">retardo real <input id="xc-d" type="range" min="0" max="60" step="10" value="20"><b id="xc-dv"></b></div>
+      <div class="ctrl">$\tau$ <input id="xc-t" type="range" min="5" max="60" step="5" value="15"><b id="xc-tv"></b></div>
+      <div class="ctrl">ruido <input id="xc-n" type="range" min="0" max="1" step="0.05" value="0.2"><b id="xc-nv"></b></div>
+      <p style="font-size:23px">Pico de $r_{xy}$ en <b class="ok" id="xc-pk"></b></p>
+      <p class="src">Pulsos sintéticos cada 10 min <span class="ilus">ilustrativos</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">5.2.1 Parámetros lineales y no lineales (adelantado)</div>
+  <h2>Lineal en los parámetros, no en $t$</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:26px">Un parámetro es <b>lineal</b> si $\partial y/\partial p$ no depende de $p$.</p>
+      <table style="font-size:24px"><tr><th>Modelo</th><th>¿Lineal?</th></tr>
+        <tr class="frag"><td>$y=a+bt$</td><td class="ok">sí</td></tr>
+        <tr class="frag"><td>$y=a+bt^2$</td><td class="ok">sí (curva, pero lineal en $a,b$)</td></tr>
+        <tr class="frag"><td>$y=M+a\cos\omega t+b\sin\omega t$</td><td class="ok">sí, con $\omega$ fija (S8)</td></tr>
+        <tr class="frag"><td>$y=Ae^{-kt}$</td><td class="acc">no ($k$)</td></tr>
+        <tr class="frag"><td>$v=V_{max}S/(K_m+S)$</td><td class="acc">no ($K_m$)</td></tr></table>
+    </div>
+    <div class="col card ind frag">
+      <h3>Por qué importa</h3>
+      <p style="font-size:25px">Lineal: fórmula cerrada, un solo mínimo, sin valor inicial.</p>
+      <p style="font-size:25px">No lineal: iterar desde un $p_0$; puede atorarse en un mínimo local.</p>
+      <p class="src">Cobelli y Carson, 2019, §8.3–8.4.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">5.2.2 Regresión lineal</div>
+  <h2>La recta de mínimos cuadrados tiene fórmula</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$$b=\frac{S_{xy}}{S_{xx}},\qquad a=\bar y-b\,\bar x$$</p>
+      <p class="frag" style="font-size:26px">$S_{xx}=\sum(x_i-\bar x)^2$, $S_{xy}=\sum(x_i-\bar x)(y_i-\bar y)$</p>
+      <p class="frag">$$\text{EE}(b)=\frac{s}{\sqrt{S_{xx}}},\quad s^2=\frac{\text{RSS}}{n-2}$$</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Intervalo de confianza 95 %</h3>
+      <p>$$b\pm t_{0.975,\,n-2}\,\text{EE}(b)$$</p>
+      <p style="font-size:24px">Con pocos datos $t$ es grande: $t_{0.975,2}=4.30$, $t_{0.975,3}=3.18$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · la recta de Widmark a mano</div>
+  <h2>Alcoholemia cada hora en la fase de eliminación</h2>
+  <table style="font-size:24px"><tr><th>$t$ (h)</th><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>$C$ (g/L)</th><td>0.85</td><td>0.70</td><td>0.54</td><td>0.40</td></tr></table>
+  <div class="row">
+    <div class="col"><p class="frag"><b>1.</b> $\bar t=2.5$, $\bar C=0.6225$</p><p class="frag"><b>2.</b> $S_{xx}=5$, $S_{xy}=-0.755$</p><p class="frag"><b>3.</b> $b=-0.755/5=-0.151$ → <b class="dep">β = 0.151 g/L por h</b></p></div>
+    <div class="col"><p class="frag"><b>4.</b> $a=0.6225+0.151(2.5)=$ <b class="dep">1.00 g/L</b></p><p class="frag"><b>5.</b> Llega a 0 en $1.00/0.151=$ <b class="ok">6.6 h</b></p><p class="src frag">Widmark (1932): $C=\dfrac{A}{rW}-\beta t$. β típica ≈ 0.15 g/L/h (Jones, 2010, <i>Forensic Sci Int</i> 200:1). Datos <span class="ilus">ilustrativos</span></p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">5.2.2 Regresión no lineal</div>
+  <h2>Linealizar es tentador, pero deforma el ruido</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:26px">Lineweaver–Burk: invierte Michaelis–Menten.</p>
+      <p>$$\frac1v=\frac{K_m}{V_{max}}\,\frac1S+\frac1{V_{max}}$$</p>
+      <p class="frag" style="font-size:25px">Pendiente $=K_m/V_{max}$, ordenada $=1/V_{max}$.</p>
+      <p class="frag acc" style="font-size:25px">Pero si $v$ es pequeña, $1/v$ es enorme: su ruido domina la recta.</p>
+    </div>
+    <div class="col card ok frag">
+      <h3>No lineal directo</h3>
+      <p style="font-size:25px">Minimiza $\sum(v_i-\hat v_i)^2$ en la escala original, iterando desde $p_0$ (Gauss–Newton, <code>curve_fit</code>).</p>
+      <p style="font-size:25px">Usa la linealización solo para dar $p_0$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · Lineweaver–Burk sin ruido</div>
+  <h2>Tres puntos de la enzima hepática</h2>
+  <table style="font-size:24px"><tr><th>$S$ (g/L)</th><td>0.05</td><td>0.10</td><td>0.40</td></tr><tr><th>$v$ (g/L/h)</th><td>0.0667</td><td>0.100</td><td>0.160</td></tr><tr class="frag"><th>$1/S$</th><td>20</td><td>10</td><td>2.5</td></tr><tr class="frag"><th>$1/v$</th><td>15</td><td>10</td><td>6.25</td></tr></table>
+  <div class="row">
+    <div class="col"><p class="frag"><b>1.</b> Pendiente $=\dfrac{15-10}{20-10}=$ <b class="dep">0.5</b></p><p class="frag"><b>2.</b> Ordenada $=10-0.5(10)=$ <b class="dep">5</b></p></div>
+    <div class="col"><p class="frag"><b>3.</b> $V_{max}=1/5=$ <b class="ok">0.20 g/L/h</b></p><p class="frag"><b>4.</b> $K_m=0.5\times0.20=$ <b class="ok">0.10 g/L</b></p><p class="src frag">Orden de magnitud de Wilkinson et al. (1977, <i>J Pharmacokinet Biopharm</i> 5:207) <span class="ilus">valores ilustrativos</span></p></div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide" id="s-lb">
+  <h2>Muévelo: Lineweaver–Burk contra ajuste no lineal</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-lb" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">ruido <input id="lb-n" type="range" min="0" max="0.02" step="0.001" value="0.008"><b id="lb-nv"></b></div>
+      <span class="btn" id="lb-new" style="align-self:flex-start">nuevos datos</span>
+      <p style="font-size:22px"><span class="acc">LB</span>: $V_{max}$ <b id="lb-v1"></b>, $K_m$ <b id="lb-k1"></b><br><span class="ok">No lineal</span>: $V_{max}$ <b id="lb-v2"></b>, $K_m$ <b id="lb-k2"></b></p>
+      <p class="src">Verdad: $V_{max}$ = 0.20, $K_m$ = 0.10 <span class="ilus">ilustrativos</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>¿Lineal en sus parámetros? $y=a+bt^2$; $y=Ae^{-kt}$. <span class="reveal" data-a="Sí; no (k)">ver</span></li>
+    <li>Widmark con β = 0.15 g/L/h: 0.50 g/L a la 01:00. ¿Y a las 22:00? <span class="reveal" data-a="0.50 + 3(0.15) = 0.95 g/L">ver</span></li>
+    <li>$r_{xy}$ máxima en $k=2$ muestras, cada 10 min. ¿Retardo? <span class="reveal" data-a="20 min">ver</span></li>
+    <li>LB con ordenada 4 h·L/g y pendiente 0.6 h. ¿$V_{max}$ y $K_m$? <span class="reveal" data-a="0.25 g/L/h; 0.15 g/L">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>En el cuadernillo</h2>
+  <div class="row">
+    <div class="col card dep"><ul>
+      <li>Clasificar modelos: parámetros lineales o no</li><li>Recta a mano: $b$, $a$, EE e IC</li><li>Lineweaver–Burk a mano</li><li>Retardo con correlación cruzada</li><li>Retrocalcular una alcoholemia</li></ul></div>
+    <div class="col card ind"><p style="font-size:26px"><b>Antes del taller:</b> repasa <code>curve_fit</code> con <code>solve_ivp</code> dentro (S6).</p></div>
+  </div>
+</section>
+
+<!-- ===================== TALLER: P15 ===================== -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 15 (adelantada) · 2 h 30</div>
+  <h2>P15 · Estimación de parámetros lineales y no lineales en modelos metabólicos</h2>
+  <h3 style="margin-top:-12px">Modelo de esta versión: etanol, recta de Widmark contra Michaelis–Menten</h3>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:27px">Estimar la eliminación del etanol con regresión lineal, linealizada y no lineal; comparar ± IC y retrocalcular la alcoholemia de don Ramón.</p></div>
+    <div class="col card dep"><h3>POE · predice</h3>
+      <p style="font-size:27px">Tras 4 bebidas, ¿la alcoholemia baja <b>a la mitad</b> cada hora o baja <b>lo mismo</b> cada hora?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">P15 · Concepto: el modelo del etanol</div>
+  <h2>Absorción de 1er orden, eliminación saturable</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\dot A=-k_aA,\qquad \dot C=\frac{k_aA}{rW}-\frac{V_{max}\,C}{K_m+C}$$</p>
+      <ul style="font-size:24px"><li>$A$: etanol en el estómago (g); $C$: en sangre (g/L)</li><li>$rW$: agua corporal; $r$ = 0.68 hombre, 0.55 mujer (Widmark, 1932)</li><li>$C\gg K_m$: baja casi lineal (orden cero) → Widmark</li><li>$C\lesssim K_m$: baja exponencial (orden uno)</li></ul>
+    </div>
+    <div class="col card dep">
+      <h3>Datos de la práctica</h3>
+      <p style="font-size:23px">Hombre de 80 kg, 56 g de etanol (4 bebidas estándar de 14 g, NIAAA) en ayunas.</p>
+      <p style="font-size:23px">Generados con $k_a$ = 3 h⁻¹, $V_{max}$ = 0.20 g/L/h, $K_m$ = 0.10 g/L y ruido de 0.01 g/L.</p>
+      <p class="src"><span class="ilus">valores ilustrativos</span> del orden de Wilkinson et al. (1977).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide" id="s-alc">
+  <h2>Muévelo: alcoholímetro con los dos modelos</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.3;align-items:center"><canvas id="cv-alc" width="1040" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="btns" id="al-s"><span class="btn on" data-r="0.68">hombre</span><span class="btn" data-r="0.55">mujer</span></div>
+      <div class="ctrl">bebidas <input id="al-n" type="range" min="1" max="8" step="1" value="4"><b id="al-nv"></b></div>
+      <div class="ctrl">peso <input id="al-w" type="range" min="50" max="110" step="5" value="80"><b id="al-wv"></b></div>
+      <p style="font-size:22px">Máximo <b class="dep" id="al-mx"></b><br>Bajo 0.8 g/L desde <b class="ok" id="al-ok"></b><br>Cero (MM) a las <b class="ind" id="al-z"></b></p>
+      <p class="src">Línea punteada: Widmark con β = 0.15 g/L/h</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P15 · Concepto: los datos <span class="ilus">datos ilustrativos</span></div>
+  <h2>Nueve muestras de sangre después de beber</h2>
+  <table style="font-size:24px">
+    <tr><th>$t$ (h)</th><td>1</td><td>1.5</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>6.5</td><td>7</td></tr>
+    <tr><th>$C$ (g/L)</th><td>0.798</td><td>0.754</td><td>0.688</td><td>0.510</td><td>0.358</td><td>0.215</td><td>0.076</td><td>0.060</td><td>0.018</td></tr>
+  </table>
+  <div class="row">
+    <div class="col card ind"><h3>Tres métodos</h3><ol style="font-size:24px;padding-left:30px;margin:0"><li><b>Widmark</b>: recta con $t$ = 1.5–5 h</li><li><b>Lineweaver–Burk</b>: $v=-\Delta C/\Delta t$ entre muestras desde 2 h</li><li><b>No lineal</b>: <code>curve_fit</code> del modelo completo</li></ol></div>
+    <div class="col card dep"><h3>Reto clínico</h3><p style="font-size:24px">Muestra de don Ramón: 0.45 g/L a la 01:00. Retrocalcula a las 22:00 con cada método, con su IC, y decide.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">P15 · Código base en Colab</div>
+  <h2>Tres ajustes al mismo dato</h2>
+  <div class="row">
+<pre class="code" style="flex:1.5;font-size:18px"><span class="k">from</span> scipy <span class="k">import</span> stats; <span class="k">from</span> scipy.optimize <span class="k">import</span> curve_fit
+ts = np.array([1, 1.5, 2, 3, 4, 5, 6, 6.5, 7])
+Cd = np.array([.798,.754,.688,.510,.358,.215,.076,.060,.018])
+m = (ts &gt;= 1.5) &amp; (ts &lt;= 5)
+w = stats.linregress(ts[m], Cd[m])                <span class="c"># 1) Widmark</span>
+
+v  = -np.diff(Cd)/np.diff(ts); Cm = (Cd[1:]+Cd[:-1])/2
+k  = ts[1:] &gt;= 2
+lb = stats.linregress(1/Cm[k], 1/v[k])             <span class="c"># 2) Lineweaver–Burk</span>
+Vlb, Klb = 1/lb.intercept, lb.slope/lb.intercept
+
+V, D, ka = 0.68*80, 56.0, 3.0                      <span class="c"># 3) no lineal</span>
+<span class="k">def</span> modelo(t, Vm, Km):
+    f = <span class="k">lambda</span> tt, y: [-ka*y[0], ka*y[0]/V - Vm*max(y[1],0)/(Km+max(y[1],0))]
+    <span class="k">return</span> solve_ivp(f, (0, max(t)), [D, 0], t_eval=t, max_step=0.02).y[1]
+p, cov = curve_fit(modelo, ts, Cd, p0=[Vlb, 0.2], bounds=([.01,.001],[1,2]))
+ee = np.sqrt(np.diag(cov)); tc = stats.t.ppf(0.975, len(ts)-2)</pre>
+    <div class="col card" style="flex:.55"><ul style="font-size:22px"><li>IC: $\hat p\pm t\cdot$EE</li><li>Retrocálculo MM: integra $\dot C=+V_{max}C/(K_m+C)$ 3 h</li><li>Grafica los tres ajustes juntos</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<section class="slide">
+  <div class="kicker">P15 · Pasos</div>
+  <h2>Qué hacer y cuánto tiempo</h2>
+  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
+    <li><b>Quiz + caso (15 min)</b>: lineal contra no lineal, recta a mano.</li>
+    <li><b>POE (20 min)</b>: alcoholímetro; ¿mitad o lo mismo cada hora?</li>
+    <li><b>Widmark y LB (35 min)</b>: β ± IC; $V_{max}$, $K_m$ linealizados.</li>
+    <li><b>No lineal (35 min)</b>: <code>curve_fit</code> ± IC y residuos.</li>
+    <li><b>Reto (45 min)</b>: retrocálculo con los tres métodos y decisión.</li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P15 · Resultados esperados <span class="ilus">datos ilustrativos</span></div>
+  <h2>Así deben salir tus números</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:22px"><tr><th>Método</th><th>Estimación ± EE</th><th>IC 95 %</th></tr>
+        <tr><td>Widmark (5 pts)</td><td>β = 0.157 ± 0.004</td><td>0.145–0.168</td></tr>
+        <tr><td></td><td>$C_0$ = 0.990 ± 0.012</td><td>$r$ = 0.71</td></tr>
+        <tr><td>LB</td><td class="acc">$V_{max}$ = 0.146</td><td class="acc">$K_m$ = 0.075</td></tr>
+        <tr><td>No lineal</td><td>$V_{max}$ = 0.200 ± 0.007</td><td>0.184–0.216</td></tr>
+        <tr><td></td><td>$K_m$ = 0.099 ± 0.019</td><td>0.055–0.143</td></tr></table>
+      <p class="src">Unidades: g/L/h y g/L. RMSE no lineal: 0.009 g/L. LB se aleja de la verdad (0.20, 0.10).</p>
+    </div>
+    <div class="col card dep"><h3>Reto: a las 22:00</h3>
+      <table style="font-size:23px"><tr><th>Método</th><th>$C$ (g/L)</th></tr>
+        <tr><td>Widmark</td><td>0.92 (0.88–0.95)</td></tr>
+        <tr><td>No lineal</td><td>0.97</td></tr></table>
+      <p style="font-size:23px">Los dos superan 0.8 g/L: <b class="acc">sí estaba sobre el límite</b>, aun con el IC.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">P15 · Errores comunes, reto y entregable</div>
+  <h2>Antes de entregar, revisa esto</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul style="font-size:23px"><li>Meter la fase de absorción en la recta de Widmark</li><li>LB con las últimas muestras: $1/v$ explota</li><li>MM sin <code>max(C, 0)</code>: el integrador se detiene</li><li>IC con 1.96 en vez de $t_{n-2}$</li><li>Retrocalcular hacia la fase de absorción</li></ul></div>
+    <div class="col card ok"><h3>Reto extra</h3>
+      <p style="font-size:23px">Si la muestra hubiera sido 0.30 g/L, ¿qué dice Widmark (β = 0.157)? <span class="reveal" data-a="0.30 + 3(0.157) = 0.77 g/L: bajo el límite, pero el IC llega a 0.80: no concluyente">ver</span></p>
+      <h3>Entregable</h3>
+      <p style="font-size:23px">Tabla método → estimaciones ± IC, gráfica de los tres ajustes y alcoholemia retrocalculada con su decisión.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min (cierre del taller) -->
+<section class="slide">
+  <div class="kicker">Cierre del taller · 30 min</div>
+  <h2>Exposición: perturbación contra dos variables</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Exposición (20 min)</h3>
+      <p style="font-size:25px">Cada equipo, 3 min: un ejemplo clínico de «una variable ante perturbación» y uno de «dos variables causales», con la herramienta que usaría.</p></div>
+    <div class="col card ind"><h3>Discusión (10 min)</h3>
+      <ul style="font-size:24px"><li>¿Por qué el juez debería ver el IC y no solo el número?</li><li>¿Cuándo basta la recta de Widmark?</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Perturbación: modelamos la respuesta a algo que hicimos.</li>
+    <li class="frag">Dos variables: la correlación cruzada da el retardo.</li>
+    <li class="frag">Lineal en los parámetros = fórmula cerrada.</li>
+    <li class="frag">Linealizar deforma el ruido; ajusta directo.</li>
+    <li class="frag">Reporta siempre el IC, sobre todo si decides con un límite.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> sodio en orina, modelos de entrada/salida y la pupila. Convolución y función de transferencia.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const FNT='22px Inter,sans-serif';
+function frame(g,x0,y0,w,h,xl,yl){g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();g.fillStyle=C.soft;g.font=FNT;g.fillText(xl,x0+w-100,y0+h+48);g.fillText(yl,x0+6,y0-10);}
+function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+function rng(s){return ()=>{s=(s*16807)%2147483647;return s/2147483647;};}
+function gauss(r){return (r()+r()+r()+r()+r()+r()-3)/Math.sqrt(0.5);}
+
+// --- Correlación cruzada ACTH → cortisol
+(function(){
+  const cv=$('cv-xc'),g=cv.getContext('2d'),W=cv.width,H=cv.height,n=144,dt=10;
+  function draw(){
+    const d=+$('xc-d').value,tau=+$('xc-t').value,nz=+$('xc-n').value,r=rng(17);$('xc-dv').textContent=d+' min';$('xc-tv').textContent=tau+' min';$('xc-nv').textContent=nz.toFixed(2);
+    const x=[];for(let i=0;i<n;i++)x.push((r()<0.12?3+2*r():0)+0.5);
+    const y=[];let s=0;const ds=d/dt,a=Math.exp(-dt/tau);for(let i=0;i<n;i++){const u=i-ds>=0?x[i-ds]:0.5;s=a*s+(1-a)*u*3;y.push(s+nz*gauss(r));}
+    const mx=x.reduce((p,q)=>p+q)/n,my=y.reduce((p,q)=>p+q)/n,sx=Math.sqrt(x.reduce((p,q)=>p+(q-mx)**2,0)),sy=Math.sqrt(y.reduce((p,q)=>p+(q-my)**2,0));
+    const R=[];for(let k=-6;k<=12;k++){let c=0;for(let t=0;t<n;t++){if(t+k>=0&&t+k<n)c+=(x[t]-mx)*(y[t+k]-my);}R.push([k,c/(sx*sy)]);}
+    let pk=R[0];R.forEach(q=>{if(q[1]>pk[1])pk=q;});$('xc-pk').textContent=(pk[0]*dt)+' min (r = '+pk[1].toFixed(2)+')';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=80,w=900,X=i=>x0+i/72*w;
+    frame(g,x0,30,w,100,'','ACTH');frame(g,x0,170,w,110,'','cortisol');g.fillStyle=C.soft;g.font=FNT;g.fillText('primeras 12 h',x0+w-150,26);
+    line(g,x.slice(0,73).map((v,i)=>[X(i),130-v/5.5*95]),C.ind,2.5);
+    const ymx=Math.max(...y.slice(0,73)),ymn=Math.min(...y.slice(0,73));line(g,y.slice(0,73).map((v,i)=>[X(i),280-(v-ymn)/(ymx-ymn+1e-9)*105]),C.dep,2.5);
+    const yb=470,hb=110,XK=k=>x0+(k+6)/18*w;g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,yb-hb);g.lineTo(x0,yb+40);g.moveTo(x0,yb);g.lineTo(x0+w,yb);g.stroke();
+    g.fillStyle=C.soft;g.fillText('r_xy',x0+8,yb-hb-8);g.fillText('retardo (min)',x0+w-140,yb+72);[-60,-30,0,30,60,90,120].forEach(m=>g.fillText(m,XK(m/dt)-14,yb+42));
+    R.forEach(([k,v])=>{g.fillStyle=k===pk[0]?C.ok:C.vio;const hh=v*hb;g.fillRect(XK(k)-12,hh>0?yb-hh:yb,24,Math.abs(hh));});
+  }
+  ['xc-d','xc-t','xc-n'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Lineweaver–Burk contra no lineal
+(function(){
+  const cv=$('cv-lb'),g=cv.getContext('2d'),W=cv.width,H=cv.height,S=[0.03,0.05,0.08,0.12,0.2,0.3,0.5,0.8],Vt=0.2,Kt=0.1;let seed=3;
+  const mm=(s,V,K)=>V*s/(K+s);
+  function linreg(x,y){const n=x.length,mx=x.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;let sxx=0,sxy=0;x.forEach((v,i)=>{sxx+=(v-mx)**2;sxy+=(v-mx)*(y[i]-my);});const b=sxy/sxx;return [my-b*mx,b];}
+  function nls(v,V,K){for(let it=0;it<60;it++){let a=[[0,0],[0,0]],b=[0,0];S.forEach((s,i)=>{const r=v[i]-mm(s,V,K),j1=s/(K+s),j2=-V*s/(K+s)**2;a[0][0]+=j1*j1;a[0][1]+=j1*j2;a[1][1]+=j2*j2;b[0]+=j1*r;b[1]+=j2*r;});
+      a[1][0]=a[0][1];a[0][0]*=1.001;a[1][1]*=1.001;const det=a[0][0]*a[1][1]-a[0][1]*a[1][0];if(Math.abs(det)<1e-14)break;
+      const d0=(b[0]*a[1][1]-b[1]*a[0][1])/det,d1=(a[0][0]*b[1]-a[1][0]*b[0])/det;V+=d0;K=Math.max(1e-3,K+d1);}return [V,K];}
+  function draw(){
+    const nz=+$('lb-n').value,r=rng(seed);$('lb-nv').textContent=nz.toFixed(3);
+    const v=S.map(s=>Math.max(0.004,mm(s,Vt,Kt)+nz*gauss(r)));
+    const [ai,bi]=linreg(S.map(s=>1/s),v.map(q=>1/q)),V1=1/ai,K1=bi/ai,[V2,K2]=nls(v,V1>0&&V1<1?V1:0.2,K1>0&&K1<1?K1:0.1);
+    $('lb-v1').textContent=V1.toFixed(3);$('lb-k1').textContent=K1.toFixed(3);$('lb-v2').textContent=V2.toFixed(3);$('lb-k2').textContent=K2.toFixed(3);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    let x0=80,w=420,y0=40,h=400,X=s=>x0+s/0.85*w,Y=q=>y0+h-q/0.26*h;frame(g,x0,y0,w,h,'S (g/L)','v (g/L/h)');
+    g.fillStyle=C.soft;g.font=FNT;[0,0.4,0.8].forEach(s=>g.fillText(s,X(s)-10,y0+h+26));[0.1,0.2].forEach(q=>g.fillText(q,x0-44,Y(q)+7));
+    const cur=(V,K,c,wd,dash)=>{const P=[];for(let s=0;s<=0.85;s+=0.005)P.push([X(s),Y(Math.min(0.26,mm(s,V,K)))]);g.setLineDash(dash||[]);line(g,P,c,wd);g.setLineDash([]);};
+    cur(Vt,Kt,C.soft,2,[5,5]);cur(V1,K1,C.acc,3.5);cur(V2,K2,C.ok,3.5);
+    g.fillStyle=C.ind;S.forEach((s,i)=>{g.beginPath();g.arc(X(s),Y(v[i]),7,0,7);g.fill();});
+    g.fillStyle=C.soft;g.fillText('gris: verdad',x0+w-130,y0+16);
+    x0=600;w=400;const mxS=1/S[0]+2,mxv=Math.max(...v.map(q=>1/q))*1.1;X=s=>x0+s/mxS*w;Y=q=>y0+h-q/mxv*h;frame(g,x0,y0,w,h,'1/S','1/v');
+    g.fillStyle=C.soft;[0,10,20,30].forEach(s=>g.fillText(s,X(s)-10,y0+h+26));
+    g.save();g.beginPath();g.rect(x0,y0,w,h);g.clip();line(g,[[X(0),Y(ai)],[X(mxS),Y(ai+bi*mxS)]],C.acc,3);g.restore();
+    g.fillStyle=C.ind;S.forEach((s,i)=>{g.beginPath();g.arc(X(1/s),Y(1/v[i]),7,0,7);g.fill();});
+    g.fillStyle=C.acc;g.fillText('recta LB',x0+20,y0+16);
+  }
+  $('lb-n').addEventListener('input',draw);$('lb-new').addEventListener('click',()=>{seed+=7;draw();});draw();
+})();
+
+// --- Alcoholímetro
+(function(){
+  const cv=$('cv-alc'),g=cv.getContext('2d'),W=cv.width,H=cv.height,TF=10,dt=0.01;let r=0.68,curve=[],lin=[],k=0,run=false;
+  function sim(){const n=+$('al-n').value,Wt=+$('al-w').value,D=14*n,V=r*Wt;let A=D,Cm=0,Cl=0,Al=D;curve=[];lin=[];
+    for(let i=0;i<=TF/dt;i++){if(i%10===0){curve.push(Cm);lin.push(Cl);}const a=3*A;A-=dt*a;Cm+=dt*(a/V-0.2*Math.max(Cm,0)/(0.1+Math.max(Cm,0)));const al=3*Al;Al-=dt*al;Cl=Math.max(0,Cl+dt*(al/V-(Cl>0?0.15:0)));}
+    $('al-nv').textContent=n+' ('+D+' g)';$('al-wv').textContent=Wt+' kg';
+    let mx=0,im=0;curve.forEach((c,i)=>{if(c>mx){mx=c;im=i;}});$('al-mx').textContent=mx.toFixed(2)+' g/L a '+(im/10).toFixed(1)+' h';
+    let ok=-1;for(let i=im;i<curve.length;i++)if(curve[i]<0.8){ok=i;break;}$('al-ok').textContent=mx<0.8?'siempre':(ok<0?'> 10 h':(ok/10).toFixed(1)+' h');
+    let z=-1;for(let i=im;i<curve.length;i++)if(curve[i]<0.01){z=i;break;}$('al-z').textContent=z<0?'> 10 h':(z/10).toFixed(1)+' h';}
+  function draw(kk){
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);const x0=330,w=660,y0=40,h=400,X=t=>x0+t/TF*w,Y=c=>y0+h-c/2.2*h;
+    frame(g,x0,y0,w,h,'t (h)','C (g/L)');g.fillStyle=C.soft;g.font=FNT;[0,2,4,6,8,10].forEach(t=>g.fillText(t,X(t)-8,y0+h+26));[0.5,1,1.5,2].forEach(c=>g.fillText(c,x0-44,Y(c)+7));
+    g.setLineDash([6,6]);line(g,[[x0,Y(0.8)],[x0+w,Y(0.8)]],C.acc,2);g.setLineDash([]);g.fillStyle=C.acc;g.fillText('límite 0.8',x0+w-110,Y(0.8)-8);
+    g.setLineDash([3,6]);line(g,lin.map((c,i)=>[X(i/10),Y(c)]),C.soft,3);g.setLineDash([]);line(g,curve.map((c,i)=>[X(i/10),Y(c)]),C.dep,4);
+    const i=Math.min(curve.length-1,Math.floor(kk)),c=curve[i];g.fillStyle=C.txt;g.beginPath();g.arc(X(i/10),Y(c),8,0,7);g.fill();
+    // alcoholímetro
+    g.fillStyle='#14161f';g.strokeStyle=C.soft;g.lineWidth=3;g.beginPath();g.roundRect(40,80,200,330,26);g.fill();g.stroke();
+    g.fillStyle=c>=0.8?C.acc:C.ok;g.beginPath();g.roundRect(60,110,160,80,12);g.fill();g.fillStyle='#14161f';g.font='bold 40px Inter,sans-serif';g.fillText(c.toFixed(2),78,166);
+    g.font=FNT;g.fillStyle=C.txt;g.fillText('g/L en sangre',62,230);g.fillText('t = '+(i/10).toFixed(1)+' h',62,270);g.fillStyle=c>=0.8?C.acc:C.ok;g.fillText(c>=0.8?'SOBRE EL LÍMITE':'bajo el límite',52,320);
+    g.fillStyle=C.soft;g.fillText((c/2).toFixed(2)+' mg/L aire',62,370);
+  }
+  function loop(){if(!$('s-alc').classList.contains('on')){run=false;return;}k=(k+0.25)%curve.length;draw(k);requestAnimationFrame(loop);}
+  $('al-s').querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>{$('al-s').querySelectorAll('.btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');r=+b.dataset.r;sim();draw(k);}));
+  ['al-n','al-w'].forEach(i=>$(i).addEventListener('input',()=>{sim();draw(k);}));sim();k=30;draw(k);
+  $('s-alc').addEventListener('enter',()=>{if(!run&&!location.search.includes('pdf')){run=true;k=0;requestAnimationFrame(loop);}});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 13 · Repaso y examen 2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:19px;padding:6px 11px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.ok{background:#06D6A0;color:#14161f;border-color:#06D6A0}.btn.bad{background:#EF476F;color:#14161f;border-color:#EF476F}
+ol.ex{font-size:27px;line-height:1.6;padding-left:44px;display:flex;flex-direction:column;gap:14px}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 13">
+<div id="stage">
+
+<!-- tiempo: 4 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 13 · Repaso del segundo parcial</div>
+  <h1>Unidades 3, 4 y 5<br>en una <span class="dep">hora</span></h1>
+  <div class="line"></div>
+  <h3>Ruido y restauración · frecuencia, inverso y Wiener · color y segmentación · morfología</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Mapa de temas U3–U5</li><li>Fórmulas que debes dominar</li><li>Juego: ¿qué le hicieron a la imagen?</li><li>10 ejercicios tipo examen</li></ul></div>
+    <div class="col card acc"><span class="tag acc">Examen · 3 h</span>
+      <ul><li>Teórico escrito (1 h)</li><li>Desempeño en Colab (2 h)</li><li>40 % del parcial</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Guía de repaso U3–U5</li><li>Problemas de S8 a S12 resueltos</li><li>Tráelo: sirve para estudiar, no se consulta</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Formato -->
+<section class="slide">
+  <h2>Cómo es el examen</h2>
+  <div class="row">
+    <div class="col card"><h3>Teórico · 1 h</h3>
+      <ul class="mini" style="gap:10px"><li>Cálculos a mano: μ y σ de ROI, medias y mediana, notch, ganancia de Wiener, HSV, YCbCr, ΔE, Otsu, erosión y apertura.</li>
+        <li>Concepto: qué ruido es, qué filtro usar, qué espacio de color, qué operación morfológica.</li>
+        <li>Calculadora sí; celular no.</li></ul></div>
+    <div class="col card"><h3>Desempeño · 2 h en Colab</h3>
+      <ul class="mini" style="gap:10px"><li>Identificar el ruido de una imagen y restaurarla (PSNR).</li>
+        <li>Quitar rayas con notch o desenfoque con Wiener.</li>
+        <li>Segmentar núcleos por color, limpiar la máscara y contar.</li>
+        <li>Puedes usar tus notebooks de P6–P10 y <code>mi_pipeline.py</code>.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 4 Mapa -->
+<section class="slide">
+  <div class="kicker">Mapa de temas</div>
+  <h2>De la imagen dañada a la máscara limpia</h2>
+  <svg viewBox="0 0 1420 560" width="1420" height="560">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="22" text-anchor="middle" fill="#e9ebf2">
+      <text x="230" y="30" fill="#EF476F" font-size="24" font-weight="700">U3 · Restaurar</text>
+      <text x="700" y="30" fill="#FFD166" font-size="24" font-weight="700">U4 · Color</text>
+      <text x="1180" y="30" fill="#06D6A0" font-size="24" font-weight="700">U5 · Morfología</text>
+      <g class="frag"><rect x="40" y="60" width="380" height="120" rx="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="230" y="105">S8 Ruido y filtros espaciales</text><text x="230" y="142" font-size="18" fill="#9aa0b4">4 ruidos · medias · mediana</text></g>
+      <g class="frag"><line x1="230" y1="185" x2="230" y2="235" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="40" y="240" width="380" height="120" rx="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="230" y="285">S9 Frecuencia y PSF</text><text x="230" y="322" font-size="18" fill="#9aa0b4">notch · inverso · Wiener · RL</text></g>
+      <g class="frag"><line x1="425" y1="120" x2="505" y2="120" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="510" y="60" width="380" height="120" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="700" y="105">S10 Espacios de color</text><text x="700" y="142" font-size="18" fill="#9aa0b4">HSV, Lab, ΔE · balance · H&amp;E</text></g>
+      <g class="frag"><line x1="700" y1="185" x2="700" y2="235" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="510" y="240" width="380" height="120" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="700" y="285">S11 Segmentar</text><text x="700" y="322" font-size="18" fill="#9aa0b4">HSV, ΔE · Otsu · adaptativo</text></g>
+      <g class="frag"><line x1="895" y1="300" x2="985" y2="300" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="990" y="240" width="380" height="120" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1180" y="285">S12 Limpiar la máscara</text><text x="1180" y="322" font-size="18" fill="#9aa0b4">apertura, cierre, top-hat</text></g>
+      <g class="frag"><rect x="290" y="410" width="840" height="120" rx="16" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+        <text x="710" y="455" font-size="21" fill="#9aa0b4">Hilo del pipeline</text>
+        <text x="710" y="497" font-size="21">restaurar() → a_espacio() → segmentar_color() → limpiar() → contar</text></g>
+    </g>
+  </svg>
+</section>
+
+<!-- 5 Fórmulas -->
+<section class="slide">
+  <div class="kicker">Lo que debes saber de memoria</div>
+  <h2>Doce fórmulas del parcial</h2>
+  <div class="row">
+    <div class="col"><table class="mini">
+      <tr><td>Degradación</td><td>$G=HF+N$</td></tr>
+      <tr><td>Poisson</td><td>$\sigma=\sqrt N$, SNR $=\sqrt N$</td></tr>
+      <tr><td>Contraarmónica</td><td>$\sum g^{Q+1}/\sum g^{Q}$</td></tr>
+      <tr><td>Notch BW</td><td>$1/(1+(D_0/D_k)^{2n})$</td></tr>
+      <tr><td>Periodo</td><td>$M/\sqrt{u_0^2+v_0^2}$</td></tr>
+      <tr><td>Wiener</td><td>$H^*/(|H|^2+K)$</td></tr></table></div>
+    <div class="col"><table class="mini">
+      <tr><td>HSV</td><td>$V=\max$, $S=\Delta/\max$, $H$ por casos</td></tr>
+      <tr><td>Luma</td><td>$Y=0.299R+0.587G+0.114B$</td></tr>
+      <tr><td>ΔE</td><td>$\sqrt{\Delta L^2+\Delta a^2+\Delta b^2}$</td></tr>
+      <tr><td>Otsu</td><td>$\omega_0\omega_1(\mu_0-\mu_1)^2$</td></tr>
+      <tr><td>Adaptativo</td><td>$T=\bar f_{B\times B}-C$</td></tr>
+      <tr><td>Morfología</td><td>$\circ=\ominus$ luego $\oplus$; $\bullet=\oplus$ luego $\ominus$</td></tr></table></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 6 Demo de repaso -->
+<section class="slide" id="s-quiz">
+  <h2>Juego: ¿qué le hicieron a la imagen?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="q-a" width="330" height="330"></canvas><p class="mini soft">antes</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="q-b" width="330" height="330"></canvas><p class="mini soft">después</p></div>
+    <div class="col card" style="gap:12px">
+      <div id="q-opts" style="display:flex;gap:7px;flex-wrap:wrap"></div>
+      <p class="mini" id="q-msg">Elige una respuesta.</p>
+      <p>Aciertos: <b id="q-sc" class="dep">0 / 0</b></p>
+      <button class="btn" id="q-next" style="align-self:flex-start">otra imagen</button>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min -->
+<!-- 7 Ejercicios U3 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · U3</div>
+  <h2>Ruido, restauración e inverso</h2>
+  <ol class="ex">
+    <li>ROI oscura μ 30, σ 6; clara μ 120, σ 12. ¿Qué ruido? <span class="reveal" data-a="Poisson: μ ×4 y σ ×2 (σ ∝ √μ)">ver</span></li>
+    <li>Vecindad 80, 82, 0, 81, 79, 83, 80, 0, 78: media, mediana y contraarmónica $Q=1.5$. <span class="reveal" data-a="62.56; 80; 80.48">ver</span></li>
+    <li>Imagen 256×256 con picos en $(\pm30,\pm40)$. Periodo de las rayas. <span class="reveal" data-a="256/50 = 5.12 px">ver</span></li>
+    <li>Ganancia de Wiener con $H=0.2$, $K=0.01$; ¿y la del inverso? <span class="reveal" data-a="0.2/(0.04+0.01) = 4; inverso 5">ver</span></li>
+  </ol>
+</section>
+
+<!-- 8 Ejercicios U4 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · U4</div>
+  <h2>Color y umbral</h2>
+  <ol class="ex" start="5">
+    <li>HSV y $Y$ de (60, 120, 180). <span class="reveal" data-a="H = 210°, S = 0.667, V = 0.706; Y = 108.9">ver</span></li>
+    <li>Mundo gris con medias (150, 120, 90). Ganancias. <span class="reveal" data-a="(0.8, 1, 1.333)">ver</span></li>
+    <li>Otsu con $n=[4, 6, 3, 1, 1, 3, 6, 4]$: $\sigma_B^2$ en $k=3$ y $k^*$. <span class="reveal" data-a="ω0 = 0.5, μ0 = 1.071, μ1 = 5.929 → 5.898; k* = 3">ver</span></li>
+  </ol>
+</section>
+
+<!-- 9 Ejercicios U5 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · U5</div>
+  <h2>Morfología</h2>
+  <ol class="ex" start="8">
+    <li>Cuadrado de 4×4: erosión y dilatación con EE 3×3 (lejos del borde). <span class="reveal" data-a="2×2 = 4 px; 6×6 = 36 px">ver</span></li>
+    <li>Top-hat blanco, ventana 3, de $[50, 50, 90, 50, 50]$. <span class="reveal" data-a="apertura [50, 50, 50, 50, 50] → top-hat [0, 0, 40, 0, 0]">ver</span></li>
+    <li>Máscara con puntos sueltos y células huecas: orden de operaciones. <span class="reveal" data-a="Apertura (polvo) → relleno o cierre (huecos) → etiquetar y filtrar por área">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 11 min -->
+<!-- 10 Errores frecuentes -->
+<section class="slide">
+  <h2>Errores que más puntos cuestan</h2>
+  <div class="row">
+    <div class="col card acc"><ul class="mini" style="gap:12px">
+      <li>Contraarmónica con el signo de $Q$ al revés.</li><li>Notch en un solo pico (falta el simétrico).</li>
+      <li>Creer que el inverso sirve con ruido.</li><li><code>var</code> de <code>random_noise</code> es varianza, no σ.</li></ul></div>
+    <div class="col card acc"><ul class="mini" style="gap:12px">
+      <li>H en grados contra H en [0, 1].</li><li>Mundo gris en una escena de un solo color.</li>
+      <li><code>img &gt; t</code> con objetos oscuros.</li><li>Cierre antes de apertura; EE más grande que la célula.</li></ul></div>
+  </div>
+</section>
+
+<!-- 11 Checklist desempeño -->
+<section class="slide">
+  <h2>Antes del examen de desempeño, comprueba que sabes…</h2>
+  <ul class="mini" style="gap:12px">
+    <li class="frag">Medir μ, σ e impulsos en una ROI y decir qué ruido es.</li>
+    <li class="frag">Armar un torneo de filtros con PSNR/SSIM contra la limpia.</li>
+    <li class="frag">Encontrar picos en el espectro, aplicar un notch y Wiener con una PSF.</li>
+    <li class="frag">Convertir a HSV/Lab, segmentar con caja o ΔE y con Otsu o <code>threshold_local</code>.</li>
+    <li class="frag">Limpiar con apertura y relleno, etiquetar y contar con filtro de área.</li>
+  </ul>
+  <div class="card dep frag"><p class="mini"><b>Después del examen:</b> S14 empieza con 15 min de retroalimentación y luego segmentación formal y medición (U6).</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let seed=13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const N=128;
+function showRGB(cv,a){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){for(let k=0;k<3;k++)id.data[4*i+k]=Math.max(0,Math.min(255,a[3*i+k]));id.data[4*i+3]=255;}tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+// Frotis sintético a color 128
+const SM=(function(){const img=new Float32Array(N*N*3);const BG=[236,214,222];for(let i=0;i<N*N;i++)for(let k=0;k<3;k++)img[3*i+k]=BG[k];
+  const cx=70,cy=60,cells=[];let tries=0;while(cells.length<12&&tries<2000){tries++;const r=7+rnd()*2,x=r+rnd()*(N-2*r),y=r+rnd()*(N-2*r);
+    if(Math.hypot(x-cx,y-cy)<26)continue;if(cells.every(c=>Math.hypot(c[0]-x,c[1]-y)>c[2]+r+1))cells.push([x,y,r]);}
+  for(let yy=0;yy<N;yy++)for(let xx=0;xx<N;xx++){const i=yy*N+xx;let px=null;
+    for(const[x,y,r]of cells){const d=Math.hypot(xx-x,yy-y)/r;if(d<=1){const pale=Math.exp(-1*(d/.45)**2)*.45;px=[214+pale*16,118+pale*60,132+pale*45];}}
+    if(Math.hypot(xx-cx,yy-cy)<19){px=[214,196,226];if([[cx-6,cy-4],[cx+5,cy-2],[cx,cy+6]].some(([a,b])=>Math.hypot(xx-a,yy-b)<6.5))px=[104,58,150];}
+    if(px)for(let k=0;k<3;k++)img[3*i+k]=px[k];}return img;})();
+const gray=a=>{const o=new Float32Array(N*N);for(let i=0;i<N*N;i++)o[i]=.299*a[3*i]+.587*a[3*i+1]+.114*a[3*i+2];return o;};
+const toRGB=g=>{const o=new Float32Array(N*N*3);for(let i=0;i<N*N;i++)o[3*i]=o[3*i+1]=o[3*i+2]=g[i];return o;};
+const G0=gray(SM);
+const P=(a,x,y)=>a[Math.min(N-1,Math.max(0,y))*N+Math.min(N-1,Math.max(0,x))];
+const win=(a,op,r)=>{const o=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=op==='min'?1e9:-1e9;for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const q=P(a,x+j,y+i);v=op==='min'?Math.min(v,q):Math.max(v,q);}o[y*N+x]=v;}return o;};
+const med=a=>{const o=new Float32Array(N*N),b=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){b.length=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)b.push(P(a,x+j,y+i));b.sort((p,q)=>p-q);o[y*N+x]=b[4];}return o;};
+const MASK=(()=>{const m=new Float32Array(N*N);for(let i=0;i<N*N;i++)m[i]=G0[i]<185?255:0;for(let k=0;k<160;k++)m[Math.floor(rnd()*N*N)]=255;return m;})();
+const SP=G0.map(v=>{const u=rnd();return u<.05?0:u<.1?255:v;});
+const OPS={
+  'ruido gaussiano':()=>[toRGB(G0),toRGB(G0.map(v=>v+18*gauss()))],
+  'sal y pimienta':()=>[toRGB(G0),toRGB(SP)],
+  'speckle':()=>[toRGB(G0),toRGB(G0.map(v=>v*(1+.25*gauss())))],
+  'mediana':()=>[toRGB(SP),toRGB(med(SP))],
+  'desenfoque por movimiento':()=>[toRGB(G0),toRGB(G0.map((v,i)=>{const y=Math.floor(i/N),x=i%N;let s=0;for(let k=-6;k<=6;k++)s+=P(G0,x+k,y);return s/13;}))],
+  'interferencia periódica':()=>[toRGB(G0),toRGB(G0.map((v,i)=>v+35*Math.sin(2*Math.PI*(12*(i%N)+8*Math.floor(i/N))/N)))],
+  'giro de tono':()=>[SM,SM.map((v,i)=>{const p=i-i%3;return SM[p+(i%3+1)%3];})],
+  'dominante cálida':()=>[SM,SM.map((v,i)=>v*[1,.9,.62][i%3])],
+  'umbral (Otsu)':()=>[toRGB(G0),toRGB(G0.map(v=>v<185?0:255))],
+  'erosión':()=>[toRGB(MASK),toRGB(win(MASK,'min',1))],
+  'dilatación':()=>[toRGB(MASK),toRGB(win(MASK,'max',1))],
+  'apertura':()=>[toRGB(MASK),toRGB(win(win(MASK,'min',1),'max',1))],
+  'cierre':()=>[toRGB(MASK),toRGB(win(win(MASK,'max',2),'min',2))],
+  'top-hat negro':()=>{const c=win(win(G0,'max',4),'min',4);return[toRGB(G0),toRGB(c.map((v,i)=>3*(v-G0[i])))];}};
+const names=Object.keys(OPS),cache={};let cur=0,ok=0,tot=0,answered=false;
+names.forEach(n=>{const b=document.createElement('button');b.className='btn';b.textContent=n;b.onclick=()=>{if(answered)return;answered=true;tot++;
+  if(n===names[cur]){ok++;b.classList.add('ok');$('q-msg').textContent='¡Correcto!';}else{b.classList.add('bad');$('q-msg').textContent='No: era «'+names[cur]+'».';}
+  $('q-sc').textContent=ok+' / '+tot;};$('q-opts').appendChild(b);});
+function next(){cur=Math.floor(rnd()*names.length);answered=false;document.querySelectorAll('#q-opts .btn').forEach(b=>b.className='btn');$('q-msg').textContent='Elige una respuesta.';
+  const[a,b]=cache[cur]||(cache[cur]=OPS[names[cur]]());showRGB($('q-a'),a);showRGB($('q-b'),b);}
+$('q-next').onclick=next;next();
+</script>
+</body>
+</html>

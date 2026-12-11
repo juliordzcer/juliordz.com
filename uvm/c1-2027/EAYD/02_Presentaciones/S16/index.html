@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 16 · El 555 y los flip-flops</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lnk{display:block;font-size:23px;padding:10px 16px;border:2px solid #2a2e3d;border-radius:12px;background:#1c1f2b;text-decoration:none;margin-bottom:10px}
+.lnk b{color:#e9ebf2}
+.tt td,.tt th{padding:7px 14px;text-align:center}
+.ov{text-decoration:overline}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 16">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 16 · Unidad 7</div>
+  <h1>Circuitos que<br><span class="vio">recuerdan</span> y marcan el ritmo</h1>
+  <div class="line"></div>
+  <h3>El 555 como temporizador astable y monoestable · Flip-flops SR, D, JK y T · Diagramas de tiempo</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>El 555 por dentro</li><li>Astable: un reloj con R y C</li><li>Monoestable: un pulso limpio</li><li>Flip-flops SR, D, JK y T</li><li>Diagramas de tiempo y divisores</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li><b>N14a</b> Reloj 555 → flip-flop</li><li>Divisor de frecuencia ÷2 y ÷4</li><li>Antirrebote con monoestable</li><li>Pulso limpio del sensor de latidos</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Hoja de datos del 555</li><li>Tablas de estado de los flip-flops</li><li>Diagramas de tiempo</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>Para contar latidos no basta una compuerta</h2>
+  <div class="row">
+    <div class="col"><canvas id="cv-hook" width="720" height="420"></canvas></div>
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>Lo combinacional (S14–S15) solo ve la entrada <b>de este instante</b>.</li>
+        <li class="frag">Contar exige <span class="vio">memoria</span>: recordar cuántos van.</li>
+        <li class="frag">Y un <span class="ind">ritmo</span>: cuándo mirar la entrada.</li>
+        <li class="frag">Hoy: el 555 da el ritmo y un pulso limpio; el flip-flop recuerda.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 45 min · 7.1 el 555 -->
+<!-- 4 El 555 por dentro -->
+<section class="slide">
+  <div class="kicker">7.1 El 555 · por dentro (puente E, S12)</div>
+  <h2>Dos comparadores, un flip-flop y un transistor</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg viewBox="0 0 760 470" width="760" height="470">
+      <g stroke="#9aa0b4" stroke-width="3" fill="none">
+        <path d="M80 30 V90 M80 150 V200 M80 260 V310 M80 370 V440"/>
+        <path d="M80 175 H250 M80 285 H250 M160 125 H250 M160 335 H250"/>
+        <path d="M370 150 H450 M370 310 H420 V250 H450 M610 200 H690 M560 260 V330 H600 M640 370 V440"/>
+      </g>
+      <g fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"><rect x="62" y="90" width="36" height="60" rx="6"/><rect x="62" y="200" width="36" height="60" rx="6"/><rect x="62" y="310" width="36" height="60" rx="6"/></g>
+      <g font-size="18" fill="#9aa0b4"><text x="106" y="126">5 k</text><text x="106" y="236">5 k</text><text x="106" y="346">5 k</text></g>
+      <text x="58" y="24" fill="#EF476F" font-size="20">VCC (8)</text>
+      <path d="M250 100 V200 L370 150 Z" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><path d="M250 260 V360 L370 310 Z" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/>
+      <g font-size="22" fill="#e9ebf2"><text x="258" y="132">+</text><text x="258" y="182">−</text><text x="258" y="292">+</text><text x="258" y="342">−</text></g>
+      <circle cx="160" cy="125" r="5" fill="#4CC9F0"/><circle cx="160" cy="335" r="5" fill="#4CC9F0"/><text x="160" y="114" fill="#4CC9F0" font-size="18">umbral (6)</text><text x="160" y="358" fill="#4CC9F0" font-size="18">disparo (2)</text>
+      <text x="140" y="168" fill="#FFD166" font-size="18">2/3 VCC</text><text x="140" y="278" fill="#FFD166" font-size="18">1/3 VCC</text>
+      <rect x="450" y="130" width="160" height="150" rx="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/>
+      <g font-size="22" fill="#B392F0"><text x="462" y="160">R</text><text x="462" y="260">S</text><text x="530" y="212" text-anchor="middle">FF</text><text x="580" y="196">Q</text></g>
+      <text x="700" y="207" fill="#06D6A0" font-size="20">salida (3)</text>
+      <circle cx="620" cy="350" r="34" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="620" y="357" fill="#EF476F" font-size="16" text-anchor="middle">Q desc.</text>
+      <text x="690" y="410" fill="#EF476F" font-size="18" text-anchor="middle">descarga (7)</text>
+      <text x="40" y="462" fill="#9aa0b4" font-size="18">GND (1)</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>El divisor de tres 5 kΩ fija <span class="dep">2/3</span> y <span class="dep">1/3</span> de $V_{CC}$.</li>
+        <li class="frag">Entrada sobre 2/3: <b>R</b> → salida 0 y descarga ON.</li>
+        <li class="frag">Entrada bajo 1/3: <b>S</b> → salida 1 y descarga OFF.</li>
+        <li class="frag">Entre ambos: el FF <b>recuerda</b>. Es un Schmitt con salida de potencia (200 mA).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Demo 555 por dentro -->
+<section class="slide" id="s-in">
+  <h2>Muévelo: sube y baja el voltaje del capacitor</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><svg id="sv-in" viewBox="0 0 780 470" width="780" height="470"></svg></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$v_C$ <input id="in-v" type="range" min="0" max="500" step="5" value="100"><b id="in-vv"></b></div>
+      <div class="bar3"><button class="btn" id="in-go">Animar carga y descarga</button></div>
+      <p style="font-size:23px" id="in-txt"></p>
+      <p class="soft" style="font-size:20px">$V_{CC}=5$ V: umbrales 3.33 V y 1.67 V. Sube hasta 3.5 V y vuelve a bajar despacio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Astable -->
+<section class="slide">
+  <div class="kicker">7.1 El 555 astable</div>
+  <h2>El capacitor carga por $R_A+R_B$ y descarga por $R_B$</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 600 450" width="600" height="450">
+      <g stroke="#9aa0b4" stroke-width="3" fill="none">
+        <path d="M120 30 H420 V110 M120 30 V70 M120 150 V190 H300 M120 190 V230 M120 270 V280 H300 M120 280 V298 M120 312 V380 M110 380 H130 M114 388 H126 M300 190 V170 M300 230 V270 M500 200 H560 M380 330 V380 M370 380 H390"/>
+      </g>
+      <rect x="300" y="110" width="200" height="220" rx="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="400" y="225" fill="#B392F0" font-size="30" text-anchor="middle">NE555</text>
+      <g fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"><rect x="102" y="70" width="36" height="80" rx="6"/><rect x="102" y="230" width="36" height="40" rx="6"/></g>
+      <path d="M98 298 H142 M98 312 H142" stroke="#4CC9F0" stroke-width="4"/>
+      <g font-size="20"><text x="40" y="116" fill="#e9ebf2">R_A</text><text x="40" y="256" fill="#e9ebf2">R_B</text><text x="60" y="318" fill="#4CC9F0">C</text>
+      <text x="306" y="176" fill="#9aa0b4">7 desc.</text><text x="306" y="274" fill="#9aa0b4">6 y 2</text><text x="430" y="104" fill="#EF476F">8 y 4</text><text x="440" y="196" fill="#06D6A0">3</text><text x="390" y="320" fill="#9aa0b4">1</text>
+      <text x="200" y="24" fill="#EF476F">+5 V</text><text x="520" y="190" fill="#06D6A0">salida</text></g>
+    </svg></div>
+    <div class="col">
+      <p class="frag" style="font-size:26px">Carga de 1/3 a 2/3: $t_H=0.693\,(R_A+R_B)\,C$</p>
+      <p class="frag" style="font-size:26px">Descarga de 2/3 a 1/3: $t_L=0.693\,R_B\,C$</p>
+      <p class="frag" style="font-size:30px">$$f=\frac{1}{0.693\,(R_A+2R_B)\,C}\approx\frac{1.44}{(R_A+2R_B)\,C}$$</p>
+      <p class="frag" style="font-size:26px">Ciclo de trabajo $D=\dfrac{R_A+R_B}{R_A+2R_B}$: siempre &gt; 50 %.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Demo astable -->
+<section class="slide">
+  <h2>Muévelo: el reloj del 555</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-ast" width="960" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$R_A$ <input id="as-a" type="range" min="0" max="12" value="6"><b id="as-av"></b></div>
+      <div class="ctrl">$R_B$ <input id="as-b" type="range" min="0" max="12" value="10"><b id="as-bv"></b></div>
+      <div class="ctrl">$C$ <input id="as-c" type="range" min="0" max="3" value="3"><b id="as-cv"></b></div>
+      <p style="font-size:23px">$t_H$ = <b id="as-th" class="ok"></b> · $t_L$ = <b id="as-tl" class="ind"></b></p>
+      <p style="font-size:25px">$f$ = <b id="as-f" class="dep"></b> · $D$ = <b id="as-d" class="vio"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Ejemplo astable -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · el reloj de N14a</div>
+  <h2>$R_A=10$ kΩ, $R_B=47$ kΩ, $C=10$ µF</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $t_H=0.693(57\text{ k})(10\,\mu\text{F})=$ <b class="ok">0.395 s</b></p>
+      <p class="frag">2. $t_L=0.693(47\text{ k})(10\,\mu\text{F})=$ <b class="ind">0.326 s</b></p>
+      <p class="frag">3. $T=0.721$ s → $f=$ <b class="dep">1.39 Hz</b> (un LED que parpadea)</p>
+      <p class="frag">4. $D=57/104=$ <b class="vio">54.8 %</b></p>
+    </div>
+    <div class="col card dep frag" style="flex:.75;justify-content:center">
+      <h3>Mismo circuito, $C=10$ nF</h3>
+      <p style="font-size:25px">1000 veces menos capacitancia → $f=$ <b class="dep">1.39 kHz</b>.</p>
+      <p style="font-size:24px">Ya no se ve el LED: se mide con el osciloscopio. Es el reloj del divisor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Ejemplo diseño -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · diseño</div>
+  <h2>Un reloj de 1 Hz con $C=10$ µF y $R_A=10$ kΩ</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Despeja: $R_A+2R_B=\dfrac{1}{0.693\,f\,C}=144.3$ kΩ</p>
+      <p class="frag">2. $R_B=(144.3-10)/2=67.2$ kΩ → E12: <b class="dep">68 kΩ</b></p>
+      <p class="frag">3. Comprueba: $f=1/(0.693\cdot146\text{ k}\cdot10\,\mu)=$ <b class="dep">0.988 Hz</b> (−1.2 %)</p>
+      <p class="frag">4. $D=78/146=$ <b class="vio">53.4 %</b></p>
+    </div>
+    <div class="col card acc frag" style="flex:.7;justify-content:center">
+      <h3>Realidad</h3>
+      <p style="font-size:24px">Un electrolítico tiene ±20 %: la frecuencia también. Para un reloj exacto se usa un cristal.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Monoestable -->
+<section class="slide">
+  <div class="kicker">7.1 El 555 monoestable</div>
+  <h2>Un disparo, un pulso de duración fija</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>Reposo: salida 0, capacitor descargado (pin 7 a GND).</li>
+        <li class="frag">Disparo: el pin 2 baja de $\tfrac13 V_{CC}$ → salida 1.</li>
+        <li class="frag">$C$ carga por $R$ hasta $\tfrac23 V_{CC}$ → salida 0.</li>
+        <li class="frag">El pulso dura lo mismo aunque el disparo sea sucio.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <p class="big">$$T=1.1\,R\,C$$</p>
+      <p style="font-size:24px">$\ln 3=1.0986$: de 0 a 2/3 de $V_{CC}$.</p>
+      <p style="font-size:23px" class="acc">El disparo debe durar menos que $T$; si no, la salida se alarga.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo monoestable latido -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · el pulso limpio del monitor</div>
+  <h2>Un pulso de 0.11 s por cada latido</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $R=10$ kΩ, $C=10$ µF: $T=1.1(10\text{ k})(10\,\mu)=$ <b class="dep">0.11 s</b></p>
+      <p class="frag">2. A 200 lpm (taquicardia extrema) el periodo es $60/200=$ <b>0.30 s</b> &gt; 0.11 s ✓</p>
+      <p class="frag">3. Los rebotes y el ruido duran ms: quedan dentro del pulso y no se cuentan dos veces.</p>
+    </div>
+    <div class="col card ok frag" style="flex:.75;justify-content:center">
+      <h3>En el hilo</h3>
+      <p style="font-size:24px">Sensor de pulso → Schmitt (S12) → <b>monoestable</b> → contador (S17).</p>
+      <p style="font-size:23px" class="soft">Con $R=47$ k: 0.52 s; ya no serviría arriba de 115 lpm.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Hoja de datos 555 -->
+<section class="slide">
+  <div class="kicker">7.1 Hoja de datos del NE555 (lo que se usa)</div>
+  <h2>Cinco datos que debes encontrar en la hoja</h2>
+  <table style="font-size:26px">
+    <tr><th>Dato</th><th>Valor típico</th><th>Para qué te sirve</th></tr>
+    <tr><td>$V_{CC}$</td><td>4.5 a 16 V</td><td>Lo alimentas con los 5 V de la lógica</td></tr>
+    <tr class="frag"><td>Corriente de salida</td><td>hasta 200 mA</td><td>Maneja LED, zumbador o relevador directo</td></tr>
+    <tr class="frag"><td>$V_{OH}$ a 5 V</td><td>≈ 3.3 V (con 100 mA)</td><td>Suficiente para entradas 74LS</td></tr>
+    <tr class="frag"><td>Umbrales</td><td>2/3 y 1/3 de $V_{CC}$</td><td>Pin 5 (control) los cambia; ponle 10 nF a GND</td></tr>
+    <tr class="frag"><td>Reset (pin 4)</td><td>activo en bajo</td><td>A $V_{CC}$ si no lo usas</td></tr>
+  </table>
+</section>
+
+<!-- 13 Cuadernillo 7.1 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 7.1</div>
+  <h2>Hoja de datos del 555 y diseño de tiempos</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Frecuencia y ciclo de trabajo de 3 astables</li>
+      <li>Diseñar $R_B$ para una frecuencia dada</li>
+      <li>Duración de un monoestable; elegir $R$ y $C$</li>
+      <li>Tabla de pines y límites del NE555</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué el astable básico nunca llega a 50 % de ciclo de trabajo?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 50 min · 7.2 flip-flops -->
+<!-- 14 Latch SR -->
+<section class="slide">
+  <div class="kicker">7.2 Tipos y funcionamiento de flip-flops</div>
+  <h2>El cerrojo SR: dos NAND que se miran (lo armaste en S2)</h2>
+  <div class="row">
+    <div class="col">
+      <table class="tt" style="font-size:25px">
+        <tr><th>$\overline{S}$</th><th>$\overline{R}$</th><th>$Q$</th><th>Acción</th></tr>
+        <tr><td>1</td><td>1</td><td>$Q$ anterior</td><td>recuerda</td></tr>
+        <tr class="frag"><td>0</td><td>1</td><td>1</td><td>set</td></tr>
+        <tr class="frag"><td>1</td><td>0</td><td>0</td><td>reset</td></tr>
+        <tr class="frag"><td>0</td><td>0</td><td class="acc">$Q=\overline{Q}=1$</td><td class="acc">prohibido</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>La salida regresa a la entrada: <b>realimentación</b> = memoria.</li>
+        <li class="frag">Entradas activas en bajo (por eso la barra).</li>
+        <li class="frag">Cambia <b>en cuanto</b> cambian S o R: no tiene reloj.</li>
+        <li class="frag">Es el FF que vive dentro del 555.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Latch vs flip-flop -->
+<section class="slide">
+  <div class="kicker">7.2 Nivel contra flanco</div>
+  <h2>Un latch mira mientras el reloj vale 1; un flip-flop, solo en el flanco</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Latch D (por nivel)</span>
+      <p style="font-size:25px">Con $EN=1$, $Q$ copia a $D$ todo el tiempo («transparente»). Con $EN=0$, recuerda.</p></div>
+    <div class="col card vio" style="border-color:#B392F0"><span class="tag vio">Flip-flop D (por flanco)</span>
+      <p style="font-size:25px">$Q$ toma el valor de $D$ <b>solo</b> en el flanco de subida de CLK. El resto del tiempo, ignora $D$.</p></div>
+  </div>
+  <ul style="font-size:25px">
+    <li class="frag">Símbolo: triángulo en CLK = flanco; con círculo = flanco de <b>bajada</b>.</li>
+    <li class="frag">Todo el sistema cambia en el mismo instante: eso es <b>síncrono</b>.</li>
+  </ul>
+</section>
+
+<!-- 16 D, JK, T -->
+<section class="slide">
+  <div class="kicker">7.2 Tablas de estado</div>
+  <h2>D copia, JK decide, T conmuta</h2>
+  <div class="row">
+    <div class="col card ind"><h3>D (74LS74, ↑)</h3>
+      <table class="tt" style="font-size:23px"><tr><th>D</th><th>$Q^+$</th></tr><tr><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td></tr></table>
+      <p style="font-size:23px">$Q^+=D$</p></div>
+    <div class="col card ok" style="flex:1.3"><h3>JK (74LS76A, ↓)</h3>
+      <table class="tt" style="font-size:23px"><tr><th>J</th><th>K</th><th>$Q^+$</th></tr><tr><td>0</td><td>0</td><td>$Q$ (recuerda)</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>$\overline{Q}$ (conmuta)</td></tr></table>
+      <p style="font-size:23px">$Q^+=J\overline{Q}+\overline{K}Q$</p></div>
+    <div class="col card dep"><h3>T</h3>
+      <table class="tt" style="font-size:23px"><tr><th>T</th><th>$Q^+$</th></tr><tr><td>0</td><td>$Q$</td></tr><tr><td>1</td><td>$\overline{Q}$</td></tr></table>
+      <p style="font-size:23px">$Q^+=T\oplus Q$<br>JK con $J=K=T$</p></div>
+  </div>
+</section>
+
+<!-- 17 Demo FF -->
+<section class="slide" id="s-ff">
+  <h2>Tócalo: arma el diagrama de tiempo de cada flip-flop</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-ff" width="960" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="bar3" id="ff-type"></div>
+      <div class="bar3" id="ff-in"></div>
+      <div class="bar3"><button class="btn" id="ff-clk">Pulso de reloj</button><button class="btn" id="ff-rst">Reiniciar</button></div>
+      <p style="font-size:23px" id="ff-txt"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Ejemplo diagrama -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · diagrama de tiempo</div>
+  <h2>FF JK (flanco de bajada), $Q$ inicia en 0</h2>
+  <table class="tt" style="font-size:26px">
+    <tr><th>Flanco ↓</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+    <tr><td>J</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+    <tr><td>K</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+    <tr class="frag"><td>Acción</td><td>set</td><td>recuerda</td><td>conmuta</td><td>conmuta</td><td>reset</td><td>recuerda</td></tr>
+    <tr class="frag"><td class="dep">$Q$ después</td><td class="dep">1</td><td class="dep">1</td><td class="dep">0</td><td class="dep">1</td><td class="dep">0</td><td class="dep">0</td></tr>
+  </table>
+  <p class="frag">Lee J y K <b>justo antes</b> del flanco; entre flancos $Q$ no cambia aunque J y K cambien.</p>
+</section>
+
+<!-- 19 Divisor -->
+<section class="slide">
+  <div class="kicker">7.2 Aplicación: divisor de frecuencia</div>
+  <h2>Un FF que conmuta en cada flanco divide entre 2</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><svg id="sv-div" viewBox="0 0 760 360" width="760" height="360"></svg></div>
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>FF D con $\overline{Q}\to D$: en cada ↑ copia lo contrario → <b>T</b>.</li>
+        <li class="frag">$Q_1$ tiene la mitad de flancos: $f/2$, con 50 % exacto.</li>
+        <li class="frag">$Q_1$ como reloj del segundo FF: $f/4$.</li>
+        <li class="frag">Reloj de 1.39 kHz → <b class="dep">693 Hz</b> → <b class="dep">347 Hz</b>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Antirrebote -->
+<section class="slide">
+  <div class="kicker">7.2 Aplicación: antirrebote</div>
+  <h2>Un botón «rebota» y el flip-flop cuenta cada rebote</h2>
+  <div class="row">
+    <div class="col card acc"><h3>El problema</h3><p style="font-size:24px">Al cerrar, el contacto abre y cierra varias veces en 1–10 ms. Un FF T ve 3, 4 o 5 flancos: el LED queda al azar.</p></div>
+    <div class="col card ok"><h3>Tres soluciones</h3><ul style="font-size:23px">
+      <li>Botón de 2 posiciones + cerrojo SR (74LS00)</li>
+      <li>RC + Schmitt 74LS14 (S2)</li>
+      <li><b>Monoestable 555</b>: un pulso de 0.11 s</li></ul></div>
+  </div>
+  <p class="frag">El mismo problema tiene el sensor de pulso: ruido = rebotes. Lo resuelves en el laboratorio.</p>
+</section>
+
+<!-- 21 Cuadernillo 7.2 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 7.2</div>
+  <h2>Tablas de estado de los flip-flops</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Tabla de estado y ecuación de SR, D, JK y T</li>
+      <li>3 diagramas de tiempo para completar</li>
+      <li>Divisores ÷2, ÷4, ÷8: frecuencias</li>
+      <li>Convertir un JK en D y en T</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué el cerrojo SR no sirve para contar, pero un FF JK con $J=K=1$ sí?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · ejercicios y cierre -->
+<!-- 22 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Astable con $R_A=1$ k, $R_B=10$ k, $C=100$ nF: $f$ y $D$. <span class="reveal" data-a="687 Hz; 52.4 %">ver</span></li>
+    <li>Monoestable con $R=100$ k, $C=10$ µF: duración. <span class="reveal" data-a="1.1 s">ver</span></li>
+    <li>JK con $J=K=1$ y $Q=0$: ¿$Q$ tras el flanco? <span class="reveal" data-a="1 (conmuta)">ver</span></li>
+    <li>FF D con $\overline{Q}\to D$ y reloj de 1 kHz: ¿frecuencia de $Q$? <span class="reveal" data-a="500 Hz, ciclo de 50 %">ver</span></li>
+  </ol>
+</section>
+
+<!-- 23 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Umbrales del 555 con $V_{CC}=9$ V. <span class="reveal" data-a="3 V y 6 V">ver</span></li>
+    <li>Astable con $R_A=R_B=10$ k: ciclo de trabajo. <span class="reveal" data-a="20/30 = 66.7 %">ver</span></li>
+    <li>Cerrojo NAND con $\overline{S}=0$, $\overline{R}=1$. ¿Y con ambos en 0? <span class="reveal" data-a="Q = 1 (set); prohibido: Q = Q̄ = 1">ver</span></li>
+    <li>¿Cuántos FF para dividir 1.39 kHz entre 16? ¿Frecuencia final? <span class="reveal" data-a="4 FF; 86.6 Hz">ver</span></li>
+  </ol>
+</section>
+
+<!-- 24 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">555 = 2 comparadores (1/3 y 2/3) + FF SR + transistor de descarga.</li>
+    <li class="frag">Astable: $f=1/(0.693(R_A+2R_B)C)$; monoestable: $T=1.1RC$.</li>
+    <li class="frag">Flip-flop: memoria de 1 bit que cambia en el flanco del reloj.</li>
+    <li class="frag">D copia, JK decide, T conmuta; un T divide entre 2.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> contadores, registros y el DAC R-2R. Trae un segundo 74LS76A, el 74LS194, el LM358 y 10 resistencias de 10 kΩ.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N14a (sub. P14; P12 + P13 oficiales)</div>
+  <h2>N14a · Reloj 555 → flip-flop: divisor y antirrebote</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Armar un <b>555 astable</b> y medir $f$ y $D$; usarlo como reloj de <b>flip-flops</b> para dividir entre 2 y 4; limpiar un pulsador con un <b>555 monoestable</b>.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz + revisión de la simulación</td></tr>
+        <tr><td>0:15–0:45</td><td>Astable: LED a 1.39 Hz y reloj de 1.39 kHz</td></tr>
+        <tr><td>0:45–1:15</td><td>74LS74: ÷2 y ÷4 en el osciloscopio</td></tr>
+        <tr><td>1:15–1:45</td><td>Antirrebote con monoestable (hilo)</td></tr>
+        <tr><td>1:45–2:00</td><td>Cierre: calculado / simulado / medido</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Pinouts -->
+<section class="slide" id="s-pin">
+  <div class="kicker">Concepto para la práctica · pinouts</div>
+  <h2>Tócalo: tres chips, tres formas de alimentarlos</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg id="sv-pin" viewBox="0 0 760 500" width="760" height="500"></svg></div>
+    <div class="col" style="gap:14px">
+      <div class="bar3" id="pin-sel"></div>
+      <p style="font-size:23px" id="pin-desc"></p>
+      <ul style="font-size:22px">
+        <li><span class="acc">VCC</span> y <span class="ok">GND</span> cambian de lugar en cada chip.</li>
+        <li>PRE y CLR son activos en bajo: a +5 V si no los usas.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montaje 1 -->
+<section class="slide">
+  <div class="kicker">Montaje 1 · 0:15–0:45</div>
+  <h2>El astable: primero lento para verlo, luego rápido para medirlo</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.5;padding-left:32px">
+        <li>Pin 8 y 4 a +5 V; pin 1 a GND; 10 nF de pin 5 a GND.</li>
+        <li>$R_A=10$ k de +5 V a pin 7; $R_B=47$ k de 7 a 6; une 6 con 2.</li>
+        <li>$C=10$ µF (− a GND) en pin 6. Salida (3) → 330 Ω → LED → GND.</li>
+        <li>Cuenta parpadeos en 20 s; mide $v_C$ con el osciloscopio.</li>
+        <li>Cambia $C$ por 10 nF: mide $f$, $t_H$, $t_L$ en la salida.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.75;justify-content:center">
+      <h3>Esperado</h3>
+      <table style="font-size:23px"><tr><td>$f$ con 10 µF</td><td>1.39 Hz (28 en 20 s)</td></tr><tr><td>$f$ con 10 nF</td><td>1.39 kHz</td></tr><tr><td>$t_H$ / $t_L$ (10 nF)</td><td>395 / 326 µs</td></tr><tr><td>$v_C$</td><td>de 1.67 a 3.33 V</td></tr><tr><td>$I_{LED}$</td><td>≈ 4 mA</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Montaje 2 -->
+<section class="slide">
+  <div class="kicker">Montaje 2 · 0:45–1:15</div>
+  <h2>El 74LS74 como divisor entre 2 y entre 4</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.5;padding-left:32px">
+        <li>74LS74: pin 14 a +5 V, 7 a GND; PRE y CLR (1, 4, 10, 13) a +5 V.</li>
+        <li>FF1: CLK (3) ← salida del 555; $\overline{Q}$ (6) → D (2).</li>
+        <li>FF2: CLK (11) ← $Q_1$ (5); $\overline{Q}$ (8) → D (12).</li>
+        <li>CH1: reloj; CH2: $Q_1$, luego $Q_2$. Dispara en CH1.</li>
+        <li>Con $C=10$ µF, LEDs en $Q_1$ y $Q_2$ (1 kΩ): cuentan en binario.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.75;justify-content:center">
+      <h3>Esperado</h3>
+      <table style="font-size:23px"><tr><td>Reloj</td><td>1.39 kHz, 54.8 %</td></tr><tr><td>$Q_1$</td><td>693 Hz, 50 %</td></tr><tr><td>$Q_2$</td><td>347 Hz, 50 %</td></tr><tr><td>Flanco de $Q_1$</td><td>en cada ↑ del reloj</td></tr></table>
+      <p class="soft" style="font-size:21px">LEDs con 10 µF: $Q_2Q_1$ = 00, 01, 10, 11… ¡ya es un contador!</p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Demo rebote -->
+<section class="slide" id="s-bnc">
+  <div class="kicker">Montaje 3 · 1:15–1:45 · hora extendida</div>
+  <h2>Tócalo: pulsa el botón con y sin antirrebote</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-bnc" width="900" height="470"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="bar3"><button class="btn" id="bn-p">Pulsar el botón</button><button class="btn" id="bn-m">Antirrebote: no</button></div>
+      <p style="font-size:23px">Pulsaciones: <b id="bn-n" class="dep">0</b><br>Cambios del LED: <b id="bn-c" class="vio">0</b></p>
+      <p class="soft" style="font-size:20px">Botón → (monoestable 10 k, 10 µF) → CLK del 74LS76A con J = K = 1.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Montaje 3 pasos y resultados -->
+<section class="slide">
+  <div class="kicker">Montaje 3 · pasos y resultados esperados</div>
+  <h2>Sin antirrebote el LED falla; con el 555, nunca</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:23px;line-height:1.45;padding-left:30px">
+        <li>74LS76A: pin 5 a +5 V, 13 a GND; J (4), K (16), PRE (2), CLR (3) a +5 V.</li>
+        <li>Pulsador a GND con 10 kΩ a +5 V → CLK (1). LED en Q (15).</li>
+        <li>Pulsa 20 veces: anota cuántas cambió el LED.</li>
+        <li>Inserta el monoestable (10 k, 10 µF; botón al pin 2 con 10 k a +5 V); su salida → CLK.</li>
+        <li>Repite 20 pulsaciones. Mira el rebote en el osciloscopio (disparo único).</li>
+      </ol>
+    </div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>Magnitud</th><th>Esperado</th><th>Medido</th></tr>
+        <tr><td>Cambios sin antirrebote</td><td>≠ 20 (al azar)</td><td></td></tr>
+        <tr><td>Cambios con monoestable</td><td>20</td><td></td></tr>
+        <tr><td>Duración del pulso</td><td>0.11 s</td><td></td></tr>
+        <tr><td>Rebote visto</td><td>1–10 ms</td><td></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Errores -->
+<section class="slide">
+  <div class="kicker">Errores comunes y seguridad</div>
+  <h2>Los secuenciales fallan por pines flotantes y por tierras</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:23px">
+      <li>PRE o CLR al aire: el FF se queda fijo</li><li>74LS76A alimentado en 14/7 (es 5/13)</li><li>Electrolítico al revés en el 555</li><li>Reset (pin 4) sin conectar: el 555 no arranca</li></ul></div>
+    <div class="col card ind"><h3>Seguridad y medición</h3><ul style="font-size:23px">
+      <li>Capacitor de 0.1 µF entre VCC y GND junto a cada chip</li><li>Tierras de las puntas al GND común</li><li>Límite de 150 mA en la fuente</li><li>Electrolítico: voltaje ≥ 10 V</li></ul></div>
+  </div>
+</section>
+
+<!-- L8 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación previa (casa) · enlace en el reporte</div>
+  <h2>Ábrelo en Falstad y en Tinkercad antes del laboratorio</h2>
+  <div class="row">
+    <div class="col">
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%200.000005%2010.20027730826997%2050%205%2050%0AR%20112%2032%2064%2032%200%200%2040%205%200%200%200.5%0Aw%20112%2032%20240%2032%200%0Aw%20240%2032%20240%2064%200%0Aw%20240%2032%20304%2032%200%0Aw%20304%2032%20304%20128%200%0Ar%20112%2032%20112%20128%200%2010000%0Aw%20112%20128%20176%20128%200%0Ar%20112%20128%20112%20224%200%2047000%0Aw%20112%20224%20144%20224%200%0Aw%20144%20224%20176%20224%200%0Aw%20144%20224%20144%20192%200%0Aw%20144%20192%20176%20192%200%0Ac%20112%20224%20112%20320%200%201e-8%200%0Ag%20112%20320%20112%20352%200%0A165%20176%2096%20192%2096%206%200%0Ac%20240%20256%20240%20320%200%201e-8%200%0Ag%20240%20320%20240%20352%200%0Ag%20272%20256%20272%20288%200%0AO%20304%20160%20368%20160%200%0Ax%2020%20180%20100%20186%200%2016%20RA%2010k%0Ax%2020%20280%20100%20286%200%2016%20RB%2047k%0Ax%2020%20380%20200%20386%200%2016%20C%2010%20nF%0A" target="_blank"><b>N14a-a</b> · 555 astable: 10 k, 47 k, 10 nF → 1.39 kHz</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%200.000005%2010.20027730826997%2050%205%2050%0AR%20112%2032%2064%2032%200%200%2040%205%200%200%200.5%0Aw%20112%2032%20240%2032%200%0Aw%20240%2032%20240%2064%200%0Aw%20240%2032%20304%2032%200%0Aw%20304%2032%20304%20128%200%0Ar%20112%2032%20112%20128%200%2010000%0Aw%20112%20128%20176%20128%200%0Ar%20112%20128%20112%20224%200%2047000%0Aw%20112%20224%20144%20224%200%0Aw%20144%20224%20176%20224%200%0Aw%20144%20224%20144%20192%200%0Aw%20144%20192%20176%20192%200%0Ac%20112%20224%20112%20320%200%201e-8%200%0Ag%20112%20320%20112%20352%200%0A165%20176%2096%20192%2096%206%200%0Ac%20240%20256%20240%20320%200%201e-8%200%0Ag%20240%20320%20240%20352%200%0Ag%20272%20256%20272%20288%200%0Ax%2020%20180%20100%20186%200%2016%20RA%2010k%0Ax%2020%20280%20100%20286%200%2016%20RB%2047k%0Ax%2020%20380%20200%20386%200%2016%20C%2010%20nF%0Aw%20304%20160%20432%20160%200%0A155%20432%20128%20480%20128%200%200%0Aw%20528%20192%20528%20224%200%0Aw%20528%20224%20416%20224%200%0Aw%20416%20224%20416%20128%200%0Aw%20416%20128%20432%20128%200%0Aw%20528%20128%20560%20128%200%0Aw%20560%20128%20560%20192%200%0Aw%20560%20192%20592%20192%200%0A155%20592%20160%20640%20160%200%200%0Aw%20688%20224%20688%20256%200%0Aw%20688%20256%20576%20256%200%0Aw%20576%20256%20576%20160%200%0Aw%20576%20160%20592%20160%200%0AM%20528%20128%20528%2064%200%202.5%0AM%20688%20160%20752%20160%200%202.5%0AO%20304%20160%20304%20400%200%0Ax%20420%20100%20560%20106%200%2016%20FF%20D%201%20(74LS74)%0Ax%20580%20300%20760%20306%200%2016%20FF%20D%202%3A%20divide%20entre%204%0A" target="_blank"><b>N14a-b</b> · 555 → dos FF D: ÷2 y ÷4</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%200.000005%2010.20027730826997%2056%205%2050%0A165%20208%20144%20320%20144%204%200%0Aw%20208%20176%20208%20272%200%0Aw%20208%20176%20176%20176%200%0Aw%20208%20240%20128%20240%200%0Aw%20176%20176%20176%20272%200%0Ac%20176%20272%20176%20320%200%200.000001%200%0Ag%20176%20320%20176%20336%200%0Ar%20176%20176%20176%20112%200%2010000%0Aw%20176%20112%20272%20112%200%0AR%20128%20112%2048%20112%200%200%2040%205%200%200%200.5%0AO%20336%20208%20400%20208%200%0Ar%20128%20112%20128%20240%200%2010000%0Aw%20128%20112%20176%20112%200%0Ac%20128%20240%2080%20240%200%201e-8%200%0AL%2080%20240%2048%20240%200%201%20true%205%200%0Ag%20304%20304%20304%20320%200%0Aw%20272%20112%20336%20112%200%0Aw%20336%20112%20336%20176%200%0Ax%2020%20360%20420%20366%200%2016%20Pulsa%20el%20boton%3A%20un%20pulso%20de%201.1%20R%20C%20%3D%2011%20ms%0Ax%2020%20390%20420%20396%200%2016%20R%20%3D%2010%20k%2C%20C%20%3D%201%20uF%20(en%20el%20lab%3A%2010%20uF%20%3D%200.11%20s)%0A" target="_blank"><b>N14a-c</b> · 555 monoestable: un pulso por cada toque del botón</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/amsi5IkHvfv/editel" target="_blank"><b>Tinkercad</b> · «EAYD N14a»: 555 astable → JK como divisor entre 2</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/8xzBieEhPMy/editel" target="_blank"><b>Tinkercad</b> · «Generador de pulsos con 555» (astable con LED)</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/9vS2YQKM2hW/editel" target="_blank"><b>Tinkercad</b> · «Montaje del 555 modo Monoestable» (botón y LED)</a>
+    </div>
+    <div class="col card ind" style="flex:.5;justify-content:center">
+      <ul style="font-size:22px">
+        <li>Clic derecho en el capacitor → «Ver en osciloscopio».</li>
+        <li>En N14a-a cambia C a 10 µF: ¿cuánto tarda?</li>
+        <li>En Tinkercad mide $f$ con su osciloscopio.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L9 Reto y entrega -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Reto y entregable</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Reto (hilo)</h3><ul style="font-size:23px">
+      <li>Pulso limpio del sensor de latidos: Schmitt de S12 (o botón) → monoestable de 0.11 s → LED</li>
+      <li>¿Hasta cuántos lpm funciona?</li></ul></div>
+    <div class="col card ok"><h3>Entregable</h3><ul style="font-size:23px">
+      <li>Reporte N14a: $f$, $D$, ÷2, ÷4 (capturas)</li>
+      <li>Conteo de cambios con y sin antirrebote</li>
+      <li>Enlaces de Falstad y Tinkercad</li>
+      <li>ABI: presentación</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function step(g,pts,X,Y,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach(([t,v],k)=>{if(!k)g.moveTo(X(t),Y(v));else{g.lineTo(X(t),Y(pts[k-1][1]));g.lineTo(X(t),Y(v));}});g.stroke();}
+
+// --- Gancho: señal de pulso ruidosa
+(function(){
+  const cv=$('cv-hook'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+  let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647-0.5;};
+  g.strokeStyle=C.acc;g.lineWidth=3;g.beginPath();
+  for(let x=0;x<=W-40;x++){const t=x/(W-40)*4;const ph=t%1;const v=Math.exp(-((ph-0.3)**2)/0.004)*0.8+0.15*Math.sin(2*Math.PI*ph)+0.12*rnd();const y=180-v*130;x?g.lineTo(20+x,y):g.moveTo(20+x,y);}g.stroke();
+  g.fillStyle=C.acc;g.font='20px Inter,sans-serif';g.fillText('Sensor de pulso (con ruido)',24,36);
+  g.strokeStyle=C.ok;g.lineWidth=3;g.beginPath();g.moveTo(20,370);
+  for(let k=0;k<4;k++){const x0=20+(k+0.27)/4*(W-40),x1=x0+0.11/0.8/4*(W-40)*0.8;g.lineTo(x0,370);g.lineTo(x0,290);g.lineTo(x1,290);g.lineTo(x1,370);}g.lineTo(W-20,370);g.stroke();
+  g.fillStyle=C.ok;g.fillText('Un pulso limpio por latido → contar: 1, 2, 3, 4',24,265);
+})();
+
+// --- 555 por dentro
+(function(){
+  let out=1,anim=null,dir=1;const sv=$('sv-in');
+  function draw(){
+    const v=$('in-v').value/100,Vh=10/3,Vl=5/3;
+    if(v>=Vh)out=0;else if(v<=Vl)out=1;
+    const cU=v>=Vh,cL=v<=Vl;
+    $('in-vv').textContent=v.toFixed(2)+' V';
+    const col=b=>b?C.ok:C.soft;
+    sv.innerHTML=`
+     <rect x="40" y="40" width="70" height="380" rx="10" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+     <rect x="48" y="${420-v/5*380}" width="54" height="${v/5*380}" fill="#4CC9F055"/>
+     <line x1="30" y1="${420-Vh/5*380}" x2="120" y2="${420-Vh/5*380}" stroke="#FFD166" stroke-width="2" stroke-dasharray="6 4"/><line x1="30" y1="${420-Vl/5*380}" x2="120" y2="${420-Vl/5*380}" stroke="#FFD166" stroke-width="2" stroke-dasharray="6 4"/>
+     <text x="128" y="${426-Vh/5*380}" fill="#FFD166" font-size="18">3.33 V</text><text x="128" y="${426-Vl/5*380}" fill="#FFD166" font-size="18">1.67 V</text>
+     <text x="75" y="452" fill="#4CC9F0" font-size="20" text-anchor="middle">v_C</text>
+     <path d="M230 60 V180 L350 120 Z" fill="#1c1f2b" stroke="${cU?C.acc:'#4CC9F0'}" stroke-width="4"/><text x="240" y="100" fill="#e9ebf2" font-size="18">v_C &gt; 2/3?</text>
+     <path d="M230 260 V380 L350 320 Z" fill="#1c1f2b" stroke="${cL?C.ok:'#4CC9F0'}" stroke-width="4"/><text x="240" y="300" fill="#e9ebf2" font-size="18">v_C &lt; 1/3?</text>
+     <path d="M350 120 H430 M350 320 H430" stroke="#9aa0b4" stroke-width="3"/>
+     <text x="365" y="110" fill="${cU?C.acc:C.soft}" font-size="20">R=${cU?1:0}</text><text x="365" y="310" fill="${cL?C.ok:C.soft}" font-size="20">S=${cL?1:0}</text>
+     <rect x="430" y="90" width="150" height="260" rx="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/><text x="505" y="215" fill="#B392F0" font-size="24" text-anchor="middle">FF SR</text>
+     <text x="505" y="250" fill="${(cU||cL)?C.txt:C.dep}" font-size="18" text-anchor="middle">${cU?'reset':cL?'set':'recuerda'}</text>
+     <path d="M580 160 H650" stroke="${out?C.ok:C.soft}" stroke-width="5"/><circle cx="690" cy="160" r="34" fill="${out?C.ok:'#2a2e3d'}"/><text x="690" y="220" fill="${out?C.ok:C.soft}" font-size="22" text-anchor="middle">salida ${out}</text>
+     <path d="M580 300 H650" stroke="#9aa0b4" stroke-width="3"/><circle cx="690" cy="320" r="32" fill="#1c1f2b" stroke="${out?C.soft:C.acc}" stroke-width="4"/><text x="690" y="327" fill="${out?C.soft:C.acc}" font-size="18" text-anchor="middle">${out?'OFF':'ON'}</text>
+     <text x="690" y="380" fill="#9aa0b4" font-size="18" text-anchor="middle">descarga</text>`;
+    $('in-txt').innerHTML=out?'<span class="ok">Salida 1: descarga abierta → C se carga por R_A + R_B</span>':'<span class="acc">Salida 0: descarga a GND → C se descarga por R_B</span>';
+  }
+  $('in-v').addEventListener('input',draw);
+  $('in-go').onclick=()=>{if(anim){clearInterval(anim);anim=null;$('in-go').textContent='Animar carga y descarga';return;}
+    $('in-go').textContent='Detener';anim=setInterval(()=>{const el=$('in-v');let v=+el.value;const tgt=out?500:0;v+=(tgt-v)*0.04;el.value=Math.round(v);draw();},40);};
+  draw();
+})();
+
+// --- Astable
+(function(){
+  const E=[1,1.5,2.2,3.3,4.7,6.8,10,15,22,33,47,68,100],CS=[10e-9,100e-9,1e-6,10e-6],CN=['10 nF','100 nF','1 µF','10 µF'];
+  const cv=$('cv-ast'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let ph=0,raf;
+  const fmt=t=>t>=1?t.toFixed(2)+' s':t>=1e-3?(t*1e3).toPrecision(3)+' ms':(t*1e6).toPrecision(3)+' µs';
+  const ff=f=>f>=1e3?(f/1e3).toPrecision(3)+' kHz':f.toPrecision(3)+' Hz';
+  function draw(){
+    const Ra=E[$('as-a').value]*1e3,Rb=E[$('as-b').value]*1e3,Cc=CS[$('as-c').value];
+    const tH=0.693*(Ra+Rb)*Cc,tL=0.693*Rb*Cc,T=tH+tL;
+    $('as-av').textContent=E[$('as-a').value]+' kΩ';$('as-bv').textContent=E[$('as-b').value]+' kΩ';$('as-cv').textContent=CN[$('as-c').value];
+    $('as-th').textContent=fmt(tH);$('as-tl').textContent=fmt(tL);$('as-f').textContent=ff(1/T);$('as-d').textContent=(tH/T*100).toFixed(1)+' %';
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const m=60,X=u=>m+u/3*(W-1.4*m),Yc=v=>300-v/5*240,Yo=v=>500-v/5*120;
+    g.strokeStyle=C.line;g.lineWidth=1;[5/3,10/3].forEach(v=>{g.beginPath();g.moveTo(m,Yc(v));g.lineTo(W-20,Yc(v));g.stroke();});
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText('v_C',10,Yc(4.6));g.fillText('salida',4,Yo(2.5));g.fillText('2/3',10,Yc(10/3)+6);g.fillText('1/3',10,Yc(5/3)+6);
+    g.strokeStyle=C.ind;g.lineWidth=3;g.beginPath();let first=true;const pts=[];
+    for(let p=0;p<=900;p++){const u=p/300;let t=(u*T)%T,v;
+      if(t<tH)v=5-(5-5/3)*Math.exp(-t/((Ra+Rb)*Cc));else v=(10/3)*Math.exp(-(t-tH)/(Rb*Cc));
+      first?(g.moveTo(X(u),Yc(v)),first=false):g.lineTo(X(u),Yc(v));}
+    g.stroke();
+    for(let k=0;k<3;k++){pts.push([k,5]);pts.push([k+tH/T,0]);}pts.push([3,5]);
+    step(g,pts,X,Yo,C.ok,3);
+    g.strokeStyle=C.dep;g.lineWidth=2;g.beginPath();g.moveTo(X(ph),40);g.lineTo(X(ph),H-10);g.stroke();
+    g.fillStyle=C.soft;g.fillText('3 periodos = '+fmt(3*T),W-230,H-12);
+  }
+  ['as-a','as-b','as-c'].forEach(i=>$(i).addEventListener('input',draw));
+  (function loop(){ph=(ph+0.004)%3;draw();raf=requestAnimationFrame(loop);})();
+})();
+
+// --- Flip-flops: diagrama de tiempo
+(function(){
+  const T={'SR':['S','R'],'D':['D'],'JK':['J','K'],'T':['T']};let ty='JK',inp={},q=0,hist=[];
+  const cv=$('cv-ff'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const tb=$('ff-type'),ib=$('ff-in');
+  Object.keys(T).forEach(k=>{const b=document.createElement('button');b.className='btn';b.textContent=k;b.onclick=()=>{ty=k;reset();};tb.appendChild(b);});
+  function reset(){inp={};T[ty].forEach(n=>inp[n]=0);q=0;hist=[{clk:0,...inp,q}];build();draw('Elige entradas y da pulsos de reloj.');}
+  function build(){ib.innerHTML='';T[ty].forEach(n=>{const b=document.createElement('button');b.className='btn';b.onclick=()=>{inp[n]^=1;hist.push({clk:0,...inp,q});draw(n+' = '+inp[n]+' (Q no cambia hasta el flanco)');};ib.appendChild(b);});}
+  function next(){const a=inp;
+    if(ty==='D')return a.D;if(ty==='T')return a.T?1-q:q;
+    if(ty==='JK')return a.J&&a.K?1-q:a.J?1:a.K?0:q;
+    if(a.S&&a.R)return -1;return a.S?1:a.R?0:q;}
+  $('ff-clk').onclick=()=>{let n=next(),msg;if(n===-1){msg='S = R = 1: combinación prohibida';n=q;}else msg='Flanco: Q pasa de '+q+' a '+n;q=n;hist.push({clk:1,...inp,q});hist.push({clk:0,...inp,q});draw(msg);};
+  $('ff-rst').onclick=reset;
+  function draw(msg){
+    [...tb.children].forEach(b=>b.classList.toggle('sel',b.textContent===ty));
+    [...ib.children].forEach((b,k)=>{const n=T[ty][k];b.textContent=n+' = '+inp[n];b.classList.toggle('sel',!!inp[n]);});
+    const h=hist.slice(-28),names=['clk',...T[ty],'q'],lab=['CLK',...T[ty],'Q'],cols=[C.soft,C.ind,C.vio,C.dep];
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);const rh=H/names.length,dx=(W-110)/28;
+    names.forEach((n,r)=>{const y0=r*rh+rh*0.78,amp=rh*0.5,col=n==='q'?C.dep:n==='clk'?C.soft:cols[r];
+      g.fillStyle=col;g.font='bold 24px Inter,sans-serif';g.fillText(lab[r],14,y0-amp/3);
+      g.strokeStyle=col;g.lineWidth=3;g.beginPath();h.forEach((s,k)=>{const x=100+k*dx,y=y0-(s[n]?amp:0);if(!k)g.moveTo(x,y);else g.lineTo(x,y);g.lineTo(x+dx,y);});g.stroke();});
+    $('ff-txt').innerHTML=(msg||'')+'<br><span class="soft" style="font-size:20px">'+({'SR':'Q⁺ = S + R̄Q (S = R = 1 prohibido)','D':'Q⁺ = D','JK':'Q⁺ = JQ̄ + K̄Q','T':'Q⁺ = T ⊕ Q'})[ty]+'</span>';
+  }
+  reset();
+})();
+
+// --- Divisor: diagrama estático
+(function(){
+  const sv=$('sv-div');let t='';
+  const rows=[['CLK',C.soft,k=>k%2],['Q₁ ÷2',C.ind,k=>Math.floor((k+1)/2)%2],['Q₂ ÷4',C.dep,k=>Math.floor((k+3)/4)%2]];
+  rows.forEach(([n,c,f],r)=>{const y0=100+r*110;let p='';
+    for(let k=0;k<16;k++){const x=150+k*36,y=y0-(f(k)?60:0);p+=(k?`L${x} ${y}`:`M${x} ${y}`)+` L${x+36} ${y}`;}
+    t+=`<path d="${p}" fill="none" stroke="${c}" stroke-width="4"/><text x="0" y="${y0-20}" fill="${c}" font-size="24">${n}</text>`;});
+  for(let k=1;k<16;k+=2)t+=`<line x1="${150+k*36}" y1="20" x2="${150+k*36}" y2="340" stroke="#2a2e3d" stroke-width="1" stroke-dasharray="4 4"/>`;
+  sv.innerHTML=t;
+})();
+
+// --- Rebote del botón
+(function(){
+  const cv=$('cv-bnc'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let mono=false,n=0,c=0,q=0,last=null,s=11;
+  const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+  function press(){
+    n++;const nb=mono?0:2+Math.floor(rnd()*4);const edges=[];let t=0.1;const btn=[[0,0]];
+    for(let k=0;k<nb;k++){btn.push([t,1]);t+=0.01+rnd()*0.02;btn.push([t,0]);t+=0.01+rnd()*0.02;}
+    btn.push([t,1]);btn.push([0.8,0]);btn.push([1,0]);
+    const clk=mono?[[0,0],[0.1,1],[0.1+0.11/0.4*0.4,0],[1,0]]:btn;
+    let qq=q;const qs=[[0,qq]];clk.forEach(([tt,v],k)=>{if(k&&v===0&&clk[k-1][1]===1){qq=1-qq;qs.push([tt,qq]);c++;}});qs.push([1,qq]);
+    q=qq;last={btn,clk,qs,nb};draw();
+  }
+  function draw(){
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const X=t=>140+t*(W-170);g.font='20px Inter,sans-serif';
+    const rows=[['Botón',last?last.btn:[[0,0],[1,0]],C.acc],['CLK del FF',last?last.clk:[[0,0],[1,0]],C.ind],['LED (Q)',last?last.qs:[[0,q],[1,q]],C.dep]];
+    rows.forEach(([nm,pts,col],r)=>{const y0=120+r*130;g.fillStyle=col;g.fillText(nm,10,y0-20);step(g,pts,X,v=>y0-v*70,col,3);});
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText(last?(mono?'Monoestable: un solo pulso de 0.11 s':last.nb+' rebotes → '+(last.nb+1)+' flancos de bajada'):'Pulsa el botón',140,H-14);
+    $('bn-n').textContent=n;$('bn-c').textContent=c;$('bn-m').textContent='Antirrebote: '+(mono?'sí':'no');$('bn-m').classList.toggle('sel',mono);
+  }
+  $('bn-p').onclick=press;$('bn-m').onclick=()=>{mono=!mono;n=0;c=0;last=null;draw();};draw();
+})();
+
+// --- Pinouts
+(function(){
+  const P={'NE555':[['GND','TRIG','OUT','RESET','CTRL','THR','DIS','VCC'],'Temporizador: <span class="acc">8 = VCC</span>, <span class="ok">1 = GND</span>; reset (4) a VCC.'],
+    '74LS74':[['1CLR','1D','1CLK','1PRE','1Q','1Q̄','GND','2Q̄','2Q','2PRE','2CLK','2D','2CLR','VCC'],'Dos FF D, flanco de subida: <span class="acc">14</span> y <span class="ok">7</span>.'],
+    '74LS76A':[['1CLK','1PRE','1CLR','1J','VCC','2CLK','2PRE','2CLR','2J','2Q̄','2Q','2K','GND','1Q̄','1Q','1K'],'Dos FF JK, flanco de bajada: <span class="acc">VCC = 5</span> y <span class="ok">GND = 13</span>.']};
+  let sel='NE555';const sv=$('sv-pin'),bar=$('pin-sel');
+  Object.keys(P).forEach(k=>{const b=document.createElement('button');b.className='btn';b.textContent=k;b.onclick=()=>{sel=k;draw();};bar.appendChild(b);});
+  const col=p=>p==='VCC'?C.acc:p==='GND'?C.ok:/Q|OUT/.test(p)?C.dep:/CLK|TRIG|THR/.test(p)?C.vio:C.ind;
+  function draw(){
+    [...bar.children].forEach(b=>b.classList.toggle('sel',b.textContent===sel));
+    const pins=P[sel][0],N=pins.length,half=N/2,x0=280,y0=20,w=200,h=460,dy=h/half;
+    let t=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="12" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/><path d="M${x0+w/2-26} ${y0} a26 26 0 0 0 52 0" fill="#14161f" stroke="#B392F0" stroke-width="3"/><text x="${x0+w/2}" y="${y0+h/2+10}" fill="#B392F0" font-size="30" text-anchor="middle">${sel}</text>`;
+    for(let k=0;k<half;k++){const y=y0+dy*(k+.5),pl=pins[k],pr=pins[N-1-k];
+      t+=`<rect x="${x0-34}" y="${y-12}" width="34" height="24" fill="#9aa0b4"/><text x="${x0+12}" y="${y+8}" font-size="20" fill="#9aa0b4">${k+1}</text><text x="${x0-46}" y="${y+9}" font-size="24" fill="${col(pl)}" text-anchor="end">${pl}</text>`;
+      t+=`<rect x="${x0+w}" y="${y-12}" width="34" height="24" fill="#9aa0b4"/><text x="${x0+w-12}" y="${y+8}" font-size="20" fill="#9aa0b4" text-anchor="end">${N-k}</text><text x="${x0+w+46}" y="${y+9}" font-size="24" fill="${col(pr)}">${pr}</text>`;}
+    sv.innerHTML=t;$('pin-desc').innerHTML=P[sel][1];
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

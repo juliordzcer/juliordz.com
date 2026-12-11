@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 5 · Filtrado espacial y suavizado</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:22px;line-height:1.45;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.mg{display:grid;gap:3px;font-size:19px;font-weight:700}
+.mg div{width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#1c1f2b;color:#e9ebf2;border:2px solid transparent}
+.mg div.w{border-color:#FFD166}
+.mg div.c{border-color:#06D6A0}
+.kin{width:64px;font:inherit;font-size:24px;text-align:center;background:#14161f;color:#e9ebf2;border:2px solid #2a2e3d;border-radius:8px;padding:6px}
+.mat td{text-align:center;padding:6px 12px;font-size:24px}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 5">
+<div id="stage">
+
+<!-- tiempo: 3 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 5 · Unidad 2</div>
+  <h1>Una ventana que se desliza<br>y <span class="ok">suaviza</span> el ruido</h1>
+  <div class="line"></div>
+  <h3>2.4 Filtrado espacial · 2.5 Filtrado de suavización · 2.6 Filtrado con lógica difusa</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Convolución con un kernel</li><li>Caja, gaussiano, mediana</li><li>PSNR: cuánto mejoró</li><li>Lógica difusa (10 min)</li><li>Briefing y quiz de P4</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+      <ul><li><b>P4</b> Filtrado espacial y suavización</li><li>Kernel animado</li><li>Filtros con PSNR y SSIM</li><li>Perfil de un vaso de retina</li><li>Pipeline: <code>suavizar()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Convolución 3×3 a mano</li><li>Mediana a mano en 5×5</li><li>PSNR a partir del MSE</li><li>Reglas difusas</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar · ABP del syllabus</div>
+  <h2>Un ultrasonido con ruido: ¿lo limpias sin borrar la lesión?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="hk-a" width="380" height="380"></canvas><p class="mini soft">ruidosa</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="hk-b" width="380" height="380"></canvas><p class="mini soft">promedio 7×7</p></div>
+    <div class="col">
+      <p class="frag">El ruido bajó… y los bordes también se fueron.</p>
+      <p class="frag">Cada píxel se reemplazó por <b>algo calculado con sus vecinos</b>.</p>
+      <p class="frag dep">¿Qué cálculo? ¿Qué tan grande la ventana? ¿Promedio o mediana?</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 16 min -->
+<!-- 4 Filtrado espacial -->
+<section class="slide">
+  <div class="kicker">2.4 Filtrado espacial</div>
+  <h2>Filtro lineal: suma ponderada de la vecindad</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$g(x,y)=\sum_{s=-a}^{a}\sum_{t=-b}^{b}w(s,t)\,f(x+s,y+t)$$</p>
+      <ul><li class="frag">$w$: <b>kernel</b> (máscara) de $m\times n$, casi siempre 3×3, 5×5…</li>
+        <li class="frag">Así escrita es <b>correlación</b>; la convolución gira $w$ 180°.</li>
+        <li class="frag">Con kernels simétricos (los de suavizado) son iguales.</li></ul>
+    </div>
+    <div class="col card">
+      <h3>Bordes de la imagen</h3>
+      <p class="mini">Sin relleno: la salida pierde $(k-1)/2$ píxeles por lado. Una imagen $M\times N$ con kernel $k\times k$ queda de $(M-k+1)\times(N-k+1)$.</p>
+      <p class="mini frag">Con relleno (ceros, réplica, reflejo) conserva el tamaño.</p>
+      <p class="mini frag soft">512 × 512 con 7×7 sin relleno → 506 × 506.</p></div>
+  </div>
+</section>
+
+<!-- 5 Demo kernel animado -->
+<section class="slide" id="s-kern">
+  <h2>Paso a paso: el kernel recorre la imagen</h2>
+  <div class="row" style="gap:28px">
+    <div class="col" style="flex:0 0 auto;gap:8px"><h3>Entrada 7×7</h3><div id="k-in" class="mg" style="grid-template-columns:repeat(7,52px)"></div></div>
+    <div class="col" style="flex:0 0 auto;gap:8px"><h3>Kernel</h3><div id="k-w" class="mg" style="grid-template-columns:repeat(3,52px)"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><button class="btn on" data-k="box">caja</button><button class="btn" data-k="gau">gauss</button><button class="btn" data-k="med">mediana</button></div></div>
+    <div class="col" style="flex:0 0 auto;gap:8px"><h3>Salida 5×5</h3><div id="k-out" class="mg" style="grid-template-columns:repeat(5,52px)"></div></div>
+    <div class="col card" style="gap:12px"><p class="mini" id="k-calc" style="font-size:21px;line-height:1.5"></p>
+      <div style="display:flex;gap:10px"><button class="btn" id="k-step">paso</button><button class="btn" id="k-play">animar</button></div></div>
+  </div>
+</section>
+
+<!-- 6 Ejemplo resuelto convolución -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Un píxel de sal en medio: ¿qué hace cada filtro?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto">
+      <table class="mat">
+        <tr><td>12</td><td class="acc">255</td><td>12</td></tr>
+        <tr><td>11</td><td class="ind">12</td><td>10</td></tr>
+        <tr><td>10</td><td class="acc">0</td><td>11</td></tr></table>
+      <p class="mini soft">Vecindad 3×3 del píxel central (12).</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Caja: $\frac{1}{9}(12+255+12+11+12+10+10+0+11)=\frac{333}{9}=$ <span class="dep">37</span></li>
+        <li class="frag">Gauss $\frac{1}{16}\begin{bmatrix}1&2&1\\2&4&2\\1&2&1\end{bmatrix}$: $\frac{645}{16}=$ <span class="dep">40.3</span></li>
+        <li class="frag">Mediana: 0, 10, 10, 11, <b>11</b>, 12, 12, 12, 255 → <span class="ok">11</span></li>
+        <li class="frag">El valor real era ≈ 11: la <b>mediana</b> ignora los extremos.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 17 min -->
+<!-- 7 Tipos de suavizado -->
+<section class="slide">
+  <div class="kicker">2.5 Filtrado de suavización</div>
+  <h2>Tres suavizadores y para qué ruido sirve cada uno</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Caja (promedio)</span>
+      <p class="mini">$w=\frac{1}{k^2}$ en todo el kernel.</p><p class="mini">Ruido gaussiano: con 3×3 baja σ a σ/3.</p><p class="soft mini">Deja «cuadros» y borra bordes.</p></div>
+    <div class="col card ok"><span class="tag ok">Gaussiano</span>
+      <p class="mini">$w\propto e^{-(s^2+t^2)/2\sigma^2}$, tamaño ≈ $6\sigma$.</p><p class="mini">Pesa más el centro: más natural.</p><p class="soft mini">Base de Canny (S6) y LoG.</p></div>
+    <div class="col card vio"><span class="tag vio">Mediana (no lineal)</span>
+      <p class="mini">Ordena la vecindad y toma el valor de en medio.</p><p class="mini">Ruido sal y pimienta: lo elimina.</p><p class="soft mini">Conserva bordes; no es convolución.</p></div>
+  </div>
+  <p class="frag mini">Todo kernel de suavizado suma 1: si no, cambia el brillo promedio de la imagen.</p>
+</section>
+
+<!-- 8 PSNR -->
+<section class="slide">
+  <div class="kicker">2.5 Filtrado de suavización</div>
+  <h2>¿Mejoró? Se mide contra la imagen limpia</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\text{MSE}=\frac{1}{MN}\sum(f-\hat f)^2$$</p>
+      <p class="big">$$\text{PSNR}=10\log_{10}\frac{255^2}{\text{MSE}}\ \text{dB}$$</p>
+      <p class="mini soft">Más dB = más parecida. SSIM (0 a 1) compara estructura, no solo diferencia.</p>
+    </div>
+    <div class="col card"><h3>Ejemplo</h3>
+      <p class="frag">MSE = 100 → $10\log_{10}(650.25)=$ <span class="dep">28.13 dB</span></p>
+      <p class="frag">MSE = 25 → <span class="dep">34.15 dB</span></p>
+      <p class="frag">Ruido gaussiano σ = 20 → MSE ≈ 400 → <span class="dep">22.11 dB</span></p>
+      <p class="frag mini">Bajar el MSE a la cuarta parte suma ≈ 6 dB.</p></div>
+  </div>
+</section>
+
+<!-- 9 Demo filtros -->
+<section class="slide" id="s-flt">
+  <h2>Elige ruido y filtro: mira el PSNR y el perfil</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 420px;gap:8px"><canvas id="f-img" width="400" height="400"></canvas><canvas id="f-prof" width="400" height="140"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div style="display:flex;gap:10px"><button class="btn on" data-n="g">ruido gaussiano</button><button class="btn" data-n="s">sal y pimienta</button></div>
+      <div class="ctrl">Ruido <input id="f-a" type="range" min="0" max="10" value="5"><b id="f-av"></b></div>
+      <div style="display:flex;gap:10px"><button class="btn" data-f="no">sin filtro</button><button class="btn on" data-f="box">caja</button><button class="btn" data-f="gau">gauss</button><button class="btn" data-f="med">mediana</button></div>
+      <div class="ctrl">Tamaño <input id="f-k" type="range" min="1" max="4" value="1"><b id="f-kv"></b></div>
+      <p>PSNR ruidosa: <b id="f-p0" class="acc"></b> → filtrada: <b id="f-p1" class="ok"></b></p>
+      <p class="mini soft">Perfil de la línea amarilla: <span class="soft">gris</span> limpia, <span class="dep">amarillo</span> filtrada.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Bordes -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>El precio del promedio: el borde se vuelve rampa</h2>
+  <div class="row">
+    <div class="col">
+      <p>Fila de un borde: <b>50 50 50 200 200 200</b></p>
+      <ul><li class="frag">Caja 3×3 (salida válida): <span class="dep">50, 100, 150, 200</span></li>
+        <li class="frag">Mediana 3×3 (válida): <span class="ok">50, 50, 200, 200</span></li>
+        <li class="frag">Un salto de 1 píxel ahora ocupa 3: el borde se <b>ensancha</b>.</li>
+        <li class="frag">Más grande el kernel, más ancha la rampa.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-edge" width="560" height="380"></canvas></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> caja, gauss y mediana 3×3 sobre una matriz 5×5 con ruido impulsivo; PSNR a partir del MSE.</p></div>
+</section>
+
+<!-- 11 Diseña tu kernel -->
+<section class="slide" id="s-own">
+  <h2>Diseña tu kernel: ¿qué pasa si no suma 1?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 420px"><canvas id="o-img" width="400" height="400"></canvas></div>
+    <div class="col card" style="gap:16px">
+      <div id="o-k" style="display:grid;grid-template-columns:repeat(3,80px);gap:10px"></div>
+      <div class="ctrl">Divisor <input id="o-dv" class="kin" type="number" value="9" style="flex:0 0 90px"></div>
+      <p>Suma de pesos: <b id="o-sum" class="ind"></b> · ganancia = suma/divisor: <b id="o-g" class="dep"></b></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-p="1,1,1,1,1,1,1,1,1,9">caja</button><button class="btn" data-p="1,2,1,2,4,2,1,2,1,16">gauss</button><button class="btn" data-p="0,0,0,0,2,0,0,0,0,1">×2</button><button class="btn" data-p="0,-1,0,-1,5,-1,0,-1,0,1">nitidez</button></div>
+      <p class="mini soft">Ganancia ≠ 1 cambia el brillo. «Nitidez» suma 1 pero resta vecinos: realce, tema de S6.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 12 Lógica difusa -->
+<section class="slide">
+  <div class="kicker">2.6 Técnicas de filtrado usando lógica difusa</div>
+  <h2>Lógica difusa: un píxel puede ser «algo oscuro» y «algo gris»</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Conjunto difuso: pertenencia $\mu\in[0,1]$, no solo sí/no.</li>
+        <li class="frag">Reglas en palabras: <b>si</b> es oscuro <b>entonces</b> hazlo más oscuro.</li>
+        <li class="frag">Cada regla propone una salida $v$: oscuro → 0, gris → 127, claro → 255.</li>
+        <li class="frag">Salida = promedio ponderado: $s=\dfrac{\sum\mu_i v_i}{\sum\mu_i}$.</li>
+        <li class="frag soft mini">Es un tema superficial: no se usa más adelante en el curso.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo, $r=100$</h3>
+      <p class="frag mini">$\mu_{osc}=0.351$, $\mu_{gris}=0.649$, $\mu_{claro}=0$</p>
+      <p class="frag mini">$s=\dfrac{0.351(0)+0.649(127)}{1}=$ <span class="dep">82.5</span></p>
+      <p class="frag mini">Con $r=160$: $s=$ <span class="dep">181.2</span>. Oscuros bajan, claros suben: más contraste.</p></div>
+  </div>
+</section>
+
+<!-- 13 Demo difusa -->
+<section class="slide" id="s-fz">
+  <h2>Muévelo: pertenencias y salida difusa</h2>
+  <div class="row">
+    <div class="col" style="flex:2"><canvas id="fz" width="900" height="470"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$r$ <input id="fz-r" type="range" min="0" max="255" value="100"><b id="fz-rv"></b></div>
+      <p class="mini">$\mu$ oscuro: <b id="fz-d" class="ind"></b></p><p class="mini">$\mu$ gris: <b id="fz-g" class="vio"></b></p><p class="mini">$\mu$ claro: <b id="fz-b" class="ok"></b></p>
+      <p>Salida $s$: <b id="fz-s" class="dep"></b></p>
+      <p class="mini soft">La curva amarilla abajo es $s(r)$: una curva en S, como un estiramiento suave.</p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> calcula pertenencias y salida difusa para 3 valores de gris.</p></div>
+</section>
+
+<!-- tiempo: 7 min -->
+<!-- 14 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Caja 3×3 de $\begin{bmatrix}10&20&30\\40&50&60\\70&80&90\end{bmatrix}$ en el centro. <span class="reveal" data-a="50">ver</span></li>
+    <li>Mediana de la misma vecindad si el 50 fuera 255. <span class="reveal" data-a="60">ver</span></li>
+    <li>Imagen 256×256, kernel 5×5 sin relleno. ¿Tamaño de salida? <span class="reveal" data-a="252 × 252">ver</span></li>
+    <li>MSE = 400. ¿PSNR? <span class="reveal" data-a="22.11 dB">ver</span></li>
+    <li>Kernel con pesos que suman 2. ¿Qué le pasa a la imagen? <span class="reveal" data-a="Duplica el brillo (y satura en 255)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 3 min -->
+<!-- 15 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Filtro espacial = kernel que recorre la imagen: suma ponderada.</li>
+    <li class="frag">Caja y gauss: ruido gaussiano. Mediana: sal y pimienta.</li>
+    <li class="frag">Todo suavizado ensancha los bordes; la mediana los respeta más.</li>
+    <li class="frag">PSNR = $10\log_{10}(255^2/\text{MSE})$; más dB, mejor.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P4. <b>Próxima semana:</b> ¿por qué el promedio borra bordes? Fourier responde.</p></div>
+</section>
+
+<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- P4-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P4 · 3 h</div>
+  <h2>P4 · Filtrado espacial y suavización</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p>Comparar filtros de suavizado con PSNR, SSIM y perfiles, y elegir el que quita más ruido sin perder bordes.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · retina (FIVES) y ecografía mamaria (BUSI) del Drive · <code>skimage.data.camera()</code> para la prueba · demo web <i>Image Kernels</i> (setosa.io).</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>ndi.uniform_filter(img, k)</code> (caja)</li>
+        <li><code>ndi.gaussian_filter(img, sigma)</code></li><li><code>ndi.median_filter(img, k)</code></li>
+        <li><code>util.random_noise(img, mode='gaussian'|'s&amp;p')</code></li>
+        <li><code>metrics.peak_signal_noise_ratio</code>, <code>structural_similarity</code></li></ul></div>
+  </div>
+</section>
+
+<!-- P4-b Concepto: float -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>Trabaja en float de 0 a 1 y dile al PSNR el rango</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini"><li><code>img_as_float(img)</code> → valores de 0 a 1.</li>
+        <li class="frag"><code>random_noise</code> ya devuelve float 0–1: la $\sigma$ se da en esa escala (<code>var=σ²</code>).</li>
+        <li class="frag">σ = 20 en 8 bits equivale a σ = 20/255 = 0.078 → <code>var=0.0062</code>.</li>
+        <li class="frag">Llama <code>peak_signal_noise_ratio(ref, img, data_range=1)</code>.</li>
+        <li class="frag">Fija la semilla (<code>rng=0</code>) para que el equipo compare los mismos números.</li></ul>
+    </div>
+    <div class="col card acc"><h3>Trampa clásica</h3>
+      <p class="mini">Comparar el PSNR de la filtrada contra la <b>ruidosa</b>. La referencia siempre es la <b>limpia</b>.</p>
+      <p class="mini">Un filtro que no hace nada tendría «PSNR infinito» contra la ruidosa.</p></div>
+  </div>
+</section>
+
+<!-- P4-c Código base -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Torneo de filtros con métrica</h2>
+<pre class="code">import numpy as np
+from scipy import ndimage as ndi
+from skimage import data, util, img_as_float
+from skimage.metrics import peak_signal_noise_ratio as psnr, structural_similarity as ssim
+
+ref = img_as_float(data.camera())
+ruid = util.random_noise(ref, mode='gaussian', var=(20/255)**2, rng=0)
+<span class="cm"># sal y pimienta: util.random_noise(ref, mode='s&amp;p', amount=0.05, rng=0)</span>
+filtros = {'caja 3':  lambda x: ndi.uniform_filter(x, 3),
+           'caja 7':  lambda x: ndi.uniform_filter(x, 7),
+           'gauss 1': lambda x: ndi.gaussian_filter(x, 1),
+           'mediana 3': lambda x: ndi.median_filter(x, 3)}
+print('ruidosa', round(psnr(ref, ruid, data_range=1), 2))
+for k, f in filtros.items():
+    out = f(ruid)
+    print(k, round(psnr(ref, out, data_range=1), 2), round(ssim(ref, out, data_range=1), 3))</pre>
+</section>
+
+<!-- P4-d Pasos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · pasos</div>
+  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Convolución a mano en NumPy (dos <code>for</code>) y compárala con <code>ndi.correlate</code></td><td>25 min</td></tr>
+    <tr><td>2</td><td>Torneo con <code>camera()</code>: ruido gaussiano y sal y pimienta, 6 filtros, PSNR y SSIM</td><td>35 min</td></tr>
+    <tr><td>3</td><td>Retina: perfil que cruza un vaso con cada filtro (cuánto se ensancha)</td><td>30 min</td></tr>
+    <tr><td>4</td><td>Ecografía BUSI: el speckle; elige filtro y tamaño y justifícalo</td><td>25 min</td></tr>
+    <tr><td>5</td><td>Diseña tu kernel 3×3; opcional: regla difusa de contraste</td><td>25 min</td></tr>
+    <tr><td>6</td><td>Tabla filtro–PSNR–SSIM, conclusiones y <code>suavizar(img, filtro, tam)</code></td><td>40 min</td></tr>
+  </table>
+</section>
+
+<!-- P4-e Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Laboratorio · resultados esperados</div>
+  <h2>Así debe salir tu torneo con <code>camera()</code></h2>
+  <div class="row">
+    <div class="col card"><h3>Gaussiano σ = 20/255 (semilla 0)</h3>
+      <table class="mini" id="res-g"></table></div>
+    <div class="col card"><h3>Sal y pimienta 5 % (semilla 0)</h3>
+      <table class="mini" id="res-s"></table></div>
+  </div>
+  <p class="mini soft">Si tus números difieren por décimas, revisa la versión de scikit-image; si difieren por dB, revisa <code>data_range</code>.</p>
+</section>
+
+<!-- P4-f Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Laboratorio · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>PSNR contra la ruidosa en vez de la limpia.</li>
+        <li>Olvidar <code>data_range=1</code> con imágenes float.</li>
+        <li>Filtrar <code>uint8</code> y perder decimales en cada paso.</li>
+        <li>Confundir <code>sigma</code> (gauss) con tamaño de kernel.</li>
+        <li>Juzgar solo «a ojo» sin perfil ni métrica.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto</span>
+      <p class="mini">Encuentra el filtro y tamaño que maximizan el PSNR para cada ruido y muestra con el perfil del vaso cuánto ancho se pierde.</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Tabla filtro–parámetro–PSNR–SSIM · figura de perfiles · elección justificada para BUSI · <code>suavizar()</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function show(cv,arr,N){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const q=Math.max(0,Math.min(255,arr[i]));id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}
+  tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+function conv(a,N,w,k,norm=true){const h=(k-1)/2,o=new Float32Array(N*N);let S=0;for(const v of w)S+=v;S=norm?(S||1):1;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){let s=0,i=0;for(let dr=-h;dr<=h;dr++)for(let dc=-h;dc<=h;dc++){const rr=Math.min(N-1,Math.max(0,r+dr)),cc=Math.min(N-1,Math.max(0,c+dc));s+=w[i++]*a[rr*N+cc];}o[r*N+c]=s/S;}return o;}
+function median(a,N,k){const h=(k-1)/2,o=new Float32Array(N*N),b=[];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){b.length=0;for(let dr=-h;dr<=h;dr++)for(let dc=-h;dc<=h;dc++){const rr=Math.min(N-1,Math.max(0,r+dr)),cc=Math.min(N-1,Math.max(0,c+dc));b.push(a[rr*N+cc]);}b.sort((x,y)=>x-y);o[r*N+c]=b[(b.length-1)/2];}return o;}
+const gk=(k,s)=>{const h=(k-1)/2,w=[];for(let i=-h;i<=h;i++)for(let j=-h;j<=h;j++)w.push(Math.exp(-(i*i+j*j)/(2*s*s)));return w;};
+const psnr=(a,b)=>{let m=0;for(let i=0;i<a.length;i++){const d=Math.max(0,Math.min(255,b[i]))-a[i];m+=d*d;}m/=a.length;return 10*Math.log10(255*255/m);};
+
+// Imagen limpia: fantoma con un «vaso» y una lesión
+const N=160,REF=new Float32Array(N*N);
+const EL=[[1,.69,.92,0,0,0],[-.8,.6624,.874,0,-.0184,0],[-.2,.11,.31,.22,0,-18],[-.2,.16,.41,-.22,0,18],[.1,.21,.25,0,.35,0],[.1,.046,.046,0,.1,0],[.1,.046,.046,0,-.1,0],[.1,.046,.023,-.08,-.605,0],[.1,.023,.023,0,-.606,0],[.1,.023,.046,.06,-.605,0]];
+for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=(c+.5)/N*2-1,y=1-(r+.5)/N*2;let v=0;
+  for(const[A,a,b,x0,y0,ph]of EL){const t=ph*Math.PI/180,dx=x-x0,dy=y-y0,u=dx*Math.cos(t)+dy*Math.sin(t),w=-dx*Math.sin(t)+dy*Math.cos(t);if(u*u/(a*a)+w*w/(b*b)<=1)v+=A;}
+  REF[r*N+c]=Math.max(0,Math.min(255,20+Math.min(v,.5)*400));}
+
+// Gancho: ecografía simulada (speckle multiplicativo)
+(function(){const M=128,img=new Float32Array(M*M);for(let r=0;r<M;r++)for(let c=0;c<M;c++){let v=110;const d=Math.hypot(c-64,r-60);if(d<22)v=40;if(r>95)v=170;
+  img[r*M+c]=Math.max(0,Math.min(255,v*(1+.55*gauss())));}show($('hk-a'),img,M);show($('hk-b'),conv(img,M,new Array(49).fill(1),7),M);})();
+
+// Kernel animado
+(function(){const IN=[];for(let r=0;r<7;r++){const row=[];for(let c=0;c<7;c++)row.push(c<4?20:80);IN.push(row);}IN[2][2]=255;IN[4][5]=0;
+  const K={box:[1,1,1,1,1,1,1,1,1],gau:[1,2,1,2,4,2,1,2,1]};let kind='box',pos=-1,timer=null;const out=Array(25).fill(null);
+  function compute(p){const r=Math.floor(p/5),c=p%5,vals=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)vals.push(IN[r+i][c+j]);
+    if(kind==='med'){const s=[...vals].sort((a,b)=>a-b);return{v:s[4],txt:'Ordenados: '+s.map((x,k)=>k===4?'<b class="ok">'+x+'</b>':x).join(', ')+'<br>mediana = <b class="dep">'+s[4]+'</b>'};}
+    const w=K[kind],S=w.reduce((a,b)=>a+b,0);let s=0;vals.forEach((v,k)=>s+=v*w[k]);
+    return{v:s/S,txt:vals.map((v,k)=>w[k]+'·'+v).join(' + ')+'<br>= '+s+' / '+S+' = <b class="dep">'+(s/S).toFixed(1)+'</b>'};}
+  function draw(){const r=Math.floor(pos/5),c=pos%5;
+    $('k-in').innerHTML=IN.flat().map((v,i)=>{const rr=Math.floor(i/7),cc=i%7,inw=pos>=0&&rr>=r&&rr<r+3&&cc>=c&&cc<c+3;
+      return `<div class="${inw?'w':''}" style="background:rgb(${v},${v},${v});color:${v>120?'#14161f':'#e9ebf2'}">${v}</div>`;}).join('');
+    $('k-w').innerHTML=(kind==='med'?Array(9).fill('·'):K[kind]).map(v=>`<div style="background:#2a2e3d">${v}</div>`).join('');
+    $('k-out').innerHTML=out.map((v,i)=>v===null?'<div></div>':`<div class="${i===pos?'c':''}" style="background:rgb(${v},${v},${v});color:${v>120?'#14161f':'#e9ebf2'}">${Math.round(v)}</div>`).join('');
+    $('k-calc').innerHTML=pos<0?'Pulsa «paso» o «animar».':compute(pos).txt;}
+  function step(){pos=(pos+1)%25;if(pos===0)out.fill(null);out[pos]=compute(pos).v;draw();}
+  $('k-step').onclick=()=>{clearInterval(timer);step();};
+  $('k-play').onclick=()=>{clearInterval(timer);pos=-1;out.fill(null);timer=setInterval(()=>{step();if(pos===24)clearInterval(timer);},500);};
+  document.querySelectorAll('#s-kern .btn[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll('#s-kern .btn[data-k]').forEach(x=>x.classList.toggle('on',x===b));clearInterval(timer);pos=-1;out.fill(null);draw();});
+  for(let i=0;i<25;i++){pos=i;out[i]=compute(i).v;}pos=12;draw();})();
+
+// Demo filtros
+(function(){let nt='g',ft='box';const pr=$('f-prof'),gp=pr.getContext('2d'),row=Math.round(N*.53);
+  const G=new Float32Array(N*N),U=new Float32Array(N*N);for(let i=0;i<N*N;i++){G[i]=gauss();U[i]=rnd();}
+  function draw(){const a=+$('f-a').value,k=2*+$('f-k').value+1;$('f-kv').textContent=k+'×'+k;
+    let noisy;if(nt==='g'){const s=a*5;$('f-av').textContent='σ = '+s;noisy=REF.map((v,i)=>v+s*G[i]);}
+    else{const p=a*.02;$('f-av').textContent=(p*100).toFixed(0)+' %';noisy=REF.map((v,i)=>U[i]<p/2?0:U[i]<p?255:v);}
+    noisy=noisy.map(v=>Math.max(0,Math.min(255,v)));
+    const out=ft==='no'?noisy:ft==='box'?conv(noisy,N,new Array(k*k).fill(1),k):ft==='gau'?conv(noisy,N,gk(k,k/4),k):median(noisy,N,k);
+    show($('f-img'),out,N);const g=$('f-img').getContext('2d');g.strokeStyle=C.dep;g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.moveTo(0,(row+.5)*400/N);g.lineTo(400,(row+.5)*400/N);g.stroke();g.setLineDash([]);
+    $('f-p0').textContent=a?psnr(REF,noisy).toFixed(1)+' dB':'∞';$('f-p1').textContent=psnr(REF,out)===Infinity?'∞':psnr(REF,out).toFixed(1)+' dB';
+    gp.fillStyle=C.panel;gp.fillRect(0,0,400,140);[[REF,C.soft],[out,C.dep]].forEach(([A,col])=>{gp.strokeStyle=col;gp.lineWidth=2;gp.beginPath();for(let c=0;c<N;c++){const x=c/N*400,y=130-A[row*N+c]/255*120;c?gp.lineTo(x,y):gp.moveTo(x,y);}gp.stroke();});}
+  document.querySelectorAll('#s-flt .btn[data-n]').forEach(b=>b.onclick=()=>{nt=b.dataset.n;document.querySelectorAll('#s-flt .btn[data-n]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  document.querySelectorAll('#s-flt .btn[data-f]').forEach(b=>b.onclick=()=>{ft=b.dataset.f;document.querySelectorAll('#s-flt .btn[data-f]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  ['f-a','f-k'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Borde: caja vs mediana
+(function(){const g=$('cv-edge').getContext('2d');g.fillStyle=C.panel;g.fillRect(0,0,560,380);
+  const X=i=>60+i*85,Y=v=>330-v*1.3;g.strokeStyle=C.line;g.beginPath();g.moveTo(40,330);g.lineTo(540,330);g.stroke();
+  const raw=[50,50,50,200,200,200],box=[null,50,100,150,200,null],med=[null,50,50,200,200,null];
+  [[raw,C.soft,'original',8],[med,C.ok,'mediana',0],[box,C.dep,'caja 3',0]].forEach(([d,col,t,dash],k)=>{g.strokeStyle=col;g.lineWidth=4;g.setLineDash(dash?[dash,dash]:[]);g.beginPath();let st=false;
+    d.forEach((v,i)=>{if(v===null)return;st?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));st=true;});g.stroke();g.setLineDash([]);
+    g.fillStyle=col;d.forEach((v,i)=>{if(v!==null){g.beginPath();g.arc(X(i),Y(v),6,0,7);g.fill();}});g.font='18px Inter,sans-serif';g.fillText(t,60+k*150,30);});})();
+
+// Lógica difusa
+(function(){const cv=$('fz'),g=cv.getContext('2d'),W=900,H=470;
+  const mu=r=>{const d=r<=50?1:Math.max(0,Math.min(1,(127-r)/77)),b=r>=205?1:Math.max(0,Math.min(1,(r-127)/78)),gr=r<=50||r>=205?0:1-Math.abs(r-127)/(r<=127?77:78);return[d,gr,b];};
+  const out=r=>{const[d,gr,b]=mu(r);return(gr*127+b*255)/(d+gr+b);};
+  const X=r=>60+r/255*800;
+  function draw(){const r=+$('fz-r').value,[d,gr,b]=mu(r),s=out(r);$('fz-rv').textContent=r;$('fz-d').textContent=d.toFixed(3);$('fz-g').textContent=gr.toFixed(3);$('fz-b').textContent=b.toFixed(3);$('fz-s').textContent=s.toFixed(1);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);g.font='16px Inter,sans-serif';
+    const Y1=v=>190-v*150;[[0,C.ind,'oscuro'],[1,C.vio,'gris'],[2,C.ok,'claro']].forEach(([k,col,t])=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();for(let x=0;x<=255;x++){const y=Y1(mu(x)[k]);x?g.lineTo(X(x),y):g.moveTo(X(x),y);}g.stroke();g.fillStyle=col;g.fillText(t,X([20,120,215][k]),30);});
+    const Y2=v=>450-v/255*220;g.strokeStyle=C.line;g.beginPath();g.moveTo(X(0),Y2(0));g.lineTo(X(255),Y2(255));g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();for(let x=0;x<=255;x++){x?g.lineTo(X(x),Y2(out(x))):g.moveTo(X(x),Y2(out(x)));}g.stroke();
+    g.strokeStyle=C.txt;g.lineWidth=2;g.setLineDash([5,5]);g.beginPath();g.moveTo(X(r),20);g.lineTo(X(r),450);g.stroke();g.setLineDash([]);
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(r),Y2(s),8,0,7);g.fill();[d,gr,b].forEach(v=>{g.beginPath();g.arc(X(r),Y1(v),6,0,7);g.fill();});
+    g.fillStyle=C.soft;g.fillText('μ',20,50);g.fillText('s',20,240);g.fillText('r →',X(255)-20,468);}
+  $('fz-r').addEventListener('input',draw);draw();})();
+
+// Diseña tu kernel
+(function(){const box=$('o-k');const ins=[];for(let i=0;i<9;i++){const e=document.createElement('input');e.className='kin';e.type='number';e.value=1;e.oninput=draw;box.appendChild(e);ins.push(e);}
+  const dv=$('o-dv');dv.oninput=draw;const noisy=REF.map(v=>v+12*gauss());
+  function draw(){const w=ins.map(e=>+e.value||0),S=w.reduce((a,b)=>a+b,0),D=+dv.value||1;$('o-sum').textContent=S;$('o-g').textContent=(S/D).toFixed(2);
+    const out=conv(noisy,N,w.map(v=>v/D),3,false);show($('o-img'),out,N);}
+  document.querySelectorAll('#s-own .btn').forEach(b=>b.onclick=()=>{const p=b.dataset.p.split(',');p.slice(0,9).forEach((v,i)=>ins[i].value=v);dv.value=p[9];draw();});
+  draw();})();
+</script>
+<script>
+// Resultados esperados del torneo (calculados con scikit-image 0.26, semilla 0)
+const RES={g:[['ruidosa','22.40','0.367'],['caja 3','27.41','0.642'],['caja 7','24.87','0.676'],['gauss σ=1','27.96','0.700'],['mediana 3','26.96','0.574']],
+           s:[['ruidosa','17.87','0.365'],['caja 3','24.96','0.513'],['caja 7','24.31','0.619'],['gauss σ=1','25.73','0.576'],['mediana 3','30.08','0.864']]};
+['g','s'].forEach(k=>{document.getElementById('res-'+k).innerHTML='<tr><th>filtro</th><th>PSNR dB</th><th>SSIM</th></tr>'+RES[k].map(r=>`<tr><td>${r[0]}</td><td class="dep">${r[1]}</td><td>${r[2]}</td></tr>`).join('');});
+</script>
+</body>
+</html>

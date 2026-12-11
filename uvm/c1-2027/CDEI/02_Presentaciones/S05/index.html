@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 5 · Ciclos y modelos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+td.c,th.c{text-align:center}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 5">
+<div id="stage">
+
+<!-- tiempo: 10 min · Bloque 1: inicio y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 5 · Unidad 1</div>
+  <h1>Ciclos del cuerpo<br>y <span class="ind">modelos</span> que predicen</h1>
+  <div class="line"></div>
+  <h3>Funciones trigonométricas y radianes · Modelos en química, biología, operaciones unitarias y farmacia</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Radianes y círculo unitario</li><li>Seno y coseno: amplitud, periodo, fase</li><li>Ritmo circadiano</li><li>Catálogo de modelos</li><li>Quiz de modelos</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N5</b> Modelo oral</li><li>Bateman con deslizadores $k_a$ y $k_e$</li><li>Pico de concentración</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C05</b> Trigonométricas y modelos</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Pregunta de hoy</div>
+  <h2>¿Por qué el mismo café te quita el sueño a las 22:00 y no a las 8:00?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Tu temperatura y tu cortisol suben y bajan <b>cada 24 h</b>.</li>
+        <li class="frag">Un fenómeno que se repite se modela con <span class="ind">seno y coseno</span>.</li>
+        <li class="frag">La cafeína (exponencial) se cruza con el ciclo (trigonométrica).</li>
+        <li class="frag soft">Hoy: el ciclo, el catálogo de modelos y la curva completa de la cafeína.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-hook" width="620" height="430"></canvas></div>
+  </div>
+</section>
+
+<!-- 4 Repaso -->
+<section class="slide">
+  <h2>Repaso de la semana 4 <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol class="ex">
+    <li>Vida media si $k=0.35$ h⁻¹. <span class="reveal" data-a="ln 2 / 0.35 ≈ 1.98 h">ver</span></li>
+    <li>Resuelve $e^{2x}=9$. <span class="reveal" data-a="x = ln 9 / 2 ≈ 1.10">ver</span></li>
+    <li>Asíntota horizontal de $\dfrac{4x}{x+1}$. <span class="reveal" data-a="y = 4">ver</span></li>
+    <li>pH si $[\text{H}^+]=10^{-6}$ M. <span class="reveal" data-a="6">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 55 min · Bloque 2: trigonométricas (1.6) -->
+<!-- 5 Radianes -->
+<section class="slide">
+  <div class="kicker">1.6 Ángulos en radianes</div>
+  <h2>Un radián es el ángulo que abarca un arco igual al radio</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="big">$$360^\circ=2\pi\ \text{rad}\qquad 180^\circ=\pi\ \text{rad}$$</p>
+      <table class="mini">
+        <tr><th>Grados</th><td class="c">30°</td><td class="c">45°</td><td class="c">90°</td><td class="c">180°</td><td class="c">270°</td></tr>
+        <tr class="frag"><th>Radianes</th><td class="c dep">π/6</td><td class="c dep">π/4</td><td class="c dep">π/2</td><td class="c dep">π</td><td class="c dep">3π/2</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Grados → radianes: multiplica por $\pi/180$.</li>
+        <li class="frag">1 rad ≈ <span class="dep">57.3°</span>.</li>
+        <li class="frag acc">En cálculo siempre radianes: pon la calculadora en <b>RAD</b>.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Círculo unitario demo -->
+<section class="slide" id="s-uc">
+  <div class="kicker">Demo · del círculo a la onda</div>
+  <h2>El seno es la altura de un punto que gira</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-uc" width="1100" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$\theta$ <input id="uc-t" type="range" min="0" max="628" value="105"><b id="uc-tv"></b></div>
+      <div class="btns"><button id="uc-play">Girar</button></div>
+      <p class="mini" id="uc-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Seno y coseno -->
+<section class="slide">
+  <div class="kicker">1.6 Seno y coseno</div>
+  <h2>Valores que conviene recordar</h2>
+  <div class="row">
+    <div class="col">
+      <table>
+        <tr><th>$\theta$</th><th class="c">0</th><th class="c">π/6</th><th class="c">π/2</th><th class="c">π</th><th class="c">3π/2</th><th class="c">2π</th></tr>
+        <tr><td>$\sin\theta$</td><td class="c">0</td><td class="c">1/2</td><td class="c">1</td><td class="c">0</td><td class="c">−1</td><td class="c">0</td></tr>
+        <tr><td>$\cos\theta$</td><td class="c">1</td><td class="c">0.866</td><td class="c">0</td><td class="c">−1</td><td class="c">0</td><td class="c">1</td></tr>
+      </table>
+    </div>
+    <div class="col card">
+      <ul class="mini"><li>Dominio: $\mathbb R$. Rango: $[-1,1]$.</li><li>Periodo: $2\pi$ — se repite.</li>
+        <li>$\cos\theta$ es el seno adelantado $\pi/2$.</li>
+        <li>$\tan\theta=\dfrac{\sin\theta}{\cos\theta}$: asíntotas donde $\cos\theta=0$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Sinusoide general -->
+<section class="slide">
+  <div class="kicker">1.6 Modelo sinusoidal</div>
+  <h2>Cuatro números describen cualquier ciclo</h2>
+  <p class="big">$$y(t)=M+A\cos\!\left(\frac{2\pi}{P}\,(t-\varphi)\right)$$</p>
+  <table>
+    <tr><th>Parámetro</th><th>Nombre</th><th>Ciclo circadiano de temperatura</th></tr>
+    <tr class="frag"><td class="vio">$M$</td><td>mesor (nivel medio)</td><td>36.8 °C</td></tr>
+    <tr class="frag"><td class="dep">$A$</td><td>amplitud</td><td>0.4 °C</td></tr>
+    <tr class="frag"><td class="ind">$P$</td><td>periodo</td><td>24 h</td></tr>
+    <tr class="frag"><td class="ok">$\varphi$</td><td>acrofase (hora del máximo)</td><td>17:00</td></tr>
+  </table>
+</section>
+
+<!-- 9 Demo circadiano -->
+<section class="slide" id="s-circ">
+  <div class="kicker">Demo · ritmo circadiano</div>
+  <h2>Mueve cada parámetro y mira qué le hace a la curva</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-ci" width="900" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$M$ <input id="ci-m" type="range" min="360" max="375" value="368"><b id="ci-mv"></b></div>
+      <div class="ctrl">$A$ <input id="ci-a" type="range" min="0" max="10" value="4"><b id="ci-av"></b></div>
+      <div class="ctrl">$P$ <input id="ci-p" type="range" min="12" max="30" value="24"><b id="ci-pv"></b></div>
+      <div class="ctrl">$\varphi$ <input id="ci-f" type="range" min="0" max="24" value="17"><b id="ci-fv"></b></div>
+      <div class="ctrl">hora <input id="ci-t" type="range" min="0" max="96" value="20"><b id="ci-tv"></b></div>
+      <p class="mini" id="ci-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo resuelto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Temperatura corporal a las 5:00 y a las 8:00</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$T(t)=36.8+0.4\cos\!\left(\dfrac{2\pi}{24}(t-17)\right)$</p>
+      <p class="frag">1. $t=17$: $\cos 0=1$ → $T=$ <span class="dep">37.2 °C</span> (máximo).</p>
+      <p class="frag">2. $t=5$: $\frac{2\pi}{24}(-12)=-\pi$, $\cos(-\pi)=-1$ → <span class="dep">36.4 °C</span> (mínimo).</p>
+      <p class="frag">3. $t=8$: $\frac{2\pi}{24}(-9)=-\frac{3\pi}{4}$, $\cos=-0.707$ → <span class="dep">36.52 °C</span>.</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Máximo y mínimo están separados medio periodo: 12 h.</li>
+        <li class="frag">La amplitud es la mitad de la diferencia: $(37.2-36.4)/2=0.4$.</li>
+        <li class="frag acc">Calculadora en radianes, o el resultado sale mal.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo resuelto 2: obtener parámetros -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>De los datos al modelo: cortisol en saliva</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Máximo 20 nmol/L a las 8:00; mínimo 2 nmol/L a las 20:00.</p>
+      <p class="frag">1. $M=\dfrac{20+2}{2}=$ <span class="vio">11</span>; $A=\dfrac{20-2}{2}=$ <span class="dep">9</span></p>
+      <p class="frag">2. Del máximo al mínimo: 12 h = medio periodo → $P=$ <span class="ind">24 h</span></p>
+      <p class="frag">3. Acrofase $\varphi=$ <span class="ok">8</span></p>
+      <p class="frag">$\text{Cort}(t)=11+9\cos\!\left(\frac{2\pi}{24}(t-8)\right)$</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">A las 14:00 ($t-8=6$, cuarto de periodo): $\cos(\pi/2)=0$ → 11 nmol/L.</li>
+        <li class="frag soft">El cortisol real no es una sinusoide perfecta: es una aproximación útil.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Otros ciclos -->
+<section class="slide">
+  <div class="kicker">1.6 Ciclos en biología y química</div>
+  <h2>El periodo cambia; la herramienta es la misma</h2>
+  <table>
+    <tr><th>Fenómeno</th><th>Periodo típico</th><th>Frecuencia $2\pi/P$</th></tr>
+    <tr class="frag"><td>Latido cardiaco (70 lpm)</td><td>0.857 s</td><td>7.33 rad/s</td></tr>
+    <tr class="frag"><td>Respiración (15 rpm)</td><td>4 s</td><td>1.57 rad/s</td></tr>
+    <tr class="frag"><td>Ritmo circadiano</td><td>24 h</td><td>0.262 rad/h</td></tr>
+    <tr class="frag"><td>Ciclo menstrual</td><td>≈ 28 días</td><td>0.224 rad/día</td></tr>
+  </table>
+  <p class="frag soft">En la semana 18 el oscilador armónico saldrá de una ecuación diferencial.</p>
+</section>
+
+<!-- 12b Leer una sinusoide -->
+<section class="slide">
+  <div class="kicker">Ejercicio en clase</div>
+  <h2>Lee los cuatro parámetros en la gráfica</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.4"><canvas id="cv-rd" width="700" height="430"></canvas></div>
+    <div class="col">
+      <ol class="ex" style="font-size:27px">
+        <li>Mesor $M$ <span class="reveal" data-a="5 (nivel medio)">ver</span></li>
+        <li>Amplitud $A$ <span class="reveal" data-a="2 (de 5 a 7)">ver</span></li>
+        <li>Periodo $P$ <span class="reveal" data-a="12 h (de máximo a máximo)">ver</span></li>
+        <li>Acrofase $\varphi$ <span class="reveal" data-a="3 h">ver</span></li>
+        <li>Modelo completo <span class="reveal" data-a="y = 5 + 2cos(2π(t − 3)/12)">ver</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Tu turno trig -->
+<section class="slide">
+  <h2>Tu turno: trigonométricas</h2>
+  <ol class="ex">
+    <li>Convierte 120° a radianes. <span class="reveal" data-a="2π/3 ≈ 2.094 rad">ver</span></li>
+    <li>Calcula $\sin(\pi/6)+\cos(\pi)$. <span class="reveal" data-a="0.5 − 1 = −0.5">ver</span></li>
+    <li>Amplitud, mesor y periodo de $y=5+2\cos(\pi t/6)$. <span class="reveal" data-a="A = 2, M = 5, P = 12">ver</span></li>
+    <li>Con $T(t)$ del ejemplo, ¿cuánto marca a las 23:00? <span class="reveal" data-a="cos(π/2) = 0 → 36.8 °C">ver</span></li>
+  </ol>
+</section>
+
+<!-- 14 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C05</div>
+  <h2>Problemas 1 a 5: trigonométricas</h2>
+  <ul>
+    <li>Conversiones grados ↔ radianes.</li>
+    <li>Valores de seno y coseno en ángulos notables.</li>
+    <li>Leer $M$, $A$, $P$ y $\varphi$ de una fórmula y de una gráfica.</li>
+    <li>Construir el modelo de un ritmo a partir de su máximo y mínimo.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 55 min · Bloque 3: modelos (1.7) -->
+<!-- 15 Catálogo -->
+<section class="slide">
+  <div class="kicker">1.7 Modelos matemáticos</div>
+  <h2>Un catálogo de formas que ya sabes leer</h2>
+  <table class="mini">
+    <tr><th>Forma</th><th>Fórmula</th><th>Se reconoce por</th><th>Ejemplo</th></tr>
+    <tr class="frag"><td class="ind">Lineal</td><td>$mx+b$</td><td>cambio constante</td><td>ley de Beer</td></tr>
+    <tr class="frag"><td class="dep">Potencia</td><td>$a\,x^p$</td><td>recta en log–log</td><td>metabolismo $\propto m^{0.75}$</td></tr>
+    <tr class="frag"><td class="acc">Exponencial</td><td>$C_0e^{\pm kt}$</td><td>cambio por factor constante</td><td>bacterias, radiofármacos</td></tr>
+    <tr class="frag"><td class="ok">Saturación</td><td>$\frac{V S}{K+S}$</td><td>sube y se aplana</td><td>Michaelis-Menten</td></tr>
+    <tr class="frag"><td class="vio">Logística</td><td>$\frac{K}{1+be^{-rt}}$</td><td>forma de S</td><td>cultivo con nutriente finito</td></tr>
+    <tr class="frag"><td>Sinusoidal</td><td>$M+A\cos(\cdot)$</td><td>se repite</td><td>ritmo circadiano</td></tr>
+  </table>
+</section>
+
+<!-- 16 Química: Arrhenius -->
+<section class="slide">
+  <div class="kicker">1.7 Química · Arrhenius</div>
+  <h2>La temperatura acelera las reacciones de forma exponencial</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="big">$$k(T)=A\,e^{-E_a/(RT)}$$</p>
+      <p class="mini">$E_a$: energía de activación; $R=8.314$ J/(mol·K); $T$ en K.</p>
+      <p class="frag mini">Cociente entre dos temperaturas (se cancela $A$):</p>
+      <p class="frag">$\dfrac{k_2}{k_1}=e^{\frac{E_a}{R}\left(\frac1{T_1}-\frac1{T_2}\right)}$</p>
+    </div>
+    <div class="col card">
+      <h3>Ejemplo resuelto · $E_a=50$ kJ/mol</h3>
+      <p class="frag mini">De 25 °C a 37 °C: $e^{\frac{50000}{8.314}\left(\frac1{298}-\frac1{310}\right)}=$ <span class="dep">2.18</span> veces más rápida.</p>
+      <p class="frag mini">De 25 °C a 4 °C (refrigerador): <span class="dep">0.217</span> → se degrada 4.6 veces más lento.</p>
+      <p class="frag mini soft">Por eso las vacunas e insulinas se refrigeran.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Biología: logística -->
+<section class="slide">
+  <div class="kicker">1.7 Biología · crecimiento logístico</div>
+  <h2>Al principio exponencial; al final, el nutriente manda</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$N(t)=\dfrac{K}{1+\frac{K-N_0}{N_0}e^{-rt}}$</p>
+      <p class="mini">$K=1000$ (capacidad), $N_0=10$, $r=0.8$ h⁻¹</p>
+      <table class="mini frag">
+        <tr><th>$t$ (h)</th><td class="c">0</td><td class="c">2</td><td class="c">5</td><td class="c">8</td><td class="c">12</td></tr>
+        <tr><th>$N$</th><td class="c dep">10</td><td class="c dep">47.6</td><td class="c dep">355.5</td><td class="c dep">858.7</td><td class="c dep">993.3</td></tr>
+      </table>
+      <p class="frag mini">Llega a la mitad ($K/2$) en $t=\frac{\ln 99}{0.8}=$ <span class="dep">5.74 h</span>.</p>
+    </div>
+    <div class="col card"><canvas id="cv-logi" width="560" height="420"></canvas></div>
+  </div>
+</section>
+
+<!-- 18 Potencia: Kleiber -->
+<section class="slide">
+  <div class="kicker">1.7 Biología · ley de potencia</div>
+  <h2>Un elefante no gasta 5 000 veces lo que un perro</h2>
+  <div class="row">
+    <div class="col card">
+      <p>Ley de Kleiber: $B(m)=70\,m^{0.75}$ (kcal/día, $m$ en kg)</p>
+      <p class="frag">Humano, 70 kg: $70\cdot70^{0.75}\approx$ <span class="dep">1 694 kcal/día</span></p>
+      <p class="frag">Perro, 20 kg: <span class="dep">662 kcal/día</span></p>
+      <p class="frag">Ratón, 25 g: <span class="dep">4.4 kcal/día</span></p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Exponente $<1$: por kg, el animal pequeño gasta más.</li>
+        <li class="frag">Con esta ley se escalan dosis de ratón a humano en farmacología.</li>
+        <li class="frag soft">Tomando log: $\log B=\log70+0.75\log m$, una recta.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 18b Escalar dosis -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · farmacología</div>
+  <h2>De la dosis del ratón a la del humano</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Si el metabolismo escala como $m^{0.75}$, la dosis <b>por kg</b> escala como $m^{-0.25}$.</p>
+      <p class="frag">$d_h=d_a\left(\dfrac{m_a}{m_h}\right)^{0.25}$</p>
+      <p class="frag">Ratón (25 g) con 10 mg/kg; humano de 70 kg:</p>
+      <p class="frag">$d_h=10\left(\dfrac{0.025}{70}\right)^{0.25}=10(0.137)=$ <span class="dep">1.37 mg/kg</span></p>
+      <p class="frag">Dosis total: $1.37\times70\approx$ <span class="dep">96 mg</span></p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Dar 10 mg/kg al humano sería <b>7 veces</b> demasiado.</li>
+        <li class="frag acc">Es solo una estimación inicial: los ensayos clínicos deciden la dosis real.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Operaciones unitarias -->
+<section class="slide">
+  <div class="kicker">1.7 Operaciones unitarias</div>
+  <h2>Enfriar un reactor y lavar un tanque: dos exponenciales</h2>
+  <div class="row">
+    <div class="col card">
+      <h3>Enfriamiento</h3>
+      <p class="mini">$T(t)=T_a+(T_0-T_a)\,e^{-kt}$</p>
+      <p class="mini frag">Reactor a 90 °C, cuarto a 25 °C, $k=0.05$ min⁻¹:</p>
+      <p class="mini frag">$T(20)=25+65e^{-1}=$ <span class="dep">48.9 °C</span>; $T(40)=$ <span class="dep">33.8 °C</span></p>
+      <p class="mini frag">Asíntota: $T\to25$ °C.</p>
+    </div>
+    <div class="col card">
+      <h3>Lavado de un tanque</h3>
+      <p class="mini">Entra agua limpia a $Q$ L/min a un tanque de $V$ L:</p>
+      <p class="mini frag">$C(t)=C_0\,e^{-Qt/V}$</p>
+      <p class="mini frag">Con $Q/V=0.1$ min⁻¹, queda 10 % a los $\ln10/0.1=$ <span class="dep">23 min</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Farmacia -->
+<section class="slide">
+  <div class="kicker">1.7 Ciencias farmacéuticas</div>
+  <h2>Radiofármacos: el tecnecio-99m dura 6 horas</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$A(t)=A_0\left(\tfrac12\right)^{t/6}$ (actividad, mCi)</p>
+      <p class="frag">Se preparan 20 mCi a las 8:00.</p>
+      <p class="frag">A las 14:00: <span class="dep">10 mCi</span>; a las 20:00: <span class="dep">5 mCi</span>.</p>
+      <p class="frag">Para inyectar 8 mCi a las 11:00 hay que preparar $8\cdot2^{3/6}=$ <span class="dep">11.3 mCi</span> a las 8:00.</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">El mismo modelo de la cafeína, con otra vida media ($t_{1/2}=6$ h).</li>
+        <li class="frag">Un mismo modelo sirve en contextos muy distintos: esa es la fuerza de las funciones.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 21 Quiz demo -->
+<section class="slide" id="s-quiz">
+  <div class="kicker">Quiz de modelos · demo por equipos</div>
+  <h2>¿Qué modelo es? Elige antes de que te digan</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-qz" width="860" height="520"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <p class="mini" id="qz-ctx"></p>
+      <div class="btns" id="qz-b"></div>
+      <div class="btns"><button id="qz-new">Siguiente</button></div>
+      <p class="mini" id="qz-msg"></p>
+      <p class="big">Aciertos: <b id="qz-sc" class="dep">0</b> / <b id="qz-n">0</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Elegir modelo -->
+<section class="slide">
+  <div class="kicker">1.7 ¿Cómo se elige un modelo?</div>
+  <h2>Mira la forma, el mecanismo y los extremos</h2>
+  <ul>
+    <li class="frag"><b>Forma</b>: ¿crece sin fin, se satura, oscila, sube y baja?</li>
+    <li class="frag"><b>Mecanismo</b>: ¿el cambio es proporcional a lo que hay? → exponencial.</li>
+    <li class="frag"><b>Extremos</b>: ¿qué pasa en $t=0$ y cuando $t\to\infty$? → asíntotas.</li>
+    <li class="frag"><b>Linealizar</b>: si $\ln y$ contra $t$ es recta, es exponencial.</li>
+    <li class="frag acc">Un modelo vale solo dentro del dominio donde se probó.</li>
+  </ul>
+</section>
+
+<!-- 23 Tu turno modelos -->
+<section class="slide">
+  <h2>Tu turno: modelos</h2>
+  <ol class="ex">
+    <li>¿Qué modelo usarías para la población de levaduras en un matraz cerrado? <span class="reveal" data-a="Logístico (se satura)">ver</span></li>
+    <li>Con Arrhenius y $E_a=50$ kJ/mol, ¿la reacción a 37 °C es más o menos rápida que a 25 °C? <span class="reveal" data-a="2.18 veces más rápida">ver</span></li>
+    <li>Kleiber: ¿cuánto gasta un gato de 4 kg? <span class="reveal" data-a="70 · 4^0.75 ≈ 198 kcal/día">ver</span></li>
+    <li>Un reactor de 80 °C se enfría en un cuarto de 20 °C con $k=0.1$ min⁻¹. ¿$T(10)$? <span class="reveal" data-a="20 + 60e^(−1) ≈ 42.1 °C">ver</span></li>
+  </ol>
+</section>
+
+<!-- 23b Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno: más modelos</h2>
+  <ol class="ex">
+    <li>Logística con $K=500$, $N_0=5$, $r=1$ h⁻¹: $N(4)$. <span class="reveal" data-a="500/(1 + 99e⁻⁴) ≈ 178">ver</span></li>
+    <li>Tc-99m: de 20 mCi, ¿cuándo quedan 2.5 mCi? <span class="reveal" data-a="3 vidas medias = 18 h">ver</span></li>
+    <li>Un tanque con $Q/V=0.2$ min⁻¹: ¿cuándo queda la mitad? <span class="reveal" data-a="ln 2/0.2 ≈ 3.47 min">ver</span></li>
+    <li>¿Qué modelo da una recta en la gráfica $\log y$ contra $\log x$? <span class="reveal" data-a="Potencia (y = a xᵖ)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 24 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C05</div>
+  <h2>Problemas 6 a 12: modelos</h2>
+  <ul>
+    <li>Relacionar seis gráficas con seis modelos y justificar.</li>
+    <li>Arrhenius: cociente de velocidades entre dos temperaturas.</li>
+    <li>Logística: población a cierto tiempo y tiempo para $K/2$.</li>
+    <li>Enfriamiento, lavado de tanque y radiofármaco.</li>
+    <li>Bateman: $t_{max}$ y $C_{max}$ (del taller).</li>
+  </ul>
+</section>
+
+<!-- tiempo: 55 min · Bloque 4: taller N5 -->
+<!-- 25 Taller N5 -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h</div>
+  <h2>N5 · El modelo oral de Bateman</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> entender cómo la absorción ($k_a$) y la eliminación ($k_e$) moldean la curva de cafeína, y calcular el pico $t_{max}$, $C_{max}$.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Concepto (10 min)</b>: entra y sale a la vez.</li>
+        <li><b>GeoGebra (15 min)</b>: modelo con deslizadores.</li>
+        <li><b>Experimentos (15 min)</b>: tabla de seis casos.</li>
+        <li><b>Ajuste a datos (10 min)</b>: mueve hasta pasar por los puntos.</li>
+        <li><b>Entrega (5 min)</b>.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">geogebra.org/classic · tabla de cafeína (S1)</p>
+      <p class="mini soft">Entrega: captura con datos + modelo, tabla de seis casos, dos conclusiones.</p></div>
+  </div>
+</section>
+
+<!-- 26 Concepto Bateman -->
+<section class="slide">
+  <div class="kicker">Taller N5 · concepto</div>
+  <h2>Del intestino a la sangre y de la sangre al hígado</h2>
+  <svg viewBox="0 0 1420 200" width="1420" height="200">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="26" text-anchor="middle" fill="#e9ebf2">
+      <rect x="60" y="40" width="300" height="120" rx="18" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="210" y="95">Intestino</text><text x="210" y="132" font-size="20" fill="#9aa0b4">dosis D (100 mg)</text>
+      <line x1="370" y1="100" x2="550" y2="100" stroke="#9aa0b4" stroke-width="4" marker-end="url(#ar)"/><text x="460" y="80" fill="#4CC9F0">kₐ</text>
+      <rect x="560" y="40" width="300" height="120" rx="18" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="710" y="95">Plasma</text><text x="710" y="132" font-size="20" fill="#9aa0b4">V = 42 L, C(t)</text>
+      <line x1="870" y1="100" x2="1050" y2="100" stroke="#9aa0b4" stroke-width="4" marker-end="url(#ar)"/><text x="960" y="80" fill="#EF476F">kₑ</text>
+      <rect x="1060" y="40" width="300" height="120" rx="18" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="1210" y="95">Eliminación</text><text x="1210" y="132" font-size="20" fill="#9aa0b4">hígado (CYP1A2)</text>
+    </g>
+  </svg>
+  <p class="big">$$C(t)=\frac{F\,D\,k_a}{V\,(k_a-k_e)}\left(e^{-k_e t}-e^{-k_a t}\right)$$</p>
+  <p class="frag mini">Resta de dos exponenciales: la que entra rápido menos la que sale lento. Pico en $t_{max}=\dfrac{\ln(k_a/k_e)}{k_a-k_e}$ (lo deducirás con derivadas en la semana 12).</p>
+</section>
+
+<!-- 27 Demo Bateman -->
+<section class="slide" id="s-bat">
+  <div class="kicker">Taller N5 · demo</div>
+  <h2>Mueve $k_a$ y $k_e$ hasta que el modelo pase por los datos</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-bat" width="900" height="560"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$k_a$ <input id="bt-a" type="range" min="2" max="60" value="10"><b id="bt-av"></b></div>
+      <div class="ctrl">$k_e$ <input id="bt-e" type="range" min="2" max="40" value="20"><b id="bt-ev"></b></div>
+      <div class="ctrl">$D$ <input id="bt-d" type="range" min="50" max="400" step="10" value="100"><b id="bt-dv"></b></div>
+      <div class="btns"><button id="bt-c" class="sel">Componentes</button></div>
+      <p class="mini" id="bt-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 28 GeoGebra pasos -->
+<section class="slide">
+  <div class="kicker">Taller N5 · paso a paso</div>
+  <h2>Bateman en GeoGebra en cinco pasos</h2>
+  <ol class="ex" style="font-size:27px;line-height:1.6">
+    <li>Deslizadores: <code>ka = 3</code> (0.1 a 6), <code>ke = 0.14</code> (0.02 a 0.5), <code>D = 100</code>.</li>
+    <li><code>C(x) = D ka / (42 (ka - ke)) (exp(-ke x) - exp(-ka x))</code></li>
+    <li>Puntos de la tabla: <code>datos = {(0.5,1.79),(1,2.03),(2,1.84),…,(24,0.09)}</code>.</li>
+    <li>Pico: <code>tmax = ln(ka/ke)/(ka-ke)</code> y <code>P = (tmax, C(tmax))</code>.</li>
+    <li>Mueve un deslizador a la vez y llena la tabla de la siguiente diapositiva.</li>
+  </ol>
+  <p class="frag acc mini">Si $k_a=k_e$ la fórmula divide entre cero: usa 3.0 y 0.14, nunca iguales.</p>
+</section>
+
+<!-- 29 Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Taller N5 · resultados esperados</div>
+  <h2>Seis experimentos (100 mg, V = 42 L)</h2>
+  <table>
+    <tr><th>Caso</th><th>$k_a$ (h⁻¹)</th><th>$k_e$ (h⁻¹)</th><th>$t_{max}$ (h)</th><th>$C_{max}$ (mg/L)</th></tr>
+    <tr><td>Base (café)</td><td>3</td><td>0.139</td><td class="dep">1.07</td><td class="dep">2.05</td></tr>
+    <tr><td>Absorción lenta (con comida)</td><td>1</td><td>0.139</td><td class="dep">2.29</td><td class="dep">1.73</td></tr>
+    <tr><td>Muy lenta (liberación prolongada)</td><td>0.5</td><td>0.139</td><td class="dep">3.55</td><td class="dep">1.46</td></tr>
+    <tr><td>Absorción rápida (en ayunas)</td><td>6</td><td>0.139</td><td class="dep">0.64</td><td class="dep">2.18</td></tr>
+    <tr><td>Fumador ($t_{1/2}=3$ h)</td><td>3</td><td>0.231</td><td class="dep">0.93</td><td class="dep">1.92</td></tr>
+    <tr><td>Embarazo ($t_{1/2}=10$ h)</td><td>3</td><td>0.069</td><td class="dep">1.29</td><td class="dep">2.18</td></tr>
+  </table>
+</section>
+
+<!-- 29b Ajuste -->
+<section class="slide">
+  <div class="kicker">Taller N5 · ajuste a los datos</div>
+  <h2>El mejor par de perillas tiene el menor error</h2>
+  <table>
+    <tr><th>$k_a$ (h⁻¹)</th><th>$k_e$ (h⁻¹)</th><th>$\sum(\text{modelo}-\text{dato})^2$</th><th>Veredicto</th></tr>
+    <tr><td>1</td><td>0.20</td><td class="acc">1.570</td><td>muy lejos (valor inicial de la demo)</td></tr>
+    <tr><td>2</td><td>0.14</td><td class="dep">0.154</td><td>pico tardío</td></tr>
+    <tr><td>3</td><td>0.10</td><td class="dep">0.459</td><td>elimina muy lento</td></tr>
+    <tr><td>3</td><td>0.20</td><td class="dep">0.483</td><td>elimina muy rápido</td></tr>
+    <tr><td>4</td><td>0.14</td><td class="dep">0.041</td><td>casi</td></tr>
+    <tr><td>3</td><td>0.14</td><td class="ok">0.006</td><td>el mejor de la tabla</td></tr>
+  </table>
+  <p class="frag mini soft">Ajustar un modelo = buscar los parámetros que minimizan el error, como la recta de la semana 2.</p>
+</section>
+
+<!-- 30 Conclusiones esperadas -->
+<section class="slide">
+  <div class="kicker">Taller N5 · interpretar</div>
+  <h2>¿Qué aprendiste moviendo las perillas?</h2>
+  <ul>
+    <li class="frag">$k_a$ más chica → pico <b>más tarde y más bajo</b>, pero la cola casi igual.</li>
+    <li class="frag">$k_e$ más chica → la curva tarda mucho más en bajar.</li>
+    <li class="frag">Duplicar $D$ duplica toda la curva; $t_{max}$ no cambia.</li>
+    <li class="frag">Liberación prolongada: menos pico, efecto más parejo.</li>
+    <li class="frag dep">Los datos se ajustan bien con $k_a\approx3$ y $k_e\approx0.14$.</li>
+  </ul>
+</section>
+
+<!-- 31 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Taller N5 · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>$k_a=k_e$: división entre cero.</li><li>Olvidar paréntesis en <code>(ka - ke)</code>.</li><li>Confundir $k_e$ con $t_{1/2}$.</li></ul></div>
+    <div class="col card vio"><h3>Reto</h3>
+      <p class="mini">Con el caso base, ¿cuál debe ser $D$ para que $C_{max}=3$ mg/L? <span class="reveal" data-a="D = 100 · 3/2.05 ≈ 146 mg">ver</span></p>
+      <p class="mini">¿Con qué $k_a$ el pico llega a las 2 h? <span class="reveal" data-a="ka ≈ 1.2 h⁻¹ (prueba y error)">ver</span></p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Captura con datos y modelo ajustado.</li><li>Tabla de seis casos.</li><li>Dos conclusiones con tus palabras.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<!-- 32 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Radianes: $180^\circ=\pi$; la calculadora en RAD.</li>
+    <li class="frag">Ciclo: $M+A\cos\!\left(\frac{2\pi}{P}(t-\varphi)\right)$: mesor, amplitud, periodo, acrofase.</li>
+    <li class="frag">Elige el modelo por forma, mecanismo y extremos.</li>
+    <li class="frag">Arrhenius, logística, Kleiber, enfriamiento: funciones que ya conoces.</li>
+    <li class="frag">Bateman = absorción − eliminación; pico en $t_{max}$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> límites, continuidad y asíntotas. Se entrega <b>E1</b> del expediente.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+// --- utilidades de graficado (canvas)
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,56];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.iX=px=>o.x0+(px-m[0])/(W-m[0]-m[1])*(o.x1-o.x0);
+  P.iY=py=>o.y0+(H-m[3]-py)/(H-m[2]-m[3])*(o.y1-o.y0);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]-10);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);g.textAlign='left';
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.dot=(x,y,col,r=7,hollow)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);if(hollow){g.fillStyle=o.bg||C.bg;g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();}else{g.fillStyle=col;g.fill();}};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  P.ptxt=(s,px,py,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,px,py);g.textAlign='left';};
+  P.band=(x1,x2,y1,y2,col)=>{g.fillStyle=col;g.fillRect(P.X(x1),P.Y(y2),P.X(x2)-P.X(x1),P.Y(y1)-P.Y(y2));};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const DT=[[0,0],[0.5,1.79],[1,2.03],[2,1.84],[3,1.62],[4,1.39],[6,1.09],[8,0.86],[10,0.61],[12,0.46],[24,0.09]];
+const bat=(ka,ke,D=100,V=42)=>t=>t<0?0:D*ka/(V*(ka-ke))*(Math.exp(-ke*t)-Math.exp(-ka*t));
+
+// --- Gancho: ciclo + cafeína
+(function(){
+  const P=Plot($('cv-hook'),{x0:6,x1:30,y0:0,y1:2.4,dx:4,dy:0.5,xl:'hora',yl:'C (mg/L)'});
+  P.clear();P.axes();
+  const T=t=>36.8+0.4*Math.cos(2*Math.PI/24*(t-17));
+  P.fn(t=>(T(t)-36.3)*2.2,C.vio,3);P.fn(t=>bat(3,Math.LN2/5)(t-8),C.acc,4);P.fn(t=>bat(3,Math.LN2/5)(t-20),C.dep,4);
+  P.txt('ciclo (escala relativa)',17.5,2.25,C.vio,18);P.txt('café 8:00',9.5,2.1,C.acc,18);P.txt('café 20:00',21.5,2.1,C.dep,18);
+})();
+
+// --- Círculo unitario
+(function(){
+  const cv=$('cv-uc'),g=cv.getContext('2d'),W=cv.width,H=cv.height,cx=210,cy=250,R=170,x0=440,sx=(W-x0-30)/(2*Math.PI);let play=null;
+  function draw(){
+    const th=$('uc-t').value/100;$('uc-tv').textContent=th.toFixed(2)+' rad';
+    g.fillStyle='#14161f';g.fillRect(0,0,W,H);
+    g.strokeStyle=C.grid;g.lineWidth=1;g.beginPath();g.moveTo(20,cy);g.lineTo(W-20,cy);g.moveTo(cx,cy-R-30);g.lineTo(cx,cy+R+30);g.stroke();
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+    g.strokeStyle=C.ok;g.lineWidth=6;g.beginPath();g.arc(cx,cy,R,0,-th,true);g.stroke();
+    const px=cx+R*Math.cos(th),py=cy-R*Math.sin(th);
+    g.strokeStyle=C.txt;g.lineWidth=2;g.beginPath();g.moveTo(cx,cy);g.lineTo(px,py);g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();g.moveTo(px,cy);g.lineTo(px,py);g.stroke();
+    g.strokeStyle=C.ind;g.beginPath();g.moveTo(cx,cy);g.lineTo(px,cy);g.stroke();
+    g.fillStyle=C.txt;g.beginPath();g.arc(px,py,9,0,7);g.fill();
+    g.strokeStyle=C.soft;g.lineWidth=1;g.beginPath();g.moveTo(x0,cy-R);g.lineTo(x0,cy+R);g.stroke();
+    g.font='18px Inter,sans-serif';g.fillStyle=C.soft;g.textAlign='center';
+    [[Math.PI/2,'π/2'],[Math.PI,'π'],[3*Math.PI/2,'3π/2'],[2*Math.PI,'2π']].forEach(([v,s])=>g.fillText(s,x0+v*sx,cy+26));
+    g.strokeStyle=C.dep+'55';g.lineWidth=2;g.beginPath();for(let i=0;i<=400;i++){const t=i/400*2*Math.PI;i?g.lineTo(x0+t*sx,cy-R*Math.sin(t)):g.moveTo(x0,cy);}g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();for(let i=0;i<=400;i++){const t=i/400*th;i?g.lineTo(x0+t*sx,cy-R*Math.sin(t)):g.moveTo(x0,cy);}g.stroke();
+    g.setLineDash([6,6]);g.strokeStyle=C.soft;g.lineWidth=1;g.beginPath();g.moveTo(px,py);g.lineTo(x0+th*sx,py);g.stroke();g.setLineDash([]);
+    g.fillStyle=C.dep;g.beginPath();g.arc(x0+th*sx,py,8,0,7);g.fill();
+    g.textAlign='left';g.font='22px Inter,sans-serif';g.fillStyle=C.ok;g.fillText('arco = θ',cx+R*0.55,cy-R-12);
+    $('uc-out').innerHTML='θ = '+(th*180/Math.PI).toFixed(0)+'°<br><span class="dep">sen θ = '+Math.sin(th).toFixed(3)+'</span><br><span class="ind">cos θ = '+Math.cos(th).toFixed(3)+'</span>';
+  }
+  $('uc-play').onclick=()=>{if(play){clearInterval(play);play=null;$('uc-play').textContent='Girar';return;}$('uc-play').textContent='Pausa';play=setInterval(()=>{let v=+$('uc-t').value+3;if(v>628)v=0;$('uc-t').value=v;draw();},30);};
+  on(['uc-t'],draw);
+})();
+
+// --- Circadiano
+(function(){
+  const P=Plot($('cv-ci'),{x0:0,x1:72,y0:35.4,y1:38.4,dx:6,dy:0.5,xl:'t (h)',yl:'T (°C)'});
+  function draw(){
+    const M=$('ci-m').value/10,A=$('ci-a').value/10,Pe=+$('ci-p').value,f=+$('ci-f').value,t=$('ci-t').value*0.75;
+    $('ci-mv').textContent=M.toFixed(1)+' °C';$('ci-av').textContent=A.toFixed(1)+' °C';$('ci-pv').textContent=Pe+' h';$('ci-fv').textContent=f+':00';
+    const hh=Math.floor(t%24),mm=Math.round((t%1)*60);$('ci-tv').textContent='día '+(Math.floor(t/24)+1)+' · '+hh+':'+String(mm).padStart(2,'0');
+    const T=x=>M+A*Math.cos(2*Math.PI/Pe*(x-f));
+    P.clear();P.axes();P.seg(0,M,72,M,C.vio,2,[8,6]);P.seg(0,M+A,72,M+A,C.dep+'88',1,[4,6]);P.seg(0,M-A,72,M-A,C.dep+'88',1,[4,6]);
+    for(let k=0;f+k*Pe<=72;k++){P.seg(f+k*Pe,35.4,f+k*Pe,M+A,C.ok,2,[4,6]);}
+    P.fn(T,C.acc,4);P.dot(t,T(t),C.txt,9);
+    $('ci-out').innerHTML='T = <b class="dep">'+T(t).toFixed(2)+' °C</b><br>máx '+(M+A).toFixed(1)+' · mín '+(M-A).toFixed(1);
+  }
+  on(['ci-m','ci-a','ci-p','ci-f','ci-t'],draw);
+})();
+
+// --- Leer sinusoide
+(function(){
+  const P=Plot($('cv-rd'),{x0:0,x1:30,y0:0,y1:8,dx:3,dy:1,xl:'t (h)',yl:'y'});
+  P.clear();P.axes();P.fn(t=>5+2*Math.cos(2*Math.PI/12*(t-3)),C.ok,4);
+})();
+
+// --- Logística
+(function(){
+  const P=Plot($('cv-logi'),{x0:0,x1:14,y0:0,y1:1100,dx:2,dy:200,xl:'t (h)',yl:'N'});
+  const N=t=>1000/(1+99*Math.exp(-0.8*t));
+  P.clear();P.axes();P.seg(0,1000,14,1000,C.acc,2,[8,6]);P.fn(t=>10*Math.exp(0.8*t),C.soft,2,0,6);P.fn(N,C.vio,4);
+  P.dot(5.74,500,C.dep,8);P.txt('K = 1000',9.5,1040,C.acc,20);P.txt('exponencial',4.4,900,C.soft,18);P.txt('K/2',6.1,470,C.dep,20);
+})();
+
+// --- Quiz de modelos
+(function(){
+  const M=[
+    ['Lineal','Absorbancia contra concentración',(x,r)=>0.05+r*0.08*x,[0,10,0,1]],
+    ['Exponencial (crece)','Cultivo en las primeras horas',(x,r)=>0.02*Math.exp((0.35+0.1*r)*x),[0,10,0,1.4]],
+    ['Exponencial (decae)','Actividad de un radiofármaco',(x,r)=>Math.exp(-(0.25+0.1*r)*x),[0,10,0,1.1]],
+    ['Saturación (MM)','Velocidad contra sustrato',(x,r)=>x/(1+r+x),[0,10,0,1]],
+    ['Logística','Levaduras en un matraz cerrado',(x,r)=>1/(1+60*Math.exp(-(0.9+0.3*r)*x)),[0,10,0,1.1]],
+    ['Sinusoidal','Temperatura a lo largo de 3 días',(x,r)=>0.5+0.35*Math.cos(2*Math.PI/(3.2+r)*(x-1)),[0,10,0,1]],
+    ['Cuadrática','Velocidad de una enzima contra temperatura',(x,r)=>Math.max(0,1-0.06*(x-5-r)**2),[0,10,0,1.1]],
+    ['Bateman','Fármaco por vía oral',(x,r)=>3*(Math.exp(-0.3*x)-Math.exp(-(2+r)*x)),[0,10,0,1.4]]];
+  const P=Plot($('cv-qz'),{x0:0,x1:10,y0:0,y1:1,dx:1,dy:0.2,xl:'x',yl:'y'});let cur=0,r=0,done=false,sc=0,n=0,order=[];
+  M.forEach((m,k)=>{const b=document.createElement('button');b.textContent=m[0];b.onclick=()=>pick(k,b);$('qz-b').appendChild(b);});
+  function nueva(){if(!order.length)order=[...M.keys()].sort(()=>Math.random()-0.5);cur=order.pop();r=Math.random();done=false;$('qz-msg').textContent='';$('qz-ctx').innerHTML='Contexto: <b>'+M[cur][1]+'</b>';[...$('qz-b').children].forEach(b=>b.className='');draw();}
+  function draw(){const m=M[cur];P.o.x0=m[3][0];P.o.x1=m[3][1];P.o.y0=m[3][2];P.o.y1=m[3][3];P.o.dy=m[3][3]>1.2?0.2:0.2;P.clear();P.axes();P.fn(x=>m[2](x,r),C.ok,5);}
+  function pick(k,b){if(done)return;done=true;n++;if(k===cur){sc++;b.className='sel';$('qz-msg').innerHTML='<b class="ok">¡Correcto!</b>';}else{b.style.borderColor=C.acc;$('qz-b').children[cur].className='sel';$('qz-msg').innerHTML='<b class="acc">Era: '+M[cur][0]+'</b>';}$('qz-sc').textContent=sc;$('qz-n').textContent=n;}
+  $('qz-new').onclick=nueva;cur=0;r=0.5;$('qz-ctx').innerHTML='Contexto: <b>'+M[0][1]+'</b>';order=[...M.keys()].slice(1).sort(()=>Math.random()-0.5);draw();
+})();
+
+// --- Bateman
+(function(){
+  const P=Plot($('cv-bat'),{x0:0,x1:25,y0:0,y1:4.5,dx:2,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});let comp=true;
+  $('bt-c').onclick=()=>{comp=!comp;$('bt-c').classList.toggle('sel',comp);draw();};
+  const KA=[0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1,1.1,1.2,1.4,1.6,1.8,2,2.2,2.5,2.8,3,3.5,4,4.5,5,5.5,6];
+  function draw(){
+    const ka=$('bt-a').value/10,ke=$('bt-e').value/100,D=+$('bt-d').value;
+    $('bt-av').textContent=ka.toFixed(1)+' h⁻¹';$('bt-ev').textContent=ke.toFixed(2)+' h⁻¹';$('bt-dv').textContent=D+' mg';
+    P.clear();P.axes();
+    if(Math.abs(ka-ke)<1e-6){$('bt-out').innerHTML='<b class="acc">kₐ = kₑ: la fórmula divide entre 0</b>';return;}
+    const A=D*ka/(42*(ka-ke)),f=bat(ka,ke,D);
+    if(comp){P.fn(t=>A*Math.exp(-ke*t),C.acc+'aa',2);P.fn(t=>A*Math.exp(-ka*t),C.ind+'aa',2);}
+    P.fn(f,C.ok,5);DT.forEach(([t,c])=>P.dot(t,c,C.dep,6));
+    const tm=Math.log(ka/ke)/(ka-ke),cm=f(tm);P.seg(tm,0,tm,cm,C.vio,2,[6,6]);P.dot(tm,cm,C.vio,9);
+    let sse=0;DT.forEach(([t,c])=>sse+=(f(t)-c)**2);
+    $('bt-out').innerHTML='t<sub>max</sub> = <b class="vio">'+tm.toFixed(2)+' h</b><br>C<sub>max</sub> = <b class="vio">'+cm.toFixed(2)+' mg/L</b><br>t½ = '+(Math.LN2/ke).toFixed(1)+' h<br>Σ(error)² = <b class="dep">'+sse.toFixed(3)+'</b>'+(comp?'<br><span class="acc">—</span> sale · <span class="ind">—</span> entra':'');
+  }
+  on(['bt-a','bt-e','bt-d'],draw);
+})();
+</script>
+</body>
+</html>

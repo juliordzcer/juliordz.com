@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CYD · Semana 10 · Cinemática</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.sm li,.sm p{font-size:26px}
+.steps p{font-size:28px}
+select.sel{font:inherit;font-size:22px;background:#14161f;color:#e9ebf2;border:2px solid #2a2e3d;border-radius:10px;padding:6px 10px;flex:1}
+table.tc td,table.tc th{padding:8px 12px;font-size:23px}
+</style>
+</head>
+<body data-chip="Cinética y dinámica · Semana 10">
+<div id="stage">
+
+<!-- tiempo: 7 min · apertura y repaso -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 10 · Puente: cinemática</div>
+  <h1>Medir el movimiento:<br>de la marcha a la <span class="acc">caída</span></h1>
+  <div class="line"></div>
+  <h3>Posición, velocidad y aceleración · MRU y MRUA · Gráficas · Proyectiles · Movimiento relativo</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul class="sm"><li>$x$, $v$ y $a$ en una dimensión</li><li>MRU y MRUA; caída libre</li><li>Gráficas $x$–$t$ y $v$–$t$</li><li>Proyectiles</li><li>Movimiento relativo</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul class="sm"><li><b>P5</b> MRU (40 min)</li><li><b>P6</b> MRUA (80 min)</li><li>Mismo riel de aire y fotoceldas</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo C09</span>
+      <ul class="sm"><li>Cinemática: marcha y caída</li><li>Gráficas y proyectiles</li><li>Exposición por equipos</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 9 y por qué cambiamos de tema <span class="soft" style="font-size:30px">· 3 min</span></h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:29px;line-height:1.8;padding-left:40px">
+        <li>¿Por qué una regla de canto se dobla menos? <span class="reveal" data-a="Su I es (b/h)² veces mayor: el área está lejos del eje">ver</span></li>
+        <li>$I$ de un rectángulo respecto a su base. <span class="reveal" data-a="bh³/3">ver</span></li>
+      </ol>
+    </div>
+    <div class="col card ind" style="flex:.9;justify-content:center">
+      <p style="font-size:26px">Hasta aquí, todo estaba <b>quieto</b> ($\sum F=0$).</p>
+      <p class="frag" style="font-size:26px">Desde hoy, las cosas se mueven. Primero describimos <b>cómo</b> (cinemática); la semana 11, <b>por qué</b> ($\sum F=ma$).</p>
+      <p class="frag soft" style="font-size:22px">El temario no trae cinemática, pero P5–P8 y toda la dinámica la necesitan.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · gancho -->
+<section class="slide">
+  <div class="kicker">Caso biomédico · la caída</div>
+  <h2>Un adulto mayor tropieza: ¿cuánto tiempo tiene?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Su centro de gravedad está a ≈ 1 m del piso.</li>
+        <li class="frag">En caída libre llega al suelo en <span class="dep">0.45 s</span>.</li>
+        <li class="frag">El tiempo de reacción de un adulto mayor: 0.3–0.5 s.</li>
+        <li class="frag">Llega a <span class="acc">4.4 m/s</span> (16 km/h): por eso se fractura la cadera.</li></ul>
+    </div>
+    <div class="col card" style="flex:.8;align-items:center;justify-content:center">
+      <svg viewBox="0 0 440 380" width="440" height="380">
+        <line x1="40" y1="340" x2="400" y2="340" stroke="#9aa0b4" stroke-width="4"/>
+        <circle cx="160" cy="60" r="12" fill="#FFD166"/>
+        <g fill="#FFD166" opacity=".55"><circle cx="160" cy="80" r="7"/><circle cx="160" cy="118" r="7"/><circle cx="160" cy="175" r="7"/><circle cx="160" cy="250" r="7"/><circle cx="160" cy="338" r="7"/></g>
+        <line x1="240" y1="60" x2="240" y2="340" stroke="#9aa0b4" stroke-width="2"/><text x="250" y="200" fill="#9aa0b4" font-size="22">1 m</text>
+        <text x="40" y="30" fill="#FFD166" font-size="20">CG, una foto cada 0.1 s</text>
+        <text x="270" y="300" fill="#EF476F" font-size="22">4.4 m/s</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min · conceptos 1D -->
+<section class="slide">
+  <div class="kicker">Cinemática 1D · conceptos</div>
+  <h2>Tres preguntas: dónde, qué tan rápido, cómo cambia</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Posición $x$</h3><p style="font-size:25px">Dónde está, respecto a un origen y con signo.</p><p class="frag" style="font-size:25px">Desplazamiento $\Delta x=x_f-x_i$ ≠ distancia recorrida.</p></div>
+    <div class="col card ok"><h3>Velocidad $v$</h3><p style="font-size:25px">Media: $\bar v=\dfrac{\Delta x}{\Delta t}$</p><p class="frag" style="font-size:25px">Instantánea: $v=\dfrac{dx}{dt}$, pendiente de $x$–$t$.</p></div>
+    <div class="col card dep"><h3>Aceleración $a$</h3><p style="font-size:25px">Media: $\bar a=\dfrac{\Delta v}{\Delta t}$</p><p class="frag" style="font-size:25px">Instantánea: $a=\dfrac{dv}{dt}$, pendiente de $v$–$t$.</p></div>
+  </div>
+  <p class="frag">Rapidez = tamaño de la velocidad, sin signo. El velocímetro mide rapidez.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · desplazamiento contra distancia</div>
+  <h2>Ida y vuelta por el pasillo del hospital</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>Una enfermera camina 30 m al este en 25 s y regresa 10 m en 10 s.</p>
+      <p class="frag">1. Distancia: $30+10=40$ m; desplazamiento: $+20$ m</p>
+      <p class="frag">2. Rapidez media: $40/35=$ <b class="dep">1.14 m/s</b></p>
+      <p class="frag">3. Velocidad media: $+20/35=$ <b class="dep">+0.57 m/s</b> (al este)</p>
+      <p class="frag soft" style="font-size:24px">Si vuelve al punto de partida, su velocidad media es cero.</p>
+    </div>
+    <div class="col card" style="flex:.7;align-items:center;justify-content:center">
+      <svg viewBox="0 0 420 200" width="420" height="200">
+        <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#4CC9F0"/></marker>
+          <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#EF476F"/></marker></defs>
+        <line x1="30" y1="150" x2="400" y2="150" stroke="#9aa0b4" stroke-width="2"/>
+        <line x1="40" y1="70" x2="370" y2="70" stroke="#4CC9F0" stroke-width="4" marker-end="url(#m1)"/>
+        <line x1="370" y1="105" x2="260" y2="105" stroke="#EF476F" stroke-width="4" marker-end="url(#m2)"/>
+        <text x="180" y="60" fill="#4CC9F0" font-size="20">30 m</text><text x="290" y="95" fill="#EF476F" font-size="20">10 m</text>
+        <text x="30" y="180" fill="#9aa0b4" font-size="18">0</text><text x="250" y="180" fill="#FFD166" font-size="18">x = 20 m</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · MRU -->
+<section class="slide">
+  <div class="kicker">MRU · movimiento rectilíneo uniforme</div>
+  <h2>Velocidad constante: la posición crece en línea recta</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$x=x_0+v\,t$$</p>
+      <ul class="sm"><li class="frag">$x$–$t$: recta de pendiente $v$.</li>
+        <li class="frag">$v$–$t$: horizontal; el área bajo ella es $\Delta x$.</li>
+        <li class="frag">$a=0$: nada empuja ni frena (en el riel de aire, casi).</li></ul>
+    </div>
+    <div class="col card dep steps" style="flex:.9">
+      <h3>Ejemplo · el semáforo peatonal</h3>
+      <p style="font-size:25px">Un adulto mayor camina a 1.0 m/s; uno joven, a 1.3 m/s. El cruce mide 12 m.</p>
+      <p class="frag">Joven: $t=12/1.3=$ <b class="dep">9.2 s</b></p>
+      <p class="frag">Mayor: $t=12/1.0=$ <b class="acc">12 s</b></p>
+      <p class="frag soft" style="font-size:22px">Muchos semáforos dan 10 s: no le alcanza.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · MRUA y caída libre -->
+<section class="slide">
+  <div class="kicker">MRUA · aceleración constante</div>
+  <h2>Tres ecuaciones para aceleración constante</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:34px">$$v=v_0+a\,t$$</p>
+      <p style="font-size:34px">$$x=x_0+v_0t+\tfrac12at^2$$</p>
+      <p style="font-size:34px">$$v^2=v_0^2+2a\,(x-x_0)$$</p>
+    </div>
+    <div class="col card ind" style="flex:.8;justify-content:center">
+      <ul class="sm"><li>Elige la que <b>no</b> tiene la variable que no te dan ni te piden.</li>
+        <li class="frag">Signos: elige un sentido positivo y respétalo.</li>
+        <li class="frag">Frenar = $a$ con signo contrario a $v$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · MRUA</div>
+  <h2>La ambulancia que frena</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>Va a 72 km/h y frena con $a=-5$ m/s² hasta detenerse.</p>
+      <p class="frag">1. Convierte: $72/3.6=20$ m/s</p>
+      <p class="frag">2. Tiempo: $0=20-5t$ → $t=$ <b class="dep">4 s</b></p>
+      <p class="frag">3. Distancia: $0=20^2-2(5)\Delta x$ → $\Delta x=$ <b class="dep">40 m</b></p>
+      <p class="frag">4. Con 1 s de reacción a 20 m/s: <b class="acc">60 m</b> en total</p>
+    </div>
+    <div class="col card acc frag" style="flex:.6;justify-content:center">
+      <p style="font-size:26px">A doble velocidad, <b>cuádruple</b> distancia de frenado: $\Delta x=v_0^2/2|a|$.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Caída libre</div>
+  <h2>Caer es un MRUA con $a=-g=-9.81$ m/s²</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>El CG del ejemplo cae 1.0 m desde el reposo (eje $y$ hacia arriba).</p>
+      <p class="frag">1. $0=1.0-\tfrac12(9.81)t^2$ → $t=\sqrt{2/9.81}=$ <b class="dep">0.45 s</b></p>
+      <p class="frag">2. $v=-9.81(0.45)=$ <b class="dep">−4.43 m/s</b></p>
+      <p class="frag">3. Mismo resultado: $v=\sqrt{2gh}=4.43$ m/s</p>
+    </div>
+    <div class="col card ok frag" style="flex:.75;justify-content:center">
+      <ul class="sm"><li>Sin aire, todo cae igual: pluma y martillo.</li><li>La masa no aparece.</li><li>Con aire: velocidad terminal (paracaídas).</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 1D</div>
+  <h2>Problemas de MRU, MRUA y caída</h2>
+  <div class="row">
+    <div class="col card dep"><ul class="sm">
+      <li>Velocidad y rapidez media en recorridos de ida y vuelta.</li>
+      <li>Semáforo peatonal y marcha.</li>
+      <li>Frenado con tiempo de reacción.</li>
+      <li>Caída de la cama y de una escalera.</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3><p style="font-size:27px">¿Puede un cuerpo tener velocidad cero y aceleración distinta de cero? Da un ejemplo.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · gráficas -->
+<section class="slide" id="s-gr">
+  <h2>Muévelo: las tres gráficas de un mismo movimiento</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-gr" width="880" height="580"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px;padding:22px 24px">
+      <div class="ctrl">$x_0$ <input id="gr-x" type="range" min="-5" max="5" step="0.5" value="-4"><b id="gr-xv"></b></div>
+      <div class="ctrl">$v_0$ <input id="gr-v" type="range" min="-4" max="4" step="0.5" value="3"><b id="gr-vv"></b></div>
+      <div class="ctrl">$a$ <input id="gr-a" type="range" min="-2" max="2" step="0.25" value="-1"><b id="gr-av"></b></div>
+      <div class="ctrl">$t$ <input id="gr-t" type="range" min="0" max="6" step="0.1" value="2"><b id="gr-tv"></b></div>
+      <p style="font-size:22px" id="gr-o"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Gráficas · pendiente y área</div>
+  <h2>Pendiente de $v$–$t$ es $a$; el área bajo $v$–$t$ es $\Delta x$</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center;justify-content:center">
+      <svg viewBox="0 0 600 360" width="600" height="360">
+        <path d="M60 300 L180 140 L420 140 L420 300 Z" fill="#4CC9F033"/>
+        <polyline points="60,300 180,140 420,140" fill="none" stroke="#4CC9F0" stroke-width="4"/>
+        <line x1="60" y1="300" x2="560" y2="300" stroke="#9aa0b4" stroke-width="2"/><line x1="60" y1="320" x2="60" y2="40" stroke="#9aa0b4" stroke-width="2"/>
+        <text x="520" y="330" fill="#9aa0b4" font-size="20">t (s)</text><text x="70" y="50" fill="#9aa0b4" font-size="20">v (m/s)</text>
+        <text x="170" y="330" fill="#9aa0b4" font-size="18">2</text><text x="410" y="330" fill="#9aa0b4" font-size="18">5</text><text x="30" y="146" fill="#9aa0b4" font-size="18">8</text>
+        <text x="95" y="270" fill="#FFD166" font-size="20">8 m</text><text x="270" y="230" fill="#FFD166" font-size="20">24 m</text>
+      </svg>
+    </div>
+    <div class="col steps" style="flex:.8;justify-content:center">
+      <p>Un velocista arranca de 0 a 8 m/s en 2 s y sigue 3 s a 8 m/s.</p>
+      <p class="frag">$a=8/2=$ <b class="dep">4 m/s²</b> (pendiente)</p>
+      <p class="frag">Triángulo: $\tfrac12(2)(8)=8$ m</p>
+      <p class="frag">Rectángulo: $3(8)=24$ m → <b class="dep">32 m</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · proyectiles -->
+<section class="slide">
+  <div class="kicker">Cinemática 2D · proyectiles</div>
+  <h2>Dos movimientos independientes al mismo tiempo</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Horizontal: MRU</h3>
+      <p style="font-size:27px">$v_x=v_0\cos\theta$ (constante)</p><p style="font-size:27px">$x=v_0\cos\theta\;t$</p></div>
+    <div class="col card dep"><h3>Vertical: caída libre</h3>
+      <p style="font-size:27px">$v_y=v_0\sin\theta-g\,t$</p><p style="font-size:27px">$y=y_0+v_0\sin\theta\;t-\tfrac12gt^2$</p></div>
+  </div>
+  <ul class="sm"><li class="frag">El <b>tiempo</b> es lo único que comparten: casi siempre se despeja primero.</li>
+    <li class="frag">Desde el mismo nivel: alcance $R=\dfrac{v_0^2\sin2\theta}{g}$, máximo a 45°.</li></ul>
+</section>
+
+<section class="slide" id="s-pr">
+  <h2>Muévelo: lanza y mira los vectores</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-pr" width="920" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px;padding:22px 24px">
+      <div class="ctrl">$v_0$ <input id="pr-v" type="range" min="2" max="15" step="0.5" value="9.5"><b id="pr-vv"></b></div>
+      <div class="ctrl">$\theta$ <input id="pr-a" type="range" min="0" max="85" value="20"><b id="pr-av"></b></div>
+      <div class="ctrl">$h_0$ <input id="pr-h" type="range" min="0" max="5" step="0.1" value="0"><b id="pr-hv"></b></div>
+      <div class="ctrl">$t$ <input id="pr-t" type="range" min="0" max="100" value="40"><b id="pr-tv"></b></div>
+      <p style="font-size:22px" id="pr-o"></p>
+      <p class="soft" style="font-size:19px"><span class="ind">→</span> $v_x$ constante · <span class="vio">↓</span> $v_y$ cambia</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · salto de longitud</div>
+  <h2>Un saltador despega a 9.5 m/s con 20°</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p class="frag">1. $v_x=9.5\cos20°=8.93$ m/s; $v_{0y}=9.5\sin20°=3.25$ m/s</p>
+      <p class="frag">2. Vuelo: $t=2v_{0y}/g=$ <b class="dep">0.66 s</b></p>
+      <p class="frag">3. Alcance: $8.93(0.66)=$ <b class="dep">5.91 m</b></p>
+      <p class="frag">4. Altura máxima del CG: $v_{0y}^2/2g=$ <b class="dep">0.54 m</b></p>
+      <p class="frag soft" style="font-size:24px">Los saltadores despegan a ≈ 20°, no a 45°: a más ángulo pierden velocidad de carrera.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · lanzamiento horizontal</div>
+  <h2>El balín de P7 sale horizontal de una mesa</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>Sale a 3.0 m/s desde 1.20 m de altura.</p>
+      <p class="frag">1. Vertical, desde el reposo: $1.2=\tfrac12(9.81)t^2$ → $t=$ <b class="dep">0.495 s</b></p>
+      <p class="frag">2. Horizontal: $x=3.0(0.495)=$ <b class="dep">1.48 m</b></p>
+      <p class="frag">3. Al llegar: $v_y=4.85$ m/s → $|v|=$ <b class="dep">5.70 m/s</b></p>
+    </div>
+    <div class="col card ind frag" style="flex:.6;justify-content:center">
+      <p style="font-size:26px">Midiendo $h$ y $x$ en el laboratorio, despejas la velocidad de salida: $v_0=x\sqrt{g/2h}$.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo · proyectiles</div>
+  <h2>Proyectiles que vas a resolver</h2>
+  <ul><li>Lanzamiento horizontal: tiempo, alcance y velocidad al llegar.</li>
+    <li>Lanzamiento oblicuo: altura máxima, tiempo y alcance.</li>
+    <li>Despejar $v_0$ a partir del alcance medido (prepara P7).</li>
+    <li>¿Por qué 45° da el mayor alcance solo si se sale y se llega al mismo nivel?</li></ul>
+</section>
+
+<!-- tiempo: 8 min · movimiento relativo -->
+<section class="slide">
+  <div class="kicker">Movimiento relativo</div>
+  <h2>La velocidad depende de quién mira</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\vec v_{A}=\vec v_{A/B}+\vec v_{B}$$</p>
+      <ul class="sm"><li class="frag">Pasillo móvil a 0.8 m/s; caminas a 1.2 m/s sobre él → <b class="dep">2.0 m/s</b> respecto al piso.</li>
+        <li class="frag">En contra: <b class="dep">0.4 m/s</b>.</li>
+        <li class="frag">Caminadora: vas a 1.5 m/s respecto a la banda, 0 respecto al gimnasio.</li></ul>
+    </div>
+    <div class="col card steps" style="flex:.9">
+      <h3>Nadador que cruza un río</h3>
+      <p style="font-size:25px">Nada a 1.5 m/s perpendicular a la orilla; corriente de 0.8 m/s; río de 30 m.</p>
+      <p class="frag">$|v|=\sqrt{1.5^2+0.8^2}=$ <b class="dep">1.70 m/s</b> a 28.1°</p>
+      <p class="frag">Cruza en $30/1.5=20$ s y baja $0.8(20)=$ <b class="dep">16 m</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · caso: la marcha y la caída -->
+<section class="slide">
+  <div class="kicker">Caso · la marcha</div>
+  <h2>Caminar es caer hacia adelante y atraparse</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="sm"><li>Velocidad normal de marcha: 1.2–1.4 m/s; un paso ≈ 0.7 m.</li>
+        <li class="frag">Cadencia = pasos por minuto: $v=\text{paso}\times\text{cadencia}/60$.</li>
+        <li class="frag">Velocidad de marcha &lt; 0.8 m/s en adultos mayores: riesgo de caídas.</li>
+        <li class="frag">Prueba clínica: caminar 10 m y tomar el tiempo de los 6 m centrales.</li></ul>
+    </div>
+    <div class="col card dep steps" style="flex:.85">
+      <h3>Prueba de 10 m</h3>
+      <p style="font-size:25px">Un paciente tarda 7.5 s en los 6 m centrales con 11 pasos.</p>
+      <p class="frag">$v=6/7.5=$ <b class="dep">0.80 m/s</b> (límite de riesgo)</p>
+      <p class="frag">Paso: $6/11=$ <b class="dep">0.55 m</b>; cadencia: $11/7.5\times60=$ <b class="dep">88</b> pasos/min</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Caso · protectores de cadera</div>
+  <h2>Lo que cuenta al caer: la velocidad y la distancia para frenar</h2>
+  <div class="row">
+    <div class="col steps" style="justify-content:center">
+      <p>La cadera llega al piso a 3.4 m/s (cae ≈ 0.6 m de lado).</p>
+      <p class="frag">Piso duro: frena en ≈ 1 cm → $a=\dfrac{v^2}{2d}=$ <b class="acc">578 m/s²</b> (59 g)</p>
+      <p class="frag">Protector de 2 cm de espuma (3 cm en total): <b class="ok">193 m/s²</b></p>
+      <p class="frag soft" style="font-size:24px">Triplicar la distancia de frenado divide la desaceleración entre tres. Fuerza: semana 15.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 14 min · tu turno y producto -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.65;padding-left:40px">
+    <li>Un auto a 90 km/h se distrae 3 s con el celular. ¿Cuánto avanza a ciegas? <span class="reveal" data-a="75 m">ver</span></li>
+    <li>Un paciente cae de una cama de 0.60 m. Tiempo y velocidad al llegar. <span class="reveal" data-a="0.35 s; 3.43 m/s">ver</span></li>
+    <li>Desde el reposo, $a=2$ m/s² durante 5 s. $v$ y $\Delta x$. <span class="reveal" data-a="10 m/s; 25 m">ver</span></li>
+    <li>Pelota lanzada horizontal a 4 m/s desde 1.0 m. ¿A qué distancia cae? <span class="reveal" data-a="1.81 m (t = 0.45 s)">ver</span></li>
+    <li>Caminas a 1.4 m/s contra un pasillo móvil de 0.8 m/s. ¿Rapidez respecto al piso? <span class="reveal" data-a="0.6 m/s">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Producto de la semana · exposición</div>
+  <h2>Exposición por equipos: el movimiento en salud</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Temas (uno por equipo)</h3><ul class="sm">
+      <li>Velocidad de marcha como «signo vital»</li><li>Caídas y fractura de cadera</li><li>Tiempo de reacción y manejo</li><li>Salto vertical: medir la altura con el tiempo de vuelo</li><li>Camilla en ambulancia que frena</li></ul></div>
+    <div class="col card dep"><h3>Cada exposición (5 min)</h3><ul class="sm">
+      <li>Una gráfica $x$–$t$ o $v$–$t$</li><li>Un cálculo con las ecuaciones de hoy</li><li>Un dato real con su fuente</li></ul></div>
+  </div>
+</section>
+
+<!-- laboratorio (bloque aparte, 2 h de laboratorio) · P5 + P6 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P5 MRU + P6 MRUA · 2 h</div>
+  <h2>P5 y P6 en el mismo riel de aire</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivos</h3>
+      <p style="font-size:24px"><b>P5:</b> obtener la velocidad de un carro con gráficas $x$–$t$ experimentales.</p>
+      <p style="font-size:24px"><b>P6:</b> obtener la aceleración en el riel inclinado con $x$–$t$ y $v$–$t$.</p></div>
+    <div class="col card"><h3>Material</h3>
+      <p style="font-size:23px">Riel de aire con compresor, 2 carros, 2 amortiguadores, par de fotoceldas con cronómetro, 2 soportes universales, cuerda, flexómetro, bloque de 5 cm para inclinar.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · fotoceldas</div>
+  <h2>El cronómetro arranca en una fotocelda y se detiene en la otra</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center;justify-content:center">
+      <svg viewBox="0 0 640 330" width="640" height="330">
+        <rect x="30" y="230" width="580" height="18" fill="#9aa0b4"/>
+        <g stroke="#EF476F" stroke-width="5" fill="none"><path d="M170 230 V120 H230 V230"/><path d="M430 230 V120 H490 V230"/></g>
+        <line x1="170" y1="180" x2="230" y2="180" stroke="#EF476F" stroke-dasharray="5 5" stroke-width="2"/><line x1="430" y1="180" x2="490" y2="180" stroke="#EF476F" stroke-dasharray="5 5" stroke-width="2"/>
+        <rect x="70" y="190" width="70" height="40" fill="#FFD166"/><rect x="100" y="165" width="8" height="25" fill="#e9ebf2"/>
+        <text x="104" y="155" fill="#e9ebf2" font-size="16" text-anchor="middle">bandera</text>
+        <line x1="200" y1="290" x2="460" y2="290" stroke="#06D6A0" stroke-width="2"/><text x="330" y="315" fill="#06D6A0" font-size="20" text-anchor="middle">Δx</text>
+        <rect x="270" y="40" width="120" height="50" rx="8" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="330" y="74" fill="#4CC9F0" font-size="24" text-anchor="middle">1.143 s</text>
+        <path d="M200 120 V65 H270 M390 65 H460 V120" stroke="#4CC9F0" stroke-width="2" fill="none"/>
+      </svg>
+    </div>
+    <div class="col" style="flex:.8">
+      <ul class="sm"><li>Modo <b>entre compuertas</b>: mide $\Delta t$ de A a B.</li>
+        <li class="frag">La bandera del carro corta el haz: siempre el <b>mismo borde</b>.</li>
+        <li class="frag">Resolución: 1 ms; lo que más varía es cómo sueltas el carro.</li>
+        <li class="frag">Sin aire, el carro raya el riel: compresor <b>antes</b> de mover el carro.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s-lab">
+  <div class="kicker">Simulación previa · riel con fotoceldas</div>
+  <h2>Mide como en el laboratorio: elige $\Delta x$ y pulsa «Medir»</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-lab" width="820" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px;padding:20px 22px">
+      <div class="ctrl"><select id="lb-k" class="sel"><option value="u">P5 · riel horizontal</option><option value="a">P6 · riel inclinado</option></select></div>
+      <div class="ctrl">$\Delta x$ <input id="lb-x" type="range" min="20" max="100" step="20" value="40"><b id="lb-xv"></b></div>
+      <div style="display:flex;gap:12px"><button class="btn" id="lb-m">Medir</button><button class="btn" id="lb-c" style="border-color:var(--acc)">Borrar</button></div>
+      <table class="tc" id="lb-t" style="font-size:19px"></table>
+      <p style="font-size:22px" id="lb-r"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P5 · procedimiento y resultados esperados (40 min)</div>
+  <h2>Riel horizontal: la gráfica $x$–$t$ debe ser una recta</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.45;padding-left:34px">
+        <li><b>Nivelar (8 min)</b>: con aire, el carro quieto no debe moverse.</li>
+        <li><b>Montaje (5 min)</b>: fotocelda A fija; B a 20 cm.</li>
+        <li><b>Medición (17 min)</b>: empujón suave e igual; 5 tiempos por distancia (20, 40, 60, 80 cm).</li>
+        <li><b>Análisis (10 min)</b>: promedio, gráfica, pendiente en m/s y km/h.</li></ol>
+    </div>
+    <div class="col" style="flex:.8">
+      <table class="tc"><tr><th>$\Delta x$ (m)</th><th>$t$ esperado (s)</th></tr>
+        <tr><td>0.20</td><td>0.571</td></tr><tr><td>0.40</td><td>1.143</td></tr><tr><td>0.60</td><td>1.714</td></tr><tr><td>0.80</td><td>2.286</td></tr></table>
+      <p class="soft" style="font-size:21px">Ejemplo con $v=0.35$ m/s = 1.26 km/h. Tu $v$ depende del empujón.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P6 · corrección del manual</div>
+  <h2>Suelta el carro desde el reposo en la primera fotocelda</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="sm"><li>El manual usa $x=v_0t+\tfrac12at^2$ con un solo $\Delta t$.</li>
+        <li class="frag">Si supones $v_0=0$ pero el carro ya venía andando, <span class="acc">$a$ sale mal</span>.</li>
+        <li class="frag">Solución: el carro parte del reposo <b>justo</b> en A (topa con un dedo y se suelta).</li>
+        <li class="frag">Así: $a=2\Delta x/t^2$ y $v_f=2\Delta x/t$.</li></ul>
+    </div>
+    <div class="col card acc frag steps" style="flex:.85;justify-content:center">
+      <h3>¿Cuánto error?</h3>
+      <p style="font-size:24px">Soltado 10 cm antes de A, con $a=0.245$ m/s² y $\Delta x=60$ cm:</p>
+      <p style="font-size:24px">llega a A con 0.22 m/s; $t=1.49$ s</p>
+      <p style="font-size:24px">Con $v_0=0$: $a=0.54$ m/s², <b class="acc">121 % de error</b></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P6 · procedimiento y resultados esperados (80 min)</div>
+  <h2>Riel inclinado: $x$–$t$ parabólica, $v$–$t$ recta</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:23px;line-height:1.4;padding-left:34px">
+        <li><b>Inclinar (10 min)</b>: bloque de 5 cm bajo un apoyo; mide la distancia entre apoyos (2.00 m).</li>
+        <li><b>Medición (40 min)</b>: desde el reposo en A; 5 tiempos para 20, 40, 60, 80 y 100 cm.</li>
+        <li><b>Análisis (20 min)</b>: $a$ y $v_f$ por distancia; gráficas $x$–$t$, $x$–$t^2$ y $v$–$t$.</li>
+        <li><b>Debriefing (10 min)</b>: compara $a$ con $g\sin\theta$.</li></ol>
+    </div>
+    <div class="col" style="flex:.9">
+      <table class="tc"><tr><th>$\Delta x$ (m)</th><th>$t$ (s)</th><th>$v_f$ (m/s)</th></tr>
+        <tr><td>0.20</td><td>1.277</td><td>0.313</td></tr><tr><td>0.40</td><td>1.806</td><td>0.443</td></tr><tr><td>0.60</td><td>2.212</td><td>0.542</td></tr><tr><td>0.80</td><td>2.554</td><td>0.626</td></tr><tr><td>1.00</td><td>2.856</td><td>0.700</td></tr></table>
+      <p class="soft" style="font-size:20px">$a=g\sin\theta=9.81(0.05/2.00)=0.245$ m/s². En $x$–$t^2$, pendiente $=a/2$.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Laboratorio · antes de entregar</div>
+  <h2>Errores comunes, seguridad, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores y seguridad</h3><ul class="sm">
+      <li>Mover el carro sin aire: raya el riel.</li><li>Riel mal nivelado en P5: la recta se curva.</li><li>Soltar antes de A en P6 (ver corrección).</li><li>Compresor: cable lejos del agua; apágalo al terminar.</li></ul></div>
+    <div class="col card ind"><h3>Simulación y análisis</h3><ul class="sm">
+      <li>Simulación previa: llena la tabla antes de llegar.</li><li>Hoja de cálculo: pendiente con línea de tendencia.</li><li>Predicción, medición y diferencia %.</li></ul></div>
+    <div class="col card dep"><h3>Reto y entregable</h3><ul class="sm">
+      <li>Reto: predice $t$ para 1.20 m y compruébalo.</li>
+      <li>Entrega: tablas, 4 gráficas, $v$ en m/s y km/h, $a$ medida contra $g\sin\theta$.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$v$ = pendiente de $x$–$t$; $a$ = pendiente de $v$–$t$; área bajo $v$–$t$ = $\Delta x$.</li>
+    <li class="frag">MRUA: $v=v_0+at$, $x=x_0+v_0t+\frac12at^2$, $v^2=v_0^2+2a\Delta x$.</li>
+    <li class="frag">Proyectil: MRU en $x$ + caída libre en $y$; el tiempo es el puente.</li>
+    <li class="frag">Velocidad relativa: $\vec v_A=\vec v_{A/B}+\vec v_B$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:16px"><p><b>Próxima semana:</b> ¿por qué se acelera algo? $\sum F=ma$ y el centro de masa. Lab: P7 Movimiento en el plano y arranque de P8 Proyectiles.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);const D=Math.PI/180,G=9.81;
+function arrow(g,x1,y1,x2,y2,col,w){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w||4;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<4)return;const h=Math.min(16,L*.4);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));g.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));g.fill();}
+
+// --- Tres gráficas
+(function(){
+  const cv=$('cv-gr'),g=cv.getContext('2d'),W=cv.width,H=cv.height,T=6;
+  function plot(y0,h,f,lo,hi,col,lab,t,fill){
+    const x0=90,w=W-130,X=t=>x0+w*t/T,Y=v=>y0+h-(v-lo)/(hi-lo)*h;
+    g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(x0,y0,w,h);
+    if(lo<0&&hi>0){g.strokeStyle=C.soft;g.beginPath();g.moveTo(x0,Y(0));g.lineTo(x0+w,Y(0));g.stroke();}
+    if(fill){g.fillStyle=col+'33';g.beginPath();g.moveTo(X(0),Y(0));for(let p=0;p<=100;p++){const s=t*p/100;g.lineTo(X(s),Y(Math.max(lo,Math.min(hi,f(s)))));}g.lineTo(X(t),Y(0));g.fill();}
+    g.strokeStyle=col;g.lineWidth=3;g.beginPath();for(let p=0;p<=200;p++){const s=T*p/200,v=Math.max(lo,Math.min(hi,f(s)));p?g.lineTo(X(s),Y(v)):g.moveTo(X(s),Y(v));}g.stroke();
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(t),Y(Math.max(lo,Math.min(hi,f(t)))),7,0,7);g.fill();
+    g.fillStyle=col;g.font='20px Inter,sans-serif';g.fillText(lab,20,y0+h/2+6);
+  }
+  function draw(){
+    const x0=+$('gr-x').value,v0=+$('gr-v').value,a=+$('gr-a').value,t=+$('gr-t').value;
+    $('gr-xv').textContent=x0+' m';$('gr-vv').textContent=v0+' m/s';$('gr-av').textContent=a+' m/s²';$('gr-tv').textContent=t.toFixed(1)+' s';
+    const X=s=>x0+v0*s+a*s*s/2,V=s=>v0+a*s;
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    // pista
+    const px=x=>90+(W-130)*(x+12)/24;g.strokeStyle=C.soft;g.lineWidth=3;g.beginPath();g.moveTo(90,40);g.lineTo(W-40,40);g.stroke();
+    for(let k=-12;k<=12;k+=4){g.fillStyle=C.soft;g.font='15px Inter,sans-serif';g.fillText(k,px(k)-6,64);}
+    const xt=Math.max(-12,Math.min(12,X(t)));g.fillStyle=C.dep;g.fillRect(px(xt)-14,26,28,28);
+    if(Math.abs(V(t))>0.05)arrow(g,px(xt),20,px(xt)+V(t)*14,20,C.ok,3);
+    plot(85,145,X,-12,12,C.dep,'x',t,false);plot(250,145,V,-8,8,C.ok,'v',t,true);plot(415,135,()=>a,-2.5,2.5,C.vio,'a',t,false);
+    g.fillStyle=C.soft;g.font='17px Inter,sans-serif';g.fillText('t (s) →',W-110,H-12);
+    $('gr-o').innerHTML=`x = <b class="dep">${X(t).toFixed(2)} m</b> · v = <b class="ok">${V(t).toFixed(2)} m/s</b><br>Δx (área verde) = ${(X(t)-x0).toFixed(2)} m`;
+  }
+  ['gr-x','gr-v','gr-a','gr-t'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Proyectil
+(function(){
+  const cv=$('cv-pr'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function draw(){
+    const v=+$('pr-v').value,th=+$('pr-a').value*D,h=+$('pr-h').value,f=+$('pr-t').value/100;
+    const vx=v*Math.cos(th),vy=v*Math.sin(th),tf=(vy+Math.sqrt(vy*vy+2*G*h))/G,R=vx*tf,ym=h+vy*vy/(2*G),t=f*tf;
+    $('pr-vv').textContent=v+' m/s';$('pr-av').textContent=(th/D).toFixed(0)+'°';$('pr-hv').textContent=h.toFixed(1)+' m';$('pr-tv').textContent=t.toFixed(2)+' s';
+    const sx=Math.max(6,R*1.15),sy=Math.max(3,ym*1.3),s=Math.min((W-120)/sx,(H-110)/sy),X=x=>60+x*s,Y=y=>H-50-y*s;
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);g.fillStyle=C.line;g.fillRect(0,Y(0),W,50);
+    if(h>0){g.fillStyle=C.soft;g.fillRect(X(0)-40,Y(h),40,h*s);}
+    const st=[0.5,1,2,5,10].find(q=>sx/q<=8);for(let k=0;k<=sx;k+=st){g.fillStyle=C.soft;g.font='15px Inter,sans-serif';g.fillText(k+' m',X(k)-8,Y(0)+24);}
+    g.strokeStyle=C.dep;g.lineWidth=3;g.setLineDash([6,6]);g.beginPath();for(let p=0;p<=100;p++){const q=tf*p/100,x=vx*q,y=h+vy*q-G*q*q/2;p?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();g.setLineDash([]);
+    for(let k=1;k<10;k++){const q=tf*k/10;g.fillStyle=C.soft;g.beginPath();g.arc(X(vx*q),Y(h+vy*q-G*q*q/2),3,0,7);g.fill();}
+    const x=vx*t,y=h+vy*t-G*t*t/2,vyt=vy-G*t,k=Math.max(7,s*0.12);
+    arrow(g,X(x),Y(y),X(x)+vx*k,Y(y),C.ind,4);arrow(g,X(x),Y(y),X(x),Y(y)-vyt*k,C.vio,4);arrow(g,X(x),Y(y),X(x)+vx*k,Y(y)-vyt*k,C.ok,3);
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(x),Y(y),9,0,7);g.fill();
+    $('pr-o').innerHTML=`Vuelo <b class="dep">${tf.toFixed(2)} s</b> · alcance <b class="dep">${R.toFixed(2)} m</b><br>Altura máx. <b class="dep">${ym.toFixed(2)} m</b> · v<sub>x</sub> = ${vx.toFixed(2)} · v<sub>y</sub> = ${vyt.toFixed(2)} m/s`;
+  }
+  ['pr-v','pr-a','pr-h','pr-t'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Riel con fotoceldas: simulación de P5 y P6
+(function(){
+  const cv=$('cv-lab'),g=cv.getContext('2d'),W=cv.width,H=cv.height;const data={u:{},a:{}};let last=null;
+  const A=G*0.05/2,V=0.35;
+  const tTrue=(k,dx)=>k==='u'?dx/V:Math.sqrt(2*dx/A);
+  const rnd=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return (s-3)/Math.sqrt(0.5);};
+  function draw(){
+    const k=$('lb-k').value,dx=+$('lb-x').value/100;$('lb-xv').textContent=(dx*100)+' cm';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    // riel
+    const rx=40,rw=W-80,ang=k==='a'?-0.04:0;g.save();g.translate(0,110);g.rotate(-ang);g.fillStyle=C.soft;g.fillRect(rx,40,rw,14);
+    const gx=d=>rx+60+d*(rw-120)/1.0;[0,dx].forEach((d,i)=>{g.strokeStyle=C.acc;g.lineWidth=4;g.beginPath();g.moveTo(gx(d)-14,40);g.lineTo(gx(d)-14,-40);g.lineTo(gx(d)+14,-40);g.lineTo(gx(d)+14,40);g.stroke();g.fillStyle=C.soft;g.font='16px Inter,sans-serif';g.fillText(i?'B':'A',gx(d)-5,-48);});
+    g.fillStyle=C.dep;g.fillRect(gx(0)-60,14,46,26);g.restore();
+    // gráfica x–t
+    const x0=90,y0=200,w=W-140,h=H-260,TM=k==='u'?2.6:3.0,Xp=t=>x0+w*t/TM,Yp=x=>y0+h-x/1.05*h;
+    g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(x0,y0,w,h);
+    for(let q=0.2;q<=1.0001;q+=0.2){g.fillStyle=C.soft;g.font='15px Inter,sans-serif';g.fillText(q.toFixed(1),x0-36,Yp(q)+5);}
+    for(let q=0;q<=TM;q+=0.5){g.fillText(q.toFixed(1),Xp(q)-10,y0+h+22);}
+    g.fillText('Δx (m)',x0,y0-10);g.fillText('t (s)',x0+w-40,y0+h+44);
+    g.strokeStyle=C.ok+'99';g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();for(let p=0;p<=100;p++){const x=1.05*p/100,t=tTrue(k,x);if(t>TM)break;p?g.lineTo(Xp(t),Yp(x)):g.moveTo(Xp(t),Yp(x));}g.stroke();g.setLineDash([]);
+    const d=data[k];Object.keys(d).forEach(key=>{const x=+key,ts=d[key];ts.forEach(t=>{g.fillStyle=C.dep+'88';g.beginPath();g.arc(Xp(t),Yp(x),4,0,7);g.fill();});
+      const m=ts.reduce((s,t)=>s+t,0)/ts.length;g.fillStyle=C.dep;g.beginPath();g.arc(Xp(m),Yp(x),8,0,7);g.fill();});
+    const rows=Object.keys(d).map(Number).sort((a,b)=>a-b);
+    $('lb-t').innerHTML='<tr><th>Δx</th><th>n</th><th>t̄ (s)</th><th>'+(k==='u'?'v (m/s)':'a (m/s²)')+'</th></tr>'+rows.map(x=>{const ts=d[x],m=ts.reduce((s,t)=>s+t,0)/ts.length;return `<tr><td>${x.toFixed(1)}</td><td>${ts.length}</td><td>${m.toFixed(3)}</td><td>${(k==='u'?x/m:2*x/m/m).toFixed(3)}</td></tr>`;}).join('');
+    $('lb-r').innerHTML=last!=null?'Última lectura: <b class="dep">'+last.toFixed(3)+' s</b>':'<span class="soft">Línea punteada: modelo ideal.</span>';
+  }
+  $('lb-m').onclick=()=>{const k=$('lb-k').value,dx=+$('lb-x').value/100,t=tTrue(k,dx)*(1+0.012*rnd())+0.001*rnd();last=Math.round(t*1000)/1000;(data[k][dx]=data[k][dx]||[]).push(last);draw();};
+  $('lb-c').onclick=()=>{data[$('lb-k').value]={};last=null;draw();};
+  $('lb-x').addEventListener('input',draw);$('lb-k').addEventListener('change',()=>{last=null;draw();});
+  [0.2,0.4,0.6].forEach(x=>{data.u[x]=[+(x/V).toFixed(3)];});draw();
+})();
+</script>
+</body>
+</html>

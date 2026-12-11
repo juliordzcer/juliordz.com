@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 5 · Ambiente de programación y tipos de datos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 5">
+<div id="stage">
+<!-- ===================== CLASE 1 h ===================== -->
+<!-- tiempo: 10 min · Apertura -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 5 · Unidad 2</div>
+  <h1>Cada dato tiene<br>su <span class="ind">tipo</span></h1>
+  <div class="line"></div>
+  <h3>Instalación y ambiente · Tipos de datos · Listas, diccionarios, tuplas y conjuntos · Archivos CSV</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>2.3 Instalación y ambiente</li><li>2.4 Tipos de variables y datos</li><li>Cómo se guarda un número</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li>Listas, tuplas, conjuntos, diccionarios</li><li>Archivos de texto y CSV</li><li><b>P4</b> Tipos de variables y datos</li><li>Entregable: agenda de pacientes en CSV</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Cuadro sinóptico de tipos</li><li>Rangos y desbordamiento</li><li>Consultas sobre un CSV</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso de la semana 4</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>¿Qué devuelve una función sin <code>return</code>? <span class="reveal" data-a="None">ver</span></li>
+    <li>¿Qué fase del compilador arma el árbol? <span class="reveal" data-a="La sintáctica">ver</span></li>
+    <li>Blink 250/250 ms: ¿frecuencia? <span class="reveal" data-a="2 Hz">ver</span></li>
+    <li>¿Por qué no usar <code>==</code> con flotantes en un <code>assert</code>? <span class="reveal" data-a="Por el redondeo binario: 0.1 + 0.2 ≠ 0.3">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 15 min · 2.3 Ambiente -->
+<section class="slide">
+  <div class="kicker">2.3 Instalación y ambiente</div>
+  <h2>Un ambiente es intérprete + paquetes + editor</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Intérprete</h3><p class="mini">Python 3.12 de python.org. Marca <b>«Add python.exe to PATH»</b>.</p></div>
+    <div class="col card ok"><h3>Paquetes</h3><p class="mini"><code>pip</code> instala bibliotecas de PyPI: <code>requests</code>, <code>pandas</code>…</p></div>
+    <div class="col card dep"><h3>Editor</h3><p class="mini">VS Code + extensión Python: colores, depurador y terminal.</p></div>
+  </div>
+  <p class="frag">El <b>PATH</b> es la lista de carpetas donde el sistema busca programas: sin él, <code>python</code> «no se reconoce».</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.3 Ambiente virtual</div>
+  <h2>Un <code>venv</code> por proyecto evita choques</h2>
+  <div class="row">
+    <div class="col"><pre class="sh sm">
+python --version
+python -m venv .venv
+.venv\Scripts\activate        (Windows)
+source .venv/bin/activate     (Linux/Mac)
+pip install requests
+pip freeze > requirements.txt</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Proyecto A necesita pandas 1.5; B, pandas 2.2.</li>
+      <li class="frag">Cada <code>venv</code> tiene sus propios paquetes.</li>
+      <li class="frag"><code>requirements.txt</code> deja escrito qué instalar.</li>
+      <li class="frag">En Colab no hace falta: cada sesión es un ambiente nuevo.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.3 Ambiente</div>
+  <h2>Verifica tu instalación en 4 comandos</h2>
+  <table>
+    <tr><th>Comando</th><th>Esperado</th><th>Si falla</th></tr>
+    <tr class="frag"><td><code>python --version</code></td><td class="ok">Python 3.12.x</td><td>reinstalar marcando PATH</td></tr>
+    <tr class="frag"><td><code>pip --version</code></td><td class="ok">pip 24.x from …</td><td><code>python -m pip …</code></td></tr>
+    <tr class="frag"><td><code>python -c "import requests"</code></td><td class="ok">sin mensaje</td><td><code>pip install requests</code></td></tr>
+    <tr class="frag"><td><code>code .</code></td><td class="ok">abre VS Code</td><td>agregar VS Code al PATH</td></tr>
+  </table>
+</section>
+
+<!-- tiempo: 35 min · 2.4 Tipos -->
+<section class="slide">
+  <div class="kicker">Caso</div>
+  <h2>Un expediente mezcla muchos tipos de dato</h2>
+  <table>
+    <tr><th>Dato</th><th>Ejemplo</th><th>Tipo en Python</th></tr>
+    <tr class="frag"><td>Nombre</td><td><code>"Ana López"</code></td><td class="ok">str</td></tr>
+    <tr class="frag"><td>Edad</td><td><code>34</code></td><td class="dep">int</td></tr>
+    <tr class="frag"><td>Temperatura</td><td><code>37.8</code></td><td class="dep">float</td></tr>
+    <tr class="frag"><td>¿Diabética?</td><td><code>False</code></td><td class="vio">bool</td></tr>
+    <tr class="frag"><td>Lecturas de FC</td><td><code>[82, 90, 77]</code></td><td class="ind">list</td></tr>
+    <tr class="frag"><td>Alergias</td><td><code>{"látex", "sulfa"}</code></td><td class="ind">set</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.4 Tipos de variables y datos</div>
+  <h2>Los tipos simples de Python</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+print(type(3))        # &lt;class 'int'>
+print(type(3.0))      # &lt;class 'float'>
+print(type("3"))      # &lt;class 'str'>
+print(type(True))     # &lt;class 'bool'>
+print(type(None))     # &lt;class 'NoneType'>
+print(7 / 1)          # 7.0  (/ siempre da float)
+print(True + True)    # 2    (bool es un int)</pre></div>
+    <div class="col"><ul class="mini">
+      <li><b>Tipado dinámico</b>: el tipo va con el valor, no con el nombre.</li>
+      <li class="frag"><b>Tipado fuerte</b>: no mezcla <code>"3" + 3</code> sin que lo pidas.</li>
+      <li class="frag"><code>None</code> = «sin dato», distinto de 0.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.4 Enteros</div>
+  <h2>En C un entero tiene tamaño; en Python, no</h2>
+  <div class="row">
+    <div class="col"><table>
+      <tr><th>Tipo en C</th><th>Bits</th><th>Rango</th></tr>
+      <tr><td><code>int8_t</code></td><td>8</td><td>−128 a 127</td></tr>
+      <tr><td><code>uint8_t</code></td><td>8</td><td>0 a 255</td></tr>
+      <tr><td><code>uint16_t</code></td><td>16</td><td>0 a 65 535</td></tr>
+      <tr><td><code>int64_t</code></td><td>64</td><td>±9.22 × 10¹⁸</td></tr></table></div>
+    <div class="col"><ul class="mini">
+      <li>Con $n$ bits sin signo: $0$ a $2^n-1$.</li>
+      <li class="frag">ADC de la ESP32, 12 bits: 0 a <span class="dep">4095</span>.</li>
+      <li class="frag">En C, <code>uint8_t x = 250 + 10</code> da <span class="acc">4</span> (desborda).</li>
+      <li class="frag">En Python <code>2**100</code> funciona: enteros sin límite fijo.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.4 Flotantes</div>
+  <h2>Un <code>float</code> son 64 bits: signo, exponente y mantisa</h2>
+  <div class="row">
+    <div class="col"><p class="big">$$x = (-1)^s \cdot 1.m \cdot 2^{e-1023}$$</p>
+      <ul class="mini"><li>1 bit de signo, 11 de exponente, 52 de mantisa.</li>
+        <li class="frag">Unos 15–17 dígitos significativos.</li>
+        <li class="frag">0.1 no tiene representación exacta en binario, como 1/3 en decimal.</li></ul></div>
+    <div class="col card"><p class="mini">Lo que de verdad guarda Python para <code>0.1</code>:</p>
+      <p class="mini dep" style="word-break:break-all;font-family:monospace">0.1000000000000000055511151231257827021181583404541015625</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-fl">
+  <h2>Escríbelo: los 64 bits de un número</h2>
+  <div class="ctrl" style="font-size:26px">Número <input id="fl-in" class="inp" style="width:300px" value="36.6">
+    <button class="btn" data-v="0.1">0.1</button><button class="btn" data-v="0.5">0.5</button><button class="btn" data-v="-2.75">−2.75</button><button class="btn" data-v="1e16">1e16</button></div>
+  <div id="fl-bits" style="display:flex;flex-wrap:wrap;gap:2px;font-family:monospace;font-size:20px"></div>
+  <div class="row">
+    <div class="col card"><p class="mini" id="fl-parts"></p></div>
+    <div class="col card"><p class="lbl">Valor exacto guardado</p><p class="mini dep" id="fl-exact" style="word-break:break-all;font-family:monospace"></p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2.4 Mutables e inmutables</div>
+  <h2>Algunos tipos se pueden cambiar en su lugar</h2>
+  <table>
+    <tr><th>Tipo</th><th>Ejemplo</th><th>¿Mutable?</th><th>Úsalo para</th></tr>
+    <tr class="frag"><td class="ind">list</td><td><code>[82, 90, 77]</code></td><td class="ok">sí</td><td>secuencias que crecen</td></tr>
+    <tr class="frag"><td class="ind">tuple</td><td><code>(19.43, -99.13)</code></td><td class="acc">no</td><td>datos fijos: coordenadas</td></tr>
+    <tr class="frag"><td class="ind">set</td><td><code>{"látex", "sulfa"}</code></td><td class="ok">sí</td><td>elementos únicos, sin orden</td></tr>
+    <tr class="frag"><td class="ind">dict</td><td><code>{"edad": 34}</code></td><td class="ok">sí</td><td>buscar por nombre de campo</td></tr>
+    <tr class="frag"><td>str, int, float</td><td><code>"Ana"</code>, <code>3</code></td><td class="acc">no</td><td>valores simples</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿Qué tipo usar para la lectura de un ADC?</h2>
+  <p>La ESP32 lee una temperatura con un ADC de 12 bits y referencia de 3.3 V.</p>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+    <li class="frag">Valores posibles: $2^{12} = 4096$ → de 0 a 4095.</li>
+    <li class="frag">¿Cabe en <code>uint8_t</code>? No (máx. 255). En <code>uint16_t</code> sí (máx. 65 535).</li>
+    <li class="frag">Voltaje: $V = \text{lectura}\cdot 3.3/4095$ → necesita <code>float</code>.</li>
+    <li class="frag">Lectura 2048: $V = 2048\cdot3.3/4095 =$ <span class="dep">1.650 V</span>.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · tipos</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li><code>type(7 / 7)</code> <span class="reveal" data-a="float (vale 1.0)">ver</span></li>
+    <li>Rango de <code>int8_t</code> <span class="reveal" data-a="−128 a 127">ver</span></li>
+    <li>En C, <code>uint8_t x = 200 + 100</code> <span class="reveal" data-a="44 (300 − 256)">ver</span></li>
+    <li>¿Qué tipo para un conjunto de alergias sin repetir? <span class="reveal" data-a="set">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás de la clase</h2>
+  <ul>
+    <li>Cuadro sinóptico: tipos simples y colecciones.</li>
+    <li>Rangos de enteros de $n$ bits y desbordamiento.</li>
+    <li>Conversión de lecturas de ADC a voltaje.</li>
+    <li>Pasos para crear y activar un <code>venv</code>.</li>
+  </ul>
+</section>
+
+<!-- ===================== TALLER 3 h ===================== -->
+<!-- tiempo: 60 min · Colecciones -->
+<section class="slide">
+  <div class="kicker">Taller · Listas</div>
+  <h2>Una lista guarda valores en orden</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+fc = [82, 90, 77]
+fc.append(101)          # agrega al final
+fc[0] = 80              # cambia el primero
+print(fc, len(fc))
+print(fc[-1], fc[1:3])
+print(max(fc), sum(fc) / len(fc))
+print(90 in fc)</pre>
+      <pre class="out sm frag">
+[80, 90, 77, 101] 4
+101 [90, 77]
+101 87.0
+True</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Índices y rebanadas como en las cadenas.</li>
+      <li class="frag">Sí se puede cambiar un elemento.</li>
+      <li class="frag"><code>in</code> pregunta si un valor está.</li>
+      <li class="frag">Otros: <code>insert</code>, <code>remove</code>, <code>pop</code>, <code>sort</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-ref">
+  <h2>Paso a paso: dos nombres, una misma lista</h2>
+  <div class="row">
+    <div class="col" style="flex:1"><pre class="py sm" id="rf-code"></pre>
+      <div style="display:flex;gap:14px"><button class="btn ok" id="rf-next">Siguiente ▶</button><button class="btn" id="rf-reset">Reiniciar</button></div>
+      <p class="mini" id="rf-msg" style="min-height:70px"></p></div>
+    <div class="col card" style="flex:1.2"><svg id="sv-ref" viewBox="0 0 700 440" width="700" height="440"></svg></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Tuplas y conjuntos</div>
+  <h2>Tuplas para lo fijo, conjuntos para lo único</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+cdmx = (19.4326, -99.1332)
+lat, lon = cdmx          # desempaque
+print(lat)               # 19.4326
+# cdmx[0] = 0  → TypeError</pre></div>
+    <div class="col"><pre class="py sm">
+a = {"penicilina", "látex", "sulfa"}
+b = {"látex", "aines"}
+print(a &amp; b)    # {'látex'}
+print(a - b)    # {'penicilina', 'sulfa'}
+print(len(a | b))  # 4</pre>
+      <p class="lbl">El orden al imprimir un set puede variar.</p></div>
+  </div>
+  <p class="frag"><code>&amp;</code> intersección · <code>|</code> unión · <code>-</code> diferencia: ¿qué alergias comparten dos pacientes?</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Diccionarios</div>
+  <h2>Un <code>dict</code> busca por clave, no por posición</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+p = {"nombre": "Ana", "edad": 34, "temp": 37.8}
+p["edad"] += 1
+p["alergias"] = ["látex"]
+print(p["nombre"], p["edad"])
+print(p.get("peso", "sin dato"))
+for clave, valor in p.items():
+    print(clave, "→", valor)</pre></div>
+    <div class="col"><pre class="out sm frag">
+Ana 35
+sin dato
+nombre → Ana
+edad → 35
+temp → 37.8
+alergias → ['látex']</pre>
+      <p class="mini frag"><code>p["peso"]</code> daría <span class="acc">KeyError</span>; <code>get</code> da un valor por omisión.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Combinar</div>
+  <h2>Lista de diccionarios = una tabla</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+pacientes = [
+    {"nombre": "Ana", "edad": 34, "temp": 37.8},
+    {"nombre": "Luis", "edad": 52, "temp": 38.6},
+    {"nombre": "Sofía", "edad": 7, "temp": 39.1},
+]
+for p in pacientes:
+    if p["temp"] >= 38.0:
+        print(p["nombre"], "tiene fiebre")</pre>
+      <pre class="out sm frag">
+Luis tiene fiebre
+Sofía tiene fiebre</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Cada diccionario = un renglón.</li>
+      <li class="frag">Cada clave = una columna.</li>
+      <li class="frag">Así llega un CSV con <code>csv.DictReader</code>.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 40 min · Archivos y CSV -->
+<section class="slide">
+  <div class="kicker">Taller · Archivos</div>
+  <h2>Abrir, leer, escribir y cerrar</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+with open("notas.txt", "w", encoding="utf-8") as f:
+    f.write("Paciente estable\n")
+with open("notas.txt", "a", encoding="utf-8") as f:
+    f.write("Sin fiebre\n")
+with open("notas.txt", encoding="utf-8") as f:
+    for linea in f:
+        print(linea.strip())</pre></div>
+    <div class="col"><table>
+      <tr><th>Modo</th><th>Hace</th></tr>
+      <tr><td><code>"r"</code></td><td>leer (por omisión)</td></tr>
+      <tr><td><code>"w"</code></td><td>escribir <span class="acc">borrando</span> lo anterior</td></tr>
+      <tr><td><code>"a"</code></td><td>agregar al final</td></tr></table>
+      <p class="mini frag"><code>with</code> cierra el archivo aunque haya error.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · CSV</div>
+  <h2>El módulo <code>csv</code> lee y escribe tablas</h2>
+  <div class="row">
+    <div class="col"><p class="lbl">pacientes.csv</p><pre class="sh sm">
+nombre,edad,temp
+Ana,34,37.8
+Luis,52,38.6
+Sofía,7,39.1
+Pedro,68,36.9
+Marta,25,36.5</pre></div>
+    <div class="col"><pre class="py sm">
+import csv
+with open("pacientes.csv", encoding="utf-8",
+          newline="") as f:
+    filas = list(csv.DictReader(f))
+print(filas[0])</pre>
+      <pre class="out xs frag">{'nombre': 'Ana', 'edad': '34', 'temp': '37.8'}</pre>
+      <p class="mini frag">Todo llega como <span class="acc">texto</span>: convierte con <code>int</code> y <code>float</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-csv">
+  <h2>Escríbelo: el CSV se vuelve lista de diccionarios</h2>
+  <div class="row">
+    <div class="col"><textarea id="cs-in" spellcheck="false" style="flex:1;font:22px/1.4 monospace;background:#0f1118;color:var(--txt);border:2px solid var(--line);border-radius:14px;padding:14px;resize:none">nombre,edad,temp
+Ana,34,37.8
+Luis,52,38.6
+Sofía,7,39.1
+Pedro,68,36.9
+Marta,25,36.5</textarea>
+      <div class="ctrl">fiebre si temp ≥ <input id="cs-u" type="range" min="370" max="400" value="380"><b id="cs-uv"></b></div></div>
+    <div class="col" style="flex:1.2"><div id="cs-tab"></div><pre class="out xs" id="cs-res"></pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Promedio de temperatura y lista de febriles</h2>
+  <div class="row">
+    <div class="col"><pre class="py sm">
+temps = [float(p["temp"]) for p in filas]
+prom = sum(temps) / len(temps)
+febriles = [p["nombre"] for p in filas
+            if float(p["temp"]) >= 38.0]
+print(f"Promedio: {prom:.2f} °C")
+print("Fiebre:", febriles, len(febriles))</pre>
+      <pre class="out sm frag">
+Promedio: 37.78 °C
+Fiebre: ['Luis', 'Sofía'] 2</pre></div>
+    <div class="col"><ol class="steps" style="padding-left:34px;display:flex;flex-direction:column;gap:10px">
+      <li class="frag">Suma: 37.8 + 38.6 + 39.1 + 36.9 + 36.5 = 188.9</li>
+      <li class="frag">188.9 / 5 = <span class="dep">37.78</span></li>
+      <li class="frag">≥ 38.0: Luis y Sofía.</li>
+      <li class="frag"><code>[... for p in filas if ...]</code> = lista por comprensión.</li></ol></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Errores</div>
+  <h2>Los errores de las colecciones</h2>
+  <table>
+    <tr><th>Error</th><th>Ejemplo</th><th>Causa</th></tr>
+    <tr class="frag"><td class="acc">IndexError</td><td><code>fc[10]</code></td><td>la lista tiene menos elementos</td></tr>
+    <tr class="frag"><td class="acc">KeyError</td><td><code>p["Edad"]</code></td><td>la clave es <code>"edad"</code></td></tr>
+    <tr class="frag"><td class="acc">TypeError</td><td><code>cdmx[0] = 0</code></td><td>las tuplas no cambian</td></tr>
+    <tr class="frag"><td class="acc">UnicodeDecodeError</td><td>«Sofía» sale raro</td><td>falta <code>encoding="utf-8"</code></td></tr>
+    <tr class="frag"><td class="dep">renglones vacíos</td><td>CSV en Windows</td><td>falta <code>newline=""</code></td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · colecciones</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li><code>a = [1, 2]; b = a; b.append(3); print(a)</code> <span class="reveal" data-a="[1, 2, 3]: a y b son la misma lista">ver</span></li>
+    <li><code>len({"x", "y", "x"})</code> <span class="reveal" data-a="2">ver</span></li>
+    <li>Nombres con edad ≥ 50 en el CSV de ejemplo <span class="reveal" data-a="['Luis', 'Pedro']">ver</span></li>
+    <li>Edad promedio del CSV de ejemplo <span class="reveal" data-a="37.2 años">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 75 min · Práctica P4 y entregable -->
+<section class="slide">
+  <div class="kicker">Práctica 4 · taller</div>
+  <h2>P4 · Tipos de variables y datos</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3><p class="mini">Identificar y convertir tipos de datos, y elegir la estructura adecuada para guardar y consultar registros de pacientes.</p></div>
+    <div class="col card"><h3>Material</h3><p class="mini">PC con Python 3.12 y VS Code (o Colab) · archivo <code>pacientes.csv</code> de ejemplo · portafolio</p></div>
+    <div class="col card dep"><h3>Entregable</h3><p class="mini"><code>S05/tipos.py</code> · <code>S05/agenda.py</code> + <code>pacientes.csv</code> · reporte</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P4 · Pasos y tiempos</div>
+  <h2>El plan de la práctica</h2>
+  <table>
+    <tr><th>Min</th><th>Paso</th><th>Evidencia</th></tr>
+    <tr><td class="dep">10</td><td>1. Quiz previo; crear <code>venv</code> y verificar versiones</td><td>captura</td></tr>
+    <tr><td class="dep">15</td><td>2. <code>tipos.py</code>: tabla de tipos y conversiones</td><td>salida</td></tr>
+    <tr><td class="dep">15</td><td>3. Leer <code>pacientes.csv</code> y calcular promedio y febriles</td><td>salida</td></tr>
+    <tr><td class="dep">25</td><td>4. Agenda con menú: agregar, listar, buscar, guardar</td><td>CSV con 3 altas</td></tr>
+    <tr><td class="dep">5</td><td>5. Commit a <code>S05/</code></td><td>commit</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">P4 · Paso 2 · código base</div>
+  <h2>Explora los tipos de un registro</h2>
+  <div class="row">
+    <div class="col"><pre class="py xs">
+registro = {
+    "nombre": "Ana", "edad": 34, "temp": 37.8,
+    "diabetica": False, "fc": [82, 90, 77],
+    "alergias": {"látex"}, "coord": (19.43, -99.13),
+    "peso": None,
+}
+for k, v in registro.items():
+    print(f"{k:10} {type(v).__name__:8} {v}")</pre></div>
+    <div class="col"><p class="lbl">Salida esperada</p><pre class="out xs">
+nombre     str      Ana
+edad       int      34
+temp       float    37.8
+diabetica  bool     False
+fc         list     [82, 90, 77]
+alergias   set      {'látex'}
+coord      tuple    (19.43, -99.13)
+peso       NoneType None</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P4 · Paso 4 · código base (1/2)</div>
+  <h2>Agenda: cargar y guardar el CSV</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><pre class="py xs">
+import csv
+ARCHIVO = "pacientes.csv"
+CAMPOS = ["nombre", "edad", "temp"]
+
+def cargar():
+    with open(ARCHIVO, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+def guardar(filas):
+    with open(ARCHIVO, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=CAMPOS)
+        w.writeheader()
+        w.writerows(filas)</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Dos funciones como en la S4: cada una hace una cosa.</li>
+      <li class="frag"><code>DictWriter</code> escribe el encabezado y los renglones.</li>
+      <li class="frag"><code>"w"</code> reescribe todo: por eso primero se carga.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P4 · Paso 4 · código base (2/2)</div>
+  <h2>Agenda: el menú</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><pre class="py xs">
+filas = cargar()
+while True:
+    op = input("1 agregar · 2 listar · 3 buscar · 4 salir: ")
+    if op == "1":
+        filas.append({"nombre": input("Nombre: "),
+                      "edad": input("Edad: "),
+                      "temp": input("Temp: ")})
+        guardar(filas)
+    elif op == "2":
+        for p in filas:
+            print(f"{p['nombre']:10} {p['edad']:>3} {p['temp']}")
+    elif op == "3":
+        q = input("Buscar: ").lower()
+        print([p for p in filas if q in p["nombre"].lower()])
+    elif op == "4":
+        break</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>while True</code> + <code>break</code>: menú de la S3.</li>
+      <li class="frag">Se guarda tras cada alta: no se pierde nada.</li>
+      <li class="frag">La búsqueda ignora mayúsculas.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P4 · Resultados esperados</div>
+  <h2>Qué debes ver</h2>
+  <table>
+    <tr><th>Acción</th><th>Resultado</th></tr>
+    <tr><td>Listar al inicio</td><td>5 pacientes del ejemplo, edades alineadas</td></tr>
+    <tr><td>Buscar <code>"so"</code></td><td>el registro de Sofía</td></tr>
+    <tr><td>Agregar 3 pacientes y salir</td><td><code>pacientes.csv</code> con 8 renglones + encabezado</td></tr>
+    <tr><td>Promedio de temperatura del ejemplo</td><td class="dep">37.78 °C</td></tr>
+    <tr><td>Febriles (≥ 38.0) del ejemplo</td><td class="dep">Luis, Sofía</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">P4 · Errores comunes y cuidados</div>
+  <h2>Lo que más falla en esta práctica</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores</h3><ul class="mini">
+      <li>Abrir con <code>"w"</code> antes de cargar: borra todo</li><li>Sumar edades sin convertir a <code>int</code></li><li><code>FileNotFoundError</code>: correr en otra carpeta</li><li>Encabezado repetido al guardar en modo <code>"a"</code></li></ul></div>
+    <div class="col card dep"><h3>Cuidados</h3><ul class="mini">
+      <li>Datos ficticios: nada de pacientes reales</li><li>Respaldo del CSV antes de probar</li><li>Abre el CSV en Excel solo para leer</li><li>Agrega <code>.venv/</code> a <code>.gitignore</code></li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P4 · Reto final</div>
+  <h2>Agenda con estadísticas y validación</h2>
+  <ul>
+    <li>Opción 5: promedio de edad y temperatura, y lista de febriles.</li>
+    <li>Valida al agregar: edad entera 0–120 y temperatura 34–43 (S3).</li>
+    <li>Opción 6: borrar un paciente por nombre.</li>
+    <li class="frag">Pregunta para el reporte: ¿por qué un <code>dict</code> por paciente y no una lista por paciente?</li>
+  </ul>
+  <div class="card ok frag"><p class="mini"><b>Reporte:</b> cuadro de tipos · salida de <code>tipos.py</code> · capturas del menú · CSV final · conclusiones.</p></div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás del taller</h2>
+  <ul>
+    <li>Elegir list, tuple, set o dict para 6 datos clínicos.</li>
+    <li>Predecir la salida de operaciones con colecciones.</li>
+    <li>Consultas sobre un CSV de 10 pacientes.</li>
+    <li>Explicar el alias de listas con un diagrama.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Ambiente = intérprete + paquetes (<code>pip</code>, <code>venv</code>) + editor.</li>
+    <li class="frag">Enteros de C tienen rango; los <code>float</code> redondean en binario.</li>
+    <li class="frag">list orden · tuple fijo · set único · dict por clave.</li>
+    <li class="frag">CSV: <code>csv.DictReader</code> + convertir tipos + <code>encoding="utf-8"</code>.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> operadores y control de flujo en repaso, y un juego completo en consola. ¡Trae ideas!</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// --- Bits de un float de 64
+(function(){
+  function exact(x){
+    const dv=new DataView(new ArrayBuffer(8));dv.setFloat64(0,x);const hi=dv.getUint32(0),lo=dv.getUint32(4);
+    const s=hi>>>31,e=(hi>>>20)&0x7ff,m=(BigInt(hi&0xfffff)<<32n)|BigInt(lo);
+    if(e===0x7ff)return{s,e,m,str:m?'NaN':(s?'-':'')+'inf'};
+    let M=e?m+(1n<<52n):m,E=e?e-1075:-1074,str;
+    if(E>=0)str=(M<<BigInt(E)).toString();
+    else{const k=-E;let d=(M*5n**BigInt(k)).toString();if(d.length<=k)d='0'.repeat(k-d.length+1)+d;str=d.slice(0,d.length-k)+'.'+d.slice(d.length-k);str=str.replace(/0+$/,'').replace(/\.$/,'');}
+    return{s,e,m,str:(s?'-':'')+str};
+  }
+  function upd(){
+    const x=parseFloat($('fl-in').value);if(isNaN(x)){$('fl-parts').textContent='No es un número';return;}
+    const r=exact(x),dv=new DataView(new ArrayBuffer(8));dv.setFloat64(0,x);
+    let bits='';for(let i=0;i<8;i++)bits+=dv.getUint8(i).toString(2).padStart(8,'0');
+    $('fl-bits').innerHTML=[...bits].map((b,i)=>`<span style="width:18px;text-align:center;border-radius:3px;background:${i===0?C.acc:i<12?C.dep:C.ind}${b==='1'?'cc':'33'};color:${b==='1'?'#14161f':C.soft}">${b}</span>`).join('');
+    const ex=r.e-1023;
+    $('fl-parts').innerHTML=`<span class="acc">signo</span> ${r.s} · <span class="dep">exponente</span> ${r.e} → 2<sup>${ex}</sup><br><span class="ind">mantisa</span> 0x${r.m.toString(16).padStart(13,'0')}<br>Python muestra: <b>${x}</b>`;
+    $('fl-exact').textContent=r.str;
+  }
+  $('fl-in').addEventListener('input',upd);
+  document.querySelectorAll('#s-fl [data-v]').forEach(b=>b.onclick=()=>{$('fl-in').value=b.dataset.v;upd();});upd();
+})();
+
+// --- Alias de listas
+(function(){
+  const L=['a = [82, 90]','b = a','b.append(77)','print(a)','c = a.copy()','c.append(101)','print(a, c)'];
+  const S=[[[],{},'Inicio.'],
+    [['a'],{a:0},'Se crea una lista y el nombre a apunta a ella.'],
+    [['a','b'],{a:0,b:0},'b = a NO copia: b apunta a la MISMA lista.'],
+    [['a','b'],{a:0,b:0},'append a través de b modifica la única lista.'],
+    [['a','b'],{a:0,b:0},'>>> [82, 90, 77]   ¡a también cambió!'],
+    [['a','b','c'],{a:0,b:0,c:1},'copy() crea una lista nueva con los mismos valores.'],
+    [['a','b','c'],{a:0,b:0,c:1},'c cambia; a no.'],
+    [['a','b','c'],{a:0,b:0,c:1},'>>> [82, 90, 77] [82, 90, 77, 101]']];
+  const lists=[[[82,90],[82,90,77]],[[82,90,77],[82,90,77,101]]];
+  let k=0;
+  function draw(){const [names,ptr,msg]=S[k];
+    $('rf-code').innerHTML=L.map((l,i)=>`<span class="${i===k-1?'hl-line':''}">${hlPy(l)}</span>`).join('\n');$('rf-msg').textContent=msg;
+    const L0=k<3?[82,90]:[82,90,77],L1=k<6?[82,90,77]:[82,90,77,101];const objs=[L0,L1];
+    let s=`<defs><marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFD166"/></marker></defs>`;
+    s+=`<text x="60" y="34" fill="#9aa0b4" font-size="20" text-anchor="middle">nombres</text><text x="470" y="34" fill="#9aa0b4" font-size="20" text-anchor="middle">objetos en memoria</text>`;
+    const ny={a:110,b:220,c:330},oy=[140,330];
+    names.forEach(n=>{s+=`<rect x="20" y="${ny[n]-30}" width="80" height="60" rx="10" fill="#14161f" stroke="#4CC9F0" stroke-width="3"/><text x="60" y="${ny[n]+10}" fill="#4CC9F0" font-size="30" text-anchor="middle" font-family="monospace">${n}</text>`;
+      s+=`<line x1="100" y1="${ny[n]}" x2="${270}" y2="${oy[ptr[n]]}" stroke="#FFD166" stroke-width="3" marker-end="url(#arR)"/>`;});
+    [0,1].forEach(i=>{if(!Object.values(ptr).includes(i))return;const v=objs[i];
+      s+=`<text x="280" y="${oy[i]-48}" fill="#9aa0b4" font-size="18">list #${i+1}</text>`;
+      v.forEach((x,j)=>{s+=`<rect x="${280+j*95}" y="${oy[i]-35}" width="90" height="70" rx="8" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="${325+j*95}" y="${oy[i]+10}" fill="#e9ebf2" font-size="26" text-anchor="middle">${x}</text>`;});});
+    $('sv-ref').innerHTML=s;}
+  $('rf-next').onclick=()=>{if(k<S.length-1){k++;draw();}};$('rf-reset').onclick=()=>{k=0;draw();};k=3;draw();
+})();
+
+// --- CSV en vivo
+(function(){
+  function upd(){
+    const u=$('cs-u').value/10;$('cs-uv').textContent=u.toFixed(1)+' °C';
+    const ls=$('cs-in').value.split('\n').map(l=>l.trim()).filter(l=>l);if(ls.length<1)return;
+    const h=ls[0].split(',').map(x=>x.trim()),rows=ls.slice(1).map(l=>{const v=l.split(',');const o={};h.forEach((k,i)=>o[k]=(v[i]||'').trim());return o;});
+    const show=rows.slice(0,7);
+    $('cs-tab').innerHTML='<table class="mem"><tr>'+h.map(k=>`<th>"${esc(k)}"</th>`).join('')+'</tr>'+show.map(r=>'<tr>'+h.map(k=>`<td class="${k==='temp'&&parseFloat(r[k])>=u?'acc':''}">'${esc(r[k])}'</td>`).join('')+'</tr>').join('')+'</table>';
+    let out='';
+    if(h.includes('temp')){const t=rows.map(r=>parseFloat(r.temp));const bad=t.some(isNaN);
+      if(bad)out='ValueError: could not convert string to float';
+      else{const p=t.reduce((a,b)=>a+b,0)/t.length;const f=rows.filter(r=>parseFloat(r.temp)>=u).map(r=>r.nombre);
+        out=`len(filas) = ${rows.length}\nPromedio: ${p.toFixed(2)} °C\nFiebre: [${f.map(x=>`'${x}'`).join(', ')}] ${f.length}`;}}
+    else out="KeyError: 'temp'";
+    $('cs-res').textContent=out;
+  }
+  ['cs-in','cs-u'].forEach(i=>$(i).addEventListener('input',upd));upd();
+})();
+
+</script>
+</body>
+</html>

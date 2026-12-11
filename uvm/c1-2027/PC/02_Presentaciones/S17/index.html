@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PC · Semana 17 · Sistemas de ecuaciones</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;background:#1c1f2b;color:#e9ebf2;border:2px solid #4CC9F0;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.ex{font-size:30px;line-height:1.85;padding-left:40px;margin:0}
+.ex.tall li{margin:16px 0;line-height:1.3}
+.cua{font-size:24px;color:#9aa0b4;border-top:1px solid #2a2e3d;padding-top:10px}
+.cua b{color:#FFD166}
+.steps li{font-size:25px}
+.sm{font-size:24px}
+code{font-family:"JetBrains Mono",monospace;font-size:21px;color:#06D6A0;background:#14161f;padding:2px 8px;border-radius:6px}
+.sheet td,.sheet th{font-family:"JetBrains Mono",monospace;font-size:19px;padding:6px 10px;border:1px solid #2a2e3d}
+.sheet th{background:#14161f;color:#9aa0b4;text-align:center}
+.mat{border-collapse:separate;border-spacing:0;width:auto;font-size:30px;border-left:3px solid #9aa0b4;border-right:3px solid #9aa0b4;border-radius:8px}
+.mat td{border:none;padding:6px 16px;text-align:center;font-variant-numeric:tabular-nums;transition:all .2s}
+.mat td.bar{border-left:2px dashed #9aa0b4}
+.mat td.hp{background:#06D6A033;color:#06D6A0;font-weight:800}
+.mat td.hd{background:#FFD16633;color:#FFD166}
+.mat td.hn{background:#EF476F33;color:#EF476F}
+.mat tr.hr td{background:#4CC9F022}
+.num-in{width:70px;font:inherit;font-size:24px;background:#14161f;color:#e9ebf2;border:2px solid #2a2e3d;border-radius:8px;padding:4px 8px}
+.vio{color:#B392F0}
+td.c,th.c{text-align:center}
+</style>
+</head>
+<body data-chip="Precálculo · Semana 17">
+<div id="stage">
+
+<!-- tiempo: 10 min · Inicio -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 17 · Unidad 5</div>
+  <h1>Varias incógnitas a la vez: <span class="ok">sistemas</span> de ecuaciones</h1>
+  <div class="line"></div>
+  <h3>Determinantes (Sarrus) · Regla de Cramer · Gauss-Jordan · Balanceo de reacciones químicas</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Sistemas 2×2 y su gráfica</li><li>5.5.1 Determinantes 2×2 y 3×3 (Sarrus) y regla de Cramer</li><li>5.5.2 Método de Gauss-Jordan</li><li>Balanceo de ecuaciones químicas</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N11</b> Hoja de cálculo que resuelve sistemas 3×3 y balancea una reacción (60 min)</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C15</b> Sistemas de ecuaciones</li><li>12 problemas</li><li>Entrega: cuadro comparativo de métodos + hoja N11</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso exprés de la semana 12</h2>
+  <ol class="ex tall" style="font-size:32px">
+    <li>Escribe como $AX=B$: $2x+3y=8$, $x-y=-1$ <span class="reveal" data-a="A = [2 3; 1 −1], X = [x; y], B = [8; −1]">ver</span></li>
+    <li>¿$(1,2)$ es solución? <span class="reveal" data-a="Sí: 2 + 6 = 8 y 1 − 2 = −1">ver</span></li>
+    <li>Átomos (C, H, O) de $\text{C}_3\text{H}_8$ como vector <span class="reveal" data-a="⟨3, 8, 0⟩">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">El caso de hoy · la estufa de gas</div>
+  <h2>Balancear una reacción es resolver un sistema de ecuaciones</h2>
+  <p class="big" style="text-align:center">$a\,\text{C}_3\text{H}_8+b\,\text{O}_2\to c\,\text{CO}_2+d\,\text{H}_2\text{O}$</p>
+  <div class="row">
+    <div class="col"><ul>
+      <li class="frag">Carbono: $3a=c$</li>
+      <li class="frag">Hidrógeno: $8a=2d$</li>
+      <li class="frag">Oxígeno: $2b=2c+d$</li>
+      <li class="frag">Con $a=1$: $c=3$, $d=4$, $b=5$ → <span class="dep">$1,5,3,4$</span></li></ul></div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center"><p style="font-size:24px">Con este se puede «a ojo». Con 6 especies ya no: hoy aprendemos métodos que siempre funcionan.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · Sistemas 2×2 y su gráfica -->
+<section class="slide">
+  <div class="kicker">Sistemas de ecuaciones lineales</div>
+  <h2>Resolver un sistema 2×2 es encontrar dónde se cruzan dos rectas</h2>
+  <div class="row">
+    <div class="col card ok"><h3>Una solución</h3><p style="font-size:24px">Rectas que se cortan. $2x+3y=8$, $x-y=-1$ → $(1,2)$</p></div>
+    <div class="col card acc"><h3>Ninguna</h3><p style="font-size:24px">Rectas paralelas. $x+2y=3$, $2x+4y=5$</p></div>
+    <div class="col card dep"><h3>Infinitas</h3><p style="font-size:24px">La misma recta. $x+2y=3$, $2x+4y=6$</p></div>
+  </div>
+  <ul>
+    <li class="frag">Sustitución e igualación (secundaria) sirven para 2×2; para 3×3 o más se vuelven largas.</li>
+    <li class="frag">Hoy: determinantes (fórmula) y Gauss-Jordan (algoritmo).</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: mezclar dos soluciones</h2>
+  <p class="sm">¿Cuántos mL de solución al 10 % y al 30 % se mezclan para obtener 200 mL al 25 %?</p>
+  <ul>
+    <li class="frag">Volumen: $x+y=200$</li>
+    <li class="frag">Soluto: $0.10x+0.30y=0.25(200)=50$</li>
+    <li class="frag">De la primera, $x=200-y$: $20-0.1y+0.3y=50$ → $0.2y=30$</li>
+    <li class="frag"><span class="dep">$y=150$ mL al 30 %</span> y <span class="dep">$x=50$ mL al 10 %</span></li>
+  </ul>
+</section>
+
+<!-- tiempo: 20 min · 5.5.1 Determinantes -->
+<section class="slide">
+  <div class="kicker">5.5.1 Determinante 2×2</div>
+  <h2>Un número que dice si el sistema tiene solución única</h2>
+  <p class="big" style="text-align:center">$$\begin{vmatrix}a&b\\c&d\end{vmatrix}=ad-bc$$</p>
+  <ul>
+    <li class="frag">$\begin{vmatrix}3&-2\\4&5\end{vmatrix}=15-(-8)=$ <span class="dep">23</span></li>
+    <li class="frag">$\begin{vmatrix}1&2\\2&4\end{vmatrix}=4-4=0$: las filas son proporcionales (rectas paralelas)</li>
+    <li class="frag"><b>Regla:</b> $\det A\neq0$ ⇔ solución única.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.5.1 Determinante 3×3 · regla de Sarrus</div>
+  <h2>Copia las dos primeras columnas: diagonales que bajan suman, las que suben restan</h2>
+  <div class="row">
+    <div class="col card" style="flex:1;align-items:center;justify-content:center">
+      <svg viewBox="0 0 520 300" width="520" height="300">
+        <g font-size="34" fill="#e9ebf2" text-anchor="middle">
+          <text x="60" y="70">2</text><text x="140" y="70">1</text><text x="220" y="70">−1</text><text x="300" y="70" fill="#9aa0b4">2</text><text x="380" y="70" fill="#9aa0b4">1</text>
+          <text x="60" y="160">1</text><text x="140" y="160">3</text><text x="220" y="160">2</text><text x="300" y="160" fill="#9aa0b4">1</text><text x="380" y="160" fill="#9aa0b4">3</text>
+          <text x="60" y="250">1</text><text x="140" y="250">0</text><text x="220" y="250">1</text><text x="300" y="250" fill="#9aa0b4">1</text><text x="380" y="250" fill="#9aa0b4">0</text></g>
+        <line x1="20" y1="20" x2="20" y2="270" stroke="#9aa0b4" stroke-width="3"/><line x1="260" y1="20" x2="260" y2="270" stroke="#9aa0b4" stroke-width="3"/>
+        <g stroke-width="3" opacity=".8"><path d="M42 40 L238 260 M122 40 L318 260 M202 40 L398 260" stroke="#06D6A0"/><path d="M42 260 L238 40 M122 260 L318 40 M202 260 L398 40" stroke="#EF476F" stroke-dasharray="8 6"/></g>
+      </svg></div>
+    <div class="col"><ul class="sm">
+      <li class="frag"><span class="ok">Bajan:</span> $2\cdot3\cdot1+1\cdot2\cdot1+(-1)\cdot1\cdot0=8$</li>
+      <li class="frag"><span class="acc">Suben:</span> $(-1)\cdot3\cdot1+2\cdot2\cdot0+1\cdot1\cdot1=-2$</li>
+      <li class="frag">$\det=8-(-2)=$ <span class="dep">10</span></li>
+      <li class="frag acc">Sarrus solo vale para 3×3; para 4×4 se usan cofactores o Gauss.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-sar">
+  <h2>Muévelo: las seis diagonales de Sarrus</h2>
+  <div class="btns" id="sr-m"><button class="btn on" data-m="0">ejemplo</button><button class="btn" data-m="1">sistema de hoy</button><button class="btn" data-m="2">singular</button><button class="btn" id="sr-rnd">aleatoria</button></div>
+  <div class="row">
+    <div class="col card" style="flex:1.3;align-items:center;justify-content:center"><table class="mat" id="sr-t"></table></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="btns"><button class="btn" id="sr-next">Siguiente diagonal</button><button class="btn" id="sr-reset">Reiniciar</button></div>
+      <div id="sr-o" style="font-size:24px;line-height:1.6"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · determinantes</h2>
+  <ol class="ex tall">
+    <li>$\begin{vmatrix}4&-3\\2&5\end{vmatrix}$ <span class="reveal" data-a="20 + 6 = 26">ver</span></li>
+    <li>$\begin{vmatrix}1&0&2\\3&1&0\\-1&2&1\end{vmatrix}$ <span class="reveal" data-a="(1 + 0 + 12) − (−2 + 0 + 0) = 15">ver</span></li>
+    <li>¿Para qué $k$ es singular $\begin{bmatrix}k&2\\3&6\end{bmatrix}$? <span class="reveal" data-a="6k − 6 = 0 → k = 1">ver</span></li>
+  </ol>
+  <p class="cua"><b>En el cuadernillo:</b> C15, problemas 1 a 3.</p>
+</section>
+
+<!-- tiempo: 20 min · 5.5.1 Regla de Cramer -->
+<section class="slide">
+  <div class="kicker">5.5.1 Regla de Cramer</div>
+  <h2>Cada incógnita es un cociente de determinantes</h2>
+  <div class="row">
+    <div class="col"><ul>
+      <li class="frag">$x=\dfrac{D_x}{D}$, $y=\dfrac{D_y}{D}$ (y $z=\dfrac{D_z}{D}$)</li>
+      <li class="frag">$D$: determinante de los coeficientes</li>
+      <li class="frag">$D_x$: cambia la columna de $x$ por los términos independientes</li>
+      <li class="frag acc">Si $D=0$, Cramer no aplica: no hay solución única.</li></ul></div>
+    <div class="col card ind frag" style="flex:.8;justify-content:center"><p style="font-size:25px">$2x+3y=8$, $x-y=-1$</p><p style="font-size:25px">$D=\begin{vmatrix}2&3\\1&-1\end{vmatrix}=-5$</p><p style="font-size:25px">$D_x=\begin{vmatrix}8&3\\-1&-1\end{vmatrix}=-5$, $D_y=\begin{vmatrix}2&8\\1&-1\end{vmatrix}=-10$</p><p style="font-size:25px">$x=1$, $y=2$ ✔</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-lin">
+  <h2>Muévelo: dos rectas, un determinante</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.2;align-items:center"><canvas id="cv-ln" width="560" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:4px">
+      <p class="ind" style="font-size:22px;margin:0">$a_1x+b_1y=c_1$</p>
+      <div class="ctrl">$a_1$ <input id="ln-a1" type="range" min="-5" max="5" step="1" value="2"><b id="ln-a1v"></b></div>
+      <div class="ctrl">$b_1$ <input id="ln-b1" type="range" min="-5" max="5" step="1" value="3"><b id="ln-b1v"></b></div>
+      <div class="ctrl">$c_1$ <input id="ln-c1" type="range" min="-10" max="10" step="1" value="8"><b id="ln-c1v"></b></div>
+      <p class="ok" style="font-size:22px;margin:0">$a_2x+b_2y=c_2$</p>
+      <div class="ctrl">$a_2$ <input id="ln-a2" type="range" min="-5" max="5" step="1" value="1"><b id="ln-a2v"></b></div>
+      <div class="ctrl">$b_2$ <input id="ln-b2" type="range" min="-5" max="5" step="1" value="-1"><b id="ln-b2v"></b></div>
+      <div class="ctrl">$c_2$ <input id="ln-c2" type="range" min="-10" max="10" step="1" value="-1"><b id="ln-c2v"></b></div>
+      <div id="ln-o" style="font-size:22px;line-height:1.5"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: Cramer en 3×3</h2>
+  <div class="row">
+    <div class="col" style="flex:.8"><p style="font-size:28px">$\begin{cases}x+y+z=6\\2x-y+z=3\\x+2y-z=2\end{cases}$</p>
+      <p class="frag" style="font-size:26px">$D=\begin{vmatrix}1&1&1\\2&-1&1\\1&2&-1\end{vmatrix}=7$</p></div>
+    <div class="col"><ul class="sm">
+      <li class="frag">$D_x=\begin{vmatrix}6&1&1\\3&-1&1\\2&2&-1\end{vmatrix}=7$ → $x=1$</li>
+      <li class="frag">$D_y=\begin{vmatrix}1&6&1\\2&3&1\\1&2&-1\end{vmatrix}=14$ → $y=2$</li>
+      <li class="frag">$D_z=\begin{vmatrix}1&1&6\\2&-1&3\\1&2&2\end{vmatrix}=21$ → $z=3$</li>
+      <li class="frag">Solución: <span class="dep">$(1,2,3)$</span>; comprueba: $1+2+3=6$ ✔</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: un suero con tres soluciones madre</h2>
+  <p class="sm">Gramos por litro de cada solución madre; se quiere 1 L con 6.25 g de NaCl, 1.5 g de KCl y 15 g de glucosa.</p>
+  <div class="row">
+    <div class="col" style="flex:.9"><table style="font-size:23px">
+      <tr><th></th><th class="c">S₁ ($x$ L)</th><th class="c">S₂ ($y$ L)</th><th class="c">S₃ ($z$ L)</th></tr>
+      <tr><td>NaCl</td><td class="c">10</td><td class="c">0</td><td class="c">5</td></tr>
+      <tr><td>KCl</td><td class="c">0</td><td class="c">4</td><td class="c">2</td></tr>
+      <tr><td>Glucosa</td><td class="c">0</td><td class="c">20</td><td class="c">40</td></tr></table></div>
+    <div class="col"><ul class="sm">
+      <li class="frag">$10x+5z=6.25$, $\ 4y+2z=1.5$, $\ 20y+40z=15$</li>
+      <li class="frag">$D=10(160-40)=1200$; $D_x=600$, $D_y=300$, $D_z=300$</li>
+      <li class="frag"><span class="dep">$x=0.5$ L, $y=0.25$ L, $z=0.25$ L</span></li>
+      <li class="frag">Suman 1 L: no hace falta agua extra ✔</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · Cramer</h2>
+  <ol class="ex tall" style="font-size:28px">
+    <li>$3x-y=5$, $x+4y=6$: $D$, $D_x$, $D_y$ <span class="reveal" data-a="D = 13, Dx = 26, Dy = 13 → (2, 1)">ver</span></li>
+    <li>$x+2y=3$, $2x+4y=5$ <span class="reveal" data-a="D = 0: rectas paralelas, sin solución">ver</span></li>
+    <li>$2x+y-z=2$, $x-y+2z=5$, $3x+2y+z=5$ <span class="reveal" data-a="D = −10, Dx = −20, Dy = 10, Dz = −10 → (2, −1, 1)">ver</span></li>
+  </ol>
+  <p class="cua"><b>En el cuadernillo:</b> C15, problemas 4 a 6.</p>
+</section>
+
+<!-- tiempo: 30 min · 5.5.2 Gauss-Jordan -->
+<section class="slide">
+  <div class="kicker">5.5.2 Método de Gauss-Jordan</div>
+  <h2>Tres operaciones de renglón llevan la matriz aumentada a la identidad</h2>
+  <div class="row">
+    <div class="col"><ul>
+      <li class="frag">Matriz aumentada $[A\,|\,B]$: coeficientes y términos independientes</li>
+      <li class="frag">① Intercambiar dos renglones: $R_i\leftrightarrow R_j$</li>
+      <li class="frag">② Multiplicar un renglón por $k\neq0$: $kR_i$</li>
+      <li class="frag">③ Sumar a un renglón un múltiplo de otro: $R_i+kR_j$</li>
+      <li class="frag">Meta: $[I\,|\,X]$; la última columna es la solución.</li></ul></div>
+    <div class="col card ok frag" style="flex:.6;justify-content:center"><p style="font-size:24px">Son las leyes de uniformidad de la semana 14 aplicadas a renglones: no cambian las soluciones.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: Gauss-Jordan paso a paso</h2>
+  <div class="row">
+    <div class="col"><ul class="sm">
+      <li class="frag">$\left[\begin{array}{rrr|r}1&1&1&6\\2&-1&1&3\\1&2&-1&2\end{array}\right]$ → $R_2-2R_1$, $R_3-R_1$</li>
+      <li class="frag">$\left[\begin{array}{rrr|r}1&1&1&6\\0&-3&-1&-9\\0&1&-2&-4\end{array}\right]$ → $R_2\leftrightarrow R_3$ (pivote 1)</li>
+      <li class="frag">$R_1-R_2$, $R_3+3R_2$: $\left[\begin{array}{rrr|r}1&0&3&10\\0&1&-2&-4\\0&0&-7&-21\end{array}\right]$</li></ul></div>
+    <div class="col"><ul class="sm">
+      <li class="frag">$-\tfrac17R_3$: $[0\ 0\ 1\,|\,3]$</li>
+      <li class="frag">$R_1-3R_3$, $R_2+2R_3$: $\left[\begin{array}{rrr|r}1&0&0&1\\0&1&0&2\\0&0&1&3\end{array}\right]$</li>
+      <li class="frag"><span class="dep">$x=1$, $y=2$, $z=3$</span>, igual que con Cramer</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-gj">
+  <h2>Muévelo: Gauss-Jordan, una operación a la vez</h2>
+  <div class="btns" id="gj-s"><button class="btn on" data-s="0">sistema de hoy</button><button class="btn" data-s="1">tu turno 3</button><button class="btn" data-s="2">propano</button><button class="btn" data-s="3">sin solución</button></div>
+  <div class="row">
+    <div class="col card" style="flex:1.4;align-items:center;justify-content:center"><table class="mat" id="gj-t"></table></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="btns"><button class="btn" id="gj-next">Siguiente paso</button><button class="btn" id="gj-reset">Reiniciar</button></div>
+      <div id="gj-o" style="font-size:24px;line-height:1.6"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5.5.2 Casos especiales</div>
+  <h2>Un renglón de ceros avisa que no hay solución única</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Sin solución</h3><p style="font-size:24px">Aparece $[0\ 0\ 0\,|\,5]$: dice $0=5$. Sistema <b>inconsistente</b>.</p></div>
+    <div class="col card dep"><h3>Infinitas</h3><p style="font-size:24px">Aparece $[0\ 0\ 0\,|\,0]$: una ecuación sobra. Una incógnita queda libre (parámetro $t$).</p></div>
+  </div>
+  <ul>
+    <li class="frag">En ambos casos $\det A=0$: Cramer no sirve, Gauss-Jordan sí lo detecta.</li>
+    <li class="frag">En el balanceo siempre hay infinitas: $(1,5,3,4)$, $(2,10,6,8)$… se elige la de enteros más pequeños.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: Gauss-Jordan descubre que no hay solución</h2>
+  <p class="big" style="text-align:center">$x+y+z=3,\quad 2x+2y+2z=5,\quad x-y=1$</p>
+  <ul>
+    <li class="frag">$R_2-2R_1$: $[0\ 0\ 0\,|\,-1]$, es decir, $0=-1$</li>
+    <li class="frag">Contradicción: el sistema es <span class="acc">inconsistente</span>.</li>
+    <li class="frag">Geometría: los planos 1 y 2 son paralelos (uno es el doble del otro, pero 5 ≠ 6).</li>
+    <li class="frag">$\det A=0$ (dos filas proporcionales): Cramer ni siquiera arranca. Pruébalo en la demo («sin solución»).</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · Gauss-Jordan</h2>
+  <ol class="ex tall" style="font-size:28px">
+    <li>$\left[\begin{array}{rr|r}1&2&5\\3&-1&1\end{array}\right]$ <span class="reveal" data-a="x = 1, y = 2">ver</span></li>
+    <li>$x+y+z=4$, $x-y+z=0$, $x+y-z=2$ <span class="reveal" data-a="x = 1, y = 2, z = 1">ver</span></li>
+    <li>¿Qué indica el renglón $[0\ 0\ 0\,|\,0]$? <span class="reveal" data-a="una ecuación dependiente: infinitas soluciones">ver</span></li>
+  </ol>
+  <p class="cua"><b>En el cuadernillo:</b> C15, problemas 7 a 9.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Cuadro comparativo</div>
+  <h2>¿Qué método conviene?</h2>
+  <table style="font-size:24px">
+    <tr><th>Método</th><th>Ventaja</th><th>Limitación</th><th>Úsalo cuando</th></tr>
+    <tr class="frag"><td>Sustitución / igualación</td><td>intuitivo</td><td>largo en 3×3</td><td>2×2 sencillo</td></tr>
+    <tr class="frag"><td>Cramer (Sarrus)</td><td>fórmula directa; una incógnita sola</td><td>solo $D\neq0$; 4 determinantes en 3×3</td><td>2×2 o 3×3 con solución única</td></tr>
+    <tr class="frag"><td>Gauss-Jordan</td><td>cualquier tamaño; detecta casos especiales</td><td>muchas operaciones a mano</td><td>3×3 o más, balanceo</td></tr>
+    <tr class="frag"><td>Matriz inversa $X=A^{-1}B$</td><td>una fórmula en la hoja de cálculo</td><td>solo $\det A\neq0$</td><td>con computadora (taller N11)</td></tr>
+  </table>
+  <p class="frag sm soft">Este cuadro, ampliado con un ejemplo por método, es parte del entregable.</p>
+</section>
+
+<!-- tiempo: 15 min · Balanceo de reacciones -->
+<section class="slide">
+  <div class="kicker">Aplicación · balanceo de ecuaciones químicas</div>
+  <h2>Una ecuación por elemento; se fija un coeficiente y se resuelve</h2>
+  <p class="big" style="text-align:center">$a\,\text{C}_2\text{H}_6+b\,\text{O}_2\to c\,\text{CO}_2+d\,\text{H}_2\text{O}$</p>
+  <ul>
+    <li class="frag">C: $2a=c$; H: $6a=2d$; O: $2b=2c+d$</li>
+    <li class="frag">Con $a=1$: $c=2$, $d=3$, $b=\tfrac{4+3}{2}=\tfrac72$</li>
+    <li class="frag">Multiplica por 2 para tener enteros: <span class="dep">$2,\ 7,\ 4,\ 6$</span></li>
+    <li class="frag">Comprueba: C $4=4$, H $12=12$, O $14=8+6$ ✔</li>
+  </ul>
+</section>
+
+<section class="slide" id="s-bal">
+  <h2>Muévelo: balancea contando átomos</h2>
+  <div class="btns" id="bq-r"></div>
+  <div class="row">
+    <div class="col card" style="flex:1.4;justify-content:center;gap:16px"><div id="bq-eq" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:28px"></div><div id="bq-st" style="font-size:24px"></div></div>
+    <div class="col card" style="justify-content:center"><table id="bq-t" style="font-size:24px"></table></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · balanceo</h2>
+  <ol class="ex tall">
+    <li>$\text{Fe}+\text{O}_2\to\text{Fe}_2\text{O}_3$ <span class="reveal" data-a="4, 3, 2">ver</span></li>
+    <li>$\text{Al}+\text{HCl}\to\text{AlCl}_3+\text{H}_2$ <span class="reveal" data-a="2, 6, 2, 3">ver</span></li>
+    <li>$\text{C}_6\text{H}_{12}\text{O}_6\to\text{C}_2\text{H}_5\text{OH}+\text{CO}_2$ (fermentación) <span class="reveal" data-a="1, 2, 2">ver</span></li>
+  </ol>
+  <p class="cua"><b>En el cuadernillo:</b> C15, problemas 10 a 12.</p>
+</section>
+
+<!-- tiempo: 10 min · Errores y cierre -->
+<section class="slide">
+  <h2>Errores que cuestan puntos</h2>
+  <table style="font-size:25px">
+    <tr><th>Error</th><th>Mal</th><th>Bien</th></tr>
+    <tr class="frag"><td>Signo en $ad-bc$</td><td class="acc">$3\cdot5-(-2)\cdot4=7$</td><td class="ok">$15+8=23$</td></tr>
+    <tr class="frag"><td>Sarrus en 4×4</td><td class="acc">seis diagonales</td><td class="ok">cofactores o Gauss</td></tr>
+    <tr class="frag"><td>Cramer: columna equivocada</td><td class="acc">$D_y$ con la columna de $x$</td><td class="ok">reemplaza la de $y$</td></tr>
+    <tr class="frag"><td>Operar solo un lado</td><td class="acc">$R_2-2R_1$ sin la última columna</td><td class="ok">renglón completo</td></tr>
+    <tr class="frag"><td>Balanceo con fracciones</td><td class="acc">$1,\ \tfrac72,\ 2,\ 3$</td><td class="ok">$2,\ 7,\ 4,\ 6$</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">Quiz de cierre · 5 min</div>
+  <h2>Cuatro preguntas, sin calculadora</h2>
+  <ol class="ex tall">
+    <li>$\begin{vmatrix}5&2\\3&1\end{vmatrix}$ <span class="reveal" data-a="5 − 6 = −1">ver</span></li>
+    <li>$x+y=5$, $x-y=1$ con Cramer: $D$ y $x$ <span class="reveal" data-a="D = −2; Dx = −6 → x = 3 (y = 2)">ver</span></li>
+    <li>¿Qué operación hace cero el 2 de $R_2=[2\ 5\,|\,1]$ con $R_1=[1\ 3\,|\,4]$? <span class="reveal" data-a="R₂ − 2R₁">ver</span></li>
+    <li>$\text{H}_2+\text{O}_2\to\text{H}_2\text{O}$ <span class="reveal" data-a="2, 1, 2">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 60 min · Taller N11 -->
+<section class="slide">
+  <div class="kicker">Taller N11 · 60 min</div>
+  <h2>Una hoja de cálculo que resuelve sistemas 3×3 y balancea reacciones</h2>
+  <div class="row">
+    <div class="col">
+      <p><b>Objetivo:</b> diseñar una hoja reutilizable que calcule el determinante, aplique Cramer y la inversa a cualquier sistema 3×3, y usarla para balancear la combustión del propano y del octano.</p>
+      <ul class="sm"><li>En parejas · Excel o Google Sheets</li><li><code>MDETERM</code>, <code>MINVERSA</code>, <code>MMULT</code></li></ul>
+    </div>
+    <div class="col card" style="flex:.7"><h3>Material</h3><p style="font-size:24px">Hoja de cálculo · sistemas de la clase · cuadro comparativo.</p><p class="dep" style="font-size:24px">Entrega: archivo con la plantilla, 3 sistemas resueltos, 2 reacciones balanceadas y el cuadro comparativo.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · funciones matriciales</div>
+  <h2>Tres funciones bastan: determinante, inversa y producto</h2>
+  <div class="row">
+    <div class="col"><ul class="sm">
+      <li class="frag"><code>=MDETERM(B3:D5)</code> (inglés <code>MDETERM</code>): un número</li>
+      <li class="frag"><code>=MINVERSA(B3:D5)</code> (<code>MINVERSE</code>): bloque 3×3; error <code>#¡NUM!</code> si $\det=0$</li>
+      <li class="frag"><code>=MMULT(MINVERSA(B3:D5);F3:F5)</code>: la solución $X=A^{-1}B$ en un bloque 3×1</li>
+      <li class="frag">Cramer: copia $A$ tres veces y en cada copia pega $B$ en una columna; divide <code>MDETERM</code> entre $D$.</li></ul></div>
+    <div class="col card dep frag" style="flex:.6;justify-content:center"><p style="font-size:23px">$A^{-1}$ es la matriz que cumple $AA^{-1}=I$. Comprueba con <code>MMULT(A;A⁻¹)</code>: debe dar la identidad (con redondeo).</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller N11 · la hoja</div>
+  <h2>Distribución de la plantilla</h2>
+  <table class="sheet">
+    <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr>
+    <tr><th>2</th><td></td><td>x</td><td>y</td><td>z</td><td></td><td>B</td><td></td><td>X = A⁻¹B</td></tr>
+    <tr><th>3</th><td>ec. 1</td><td>1</td><td>1</td><td>1</td><td></td><td>6</td><td></td><td>=MMULT(MINVERSA(B3:D5);F3:F5)</td></tr>
+    <tr><th>4</th><td>ec. 2</td><td>2</td><td>−1</td><td>1</td><td></td><td>3</td><td></td><td style="color:#9aa0b4">(se llena sola)</td></tr>
+    <tr><th>5</th><td>ec. 3</td><td>1</td><td>2</td><td>−1</td><td></td><td>2</td><td></td><td></td></tr>
+    <tr><th>7</th><td>D</td><td colspan="3">=MDETERM(B3:D5)</td><td></td><td>x Cramer</td><td colspan="2">=MDETERM(Dx)/B7</td></tr>
+    <tr><th>9–13</th><td colspan="8" style="color:#9aa0b4">copias de A con la columna 1, 2 o 3 sustituida por B (Dx, Dy, Dz)</td></tr>
+  </table>
+  <ol class="steps" style="padding-left:30px;margin:0;display:flex;flex-direction:column;gap:4px">
+    <li><b>(20 min)</b> Plantilla: $D$, Cramer e inversa; prueba con el sistema de clase · <b>(10 min)</b> dos sistemas más.</li>
+    <li><b>(20 min)</b> Balanceo de propano y octano con $a$ fijo · <b>(10 min)</b> cuadro comparativo y entrega.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · balancear con la hoja</div>
+  <h2>Fija el coeficiente del combustible y queda un sistema cuadrado</h2>
+  <div class="row">
+    <div class="col"><ul class="sm">
+      <li class="frag">Propano, con $a=1$ e incógnitas $(b,c,d)$:</li>
+      <li class="frag">C: $c=3$ · H: $2d=8$ · O: $2b-2c-d=0$</li>
+      <li class="frag">$A=\begin{bmatrix}0&1&0\\0&0&2\\2&-2&-1\end{bmatrix}$, $B=\begin{bmatrix}3\\8\\0\end{bmatrix}$, $\det A=4$</li>
+      <li class="frag">$X=A^{-1}B=$ <span class="dep">$(5,3,4)$</span></li>
+      <li class="frag">Si sale fracción, multiplica todos por el denominador.</li></ul></div>
+    <div class="col card ok frag" style="flex:.6;justify-content:center"><p style="font-size:23px">Octano $\text{C}_8\text{H}_{18}$ con $a=1$: $c=8$, $d=9$, $b=12.5$ → ×2.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados</div>
+  <h2>Tu plantilla debe dar estos valores</h2>
+  <table style="font-size:23px">
+    <tr><th>Sistema</th><th class="c">$D$</th><th class="c">$D_x,\ D_y,\ D_z$</th><th class="c">Solución</th></tr>
+    <tr><td>$x+y+z=6$, $2x-y+z=3$, $x+2y-z=2$</td><td class="c">7</td><td class="c">7, 14, 21</td><td class="c">(1, 2, 3)</td></tr>
+    <tr><td>$2x+y-z=2$, $x-y+2z=5$, $3x+2y+z=5$</td><td class="c">−10</td><td class="c">−20, 10, −10</td><td class="c">(2, −1, 1)</td></tr>
+    <tr><td>$2x+y+z=5$, $x-y+2z=6$, $3x+2y-z=0$</td><td class="c">6</td><td class="c">3, 5, 19</td><td class="c">(1/2, 5/6, 19/6)</td></tr>
+    <tr><td>Propano $(b,c,d)$, $a=1$</td><td class="c">4</td><td class="c">—</td><td class="c">1, 5, 3, 4</td></tr>
+    <tr><td>Octano $(b,c,d)$, $a=1$</td><td class="c">4</td><td class="c">—</td><td class="c">2, 25, 16, 18</td></tr>
+  </table>
+  <p class="sm soft">La hoja muestra decimales: 0.5, 0.8333, 3.1667. Usa formato de fracción para verlos exactos.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Errores comunes y reto</div>
+  <h2>Revisa antes de entregar</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:22px">
+      <tr><th>Síntoma</th><th>Causa</th></tr>
+      <tr><td><code>#¡NUM!</code> en MINVERSA</td><td>$\det A=0$: sin solución única</td></tr>
+      <tr><td>Solo aparece un número</td><td>Excel antiguo: selecciona el bloque y Ctrl+Shift+Enter</td></tr>
+      <tr><td>$x=-1$ en vez de $1$</td><td>signo mal capturado en $A$</td></tr>
+      <tr><td>$2.22\text{E}{-16}$ en lugar de 0</td><td>redondeo binario: es 0</td></tr>
+      <tr><td><code>#¡VALOR!</code></td><td>$B$ en fila en vez de columna</td></tr></table></div>
+    <div class="col card dep"><h3>Reto</h3>
+      <p style="font-size:23px">Balancea la combustión del etanol, $a\,\text{C}_2\text{H}_5\text{OH}+b\,\text{O}_2\to c\,\text{CO}_2+d\,\text{H}_2\text{O}$, con tu plantilla. Escribe $A$ y $B$.</p>
+      <p style="font-size:23px"><span class="reveal" data-a="C: c = 2; H: 2d = 6; O: 2b − 2c − d = −1 → (b, c, d) = (3, 2, 3): 1, 3, 2, 3">ver</span></p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$\det$ 2×2: $ad-bc$; 3×3: Sarrus (bajan menos suben).</li>
+    <li class="frag">$\det A\neq0$ ⇔ solución única; Cramer: $x=D_x/D$.</li>
+    <li class="frag">Gauss-Jordan: $[A\,|\,B]\to[I\,|\,X]$ con tres operaciones de renglón.</li>
+    <li class="frag">Balancear = sistema homogéneo; fija un coeficiente y busca enteros.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> funciones: dominio, rango y gráfica; método gráfico de resolución. Taller N12 y repaso del tercer parcial.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=3)=>{const r=Math.round(v*10**d)/10**d;return (Object.is(r,-0)?0:r).toString().replace('-','−');};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;};
+// fracciones
+const F=(n,d=1)=>{if(d<0){n=-n;d=-d;}const g=gcd(n,d);return{n:n/g,d:d/g};};
+const fa=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),fs=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),fm=(a,b)=>F(a.n*b.n,a.d*b.d),fv=(a,b)=>F(a.n*b.d,a.d*b.n);
+const fstr=f=>(f.d===1?String(f.n):f.n+'/'+f.d).replace('-','−');
+
+// --- Sarrus
+(function(){
+  const MS=[[[2,1,-1],[1,3,2],[1,0,1]],[[1,1,1],[2,-1,1],[1,2,-1]],[[1,2,3],[2,4,6],[1,0,1]]];
+  let A=MS[0],step=0;
+  const DG=[[[0,0],[1,1],[2,2]],[[0,1],[1,2],[2,3]],[[0,2],[1,3],[2,4]],[[0,2],[1,1],[2,0]],[[0,3],[1,2],[2,1]],[[0,4],[1,3],[2,2]]];
+  const val=(i,j)=>A[i][j%3],prod=k=>DG[k].reduce((s,[i,j])=>s*val(i,j),1);
+  function draw(){
+    let h='';for(let i=0;i<3;i++){h+='<tr>';for(let j=0;j<5;j++){let cls=j>=3?' style="color:#9aa0b4"':'';if(step>0){const k=step-1;if(DG[k].some(([a,b])=>a===i&&b===j))cls=` class="${k<3?'hp':'hn'}"`;}h+=`<td${cls}>${fmt(val(i,j),0)}</td>`;}h+='</tr>';}
+    $('sr-t').innerHTML=h;
+    const ps=DG.map((_,k)=>prod(k)),dn=ps.slice(0,3).reduce((a,b)=>a+b,0),up=ps.slice(3).reduce((a,b)=>a+b,0);
+    let t='';
+    if(step===0)t='<span class="soft">Pulsa «Siguiente diagonal».<br>Columnas grises: copia de las dos primeras.</span>';
+    else{const k=step-1;t=`<span class="${k<3?'ok':'acc'}">diagonal ${k+1} (${k<3?'baja: suma':'sube: resta'})</span><br>${DG[k].map(([i,j])=>'('+fmt(val(i,j),0)+')').join('·')} = <b>${fmt(ps[k],0)}</b><br>`;
+      t+=`<span class="ok">bajan: ${ps.slice(0,Math.min(step,3)).map(v=>fmt(v,0)).join(' + ')||'—'}</span><br>`;if(step>3)t+=`<span class="acc">suben: ${ps.slice(3,step).map(v=>fmt(v,0)).join(' + ')}</span><br>`;
+      if(step===6)t+=`<b class="dep">det = ${fmt(dn,0)} − (${fmt(up,0)}) = ${fmt(dn-up,0)}</b>${dn-up===0?'<br><span class="acc">singular: sin solución única</span>':''}`;}
+    $('sr-o').innerHTML=t;
+  }
+  $('sr-next').addEventListener('click',()=>{if(step<6)step++;draw();});
+  $('sr-reset').addEventListener('click',()=>{step=0;draw();});
+  const btns=document.querySelectorAll('#sr-m .btn');
+  btns.forEach(b=>b.addEventListener('click',()=>{if(b.id==='sr-rnd')A=[0,1,2].map(()=>[0,1,2].map(()=>Math.floor(Math.random()*11)-5));else A=MS[+b.dataset.m];step=0;btns.forEach(x=>x.classList.toggle('on',x===b));draw();}));
+  draw();
+})();
+
+// --- Dos rectas
+(function(){
+  const cv=$('cv-ln'),g=cv.getContext('2d'),W=cv.width,H=cv.height,S=26,ox=W/2,oy=H/2;
+  const ids=['a1','b1','c1','a2','b2','c2'];
+  function line(a,b,c,col){g.strokeStyle=col;g.lineWidth=4;g.beginPath();
+    if(b!==0){const y=x=>(c-a*x)/b;g.moveTo(0,oy-y(-ox/S)*S);g.lineTo(W,oy-y((W-ox)/S)*S);}else if(a!==0){const x=c/a;g.moveTo(ox+x*S,0);g.lineTo(ox+x*S,H);}g.stroke();}
+  function draw(){
+    const [a1,b1,c1,a2,b2,c2]=ids.map(i=>+$('ln-'+i).value);ids.forEach(i=>$('ln-'+i+'v').textContent=$('ln-'+i).value);
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.strokeStyle=C.line;g.lineWidth=1;
+    for(let k=-11;k<=11;k++){g.beginPath();g.moveTo(ox+k*S,0);g.lineTo(ox+k*S,H);g.stroke();g.beginPath();g.moveTo(0,oy-k*S);g.lineTo(W,oy-k*S);g.stroke();}
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(0,oy);g.lineTo(W,oy);g.moveTo(ox,0);g.lineTo(ox,H);g.stroke();
+    line(a1,b1,c1,C.ind);line(a2,b2,c2,C.ok);
+    const D=a1*b2-b1*a2,Dx=c1*b2-b1*c2,Dy=a1*c2-c1*a2;let t=`D = (${a1})(${b2}) − (${b1})(${a2}) = <b>${D}</b><br>Dₓ = ${Dx} · D_y = ${Dy}<br>`;
+    if((a1===0&&b1===0)||(a2===0&&b2===0))t+='<span class="acc">una ecuación no es recta</span>';
+    else if(D!==0){const x=Dx/D,y=Dy/D;t+=`<b class="dep">x = ${fstr(F(Dx,D))}, y = ${fstr(F(Dy,D))}</b><br><span class="soft">(${fmt(x,2)}, ${fmt(y,2)}): se cortan</span>`;g.fillStyle=C.dep;g.beginPath();g.arc(ox+x*S,oy-y*S,9,0,7);g.fill();}
+    else t+=(Dx===0&&Dy===0)?'<span class="dep">D = 0: misma recta, infinitas soluciones</span>':'<span class="acc">D = 0: paralelas, sin solución</span>';
+    $('ln-o').innerHTML=t;
+  }
+  ids.forEach(i=>$('ln-'+i).addEventListener('input',draw));draw();
+})();
+
+// --- Gauss-Jordan
+(function(){
+  const SYS=[[[1,1,1,6],[2,-1,1,3],[1,2,-1,2]],[[2,1,-1,2],[1,-1,2,5],[3,2,1,5]],[[0,1,0,3],[0,0,2,8],[2,-2,-1,0]],[[1,1,1,3],[2,2,2,5],[1,-1,0,1]]];
+  const VAR=[['x','y','z'],['x','y','z'],['b','c','d'],['x','y','z']];
+  let s=0,steps=[],k=0;
+  function build(){
+    let M=SYS[s].map(r=>r.map(v=>F(v)));const out=[{M:M.map(r=>r.slice()),txt:'Matriz aumentada [A | B]',hl:{}}];
+    const n=3;let row=0;
+    for(let col=0;col<n&&row<n;col++){
+      let p=-1;for(let i=row;i<n;i++)if(M[i][col].n!==0&&Math.abs(M[i][col].n)===1&&M[i][col].d===1){p=i;break;}
+      if(p<0)for(let i=row;i<n;i++)if(M[i][col].n!==0){p=i;break;}
+      if(p<0)continue;
+      if(p!==row){[M[p],M[row]]=[M[row],M[p]];out.push({M:M.map(r=>r.slice()),txt:`R${row+1} ↔ R${p+1}: busca un pivote cómodo`,hl:{r:[row,p]}});}
+      const pv=M[row][col];if(!(pv.n===1&&pv.d===1)){const inv=fv(F(1),pv);M[row]=M[row].map(v=>fm(v,inv));out.push({M:M.map(r=>r.slice()),txt:`(${fstr(inv)})R${row+1}: pivote igual a 1`,hl:{p:[row,col]}});}
+      for(let i=0;i<n;i++){if(i===row||M[i][col].n===0)continue;const f=M[i][col];M[i]=M[i].map((v,j)=>fs(v,fm(f,M[row][j])));
+        const sg=f.n>0?'−':'+',ab=F(Math.abs(f.n),f.d);out.push({M:M.map(r=>r.slice()),txt:`R${i+1} ${sg} ${fstr(ab)==='1'?'':fstr(ab)}R${row+1}: cero en la columna ${col+1}`,hl:{z:[i,col]}});}
+      out.push(null);row++;}
+    steps=out.filter(Boolean);
+    const last=steps[steps.length-1].M;let fin;
+    const bad=last.find(r=>r.slice(0,3).every(v=>v.n===0)&&r[3].n!==0),free=last.find(r=>r.every(v=>v.n===0));
+    if(bad)fin='<span class="acc">renglón [0 0 0 | '+fstr(bad[3])+']: 0 = '+fstr(bad[3])+'. Sin solución.</span>';
+    else if(free)fin='<span class="dep">renglón de ceros: infinitas soluciones.</span>';
+    else fin='<b class="dep">'+last.map((r,i)=>VAR[s][i]+' = '+fstr(r[3])).join(', ')+'</b>';
+    steps.push({M:last,txt:'Resultado: '+fin,hl:{}});
+  }
+  function draw(){
+    const st=steps[k],M=st.M;let h='';
+    M.forEach((r,i)=>{h+=`<tr${st.hl.r&&st.hl.r.includes(i)?' class="hr"':''}>`;r.forEach((v,j)=>{let c=j===3?'bar':'';if(st.hl.p&&st.hl.p[0]===i&&st.hl.p[1]===j)c+=' hp';if(st.hl.z&&st.hl.z[0]===i&&st.hl.z[1]===j)c+=' hd';h+=`<td class="${c}">${fstr(v)}</td>`;});h+='</tr>';});
+    $('gj-t').innerHTML=h;$('gj-o').innerHTML=`paso ${k} de ${steps.length-1}<br>${st.txt}`;
+  }
+  $('gj-next').addEventListener('click',()=>{if(k<steps.length-1)k++;draw();});
+  $('gj-reset').addEventListener('click',()=>{k=0;draw();});
+  document.querySelectorAll('#gj-s .btn').forEach(b=>b.addEventListener('click',()=>{s=+b.dataset.s;k=0;build();document.querySelectorAll('#gj-s .btn').forEach(x=>x.classList.toggle('on',x===b));draw();}));
+  build();draw();
+})();
+
+// --- Balanceador
+(function(){
+  const RX=[{n:'propano',L:[['C₃H₈',{C:3,H:8}],['O₂',{O:2}]],R:[['CO₂',{C:1,O:2}],['H₂O',{H:2,O:1}]]},
+    {n:'óxido de hierro',L:[['Fe',{Fe:1}],['O₂',{O:2}]],R:[['Fe₂O₃',{Fe:2,O:3}]]},
+    {n:'aluminio + HCl',L:[['Al',{Al:1}],['HCl',{H:1,Cl:1}]],R:[['AlCl₃',{Al:1,Cl:3}],['H₂',{H:2}]]},
+    {n:'respiración',L:[['C₆H₁₂O₆',{C:6,H:12,O:6}],['O₂',{O:2}]],R:[['CO₂',{C:1,O:2}],['H₂O',{H:2,O:1}]]},
+    {n:'octano',L:[['C₈H₁₈',{C:8,H:18}],['O₂',{O:2}]],R:[['CO₂',{C:1,O:2}],['H₂O',{H:2,O:1}]]}];
+  let r=0;const box=$('bq-r');
+  RX.forEach((x,i)=>{const b=document.createElement('button');b.className='btn'+(i?'':' on');b.textContent=x.n;b.onclick=()=>{r=i;box.querySelectorAll('.btn').forEach(y=>y.classList.toggle('on',y===b));build();};box.appendChild(b);});
+  function build(){
+    const x=RX[r],part=(arr,s)=>arr.map(([f],i)=>`<input class="num-in" type="number" min="1" max="30" value="1" data-s="${s}${i}"> ${f}`).join(' + ');
+    $('bq-eq').innerHTML=part(x.L,'L')+' <span class="dep">→</span> '+part(x.R,'R');
+    $('bq-eq').querySelectorAll('input').forEach(i=>i.addEventListener('input',count));count();
+  }
+  function count(){
+    const x=RX[r],co=k=>Math.max(1,Math.round(+document.querySelector(`#bq-eq input[data-s="${k}"]`).value||1));
+    const tot=(arr,s)=>{const t={};arr.forEach(([,a],i)=>{for(const e in a)t[e]=(t[e]||0)+a[e]*co(s+i);});return t;};
+    const l=tot(x.L,'L'),rr=tot(x.R,'R'),els=[...new Set([...Object.keys(l),...Object.keys(rr)])];let ok=true;
+    $('bq-t').innerHTML='<tr><th>Elemento</th><th class="c">Reactivos</th><th class="c">Productos</th></tr>'+els.map(e=>{const a=l[e]||0,b=rr[e]||0;if(a!==b)ok=false;return `<tr><td>${e}</td><td class="c ${a===b?'ok':'acc'}">${a}</td><td class="c ${a===b?'ok':'acc'}">${b}</td></tr>`;}).join('');
+    const cs=[...x.L.map((_,i)=>co('L'+i)),...x.R.map((_,i)=>co('R'+i))],g=cs.reduce((a,b)=>gcd(a,b));
+    $('bq-st').innerHTML=ok?(g>1?`<span class="dep">Balanceada, pero divide todo entre ${g}.</span>`:'<b class="ok">¡Balanceada con los enteros más pequeños!</b>'):'<span class="acc">Aún no: revisa los elementos en rojo.</span>';
+  }
+  build();
+})();
+</script>
+</body>
+</html>

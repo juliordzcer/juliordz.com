@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PA · Semana 1 · Redes, internet y primeros pasos en Python</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+pre.py,pre.out,pre.sh{background:#0f1118;border:2px solid var(--line);border-radius:14px;padding:14px 22px;font:24px/1.42 "JetBrains Mono","Fira Code",Consolas,monospace;margin:0;white-space:pre;overflow:hidden;color:var(--txt)}
+pre.sm{font-size:21px} pre.xs{font-size:19px}
+pre.out{border-color:#06D6A055;color:#cfeee4} pre.sh{border-color:#4CC9F055}
+pre .k{color:#B392F0} pre .s{color:#06D6A0} pre .n{color:#FFD166} pre .c{color:#7d8399;font-style:italic} pre .f{color:#4CC9F0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#0f1118;padding:1px 8px;border-radius:6px;font-size:.88em}
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer}
+.btn:hover{background:#24283a} .btn.acc{border-color:var(--acc)} .btn.ok{border-color:var(--ok)} .btn.dep{border-color:var(--dep)}
+.inp{font:inherit;font-size:24px;width:130px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0f1118;color:var(--txt)}
+.steps li{font-size:27px}
+.mini{font-size:24px} .mini li{font-size:24px}
+.lbl{font-size:20px;color:var(--soft)}
+table.mem td,table.mem th{font-family:"JetBrains Mono",Consolas,monospace;font-size:23px;padding:8px 12px}
+.hl-line{background:#4CC9F022;outline:2px solid #4CC9F088;border-radius:4px}
+</style>
+</head>
+<body data-chip="Programación avanzada · Semana 1">
+<div id="stage">
+<!-- ===================== CLASE 1 h ===================== -->
+<!-- tiempo: 15 min · Encuadre -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 1 · Unidad 1</div>
+  <h1>Cómo se <span class="ind">hablan</span><br>las máquinas</h1>
+  <div class="line"></div>
+  <h3>Encuadre · Redes e internet · Cronología de internet · Primeros pasos en Python</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Encuadre y diagnóstico</li><li>1.1 Redes e internet</li><li>1.2 Cronología de internet</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+      <ul><li>Colab, VS Code y Python local</li><li><code>print</code>, <code>input</code> y variables</li><li><b>P1</b> Redes e Internet</li><li>Entregable: calculadora de IMC</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Línea de tiempo de internet</li><li>Cálculos de transferencia</li><li>Predice la salida de 5 programas</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>¿Cómo se evalúa?</h2>
+  <div class="row">
+    <div class="col card"><h3>Cada parcial · teoría</h3>
+      <table><tr><td>Examen escrito</td><td class="dep">60 %</td></tr><tr><td>Evaluación continua</td><td class="dep">40 %</td></tr></table></div>
+    <div class="col card"><h3>Cada parcial · práctica</h3>
+      <table><tr><td>Prueba de desempeño</td><td class="ok">40 %</td></tr><tr><td>Investigación previa</td><td class="ok">5 %</td></tr><tr><td>Quiz previo</td><td class="ok">5 %</td></tr><tr><td>Desarrollo</td><td class="ok">20 %</td></tr><tr><td>Reporte</td><td class="ok">30 %</td></tr></table></div>
+  </div>
+  <p class="soft frag">Exámenes: semanas 7, 13 y 19 · Final: semana 20 · Cada examen tiene parte teórica y parte frente a la computadora.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">La ruta del semestre</div>
+  <h2>De la consola a un monitor biomédico</h2>
+  <svg viewBox="0 0 1420 360" width="1420" height="360">
+    <defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="28" text-anchor="middle" fill="#e9ebf2">
+      <g class="frag"><rect x="10" y="60" width="420" height="190" rx="20" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/>
+        <text x="220" y="115" fill="#4CC9F0" font-size="22">1er parcial · S1–S6</text><text x="220" y="165">Python en consola</text><text x="220" y="210" font-size="21" fill="#9aa0b4">variables, control, funciones, archivos</text></g>
+      <g class="frag"><line x1="435" y1="155" x2="490" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar1)"/>
+        <rect x="495" y="60" width="420" height="190" rx="20" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/>
+        <text x="705" y="115" fill="#B392F0" font-size="22">2º parcial · S8–S12</text><text x="705" y="165">Juego en Pygame</text><text x="705" y="210" font-size="21" fill="#9aa0b4">clases, herencia, módulos, datos</text></g>
+      <g class="frag"><line x1="920" y1="155" x2="975" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar1)"/>
+        <rect x="980" y="60" width="430" height="190" rx="20" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/>
+        <text x="1195" y="115" fill="#06D6A0" font-size="22">3er parcial · S14–S18</text><text x="1195" y="165">Monitor biomédico</text><text x="1195" y="210" font-size="21" fill="#9aa0b4">ESP32 + Tkinter + SQLite</text></g>
+    </g>
+  </svg>
+  <p class="frag">Cada herramienta usa la anterior. Todo tu código vive en <b>un repositorio-portafolio</b> en GitHub.</p>
+</section>
+
+<section class="slide">
+  <h2>Cómo trabajamos en el taller</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Antes</h3><ul class="mini"><li>Investigación previa corta</li><li>Quiz de 5 min al inicio</li></ul></div>
+    <div class="col card ok"><h3>Durante</h3><ul class="mini"><li>Programas en parejas</li><li>Se escribe, se corre, se corrige</li><li>Preguntar es parte del trabajo</li></ul></div>
+    <div class="col card dep"><h3>Después</h3><ul class="mini"><li>Commit al portafolio</li><li>Reporte de práctica</li><li>Cuadernillo semanal</li></ul></div>
+  </div>
+  <p class="frag big">Regla de oro: <span class="dep">nadie aprende a programar viendo</span>. Teclea todo.</p>
+</section>
+
+<section class="slide">
+  <h2>Diagnóstico rápido <span class="soft" style="font-size:30px">· 5 min, sin calificación</span></h2>
+  <ol style="font-size:30px;line-height:1.7;padding-left:40px">
+    <li>¿Qué resultado da $2 + 3 \times 4$? <span class="reveal" data-a="14: primero la multiplicación">ver respuesta</span></li>
+    <li>¿Cuántos bits tiene un byte? <span class="reveal" data-a="8 bits">ver respuesta</span></li>
+    <li>¿Qué es una dirección IP? <span class="reveal" data-a="El número que identifica a un equipo dentro de una red">ver respuesta</span></li>
+    <li>¿Qué es más rápido: 100 Mb/s o 100 MB/s? <span class="reveal" data-a="100 MB/s: es 8 veces más (B = byte, b = bit)">ver respuesta</span></li>
+    <li>¿Has escrito algún programa? ¿En qué lenguaje? <span class="reveal" data-a="Sin respuesta única: lo comentamos en grupo">ver respuesta</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 30 min · 1.1 Redes e internet -->
+<section class="slide">
+  <div class="kicker">Caso</div>
+  <h2>La paciente de la cama 7 no está sola</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Su monitor envía el pulso <b>cada segundo</b>.</li>
+        <li>La central de enfermería lo ve en otra sala.</li>
+        <li>El expediente lo guarda en un servidor.</li>
+        <li>La médica lo revisa en su tableta.</li></ul>
+      <p class="frag big dep">¿Cómo llega el dato? ¿Y si se corta un cable?</p>
+    </div>
+    <div class="col card"><svg viewBox="0 0 560 360" width="560" height="360">
+      <g font-size="22" text-anchor="middle" fill="#e9ebf2">
+        <g stroke="#9aa0b4" stroke-width="3"><line x1="110" y1="90" x2="280" y2="180"/><line x1="110" y1="270" x2="280" y2="180"/><line x1="280" y1="180" x2="450" y2="90"/><line x1="280" y1="180" x2="450" y2="270"/></g>
+        <rect x="30" y="55" width="160" height="70" rx="12" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="110" y="98">Monitor</text>
+        <rect x="30" y="235" width="160" height="70" rx="12" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="110" y="278">Central</text>
+        <circle cx="280" cy="180" r="48" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="280" y="188">Red</text>
+        <rect x="370" y="55" width="160" height="70" rx="12" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="450" y="98">Servidor</text>
+        <rect x="370" y="235" width="160" height="70" rx="12" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="450" y="278">Tableta</text>
+      </g></svg></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">1.1 Redes e internet</div>
+  <h2>Una red es un grupo de equipos que comparten datos</h2>
+  <table>
+    <tr><th>Tipo</th><th>Alcance</th><th>Ejemplo en salud</th></tr>
+    <tr class="frag"><td class="vio">PAN</td><td>unos metros</td><td>Oxímetro de dedo → celular por Bluetooth</td></tr>
+    <tr class="frag"><td class="ind">LAN</td><td>un edificio</td><td>Monitores de UCI → central de enfermería</td></tr>
+    <tr class="frag"><td class="dep">MAN</td><td>una ciudad</td><td>Hospitales de una red estatal comparten estudios</td></tr>
+    <tr class="frag"><td class="ok">WAN</td><td>países</td><td>Interconsulta por telemedicina</td></tr>
+  </table>
+  <p class="frag big"><b>Internet</b> = la red de redes: millones de LAN unidas por un mismo idioma, <span class="ind">TCP/IP</span>.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">1.1 Redes e internet</div>
+  <h2>Cuatro piezas mueven los datos</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Switch</h3><p class="mini">Une equipos de la <b>misma LAN</b>.</p></div>
+    <div class="col card dep"><h3>Router</h3><p class="mini">Une <b>redes distintas</b>; decide por dónde va cada paquete.</p></div>
+    <div class="col card ok"><h3>Punto de acceso</h3><p class="mini">Conecta equipos <b>inalámbricos</b> (Wi-Fi) a la LAN.</p></div>
+    <div class="col card"><h3>Servidor</h3><p class="mini">Equipo que <b>responde</b> peticiones: expediente, imágenes.</p></div>
+  </div>
+  <p class="frag">El cable o la señal solo transportan <span class="dep">bits</span>; las reglas para entenderlos se llaman <b>protocolos</b>.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">1.1 Redes e internet</div>
+  <h2>IP es la dirección; DNS es la agenda</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Cada equipo tiene una <span class="ind">IP</span>: <code>192.168.1.23</code></li>
+        <li class="frag">IPv4: 4 números de 0 a 255 → 32 bits.</li>
+        <li class="frag"><b>DHCP</b> reparte IP automáticamente al conectarte.</li>
+        <li class="frag"><b>DNS</b> traduce <code>pacs.hospital.mx</code> → IP.</li>
+        <li class="frag">Privadas (<code>192.168.x.x</code>) no salen a internet sin router.</li></ul>
+    </div>
+    <div class="col card">
+      <p class="lbl">Escribe un nombre y consulta la «agenda» DNS</p>
+      <div class="ctrl"><select id="dns-sel" class="inp" style="width:100%">
+        <option>pacs.hospital.mx</option><option>expediente.hospital.mx</option><option>monitor-uci-07.hospital.mx</option><option>wikipedia.org</option><option>noexiste.hospital.mx</option></select></div>
+      <pre class="out xs" id="dns-out" style="min-height:110px"></pre>
+      <p class="lbl">IP en bits (cada número ocupa 8):</p>
+      <pre class="out xs" id="dns-bits"></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s-net">
+  <h2>Muévelo: los datos viajan en paquetes</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><svg id="sv-net" viewBox="0 0 1000 540" width="1000" height="540"></svg></div>
+    <div class="col card" style="gap:16px">
+      <button class="btn ok" id="net-send">Enviar «FC = 82 lpm»</button>
+      <button class="btn" id="net-reset">Reparar todos los enlaces</button>
+      <p class="mini">Haz <b>clic en un enlace</b> para cortarlo.</p>
+      <pre class="out xs" id="net-log" style="flex:1"></pre>
+    </div>
+  </div>
+  <p class="soft frag">¿Llegan en orden? ¿Cuántos cortes aguanta la red antes de perder el dato?</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">1.1 Redes e internet</div>
+  <h2>TCP/IP: cada capa resuelve un problema</h2>
+  <table>
+    <tr><th>Capa</th><th>Pregunta que responde</th><th>Ejemplos</th></tr>
+    <tr class="frag"><td class="ok">Aplicación</td><td>¿Qué quiero decir?</td><td>HTTP, correo, DICOM</td></tr>
+    <tr class="frag"><td class="dep">Transporte</td><td>¿Llegó completo y en orden?</td><td>TCP (confiable), UDP (rápido)</td></tr>
+    <tr class="frag"><td class="ind">Internet</td><td>¿Por dónde va el paquete?</td><td>IP, routers</td></tr>
+    <tr class="frag"><td class="vio">Enlace</td><td>¿Cómo cruzo este cable?</td><td>Ethernet, Wi-Fi</td></tr>
+  </table>
+  <p class="frag">Un <b>puerto</b> elige el programa dentro del equipo: <code>80</code> HTTP · <code>443</code> HTTPS · <code>22</code> SSH.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">1.1 Redes e internet</div>
+  <h2>Cliente pide, servidor responde</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li><span class="ind">Cliente</span>: inicia la conversación (navegador, app).</li>
+        <li><span class="ok">Servidor</span>: espera y responde (expediente, PACS).</li>
+        <li class="frag">Un mismo equipo puede ser ambos.</li>
+        <li class="frag">La respuesta trae un <b>código</b>: 200 bien, 404 no existe, 500 falla.</li></ul>
+    </div>
+    <div class="col"><pre class="sh">
+Cliente → GET /paciente/7 HTTP/1.1
+          Host: expediente.hospital.mx
+
+Servidor ← HTTP/1.1 200 OK
+          {"cama": 7, "fc": 82, "spo2": 97}</pre>
+      <p class="frag mini soft">En el taller harás esta petición desde Python con <code>requests</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿Cuánto pesa un ECG por la red?</h2>
+  <p>ECG de <b>12 derivaciones</b>, <b>500 muestras/s</b> por derivación, <b>16 bits</b> por muestra.</p>
+  <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:14px">
+    <li class="frag">Bits por segundo: $12 \times 500 \times 16 = $ <span class="dep">96 000 b/s</span> = 96 kb/s.</li>
+    <li class="frag">Una hora: $96\,000 \times 3600 = 345.6$ millones de bits.</li>
+    <li class="frag">En bytes: $345.6\times10^6 / 8 =$ <span class="dep">43.2 MB por hora</span>.</li>
+    <li class="frag">Por un enlace de 10 Mb/s ocupa menos del 1 %: $96\text{ k}/10\text{ M} = 0.96\,\%$.</li>
+  </ol>
+  <p class="frag big">Clave: <span class="acc">b = bit, B = byte = 8 bits</span>. Las redes se miden en bits.</p>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · redes</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>¿Cuántas direcciones IPv4 distintas caben en 32 bits? <span class="reveal" data-a="2³² = 4 294 967 296">ver</span></li>
+    <li>Una tomografía de 300 MB por un enlace de 50 Mb/s. ¿Tiempo mínimo? <span class="reveal" data-a="300·8/50 = 48 s">ver</span></li>
+    <li><code>ping</code> respondió 20, 24, 22 y 30 ms. ¿Promedio? <span class="reveal" data-a="24 ms">ver</span></li>
+    <li>¿Qué hace el DNS cuando escribes <code>wikipedia.org</code>? <span class="reveal" data-a="Devuelve la IP del servidor para que tu equipo pueda conectarse">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 15 min · 1.2 Cronología -->
+<section class="slide" id="s-time">
+  <div class="kicker">1.2 Cronología del desarrollo de internet</div>
+  <h2>Recorre medio siglo de red</h2>
+  <svg id="sv-time" viewBox="0 0 1420 170" width="1420" height="170"></svg>
+  <div class="ctrl">Año <input id="tl-y" type="range" min="1969" max="2020" value="1969"><b id="tl-yv"></b></div>
+  <div class="card ind" style="flex:1"><h3 id="tl-t" style="color:var(--ind)"></h3><p id="tl-d" style="margin-top:12px"></p></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">1.2 Cronología</div>
+  <h2>Tres ideas que no han cambiado desde 1969</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Paquetes</h3><p class="mini">Partir el mensaje permite compartir los cables y rodear fallas.</p></div>
+    <div class="col card dep"><h3>Protocolos abiertos</h3><p class="mini">TCP/IP es público: cualquiera puede construir equipos compatibles.</p></div>
+    <div class="col card ok"><h3>Red de redes</h3><p class="mini">No hay un centro: cada red se une a otras.</p></div>
+  </div>
+  <p class="frag big">Hoy un hospital usa las mismas reglas que ARPANET, con <span class="dep">millones</span> de veces más velocidad.</p>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · ordena la historia</h2>
+  <p>Ordena del más antiguo al más reciente:</p>
+  <div class="card"><p class="mini">A. Primer navegador gráfico popular (Mosaic)<br>B. ARPANET adopta TCP/IP<br>C. Primer mensaje entre dos nodos de ARPANET<br>D. Se agotan los bloques IPv4 libres<br>E. Se propone la World Wide Web</p></div>
+  <p>Orden: <span class="reveal" data-a="C (1969) → B (1983) → E (1989) → A (1993) → D (2011)">ver</span></p>
+  <p class="frag soft">Pregunta abierta: ¿por qué se agotaron las IPv4 si hay más de 4 mil millones?</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás de la clase</h2>
+  <ul>
+    <li>Línea de tiempo de internet con 8 hitos y su impacto en salud.</li>
+    <li>Conversiones bits ↔ bytes y tiempos de transferencia.</li>
+    <li>Datos generados por señales biomédicas (ECG, SpO₂).</li>
+    <li>Identificar cliente, servidor, IP y DNS en un caso de hospital.</li>
+  </ul>
+</section>
+
+<!-- ===================== TALLER 3 h ===================== -->
+<!-- tiempo: 20 min · Entorno -->
+<section class="slide">
+  <div class="kicker">Taller · Entorno</div>
+  <h2>Tres lugares para correr Python</h2>
+  <table>
+    <tr><th></th><th>Google Colab</th><th>VS Code</th><th>Python local</th></tr>
+    <tr><td>Instalar</td><td class="ok">nada</td><td>editor + extensión</td><td>python.org</td></tr>
+    <tr><td>Dónde corre</td><td>servidor en la nube</td><td>tu equipo</td><td>tu equipo</td></tr>
+    <tr><td>Red local / hardware</td><td class="acc">no</td><td class="ok">sí</td><td class="ok">sí</td></tr>
+    <tr><td>Lo usamos para</td><td>S1–S7, datos</td><td>Pygame, ESP32, Tkinter</td><td>consola, pruebas</td></tr>
+  </table>
+  <p class="frag">Colab ya es un ejemplo de <b>computación distribuida</b>: tu navegador es el cliente.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Entorno</div>
+  <h2>Primer programa: tres formas de correrlo</h2>
+  <div class="row">
+    <div class="col"><p class="lbl">hola.py</p><pre class="py">
+print("Hola, Biomédica")
+print("Python", 3.12)
+print(2 + 3 * 4)</pre>
+      <p class="lbl">Salida</p><pre class="out">
+Hola, Biomédica
+Python 3.12
+14</pre></div>
+    <div class="col">
+      <ul class="mini"><li><b>Colab</b>: celda + Shift+Enter.</li><li><b>VS Code</b>: botón ▷ o F5.</li><li><b>Terminal</b>: <code>python hola.py</code></li>
+        <li class="frag">Modo interactivo: escribe <code>python</code> y prueba línea por línea.</li>
+        <li class="frag"><code>print</code> separa con espacio y termina en salto de línea.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 40 min · print, input, variables -->
+<section class="slide">
+  <div class="kicker">Taller · Variables</div>
+  <h2>Una variable es un nombre que apunta a un valor</h2>
+  <div class="row">
+    <div class="col"><pre class="py">
+paciente = "Ana López"     # str
+edad = 34                  # int
+temperatura = 37.8         # float
+tiene_fiebre = True        # bool
+print(type(temperatura))</pre>
+      <pre class="out">&lt;class 'float'&gt;</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Se crea al asignar con <code>=</code>; no se declara tipo.</li>
+      <li class="frag">Nombres: letras, números y <code>_</code>; no empiezan con número.</li>
+      <li class="frag">Distingue mayúsculas: <code>Edad</code> ≠ <code>edad</code>.</li>
+      <li class="frag">Estilo: <code>snake_case</code> descriptivo, sin acentos.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Entrada</div>
+  <h2><code>input</code> siempre devuelve texto</h2>
+  <div class="row">
+    <div class="col"><pre class="py">
+edad_txt = input("Edad: ")    # "20"
+edad = int(edad_txt)          # 20
+peso = float(input("Peso: ")) # 68.5
+print("En 5 años tendrás", edad + 5)</pre></div>
+    <div class="col"><ul class="mini">
+      <li><code>int()</code> convierte a entero; <code>float()</code> a decimal.</li>
+      <li class="frag"><code>"20" + 5</code> es error: texto + número.</li>
+      <li class="frag"><code>"20" * 3</code> sí funciona: <code>"202020"</code>.</li>
+      <li class="frag"><code>str(20)</code> regresa de número a texto.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-step">
+  <h2>Paso a paso: la memoria de Python</h2>
+  <div class="row">
+    <div class="col" style="flex:1.25">
+      <pre class="py sm" id="st-code"></pre>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <span class="lbl">Peso</span><input class="inp" id="st-p" value="72">
+        <span class="lbl">Estatura</span><input class="inp" id="st-e" value="1.68">
+        <label class="lbl"><input type="checkbox" id="st-bug"> olvidar <code>float()</code></label></div>
+      <div style="display:flex;gap:14px"><button class="btn ok" id="st-next">Siguiente línea ▶</button><button class="btn" id="st-reset">Reiniciar</button></div>
+    </div>
+    <div class="col card"><h3>Memoria</h3>
+      <table class="mem" id="st-mem"><tr><th>nombre</th><th>valor</th><th>tipo</th></tr></table>
+      <h3>Consola</h3><pre class="out sm" id="st-out" style="flex:1;min-height:110px"></pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>IMC de una persona de 72 kg y 1.68 m</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\text{IMC}=\frac{\text{peso}}{\text{estatura}^2}$$</p>
+      <ol class="steps" style="padding-left:40px;display:flex;flex-direction:column;gap:12px">
+        <li class="frag">$1.68^2 = 2.8224$ (la potencia va primero)</li>
+        <li class="frag">$72 / 2.8224 = 25.5102\ldots$</li>
+        <li class="frag">Con <code>:.1f</code> se muestra <span class="dep">25.5</span></li>
+        <li class="frag">Rango 25–29.9 → <b>sobrepeso</b></li></ol></div>
+    <div class="col"><pre class="py">
+peso = 72
+estatura = 1.68
+imc = peso / estatura ** 2
+print(f"IMC = {imc:.1f}")
+print("Exacto:", imc)</pre>
+      <pre class="out frag">
+IMC = 25.5
+Exacto: 25.510204081632658</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Salida</div>
+  <h2>f-strings: texto con huecos para valores</h2>
+  <div class="row">
+    <div class="col"><pre class="py">
+nombre = "Ana"
+fc = 82
+t = 37.84
+print(f"{nombre}: FC {fc} lpm")
+print(f"T = {t:.1f} °C")
+print(f"{'Ana':>8}|{fc:5d}|")</pre>
+      <pre class="out frag">
+Ana: FC 82 lpm
+T = 37.8 °C
+     Ana|   82|</pre></div>
+    <div class="col"><ul class="mini">
+      <li>La <code>f</code> antes de las comillas activa los <code>{ }</code>.</li>
+      <li class="frag"><code>:.1f</code> = un decimal; <code>:5d</code> = entero en 5 espacios.</li>
+      <li class="frag"><code>:&gt;8</code> alinea a la derecha en 8 espacios.</li>
+      <li class="frag">Útil para tablas en consola y reportes.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · Errores</div>
+  <h2>Leer el error es la mitad de la solución</h2>
+  <table>
+    <tr><th>Código</th><th>Error</th><th>Por qué</th></tr>
+    <tr class="frag"><td><code>"Edad: " + 20</code></td><td class="acc">TypeError</td><td>no se suma texto con número</td></tr>
+    <tr class="frag"><td><code>int("1.68")</code></td><td class="acc">ValueError</td><td>«1.68» no es entero: usa <code>float</code></td></tr>
+    <tr class="frag"><td><code>print(Peso)</code></td><td class="acc">NameError</td><td>la variable se llama <code>peso</code></td></tr>
+    <tr class="frag"><td><code>print("hola)</code></td><td class="acc">SyntaxError</td><td>falta cerrar comillas</td></tr>
+  </table>
+  <p class="frag">Lee <b>la última línea</b> del mensaje: dice el tipo de error y la causa.</p>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · predice la salida</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li><code>x = "5"; print(x * 3)</code> <span class="reveal" data-a="555">ver</span></li>
+    <li><code>a = 7; b = 2; print(a / b, a // b, a % b)</code> <span class="reveal" data-a="3.5 3 1">ver</span></li>
+    <li><code>print("Edad: " + str(20))</code> <span class="reveal" data-a="Edad: 20">ver</span></li>
+    <li><code>t = 36.666; print(f"{t:.2f}")</code> <span class="reveal" data-a="36.67">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 95 min · Práctica P1 -->
+<section class="slide">
+  <div class="kicker">Práctica 1 · 3 h de taller</div>
+  <h2>P1 · Redes e Internet</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3><p class="mini">Configurar una red local, probar su conectividad y automatizar las pruebas con un script de Python.</p></div>
+    <div class="col card"><h3>Material</h3><p class="mini">Switch o router con eliminador · 4 cables Ethernet · 3 computadoras por equipo · Python 3.12 · cuenta de Google</p></div>
+    <div class="col card dep"><h3>Entregable</h3><p class="mini">Reporte con capturas · CSV de tiempos de respuesta · calculadora de IMC en el portafolio</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P1 · Pasos y tiempos</div>
+  <h2>El plan de la práctica</h2>
+  <table>
+    <tr><th>Min</th><th>Paso</th><th>Evidencia</th></tr>
+    <tr><td class="dep">10</td><td>Quiz previo y briefing</td><td>quiz</td></tr>
+    <tr><td class="dep">30</td><td>Red local: cables, IP fijas, <code>ipconfig</code>, <code>ping</code></td><td>captura de ping entre equipos</td></tr>
+    <tr><td class="dep">15</td><td>Diagnóstico: <code>tracert</code>, <code>nslookup</code>, <code>netstat</code></td><td>tabla de saltos</td></tr>
+    <tr><td class="dep">25</td><td>Python mide la red: <code>socket</code> y <code>requests</code></td><td>CSV de tiempos</td></tr>
+    <tr><td class="dep">15</td><td>Servidor web con <code>http.server</code></td><td>captura desde otra PC</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">P1 · Montaje</div>
+  <h2>Topología de la red del equipo</h2>
+  <svg viewBox="0 0 1420 520" width="1420" height="520">
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <g stroke="#9aa0b4" stroke-width="4"><line x1="710" y1="250" x2="230" y2="410"/><line x1="710" y1="250" x2="710" y2="410"/><line x1="710" y1="250" x2="1190" y2="410"/><line x1="710" y1="250" x2="710" y2="110" stroke-dasharray="10 8"/></g>
+      <rect x="560" y="40" width="300" height="80" rx="14" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="710" y="78">Router del laboratorio</text><text x="710" y="106" font-size="19" fill="#9aa0b4">salida a internet (opcional)</text>
+      <rect x="580" y="205" width="260" height="90" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="710" y="246">Switch</text><text x="710" y="276" font-size="19" fill="#9aa0b4">4 puertos o más</text>
+      <g><rect x="90" y="410" width="280" height="100" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="230" y="452">PC-1 (servidor)</text><text x="230" y="486" font-size="21" fill="#06D6A0">192.168.10.11</text></g>
+      <g><rect x="570" y="410" width="280" height="100" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="710" y="452">PC-2</text><text x="710" y="486" font-size="21" fill="#06D6A0">192.168.10.12</text></g>
+      <g><rect x="1050" y="410" width="280" height="100" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1190" y="452">PC-3</text><text x="1190" y="486" font-size="21" fill="#06D6A0">192.168.10.13</text></g>
+      <text x="400" y="320" font-size="20" fill="#9aa0b4">cable Ethernet</text>
+      <text x="1130" y="200" font-size="20" fill="#9aa0b4" text-anchor="start">máscara 255.255.255.0</text>
+    </g>
+  </svg>
+</section>
+
+<section class="slide">
+  <div class="kicker">P1 · Paso 1</div>
+  <h2>Arma la LAN y comprueba que se ven</h2>
+  <div class="row">
+    <div class="col"><ul class="mini">
+      <li>Conecta las 3 PC al switch.</li>
+      <li class="frag">Asigna IP fijas: <code>192.168.10.11</code>, <code>.12</code>, <code>.13</code>; máscara <code>255.255.255.0</code>.</li>
+      <li class="frag">Verifica con <code>ipconfig</code> (Windows) o <code>ip a</code> (Linux).</li>
+      <li class="frag">Si el ping falla: cable, IP repetida o firewall.</li></ul></div>
+    <div class="col"><pre class="sh xs">
+C:\&gt; ping 192.168.10.12
+
+Respuesta desde 192.168.10.12: bytes=32 t&lt;1ms TTL=128
+Respuesta desde 192.168.10.12: bytes=32 t&lt;1ms TTL=128
+Paquetes: enviados = 4, recibidos = 4, perdidos = 0</pre>
+      <p class="frag mini soft">TTL = número de saltos que le quedan al paquete antes de descartarse.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P1 · Paso 2</div>
+  <h2>Sigue la ruta de un paquete</h2>
+  <div class="row">
+    <div class="col"><pre class="sh sm">
+C:\&gt; tracert wikipedia.org
+ 1   2 ms  192.168.1.1     ← tu router
+ 2  11 ms  10.20.0.1       ← proveedor
+ ...
+ 9  38 ms  208.80.154.224  ← servidor
+
+C:\&gt; nslookup wikipedia.org
+C:\&gt; netstat -an</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Cada renglón de <code>tracert</code> es un router (un salto).</li>
+      <li class="frag"><code>nslookup</code> pregunta al DNS la IP de un nombre.</li>
+      <li class="frag"><code>netstat</code> lista conexiones abiertas y sus puertos.</li>
+      <li class="frag">Anota: número de saltos y tiempo del último.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P1 · Paso 3</div>
+  <h2>Python mide la red por ti</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="py sm">
+import socket, time, requests
+
+sitios = ["wikipedia.org", "python.org", "github.com"]
+for sitio in sitios:
+    ip = socket.gethostbyname(sitio)       # DNS
+    t0 = time.time()
+    r = requests.get("https://" + sitio, timeout=5)
+    ms = (time.time() - t0) * 1000
+    print(f"{sitio:15} {ip:16} {r.status_code} {ms:6.0f} ms")</pre></div>
+    <div class="col"><ul class="mini">
+      <li>El <code>for</code> lo verás a fondo en S3; hoy úsalo tal cual.</li>
+      <li class="frag">Agrega 2 sitios propios a la lista.</li>
+      <li class="frag">Corre 3 veces: ¿el tiempo cambia? ¿por qué?</li>
+      <li class="frag">Reto: guarda cada renglón en <code>tiempos.csv</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P1 · Código base explicado</div>
+  <h2>Qué hace cada línea del script</h2>
+  <table>
+    <tr><th>Línea</th><th>Qué hace</th></tr>
+    <tr><td><code>import socket, time, requests</code></td><td>trae herramientas de red, reloj y HTTP</td></tr>
+    <tr class="frag"><td><code>socket.gethostbyname(sitio)</code></td><td>pregunta al DNS la IP del nombre</td></tr>
+    <tr class="frag"><td><code>t0 = time.time()</code></td><td>segundos desde 1970: se resta antes y después</td></tr>
+    <tr class="frag"><td><code>requests.get(url, timeout=5)</code></td><td>el cliente pide la página; espera máximo 5 s</td></tr>
+    <tr class="frag"><td><code>r.status_code</code></td><td>código de respuesta: 200 = correcto</td></tr>
+  </table>
+  <p class="frag mini soft">En Colab <code>ping</code> no funciona (no hay permisos para ICMP): medimos con HTTP.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">P1 · Paso 4</div>
+  <h2>Tu computadora también puede ser servidor</h2>
+  <div class="row">
+    <div class="col"><pre class="sh">
+C:\practica1&gt; python -m http.server 8000
+Serving HTTP on :: port 8000 ...</pre>
+      <p class="lbl" style="margin-top:14px">Desde otra PC de la LAN, en el navegador:</p>
+      <pre class="sh">http://192.168.10.11:8000</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Crea <code>index.html</code> con el nombre del equipo.</li>
+      <li class="frag">¿Quién es cliente y quién servidor?</li>
+      <li class="frag">Observa en la terminal cada petición <code>GET</code> y su código 200.</li>
+      <li class="frag">Si no abre: permite Python en el firewall.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P1 · Qué medir</div>
+  <h2>Resultados esperados</h2>
+  <table>
+    <tr><th>Prueba</th><th>Valor típico</th><th>Si sale distinto</th></tr>
+    <tr><td><code>ping</code> dentro de la LAN</td><td class="ok">&lt; 1 ms, 0 % pérdida</td><td>cable, IP o firewall</td></tr>
+    <tr><td><code>ping</code> a un sitio externo</td><td class="ok">10–80 ms</td><td>red saturada o sin salida</td></tr>
+    <tr><td><code>tracert</code> a un sitio externo</td><td class="ok">6–20 saltos</td><td><code>*</code> = router que no responde (normal)</td></tr>
+    <tr><td><code>requests.get</code></td><td class="ok">200, 50–800 ms</td><td>timeout: sin internet o proxy</td></tr>
+    <tr><td><code>http.server</code> desde otra PC</td><td class="ok">página visible, «GET / 200»</td><td>firewall bloquea el puerto 8000</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">P1 · Errores comunes y seguridad</div>
+  <h2>Lo que más falla en esta práctica</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores</h3><ul class="mini">
+      <li>Dos PC con la misma IP</li><li>Máscara distinta entre equipos</li><li>Cable cruzado o flojo</li><li><code>pip install requests</code> sin hacer</li></ul></div>
+    <div class="col card dep"><h3>Seguridad</h3><ul class="mini">
+      <li>No cambies la red del laboratorio sin permiso</li><li>No escanees redes ajenas</li><li>Apaga <code>http.server</code> al terminar (Ctrl+C)</li><li>Nada de datos reales de pacientes</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">P1 · Reto final</div>
+  <h2>Automatiza el diagnóstico completo</h2>
+  <ul>
+    <li>El script prueba las 3 PC de tu LAN y 3 sitios externos.</li>
+    <li>Para cada uno imprime: nombre, IP, ¿responde?, tiempo en ms.</li>
+    <li>Guarda la tabla en <code>diagnostico.csv</code> y súbela al portafolio.</li>
+    <li class="frag">Pregunta para el reporte: ¿por qué automatizar si hubiera 50 monitores en una UCI?</li>
+  </ul>
+  <div class="card ok frag"><p class="mini"><b>Reporte:</b> portada · introducción (IP, DHCP, DNS) · topología · tablas de ping y tracert · script y CSV · conclusiones.</p></div>
+</section>
+
+<!-- tiempo: 20 min · Entregable IMC -->
+<section class="slide">
+  <div class="kicker">Entregable del taller</div>
+  <h2>Calculadora de IMC en consola</h2>
+  <div class="row">
+    <div class="col"><ul class="mini">
+      <li>Pide nombre, peso (kg) y estatura (m).</li>
+      <li>Calcula el IMC y muéstralo con 1 decimal.</li>
+      <li>Muestra el peso ideal para IMC = 22: $22 \cdot h^2$.</li>
+      <li>Sube <code>imc.py</code> a tu portafolio.</li></ul></div>
+    <div class="col"><p class="lbl">Ejemplo de ejecución</p><pre class="out">
+Nombre: Luis
+Peso (kg): 95
+Estatura (m): 1.75
+Luis, tu IMC es 31.0
+Peso para IMC 22: 67.4 kg</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Entregable · código base</div>
+  <h2>Completa los huecos</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><pre class="py sm">
+nombre = input("Nombre: ")
+peso = float(input("Peso (kg): "))
+estatura = ________(input("Estatura (m): "))
+
+imc = peso / ________
+peso_ideal = 22 * estatura ** 2
+
+print(f"{nombre}, tu IMC es {imc:.1f}")
+print(f"Peso para IMC 22: {________:.1f} kg")</pre></div>
+    <div class="col"><ul class="mini">
+      <li>Huecos: <span class="reveal" data-a="float · estatura ** 2 · peso_ideal">ver</span></li>
+      <li class="frag">Error típico: <code>peso / estatura * 2</code> (multiplica, no eleva).</li>
+      <li class="frag">Error típico: escribir 168 en vez de 1.68.</li>
+      <li class="frag"><b>Reto:</b> muestra también cuántos kg sobran o faltan para el IMC 22.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En el cuadernillo</div>
+  <h2>Lo que resolverás del taller</h2>
+  <ul>
+    <li>Predecir la salida de programas con <code>print</code> y operadores.</li>
+    <li>Encontrar y corregir 3 errores (TypeError, ValueError, NameError).</li>
+    <li>Calcular IMC y peso ideal de 3 casos a mano y con Python.</li>
+    <li>Responder las preguntas del reporte de la P1.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Internet es una red de redes que habla <span class="ind">TCP/IP</span>.</li>
+    <li class="frag">Los datos viajan en <span class="dep">paquetes</span> que pueden rodear fallas.</li>
+    <li class="frag">IP identifica, DNS traduce nombres, el puerto elige programa.</li>
+    <li class="frag"><code>input</code> devuelve <b>texto</b>: conviértelo con <code>int</code> o <code>float</code>.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> la nube y los sistemas distribuidos. Crea tu cuenta de GitHub antes de la clase.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='False|None|True|and|as|assert|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|raise|return|try|while|with|void|int|float|bool|str|list|dict|tuple|set|print|input|len|range|type|round|open';
+const BI=new Set('int float bool str list dict tuple set print input len range type round open'.split(' '));
+function hlPy(src,cpp){
+  const re=new RegExp((cpp?'(//.*$)':'(#.*$)')+String.raw`|([fr]?"(?:[^"\\\n]|\\.)*"|[fr]?'(?:[^'\\\n]|\\.)*')|\b(${KW})\b|\b(\d+\.?\d*(?:e-?\d+)?)\b`,'gm');
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+    const t=esc(m[0]);out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="${BI.has(m[3])?'f':'k'}">${t}</span>`:`<span class="n">${t}</span>`;last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll('pre.py').forEach(p=>{p.innerHTML=hlPy(p.textContent.replace(/^\n/,''),p.classList.contains('cpp'));});
+document.querySelectorAll('pre.out,pre.sh').forEach(p=>{p.textContent=p.textContent.replace(/^\n/,'');});
+
+// --- DNS de juguete
+(function(){
+  const T={'pacs.hospital.mx':'10.20.5.40','expediente.hospital.mx':'10.20.5.12','monitor-uci-07.hospital.mx':'10.20.8.107','wikipedia.org':'208.80.154.224'};
+  function upd(){
+    const n=$('dns-sel').value,ip=T[n];
+    $('dns-out').textContent=`>>> gethostbyname("${n}")\n`+(ip?`'${ip}'`:`socket.gaierror: nombre desconocido`);
+    $('dns-bits').textContent=ip?ip.split('.').map(x=>(+x).toString(2).padStart(8,'0')).join('.')+'\n= 32 bits':'—';
+  }
+  $('dns-sel').addEventListener('change',upd);upd();
+})();
+
+// --- Red de paquetes
+(function(){
+  const sv=$('sv-net'),ns='http://www.w3.org/2000/svg';
+  const N={M:[90,120,'Monitor',C.acc],S:[250,270,'Switch',C.ind],R:[420,270,'Router',C.dep],A:[610,110,'Proveedor A',C.vio],B:[610,430,'Proveedor B',C.vio],K:[780,270,'Nodo K',C.vio],X:[920,270,'Servidor',C.ok]};
+  const E=[['M','S',0],['S','R',0],['R','A',1],['R','B',1],['A','B',1],['A','K',1],['B','K',1],['K','X',1],['A','X',1],['B','X',1]];
+  const cut=new Set();const el=[];
+  const mk=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);sv.appendChild(e);return e;};
+  E.forEach((e,i)=>{const [a,b,c]=e,p=N[a],q=N[b];
+    const l=mk('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'#9aa0b4','stroke-width':4});
+    const h=mk('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'transparent','stroke-width':26,style:c?'cursor:pointer':''});
+    el.push(l);
+    if(c)h.addEventListener('click',()=>{cut.has(i)?cut.delete(i):cut.add(i);paint();});
+  });
+  for(const k in N){const [x,y,t,c]=N[k];mk('circle',{cx:x,cy:y,r:34,fill:'#1c1f2b',stroke:c,'stroke-width':4});
+    const tx=mk('text',{x:x,y:y+62,fill:'#e9ebf2','font-size':21,'text-anchor':'middle'});tx.textContent=t;}
+  function paint(){el.forEach((l,i)=>{l.setAttribute('stroke',cut.has(i)?C.acc:'#9aa0b4');l.setAttribute('stroke-dasharray',cut.has(i)?'10 8':'');});}
+  function route(){ // Dijkstra con retardos aleatorios por enlace
+    const w={};E.forEach((e,i)=>{if(!cut.has(i))w[i]=1+Math.random()*2;});
+    const d={},prev={},Q=new Set(Object.keys(N));for(const k in N)d[k]=Infinity;d.M=0;
+    while(Q.size){let u=null;Q.forEach(k=>{if(u===null||d[k]<d[u])u=k;});if(d[u]===Infinity)break;Q.delete(u);
+      E.forEach((e,i)=>{if(!(i in w))return;let v=e[0]===u?e[1]:e[1]===u?e[0]:null;if(v&&d[u]+w[i]<d[v]){d[v]=d[u]+w[i];prev[v]=u;}});}
+    if(d.X===Infinity)return null;const p=['X'];while(p[0]!=='M')p.unshift(prev[p[0]]);return {p,t:d.X};
+  }
+  const log=$('net-log');let busy=false;
+  $('net-reset').onclick=()=>{cut.clear();paint();};
+  $('net-send').onclick=()=>{
+    if(busy)return;busy=true;log.textContent='';const arr=[];let done=0;
+    for(let k=1;k<=4;k++){
+      const r=route();
+      if(!r){log.textContent+=`Paquete ${k}: sin ruta → perdido\n`;if(++done===4)fin();continue;}
+      log.textContent+=`P${k}: ${r.p.join('→')} (${r.p.length-1} saltos)\n`;
+      const dot=mk('g',{});const c=document.createElementNS(ns,'circle');c.setAttribute('r',16);c.setAttribute('fill',C.dep);dot.appendChild(c);
+      const t=document.createElementNS(ns,'text');t.setAttribute('font-size',18);t.setAttribute('text-anchor','middle');t.setAttribute('y',6);t.setAttribute('fill','#14161f');t.textContent=k;dot.appendChild(t);
+      const dur=r.t*350+k*150,t0=performance.now();
+      (function step(now){
+        const f=Math.min(1,(now-t0)/dur),seg=f*(r.p.length-1),i=Math.min(r.p.length-2,Math.floor(seg)),u=seg-i;
+        const a=N[r.p[i]],b=N[r.p[i+1]];dot.setAttribute('transform',`translate(${a[0]+(b[0]-a[0])*u},${a[1]+(b[1]-a[1])*u})`);
+        if(f<1)requestAnimationFrame(step);else{arr.push(k);setTimeout(()=>dot.remove(),900);if(++done===4)fin();}
+      })(t0);
+    }
+    function fin(){busy=false;
+      if(!arr.length){log.textContent+='\nEl dato no llegó: falta una ruta.';return;}
+      log.textContent+=`\nLlegada: ${arr.join(', ')}`+(arr.length<4?'\nTCP pide reenviar los perdidos.':'\nTCP reordena: 1, 2, 3, 4 ✓');}
+  };
+  paint();
+})();
+
+// --- Línea de tiempo
+(function(){
+  const H=[[1969,'ARPANET envía su primer mensaje','Cuatro universidades de EUA conectadas. El primer intento de enviar «LOGIN» se cayó tras «LO».'],
+    [1971,'Nace el correo electrónico','Ray Tomlinson usa la @ para separar usuario y equipo.'],
+    [1974,'Cerf y Kahn describen TCP','Un protocolo para unir redes distintas: la idea de «red de redes».'],
+    [1983,'ARPANET adopta TCP/IP y aparece el DNS','El 1 de enero todas las máquinas cambian de protocolo; los nombres sustituyen a los números.'],
+    [1989,'Se propone la World Wide Web; México se conecta','Berners-Lee en el CERN. En México, la primera conexión llega a una universidad de Monterrey.'],
+    [1993,'Mosaic: la web se vuelve gráfica','Imágenes y texto en la misma página; la web sale de los laboratorios.'],
+    [1999,'Se populariza el Wi-Fi','La red ya no necesita cable: llegan los equipos médicos inalámbricos.'],
+    [2007,'Internet en el bolsillo','Los teléfonos inteligentes hacen de cada persona un nodo de la red.'],
+    [2011,'Se agotan los bloques IPv4 libres','Se acelera IPv6: 128 bits de dirección.'],
+    [2020,'Telemedicina masiva','La pandemia lleva consultas, monitoreo y recetas a la red.']];
+  const sv=$('sv-time'),X=y=>40+(y-1969)/(2020-1969)*1340;
+  let s=`<line x1="40" y1="80" x2="1380" y2="80" stroke="#2a2e3d" stroke-width="6"/>`;
+  H.forEach(([y],i)=>{s+=`<circle id="tl-c${i}" cx="${X(y)}" cy="80" r="13" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/><text x="${X(y)}" y="${i%2?140:40}" fill="#9aa0b4" font-size="20" text-anchor="middle">${y}</text>`;});
+  sv.innerHTML=s;
+  function upd(){const y=+$('tl-y').value;$('tl-yv').textContent=y;let k=0;H.forEach((h,i)=>{if(h[0]<=y)k=i;});
+    H.forEach((h,i)=>{const c=$('tl-c'+i);c.setAttribute('fill',i<=k?(i===k?C.dep:C.ind):'#1c1f2b');});
+    $('tl-t').textContent=H[k][0]+' · '+H[k][1];$('tl-d').textContent=H[k][2];}
+  $('tl-y').addEventListener('input',upd);upd();
+})();
+
+// --- Paso a paso de la memoria
+(function(){
+  const L=['peso_txt = input("Peso (kg): ")','peso = float(peso_txt)','estatura = float(input("Estatura (m): "))','imc = peso / estatura ** 2','print(f"Tu IMC es {imc:.1f}")'];
+  const Lb=L.slice();Lb[2]='estatura = input("Estatura (m): ")';
+  let pc=0,mem={},out='',err=false;
+  const code=$('st-code');
+  function render(){
+    const lines=$('st-bug').checked?Lb:L;
+    code.innerHTML=lines.map((l,i)=>`<span class="${i===pc&&!err?'hl-line':''}">${hlPy(l)}</span>`).join('\n');
+    $('st-mem').innerHTML='<tr><th>nombre</th><th>valor</th><th>tipo</th></tr>'+Object.entries(mem).map(([k,[v,t]])=>`<tr><td class="ind">${k}</td><td class="dep">${v}</td><td class="${t==='str'?'acc':'ok'}">${t}</td></tr>`).join('');
+    $('st-out').textContent=out;
+  }
+  function reset(){pc=0;mem={};out='';err=false;render();}
+  function fmt(x){const s=String(x);return Number.isInteger(x)?x.toFixed(1):s;}
+  $('st-next').onclick=()=>{
+    if(err||pc>=5)return;const p=$('st-p').value.trim(),e=$('st-e').value.trim(),bug=$('st-bug').checked;
+    try{
+      if(pc===0){mem.peso_txt=[`"${p}"`,'str'];out+=`Peso (kg): ${p}\n`;}
+      if(pc===1){const v=parseFloat(p);if(isNaN(v)||!/^[-+]?\d*\.?\d+$/.test(p))throw `ValueError: could not convert string to float: '${p}'`;mem.peso=[fmt(v),'float'];}
+      if(pc===2){out+=`Estatura (m): ${e}\n`;if(bug)mem.estatura=[`"${e}"`,'str'];else{const v=parseFloat(e);if(isNaN(v)||!/^[-+]?\d*\.?\d+$/.test(e))throw `ValueError: could not convert string to float: '${e}'`;mem.estatura=[fmt(v),'float'];}}
+      if(pc===3){if(bug)throw "TypeError: unsupported operand type(s) for ** or pow(): 'str' and 'int'";
+        const v=parseFloat(mem.peso[0])/parseFloat(mem.estatura[0])**2;if(!isFinite(v))throw 'ZeroDivisionError: float division by zero';mem.imc=[String(v),'float'];}
+      if(pc===4){out+=`Tu IMC es ${parseFloat(mem.imc[0]).toFixed(1)}\n`;}
+      pc++;
+    }catch(m){out+=`Traceback (línea ${pc+1})\n${m}\n`;err=true;}
+    render();
+  };
+  $('st-reset').onclick=reset;$('st-bug').onchange=reset;reset();
+})();
+
+</script>
+</body>
+</html>

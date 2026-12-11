@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MF · Semana 7 · Repaso y examen 1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:600 22px Inter,sans-serif;padding:8px 16px;border-radius:12px;border:2px solid #2a2e3d;background:#14161f;color:#e9ebf2;cursor:pointer}
+.btn:hover{border-color:#4CC9F0}
+.fm td{font-size:24px;padding:8px 12px}
+</style>
+</head>
+<body data-chip="Modelado fisiológico · Semana 7">
+<div id="stage">
+
+<!-- ===================== REPASO (antes del examen) ===================== -->
+<!-- tiempo: 1 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 7 · Primer parcial</div>
+  <h1>Repaso: de la <span class="ind">ecuación</span><br>al <span class="ok">modelo validado</span></h1>
+  <div class="line"></div>
+  <h3>Unidad 1 · Complejidad y sistemas dinámicos · Unidad 2 · El modelo fisiológico</h3>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Examen teórico · 1 h</span>
+      <ul><li>A mano, con calculadora</li><li>Formulario de una hoja (el de la clase)</li><li>8–10 problemas como los de hoy</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Desempeño · 1 h</span>
+      <ul><li>En Colab, individual</li><li>Euler, ajuste y lazo de control</li><li>Puedes usar tus cuadernos de práctica</li></ul></div>
+    <div class="col card dep"><span class="tag dep">2 h restantes</span>
+      <ul><li>Retroalimentación del examen</li><li>Recuperación de prácticas atrasadas</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Mapa del parcial</div>
+  <h2>Seis semanas en un mapa</h2>
+  <svg viewBox="0 0 1420 520" width="1420" height="520">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="23" text-anchor="middle" fill="#e9ebf2">
+      <rect x="20" y="20" width="660" height="60" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="350" y="58" fill="#4CC9F0">Unidad 1 · Complejidad y sistemas dinámicos</text>
+      <rect x="740" y="20" width="660" height="60" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1070" y="58" fill="#06D6A0">Unidad 2 · El modelo fisiológico</text>
+      <g class="frag"><rect x="20" y="110" width="320" height="170" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/><text x="180" y="145" fill="#FFD166">S1 · complejidad</text><text x="180" y="180" font-size="21">elementos, conexiones</text><text x="180" y="210" font-size="21">1 compartimento</text><text x="180" y="240" font-size="21">Euler · P1 fármaco</text></g>
+      <g class="frag"><rect x="360" y="110" width="320" height="170" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/><text x="520" y="145" fill="#FFD166">S2 · 1er orden</text><text x="520" y="180" font-size="21">τ, t½, t95</text><text x="520" y="210" font-size="21">impulso, escalón, comida</text><text x="520" y="240" font-size="21">P2 IVGTT, K_G</text></g>
+      <g class="frag"><rect x="20" y="300" width="320" height="200" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/><text x="180" y="335" fill="#FFD166">S3 · retroalimentación</text><text x="180" y="370" font-size="21">bloques, G/(1 ± GH)</text><text x="180" y="400" font-size="21">P, D, I · célula β</text><text x="180" y="430" font-size="21">retardo → oscilación</text><text x="180" y="460" font-size="21">P3 Cheyne–Stokes</text></g>
+      <g class="frag"><rect x="360" y="300" width="320" height="200" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/><text x="520" y="335" fill="#FFD166">S4 · redundancia</text><text x="520" y="370" font-size="21">fiabilidad 1 − pⁿ</text><text x="520" y="400" font-size="21">Michaelis–Menten</text><text x="520" y="430" font-size="21">jerarquía de tiempos</text><text x="520" y="460" font-size="21">P4 hemorragia</text></g>
+      <g class="frag"><rect x="740" y="110" width="660" height="170" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/><text x="1070" y="145" fill="#FFD166">S5 · definición, planteamiento, proceso</text><text x="1070" y="180" font-size="21">diagrama + hipótesis → Bateman</text><text x="1070" y="210" font-size="21">mínimos cuadrados: RSS, recta, ln, curve_fit</text><text x="1070" y="240" font-size="21">P5 teofilina: ajuste y validación 6 + 6</text></g>
+      <g class="frag"><rect x="740" y="300" width="660" height="200" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/><text x="1070" y="335" fill="#FFD166">S6 · formular, identificar, validar, simular</text><text x="1070" y="370" font-size="21">parsimonia · Bergman</text><text x="1070" y="400" font-size="21">precisión CV · sobreajuste</text><text x="1070" y="430" font-size="21">sensibilidad ∂G/∂p · tornado</text><text x="1070" y="460" font-size="21">P6 Bergman con cortisol</text></g>
+    </g>
+  </svg>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Formulario</div>
+  <h2>Lo que debes saber usar (no memorizar)</h2>
+  <div class="row">
+    <div class="col"><table class="fm">
+      <tr><td>1 compartimento</td><td>$\dot C=-kC+u/V$</td></tr>
+      <tr><td>Bolo</td><td>$C_0e^{-kt}$, $C_0=D/V$</td></tr>
+      <tr><td>Escalón</td><td>$x_{ss}(1-e^{-t/\tau})$</td></tr>
+      <tr><td>Tiempos</td><td>$\tau=1/k$, $t_{1/2}=0.693\tau$, $t_{95}\approx3\tau$</td></tr>
+      <tr><td>Euler</td><td>$x_{n+1}=x_n+h\,f(x_n)$</td></tr>
+      <tr><td>Dosis repetidas</td><td>$C_{max}=C_0/(1-e^{-kT})$</td></tr></table></div>
+    <div class="col"><table class="fm">
+      <tr><td>Lazo</td><td>$G/(1\pm GH)$, $L=GH$</td></tr>
+      <tr><td>Error con P</td><td>perturbación$/(1+L)$</td></tr>
+      <tr><td>Retardo ($a$=0)</td><td>oscila si $KT&gt;\pi/2$</td></tr>
+      <tr><td>Michaelis–Menten</td><td>$V_{max}S/(K_m+S)$</td></tr>
+      <tr><td>Ajuste</td><td>RSS $=\sum r_i^2$, CV $=$ EE$/\hat p$</td></tr>
+      <tr><td>Sensibilidad</td><td>$\Delta G\approx\dfrac{\partial G}{\partial p}\Delta p$</td></tr></table></div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · 1 de 3</div>
+  <h2>Sistemas de primer orden y Euler</h2>
+  <ol style="font-size:27px;line-height:1.7;padding-left:40px;margin:0">
+    <li>Un fármaco tiene $k=0.25$ h⁻¹. ¿Vida media? <span class="reveal" data-a="2.77 h">ver</span></li>
+    <li>Euler con $\dot x=-0.4x$, $x_0=50$, $h=0.5$: dos pasos y valor exacto en $t=1$. <span class="reveal" data-a="40, 32; exacto 33.52">ver</span></li>
+    <li>Escalón con $x_{ss}=80$ y $\tau=20$ min, desde 0. ¿$x(40)$? <span class="reveal" data-a="80(1 − e⁻²) = 69.2">ver</span></li>
+    <li>IVGTT: $G(10)=250$, $G(30)=190$, $G_b=90$. ¿$K_G$? <span class="reveal" data-a="ln(160/100)/20 = 0.0235 min⁻¹">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · 2 de 3</div>
+  <h2>Retroalimentación, redundancia y control</h2>
+  <ol start="5" style="font-size:27px;line-height:1.7;padding-left:40px;margin:0">
+    <li>$G=8$ con lazo negativo $H=0.5$. ¿$Y/R$? ¿Por cuánto se divide una perturbación? <span class="reveal" data-a="1.6; entre 1 + L = 5">ver</span></li>
+    <li>Perturbación de 40 mg/dL con control P de $L=4$. ¿Error final? ¿Y con integral? <span class="reveal" data-a="8 mg/dL; con integral, 0">ver</span></li>
+    <li>Quimiorreflejo sin pérdida propia ($a=0$), retardo $T=8$ s. ¿$K$ crítica y periodo? <span class="reveal" data-a="π/16 = 0.196 s⁻¹; periodo 32 s">ver</span></li>
+    <li>Tres lazos independientes que fallan con $p=0.05$. ¿Probabilidad de que funcione al menos uno? <span class="reveal" data-a="1 − 0.05³ = 0.999875">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · 3 de 3</div>
+  <h2>Modelo, ajuste y sensibilidad</h2>
+  <ol start="9" style="font-size:27px;line-height:1.7;padding-left:40px;margin:0">
+    <li>Enzima con $V_{max}=60$, $K_m=3$ mM y $S=6$ mM. ¿$v$? <span class="reveal" data-a="40">ver</span></li>
+    <li>Datos (0, 5.1), (1, 3.0), (2, 1.9); modelo $5e^{-0.5t}$. ¿RSS? <span class="reveal" data-a="0.0147">ver</span></li>
+    <li>$\hat p=0.03$ con EE $=0.009$. ¿CV? ¿Bien determinado? <span class="reveal" data-a="30 %: regular">ver</span></li>
+    <li>$G=G_b+\Delta G_0e^{-0.04t}$: ¿cuándo es máxima la sensibilidad a $k$? <span class="reveal" data-a="t = 1/k = 25 min">ver</span></li>
+    <li>Bolo de 500 mg, $V=50$ L, $k=0.1$ h⁻¹ cada 12 h. ¿$C_{max}$ estable? <span class="reveal" data-a="10/(1 − e^(−1.2)) = 14.3 mg/L">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide" id="s-tau">
+  <h2>Demo de repaso: adivina la constante de tiempo</h2>
+  <div class="row">
+    <div class="col card" style="flex:2;align-items:center"><canvas id="cv-tau" width="960" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <p style="font-size:24px">Datos con ruido de un sistema de 1er orden. Estima $\tau$ con la regla del 63 % (o del 37 %).</p>
+      <div class="ctrl">tu $\tau$ <input id="ta-g" type="range" min="5" max="120" value="40"><b id="ta-gv"></b></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><span class="btn" id="ta-ok">comprobar</span><span class="btn" id="ta-new">nueva curva</span></div>
+      <p style="font-size:24px" id="ta-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Examen de desempeño · Colab · 1 h</div>
+  <h2>Qué vas a hacer en la computadora</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:26px;line-height:1.55;padding-left:34px;margin:0">
+        <li>Simular un 1er orden con Euler y comparar con la exacta.</li>
+        <li>Ajustar $k$ (o $K_G$) a datos con <code>curve_fit</code>; dar EE y CV.</li>
+        <li>Cerrar un lazo P y medir error y constante de tiempo.</li>
+        <li>Interpretar: una conclusión clínica en 3 líneas.</li></ol>
+    </div>
+    <div class="col card dep"><h3>Rúbrica (40 % del parcial)</h3>
+      <table style="font-size:23px"><tr><td>Código que corre</td><td>20 %</td></tr><tr><td>Resultados correctos</td><td>40 %</td></tr><tr><td>Gráficas con ejes y unidades</td><td>20 %</td></tr><tr><td>Interpretación</td><td>20 %</td></tr></table></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Errores frecuentes en el parcial</div>
+  <h2>Revisa esto antes de entregar</h2>
+  <div class="row">
+    <div class="col card acc"><ul style="font-size:25px">
+      <li>Unidades: min contra h, mg contra mg/L</li><li>$\ln G$ en lugar de $\ln(G-G_b)$</li><li>Signo del lazo: $1+L$ (negativa) contra $1-L$</li><li>Euler con $h$ demasiado grande</li></ul></div>
+    <div class="col card ok"><ul style="font-size:25px">
+      <li>Escribe la fórmula antes de sustituir</li><li>Comprueba con un valor límite ($t=0$, $t\to\infty$)</li><li>Redondea al final, no en cada paso</li><li>Responde la pregunta clínica</li></ul></div>
+  </div>
+</section>
+
+<!-- ===================== DESPUÉS DEL EXAMEN (2 h) ===================== -->
+<!-- tiempo: 90 min (retroalimentación y recuperación; la diapositiva solo organiza) -->
+<section class="slide">
+  <div class="kicker">Después del examen · 2 h</div>
+  <h2>Retroalimentación y recuperación</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Retroalimentación (45 min)</h3>
+      <ul style="font-size:25px"><li>Resolvemos juntos los 3 problemas más fallados</li><li>Cada quien corrige su examen en otro color</li><li>Anota tu error típico en el cuadernillo</li></ul></div>
+    <div class="col card ok"><h3>Recuperación (75 min)</h3>
+      <ul style="font-size:25px"><li>Termina la práctica que debas (P1–P6)</li><li>Entrega reportes atrasados</li><li>Equipos al día: reto opcional del paciente virtual</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">U1: el cuerpo es complejo; lo describimos con estados, lazos y tiempos.</li>
+    <li class="frag">1er orden: $\tau$ lo dice casi todo; Euler lo simula.</li>
+    <li class="frag">Retroalimentación: negativa estabiliza; retardo puede hacer oscilar.</li>
+    <li class="frag">U2: formular → identificar → validar → simular.</li>
+    <li class="frag">Un buen modelo predice lo que no vio.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> Unidad 3, modelado de datos. Fiebre posoperatoria: temperatura, ejercicio y ritmo circadiano.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+(function(){
+  const cv=$('cv-tau'),g=cv.getContext('2d'),W=cv.width,H=cv.height,x0=80,y0=30,w=840,h=400,TF=200,X=t=>x0+t/TF*w,Y=v=>y0+h-v/110*h;
+  let seed=7,tau=35,kind=0,pts=[],shown=false;
+  const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const f=t=>kind?100*(1-Math.exp(-t/tau)):100*Math.exp(-t/tau);
+  function gen(){tau=Math.round(15+rnd()*70);kind=rnd()<0.5?0:1;pts=[];for(let t=0;t<=TF;t+=8){const n=(rnd()+rnd()+rnd()-1.5)*5;pts.push([t,f(t)+n]);}shown=false;$('ta-msg').textContent='';draw();}
+  function draw(){
+    const gu=+$('ta-g').value;$('ta-gv').textContent=gu+' min';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.lineTo(x0+w,y0+h);g.stroke();
+    g.fillStyle=C.soft;g.font="21px Inter,sans-serif";[0,50,100,150,200].forEach(t=>g.fillText(t,X(t)-12,y0+h+26));[0,37,63,100].forEach(v=>g.fillText(v,x0-42,Y(v)+7));g.fillText('t (min)',x0+w-80,y0+h+52);g.fillText('% del cambio',x0+6,y0-8);
+    g.setLineDash([5,5]);g.strokeStyle=C.soft;g.lineWidth=1;[37,63].forEach(v=>{g.beginPath();g.moveTo(x0,Y(v));g.lineTo(x0+w,Y(v));g.stroke();});g.setLineDash([]);
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();for(let t=0;t<=TF;t++){const v=kind?100*(1-Math.exp(-t/gu)):100*Math.exp(-t/gu);t?g.lineTo(X(t),Y(v)):g.moveTo(X(t),Y(v));}g.stroke();
+    g.setLineDash([6,6]);g.strokeStyle=C.vio;g.beginPath();g.moveTo(X(gu),y0);g.lineTo(X(gu),y0+h);g.stroke();g.setLineDash([]);
+    if(shown){g.strokeStyle=C.ok;g.lineWidth=3;g.beginPath();for(let t=0;t<=TF;t++){t?g.lineTo(X(t),Y(f(t))):g.moveTo(X(t),Y(f(t)));}g.stroke();}
+    g.fillStyle=C.ind;pts.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),7,0,7);g.fill();});
+  }
+  $('ta-g').addEventListener('input',draw);
+  $('ta-ok').addEventListener('click',()=>{shown=true;const gu=+$('ta-g').value,e=Math.abs(gu-tau)/tau*100;const m=$('ta-msg');m.textContent='τ real = '+tau+' min · tu error: '+e.toFixed(0)+' %';m.className=e<15?'ok':'acc';draw();});
+  $('ta-new').addEventListener('click',gen);gen();
+})();
+</script>
+</body>
+</html>

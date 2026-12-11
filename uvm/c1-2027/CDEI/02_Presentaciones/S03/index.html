@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 3 · Componer, invertir, polinomios</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+td.c,th.c{text-align:center}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 3">
+<div id="stage">
+
+<!-- tiempo: 15 min · Bloque 1: inicio y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 3 · Unidad 1</div>
+  <h1>Encadenar, <span class="ind">deshacer</span><br>y curvar</h1>
+  <div class="line"></div>
+  <h3>Composición de funciones · Función inversa · Cuadráticas, cúbicas y polinomios</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Composición $f(g(x))$</li><li>Función inversa $f^{-1}$</li><li>Jigsaw: composición e inversa</li><li>Cuadráticas, cúbicas y polinomios</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N3</b> Deslizadores</li><li>Familias y transformaciones</li><li>Mover, estirar y reflejar</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C03</b> Composición, inversa y polinomios</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Pregunta de hoy</div>
+  <h2>Usaste la recta «al revés». ¿Siempre se puede?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Calibración: $A=0.0499\,c+0.0046$ va de <span class="ind">concentración</span> a <span class="dep">absorbancia</span>.</li>
+        <li class="frag">En el laboratorio necesitas lo contrario: de $A$ a $c$.</li>
+        <li class="frag">Eso es la <b>función inversa</b>.</li>
+        <li class="frag acc">¿Y si la curva sube y luego baja, como la de la cafeína?</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-hook" width="620" height="430"></canvas></div>
+  </div>
+</section>
+
+<!-- 4 Repaso -->
+<section class="slide">
+  <h2>Repaso de la semana 2 <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol class="ex">
+    <li>Pendiente de la recta por $(0,4)$ y $(2,10)$. <span class="reveal" data-a="m = 3">ver</span></li>
+    <li>Si $f(x)=x+1$ y $g(x)=x^2$, ¿$(f\cdot g)(2)$? <span class="reveal" data-a="12">ver</span></li>
+    <li>Dominio de $\dfrac{x}{x-3}$. <span class="reveal" data-a="x ≠ 3">ver</span></li>
+    <li>¿Qué unidades tiene $m$ en $V=1000-125t$ (mL, h)? <span class="reveal" data-a="mL/h">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 35 min · Bloque 2: composición (1.2.2) -->
+<!-- 5 Composición idea -->
+<section class="slide">
+  <div class="kicker">1.2.2 Composición de funciones</div>
+  <h2>La salida de una función es la entrada de otra</h2>
+  <svg viewBox="0 0 1420 220" width="1420" height="220">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="30" text-anchor="middle">
+      <text x="90" y="118" fill="#4CC9F0">x</text>
+      <line x1="130" y1="108" x2="300" y2="108" stroke="#9aa0b4" stroke-width="4" marker-end="url(#ar)"/>
+      <rect x="310" y="30" width="260" height="160" rx="20" fill="#1c1f2b" stroke="#06D6A0" stroke-width="4"/><text x="440" y="120" fill="#06D6A0" font-size="44">g</text>
+      <line x1="580" y1="108" x2="830" y2="108" stroke="#9aa0b4" stroke-width="4" marker-end="url(#ar)"/><text x="705" y="90" fill="#e9ebf2">g(x)</text>
+      <rect x="840" y="30" width="260" height="160" rx="20" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/><text x="970" y="120" fill="#B392F0" font-size="44">f</text>
+      <line x1="1110" y1="108" x2="1240" y2="108" stroke="#9aa0b4" stroke-width="4" marker-end="url(#ar)"/><text x="1330" y="118" fill="#FFD166">f(g(x))</text>
+    </g>
+  </svg>
+  <ul>
+    <li class="frag">Se escribe $(f\circ g)(x)=f(g(x))$: primero $g$, después $f$.</li>
+    <li class="frag">Se lee de adentro hacia afuera.</li>
+    <li class="frag">Ejemplo: °F → °C → K, o peso → dosis → concentración.</li>
+  </ul>
+</section>
+
+<!-- 6 Ejemplo resuelto composición -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>$f(x)=x^2$ y $g(x)=x+3$: el orden importa</h2>
+  <div class="row">
+    <div class="col card">
+      <h3>$f(g(x))$</h3>
+      <p class="frag">$f(g(x))=f(x+3)=$ <span class="dep">$(x+3)^2$</span></p>
+      <p class="frag">En $x=2$: $(5)^2=$ <span class="dep">25</span></p>
+    </div>
+    <div class="col card">
+      <h3>$g(f(x))$</h3>
+      <p class="frag">$g(f(x))=g(x^2)=$ <span class="dep">$x^2+3$</span></p>
+      <p class="frag">En $x=2$: $4+3=$ <span class="dep">7</span></p>
+    </div>
+  </div>
+  <p class="frag acc">En general $f\circ g\ne g\circ f$. Ponerse calcetines y luego zapatos no es lo mismo que al revés.</p>
+</section>
+
+<!-- 7 Demo máquinas -->
+<section class="slide" id="s-comp">
+  <div class="kicker">Demo · máquinas en cadena</div>
+  <h2>Mete un número y síguelo por las dos máquinas</h2>
+  <svg id="sv-comp" viewBox="0 0 1420 300" width="1420" height="300"></svg>
+  <div class="row" style="flex:0 0 auto;align-items:center">
+    <div class="col"><div class="btns" id="cp-b"></div></div>
+    <div class="col"><div class="ctrl">entrada <input id="cp-x" type="range" min="0" max="100" value="40"><b id="cp-xv"></b></div></div>
+    <div class="col" style="flex:0.5"><div class="btns"><button id="cp-sw">Invertir orden</button></div></div>
+  </div>
+</section>
+
+<!-- 8 Cadena en contexto -->
+<section class="slide">
+  <div class="kicker">1.2.2 En contexto</div>
+  <h2>Del termómetro gringo a la ecuación de Arrhenius</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$C(F)=\dfrac{F-32}{1.8}$ y $K(C)=C+273.15$</p>
+      <p class="frag">$K(C(F))=\dfrac{F-32}{1.8}+273.15$</p>
+      <p class="frag">Fiebre de 98.6 °F: $K=37+273.15=$ <span class="dep">310.15 K</span></p>
+      <p class="frag">Agua hirviendo, 212 °F: <span class="dep">373.15 K</span></p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Las fórmulas de química piden kelvin: la composición evita errores.</li>
+        <li class="frag">Cada máquina es simple; la cadena hace el trabajo difícil.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Descomponer -->
+<section class="slide">
+  <div class="kicker">1.2.2 Descomponer</div>
+  <h2>Ver la función de adentro y la de afuera</h2>
+  <table>
+    <tr><th>Función</th><th class="ind">Adentro $g(x)$</th><th class="vio">Afuera $f(u)$</th></tr>
+    <tr class="frag"><td>$\sqrt{x^2+1}$</td><td>$x^2+1$</td><td>$\sqrt{u}$</td></tr>
+    <tr class="frag"><td>$(3x-5)^4$</td><td>$3x-5$</td><td>$u^4$</td></tr>
+    <tr class="frag"><td>$e^{-0.139t}$</td><td>$-0.139t$</td><td>$e^u$</td></tr>
+    <tr class="frag"><td>$\dfrac{1}{1+x^2}$</td><td>$1+x^2$</td><td>$\dfrac1u$</td></tr>
+  </table>
+  <p class="frag">Esta habilidad es la <span class="dep">regla de la cadena</span> de la semana 10. Practícala desde hoy.</p>
+</section>
+
+<!-- 10 Dominio de la composición -->
+<section class="slide">
+  <div class="kicker">1.2.2 Dominio de la composición</div>
+  <h2>$g(x)$ tiene que caer en el dominio de $f$</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$f(u)=\sqrt u$ y $g(x)=x-5$</p>
+      <p class="frag">$f(g(x))=\sqrt{x-5}$</p>
+      <p class="frag">Necesita $x-5\ge0$ → <span class="ind">$x\ge5$</span></p>
+    </div>
+    <div class="col card">
+      <p>$f(u)=\dfrac1u$ y $g(x)=x^2-4$</p>
+      <p class="frag">$f(g(x))=\dfrac{1}{x^2-4}$</p>
+      <p class="frag">Necesita $x^2-4\ne0$ → <span class="ind">$x\ne\pm2$</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Tu turno composición -->
+<section class="slide">
+  <h2>Tu turno: composición</h2>
+  <p>Con $f(x)=2x-1$ y $g(x)=x^2+1$:</p>
+  <ol class="ex">
+    <li>$f(g(x))$ <span class="reveal" data-a="2x² + 1">ver</span></li>
+    <li>$g(f(x))$ <span class="reveal" data-a="4x² − 4x + 2">ver</span></li>
+    <li>$(f\circ g)(3)$ y $(g\circ f)(3)$ <span class="reveal" data-a="19 y 26">ver</span></li>
+    <li>Descompón $h(x)=\sqrt{5-x}$ y da su dominio. <span class="reveal" data-a="g = 5 − x, f = √u; x ≤ 5">ver</span></li>
+  </ol>
+</section>
+
+<!-- 12 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C03</div>
+  <h2>Problemas 1 a 4: composición</h2>
+  <ul>
+    <li>Calcular $f\circ g$ y $g\circ f$; comprobar que no son iguales.</li>
+    <li>Evaluar una composición en un número, por pasos.</li>
+    <li>Descomponer cuatro funciones en «adentro» y «afuera».</li>
+    <li>Cadena de unidades: °F → °C → K y peso → dosis → concentración.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 35 min · Bloque 3: inversa (1.2.3) y jigsaw -->
+<!-- 13 Inversa idea -->
+<section class="slide">
+  <div class="kicker">1.2.3 Función inversa</div>
+  <h2>La inversa <span class="ind">deshace</span> lo que hizo $f$</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Si $f(a)=b$, entonces $f^{-1}(b)=a$.</li>
+        <li class="frag">$f^{-1}(f(x))=x$ y $f(f^{-1}(x))=x$.</li>
+        <li class="frag">Dominio y rango <b>se intercambian</b>.</li>
+        <li class="frag acc">$f^{-1}(x)$ no es $\dfrac{1}{f(x)}$.</li></ul>
+    </div>
+    <div class="col card">
+      <table class="mini">
+        <tr><th>$f$</th><th>$f^{-1}$</th></tr>
+        <tr><td>sumar 3</td><td>restar 3</td></tr>
+        <tr><td>multiplicar por 1.8</td><td>dividir entre 1.8</td></tr>
+        <tr><td>elevar al cubo</td><td>raíz cúbica</td></tr>
+        <tr><td>concentración → absorbancia</td><td>absorbancia → concentración</td></tr>
+      </table></div>
+  </div>
+</section>
+
+<!-- 14 Uno a uno -->
+<section class="slide">
+  <div class="kicker">1.2.3 ¿Cuándo existe?</div>
+  <h2>Solo si cada salida viene de <span class="dep">una sola</span> entrada</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Uno a uno</span>
+      <p class="mini">Ninguna recta <b>horizontal</b> corta dos veces: $2x+1$, $x^3$, la recta de calibración.</p></div>
+    <div class="col card acc"><span class="tag acc">No es uno a uno</span>
+      <p class="mini">$x^2$: $f(2)=f(-2)=4$. Si te dicen «salió 4», ¿fue 2 o −2?</p>
+      <p class="mini">Cafeína: 1.5 mg/L ocurre a las 0.35 h <b>y</b> a las 3.67 h.</p></div>
+  </div>
+  <p class="frag">Solución: <b>restringir el dominio</b>. $x^2$ con $x\ge0$ sí tiene inversa: $\sqrt x$.</p>
+</section>
+
+<!-- 15 Pasos -->
+<section class="slide">
+  <div class="kicker">1.2.3 Cómo se calcula</div>
+  <h2>Tres pasos para hallar $f^{-1}$</h2>
+  <div class="row">
+    <div class="col card">
+      <p>1. Escribe $y=f(x)$.</p>
+      <p>2. <b>Despeja</b> $x$ en términos de $y$.</p>
+      <p>3. Intercambia letras: $f^{-1}(x)=\dots$</p>
+    </div>
+    <div class="col card">
+      <p>$f(x)=2x+1$</p>
+      <p class="frag">$y=2x+1\Rightarrow x=\dfrac{y-1}{2}$</p>
+      <p class="frag dep">$f^{-1}(x)=\dfrac{x-1}{2}$</p>
+      <p class="frag mini">Comprueba: $f^{-1}(f(3))=f^{-1}(7)=3$ ✓</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Ejemplo resuelto calibración -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>De absorbancia a concentración</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$A(c)=0.0499\,c+0.0046$</p>
+      <p class="frag">1. $A=0.0499c+0.0046$</p>
+      <p class="frag">2. $c=\dfrac{A-0.0046}{0.0499}$</p>
+      <p class="frag">3. $c(A)\approx$ <span class="dep">$20.04\,A-0.092$</span> (mg/L)</p>
+      <p class="frag">$c(0.312)=20.04(0.312)-0.092\approx$ <span class="dep">6.16 mg/L</span> ✓</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Aquí no se intercambian letras: $c$ y $A$ conservan su significado.</li>
+        <li class="frag">Pendiente de la inversa = 1 / pendiente original.</li>
+        <li class="frag soft">Con la inversa programada, el aparato reporta mg/L directamente.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Ejemplo resuelto cúbica -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Inversa de $f(x)=x^3+2$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag">1. $y=x^3+2$</p>
+      <p class="frag">2. $x^3=y-2\Rightarrow x=\sqrt[3]{y-2}$</p>
+      <p class="frag">3. <span class="dep">$f^{-1}(x)=\sqrt[3]{x-2}$</span></p>
+      <p class="frag">Comprueba: $f(2)=10$ y $f^{-1}(10)=\sqrt[3]{8}=2$ ✓</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">$x^3$ siempre crece: es uno a uno en todo $\mathbb R$.</li>
+        <li class="frag">Dominio y rango de ambas: $\mathbb R$.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Demo inversa -->
+<section class="slide" id="s-inv">
+  <div class="kicker">Demo · reflejo en y = x</div>
+  <h2>La gráfica de $f^{-1}$ es el espejo de $f$ en la recta $y=x$</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-inv" width="860" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="btns" id="iv-b"></div>
+      <div class="ctrl">$a$ <input id="iv-a" type="range" min="-300" max="300" value="100"><b id="iv-av"></b></div>
+      <div class="ctrl">recta $y$ <input id="iv-y" type="range" min="-400" max="400" value="150"><b id="iv-yv"></b></div>
+      <p class="mini" id="iv-out"></p>
+      <p class="mini" id="iv-h"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Jigsaw -->
+<section class="slide">
+  <div class="kicker">Actividad · Jigsaw · 15 min</div>
+  <h2>Cada quien se vuelve experto en una parte</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Experto A</span><p class="mini">Calcular $f\circ g$ y $g\circ f$.</p></div>
+    <div class="col card ok"><span class="tag ok">Experto B</span><p class="mini">Descomponer funciones y su dominio.</p></div>
+    <div class="col card vio"><span class="tag vio">Experto C</span><p class="mini">Prueba horizontal e inversa por despeje.</p></div>
+    <div class="col card dep"><span class="tag dep">Experto D</span><p class="mini">Inversa en contexto: calibración y °F/°C.</p></div>
+  </div>
+  <p class="frag mini">Mesas de expertos (6 min) → regresan a su equipo y cada experto enseña su parte (2 min c/u) → un problema integrador.</p>
+</section>
+
+<!-- 20 Tu turno inversa -->
+<section class="slide">
+  <h2>Tu turno: inversas</h2>
+  <ol class="ex">
+    <li>Inversa de $f(x)=5x-3$. <span class="reveal" data-a="(x + 3)/5">ver</span></li>
+    <li>Inversa de $F(C)=1.8C+32$; ¿cuánto es 212 °F? <span class="reveal" data-a="C = (F − 32)/1.8; 100 °C">ver</span></li>
+    <li>Inversa de $g(x)=\sqrt{x-1}$, con su dominio. <span class="reveal" data-a="g⁻¹(x) = x² + 1, con x ≥ 0">ver</span></li>
+    <li>¿$h(x)=x^2-4$ tiene inversa en $\mathbb R$? <span class="reveal" data-a="No: h(1) = h(−1). Sí si x ≥ 0: √(x + 4)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 21 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C03</div>
+  <h2>Problemas 5 a 8: inversa</h2>
+  <ul>
+    <li>Prueba de la recta horizontal en cuatro gráficas.</li>
+    <li>Inversa por despeje de una lineal, una cúbica y una raíz.</li>
+    <li>Comprobar $f(f^{-1}(x))=x$ con un número.</li>
+    <li>Inversa de la curva de calibración y de la escala de temperatura.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 40 min · Bloque 4: cuadráticas, cúbicas y polinomios (1.5) -->
+<!-- 22 Cuadrática -->
+<section class="slide">
+  <div class="kicker">1.5 Funciones cuadráticas</div>
+  <h2>Una parábola tiene vértice, eje y raíces</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$f(x)=ax^2+bx+c$</p>
+      <ul class="mini"><li>$a>0$ abre hacia arriba; $a<0$ hacia abajo.</li>
+        <li>Vértice en $x_v=-\dfrac{b}{2a}$.</li>
+        <li>Raíces: $x=\dfrac{-b\pm\sqrt{b^2-4ac}}{2a}$.</li>
+        <li>Discriminante $\Delta=b^2-4ac$: cuántas raíces.</li></ul>
+    </div>
+    <div class="col card">
+      <p>Forma de vértice: $f(x)=a(x-h)^2+k$</p>
+      <p class="mini">El vértice es $(h,k)$: se lee directo.</p>
+      <p class="mini frag">$\Delta>0$: dos raíces · $\Delta=0$: una · $\Delta<0$: ninguna real.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 Ejemplo resuelto cuadrática -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Analiza $f(x)=2x^2-8x+6$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag">1. $a=2>0$: abre hacia arriba.</p>
+      <p class="frag">2. Vértice: $x_v=\dfrac{8}{4}=2$, $f(2)=8-16+6=$ <span class="dep">$-2$</span> → $(2,-2)$.</p>
+      <p class="frag">3. $\Delta=64-48=16>0$: dos raíces.</p>
+      <p class="frag">4. $x=\dfrac{8\pm4}{4}$ → <span class="dep">$x=1$ y $x=3$</span>.</p>
+      <p class="frag">5. Corte con $y$: $f(0)=6$. Rango: $[-2,\infty)$.</p>
+    </div>
+    <div class="col card"><canvas id="cv-q1" width="540" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- 24 Demo cuadrática -->
+<section class="slide" id="s-quad">
+  <div class="kicker">Demo · coeficientes de la parábola</div>
+  <h2>Mueve $a$, $b$ y $c$: ¿quién mueve qué?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-q" width="860" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$a$ <input id="q-a" type="range" min="-12" max="12" value="4"><b id="q-av"></b></div>
+      <div class="ctrl">$b$ <input id="q-b" type="range" min="-16" max="16" value="-8"><b id="q-bv"></b></div>
+      <div class="ctrl">$c$ <input id="q-c" type="range" min="-12" max="12" value="-6"><b id="q-cv"></b></div>
+      <p class="mini" id="q-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 25 Cuadrática en biología -->
+<section class="slide">
+  <div class="kicker">1.5 En biología</div>
+  <h2>Una enzima trabaja mejor a 37 °C</h2>
+  <div class="row">
+    <div class="col card">
+      <p>Modelo simple: $v(T)=-0.02\,(T-37)^2+5$ (µmol/min)</p>
+      <p class="frag">Vértice $(37,\,5)$: velocidad máxima a 37 °C.</p>
+      <p class="frag">$v=0$ cuando $(T-37)^2=250$ → $T\approx$ <span class="dep">21.2 °C y 52.8 °C</span>.</p>
+      <p class="frag">Dominio realista: $[21.2,\ 52.8]$ °C.</p>
+    </div>
+    <div class="col card"><canvas id="cv-enz" width="540" height="420"></canvas></div>
+  </div>
+</section>
+
+<!-- 26 Cúbicas -->
+<section class="slide">
+  <div class="kicker">1.5 Funciones cúbicas</div>
+  <h2>Si conoces las raíces, conoces la forma</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$f(x)=(x+2)(x-1)(x-3)$</p>
+      <p class="frag">Raíces: <span class="dep">$-2,\ 1,\ 3$</span></p>
+      <p class="frag">Desarrollada: $x^3-2x^2-5x+6$</p>
+      <p class="frag">Corte en $y$: $f(0)=6$</p>
+      <p class="frag">Hasta 2 «vueltas»: una cúbica sube, baja y sube.</p>
+    </div>
+    <div class="col card"><canvas id="cv-cub" width="540" height="420"></canvas></div>
+  </div>
+</section>
+
+<!-- 27 Polinomios -->
+<section class="slide">
+  <div class="kicker">1.5 Funciones polinomiales</div>
+  <h2>El grado y el coeficiente principal deciden los extremos</h2>
+  <table>
+    <tr><th>Polinomio de grado $n$</th><th>Raíces reales</th><th>Vueltas</th><th>Extremos</th></tr>
+    <tr class="frag"><td>$n$ par, $a_n>0$ ($x^2$, $x^4$)</td><td>hasta $n$</td><td>hasta $n-1$</td><td>↑ … ↑</td></tr>
+    <tr class="frag"><td>$n$ par, $a_n<0$</td><td>hasta $n$</td><td>hasta $n-1$</td><td>↓ … ↓</td></tr>
+    <tr class="frag"><td>$n$ impar, $a_n>0$ ($x^3$)</td><td>de 1 a $n$</td><td>hasta $n-1$</td><td>↓ … ↑</td></tr>
+    <tr class="frag"><td>$n$ impar, $a_n<0$</td><td>de 1 a $n$</td><td>hasta $n-1$</td><td>↑ … ↓</td></tr>
+  </table>
+  <p class="frag">Dominio de todo polinomio: $\mathbb R$. Lejos del origen manda el término de mayor grado.</p>
+</section>
+
+<!-- 28 Ejemplo resuelto caja -->
+<section class="slide" id="s-box">
+  <div class="kicker">Ejemplo resuelto · polinomio con contexto</div>
+  <h2>Una caja de cultivo con una lámina de 20 × 20 cm</h2>
+  <div class="row">
+    <div class="col card" style="gap:12px">
+      <p class="mini">Se corta un cuadro de lado $x$ en cada esquina y se doblan las solapas.</p>
+      <p class="frag mini">Volumen: $V(x)=x(20-2x)^2$ (cm³) — cúbica.</p>
+      <p class="frag mini">Dominio real: $0\lt x\lt 10$.</p>
+      <p class="frag mini">$V(2)=$ <span class="dep">512</span>, $V(5)=$ <span class="dep">500</span> cm³.</p>
+      <p class="frag mini">Mayor volumen en $x=10/3\approx3.33$ cm: <span class="dep">592.6 cm³</span> (lo probarás con derivadas en la semana 12).</p>
+      <div class="ctrl">$x$ <input id="bx-x" type="range" min="1" max="99" value="20"><b id="bx-xv"></b></div>
+    </div>
+    <div class="col card"><canvas id="cv-box" width="560" height="440"></canvas></div>
+  </div>
+</section>
+
+<!-- 29 Tu turno polinomios -->
+<section class="slide">
+  <h2>Tu turno: polinomios</h2>
+  <ol class="ex">
+    <li>Vértice y raíces de $f(x)=x^2-6x+5$. <span class="reveal" data-a="Vértice (3, −4); raíces 1 y 5">ver</span></li>
+    <li>Raíces de $g(x)=x^3-4x$. <span class="reveal" data-a="x(x − 2)(x + 2): −2, 0, 2">ver</span></li>
+    <li>¿Cuántas raíces reales tiene $x^2+2x+5$? <span class="reveal" data-a="Ninguna: Δ = 4 − 20 = −16 < 0">ver</span></li>
+    <li>Extremos de $p(x)=-2x^3+x$. <span class="reveal" data-a="Sube a la izquierda (↑), baja a la derecha (↓)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 30 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C03</div>
+  <h2>Problemas 9 a 12: polinomios</h2>
+  <ul>
+    <li>Vértice, raíces, discriminante y rango de dos cuadráticas.</li>
+    <li>Cúbica a partir de sus raíces; desarrollar y graficar.</li>
+    <li>Comportamiento en los extremos según grado y signo.</li>
+    <li>Modelo de temperatura óptima de una enzima.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 50 min · Bloque 5: taller N3 -->
+<!-- 31 Taller N3 -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h</div>
+  <h2>N3 · Familias de funciones con deslizadores</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> descubrir cómo $a$, $h$ y $k$ transforman cualquier gráfica, y reconocer esas transformaciones en la curva de cafeína.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Concepto (10 min)</b>: $y=a\,f(x-h)+k$.</li>
+        <li><b>Deslizadores (15 min)</b>: cuatro funciones base.</li>
+        <li><b>Retos (15 min)</b>: atinar a tres gráficas objetivo.</li>
+        <li><b>Cafeína (5 min)</b>: segunda taza y doble dosis.</li>
+        <li><b>Entrega (5 min)</b>.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">geogebra.org/classic o Desmos · cuadernillo C03</p>
+      <p class="mini soft">Entrega: tabla de efectos de $a,h,k$ + capturas de los tres retos.</p></div>
+  </div>
+</section>
+
+<!-- 32 Concepto transformaciones -->
+<section class="slide">
+  <div class="kicker">Taller N3 · concepto</div>
+  <h2>Tres perillas para cualquier función: $y=a\,f(x-h)+k$</h2>
+  <table>
+    <tr><th>Parámetro</th><th>Efecto</th><th>Ejemplo con $f(x)=x^2$</th></tr>
+    <tr class="frag"><td class="ind">$h$</td><td>mueve a la derecha ($h>0$) o izquierda</td><td>$(x-2)^2$: vértice en $x=2$</td></tr>
+    <tr class="frag"><td class="vio">$k$</td><td>sube ($k>0$) o baja</td><td>$x^2+1$: vértice en $y=1$</td></tr>
+    <tr class="frag"><td class="dep">$|a|>1$</td><td>estira verticalmente</td><td>$3x^2$: más angosta</td></tr>
+    <tr class="frag"><td class="dep">$0<|a|<1$</td><td>aplana</td><td>$0.5x^2$: más ancha</td></tr>
+    <tr class="frag"><td class="acc">$a<0$</td><td>refleja en el eje $x$</td><td>$-x^2$: abre hacia abajo</td></tr>
+  </table>
+  <p class="frag acc mini">Trampa: $f(x-2)$ se mueve a la <b>derecha</b>, no a la izquierda.</p>
+</section>
+
+<!-- 33 Demo transformaciones -->
+<section class="slide" id="s-tr">
+  <div class="kicker">Taller N3 · demo</div>
+  <h2>Pruébalo antes de abrir GeoGebra</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-tr" width="860" height="560"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="btns" id="tr-b"></div>
+      <div class="ctrl">$a$ <input id="tr-a" type="range" min="-12" max="12" value="4"><b id="tr-av"></b></div>
+      <div class="ctrl">$h$ <input id="tr-h" type="range" min="-5" max="5" value="0"><b id="tr-hv"></b></div>
+      <div class="ctrl">$k$ <input id="tr-k" type="range" min="-5" max="5" value="0"><b id="tr-kv"></b></div>
+      <p class="mini" id="tr-eq"></p>
+      <p class="mini soft"><span class="soft">- - -</span> base · <span class="ok">—</span> transformada</p>
+    </div>
+  </div>
+</section>
+
+<!-- 34 GeoGebra pasos -->
+<section class="slide">
+  <div class="kicker">Taller N3 · paso a paso</div>
+  <h2>Deslizadores en GeoGebra en cinco pasos</h2>
+  <ol class="ex" style="font-size:27px;line-height:1.6">
+    <li>En Entrada escribe <code>a = 1</code>, <code>h = 0</code>, <code>k = 0</code>; activa el círculo para ver el deslizador.</li>
+    <li>Ajusta cada deslizador: de −5 a 5, incremento 0.5.</li>
+    <li>Escribe <code>g(x) = a (x - h)^2 + k</code> y también <code>f(x) = x^2</code> (punteada).</li>
+    <li>Mueve uno a la vez y anota el efecto en la tabla del cuadernillo.</li>
+    <li>Cambia la base: <code>sqrt(x - h)</code>, <code>abs(x - h)</code>, <code>(x - h)^3</code>.</li>
+  </ol>
+</section>
+
+<!-- 35 Retos con resultados -->
+<section class="slide">
+  <div class="kicker">Taller N3 · retos y resultados esperados</div>
+  <h2>Atina a la gráfica objetivo</h2>
+  <div class="row">
+    <div class="col card"><canvas id="cv-ret" width="600" height="440"></canvas></div>
+    <div class="col">
+      <ol class="ex" style="font-size:26px">
+        <li><span class="ind">Parábola</span> con vértice $(2,1)$ que abre arriba. <span class="reveal" data-a="y = (x − 2)² + 1">ver</span></li>
+        <li><span class="dep">V invertida</span> con pico en $(-1,3)$, pendientes ±2. <span class="reveal" data-a="y = −2|x + 1| + 3">ver</span></li>
+        <li><span class="vio">Raíz</span> que empieza en $(3,-2)$. <span class="reveal" data-a="y = √(x − 3) − 2">ver</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 36 Cafeína transformada -->
+<section class="slide">
+  <div class="kicker">Taller N3 · la cafeína</div>
+  <h2>Segunda taza: desplazar · doble dosis: estirar</h2>
+  <div class="row">
+    <div class="col card"><canvas id="cv-ctr" width="640" height="430"></canvas></div>
+    <div class="col">
+      <ul><li><span class="ind">$C(t-4)$</span>: misma curva, 4 h después ($h=4$).</li>
+        <li><span class="dep">$2\,C(t)$</span>: doble dosis, doble altura ($a=2$).</li>
+        <li class="frag">Pico de $2C$: <span class="dep">4.10 mg/L</span>, a la misma hora (1.07 h).</li>
+        <li class="frag">Pico de $C(t-4)$: 2.05 mg/L a las <span class="ind">5.07 h</span>.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 37 Errores y entregable -->
+<section class="slide">
+  <div class="kicker">Taller N3 · cierre</div>
+  <h2>Errores comunes, reto final y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>$h$ con el signo al revés.</li><li>Olvidar paréntesis: <code>a x-h^2</code>.</li><li>Mover dos perillas a la vez.</li></ul></div>
+    <div class="col card vio"><h3>Reto final</h3>
+      <p class="mini">Escribe la parábola con vértice $(3,-4)$ que pasa por $(5,0)$. <span class="reveal" data-a="a = 1: y = (x − 3)² − 4">ver</span></p>
+      <p class="mini">¿Coincide con un ejercicio de hoy? <span class="reveal" data-a="Sí: es x² − 6x + 5">ver</span></p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Tabla: efecto de $a$, $h$, $k$.</li><li>Capturas de los tres retos con su ecuación.</li><li>Frase sobre $C(t-4)$ y $2C(t)$.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<!-- 38 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$f(g(x))$: primero $g$, luego $f$. El orden importa.</li>
+    <li class="frag">Inversa: despeja $x$; existe si la función es uno a uno.</li>
+    <li class="frag">Parábola: vértice $-b/2a$, discriminante y raíces.</li>
+    <li class="frag">Polinomios: el grado decide raíces, vueltas y extremos.</li>
+    <li class="frag">$a\,f(x-h)+k$: mover, estirar, reflejar.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> racionales (Michaelis-Menten), exponenciales y logaritmos: ¡la vida media de la cafeína!</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+// --- utilidades de graficado (canvas)
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,56];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.iX=px=>o.x0+(px-m[0])/(W-m[0]-m[1])*(o.x1-o.x0);
+  P.iY=py=>o.y0+(H-m[3]-py)/(H-m[2]-m[3])*(o.y1-o.y0);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]-10);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);g.textAlign='left';
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.dot=(x,y,col,r=7,hollow)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);if(hollow){g.fillStyle=o.bg||C.bg;g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();}else{g.fillStyle=col;g.fill();}};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  P.ptxt=(s,px,py,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,px,py);g.textAlign='left';};
+  P.band=(x1,x2,y1,y2,col)=>{g.fillStyle=col;g.fillRect(P.X(x1),P.Y(y2),P.X(x2)-P.X(x1),P.Y(y1)-P.Y(y2));};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const KA=3,KE=Math.log(2)/5,AC=100*KA/(42*(KA-KE));
+const Cf=t=>t<0?0:AC*(Math.exp(-KE*t)-Math.exp(-KA*t));
+
+// --- Gancho: inversa de la calibración vs cafeína
+(function(){
+  const P=Plot($('cv-hook'),{x0:0,x1:12,y0:0,y1:2.4,dx:2,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  P.clear();P.axes();P.fn(Cf,C.acc,4);P.seg(0,1.5,12,1.5,C.dep,2,[8,6]);
+  P.dot(0.348,1.5,C.dep,8);P.dot(3.674,1.5,C.dep,8);P.txt('1.5 mg/L: ¿a qué hora?',4.2,1.62,C.dep,20);
+})();
+
+// --- Máquinas en cadena
+(function(){
+  const S=[
+    {g:['g(x) = x + 3',x=>x+3],f:['f(u) = u²',u=>u*u],x:[-5,5,0.5],u:''},
+    {g:['C(F) = (F − 32)/1.8',F=>(F-32)/1.8],f:['K(C) = C + 273.15',c=>c+273.15],x:[32,212,1],u:' °F',swap:false},
+    {g:['D(w) = 15w  (mg)',w=>15*w],f:['C₀(D) = D/40  (mg/L)',D=>D/40],x:[5,60,1],u:' kg',swap:false}];
+  let cur=0,sw=false,anim=0;const sv=$('sv-comp');
+  S.forEach((q,k)=>{const b=document.createElement('button');b.textContent=['f(g(x)) con x²','°F → °C → K','peso → dosis → C₀'][k];b.onclick=()=>{cur=k;sw=false;sel();draw(true);};$('cp-b').appendChild(b);});
+  const sel=()=>[...$('cp-b').children].forEach((b,k)=>b.classList.toggle('sel',k===cur));
+  $('cp-sw').onclick=()=>{if(cur!==0)return;sw=!sw;draw(true);};
+  const r=v=>Math.abs(v)>=1000?v.toFixed(0):(+v.toFixed(2)).toString();
+  function draw(go){
+    const q=S[cur],[a,b,st]=q.x,x=a+Math.round(($('cp-x').value/100)*(b-a)/st)*st;$('cp-xv').textContent=r(x)+q.u;
+    const first=sw?q.f:q.g,second=sw?q.g:q.f,u=first[1](x),y=second[1](u);
+    sv.innerHTML=`<defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="28" text-anchor="middle">
+    <text x="95" y="160" fill="#4CC9F0" font-size="34">${r(x)}</text><text x="95" y="200" fill="#9aa0b4" font-size="20">entrada</text>
+    <line x1="170" y1="150" x2="250" y2="150" stroke="#9aa0b4" stroke-width="4" marker-end="url(#ar3)"/>
+    <rect x="260" y="70" width="360" height="160" rx="20" fill="#1c1f2b" stroke="#06D6A0" stroke-width="4"/><text x="440" y="140" fill="#06D6A0" font-size="40">${sw?'f':'g'}</text><text x="440" y="190" fill="#9aa0b4" font-size="22">${first[0]}</text>
+    <line x1="630" y1="150" x2="790" y2="150" stroke="#9aa0b4" stroke-width="4" marker-end="url(#ar3)"/><text x="710" y="125" fill="#e9ebf2">${r(u)}</text>
+    <rect x="800" y="70" width="360" height="160" rx="20" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/><text x="980" y="140" fill="#B392F0" font-size="40">${sw?'g':'f'}</text><text x="980" y="190" fill="#9aa0b4" font-size="22">${second[0]}</text>
+    <line x1="1170" y1="150" x2="1250" y2="150" stroke="#9aa0b4" stroke-width="4" marker-end="url(#ar3)"/>
+    <text x="1335" y="160" fill="#FFD166" font-size="34">${r(y)}</text><text x="1335" y="200" fill="#9aa0b4" font-size="20">${sw?'g(f(x))':'f(g(x))'}</text>
+    <circle id="cp-ball" cx="95" cy="40" r="14" fill="#FFD166"/></g>`;
+    if(go){const t0=performance.now();cancelAnimationFrame(anim);(function st(t){const p=Math.min(1,(t-t0)/1400),X=95+p*(1335-95);const c=$('cp-ball');if(c)c.setAttribute('cx',X);if(p<1)anim=requestAnimationFrame(st);})(t0);}
+  }
+  sel();$('cp-x').addEventListener('input',()=>draw(false));$('cp-x').addEventListener('change',()=>draw(true));draw(false);
+})();
+
+// --- Inversa por reflejo
+(function(){
+  const F=[
+    {n:'2x + 1',f:x=>2*x+1,i:x=>(x-1)/2,oo:true},
+    {n:'x³/4',f:x=>x*x*x/4,i:x=>Math.cbrt(4*x),oo:true},
+    {n:'x²',f:x=>x*x,i:null,oo:false},
+    {n:'x², x ≥ 0',f:x=>x>=0?x*x:NaN,i:x=>x>=0?Math.sqrt(x):NaN,oo:true}];
+  const P=Plot($('cv-inv'),{x0:-5,x1:5,y0:-5,y1:5,dx:1,dy:1,xl:'x',yl:'y'});let cur=0;
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q.n;b.onclick=()=>{cur=k;sel();draw();};$('iv-b').appendChild(b);});
+  const sel=()=>[...$('iv-b').children].forEach((b,k)=>b.classList.toggle('sel',k===cur));
+  function draw(){
+    const q=F[cur],a=$('iv-a').value/100,y0=$('iv-y').value/100;$('iv-av').textContent=a.toFixed(2);$('iv-yv').textContent=y0.toFixed(2);
+    P.clear();P.axes();P.seg(-5,-5,5,5,C.soft,2,[8,8]);P.fn(q.f,C.ok,4);if(q.i)P.fn(q.i,C.vio,4);
+    const b=q.f(a);
+    if(isFinite(b)){P.dot(a,b,C.ok,9);if(q.i){P.dot(b,a,C.vio,9);P.seg(a,b,b,a,C.dep,2,[4,6]);}
+      $('iv-out').innerHTML='f('+a.toFixed(2)+') = <b class="ok">'+b.toFixed(2)+'</b>'+(q.i?'<br>f⁻¹('+b.toFixed(2)+') = <b class="vio">'+a.toFixed(2)+'</b>':'<br><b class="acc">sin inversa en ℝ</b>');}
+    else $('iv-out').innerHTML='<span class="acc">a fuera del dominio</span>';
+    const xs=[];for(let x=-5;x<=5;x+=0.0005){const v=q.f(x),w=q.f(x+0.0005);if(isFinite(v)&&isFinite(w)&&(v-y0)*(w-y0)<=0&&!(v===y0&&w===y0))xs.push(x);}
+    const n=xs.filter((x,k)=>k===0||x-xs[k-1]>0.01).length;
+    P.seg(-5,y0,5,y0,n>1?C.acc:C.ind,2);
+    $('iv-h').innerHTML='Recta horizontal: <b class="'+(n>1?'acc':'ind')+'">'+n+' corte'+(n===1?'':'s')+'</b>'+(n>1?' → no es uno a uno':'');
+  }
+  sel();on(['iv-a','iv-y'],draw);
+})();
+
+// --- Cuadrática del ejemplo
+(function(){
+  const P=Plot($('cv-q1'),{x0:-1,x1:5,y0:-3,y1:8,dx:1,dy:1,xl:'x',yl:'y'});
+  P.clear();P.axes();P.fn(x=>2*x*x-8*x+6,C.ok,4);P.dot(2,-2,C.dep,8);P.dot(1,0,C.ind,8);P.dot(3,0,C.ind,8);P.dot(0,6,C.vio,8);
+  P.txt('(2, −2)',2.2,-2.4,C.dep,20);P.seg(2,-3,2,8,C.soft,1,[6,6]);
+})();
+
+// --- Demo cuadrática
+(function(){
+  const P=Plot($('cv-q'),{x0:-6,x1:6,y0:-8,y1:8,dx:1,dy:2,xl:'x',yl:'y'});
+  function draw(){
+    const a=$('q-a').value/2,b=$('q-b').value/2,c=$('q-c').value/2;
+    $('q-av').textContent=fmt(a);$('q-bv').textContent=fmt(b);$('q-cv').textContent=fmt(c);
+    P.clear();P.axes();P.fn(x=>a*x*x+b*x+c,C.ok,4);P.dot(0,c,C.vio,8);
+    let s='';
+    if(a===0){s='<b class="acc">a = 0: ya no es parábola, es recta</b>';}
+    else{const xv=-b/(2*a),yv=a*xv*xv+b*xv+c,D=b*b-4*a*c;P.dot(xv,yv,C.dep,9);P.seg(xv,-8,xv,8,C.soft,1,[6,6]);
+      s='Vértice: <b class="dep">('+fmt(xv)+', '+fmt(yv)+')</b><br>Δ = <b>'+fmt(D)+'</b> → ';
+      if(D>1e-9){const r1=(-b-Math.sqrt(D))/(2*a),r2=(-b+Math.sqrt(D))/(2*a);P.dot(r1,0,C.ind,8);P.dot(r2,0,C.ind,8);s+='raíces <b class="ind">'+fmt(Math.min(r1,r2))+' y '+fmt(Math.max(r1,r2))+'</b>';}
+      else if(Math.abs(D)<=1e-9){P.dot(xv,0,C.ind,8);s+='una raíz doble <b class="ind">'+fmt(xv)+'</b>';}
+      else s+='<b class="acc">sin raíces reales</b>';
+      s+='<br>Abre hacia '+(a>0?'arriba':'abajo');}
+    $('q-out').innerHTML=s+'<br><span class="vio">●</span> corte en y = '+fmt(c);
+  }
+  on(['q-a','q-b','q-c'],draw);
+})();
+
+// --- Enzima
+(function(){
+  const P=Plot($('cv-enz'),{x0:15,x1:60,y0:0,y1:6,dx:5,dy:1,xl:'T (°C)',yl:'v'});
+  P.clear();P.axes();P.fn(T=>-0.02*(T-37)**2+5,C.ok,4,21.19,52.81);P.dot(37,5,C.dep,8);P.dot(21.19,0,C.ind,8);P.dot(52.81,0,C.ind,8);P.txt('(37, 5)',38,5.3,C.dep,20);
+})();
+
+// --- Cúbica
+(function(){
+  const P=Plot($('cv-cub'),{x0:-3,x1:4,y0:-10,y1:12,dx:1,dy:2,xl:'x',yl:'y'});
+  P.clear();P.axes();P.fn(x=>(x+2)*(x-1)*(x-3),C.ok,4);[-2,1,3].forEach(r=>P.dot(r,0,C.dep,8));P.dot(0,6,C.vio,8);
+})();
+
+// --- Caja
+(function(){
+  const P=Plot($('cv-box'),{x0:0,x1:10,y0:-70,y1:700,dx:1,dy:100,xl:'x (cm)',yl:'V (cm³)'});
+  function draw(){
+    const x=$('bx-x').value/10,V=x*(20-2*x)**2;$('bx-xv').textContent=x.toFixed(1)+' cm → '+V.toFixed(0)+' cm³';
+    P.clear();P.axes();P.fn(x=>x*(20-2*x)**2,C.ok,4,0,10);P.dot(10/3,592.6,C.dep,7);P.seg(x,0,x,V,C.ind,2,[6,6]);P.dot(x,V,C.txt,9);
+  }
+  on(['bx-x'],draw);
+})();
+
+// --- Transformaciones
+(function(){
+  const F=[['x²',x=>x*x],['√x',x=>x>=0?Math.sqrt(x):NaN],['|x|',x=>Math.abs(x)],['x³',x=>x*x*x]];
+  const P=Plot($('cv-tr'),{x0:-6,x1:6,y0:-6,y1:6,dx:1,dy:1,xl:'x',yl:'y'});let cur=0;
+  F.forEach((q,k)=>{const b=document.createElement('button');b.textContent=q[0];b.onclick=()=>{cur=k;sel();draw();};$('tr-b').appendChild(b);});
+  const sel=()=>[...$('tr-b').children].forEach((b,k)=>b.classList.toggle('sel',k===cur));
+  function draw(){
+    const a=$('tr-a').value/4,h=+$('tr-h').value,k=+$('tr-k').value,f=F[cur][1];
+    $('tr-av').textContent=fmt(a);$('tr-hv').textContent=h;$('tr-kv').textContent=k;
+    P.clear();P.axes();P.g.setLineDash([8,8]);P.fn(f,C.soft,2);P.g.setLineDash([]);P.fn(x=>a*f(x-h)+k,C.ok,4);P.dot(h,k,C.dep,8);
+    const inner=h===0?'x':'x '+(h>0?'− '+h:'+ '+(-h));const base=F[cur][0].replace('x',inner.length>1?'('+inner+')':'x');
+    $('tr-eq').innerHTML='y = '+(a===1?'':a===-1?'−':fmt(a)+'·')+base+(k===0?'':k>0?' + '+k:' − '+(-k))+'<br><span class="dep">●</span> punto de referencia ('+h+', '+k+')';
+  }
+  sel();on(['tr-a','tr-h','tr-k'],draw);
+})();
+
+// --- Retos
+(function(){
+  const P=Plot($('cv-ret'),{x0:-4,x1:7,y0:-3,y1:5,dx:1,dy:1,xl:'x',yl:'y'});
+  P.clear();P.axes();P.fn(x=>(x-2)**2+1,C.ind,4);P.fn(x=>-2*Math.abs(x+1)+3,C.dep,4);P.fn(x=>x>=3?Math.sqrt(x-3)-2:NaN,C.vio,4);
+  P.dot(2,1,C.ind,7);P.dot(-1,3,C.dep,7);P.dot(3,-2,C.vio,7);
+})();
+
+// --- Cafeína transformada
+(function(){
+  const P=Plot($('cv-ctr'),{x0:0,x1:16,y0:-0.45,y1:4.5,dx:2,dy:1,xl:'t (h)',yl:'C (mg/L)'});
+  P.clear();P.axes();P.fn(Cf,C.acc,3);P.fn(t=>Cf(t-4),C.ind,4);P.fn(t=>2*Cf(t),C.dep,4);
+  P.txt('— C(t)',11,4.1,C.acc,20);P.txt('— C(t − 4)',11,3.7,C.ind,20);P.txt('— 2C(t)',11,3.3,C.dep,20);
+})();
+</script>
+</body>
+</html>

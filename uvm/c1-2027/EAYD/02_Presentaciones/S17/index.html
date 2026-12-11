@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EAYD · Semana 17 · Contadores, registros y DAC</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lnk{display:block;font-size:23px;padding:10px 16px;border:2px solid #2a2e3d;border-radius:12px;background:#1c1f2b;text-decoration:none;margin-bottom:10px}
+.lnk b{color:#e9ebf2}
+.mono{font-family:"JetBrains Mono","Consolas",monospace}
+.tt td,.tt th{padding:7px 14px;text-align:center}
+.led{width:70px;height:70px;border-radius:35px;background:#2a2e3d;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#14161f;transition:.15s}
+.led.on{background:#06D6A0;box-shadow:0 0 18px #06D6A0}
+.lut td{cursor:pointer}
+</style>
+</head>
+<body data-chip="Electrónica análoga y digital · Semana 17">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 17 · Unidades 7 y 8</div>
+  <h1>Contar, desplazar<br>y volver al <span class="acc">voltaje</span></h1>
+  <div class="line"></div>
+  <h3>Contadores, registros y memorias · Dispositivos lógicos programables · Convertidores D/A ponderado y R-2R</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Contadores asíncronos y síncronos</li><li>Registros de desplazamiento</li><li>Memorias y PLD (panorama)</li><li>DAC ponderado y R-2R</li><li>DAC por PWM + RC</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
+      <ul><li><b>N14b + N16</b> Contador, registro y DAC</li><li>555 → contador → R-2R → escalera</li><li>74LS194: secuenciador de LEDs</li><li>PWM + RC en Tinkercad</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Tabla de estados del contador</li><li>Cuadro comparativo de los DAC</li><li>Resolución y salida de un DAC</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para pensar</div>
+  <h2>¿Cómo se prueba un monitor sin conectar a un paciente?</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>Los hospitales usan <b>simuladores de paciente</b>: generan un ECG de mentira.</li>
+        <li class="frag">Por dentro: un <span class="ind">contador</span> recorre una <span class="vio">memoria</span> con las muestras…</li>
+        <li class="frag">…y un <span class="acc">DAC</span> convierte cada número en voltaje.</li>
+        <li class="frag">Y al revés: el monitor <b>cuenta</b> los latidos para dar la frecuencia.</li>
+      </ul>
+    </div>
+    <div class="col"><svg viewBox="0 0 640 380" width="640" height="380">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+      <g font-size="22" text-anchor="middle" fill="#e9ebf2">
+        <rect x="10" y="40" width="170" height="90" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="95" y="93">Reloj 555</text>
+        <path d="M95 132 V180" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="10" y="185" width="170" height="90" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="95" y="238">Contador</text>
+        <path d="M182 230 H240" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="245" y="185" width="170" height="90" rx="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="330" y="225">Memoria</text><text x="330" y="255" font-size="18" fill="#9aa0b4">muestras de ECG</text>
+        <path d="M417 230 H470" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <rect x="475" y="185" width="150" height="90" rx="14" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="550" y="238">DAC</text>
+        <path d="M550 277 V320" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/>
+        <path d="M440 350 L480 350 L490 335 L500 365 L510 300 L520 372 L530 350 L620 350" fill="none" stroke="#FFD166" stroke-width="3"/>
+      </g>
+    </svg></div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · 7.3 contadores, registros y memorias -->
+<!-- 4 Contador asíncrono -->
+<section class="slide">
+  <div class="kicker">7.3 Contadores</div>
+  <h2>Contador asíncrono: cada flip-flop le da reloj al siguiente</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg viewBox="0 0 760 330" width="760" height="330">
+      <g fill="#1c1f2b" stroke="#B392F0" stroke-width="3">
+        <rect x="80" y="70" width="120" height="140" rx="10"/><rect x="250" y="70" width="120" height="140" rx="10"/><rect x="420" y="70" width="120" height="140" rx="10"/><rect x="590" y="70" width="120" height="140" rx="10"/></g>
+      <g font-size="20" fill="#e9ebf2"><text x="90" y="100">J</text><text x="90" y="190">K</text><text x="170" y="100">Q</text>
+        <text x="260" y="100">J</text><text x="260" y="190">K</text><text x="340" y="100">Q</text>
+        <text x="430" y="100">J</text><text x="430" y="190">K</text><text x="510" y="100">Q</text>
+        <text x="600" y="100">J</text><text x="600" y="190">K</text><text x="680" y="100">Q</text></g>
+      <g stroke="#9aa0b4" stroke-width="3" fill="none"><path d="M20 140 H80 M200 95 H225 V140 H250 M370 95 H395 V140 H420 M540 95 H565 V140 H590"/></g>
+      <g fill="#1c1f2b" stroke="#9aa0b4" stroke-width="3"><circle cx="74" cy="140" r="7"/><circle cx="244" cy="140" r="7"/><circle cx="414" cy="140" r="7"/><circle cx="584" cy="140" r="7"/></g>
+      <g font-size="22" text-anchor="middle"><text x="140" y="250" fill="#FFD166">Q0</text><text x="310" y="250" fill="#FFD166">Q1</text><text x="480" y="250" fill="#FFD166">Q2</text><text x="650" y="250" fill="#FFD166">Q3</text></g>
+      <text x="10" y="128" fill="#06D6A0" font-size="20">CLK</text>
+      <text x="380" y="300" fill="#9aa0b4" font-size="20" text-anchor="middle">J = K = 1 en todos (modo T); el círculo = flanco de bajada (74LS76A)</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>Cada FF divide entre 2: $Q_0$ = f/2, $Q_1$ = f/4…</li>
+        <li class="frag">Leídos juntos ($Q_3Q_2Q_1Q_0$) cuentan 0 → 15 → 0.</li>
+        <li class="frag">$n$ FF → módulo $2^n$.</li>
+        <li class="frag"><span class="acc">Defecto</span>: el cambio se propaga como dominó (≈ 15 ns por FF).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Demo contador -->
+<section class="slide" id="s-cnt">
+  <h2>Tócalo: el contador de 4 bits y su diagrama de tiempo</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-cnt" width="900" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div id="cnt-leds" style="display:flex;gap:10px"></div>
+      <p style="font-size:26px">Cuenta: <b id="cnt-v" class="dep"></b></p>
+      <div class="bar3"><button class="btn" id="cnt-p">Pulso de reloj</button><button class="btn" id="cnt-m">Módulo 16</button></div>
+      <p style="font-size:21px" id="cnt-r" class="soft"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Módulo N -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · contador de módulo 10 (BCD)</div>
+  <h2>Para contar 0 a 9, borra al llegar a 10</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $10=1010_2$: los únicos 1 son $Q_3$ y $Q_1$.</p>
+      <p class="frag">2. NAND($Q_3$, $Q_1$) vale 0 solo en 1010 (y estados mayores, que ya no llegan).</p>
+      <p class="frag">3. Esa salida va a los $\overline{CLR}$: el contador pasa de 1001 a 1010 y en ns regresa a <b class="dep">0000</b>.</p>
+      <p class="frag">4. Módulo 6 (0–5): borra en $110$ → NAND($Q_2$, $Q_1$).</p>
+    </div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center">
+      <h3>Para el monitor</h3>
+      <p style="font-size:24px">Dos contadores módulo 10 en cascada: decenas y unidades de lpm, cada uno a su display (BCD de S14).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Síncrono -->
+<section class="slide">
+  <div class="kicker">7.3 Contador síncrono</div>
+  <h2>Síncrono: todos los flip-flops ven el mismo reloj</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>FF $i$ conmuta solo si todos los anteriores valen 1.</li>
+        <li class="frag">$J_1=K_1=Q_0$, $J_2=K_2=Q_0Q_1$, $J_3=K_3=Q_0Q_1Q_2$.</li>
+        <li class="frag">Todos cambian en el mismo instante: sin estados falsos.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th></th><th>Asíncrono</th><th>Síncrono</th></tr>
+        <tr><td>Reloj</td><td>en cadena</td><td>común</td></tr>
+        <tr><td>Compuertas extra</td><td>ninguna</td><td>AND</td></tr>
+        <tr><td>Estados falsos</td><td class="acc">sí</td><td class="ok">no</td></tr>
+        <tr><td>Chip típico</td><td>74LS93</td><td>74LS161/163</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Ejemplo frecuencia cardiaca -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · la frecuencia cardiaca del monitor</div>
+  <h2>¿Cuántos bits necesita el contador de latidos?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Rango clínico: hasta 200 lpm.</p>
+      <p class="frag">2. Ventana de 60 s: hasta 200 cuentas → $2^8=256$ → <b class="dep">8 bits</b>.</p>
+      <p class="frag">3. Ventana de 15 s (×4): hasta 50 → $2^6=64$ → <b class="dep">6 bits</b>, pero resolución de 4 lpm.</p>
+      <p class="frag">4. Con el 555 de 0.11 s por latido (S16), cada pulso = una cuenta.</p>
+    </div>
+    <div class="col card ind frag" style="flex:.7;justify-content:center">
+      <h3>Compromiso</h3>
+      <p style="font-size:24px">Ventana larga: más precisa, pero tarda. Los monitores reales miden el <b>periodo</b> entre latidos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Registros -->
+<section class="slide">
+  <div class="kicker">7.3 Registros</div>
+  <h2>Un registro guarda $n$ bits; si los desplaza, convierte serie ↔ paralelo</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tipo</th><th>Entra</th><th>Sale</th><th>Uso</th></tr>
+        <tr><td>PIPO</td><td>paralelo</td><td>paralelo</td><td>guardar una lectura</td></tr>
+        <tr class="frag"><td>SIPO</td><td>serie</td><td>paralelo</td><td>recibir por un cable (74HC595)</td></tr>
+        <tr class="frag"><td>PISO</td><td>paralelo</td><td>serie</td><td>enviar por un cable</td></tr>
+        <tr class="frag"><td>SISO</td><td>serie</td><td>serie</td><td>retardo de $n$ relojes</td></tr>
+      </table>
+    </div>
+    <div class="col card ok frag" style="flex:.8">
+      <h3>74LS194 (universal)</h3>
+      <table style="font-size:23px"><tr><th>$S_1S_0$</th><th>Acción</th></tr><tr><td>00</td><td>recuerda</td></tr><tr><td>01</td><td>desplaza → (entra SR)</td></tr><tr><td>10</td><td>desplaza ← (entra SL)</td></tr><tr><td>11</td><td>carga A–D en paralelo</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Demo 74LS194 -->
+<section class="slide" id="s-reg">
+  <h2>Tócalo: el 74LS194 por dentro</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2;gap:16px">
+      <div style="display:flex;gap:18px;justify-content:center" id="rg-leds"></div>
+      <div class="bar3" id="rg-mode"></div>
+      <div class="bar3"><button class="btn" id="rg-sr">SR = 0</button><button class="btn" id="rg-sl">SL = 0</button><button class="btn" id="rg-clk">Pulso de reloj</button></div>
+      <div class="bar3" id="rg-par"></div>
+    </div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="bar3"><button class="btn" id="rg-ring">Anillo (QD → SR)</button><button class="btn" id="rg-john">Johnson (Q̄D → SR)</button></div>
+      <p style="font-size:23px" id="rg-txt"></p>
+      <p class="soft" style="font-size:20px">Anillo: 4 estados con un solo LED. Johnson: 8 estados. Carga 1000 y elige un modo de realimentación.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Memorias -->
+<section class="slide">
+  <div class="kicker">7.3 Memorias (panorama)</div>
+  <h2>Una ROM es una tabla de verdad grabada: dirección → dato</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>$n$ líneas de dirección y $m$ de dato: $2^n\times m$ bits.</li>
+        <li class="frag">ROM / Flash: no se borra al apagar (el programa).</li>
+        <li class="frag">RAM: se lee y escribe rápido; se borra al apagar.</li>
+        <li class="frag">Arduino UNO: 32 KB Flash, 2 KB RAM, 1 KB EEPROM.</li>
+      </ul>
+    </div>
+    <div class="col card vio frag" style="flex:.85;border-color:#B392F0">
+      <h3>El simulador de ECG</h3>
+      <p style="font-size:24px">Contador de 8 bits → dirección de una ROM de 256 × 8 → DAC.</p>
+      <p style="font-size:24px">256 muestras por latido; reloj de 256 Hz → <b class="dep">60 lpm</b>.</p>
+      <p style="font-size:22px" class="soft">Capacidad: $256\times8=2048$ bits = 256 bytes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Cuadernillo 7.3 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 7.3</div>
+  <h2>Tabla de estados del contador</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Tabla de estados de un contador de 4 bits</li>
+      <li>Contadores módulo 6, 10 y 12: compuerta de borrado</li>
+      <li>Registro 74LS194: secuencias de 6 relojes</li>
+      <li>Capacidad de memorias</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué un contador asíncrono puede encender por un instante un LED que no debía?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · 7.4 PLD -->
+<!-- 13 PLD -->
+<section class="slide">
+  <div class="kicker">7.4 Dispositivos lógicos programables (panorama, sin práctica)</div>
+  <h2>Un PLD es un chip cuyas compuertas se conectan por programa</h2>
+  <table style="font-size:24px">
+    <tr><th>Familia</th><th>Por dentro</th><th>Tamaño</th><th>Ejemplo de uso</th></tr>
+    <tr><td>PAL / GAL</td><td>AND programable + OR fijo (suma de productos)</td><td>decenas de compuertas</td><td>la alarma de S15</td></tr>
+    <tr class="frag"><td>CPLD</td><td>varios bloques PAL interconectados</td><td>miles</td><td>decodificador de un equipo</td></tr>
+    <tr class="frag"><td>FPGA</td><td>miles de <b>LUT</b> (memorias pequeñas) + flip-flops</td><td>millones</td><td>ultrasonido, procesar imagen</td></tr>
+  </table>
+  <p class="frag">Se describen con un lenguaje (VHDL, Verilog) o con un esquema; Logisim Evolution puede exportar a FPGA.</p>
+</section>
+
+<!-- 14 Demo LUT -->
+<section class="slide" id="s-lut">
+  <h2>Tócalo: una LUT de 3 entradas es una ROM de 8 bits</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1">
+      <table class="tt lut" id="lut-t" style="font-size:24px"></table>
+    </div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="bar3" id="lut-in"></div>
+      <p style="font-size:28px">Salida: <b id="lut-y" class="dep"></b></p>
+      <div class="bar3"><button class="btn" id="lut-maj">Programar «2 de 3»</button><button class="btn" id="lut-xor">Programar XOR</button></div>
+      <p class="soft" style="font-size:20px">Clic en la columna Y para programar cada casilla. La misma LUT hace cualquier función de 3 variables.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 50 min · 8.2 DAC -->
+<!-- 15 DAC concepto -->
+<section class="slide">
+  <div class="kicker">8.2 Convertidores digital → analógico</div>
+  <h2>Un DAC da un voltaje proporcional al número</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$V_o=V_{ref}\,\frac{N}{2^n}$$</p>
+      <ul style="font-size:25px">
+        <li>Resolución (LSB): $V_{ref}/2^n$.</li>
+        <li class="frag">Fondo de escala: $V_{ref}(2^n-1)/2^n$ (nunca llega a $V_{ref}$).</li>
+        <li class="frag">La salida es una <b>escalera</b>: hay que filtrarla.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <h3>4 bits, $V_{ref}=5$ V</h3>
+      <p style="font-size:25px">LSB = $5/16=$ <b class="dep">0.3125 V</b></p>
+      <p style="font-size:25px">$N=1011=11$ → <b class="dep">3.44 V</b></p>
+      <p style="font-size:25px">Fondo de escala: <b class="dep">4.69 V</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Ponderado -->
+<section class="slide">
+  <div class="kicker">8.2 DAC de resistencias ponderadas</div>
+  <h2>El sumador inversor de S10 con pesos 1, ½, ¼, ⅛</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 620 420" width="620" height="420">
+      <g stroke="#9aa0b4" stroke-width="3" fill="none"><path d="M40 60 H120 M200 60 H300 M40 140 H120 M200 140 H300 M40 220 H120 M200 220 H300 M40 300 H120 M200 300 H300 M300 60 V300 M300 180 H380 M300 180 V110 H420 M500 110 H560 V220 M520 220 H600 M380 260 V300 M366 300 H394"/></g>
+      <g fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"><rect x="120" y="45" width="80" height="30" rx="6"/><rect x="120" y="125" width="80" height="30" rx="6"/><rect x="120" y="205" width="80" height="30" rx="6"/><rect x="120" y="285" width="80" height="30" rx="6"/><rect x="420" y="95" width="80" height="30" rx="6"/></g>
+      <g font-size="18" fill="#e9ebf2" text-anchor="middle"><text x="160" y="66">R</text><text x="160" y="146">2R</text><text x="160" y="226">4R</text><text x="160" y="306">8R</text><text x="460" y="116">R_f</text></g>
+      <g font-size="20" fill="#4CC9F0"><text x="0" y="66">b3</text><text x="0" y="146">b2</text><text x="0" y="226">b1</text><text x="0" y="306">b0</text></g>
+      <path d="M380 160 V280 L520 220 Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/>
+      <text x="388" y="190" fill="#e9ebf2" font-size="22">−</text><text x="388" y="262" fill="#e9ebf2" font-size="22">+</text>
+      <text x="560" y="250" fill="#FFD166" font-size="20">V_o</text>
+    </svg></div>
+    <div class="col">
+      <p class="frag" style="font-size:25px">$V_o=-\dfrac{R_f}{R}V_{ref}\Big(b_3+\dfrac{b_2}{2}+\dfrac{b_1}{4}+\dfrac{b_0}{8}\Big)$</p>
+      <p class="frag" style="font-size:25px">$R_f=R=10$ k, 5 V, $N=1011$: $V_o=-5(1.375)=$ <b class="dep">−6.875 V</b></p>
+      <p class="frag acc" style="font-size:24px">Problema: 8 bits piden de $R$ a $128R$, todas precisas. 4 k y 8 k no son E12.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 R-2R -->
+<section class="slide">
+  <div class="kicker">8.2 DAC en escalera R-2R</div>
+  <h2>Solo dos valores: cada nodo ve $2R$ hacia cada lado</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2"><svg viewBox="0 0 720 400" width="720" height="400">
+      <g stroke="#9aa0b4" stroke-width="3" fill="none"><path d="M60 300 H140 M60 360 V375 M200 300 H280 M340 300 H420 M480 300 H560 M560 300 H660"/><path d="M140 300 V250 M280 300 V250 M420 300 V250 M560 300 V250 M140 170 V120 M280 170 V120 M420 170 V120 M560 170 V120"/><path d="M46 375 H74 M52 383 H68"/></g>
+      <g fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"><rect x="125" y="170" width="30" height="80" rx="6"/><rect x="265" y="170" width="30" height="80" rx="6"/><rect x="405" y="170" width="30" height="80" rx="6"/><rect x="545" y="170" width="30" height="80" rx="6"/>
+        <rect x="200" y="285" width="80" height="30" rx="6" transform="translate(-60 0)"/><rect x="340" y="285" width="80" height="30" rx="6" transform="translate(-60 0)"/><rect x="480" y="285" width="80" height="30" rx="6" transform="translate(-60 0)"/></g>
+      <rect x="45" y="300" width="30" height="60" rx="6" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/>
+      <g font-size="18" fill="#e9ebf2" text-anchor="middle"><text x="180" y="215">2R</text><text x="320" y="215">2R</text><text x="460" y="215">2R</text><text x="600" y="215">2R</text><text x="180" y="336">R</text><text x="320" y="336">R</text><text x="460" y="336">R</text><text x="100" y="340">2R</text></g>
+      <g font-size="22" fill="#4CC9F0" text-anchor="middle"><text x="140" y="110">b0</text><text x="280" y="110">b1</text><text x="420" y="110">b2</text><text x="560" y="110">b3</text></g>
+      <text x="670" y="290" fill="#FFD166" font-size="22">V_o</text>
+      <text x="410" y="392" fill="#9aa0b4" font-size="18" text-anchor="middle">R = 10 kΩ · 2R = dos de 10 kΩ en serie · salida al seguidor LM358</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:24px">
+        <li>Visto desde cada nodo hacia la izquierda: $2R$.</li>
+        <li class="frag">Cada bit aporta la <b>mitad</b> que el siguiente.</li>
+        <li class="frag">$V_o=V_{ref}\,N/16$ con resistencia de salida $R$.</li>
+        <li class="frag">Un seguidor (S11) evita que la carga cambie la escalera.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Demo R-2R -->
+<section class="slide" id="s-dac">
+  <h2>Muévelo: la escalera R-2R, con y sin resistencias perfectas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-dac" width="880" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="bar3" id="dac-bits"></div>
+      <div class="bar3"><button class="btn" id="dac-run">Contar (automático)</button></div>
+      <div class="ctrl">Error 2R de b3 <input id="dac-e" type="range" min="-30" max="30" value="0"><b id="dac-ev"></b></div>
+      <p style="font-size:24px">$N$ = <b id="dac-n" class="dep"></b> · $V_o$ = <b id="dac-v" class="ok"></b></p>
+      <p style="font-size:21px" id="dac-m" class="soft"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Ejemplo R-2R con 74LS -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · la escalera de N16</div>
+  <h2>Con un contador 74LS, $V_{ref}$ es el $V_{OH}$ real</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Las salidas 74LS dan ≈ 3.4 V en alto, no 5 V (S14).</p>
+      <p class="frag">2. LSB $=3.4/16=$ <b class="dep">0.21 V</b>; fondo de escala $3.4\cdot15/16=$ <b class="dep">3.19 V</b>.</p>
+      <p class="frag">3. Con el reloj de 1.39 kHz: 16 escalones en $16/1386=$ <b class="dep">11.5 ms</b> → rampa de 86.6 Hz.</p>
+      <p class="frag">4. El LM358 a +12 V copia de 0 a 3.2 V sin problema.</p>
+    </div>
+    <div class="col card acc frag" style="flex:.75;justify-content:center">
+      <h3>Por qué los DAC reales tienen $V_{ref}$</h3>
+      <p style="font-size:24px">$V_{OH}$ cambia con el chip y la carga: un DAC integrado conmuta cada pata entre $V_{ref}$ preciso y GND.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Especificaciones -->
+<section class="slide">
+  <div class="kicker">8.2 Especificaciones de un DAC</div>
+  <h2>Cinco números de la hoja de datos</h2>
+  <table style="font-size:25px">
+    <tr><th>Especificación</th><th>Qué significa</th></tr>
+    <tr><td>Resolución</td><td>bits $n$; un LSB = $V_{ref}/2^n$</td></tr>
+    <tr class="frag"><td>Error de escala</td><td>el último escalón no llega donde debe</td></tr>
+    <tr class="frag"><td>No linealidad (DNL, INL)</td><td>escalones de distinto tamaño; curva que no es recta</td></tr>
+    <tr class="frag"><td>Monotonicidad</td><td>al subir $N$, $V_o$ nunca baja (falla si DNL &lt; −1 LSB)</td></tr>
+    <tr class="frag"><td>Tiempo de establecimiento</td><td>cuánto tarda en quedarse quieto tras un cambio</td></tr>
+  </table>
+</section>
+
+<!-- 21 PWM + RC -->
+<section class="slide">
+  <div class="kicker">8.2 El DAC del Arduino: PWM + filtro RC</div>
+  <h2><span class="mono">analogWrite</span> no da voltaje: da pulsos cuyo promedio es el voltaje</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>Promedio: $\overline{V}=D\cdot5$ V; con <span class="mono">analogWrite(pin,153)</span>: $D=0.6$ → 3.0 V.</li>
+        <li class="frag">Un RC pasa-bajas deja el promedio: $f_c=1/(2\pi RC)$.</li>
+        <li class="frag">10 kΩ y 10 µF: $f_c=$ <b class="dep">1.6 Hz</b>, $\tau=0.1$ s.</li>
+        <li class="frag">Rizado (490 Hz, $D=0.5$): ≈ <b class="dep">26 mV</b> pico a pico.</li>
+      </ul>
+    </div>
+    <div class="col card ind frag" style="flex:.75;justify-content:center">
+      <h3>Compromiso</h3>
+      <p style="font-size:24px">RC grande: menos rizado pero responde lento. Sirve para un nivel de CD, no para un ECG rápido.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Cuadro comparativo DAC -->
+<section class="slide">
+  <div class="kicker">8.2 Cuadro comparativo (base de la actividad)</div>
+  <h2>Cuatro formas de pasar de número a voltaje</h2>
+  <table style="font-size:23px">
+    <tr><th></th><th>Ponderado</th><th>R-2R</th><th>PWM + RC</th><th>Integrado (p. ej. MCP4725)</th></tr>
+    <tr><td>Resistencias</td><td>$n$ valores distintos</td><td>2 valores</td><td>1 R + 1 C</td><td>internas</td></tr>
+    <tr><td>Bits prácticos</td><td>≤ 4–6</td><td>8–12</td><td>8 (Arduino)</td><td>12</td></tr>
+    <tr><td>Velocidad</td><td>alta</td><td>alta</td><td class="acc">baja</td><td>media (I²C)</td></tr>
+    <tr><td>Precisión</td><td class="acc">difícil</td><td>buena con 1 %</td><td>depende de $V_{CC}$</td><td class="ok">la mejor</td></tr>
+    <tr><td>Costo</td><td>bajo</td><td>bajo</td><td>casi cero</td><td>medio</td></tr>
+  </table>
+</section>
+
+<!-- 23 Cuadernillo 8.2 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 8.2</div>
+  <h2>Cuadro comparativo y problemas de DAC</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Completar el cuadro con un DAC más</li>
+      <li>LSB, fondo de escala y $V_o$ para varios $N$</li>
+      <li>DAC ponderado con $R_f$ dada</li>
+      <li>PWM: valor de <span class="mono">analogWrite</span> y $f_c$ del RC</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Qué resolución necesita un DAC para generar un ECG de prueba de 1 mV con 5 V de escala?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · ejercicios y cierre -->
+<!-- 24 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>¿Cuántos FF para un contador de 0 a 59 (segundos)? <span class="reveal" data-a="6 (2⁶ = 64)">ver</span></li>
+    <li>Contador módulo 12: ¿qué salidas van a la NAND de borrado? <span class="reveal" data-a="Q3 y Q2 (12 = 1100)">ver</span></li>
+    <li>74LS194 con 1000, modo 01 y SR = 0: ¿estado tras 2 relojes? <span class="reveal" data-a="QA QB QC QD = 0010">ver</span></li>
+    <li>Memoria de 11 líneas de dirección y 8 de dato: ¿capacidad? <span class="reveal" data-a="2048 × 8 = 2 KB">ver</span></li>
+  </ol>
+</section>
+
+<!-- 25 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>DAC de 8 bits con 5 V: LSB y $V_o$ para $N=200$. <span class="reveal" data-a="19.5 mV; 3.91 V">ver</span></li>
+    <li>R-2R de 4 bits, $V_{ref}=5$ V, $N=0110$. <span class="reveal" data-a="1.875 V">ver</span></li>
+    <li><span class="mono">analogWrite(9, 64)</span>: promedio con 5 V. <span class="reveal" data-a="64/255 × 5 = 1.25 V">ver</span></li>
+    <li>RC de 4.7 kΩ y 10 µF: $f_c$. <span class="reveal" data-a="3.39 Hz">ver</span></li>
+  </ol>
+</section>
+
+<!-- 26 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$n$ flip-flops en cadena = contador de módulo $2^n$; con NAND al CLR, módulo $N$.</li>
+    <li class="frag">El 74LS194 carga, guarda y desplaza; con realimentación, anillo o Johnson.</li>
+    <li class="frag">ROM = tabla de verdad; LUT de FPGA = ROM pequeña.</li>
+    <li class="frag">DAC: $V_o=V_{ref}N/2^n$; R-2R usa solo dos valores.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> el ADC: del voltaje al número y cierre del monitor. Trae LM339, 4 × 1 kΩ, potenciómetro de 10 kΩ y Arduino (o tu cuenta de Tinkercad).</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica -->
+<section class="slide">
+  <div class="kicker">Laboratorio · 2 h · N14b + N16 (sub. P15; P14 + P16 oficiales)</div>
+  <h2>N14b + N16 · Contador, registro y DAC R-2R</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Armar un <b>contador de 4 bits</b> con el 555 de N14a, convertir su cuenta en voltaje con un <b>DAC R-2R</b> y ver la escalera; probar un <b>registro 74LS194</b>.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:15</td><td>Quiz + revisión de la simulación</td></tr>
+        <tr><td>0:15–0:40</td><td>Contador con 2 × 74LS76A y LEDs</td></tr>
+        <tr><td>0:40–1:15</td><td>R-2R + LM358: escalera en el osciloscopio</td></tr>
+        <tr><td>1:15–1:45</td><td>74LS194 o PWM + RC (Tinkercad)</td></tr>
+        <tr><td>1:45–2:00</td><td>Cierre + ensayo de la defensa ABI</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Conexión del contador -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · el contador con 74LS76A</div>
+  <h2>Dos chips, cuatro flip-flops en cadena</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>FF</th><th>Chip / CLK</th><th>Q (salida)</th><th>Reloj viene de</th></tr>
+        <tr><td>$Q_0$</td><td>#1, pin 1</td><td>pin 15</td><td>salida del 555</td></tr>
+        <tr><td>$Q_1$</td><td>#1, pin 6</td><td>pin 11</td><td>$Q_0$</td></tr>
+        <tr><td>$Q_2$</td><td>#2, pin 1</td><td>pin 15</td><td>$Q_1$</td></tr>
+        <tr><td>$Q_3$</td><td>#2, pin 6</td><td>pin 11</td><td>$Q_2$</td></tr>
+      </table>
+      <p class="soft" style="font-size:21px">J (4, 9), K (16, 12), PRE (2, 7) y CLR (3, 8) a +5 V; VCC = 5, GND = 13.</p>
+    </div>
+    <div class="col card dep" style="flex:.7;justify-content:center">
+      <h3>Botón de borrado</h3>
+      <p style="font-size:23px">Los cuatro CLR a +5 V con 10 kΩ y un pulsador a GND: al pulsarlo, la cuenta vuelve a 0000.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montaje 1 -->
+<section class="slide">
+  <div class="kicker">Montaje 1 · 0:15–0:40</div>
+  <h2>El contador cuenta lo que el 555 marca</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.5;padding-left:32px">
+        <li>Reusa el 555 de N14a con $C=10$ µF (1.39 Hz).</li>
+        <li>Monta los 4 FF según la tabla; LED + 1 kΩ en cada Q.</li>
+        <li>Anota 16 estados seguidos: ¿cuenta en binario?</li>
+        <li>Agrega la NAND (74LS00) de $Q_3$ y $Q_1$ a los CLR: ¿llega a 9 y regresa?</li>
+        <li>Cronometra un ciclo completo de 16.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.7;justify-content:center">
+      <h3>Esperado</h3>
+      <table style="font-size:23px"><tr><td>Secuencia</td><td>0000 → 1111 → 0000</td></tr><tr><td>Ciclo de 16</td><td>11.5 s</td></tr><tr><td>LED $Q_3$</td><td>cambia cada 5.8 s</td></tr><tr><td>Módulo 10</td><td>0 a 9; ciclo de 7.2 s</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Montaje 2 -->
+<section class="slide">
+  <div class="kicker">Montaje 2 · 0:40–1:15</div>
+  <h2>De la cuenta a la escalera: R-2R + seguidor</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:23px;line-height:1.45;padding-left:30px">
+        <li>Mide 10 resistencias de 10 kΩ; usa las más parecidas para los «2R».</li>
+        <li>2R = dos de 10 kΩ en serie; R = una de 10 kΩ (figura de la diapositiva 17).</li>
+        <li>$Q_0$ → b0 … $Q_3$ → b3; extremo de b0 con 2R a GND.</li>
+        <li>Nodo de b3 → pin 3 del LM358; pin 1 unido a pin 2 (seguidor); pin 8 a +12 V, pin 4 a GND.</li>
+        <li>Con $C=10$ µF mide $V_o$ en 8 códigos; con 10 nF mira la escalera (CH1 = $V_o$, CH2 = $Q_3$).</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.7;justify-content:center">
+      <h3>Primero mide $V_{OH}$</h3>
+      <p style="font-size:23px">Con un Q en 1 y la escalera conectada, mide $V_{OH}$ (≈ 3.4 V). Ese es tu $V_{ref}$ para la tabla.</p>
+      <p class="soft" style="font-size:21px">Escalera: 16 escalones de 0.21 V, rampa de 86.6 Hz.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Resultados -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados</div>
+  <h2>Tabla de transferencia del DAC</h2>
+  <table class="tt" style="font-size:23px">
+    <tr><th>$N$</th><th>$Q_3Q_2Q_1Q_0$</th><th>Ideal ($V_{ref}=5$ V)</th><th>Con $V_{OH}=3.4$ V</th><th>Medido</th><th>Error (LSB)</th></tr>
+    <tr><td>0</td><td>0000</td><td>0.000 V</td><td>0.000 V</td><td></td><td></td></tr>
+    <tr><td>1</td><td>0001</td><td>0.313 V</td><td>0.213 V</td><td></td><td></td></tr>
+    <tr><td>2</td><td>0010</td><td>0.625 V</td><td>0.425 V</td><td></td><td></td></tr>
+    <tr><td>4</td><td>0100</td><td>1.250 V</td><td>0.850 V</td><td></td><td></td></tr>
+    <tr><td>7</td><td>0111</td><td>2.188 V</td><td>1.488 V</td><td></td><td></td></tr>
+    <tr><td>8</td><td>1000</td><td>2.500 V</td><td>1.700 V</td><td></td><td></td></tr>
+    <tr><td>11</td><td>1011</td><td>3.438 V</td><td>2.338 V</td><td></td><td></td></tr>
+    <tr><td>15</td><td>1111</td><td>4.688 V</td><td>3.188 V</td><td></td><td></td></tr>
+  </table>
+  <p class="soft" style="font-size:21px">El salto 7 → 8 es el más delicado: cambian los 4 bits. Si $V_o(8)&lt;V_o(7)$, el DAC no es monótono.</p>
+</section>
+
+<!-- L6 Montaje 3 -->
+<section class="slide">
+  <div class="kicker">Montaje 3 · 1:15–1:45 · hora extendida (elige uno)</div>
+  <h2>Secuenciador con 74LS194 o DAC por PWM en Tinkercad</h2>
+  <div class="row">
+    <div class="col card ok"><h3>A · 74LS194</h3><ol style="font-size:22px;line-height:1.4;padding-left:28px">
+      <li>16 = +5 V, 8 = GND, CLR (1) a +5 V; CLK (11) ← 555 a 1.39 Hz.</li>
+      <li>A–D (3–6) = 1000; $S_1S_0$ (10, 9) = 11 → un reloj → carga.</li>
+      <li>$S_1S_0$ = 01 y QD (12) → SR (2): anillo.</li>
+      <li>Con QD por un 74LS04 → SR: Johnson (8 estados).</li></ol></div>
+    <div class="col card ind"><h3>B · PWM + RC (Tinkercad)</h3>
+      <p class="mono" style="font-size:19px;line-height:1.45">void loop(){<br>&nbsp; int v = analogRead(A0);<br>&nbsp; analogWrite(9, v/4);<br>}</p>
+      <p style="font-size:21px">Pin 9 → 10 kΩ → nodo → 10 µF a GND. Multímetro y osciloscopio en el nodo; mueve el potenciómetro de A0.</p></div>
+  </div>
+</section>
+
+<!-- L7 Errores -->
+<section class="slide">
+  <div class="kicker">Errores comunes y seguridad</div>
+  <h2>Si la escalera sale chueca, revisa los «2R»</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:23px">
+      <li>Bits en orden inverso: la escalera sube y baja</li><li>Falta el 2R a GND del extremo de b0</li><li>Seguidor sin unir pin 1 y pin 2</li><li>CLR al aire: el contador se borra solo</li></ul></div>
+    <div class="col card ind"><h3>Seguridad y medición</h3><ul style="font-size:23px">
+      <li>El LM358 a +12 V; los 74LS solo a 5 V</li><li>GND común entre las dos fuentes</li><li>0.1 µF junto a cada chip</li><li>Osciloscopio en CD para ver la escalera</li></ul></div>
+  </div>
+</section>
+
+<!-- L8 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación previa (casa) · enlace en el reporte</div>
+  <h2>Ábrelo en Falstad y arma el R-2R en Tinkercad</h2>
+  <div class="row">
+    <div class="col">
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%200.000005%2010.20027730826997%2050%205%2050%0A156%2080%20224%20128%20224%200%200.0%0A156%20208%20224%20240%20224%200%200.0%0A156%20336%20224%20368%20224%200%200.0%0A156%20464%20224%20480%20224%200%200.0%0Aw%20176%20224%20176%20256%200%0Aw%20176%20256%20208%20256%200%0Aw%20304%20224%20304%20256%200%0Aw%20304%20256%20336%20256%200%0Aw%20432%20224%20432%20256%200%0Aw%20432%20256%20464%20256%200%0Aw%20464%20224%20448%20224%200%0Aw%20448%20224%20448%20288%200%0Aw%20448%20288%20464%20288%200%0Aw%20448%20288%20448%20336%200%0Aw%20448%20336%20320%20336%200%0Aw%20320%20336%20320%20288%200%0Aw%20320%20288%20336%20288%200%0Aw%20320%20288%20320%20224%200%0Aw%20320%20224%20336%20224%200%0Aw%20208%20224%20192%20224%200%0Aw%20192%20224%20192%20288%200%0Aw%20192%20288%20208%20288%200%0Aw%20192%20288%20192%20336%200%0Aw%20192%20336%20320%20336%200%0Aw%2080%20224%2064%20224%200%0Aw%2064%20224%2064%20288%200%0Aw%2064%20288%2080%20288%200%0Aw%2064%20288%2064%20336%200%0Aw%2064%20336%20192%20336%200%0AR%2080%20256%2032%20256%201%202%20100%202.5%202.5%0AR%2064%20336%2032%20336%200%200%2040.0%205.0%200.0%0Aw%20560%20224%20560%2064%200%0Aw%20432%20224%20432%2096%200%0Aw%20304%20224%20304%20128%200%0Aw%20176%20224%20176%20160%200%0A207%20176%20160%20176%20128%200%20b0%0A207%20304%20128%20304%2096%200%20b1%0A207%20432%2096%20432%2064%200%20b2%0A207%20560%2064%20560%2032%200%20b3%0AM%20656%20128%20720%20128%200%202.5%0A207%20656%20128%20624%20128%200%20b0%0AM%20656%20176%20720%20176%200%202.5%0A207%20656%20176%20624%20176%200%20b1%0AM%20656%20224%20720%20224%200%202.5%0A207%20656%20224%20624%20224%200%20b2%0AM%20656%20272%20720%20272%200%202.5%0A207%20656%20272%20624%20272%200%20b3%0Ax%20640%20100%20900%20106%200%2016%20Q0%20(arriba)%20a%20Q3%3A%20cuentan%200%20a%2015%0Ax%2020%20400%20600%20406%200%2016%20Reloj%20de%20100%20Hz%3B%20flip-flops%20JK%20con%20J%20%3D%20K%20%3D%201%20(74LS76A)%0A" target="_blank"><b>N14b-a</b> · Contador asíncrono de 4 bits con JK (reloj de 100 Hz)</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?cct=%24%201%200.000005%2010.20027730826997%2050%205%2050%0A156%2080%20224%20128%20224%200%200.0%0A156%20208%20224%20240%20224%200%200.0%0A156%20336%20224%20368%20224%200%200.0%0A156%20464%20224%20480%20224%200%200.0%0Aw%20176%20224%20176%20256%200%0Aw%20176%20256%20208%20256%200%0Aw%20304%20224%20304%20256%200%0Aw%20304%20256%20336%20256%200%0Aw%20432%20224%20432%20256%200%0Aw%20432%20256%20464%20256%200%0Aw%20464%20224%20448%20224%200%0Aw%20448%20224%20448%20288%200%0Aw%20448%20288%20464%20288%200%0Aw%20448%20288%20448%20336%200%0Aw%20448%20336%20320%20336%200%0Aw%20320%20336%20320%20288%200%0Aw%20320%20288%20336%20288%200%0Aw%20320%20288%20320%20224%200%0Aw%20320%20224%20336%20224%200%0Aw%20208%20224%20192%20224%200%0Aw%20192%20224%20192%20288%200%0Aw%20192%20288%20208%20288%200%0Aw%20192%20288%20192%20336%200%0Aw%20192%20336%20320%20336%200%0Aw%2080%20224%2064%20224%200%0Aw%2064%20224%2064%20288%200%0Aw%2064%20288%2080%20288%200%0Aw%2064%20288%2064%20336%200%0Aw%2064%20336%20192%20336%200%0AR%2080%20256%2032%20256%201%202%20100%202.5%202.5%0AR%2064%20336%2032%20336%200%200%2040.0%205.0%200.0%0Aw%20560%20224%20560%2064%200%0Aw%20432%20224%20432%2096%200%0Aw%20304%20224%20304%20128%200%0Aw%20176%20224%20176%20160%200%0A207%20176%20160%20176%20128%200%20b0%0A207%20304%20128%20304%2096%200%20b1%0A207%20432%2096%20432%2064%200%20b2%0A207%20560%2064%20560%2032%200%20b3%0A207%20160%20352%20160%20320%200%20b0%0Ar%20160%20352%20160%20480%200%2020000%0Ar%20160%20480%20288%20480%200%2010000%0A207%20288%20352%20288%20320%200%20b1%0Ar%20288%20352%20288%20480%200%2020000%0Ar%20288%20480%20416%20480%200%2010000%0A207%20416%20352%20416%20320%200%20b2%0Ar%20416%20352%20416%20480%200%2020000%0Ar%20416%20480%20544%20480%200%2010000%0A207%20544%20352%20544%20320%200%20b3%0Ar%20544%20352%20544%20480%200%2020000%0Ar%20160%20480%2096%20480%200%2020000%0Aw%2096%20480%2096%20512%200%0Ag%2096%20512%2096%20544%200%0Aw%20544%20480%20608%20480%200%0Aw%20608%20480%20608%20512%200%0Aw%20608%20512%20640%20512%200%0Aa%20640%20496%20768%20496%208%2015%20-15%201000000%200%200%20100000%0Aw%20640%20480%20640%20432%200%0Aw%20640%20432%20768%20432%200%0Aw%20768%20432%20768%20496%200%0AO%20768%20496%20832%20496%200%0A207%20768%20496%20768%20528%200%20vout%0Ax%20160%20600%20800%20606%200%2016%20R-2R%3A%20R%20%3D%2010%20k%2C%202R%20%3D%2020%20k%3B%20seguidor%20LM358%3B%20vout%20%3D%205%20V%20x%20N%20%2F%2016%0A" target="_blank"><b>N16-a</b> · Contador → R-2R (10 k / 20 k) → seguidor: la escalera</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?startCircuit=johnsonctr.txt" target="_blank"><b>Ejemplo de Falstad</b> · Contador Johnson con flip-flops D</a>
+      <a class="lnk" href="https://www.falstad.com/circuit/circuitjs.html?startCircuit=dac.txt" target="_blank"><b>Ejemplo de Falstad</b> · DAC de resistencias ponderadas</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/2jrm75USubR/editel" target="_blank"><b>Tinkercad</b> · «EAYD N14b»: 555 → contador binario 74HC93 con LEDs</a>
+      <a class="lnk" href="https://www.tinkercad.com/things/8EevCADkUmd/editel" target="_blank"><b>Tinkercad</b> · «EAYD N16»: R-2R de 4 bits con Arduino y osciloscopio</a>
+    </div>
+    <div class="col card ind" style="flex:.5;justify-content:center">
+      <ul style="font-size:21px">
+        <li>En N16-a cambia un 20 k por 24 k: ¿es monótona?</li>
+        <li>En Tinkercad («EAYD N16»): cambia el retardo y mira la escalera.</li>
+        <li>Guarda ambos enlaces.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L9 Reto y entrega -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Reto y entregable</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Reto</h3><ul style="font-size:23px">
+      <li>Escalera de 10 escalones con el contador módulo 10</li>
+      <li>Calcula y mide el último escalón</li>
+      <li>(Opcional) «auto fantástico» con el 74LS194</li></ul></div>
+    <div class="col card ok"><h3>Entregable</h3><ul style="font-size:23px">
+      <li>Reporte N14b/N16: estados del contador y tabla del DAC</li>
+      <li>Captura de la escalera con $Q_3$</li>
+      <li>Enlaces de Falstad y Tinkercad</li>
+      <li>ABI: ensayo de la defensa</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+
+// --- Contador de 4 bits
+(function(){
+  let n=0,mod=16,hist=[{c:0,n:0}];const cv=$('cv-cnt'),g=cv.getContext('2d'),W=cv.width,H=cv.height;const box=$('cnt-leds');
+  for(let k=3;k>=0;k--){const d=document.createElement('div');d.className='led';d.id='cl'+k;d.textContent='Q'+k;box.appendChild(d);}
+  function pulse(){
+    const old=n;let nx=(n+1)%16;let rip=[];let v=n;
+    for(let k=0;k<4;k++){v^=(1<<k);rip.push(v);if(v>>k&1)break;}
+    let msg='Dominó: '+[old,...rip].map(x=>x.toString(2).padStart(4,'0')).join(' → ');
+    if(mod<16&&nx===mod){msg+=' → CLR → 0000';nx=0;}
+    if(mod<16&&old===mod-1&&mod<16){nx=0;}
+    n=nx;hist.push({c:1,n:old});hist.push({c:0,n});if(hist.length>40)hist=hist.slice(-40);draw(msg);
+  }
+  function draw(msg){
+    for(let k=0;k<4;k++)$('cl'+k).classList.toggle('on',!!(n>>k&1));
+    $('cnt-v').textContent=n.toString(2).padStart(4,'0')+' = '+n;$('cnt-m').textContent='Módulo '+mod;
+    $('cnt-r').textContent=msg||'Cada pulso suma 1. Cambia el módulo para ver el borrado.';
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);const rows=['CLK','Q0','Q1','Q2','Q3'],rh=H/5,dx=(W-90)/40;
+    rows.forEach((r,i)=>{const y0=i*rh+rh*0.75,amp=rh*0.5,col=i?C.dep:C.soft;g.fillStyle=col;g.font='bold 22px Inter,sans-serif';g.fillText(r,10,y0-amp/3);
+      g.strokeStyle=col;g.lineWidth=3;g.beginPath();hist.forEach((s,k)=>{const v=i?((s.n>>(i-1))&1):s.c,x=80+k*dx,y=y0-v*amp;if(!k)g.moveTo(x,y);else g.lineTo(x,y);g.lineTo(x+dx,y);});g.stroke();});
+  }
+  $('cnt-p').onclick=pulse;$('cnt-m').onclick=()=>{mod=mod===16?10:mod===10?6:16;n=0;hist=[{c:0,n:0}];draw();};draw();
+})();
+
+// --- 74LS194
+(function(){
+  let q=[1,0,0,0],mode=3,sr=0,sl=0,par=[1,0,0,0],fb=null;const M=[['00','recuerda'],['01','desplaza →'],['10','desplaza ←'],['11','carga']];
+  const L=$('rg-leds'),mb=$('rg-mode'),pb=$('rg-par');
+  ['QA','QB','QC','QD'].forEach((t,k)=>{const d=document.createElement('div');d.className='led';d.id='rq'+k;d.textContent=t;L.appendChild(d);});
+  M.forEach((m,k)=>{const b=document.createElement('button');b.className='btn';b.textContent=m[0]+' '+m[1];b.onclick=()=>{mode=k;draw();};mb.appendChild(b);});
+  ['A','B','C','D'].forEach((t,k)=>{const b=document.createElement('button');b.className='btn';b.onclick=()=>{par[k]^=1;draw();};pb.appendChild(b);});
+  function clk(){
+    if(fb==='ring')sr=q[3];if(fb==='john')sr=1-q[3];
+    if(mode===1)q=[sr,q[0],q[1],q[2]];else if(mode===2)q=[q[1],q[2],q[3],sl];else if(mode===3)q=[...par];draw();
+  }
+  function draw(){
+    q.forEach((v,k)=>$('rq'+k).classList.toggle('on',!!v));
+    [...mb.children].forEach((b,k)=>b.classList.toggle('sel',k===mode));
+    [...pb.children].forEach((b,k)=>{b.textContent=['A','B','C','D'][k]+' = '+par[k];b.classList.toggle('sel',!!par[k]);});
+    $('rg-sr').textContent='SR = '+sr;$('rg-sl').textContent='SL = '+sl;
+    $('rg-ring').classList.toggle('sel',fb==='ring');$('rg-john').classList.toggle('sel',fb==='john');
+    $('rg-txt').innerHTML=`Modo S1S0 = <b class="ind">${M[mode][0]}</b> (${M[mode][1]})<br>Estado: <b class="dep mono">${q.join('')}</b>${fb?' · realimentación '+(fb==='ring'?'anillo':'Johnson'):''}`;
+  }
+  $('rg-sr').onclick=()=>{fb=null;sr^=1;draw();};$('rg-sl').onclick=()=>{sl^=1;draw();};$('rg-clk').onclick=clk;
+  $('rg-ring').onclick=()=>{fb=fb==='ring'?null:'ring';mode=1;draw();};$('rg-john').onclick=()=>{fb=fb==='john'?null:'john';mode=1;draw();};
+  draw();
+})();
+
+// --- LUT
+(function(){
+  let lut=[0,0,0,1,0,1,1,1],x=[0,0,0];const ib=$('lut-in');
+  ['T','P','S'].forEach((t,k)=>{const b=document.createElement('button');b.className='btn';b.onclick=()=>{x[k]^=1;draw();};ib.appendChild(b);});
+  function draw(){
+    const a=x[0]*4+x[1]*2+x[2];
+    let h='<tr><th>Dirección</th><th>T</th><th>P</th><th>S</th><th>Y (programable)</th></tr>';
+    for(let m=0;m<8;m++){h+=`<tr style="${m===a?'background:#4CC9F022':''}"><td class="soft">${m}</td><td>${m>>2&1}</td><td>${m>>1&1}</td><td>${m&1}</td><td data-m="${m}" style="font-weight:800;color:${lut[m]?C.dep:C.soft}">${lut[m]}</td></tr>`;}
+    $('lut-t').innerHTML=h;$('lut-t').querySelectorAll('td[data-m]').forEach(td=>td.onclick=()=>{lut[+td.dataset.m]^=1;draw();});
+    [...ib.children].forEach((b,k)=>{b.textContent=['T','P','S'][k]+' = '+x[k];b.classList.toggle('sel',!!x[k]);});
+    $('lut-y').textContent=lut[a]+'  (casilla '+a+')';
+  }
+  $('lut-maj').onclick=()=>{lut=[0,0,0,1,0,1,1,1];draw();};$('lut-xor').onclick=()=>{lut=[0,1,1,0,1,0,0,1];draw();};draw();
+})();
+
+// --- DAC R-2R
+(function(){
+  let N=11,run=null;const bb=$('dac-bits'),cv=$('cv-dac'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  for(let k=3;k>=0;k--){const b=document.createElement('button');b.className='btn';b.dataset.k=k;b.onclick=()=>{N^=(1<<k);draw();};bb.appendChild(b);}
+  function solve(n,e){ // nodos 0..3, R=1, 2R=2; pata 3 con error e
+    const R=1,leg=[2,2,2,2*(1+e)],A=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],b=[0,0,0,0];
+    for(let i=0;i<4;i++){A[i][i]+=1/leg[i];b[i]+=((n>>i)&1)*5/leg[i];if(i===0)A[0][0]+=1/2;
+      if(i<3){A[i][i]+=1/R;A[i][i+1]-=1/R;A[i+1][i+1]+=1/R;A[i+1][i]-=1/R;}}
+    for(let i=0;i<4;i++){for(let j=i+1;j<4;j++){const f=A[j][i]/A[i][i];for(let k=i;k<4;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i];}}
+    const x=[0,0,0,0];for(let i=3;i>=0;i--){let s=b[i];for(let k=i+1;k<4;k++)s-=A[i][k]*x[k];x[i]=s/A[i][i];}return x[3];
+  }
+  function draw(){
+    const e=$('dac-e').value/100;$('dac-ev').textContent=(e>=0?'+':'')+Math.round(e*100)+' %';
+    [...bb.children].forEach(b=>{const k=+b.dataset.k;b.textContent='b'+k+' = '+(N>>k&1);b.classList.toggle('sel',!!(N>>k&1));});
+    const vs=[];for(let n=0;n<16;n++)vs.push(solve(n,e));
+    const v=vs[N];$('dac-n').textContent=N.toString(2).padStart(4,'0')+' = '+N;$('dac-v').textContent=v.toFixed(3)+' V';
+    let mono=true;for(let n=1;n<16;n++)if(vs[n]<vs[n-1])mono=false;
+    $('dac-m').innerHTML=mono?'<span class="ok">Monótono: cada escalón sube.</span>':'<span class="acc">¡No monótono! De 7 a 8 la salida baja.</span>';
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);const m=60,X=n=>m+n*(W-m-20)/16,Y=u=>H-m-u/5*(H-1.5*m);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let u=0;u<=5;u++){g.beginPath();g.moveTo(m,Y(u));g.lineTo(W-20,Y(u));g.stroke();g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText(u+' V',10,Y(u)+6);}
+    g.setLineDash([6,6]);g.strokeStyle=C.soft;g.beginPath();for(let n=0;n<16;n++){const u=5*n/16;n?g.lineTo(X(n),Y(u)):g.moveTo(X(n),Y(u));g.lineTo(X(n+1),Y(u));}g.stroke();g.setLineDash([]);
+    g.strokeStyle=C.ok;g.lineWidth=4;g.beginPath();vs.forEach((u,n)=>{n?g.lineTo(X(n),Y(u)):g.moveTo(X(n),Y(u));g.lineTo(X(n+1),Y(u));});g.stroke();
+    g.fillStyle=C.dep;g.fillRect(X(N),Y(v)-6,X(N+1)-X(N),12);
+    g.fillStyle=C.soft;for(let n=0;n<16;n+=3)g.fillText(n,X(n)+8,H-m+28);g.fillText('N',W-40,H-m+28);
+  }
+  $('dac-e').addEventListener('input',draw);
+  $('dac-run').onclick=()=>{if(run){clearInterval(run);run=null;$('dac-run').textContent='Contar (automático)';return;}$('dac-run').textContent='Detener';run=setInterval(()=>{N=(N+1)%16;draw();},400);};
+  draw();
+})();
+</script>
+</body>
+</html>

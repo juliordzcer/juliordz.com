@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CDEI · Semana 2 · La recta que mide</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font:600 22px Inter,sans-serif;color:#e9ebf2;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:12px;padding:8px 16px;cursor:pointer}
+.btns button.sel{border-color:#4CC9F0;color:#4CC9F0}
+.mini{font-size:24px}
+ol.ex{font-size:30px;line-height:1.7;padding-left:44px;margin:0}
+td.c,th.c{text-align:center}
+.card.vio{border-color:var(--vio);color:var(--txt)}
+</style>
+</head>
+<body data-chip="Cálculo diferencial e integral · Semana 2">
+<div id="stage">
+
+<!-- tiempo: 15 min · Bloque 1: inicio y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 2 · Unidad 1</div>
+  <h1>La <span class="ind">recta</span><br>que mide concentraciones</h1>
+  <div class="line"></div>
+  <h3>Funciones de varias variables · Constante, identidad y lineal · Suma, producto y cociente</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Varias variables; escalares y vectoriales</li><li>Constante, identidad y lineal</li><li>Pendiente = razón de cambio</li><li>Suma, producto y cociente</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N2</b> Curva de calibración</li><li>Ley de Beer en GeoGebra</li><li>Regresión lineal y muestra problema</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C02</b> Lineales y operaciones</li><li>Juego «Atina la recta»</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Pregunta de hoy</div>
+  <h2>¿Cuánta cafeína trae de verdad tu bebida energética?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>La etiqueta dice <b>32 mg por cada 100 mL</b>.</li>
+        <li>El espectrofotómetro no mide mg: mide <span class="ind">absorbancia</span>.</li>
+        <li class="frag">Necesitamos una <b>función</b> que traduzca absorbancia a concentración.</li>
+        <li class="frag">Esa función es una <span class="dep">recta</span>: la curva de calibración.</li>
+        <li class="frag soft">Hoy en el taller la construyes y verificas la etiqueta.</li></ul>
+    </div>
+    <div class="col card"><canvas id="cv-hook" width="620" height="430"></canvas></div>
+  </div>
+</section>
+
+<!-- 4 Repaso -->
+<section class="slide">
+  <h2>Repaso de la semana 1 <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol class="ex">
+    <li>Dominio de $f(x)=\sqrt{x-2}$. <span class="reveal" data-a="[2, ∞)">ver</span></li>
+    <li>Si $g(x)=x^2+x$, ¿cuánto vale $g(-3)$? <span class="reveal" data-a="6">ver</span></li>
+    <li>¿El número de colonias es discreta o continua? <span class="reveal" data-a="Discreta">ver</span></li>
+    <li>¿Una circunferencia es función de $x$? <span class="reveal" data-a="No: la recta vertical la corta dos veces">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 25 min · Bloque 2: varias variables, escalares y vectoriales (1.1.4–1.1.5) -->
+<!-- 5 Varias variables -->
+<section class="slide">
+  <div class="kicker">1.1.4 Funciones de varias variables</div>
+  <h2>Muchas magnitudes dependen de <span class="ind">más de una</span> entrada</h2>
+  <table>
+    <tr><th>Función</th><th>Entradas</th><th>Salida</th></tr>
+    <tr class="frag"><td>$\text{IMC}(m,h)=\dfrac{m}{h^2}$</td><td class="ind">masa, estatura</td><td class="dep">índice (kg/m²)</td></tr>
+    <tr class="frag"><td>$D(w,d)=w\,d$</td><td class="ind">peso, dosis por kg</td><td class="dep">dosis total (mg)</td></tr>
+    <tr class="frag"><td>$P(n,T,V)=\dfrac{nRT}{V}$</td><td class="ind">moles, temperatura, volumen</td><td class="dep">presión (atm)</td></tr>
+  </table>
+  <p class="frag">Notación: $z=f(x,y)$. Este semestre solo las <b>evaluamos</b>; en la semana 12 veremos cómo cambian.</p>
+</section>
+
+<!-- 6 Demo IMC -->
+<section class="slide" id="s-imc">
+  <div class="kicker">Demo · una función de dos variables</div>
+  <h2>Mueve masa y estatura: el IMC es un mapa</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-imc" width="820" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$m$ <input id="im-m" type="range" min="40" max="120" value="70"><b id="im-mv"></b></div>
+      <div class="ctrl">$h$ <input id="im-h" type="range" min="140" max="200" value="175"><b id="im-hv"></b></div>
+      <p class="big">IMC = <b id="im-v" class="dep"></b></p>
+      <p class="mini" id="im-c"></p>
+      <p class="mini soft">Cada color es una región del plano $(h,m)$: dos entradas, una salida.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Escalares y vectoriales -->
+<section class="slide">
+  <div class="kicker">1.1.5 Funciones escalares y vectoriales</div>
+  <h2>¿La salida es un número o una lista de números?</h2>
+  <div class="row">
+    <div class="col card dep"><span class="tag dep">Escalar</span>
+      <p>Devuelve <b>un solo número</b>.</p>
+      <p class="mini soft">$C(t)$, $\text{IMC}(m,h)$, $P(n,T,V)$</p></div>
+    <div class="col card vio"><span class="tag vio">Vectorial</span>
+      <p>Devuelve <b>varios números</b> a la vez: un vector.</p>
+      <p class="mini soft">Posición de una célula: $\vec r(t)=(x(t),\,y(t))$</p>
+      <p class="mini soft">Monitor: $t\mapsto(\text{FC},\ \text{PA},\ \text{SpO}_2)$</p></div>
+  </div>
+  <p class="frag">Una variable independiente puede tener <b>varias dependientes</b>: eso es una función vectorial.</p>
+</section>
+
+<!-- 8 Ejemplo vectorial -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Una bacteria nada en el portaobjetos</h2>
+  <div class="row">
+    <div class="col card">
+      <p>Posición en µm: $\vec r(t)=(2t,\ t^2)$, con $t$ en segundos.</p>
+      <p class="frag">$\vec r(1)=(2,\ 1)$</p>
+      <p class="frag">$\vec r(3)=(6,\ 9)$</p>
+      <p class="frag">Entrada: <span class="ind">$t$</span> (un número). Salida: <span class="vio">un punto del plano</span>.</p>
+      <p class="frag mini soft">Cada componente es una función escalar de $t$.</p>
+    </div>
+    <div class="col card"><canvas id="cv-vec" width="560" height="420"></canvas></div>
+  </div>
+</section>
+
+<!-- 9 Clasificar entradas y salidas -->
+<section class="slide">
+  <h2>Cuenta entradas y salidas</h2>
+  <table>
+    <tr><th>Función</th><th class="c">Entradas</th><th class="c">Salidas</th><th>Tipo</th></tr>
+    <tr class="frag"><td>Cafeína $C(t)$</td><td class="c">1</td><td class="c">1</td><td class="dep">escalar, una variable</td></tr>
+    <tr class="frag"><td>$\text{IMC}(m,h)$</td><td class="c">2</td><td class="c">1</td><td class="dep">escalar, varias variables</td></tr>
+    <tr class="frag"><td>$P(n,T,V)$</td><td class="c">3</td><td class="c">1</td><td class="dep">escalar, varias variables</td></tr>
+    <tr class="frag"><td>$\vec r(t)=(x(t),y(t))$</td><td class="c">1</td><td class="c">2</td><td class="vio">vectorial</td></tr>
+    <tr class="frag"><td>Monitor de signos vitales</td><td class="c">1</td><td class="c">3</td><td class="vio">vectorial</td></tr>
+  </table>
+</section>
+
+<!-- 10 Ejemplo resuelto gas ideal -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Evaluar una función de tres variables</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$P(n,T,V)=\dfrac{nRT}{V}$, con $R=0.08206$ atm·L/(mol·K).</p>
+      <p class="frag">1 mol de gas a 37 °C ($T=310$ K) en 24 L:</p>
+      <p class="frag">$P=\dfrac{(1)(0.08206)(310)}{24}=$ <span class="dep">1.06 atm</span></p>
+      <p class="frag acc mini">La temperatura siempre en kelvin: $T=°C+273$.</p>
+    </div>
+    <div class="col card">
+      <p>Dosis de paracetamol: $D(w,d)=w\,d$</p>
+      <p class="frag">Niño de 18 kg, 15 mg/kg:</p>
+      <p class="frag">$D=18\times15=$ <span class="dep">270 mg</span></p>
+      <p class="frag mini soft">Con $d$ fija, $D$ es función lineal de $w$: lo vemos en un momento.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Tu turno -->
+<section class="slide">
+  <h2>Tu turno: evaluar funciones de varias variables</h2>
+  <ol class="ex">
+    <li>IMC de una persona de 60 kg y 1.60 m. <span class="reveal" data-a="23.4 kg/m²">ver</span></li>
+    <li>$P$ de 2 mol a 300 K en 10 L. <span class="reveal" data-a="4.92 atm">ver</span></li>
+    <li>Si $\vec r(t)=(3t,\ t^2-1)$, calcula $\vec r(2)$. <span class="reveal" data-a="(6, 3)">ver</span></li>
+    <li>¿El IMC es escalar o vectorial? ¿Cuántas entradas? <span class="reveal" data-a="Escalar, con dos entradas">ver</span></li>
+  </ol>
+</section>
+
+<!-- 12 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C02</div>
+  <h2>Problemas 1 a 3: varias variables</h2>
+  <ul>
+    <li>Evaluar IMC, dosis por peso y gas ideal con unidades.</li>
+    <li>Clasificar funciones: escalar o vectorial, cuántas entradas y salidas.</li>
+    <li>Evaluar una trayectoria $\vec r(t)$ y dibujar tres puntos.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 45 min · Bloque 3: constante, identidad y lineal (1.4) -->
+<!-- 13 Constante e identidad -->
+<section class="slide">
+  <div class="kicker">1.4 Funciones constante e identidad</div>
+  <h2>Las dos rectas más sencillas</h2>
+  <div class="row">
+    <div class="col card">
+      <h3>Constante: $f(x)=c$</h3>
+      <p class="mini">La salida no cambia. Gráfica: recta <b>horizontal</b>.</p>
+      <p class="mini soft">Bomba de infusión a 5 mL/min, todo el turno.</p>
+      <canvas id="cv-k" width="560" height="260"></canvas></div>
+    <div class="col card">
+      <h3>Identidad: $f(x)=x$</h3>
+      <p class="mini">La salida es igual a la entrada. Recta a 45°.</p>
+      <p class="mini soft">Un termómetro perfecto: lectura = temperatura real.</p>
+      <canvas id="cv-id" width="560" height="260"></canvas></div>
+  </div>
+</section>
+
+<!-- 14 Lineal -->
+<section class="slide">
+  <div class="kicker">1.4 Función lineal</div>
+  <h2>$f(x)=mx+b$: pendiente y ordenada al origen</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li><span class="dep">$m$</span>: cuánto cambia $y$ por cada unidad de $x$.</li>
+        <li><span class="vio">$b$</span>: el valor de $y$ cuando $x=0$.</li>
+        <li class="frag">Pendiente con dos puntos:</li></ul>
+      <p class="big frag">$$m=\frac{\Delta y}{\Delta x}=\frac{y_2-y_1}{x_2-x_1}$$</p>
+    </div>
+    <div class="col card">
+      <h3>La pendiente es una <span class="dep">razón de cambio</span></h3>
+      <p class="mini">Tiene unidades: (unidades de $y$) por (unidad de $x$).</p>
+      <p class="mini frag">Es la idea que la derivada generaliza en la semana 8.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Demo pendiente -->
+<section class="slide" id="s-slope">
+  <div class="kicker">Demo · pendiente como razón de cambio</div>
+  <h2>Muévelo: el triángulo siempre da la misma razón</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-sl" width="860" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$m$ <input id="sl-m" type="range" min="-12" max="12" value="4"><b id="sl-mv"></b></div>
+      <div class="ctrl">$b$ <input id="sl-b" type="range" min="-6" max="6" value="-2"><b id="sl-bv"></b></div>
+      <div class="ctrl">$x_1$ <input id="sl-x" type="range" min="-8" max="4" value="-2"><b id="sl-xv"></b></div>
+      <div class="ctrl">$\Delta x$ <input id="sl-d" type="range" min="1" max="6" value="2"><b id="sl-dv"></b></div>
+      <p class="mini" id="sl-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Signo de m -->
+<section class="slide">
+  <div class="kicker">1.4 Función lineal</div>
+  <h2>El signo de $m$ cuenta la historia</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">$m>0$ crece</span><p class="mini">Dosis según peso: +15 mg por kg.</p></div>
+    <div class="col card soft"><span class="tag soft">$m=0$ constante</span><p class="mini">Infusión fija: 5 mL/min.</p></div>
+    <div class="col card acc"><span class="tag acc">$m<0$ decrece</span><p class="mini">Suero en la bolsa: −125 mL por hora.</p></div>
+  </div>
+  <p class="frag">Mientras más grande $|m|$, más empinada la recta y más rápido el cambio.</p>
+</section>
+
+<!-- 17 Unidades de la pendiente -->
+<section class="slide">
+  <div class="kicker">1.4 Interpretar la pendiente</div>
+  <h2>Una pendiente sin unidades no dice nada</h2>
+  <table>
+    <tr><th>Modelo</th><th>Pendiente</th><th>Se lee</th></tr>
+    <tr class="frag"><td>Dosis $D=15w$</td><td class="dep">15 mg/kg</td><td>15 mg más por cada kg de peso</td></tr>
+    <tr class="frag"><td>$F=1.8C+32$</td><td class="dep">1.8 °F/°C</td><td>sube 1.8 °F por cada °C</td></tr>
+    <tr class="frag"><td>Suero $V=1000-125t$</td><td class="dep">−125 mL/h</td><td>se vacía 125 mL cada hora</td></tr>
+    <tr class="frag"><td>Beer $A=0.0499c+0.0046$</td><td class="dep">0.0499 L/mg</td><td>absorbe 0.05 más por cada mg/L</td></tr>
+  </table>
+</section>
+
+<!-- 18 Ejemplo resuelto: dos puntos -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿A qué hora se acaba el suero?</h2>
+  <div class="row">
+    <div class="col card">
+      <p>A las 2 h quedan 750 mL; a las 5 h quedan 375 mL.</p>
+      <p class="frag">1. Pendiente: $m=\dfrac{375-750}{5-2}=\dfrac{-375}{3}=$ <span class="dep">$-125$ mL/h</span></p>
+      <p class="frag">2. Ordenada: $750=-125(2)+b\Rightarrow b=$ <span class="vio">1000 mL</span></p>
+      <p class="frag">3. Modelo: $V(t)=1000-125t$</p>
+      <p class="frag">4. Se acaba cuando $V=0$: $t=1000/125=$ <span class="dep">8 h</span></p>
+    </div>
+    <div class="col card"><canvas id="cv-iv" width="560" height="430"></canvas></div>
+  </div>
+</section>
+
+<!-- 19 Ejemplo resuelto temperatura -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Fiebre en dos escalas</h2>
+  <div class="row">
+    <div class="col card">
+      <p>Agua: congela a 0 °C = 32 °F y hierve a 100 °C = 212 °F.</p>
+      <p class="frag">$m=\dfrac{212-32}{100-0}=1.8$ °F/°C; $b=32$.</p>
+      <p class="frag">$F(C)=1.8C+32$</p>
+      <p class="frag">$F(37)=1.8(37)+32=$ <span class="dep">98.6 °F</span></p>
+      <p class="frag">Termómetro marca 100 °F: $C=\dfrac{100-32}{1.8}\approx$ <span class="dep">37.8 °C</span> → fiebre.</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Dos puntos bastan para una recta.</li>
+        <li class="frag">Despejar $C$ es «invertir» la función: semana 3.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Juego -->
+<section class="slide" id="s-game">
+  <div class="kicker">Gamificación · equipos de 3</div>
+  <h2>Atina la recta</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-g" width="860" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$m$ <input id="g-m" type="range" min="-12" max="12" value="0"><b id="g-mv"></b></div>
+      <div class="ctrl">$b$ <input id="g-b" type="range" min="-8" max="8" value="0"><b id="g-bv"></b></div>
+      <div class="btns"><button id="g-new">Nueva recta</button></div>
+      <p class="big">Puntos: <b id="g-sc" class="dep">0</b></p>
+      <p class="mini" id="g-msg"></p>
+      <p class="mini soft">Lee dos puntos de la recta punteada, calcula $m$ y $b$, y luego mueve.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 21 Tu turno lineal -->
+<section class="slide">
+  <h2>Tu turno: rectas</h2>
+  <ol class="ex">
+    <li>Recta que pasa por $(1,3)$ y $(4,9)$. <span class="reveal" data-a="y = 2x + 1">ver</span></li>
+    <li>Paracetamol a 15 mg/kg para un niño de 22 kg. <span class="reveal" data-a="330 mg">ver</span></li>
+    <li>Con $A=0.05c$, ¿qué concentración da $A=0.4$? <span class="reveal" data-a="c = 8 mg/L">ver</span></li>
+    <li>Un bebé pesa 8 kg y gana 0.5 kg por mes. Modelo y peso a los 6 meses. <span class="reveal" data-a="w = 8 + 0.5t; w(6) = 11 kg">ver</span></li>
+  </ol>
+</section>
+
+<!-- 22 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C02</div>
+  <h2>Problemas 4 a 7: funciones lineales</h2>
+  <ul>
+    <li>Pendiente y ecuación con dos puntos; interpretar con unidades.</li>
+    <li>Conversiones lineales: temperatura, dosis por peso.</li>
+    <li>Suero o reactivo que se consume: ¿cuándo se acaba?</li>
+    <li>Graficar a mano con $b$ y un triángulo de pendiente.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 35 min · Bloque 4: operaciones con funciones (1.2.1) -->
+<!-- 23 Operaciones -->
+<section class="slide">
+  <div class="kicker">1.2.1 Suma, producto y cociente</div>
+  <h2>Se opera punto por punto</h2>
+  <div class="row">
+    <div class="col card">
+      <p>$(f+g)(x)=f(x)+g(x)$</p>
+      <p>$(f\cdot g)(x)=f(x)\,g(x)$</p>
+      <p>$\left(\dfrac fg\right)(x)=\dfrac{f(x)}{g(x)}$</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Dominio de $f+g$ y $f\cdot g$: donde existen <b>las dos</b>.</li>
+        <li class="frag">Dominio de $f/g$: lo anterior y además <span class="acc">$g(x)\ne0$</span>.</li>
+        <li class="frag">Gráficamente, la suma apila alturas.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 24 Ejemplo resuelto operaciones -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>$f(x)=x^2-1$ y $g(x)=x+1$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="frag">$(f+g)(x)=x^2-1+x+1=$ <span class="dep">$x^2+x$</span></p>
+      <p class="frag">$(f\cdot g)(x)=(x^2-1)(x+1)=$ <span class="dep">$x^3+x^2-x-1$</span></p>
+      <p class="frag">$\left(\dfrac fg\right)(x)=\dfrac{(x-1)(x+1)}{x+1}=$ <span class="dep">$x-1$</span>, con <span class="acc">$x\ne-1$</span></p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Al simplificar no se borra la restricción.</li>
+        <li class="frag">La gráfica de $f/g$ es una recta <b>con un hueco</b> en $x=-1$.</li>
+        <li class="frag soft">Ese hueco será protagonista en los límites (semana 6).</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 25 Demo dos tazas -->
+<section class="slide" id="s-two">
+  <div class="kicker">Demo · suma de funciones</div>
+  <h2>Segunda taza de café: las concentraciones se suman</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-two" width="860" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">2.ª taza <input id="tw-t" type="range" min="2" max="24" value="6"><b id="tw-tv"></b></div>
+      <p class="mini"><span class="acc">—</span> 1.ª taza $C(t)$<br><span class="ind">—</span> 2.ª taza $C(t-t_2)$<br><span class="dep">—</span> suma</p>
+      <p class="mini">Pico de la suma: <b id="tw-max" class="dep"></b></p>
+      <p class="mini soft">Con una sola taza el pico es 2.05 mg/L.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 26 Producto y cociente en el laboratorio -->
+<section class="slide">
+  <div class="kicker">1.2.1 En el laboratorio</div>
+  <h2>Producto y cociente aparecen en todo laboratorio</h2>
+  <div class="row">
+    <div class="col card">
+      <h3>Producto</h3>
+      <p class="mini">Cafeína total en el cuerpo: $Q(t)=V\cdot C(t)$</p>
+      <p class="mini frag">Con $V=42$ L y $C=2.05$ mg/L: $Q\approx$ <span class="dep">86 mg</span>.</p>
+    </div>
+    <div class="col card">
+      <h3>Cociente</h3>
+      <p class="mini">Un reactor se llena: $m(t)=50+2t$ g, $V(t)=100+10t$ L.</p>
+      <p class="mini frag">$C(t)=\dfrac{50+2t}{100+10t}$ g/L</p>
+      <p class="mini frag">$C(0)=$ <span class="dep">0.5</span>, $C(5)=$ <span class="dep">0.4</span> g/L; se acerca a 0.2.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 27 Tu turno operaciones -->
+<section class="slide">
+  <h2>Tu turno: operaciones</h2>
+  <p>Con $f(x)=2x-3$ y $g(x)=x^2$:</p>
+  <ol class="ex">
+    <li>$(f+g)(2)$ <span class="reveal" data-a="5">ver</span></li>
+    <li>$(f\cdot g)(-1)$ <span class="reveal" data-a="−5">ver</span></li>
+    <li>$\left(\frac fg\right)(1)$ <span class="reveal" data-a="−1">ver</span></li>
+    <li>Dominio de $\dfrac fg$. <span class="reveal" data-a="x ≠ 0">ver</span></li>
+  </ol>
+</section>
+
+<!-- 28 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · C02</div>
+  <h2>Problemas 8 a 10: operaciones</h2>
+  <ul>
+    <li>Sumar, multiplicar y dividir dos funciones; dominio de cada una.</li>
+    <li>Dos dosis: sumar curvas de concentración en una tabla.</li>
+    <li>Cociente con contexto: concentración en un reactor que se llena.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 55 min · Bloque 5: taller N2 -->
+<!-- 29 Taller N2 -->
+<section class="slide">
+  <div class="kicker">Taller · 1 h</div>
+  <h2>N2 · Curva de calibración de cafeína</h2>
+  <p class="mini"><b class="ok">Objetivo:</b> ajustar una recta a estándares de absorbancia y usarla para calcular la cafeína de una bebida.</p>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Conceptos (10 min)</b>: ley de Beer y mínimos cuadrados.</li>
+        <li><b>Captura (10 min)</b>: seis estándares en GeoGebra.</li>
+        <li><b>Ajuste (10 min)</b>: recta, $m$, $b$ y $R^2$.</li>
+        <li><b>Muestra (15 min)</b>: de absorbancia a mg/100 mL.</li>
+        <li><b>Reto y entrega (10 min)</b>.</li></ul>
+    </div>
+    <div class="col card"><h3>Material</h3>
+      <p class="mini">Navegador con geogebra.org/classic (o Desmos) · tabla de estándares · cuadernillo C02</p>
+      <p class="mini soft">Entrega: captura de la recta con su ecuación y $R^2$ + cálculo de la muestra.</p></div>
+  </div>
+</section>
+
+<!-- 30 Beer -->
+<section class="slide">
+  <div class="kicker">Taller N2 · concepto</div>
+  <h2>Ley de Beer: la absorbancia es lineal en la concentración</h2>
+  <svg viewBox="0 0 1420 250" width="1420" height="250">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFD166"/></marker></defs>
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <rect x="20" y="70" width="200" height="110" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="120" y="120">Lámpara</text><text x="120" y="155" font-size="20" fill="#9aa0b4">UV 273 nm</text>
+      <line x1="225" y1="125" x2="520" y2="125" stroke="#FFD166" stroke-width="6" marker-end="url(#ar)"/><text x="370" y="105" fill="#FFD166">I₀</text>
+      <rect x="530" y="40" width="200" height="170" rx="12" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><rect x="545" y="80" width="170" height="115" fill="#B392F0" opacity=".35"/><text x="630" y="70" font-size="20" fill="#4CC9F0">celda ℓ = 1 cm</text><text x="630" y="150">muestra c</text>
+      <line x1="735" y1="125" x2="1030" y2="125" stroke="#FFD166" stroke-width="3" marker-end="url(#ar)"/><text x="880" y="105" fill="#FFD166">I (menos luz)</text>
+      <rect x="1040" y="70" width="200" height="110" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1140" y="120">Detector</text><text x="1140" y="155" font-size="20" fill="#9aa0b4">A = −log(I/I₀)</text>
+    </g>
+  </svg>
+  <p class="big">$$A=\varepsilon\,\ell\,c \qquad\Rightarrow\qquad A=m\,c+b$$</p>
+  <p class="frag mini">Pendiente $m=\varepsilon\ell$ (sensibilidad); $b$ ≈ 0 corrige el «blanco» del aparato.</p>
+</section>
+
+<!-- 31 Mínimos cuadrados -->
+<section class="slide">
+  <div class="kicker">Taller N2 · concepto</div>
+  <h2>La mejor recta minimiza los residuales al cuadrado</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Residual: distancia vertical punto–recta, $r_i=A_i-(mc_i+b)$.</li>
+        <li class="frag">Se elige $m,b$ con la menor suma $\sum r_i^2$.</li>
+        <li class="frag">$R^2$ cerca de 1: la recta explica casi todo.</li>
+        <li class="frag acc">Calibración aceptable en el laboratorio: $R^2\ge0.995$.</li></ul>
+    </div>
+    <div class="col card"><p class="mini">GeoGebra lo calcula con un comando:</p>
+      <p class="big ok" style="font-family:monospace;font-size:30px">FitLine(l1)</p><p class="mini soft">Los comandos en inglés funcionan en cualquier idioma.</p>
+      <p class="mini soft">Desmos: escribe <code>y1 ~ m x1 + b</code> debajo de la tabla.</p></div>
+  </div>
+</section>
+
+<!-- 32 Demo calibración -->
+<section class="slide" id="s-cal">
+  <div class="kicker">Taller N2 · demo</div>
+  <h2>Ajusta tú la recta antes de que lo haga la computadora</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-cal" width="860" height="560"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$m$ <input id="ca-m" type="range" min="300" max="700" value="420"><b id="ca-mv"></b></div>
+      <div class="ctrl">$b$ <input id="ca-b" type="range" min="-50" max="50" value="30"><b id="ca-bv"></b></div>
+      <div class="btns"><button id="ca-fit">Mínimos cuadrados</button></div>
+      <p class="mini">$\sum r^2$ = <b id="ca-sse" class="dep"></b></p>
+      <div class="ctrl">$A$ muestra <input id="ca-a" type="range" min="0" max="520" value="312"><b id="ca-av"></b></div>
+      <p class="mini">Concentración: <b id="ca-c" class="ok"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 33 Datos -->
+<section class="slide">
+  <div class="kicker">Taller N2 · datos</div>
+  <h2>Estándares de cafeína a 273 nm (celda de 1 cm)</h2>
+  <table>
+    <tr><th>$c$ (mg/L)</th><td class="c">0</td><td class="c">2</td><td class="c">4</td><td class="c">6</td><td class="c">8</td><td class="c">10</td></tr>
+    <tr><th>$A$</th><td class="c ind">0.012</td><td class="c ind">0.094</td><td class="c ind">0.206</td><td class="c ind">0.303</td><td class="c ind">0.404</td><td class="c ind">0.505</td></tr>
+  </table>
+  <ul>
+    <li>Muestra: bebida energética <b>diluida 1:50</b> con agua.</li>
+    <li>Absorbancia medida de la muestra diluida: <span class="dep">$A=0.312$</span>.</li>
+    <li class="frag">Etiqueta: 32 mg/100 mL. ¿Coincide?</li>
+  </ul>
+</section>
+
+<!-- 34 GeoGebra paso a paso -->
+<section class="slide">
+  <div class="kicker">Taller N2 · paso a paso</div>
+  <h2>GeoGebra Clásico en seis pasos</h2>
+  <ol class="ex" style="font-size:27px;line-height:1.6">
+    <li>Vista → <b>Hoja de cálculo</b>; columna A = $c$, columna B = $A$.</li>
+    <li>Selecciona A1:B6 → clic derecho → <b>Crear → Lista de puntos</b> (se llama l1).</li>
+    <li>En Entrada: <code>f = FitLine(l1)</code> (en español: AjusteLineal).</li>
+    <li>En Entrada: <code>R2 = RSquare(l1, f)</code>.</li>
+    <li>Recta horizontal de la muestra: <code>y = 0.312</code>; marca la intersección con <code>Intersect(f, y = 0.312)</code>.</li>
+    <li>Multiplica la $c$ obtenida por 50 (dilución) y pasa a mg/100 mL.</li>
+  </ol>
+</section>
+
+<!-- 35 Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Taller N2 · resultados esperados</div>
+  <h2>Compara tus números</h2>
+  <div class="row">
+    <div class="col card">
+      <p>Recta: $A=0.0499\,c+0.0046$</p>
+      <p>$R^2=0.9990$ ✓</p>
+      <p class="frag">$c=\dfrac{0.312-0.0046}{0.0499}=$ <span class="dep">6.16 mg/L</span> (diluida)</p>
+      <p class="frag">Bebida: $6.16\times50=308$ mg/L = <span class="dep">30.8 mg/100 mL</span></p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">Diferencia con la etiqueta: <b>−4 %</b>.</li>
+        <li class="frag">Dentro de la tolerancia típica de etiquetado.</li>
+        <li class="frag soft">Calcular $c$ desde $A$ es usar la <b>inversa</b> de la recta (semana 3).</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 36 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Taller N2 · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3>
+      <ul class="mini"><li>Ejes al revés: $c$ va en $x$.</li><li>Olvidar multiplicar por la dilución.</li><li>Extrapolar: $A$ fuera de 0–0.5.</li><li>Coma decimal en la hoja.</li></ul></div>
+    <div class="col card vio"><h3>Reto</h3>
+      <p class="mini">Otra bebida diluida 1:50 da $A=0.455$. ¿mg/100 mL? <span class="reveal" data-a="c = 9.03 mg/L → 45.1 mg/100 mL">ver</span></p>
+      <p class="mini">¿Y si da $A=0.70$? <span class="reveal" data-a="Fuera de la curva: diluir más y medir otra vez">ver</span></p></div>
+    <div class="col card ok"><h3>Entregable</h3>
+      <ul class="mini"><li>Captura: puntos, recta, ecuación y $R^2$.</li><li>Cálculo de la muestra con dilución.</li><li>Una frase: ¿cumple la etiqueta?</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Cierre -->
+<!-- 37 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Varias entradas → función de varias variables; varias salidas → vectorial.</li>
+    <li class="frag">Lineal $y=mx+b$: $m$ es razón de cambio <b>con unidades</b>.</li>
+    <li class="frag">Dos puntos bastan para hallar la recta.</li>
+    <li class="frag">Suma, producto y cociente: punto por punto; en $f/g$ cuida $g\ne0$.</li>
+    <li class="frag">Una curva de calibración es una recta que se usa «al revés».</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> composición, función inversa (de absorbancia a concentración) y polinomios.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+// --- utilidades de graficado (canvas)
+const C={bg:'#1c1f2b',line:'#2a2e3d',grid:'#262a38',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));
+function Plot(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,24,24,56];
+  const P={g,W,H,o,m};
+  P.X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]);
+  P.Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  P.iX=px=>o.x0+(px-m[0])/(W-m[0]-m[1])*(o.x1-o.x0);
+  P.iY=py=>o.y0+(H-m[3]-py)/(H-m[2]-m[3])*(o.y1-o.y0);
+  P.clear=()=>{g.fillStyle=o.bg||C.bg;g.fillRect(0,0,W,H);};
+  P.clip=()=>{g.save();g.beginPath();g.rect(m[0],m[2],W-m[0]-m[1],H-m[2]-m[3]);g.clip();};
+  P.axes=()=>{
+    const dx=o.dx||1,dy=o.dy||1;g.lineWidth=1;g.font='18px Inter,sans-serif';g.fillStyle=C.soft;
+    for(let x=Math.ceil(o.x0/dx-1e-9)*dx;x<=o.x1+1e-9;x+=dx){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(x),P.Y(o.y0));g.lineTo(P.X(x),P.Y(o.y1));g.stroke();g.textAlign='center';g.fillText(fmt(x),P.X(x),H-m[3]+24);}
+    for(let y=Math.ceil(o.y0/dy-1e-9)*dy;y<=o.y1+1e-9;y+=dy){g.strokeStyle=C.grid;g.beginPath();g.moveTo(P.X(o.x0),P.Y(y));g.lineTo(P.X(o.x1),P.Y(y));g.stroke();g.textAlign='right';g.fillText(fmt(y),m[0]-8,P.Y(y)+6);}
+    g.strokeStyle=C.soft;g.lineWidth=2;const ax=Math.min(Math.max(0,o.x0),o.x1),ay=Math.min(Math.max(0,o.y0),o.y1);
+    g.beginPath();g.moveTo(P.X(o.x0),P.Y(ay));g.lineTo(P.X(o.x1),P.Y(ay));g.moveTo(P.X(ax),P.Y(o.y0));g.lineTo(P.X(ax),P.Y(o.y1));g.stroke();
+    g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]-10);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+18);g.textAlign='left';
+  };
+  P.fn=(f,col,lw=4,a=o.x0,b=o.x1,N=800)=>{
+    const R=o.y1-o.y0;P.clip();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let pen=false,py=null;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||y<o.y0-2*R||y>o.y1+2*R||(py!==null&&Math.abs(y-py)>1.5*R)){pen=false;py=isFinite(y)?y:null;continue;}
+      pen?g.lineTo(P.X(x),P.Y(y)):g.moveTo(P.X(x),P.Y(y));pen=true;py=y;}
+    g.stroke();g.restore();
+  };
+  P.seg=(x1,y1,x2,y2,col,lw=2,dash)=>{P.clip();g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(P.X(x1),P.Y(y1));g.lineTo(P.X(x2),P.Y(y2));g.stroke();g.setLineDash([]);g.restore();};
+  P.dot=(x,y,col,r=7,hollow)=>{g.beginPath();g.arc(P.X(x),P.Y(y),r,0,7);if(hollow){g.fillStyle=o.bg||C.bg;g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();}else{g.fillStyle=col;g.fill();}};
+  P.txt=(s,x,y,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,P.X(x),P.Y(y));g.textAlign='left';};
+  P.ptxt=(s,px,py,col=C.txt,sz=20,al='left')=>{g.fillStyle=col;g.font=sz+'px Inter,sans-serif';g.textAlign=al;g.fillText(s,px,py);g.textAlign='left';};
+  P.band=(x1,x2,y1,y2,col)=>{g.fillStyle=col;g.fillRect(P.X(x1),P.Y(y2),P.X(x2)-P.X(x1),P.Y(y1)-P.Y(y2));};
+  return P;
+}
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f();};
+const KA=3,KE=Math.log(2)/5,AC=100*KA/(42*(KA-KE));
+const Cf=t=>t<0?0:AC*(Math.exp(-KE*t)-Math.exp(-KA*t));
+const STD=[[0,0.012],[2,0.094],[4,0.206],[6,0.303],[8,0.404],[10,0.505]];
+
+// --- Gancho: estándares
+(function(){
+  const P=Plot($('cv-hook'),{x0:0,x1:11,y0:0,y1:0.6,dx:2,dy:0.1,xl:'c (mg/L)',yl:'A'});
+  P.clear();P.axes();P.fn(c=>0.0499*c+0.0046,C.ok,3);STD.forEach(([c,a])=>P.dot(c,a,C.ind,7));
+  P.seg(0,0.312,6.16,0.312,C.dep,2,[6,6]);P.seg(6.16,0.312,6.16,0,C.dep,2,[6,6]);P.dot(6.16,0.312,C.dep,8);P.txt('muestra',6.4,0.33,C.dep,20);
+})();
+
+// --- IMC
+(function(){
+  const P=Plot($('cv-imc'),{x0:1.4,x1:2.0,y0:40,y1:120,dx:0.1,dy:10,xl:'h (m)',yl:'m (kg)'});
+  const cat=v=>v<18.5?[C.ind,'Bajo peso']:v<25?[C.ok,'Normal']:v<30?[C.dep,'Sobrepeso']:[C.acc,'Obesidad'];
+  const bg=document.createElement('canvas');bg.width=P.W;bg.height=P.H;
+  function base(){P.clear();const g=P.g;
+    for(let px=P.m[0];px<P.W-P.m[1];px+=4)for(let py=P.m[2];py<P.H-P.m[3];py+=4){const h=P.iX(px),m=P.iY(py);g.fillStyle=cat(m/(h*h))[0]+'40';g.fillRect(px,py,4,4);}
+    P.axes();[18.5,25,30].forEach(v=>P.fn(h=>v*h*h,C.soft,1.5,1.4,2.0));}
+  function draw(){
+    const m=+$('im-m').value,h=$('im-h').value/100,v=m/(h*h),[c,n]=cat(v);
+    $('im-mv').textContent=m+' kg';$('im-hv').textContent=h.toFixed(2)+' m';$('im-v').textContent=v.toFixed(1);
+    $('im-c').innerHTML='Categoría: <b style="color:'+c+'">'+n+'</b>';
+    base();P.dot(h,m,C.txt,10);
+  }
+  on(['im-m','im-h'],draw);
+})();
+
+// --- Trayectoria vectorial
+(function(){
+  const P=Plot($('cv-vec'),{x0:0,x1:8,y0:0,y1:12,dx:1,dy:2,xl:'x (µm)',yl:'y (µm)'});
+  P.clear();P.axes();const g=P.g;g.strokeStyle=C.vio;g.lineWidth=3;g.beginPath();
+  for(let i=0;i<=200;i++){const t=i/200*3.4;i?g.lineTo(P.X(2*t),P.Y(t*t)):g.moveTo(P.X(0),P.Y(0));}g.stroke();
+  [[0,0,'t=0'],[2,1,'t=1'],[4,4,'t=2'],[6,9,'t=3']].forEach(([x,y,s])=>{P.dot(x,y,C.dep,7);P.txt(s,x+(x?0.2:0.25),y+(x?-0.6:0.5),C.dep,20);});
+})();
+
+// --- Constante e identidad
+(function(){
+  let P=Plot($('cv-k'),{x0:0,x1:8,y0:0,y1:8,dx:1,dy:2,xl:'t (h)',yl:'mL/min',m:[50,20,14,40]});
+  P.clear();P.axes();P.fn(x=>5,C.ok,4);
+  P=Plot($('cv-id'),{x0:0,x1:42,y0:0,y1:42,dx:5,dy:10,xl:'T real',yl:'lectura',m:[50,20,14,40]});
+  P.clear();P.axes();P.fn(x=>x,C.ind,4);
+})();
+
+// --- Pendiente
+(function(){
+  const P=Plot($('cv-sl'),{x0:-8,x1:8,y0:-8,y1:8,dx:1,dy:1,xl:'x',yl:'y'});
+  function draw(){
+    const m=$('sl-m').value/4,b=+$('sl-b').value,x1=+$('sl-x').value,d=+$('sl-d').value,x2=x1+d,y1=m*x1+b,y2=m*x2+b;
+    $('sl-mv').textContent=fmt(m);$('sl-bv').textContent=b;$('sl-xv').textContent=x1;$('sl-dv').textContent=d;
+    P.clear();P.axes();P.fn(x=>m*x+b,C.ok,4);
+    P.seg(x1,y1,x2,y1,C.ind,4);P.seg(x2,y1,x2,y2,C.dep,4);P.dot(x1,y1,C.txt,7);P.dot(x2,y2,C.txt,7);P.dot(0,b,C.vio,8);
+    P.txt('Δx = '+d,(x1+x2)/2,y1-(m>=0?0.6:-0.4),C.ind,22,'center');P.txt('Δy = '+fmt(m*d),x2+0.2,(y1+y2)/2,C.dep,22);
+    $('sl-out').innerHTML='Δy/Δx = '+fmt(m*d)+' / '+d+' = <b class="dep">'+fmt(m)+'</b><br>y = '+(m===1?'':m===-1?'−':fmt(m))+(m===0?'':'x ')+(b<0?'− '+(-b):'+ '+b);
+  }
+  on(['sl-m','sl-b','sl-x','sl-d'],draw);
+})();
+
+// --- Suero
+(function(){
+  const P=Plot($('cv-iv'),{x0:0,x1:9,y0:0,y1:1100,dx:1,dy:200,xl:'t (h)',yl:'V (mL)'});
+  P.clear();P.axes();P.fn(t=>1000-125*t,C.ok,4,0,8);P.dot(2,750,C.dep,8);P.dot(5,375,C.dep,8);P.dot(8,0,C.acc,9);P.dot(0,1000,C.vio,8);
+  P.txt('(2, 750)',2.2,790,C.dep,20);P.txt('(5, 375)',5.2,415,C.dep,20);P.txt('se acaba: 8 h',6.1,140,C.acc,20);
+})();
+
+// --- Juego: atina la recta
+(function(){
+  const P=Plot($('cv-g'),{x0:-8,x1:8,y0:-8,y1:8,dx:1,dy:1,xl:'x',yl:'y'});let tm=0.5,tb=2,sc=0,won=false;
+  const MS=[-2,-1.5,-1,-0.5,0.5,1,1.5,2,3,-3];
+  function nueva(){tm=MS[Math.floor(Math.random()*MS.length)];tb=Math.floor(Math.random()*9)-4;won=false;$('g-msg').textContent='';draw();}
+  function draw(){
+    const m=$('g-m').value/4,b=+$('g-b').value;$('g-mv').textContent=fmt(m);$('g-bv').textContent=b;
+    P.clear();P.axes();P.seg(-8,tm*-8+tb,8,tm*8+tb,C.soft,3,[10,8]);
+    const pts=[];for(let x=-7;x<=7;x++){const y=tm*x+tb;if(Number.isInteger(y)&&Math.abs(y)<=7)pts.push([x,y]);}
+    pts.slice(0,2).forEach(([x,y])=>P.dot(x,y,C.dep,8));
+    const ok=Math.abs(m-tm)<1e-9&&b===tb;P.fn(x=>m*x+b,ok?C.ok:C.ind,4);
+    if(ok&&!won){won=true;sc++;$('g-sc').textContent=sc;$('g-msg').innerHTML='<b class="ok">¡Acertaste! Pide otra recta.</b>';}
+  }
+  $('g-new').onclick=nueva;on(['g-m','g-b'],draw);
+})();
+
+// --- Dos tazas
+(function(){
+  const P=Plot($('cv-two'),{x0:0,x1:30,y0:0,y1:4,dx:2,dy:0.5,xl:'t (h)',yl:'C (mg/L)'});
+  function draw(){
+    const t2=+$('tw-t').value;$('tw-tv').textContent=t2+' h';
+    const S=t=>Cf(t)+Cf(t-t2);let mx=0,tm=0;for(let t=0;t<=30;t+=0.005){const v=S(t);if(v>mx){mx=v;tm=t;}}
+    P.clear();P.axes();P.fn(Cf,C.acc,3);P.fn(t=>Cf(t-t2),C.ind,3);P.fn(S,C.dep,5);
+    P.dot(tm,mx,C.txt,8);$('tw-max').textContent=mx.toFixed(2)+' mg/L a las '+tm.toFixed(1)+' h';
+  }
+  on(['tw-t'],draw);
+})();
+
+// --- Calibración
+(function(){
+  const P=Plot($('cv-cal'),{x0:0,x1:11,y0:0,y1:0.6,dx:1,dy:0.1,xl:'c (mg/L)',yl:'A'});
+  const n=STD.length,sx=STD.reduce((s,p)=>s+p[0],0),sy=STD.reduce((s,p)=>s+p[1],0),sxx=STD.reduce((s,p)=>s+p[0]*p[0],0),sxy=STD.reduce((s,p)=>s+p[0]*p[1],0);
+  const mF=(n*sxy-sx*sy)/(n*sxx-sx*sx),bF=(sy-mF*sx)/n;
+  $('ca-fit').onclick=()=>{$('ca-m').value=Math.round(mF*1e4);$('ca-b').value=Math.round(bF*1e3);draw();};
+  function draw(){
+    const m=$('ca-m').value/1e4,b=$('ca-b').value/1e3,A=$('ca-a').value/1000;
+    $('ca-mv').textContent=m.toFixed(4);$('ca-bv').textContent=b.toFixed(3);$('ca-av').textContent=A.toFixed(3);
+    P.clear();P.axes();let sse=0;
+    STD.forEach(([c,a])=>{const r=a-(m*c+b);sse+=r*r;P.seg(c,a,c,m*c+b,C.acc,3);});
+    P.fn(c=>m*c+b,C.ok,3);STD.forEach(([c,a])=>P.dot(c,a,C.ind,7));
+    const c=(A-b)/m;P.seg(0,A,c,A,C.dep,2,[6,6]);P.seg(c,A,c,0,C.dep,2,[6,6]);P.dot(c,A,C.dep,8);
+    $('ca-sse').textContent=sse.toFixed(5);$('ca-c').textContent=c.toFixed(2)+' mg/L → '+(c*5).toFixed(1)+' mg/100 mL (×50)';
+  }
+  on(['ca-m','ca-b','ca-a'],draw);
+})();
+</script>
+</body>
+</html>

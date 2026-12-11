@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PC · Semana 12 · Matrices</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;background:#1c1f2b;color:#e9ebf2;border:2px solid #4CC9F0;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.ex{font-size:30px;line-height:1.85;padding-left:40px;margin:0}
+.ex.tall li{margin:16px 0;line-height:1.3}
+.cua{font-size:24px;color:#9aa0b4;border-top:1px solid #2a2e3d;padding-top:10px}
+.cua b{color:#FFD166}
+.steps li{font-size:26px}
+.sm{font-size:24px}
+code{font-family:"JetBrains Mono",monospace;font-size:22px;color:#06D6A0;background:#14161f;padding:2px 8px;border-radius:6px}
+.sheet td,.sheet th{font-family:"JetBrains Mono",monospace;font-size:20px;padding:6px 10px;border:1px solid #2a2e3d}
+.sheet th{background:#14161f;color:#9aa0b4;text-align:center}
+.mat{border-collapse:separate;border-spacing:0;width:auto;font-size:30px;border-left:3px solid #9aa0b4;border-right:3px solid #9aa0b4;border-radius:8px}
+.mat td{border:none;padding:6px 16px;text-align:center;font-variant-numeric:tabular-nums;transition:all .2s}
+.mat td.hr{background:#4CC9F033;color:#4CC9F0}
+.mat td.hc{background:#06D6A033;color:#06D6A0}
+.mat td.hd{background:#FFD16633;color:#FFD166;font-weight:800}
+.mrow{display:flex;align-items:center;gap:22px;font-size:34px}
+.num-in{width:80px;font:inherit;font-size:24px;background:#14161f;color:#e9ebf2;border:2px solid #2a2e3d;border-radius:8px;padding:4px 8px}
+td.c,th.c{text-align:center}
+</style>
+</head>
+<body data-chip="Precálculo · Semana 12">
+<div id="stage">
+
+<!-- tiempo: 10 min · Inicio -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 12 · Unidad 4</div>
+  <h1>Tablas que se <span class="ok">multiplican</span>: matrices</h1>
+  <div class="line"></div>
+  <h3>Definición · Tipos 2×2 y 3×3 · Suma y escalar · Producto de matrices · Sistemas como AX = B</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>4.2.1 Definición de matriz</li><li>4.2.2 Tipos (2×2, 3×3, tabla de referencia)</li><li>4.2.3 Suma, escalar y producto</li><li>Puente: sistema como $AX=B$</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 1 h</span>
+      <ul><li><b>N8</b> Matriz de composición atómica y MMULT en hoja de cálculo (40 min)</li><li>Repaso del parcial (20 min)</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li><b>C11</b> Matrices</li><li>12 problemas</li><li>Entrega: ejercicios + hoja N8 + guía de repaso</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Repaso exprés de la semana 11</h2>
+  <ol class="ex tall" style="font-size:32px">
+    <li>$\langle2,-1,3\rangle\cdot\langle1,4,2\rangle$ <span class="reveal" data-a="2 − 4 + 6 = 4">ver</span></li>
+    <li>Masa molar del agua: $\langle0,2,1\rangle\cdot\langle12.011,1.008,15.999\rangle$ <span class="reveal" data-a="18.015 g/mol">ver</span></li>
+    <li>¿Ortogonales $\langle3,1\rangle$ y $\langle-1,3\rangle$? <span class="reveal" data-a="Sí: −3 + 3 = 0">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">El caso de hoy · el almacén de reactivos</div>
+  <h2>¿Y si necesito la masa molar de 50 compuestos a la vez?</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:28px">
+      <tr><th>Compuesto</th><th class="c">C</th><th class="c">H</th><th class="c">O</th></tr>
+      <tr><td>Glucosa</td><td class="c">6</td><td class="c">12</td><td class="c">6</td></tr>
+      <tr><td>Etanol</td><td class="c">2</td><td class="c">6</td><td class="c">1</td></tr>
+      <tr><td>CO₂</td><td class="c">1</td><td class="c">0</td><td class="c">2</td></tr>
+      <tr><td>Agua</td><td class="c">0</td><td class="c">2</td><td class="c">1</td></tr></table></div>
+    <div class="col"><ul>
+      <li class="frag">Cada fila es un vector de átomos (semana 10).</li>
+      <li class="frag">Cada masa molar es un producto punto con $\langle12.011,1.008,15.999\rangle$ (semana 11).</li>
+      <li class="frag">Juntar las filas en una <span class="ind">matriz</span> permite hacer todos los productos punto en una sola operación.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · 4.2.1 Definición de matriz -->
+<section class="slide">
+  <div class="kicker">4.2.1 Definición de matriz</div>
+  <h2>Una matriz es un arreglo rectangular de números con $m$ filas y $n$ columnas</h2>
+  <div class="row">
+    <div class="col" style="flex:.8;align-items:center;justify-content:center">
+      <p class="big">$$A=\begin{bmatrix}a_{11}&a_{12}&a_{13}\\a_{21}&a_{22}&a_{23}\end{bmatrix}$$</p>
+    </div>
+    <div class="col"><ul>
+      <li class="frag"><b>Orden</b> (tamaño): $m\times n$, primero filas. Esta es $2\times3$.</li>
+      <li class="frag">$a_{ij}$: elemento en la fila $i$, columna $j$.</li>
+      <li class="frag">Se nombran con mayúscula: $A$, $B$, $X$.</li>
+      <li class="frag">Dos matrices son iguales si tienen el mismo orden y los mismos elementos.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: leer una matriz</h2>
+  <div class="row">
+    <div class="col" style="flex:.8;justify-content:center"><p class="big">$$C=\begin{bmatrix}6&12&6\\2&6&1\\1&0&2\\0&2&1\end{bmatrix}$$</p></div>
+    <div class="col"><ul>
+      <li class="frag">Orden: <span class="dep">$4\times3$</span> (4 compuestos, 3 elementos)</li>
+      <li class="frag">$c_{21}=2$: el etanol tiene 2 carbonos</li>
+      <li class="frag">$c_{33}=2$: el CO₂ tiene 2 oxígenos</li>
+      <li class="frag">La columna 2 son los hidrógenos de cada compuesto</li>
+      <li class="frag soft">Un vector es una matriz de una fila ($1\times n$) o de una columna ($n\times1$).</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · orden y elementos</h2>
+  <div class="row">
+    <div class="col" style="flex:.7;justify-content:center"><p class="big">$$B=\begin{bmatrix}4&-1&0&7\\2&5&-3&1\\9&0&6&-2\end{bmatrix}$$</p></div>
+    <div class="col"><ol class="ex">
+      <li>Orden de $B$ <span class="reveal" data-a="3 × 4">ver</span></li>
+      <li>$b_{23}$ <span class="reveal" data-a="−3">ver</span></li>
+      <li>$b_{34}+b_{12}$ <span class="reveal" data-a="−2 + (−1) = −3">ver</span></li>
+      <li>¿Cuántos elementos tiene? <span class="reveal" data-a="12">ver</span></li></ol></div>
+  </div>
+  <p class="cua"><b>En el cuadernillo:</b> C11, problema 1.</p>
+</section>
+
+<!-- tiempo: 15 min · 4.2.2 Tipos de matrices -->
+<section class="slide">
+  <div class="kicker">4.2.2 Tipos de matrices (tabla de referencia)</div>
+  <h2>Los nombres describen la forma o los ceros</h2>
+  <table style="font-size:25px">
+    <tr><th>Tipo</th><th>Qué la caracteriza</th><th>Ejemplo</th></tr>
+    <tr class="frag"><td>Cuadrada</td><td>$m=n$ (2×2, 3×3)</td><td>$\begin{bmatrix}1&2\\3&4\end{bmatrix}$</td></tr>
+    <tr class="frag"><td>Fila / columna</td><td>una fila / una columna</td><td>$\begin{bmatrix}1&2&3\end{bmatrix}$, $\begin{bmatrix}1\\2\end{bmatrix}$</td></tr>
+    <tr class="frag"><td>Cero $O$</td><td>todos sus elementos son 0</td><td>$\begin{bmatrix}0&0\\0&0\end{bmatrix}$</td></tr>
+    <tr class="frag"><td>Diagonal</td><td>cuadrada; ceros fuera de la diagonal</td><td>$\begin{bmatrix}3&0\\0&-1\end{bmatrix}$</td></tr>
+    <tr class="frag"><td>Identidad $I$</td><td>diagonal con unos</td><td>$\begin{bmatrix}1&0\\0&1\end{bmatrix}$</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.2.2 Más tipos</div>
+  <h2>Triangular, simétrica y transpuesta</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Triangular</h3><p style="font-size:26px">$\begin{bmatrix}2&5&1\\0&3&4\\0&0&7\end{bmatrix}$</p><p class="sm">Ceros debajo de la diagonal (superior). Aparece en Gauss-Jordan (semana 17).</p></div>
+    <div class="col card ok"><h3>Transpuesta $A^T$</h3><p style="font-size:26px">$\begin{bmatrix}1&2&0\\-1&3&2\end{bmatrix}^T=\begin{bmatrix}1&-1\\2&3\\0&2\end{bmatrix}$</p><p class="sm">Las filas se vuelven columnas: $(A^T)_{ij}=a_{ji}$.</p></div>
+    <div class="col card dep"><h3>Simétrica</h3><p style="font-size:26px">$\begin{bmatrix}4&1&-2\\1&0&5\\-2&5&3\end{bmatrix}$</p><p class="sm">$A^T=A$: espejo respecto a la diagonal.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · clasifica</h2>
+  <ol class="ex tall">
+    <li>$\begin{bmatrix}5&0&0\\0&5&0\\0&0&5\end{bmatrix}$ <span class="reveal" data-a="cuadrada, diagonal (escalar = 5I), simétrica">ver</span></li>
+    <li>$\begin{bmatrix}1&0\\4&2\end{bmatrix}$ <span class="reveal" data-a="cuadrada, triangular inferior">ver</span></li>
+    <li>Transpuesta de $\begin{bmatrix}2&-1\\0&3\\4&1\end{bmatrix}$ <span class="reveal" data-a="[2 0 4; −1 3 1], de 2 × 3">ver</span></li>
+  </ol>
+  <p class="cua"><b>En el cuadernillo:</b> C11, problema 2.</p>
+</section>
+
+<!-- tiempo: 20 min · 4.2.3 Suma y producto por escalar -->
+<section class="slide">
+  <div class="kicker">4.2.3 Suma de matrices</div>
+  <h2>Se suman elemento con elemento, si tienen el mismo orden</h2>
+  <p class="big" style="text-align:center">$$\begin{bmatrix}2&1\\3&-1\end{bmatrix}+\begin{bmatrix}1&4\\2&0\end{bmatrix}=\begin{bmatrix}3&5\\5&-1\end{bmatrix}$$</p>
+  <ul>
+    <li class="frag">Resta igual: $A-B=\begin{bmatrix}1&-3\\1&-1\end{bmatrix}$</li>
+    <li class="frag acc">Una $2\times3$ y una $3\times2$ <b>no</b> se suman: no hay elementos correspondientes.</li>
+    <li class="frag">Propiedades: conmutativa, asociativa, neutro $O$, inverso $-A$ (como los vectores).</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.2.3 Producto por un escalar</div>
+  <h2>El escalar multiplica cada elemento</h2>
+  <ul>
+    <li class="frag">$3\begin{bmatrix}2&1\\3&-1\end{bmatrix}=\begin{bmatrix}6&3\\9&-3\end{bmatrix}$</li>
+    <li class="frag">Combinación: $A-2B=\begin{bmatrix}2&1\\3&-1\end{bmatrix}-\begin{bmatrix}2&8\\4&0\end{bmatrix}=$ <span class="dep">$\begin{bmatrix}0&-7\\-1&-1\end{bmatrix}$</span></li>
+    <li class="frag">Uso típico: convertir unidades de toda una tabla (×1000 para pasar de g a mg).</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: el inventario de dos laboratorios</h2>
+  <p>Frascos de tres reactivos (NaCl, HCl, NaOH) en dos estantes; laboratorio 1 y laboratorio 2.</p>
+  <div class="mrow" style="justify-content:center">
+    <span>$L_1=\begin{bmatrix}10&5&2\\0&3&8\end{bmatrix}$</span><span>$L_2=\begin{bmatrix}4&0&6\\1&2&2\end{bmatrix}$</span>
+  </div>
+  <ul>
+    <li class="frag">Total: $L_1+L_2=$ <span class="dep">$\begin{bmatrix}14&5&8\\1&5&10\end{bmatrix}$</span></li>
+    <li class="frag">Si cada frasco trae 500 g: $500(L_1+L_2)$ da los gramos por estante y reactivo.</li>
+    <li class="frag">El elemento $(2,3)$: 10 frascos de NaOH en el estante 2 → 5000 g.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · suma y escalar</h2>
+  <p class="sm">$X=\begin{bmatrix}1&-2\\0&3\end{bmatrix}$, $Y=\begin{bmatrix}4&1\\2&5\end{bmatrix}$</p>
+  <ol class="ex tall">
+    <li>$X+Y$ <span class="reveal" data-a="[5 −1; 2 8]">ver</span></li>
+    <li>$2X-Y$ <span class="reveal" data-a="[−2 −5; −2 1]">ver</span></li>
+    <li>Matriz $Z$ tal que $X+Z=O$ <span class="reveal" data-a="Z = −X = [−1 2; 0 −3]">ver</span></li>
+  </ol>
+  <p class="cua"><b>En el cuadernillo:</b> C11, problemas 3 y 4.</p>
+</section>
+
+<!-- tiempo: 35 min · 4.2.3 Producto de matrices -->
+<section class="slide">
+  <div class="kicker">4.2.3 Producto de matrices</div>
+  <h2>Cada elemento del producto es un producto punto: fila por columna</h2>
+  <p class="big" style="text-align:center">$$(AB)_{ij}=\text{fila } i \text{ de } A\ \cdot\ \text{columna } j \text{ de } B$$</p>
+  <ul>
+    <li class="frag">$\begin{bmatrix}2&1\\3&-1\end{bmatrix}\begin{bmatrix}1&4\\2&0\end{bmatrix}$: elemento $(1,1)=2\cdot1+1\cdot2=4$</li>
+    <li class="frag">$(1,2)=2\cdot4+1\cdot0=8$; $(2,1)=3-2=1$; $(2,2)=12+0=12$</li>
+    <li class="frag">$AB=$ <span class="dep">$\begin{bmatrix}4&8\\1&12\end{bmatrix}$</span></li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.2.3 ¿Cuándo se puede multiplicar?</div>
+  <h2>Las columnas de $A$ deben coincidir con las filas de $B$</h2>
+  <p class="big" style="text-align:center">$$\underset{m\times \color{#FFD166}{n}}{A}\ \cdot\ \underset{\color{#FFD166}{n}\times p}{B}\ =\ \underset{m\times p}{AB}$$</p>
+  <ul>
+    <li class="frag">$(2\times3)(3\times2)$ → $2\times2$ ✔</li>
+    <li class="frag">$(3\times2)(3\times2)$ → no se puede ✘</li>
+    <li class="frag">$(4\times3)(3\times1)$ → $4\times1$: composición por masas = las 4 masas molares</li>
+    <li class="frag">$(1\times3)(3\times1)$ → $1\times1$: el producto punto de siempre</li>
+  </ul>
+</section>
+
+<section class="slide" id="s-mm">
+  <h2>Muévelo: multiplica paso a paso</h2>
+  <div class="btns" id="mm-ex"><button class="btn on" data-e="0">2×2 · 2×2</button><button class="btn" data-e="1">2×3 · 3×2</button><button class="btn" data-e="2">composición · masas</button></div>
+  <div class="row">
+    <div class="col card" style="flex:1.7;justify-content:center"><div class="mrow" id="mm-show"></div></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="btns"><button class="btn" id="mm-next">Siguiente</button><button class="btn" id="mm-reset">Reiniciar</button></div>
+      <div id="mm-o" style="font-size:24px;line-height:1.6"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: $(2\times3)(3\times2)$</h2>
+  <div class="mrow" style="justify-content:center">
+    <span>$\begin{bmatrix}1&2&0\\-1&3&2\end{bmatrix}\begin{bmatrix}2&1\\0&-1\\4&3\end{bmatrix}$</span>
+  </div>
+  <ul>
+    <li class="frag">$(1,1)$: $1\cdot2+2\cdot0+0\cdot4=2$; $(1,2)$: $1-2+0=-1$</li>
+    <li class="frag">$(2,1)$: $-2+0+8=6$; $(2,2)$: $-1-3+6=2$</li>
+    <li class="frag">Resultado $2\times2$: <span class="dep">$\begin{bmatrix}2&-1\\6&2\end{bmatrix}$</span></li>
+    <li class="frag soft">Al revés, $(3\times2)(2\times3)$ da una matriz de $3\times3$: otra cosa completamente.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">4.2.3 Cuidado</div>
+  <h2>El producto de matrices no es conmutativo</h2>
+  <div class="row">
+    <div class="col card ind"><h3>$AB$</h3><p style="font-size:30px;text-align:center">$\begin{bmatrix}4&8\\1&12\end{bmatrix}$</p></div>
+    <div class="col card ok"><h3>$BA$</h3><p style="font-size:30px;text-align:center">$\begin{bmatrix}14&-3\\4&2\end{bmatrix}$</p></div>
+  </div>
+  <ul>
+    <li class="frag">En general $AB\neq BA$: el orden importa.</li>
+    <li class="frag">La identidad sí conmuta: $AI=IA=A$ (el «1» de las matrices).</li>
+    <li class="frag">Fila por columna: $\begin{bmatrix}1&2&3\end{bmatrix}\begin{bmatrix}4\\5\\6\end{bmatrix}=[32]$, pero columna por fila da una $3\times3$.</li>
+  </ul>
+</section>
+
+<section class="slide" id="s-tr">
+  <h2>Muévelo: una matriz 2×2 transforma el plano</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.3;align-items:center"><canvas id="cv-tr" width="600" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:10px">
+      <div class="ctrl">$a$ <input id="tr-a" type="range" min="-2" max="2" step="0.25" value="1"><b id="tr-av"></b></div>
+      <div class="ctrl">$b$ <input id="tr-b" type="range" min="-2" max="2" step="0.25" value="0.5"><b id="tr-bv"></b></div>
+      <div class="ctrl">$c$ <input id="tr-c" type="range" min="-2" max="2" step="0.25" value="0"><b id="tr-cv"></b></div>
+      <div class="ctrl">$d$ <input id="tr-d" type="range" min="-2" max="2" step="0.25" value="1"><b id="tr-dv"></b></div>
+      <div class="btns"><button class="btn" data-p="1,0,0,1">identidad</button><button class="btn" data-p="0,-1,1,0">rotación 90°</button><button class="btn" data-p="-1,0,0,1">reflejo</button><button class="btn" data-p="2,0,0,0.5">escala</button></div>
+      <div id="tr-o" style="font-size:24px;line-height:1.5"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: todas las masas molares de un golpe</h2>
+  <div class="mrow" style="justify-content:center;font-size:28px">
+    <span>$\begin{bmatrix}6&12&6\\2&6&1\\1&0&2\\0&2&1\end{bmatrix}\begin{bmatrix}12.011\\1.008\\15.999\end{bmatrix}=\begin{bmatrix}180.156\\46.069\\44.009\\18.015\end{bmatrix}$</span>
+  </div>
+  <ul>
+    <li class="frag">Orden: $(4\times3)(3\times1)=4\times1$</li>
+    <li class="frag">Fila 1 · columna: $72.066+12.096+95.994=180.156$ (glucosa)</li>
+    <li class="frag soft">Con 50 compuestos es la misma operación: es lo que hará MMULT en el taller.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: potencias e identidad</h2>
+  <ul>
+    <li class="frag">$A^2=AA=\begin{bmatrix}2&1\\3&-1\end{bmatrix}\begin{bmatrix}2&1\\3&-1\end{bmatrix}=$ <span class="dep">$\begin{bmatrix}7&1\\3&4\end{bmatrix}$</span></li>
+    <li class="frag">Ojo: $A^2$ <b>no</b> es elevar cada elemento al cuadrado ($\begin{bmatrix}4&1\\9&1\end{bmatrix}$ está mal).</li>
+    <li class="frag">$AI=\begin{bmatrix}2&1\\3&-1\end{bmatrix}\begin{bmatrix}1&0\\0&1\end{bmatrix}=A$: la identidad no cambia nada.</li>
+    <li class="frag">Matriz por vector: $\begin{bmatrix}1&0&2\\3&1&-1\\0&4&1\end{bmatrix}\begin{bmatrix}2\\-1\\3\end{bmatrix}=$ <span class="dep">$\begin{bmatrix}8\\2\\-1\end{bmatrix}$</span></li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: el costo de dos soluciones amortiguadoras</h2>
+  <p class="sm">Gramos de tres reactivos por litro de dos recetas, y precio por gramo (pesos).</p>
+  <div class="mrow" style="justify-content:center;font-size:28px">
+    <span>$R=\begin{bmatrix}5&2&0.5\\3&4&1\end{bmatrix}$</span><span>$\vec p=\begin{bmatrix}0.80\\1.20\\2.50\end{bmatrix}$</span>
+  </div>
+  <ul>
+    <li class="frag">Costo por litro: $R\vec p=$ <span class="dep">$\begin{bmatrix}7.65\\9.70\end{bmatrix}$</span> pesos ($4+2.4+1.25$; $2.4+4.8+2.5$)</li>
+    <li class="frag">Si preparas 20 L de la 1 y 50 L de la 2: $\begin{bmatrix}20&50\end{bmatrix}R=$ <span class="dep">$\begin{bmatrix}250&240&60\end{bmatrix}$</span> g de cada reactivo</li>
+    <li class="frag soft">El orden del producto decide la pregunta que respondes.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · producto</h2>
+  <p class="sm">$X=\begin{bmatrix}1&-2\\0&3\end{bmatrix}$, $Y=\begin{bmatrix}4&1\\2&5\end{bmatrix}$</p>
+  <ol class="ex tall">
+    <li>$XY$ <span class="reveal" data-a="[0 −9; 6 15]">ver</span></li>
+    <li>$YX$ <span class="reveal" data-a="[4 −5; 2 11]: distinto de XY">ver</span></li>
+    <li>Orden de $(3\times4)(4\times2)$ <span class="reveal" data-a="3 × 2">ver</span></li>
+    <li>$\begin{bmatrix}2&0\\0&2\end{bmatrix}X$ <span class="reveal" data-a="2X = [2 −4; 0 6]">ver</span></li>
+  </ol>
+  <p class="cua"><b>En el cuadernillo:</b> C11, problemas 5 a 9.</p>
+</section>
+
+<!-- tiempo: 15 min · Puente: sistema como AX = B -->
+<section class="slide">
+  <div class="kicker">Puente · sistemas de ecuaciones</div>
+  <h2>Un sistema lineal es un solo producto de matrices: $AX=B$</h2>
+  <div class="row">
+    <div class="col card ind" style="flex:.7;justify-content:center"><p style="font-size:30px">$\begin{cases}2x+3y=8\\x-y=-1\end{cases}$</p></div>
+    <div class="col card ok" style="justify-content:center"><p style="font-size:30px">$\underbrace{\begin{bmatrix}2&3\\1&-1\end{bmatrix}}_{A}\underbrace{\begin{bmatrix}x\\y\end{bmatrix}}_{X}=\underbrace{\begin{bmatrix}8\\-1\end{bmatrix}}_{B}$</p></div>
+  </div>
+  <ul>
+    <li class="frag">$A$: coeficientes; $X$: incógnitas; $B$: términos independientes.</li>
+    <li class="frag">Comprueba $x=1$, $y=2$: $\begin{bmatrix}2&3\\1&-1\end{bmatrix}\begin{bmatrix}1\\2\end{bmatrix}=\begin{bmatrix}8\\-1\end{bmatrix}$ ✔</li>
+    <li class="frag soft">Cómo encontrar $X$ (Cramer, Gauss-Jordan) es tema de la semana 17.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Ejemplo resuelto: comprobar que una reacción está balanceada</h2>
+  <p>$\text{C}_6\text{H}_{12}\text{O}_6+6\,\text{O}_2\to6\,\text{CO}_2+6\,\text{H}_2\text{O}$</p>
+  <ul>
+    <li class="frag">Átomos (C, H, O) de los reactivos: $\langle6,12,6\rangle+6\langle0,0,2\rangle=\langle6,12,18\rangle$</li>
+    <li class="frag">Productos con matriz: $\begin{bmatrix}1&0\\0&2\\2&1\end{bmatrix}\begin{bmatrix}6\\6\end{bmatrix}=\begin{bmatrix}6\\12\\18\end{bmatrix}$ (columnas: CO₂ y H₂O)</li>
+    <li class="frag">Iguales: <span class="ok">balanceada</span> ✔. Balancear es encontrar los coeficientes: un sistema $AX=B$.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · matriz por vector</h2>
+  <ol class="ex tall">
+    <li>$\begin{bmatrix}2&-1\\0&3\end{bmatrix}\begin{bmatrix}4\\5\end{bmatrix}$ <span class="reveal" data-a="[3; 15]">ver</span></li>
+    <li>$\begin{bmatrix}1&1&1\\2&0&-1\end{bmatrix}\begin{bmatrix}3\\-2\\4\end{bmatrix}$ <span class="reveal" data-a="[5; 2]">ver</span></li>
+    <li>$\begin{bmatrix}1&1\\0&1\end{bmatrix}^2$ <span class="reveal" data-a="[1 2; 0 1]">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>Tu turno · escribe como $AX=B$</h2>
+  <ol class="ex tall">
+    <li>$\begin{cases}3x-y=5\\x+4y=6\end{cases}$ <span class="reveal" data-a="A = [3 −1; 1 4], X = [x; y], B = [5; 6]">ver</span></li>
+    <li>¿Es $x=2$, $y=1$ solución del sistema anterior? <span class="reveal" data-a="Sí: [3·2 − 1; 2 + 4] = [5; 6]">ver</span></li>
+    <li>$\begin{cases}x+y+z=6\\2x-y=0\\y+3z=11\end{cases}$: escribe $A$ <span class="reveal" data-a="[1 1 1; 2 −1 0; 0 1 3]">ver</span></li>
+  </ol>
+  <p class="cua"><b>En el cuadernillo:</b> C11, problemas 10 a 12.</p>
+</section>
+
+<!-- tiempo: 10 min · Errores y cierre -->
+<section class="slide">
+  <h2>Errores que cuestan puntos</h2>
+  <table style="font-size:26px">
+    <tr><th>Error</th><th>Mal</th><th>Bien</th></tr>
+    <tr class="frag"><td>Multiplicar elemento a elemento</td><td class="acc">$(AB)_{11}=a_{11}b_{11}$</td><td class="ok">fila 1 · columna 1</td></tr>
+    <tr class="frag"><td>Orden invertido</td><td class="acc">«$2\times3$» = 3 filas</td><td class="ok">primero filas</td></tr>
+    <tr class="frag"><td>Suponer conmutatividad</td><td class="acc">$AB=BA$</td><td class="ok">en general no</td></tr>
+    <tr class="frag"><td>Sumar órdenes distintos</td><td class="acc">$(2\times3)+(3\times2)$</td><td class="ok">no está definida</td></tr>
+    <tr class="frag"><td>Identidad de puros unos</td><td class="acc">$\begin{bmatrix}1&1\\1&1\end{bmatrix}$</td><td class="ok">unos solo en la diagonal</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">Quiz de cierre · 5 min</div>
+  <h2>Cuatro preguntas, sin calculadora</h2>
+  <ol class="ex tall">
+    <li>Orden de $\begin{bmatrix}1&2&3\\4&5&6\end{bmatrix}^T$ <span class="reveal" data-a="3 × 2">ver</span></li>
+    <li>$\begin{bmatrix}1&2\\3&4\end{bmatrix}+\begin{bmatrix}0&1\\1&0\end{bmatrix}$ <span class="reveal" data-a="[1 3; 4 4]">ver</span></li>
+    <li>$\begin{bmatrix}1&2\end{bmatrix}\begin{bmatrix}3\\4\end{bmatrix}$ <span class="reveal" data-a="[11]">ver</span></li>
+    <li>¿Se puede $(2\times2)(3\times2)$? <span class="reveal" data-a="No: 2 ≠ 3">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 60 min · Taller N8 + repaso del parcial -->
+<section class="slide">
+  <div class="kicker">Taller N8 · 40 min</div>
+  <h2>Matriz de composición atómica con MMULT</h2>
+  <div class="row">
+    <div class="col">
+      <p><b>Objetivo:</b> calcular en hoja de cálculo las masas molares de 8 compuestos con un solo producto de matrices y comprobar el balance de una reacción.</p>
+      <ul class="sm"><li>Individual o en parejas · Excel o Google Sheets</li>
+        <li><code>MMULT</code> (en Excel en español también se llama <code>MMULT</code>)</li>
+        <li><code>TRANSPONER</code> para voltear una matriz</li></ul>
+    </div>
+    <div class="col card" style="flex:.7"><h3>Material</h3><p style="font-size:24px">Computadora o celular con hoja de cálculo · tabla periódica.</p><p class="dep" style="font-size:24px">Entrega: archivo con la matriz, el vector de masas, el resultado y el reto.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · fórmulas matriciales</div>
+  <h2>MMULT devuelve un bloque de celdas, no una sola</h2>
+  <div class="row">
+    <div class="col"><ul class="sm">
+      <li class="frag">Sintaxis: <code>=MMULT(matriz1; matriz2)</code> (en inglés con coma: <code>=MMULT(B3:D10,G3:G5)</code>)</li>
+      <li class="frag">Excel 365 y Sheets: escribe en la celda superior izquierda y el resultado se «derrama».</li>
+      <li class="frag">Excel antiguo: selecciona el bloque de salida, escribe y termina con <b>Ctrl+Shift+Enter</b>.</li>
+      <li class="frag">Si las dimensiones no coinciden: <code>#¡VALOR!</code></li></ul></div>
+    <div class="col card ok frag" style="flex:.6;justify-content:center"><p style="font-size:24px">Antes de escribir la fórmula, verifica: (columnas de la 1.ª) = (filas de la 2.ª).</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller N8 · la hoja</div>
+  <h2>Distribución de la hoja</h2>
+  <table class="sheet">
+    <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr>
+    <tr><th>2</th><td>compuesto</td><td>C</td><td>H</td><td>O</td><td></td><td>elemento</td><td>g/mol</td><td>masa molar</td></tr>
+    <tr><th>3</th><td>glucosa</td><td>6</td><td>12</td><td>6</td><td></td><td>C</td><td>12.011</td><td>=MMULT(B3:D10;G3:G5)</td></tr>
+    <tr><th>4</th><td>etanol</td><td>2</td><td>6</td><td>1</td><td></td><td>H</td><td>1.008</td><td style="color:#9aa0b4">(se llena sola)</td></tr>
+    <tr><th>5</th><td>CO₂</td><td>1</td><td>0</td><td>2</td><td></td><td>O</td><td>15.999</td><td></td></tr>
+    <tr><th>6–10</th><td colspan="4" style="color:#9aa0b4">agua, ácido acético, acetona, glicerol, metano</td><td></td><td colspan="3"></td></tr>
+  </table>
+  <ol class="steps" style="padding-left:30px;margin:0;display:flex;flex-direction:column;gap:6px">
+    <li><b>(10 min)</b> Captura la matriz de composición 8×3 y el vector de masas 3×1.</li>
+    <li><b>(10 min)</b> MMULT y comparación con la calculadora para 2 compuestos.</li>
+    <li><b>(15 min)</b> Reto de balance · <b>(5 min)</b> sube el archivo.</li>
+  </ol>
+</section>
+
+<section class="slide" id="s-mol">
+  <h2>Simulador: tu propio compuesto como fila de la matriz</h2>
+  <div class="row">
+    <div class="col card" style="flex:1.2;justify-content:center;gap:16px">
+      <div class="mrow" style="font-size:26px">C <input class="num-in" id="mo-c" type="number" min="0" max="30" value="3"> H <input class="num-in" id="mo-h" type="number" min="0" max="60" value="8"> O <input class="num-in" id="mo-o" type="number" min="0" max="30" value="3"> N <input class="num-in" id="mo-n" type="number" min="0" max="10" value="0"></div>
+      <div id="mo-k" style="font-size:28px"></div>
+      <p class="soft" style="font-size:22px">Masas: C 12.011, H 1.008, O 15.999, N 14.007 g/mol.</p>
+    </div>
+    <div class="col card" style="justify-content:center"><div id="mo-o2" style="font-size:26px;line-height:1.7"></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados</div>
+  <h2>La columna H debe mostrar estas masas molares</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:25px">
+      <tr><th>Compuesto</th><th>C, H, O</th><th>g/mol</th></tr>
+      <tr><td>Glucosa</td><td>6, 12, 6</td><td>180.156</td></tr>
+      <tr><td>Etanol</td><td>2, 6, 1</td><td>46.069</td></tr>
+      <tr><td>CO₂</td><td>1, 0, 2</td><td>44.009</td></tr>
+      <tr><td>Agua</td><td>0, 2, 1</td><td>18.015</td></tr></table></div>
+    <div class="col"><table style="font-size:25px">
+      <tr><th>Compuesto</th><th>C, H, O</th><th>g/mol</th></tr>
+      <tr><td>Ácido acético</td><td>2, 4, 2</td><td>60.052</td></tr>
+      <tr><td>Acetona</td><td>3, 6, 1</td><td>58.080</td></tr>
+      <tr><td>Glicerol</td><td>3, 8, 3</td><td>92.094</td></tr>
+      <tr><td>Metano</td><td>1, 4, 0</td><td>16.043</td></tr></table></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Errores comunes y reto</div>
+  <h2>Revisa antes de entregar</h2>
+  <div class="row">
+    <div class="col"><table style="font-size:24px">
+      <tr><th>Síntoma</th><th>Causa</th></tr>
+      <tr><td><code>#¡VALOR!</code></td><td>vector de masas en fila: usa columna 3×1 o <code>TRANSPONER</code></td></tr>
+      <tr><td>Solo sale un número</td><td>Excel antiguo sin Ctrl+Shift+Enter</td></tr>
+      <tr><td>Glucosa ≈ 30</td><td>sumaste masas sin multiplicar por los átomos</td></tr>
+      <tr><td><code>#¡DESBORDAMIENTO!</code></td><td>hay datos donde se derrama el resultado</td></tr></table></div>
+    <div class="col card dep"><h3>Reto: ¿está balanceada?</h3>
+      <p style="font-size:23px">Combustión del etanol: $\text{C}_2\text{H}_6\text{O}+3\,\text{O}_2\to2\,\text{CO}_2+3\,\text{H}_2\text{O}$. Con MMULT calcula los átomos (C, H, O) de cada lado.</p>
+      <p style="font-size:23px"><span class="reveal" data-a="Reactivos ⟨2, 6, 7⟩ = productos ⟨2, 6, 7⟩: balanceada">ver</span></p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Repaso del parcial · 20 min</div>
+  <h2>Guía de repaso: semanas 8 a 12</h2>
+  <div class="row">
+    <div class="col card"><ol class="ex tall" style="font-size:24px">
+      <li>$210^\circ$ a radianes y $\cos210^\circ$ <span class="reveal" data-a="7π/6; −√3/2">ver</span></li>
+      <li>Hipotenusa 10 y ángulo de $25^\circ$: catetos <span class="reveal" data-a="≈ 4.23 y 9.06">ver</span></li>
+      <li>$a=6$, $b=9$, $C=50^\circ$: $c$ <span class="reveal" data-a="≈ 6.90">ver</span></li>
+      <li>Simplifica $(1-\cos^2\theta)\csc\theta$ <span class="reveal" data-a="sen θ">ver</span></li></ol></div>
+    <div class="col card"><ol class="ex tall" start="5" style="font-size:24px">
+      <li>12 N a $0^\circ$ + 16 N a $90^\circ$ <span class="reveal" data-a="20 N a 53.13°">ver</span></li>
+      <li>Ángulo entre $\langle1,2\rangle$ y $\langle3,-1\rangle$ <span class="reveal" data-a="≈ 81.87°">ver</span></li>
+      <li>$\begin{bmatrix}1&2\\0&1\end{bmatrix}\begin{bmatrix}3&0\\1&2\end{bmatrix}$ <span class="reveal" data-a="[5 4; 1 2]">ver</span></li>
+      <li>Transpuesta de $\begin{bmatrix}1&2&3\end{bmatrix}$ <span class="reveal" data-a="columna [1; 2; 3]">ver</span></li></ol></div>
+  </div>
+  <p class="soft">El examen (semana 13) cubre trigonometría (U3) y vectores y matrices (U4).</p>
+</section>
+
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Matriz $m\times n$; $a_{ij}$ fila $i$, columna $j$; tipos: cuadrada, diagonal, identidad, transpuesta.</li>
+    <li class="frag">Suma y escalar: elemento a elemento (mismo orden).</li>
+    <li class="frag">Producto: fila · columna; $(m\times n)(n\times p)=m\times p$; $AB\neq BA$.</li>
+    <li class="frag">Un sistema lineal es $AX=B$.</li>
+    <li class="frag">Composición × masas = masas molares (MMULT).</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> segundo examen parcial (U3–U4), 2 h, con calculadora científica en DEG. Trae la guía resuelta.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const M=el=>{if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}]});};
+const ON_LOAD=[];addEventListener('load',()=>ON_LOAD.forEach(f=>f()));
+const fmt=v=>{const r=Math.round(v*1000)/1000;return (Object.is(r,-0)?0:r).toString().replace('-','−');};
+
+// --- Producto paso a paso
+(function(){
+  const EX=[{A:[[2,1],[3,-1]],B:[[1,4],[2,0]]},{A:[[1,2,0],[-1,3,2]],B:[[2,1],[0,-1],[4,3]]},{A:[[6,12,6],[2,6,1],[1,0,2],[0,2,1]],B:[[12.011],[1.008],[15.999]]}];
+  let e=0,step=0;
+  const tbl=(Mx,id)=>`<table class="mat" id="${id}">`+Mx.map((r,i)=>'<tr>'+r.map((v,j)=>`<td data-i="${i}" data-j="${j}">${v===null?'?':fmt(v)}</td>`).join('')+'</tr>').join('')+'</table>';
+  function draw(){
+    const {A,B}=EX[e],m=A.length,n=B.length,p=B[0].length,tot=m*p;
+    const P=A.map((r,i)=>B[0].map((_,j)=>{const k=i*p+j;return k<step?r.reduce((s,a,t)=>s+a*B[t][j],0):null;}));
+    $('mm-show').innerHTML=tbl(A,'mmA')+'<span>·</span>'+tbl(B,'mmB')+'<span>=</span>'+tbl(P,'mmP');
+    if(step>0&&step<=tot){const k=step-1,i=Math.floor(k/p),j=k%p;
+      $('mmA').querySelectorAll(`td[data-i="${i}"]`).forEach(t=>t.classList.add('hr'));
+      $('mmB').querySelectorAll(`td[data-j="${j}"]`).forEach(t=>t.classList.add('hc'));
+      $('mmP').querySelector(`td[data-i="${i}"][data-j="${j}"]`).classList.add('hd');
+      const terms=A[i].map((a,t)=>`(${fmt(a)})(${fmt(B[t][j])})`).join(' + ');
+      $('mm-o').innerHTML=`<span class="dep">elemento (${i+1},${j+1})</span><br>fila ${i+1} · columna ${j+1}<br>${terms}<br>= <b class="dep">${fmt(P[i][j])}</b><br><span class="soft">paso ${step} de ${tot}</span>`;
+    }else $('mm-o').innerHTML=`Orden: (${m}×${n})(${n}×${p}) = ${m}×${p}<br><span class="soft">${step>=tot?'¡Listo! Producto completo.':'Pulsa «Siguiente».'}</span>`;
+  }
+  $('mm-next').addEventListener('click',()=>{const {A,B}=EX[e];if(step<A.length*B[0].length)step++;draw();});
+  $('mm-reset').addEventListener('click',()=>{step=0;draw();});
+  document.querySelectorAll('#mm-ex .btn').forEach(b=>b.addEventListener('click',()=>{e=+b.dataset.e;step=0;document.querySelectorAll('#mm-ex .btn').forEach(x=>x.classList.toggle('on',x===b));draw();}));
+  draw();
+})();
+
+// --- Transformación lineal
+(function(){
+  const cv=$('cv-tr'),g=cv.getContext('2d'),W=cv.width,H=cv.height,S=70,ox=W/2,oy=H/2;
+  const F=[[0,0],[0,2],[1.2,2],[1.2,1.75],[0.3,1.75],[0.3,1.15],[1,1.15],[1,0.9],[0.3,0.9],[0.3,0]];
+  function draw(){
+    const a=+$('tr-a').value,b=+$('tr-b').value,c=+$('tr-c').value,d=+$('tr-d').value;
+    $('tr-av').textContent=a;$('tr-bv').textContent=b;$('tr-cv').textContent=c;$('tr-dv').textContent=d;
+    const T=([x,y])=>[a*x+b*y,c*x+d*y],P=([x,y])=>[ox+x*S,oy-y*S];
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.strokeStyle=C.line;g.lineWidth=1;
+    for(let k=-4;k<=4;k++){g.beginPath();g.moveTo(ox+k*S,0);g.lineTo(ox+k*S,H);g.stroke();g.beginPath();g.moveTo(0,oy-k*S);g.lineTo(W,oy-k*S);g.stroke();}
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(0,oy);g.lineTo(W,oy);g.moveTo(ox,0);g.lineTo(ox,H);g.stroke();
+    const poly=(pts,fill,stroke)=>{g.beginPath();pts.forEach((q,i)=>{const [x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y);});g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=stroke;g.lineWidth=3;g.stroke();};
+    poly(F,C.soft+'22',C.soft);poly(F.map(T),C.dep+'44',C.dep);
+    const e1=T([1,0]),e2=T([0,1]);
+    [[e1,C.ind],[e2,C.ok]].forEach(([v,col])=>{const [x,y]=P(v);g.strokeStyle=col;g.lineWidth=5;g.beginPath();g.moveTo(ox,oy);g.lineTo(x,y);g.stroke();g.fillStyle=col;g.beginPath();g.arc(x,y,7,0,7);g.fill();});
+    $('tr-o').innerHTML=`$\\begin{bmatrix}${a}&${b}\\\\${c}&${d}\\end{bmatrix}$<br><span class="ind">columna 1 = imagen de (1,0)</span><br><span class="ok">columna 2 = imagen de (0,1)</span><br><span class="soft">la «F» gris se convierte en la amarilla</span>`;M($('tr-o'));
+  }
+  ['tr-a','tr-b','tr-c','tr-d'].forEach(i=>$(i).addEventListener('input',draw));
+  document.querySelectorAll('#s-tr .btn[data-p]').forEach(bt=>bt.addEventListener('click',()=>{const v=bt.dataset.p.split(',');['tr-a','tr-b','tr-c','tr-d'].forEach((i,k)=>$(i).value=v[k]);draw();}));
+  draw();ON_LOAD.push(draw);
+})();
+
+// --- Compuesto propio
+(function(){
+  const m=[12.011,1.008,15.999,14.007];
+  function draw(){
+    const n=['mo-c','mo-h','mo-o','mo-n'].map(i=>Math.max(0,Math.round(+$(i).value||0)));
+    const parts=n.map((x,k)=>x*m[k]),tot=parts.reduce((s,v)=>s+v,0);
+    const lab=['C','H','O','N'],sub=x=>String(x).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[+c]).join('');
+    $('mo-k').innerHTML='Fórmula: <b class="dep">'+(n.map((x,k)=>x?lab[k]+(x>1?sub(x):''):'').join('')||'—')+'</b>';
+    $('mo-o2').innerHTML=`fila $\\begin{bmatrix}${n.join('&')}\\end{bmatrix}$<br>`+n.map((x,k)=>`${x} × ${m[k]} = ${fmt(parts[k])}`).join('<br>')+`<br><b class="dep">masa molar = ${tot.toFixed(3)} g/mol</b>`;M($('mo-o2'));
+  }
+  ['mo-c','mo-h','mo-o','mo-n'].forEach(i=>$(i).addEventListener('input',draw));draw();ON_LOAD.push(draw);
+})();
+</script>
+</body>
+</html>

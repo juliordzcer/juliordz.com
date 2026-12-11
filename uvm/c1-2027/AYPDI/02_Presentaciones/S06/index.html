@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYPDI · Semana 6 · Frecuencia y bordes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:22px;line-height:1.45;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.mat td{text-align:center;padding:6px 14px;font-size:24px}
+</style>
+</head>
+<body data-chip="Análisis y procesamiento de imágenes · Semana 6">
+<div id="stage">
+
+<!-- tiempo: 3 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 6 · Unidad 2</div>
+  <h1>Toda imagen es una suma<br>de <span class="vio">ondas</span></h1>
+  <div class="line"></div>
+  <h3>Frecuencia espacial · 2.7 Filtrado en frecuencia · 2.8 DFT · 2.9 Suavizado en frecuencia · adelanto de 6.1 Bordes</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Senoides 2D y frecuencia espacial</li><li>DFT 2D y espectro</li><li>Filtros pasa bajas y pasa altas</li><li>Gradiente, Sobel y Canny</li><li>Briefing y quiz de P5</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+      <ul><li><b>P5</b> Realce y detección de bordes</li><li>Espectro de imagen y kernels</li><li>High-boost y Sobel</li><li>Canny con ruido</li><li>Pipeline: <code>bordes()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>DFT de 4 puntos</li><li>Respuesta de [1 1 1]/3 y [−1 2 −1]</li><li>Filtros ideal, Butterworth, gauss</li><li>Sobel a mano</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>Imagen = lo que cambia lento + lo que cambia rápido</h2>
+  <div style="display:flex;gap:26px;justify-content:center;align-items:center">
+    <div style="text-align:center"><canvas id="hk-0" width="330" height="330"></canvas><p class="mini soft">original</p></div>
+    <span class="big">=</span>
+    <div style="text-align:center"><canvas id="hk-1" width="330" height="330"></canvas><p class="mini ind">bajas frecuencias</p></div>
+    <span class="big">+</span>
+    <div style="text-align:center"><canvas id="hk-2" width="330" height="330"></canvas><p class="mini vio">altas frecuencias</p></div>
+  </div>
+  <p class="frag">El promedio de S5 se quedó con la parte del centro y tiró la de la derecha. Hoy: <b>por qué</b> y cómo controlarlo.</p>
+</section>
+
+<!-- tiempo: 9 min -->
+<!-- 4 Senoide 2D -->
+<section class="slide">
+  <div class="kicker">Puente · de la DFT 1D (Señales) a 2D</div>
+  <h2>Una senoide 2D tiene frecuencia en $x$ y en $y$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$f(x,y)=\cos\!\left(2\pi\Big(\frac{u\,x}{M}+\frac{v\,y}{N}\Big)\right)$$</p>
+      <ul><li class="frag">$u$: ciclos a lo ancho · $v$: ciclos a lo alto.</li>
+        <li class="frag">La onda avanza en la dirección $(u,v)$; las franjas son perpendiculares.</li>
+        <li class="frag">Más ciclos = franjas más finas = <b>frecuencia alta</b>.</li>
+        <li class="frag">Bordes y textura fina viven en frecuencias altas.</li></ul>
+    </div>
+    <div class="col card"><h3>Frecuencia espacial real</h3>
+      <p class="mini frag">TC de 512 px con <code>PixelSpacing</code> 0.7 mm: 16 ciclos a lo ancho.</p>
+      <p class="mini frag">Periodo: $512/16=32$ px $=22.4$ mm → <span class="dep">0.045 ciclos/mm</span></p>
+      <p class="mini frag">Lo más fino que se puede representar (Nyquist): $\frac{1}{2(0.7)}=$ <span class="dep">0.71 ciclos/mm</span></p></div>
+  </div>
+</section>
+
+<!-- 5 Demo senoide -->
+<section class="slide" id="s-sin">
+  <h2>Muévelo: franjas en la imagen, puntos en el espectro</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="sn-img" width="400" height="400"></canvas><p class="mini soft">imagen</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="sn-sp" width="400" height="400"></canvas><p class="mini soft">magnitud de la DFT (centrada)</p></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$u$ <input id="sn-u" type="range" min="-16" max="16" value="4"><b id="sn-uv"></b></div>
+      <div class="ctrl">$v$ <input id="sn-v" type="range" min="-16" max="16" value="0"><b id="sn-vv"></b></div>
+      <p class="mini">Una senoide = <b>dos puntos</b> simétricos en $(u,v)$ y $(-u,-v)$, más el centro (el promedio).</p>
+      <p class="mini soft frag">¿Hacia dónde apuntan los puntos si giras las franjas 90°?</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 6 DFT 2D -->
+<section class="slide">
+  <div class="kicker">2.8 Transformada discreta de Fourier</div>
+  <h2>La DFT dice cuánto de cada senoide hay en la imagen</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$F(u,v)=\sum_{x=0}^{M-1}\sum_{y=0}^{N-1}f(x,y)\,e^{-j2\pi(ux/M+vy/N)}$$</p>
+      <ul><li class="frag">$|F|$: cuánta energía · $\angle F$: dónde está (fase).</li>
+        <li class="frag">$F(0,0)=\sum f$: la suma (el promedio por $MN$).</li>
+        <li class="frag">Se muestra <b>centrado</b> (<code>fftshift</code>) y en escala $\log(1+|F|)$.</li>
+        <li class="frag">Separable: DFT de filas y luego de columnas; con FFT es rapidísima.</li></ul>
+    </div>
+    <div class="col card"><h3>Cómo leer el espectro</h3>
+      <p class="mini">Centro: bajas frecuencias (forma general).</p><p class="mini">Orillas: altas (bordes, ruido).</p>
+      <p class="mini">Una línea brillante ⟂ a un borde recto de la imagen.</p><p class="mini">Picos aislados: ruido periódico (S9).</p></div>
+  </div>
+</section>
+
+<!-- 7 Ejemplo DFT 4 puntos -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>DFT de 4 puntos a mano: $f=[1,2,3,4]$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">$F(u)=\sum_{x=0}^{3}f(x)\,e^{-j\pi ux/2}$, con $e^{-j\pi/2}=-j$.</p>
+      <ul><li class="frag">$F(0)=1+2+3+4=$ <span class="dep">10</span></li>
+        <li class="frag">$F(1)=1+2(-j)+3(-1)+4(j)=$ <span class="dep">$-2+2j$</span></li>
+        <li class="frag">$F(2)=1-2+3-4=$ <span class="dep">$-2$</span></li>
+        <li class="frag">$F(3)=1+2j-3-4j=$ <span class="dep">$-2-2j$</span></li></ul>
+    </div>
+    <div class="col card"><h3>Observa</h3>
+      <p class="frag mini">$F(3)=\overline{F(1)}$: señal real → espectro simétrico.</p>
+      <p class="frag mini">$F(0)/4=2.5$ es el promedio.</p>
+      <p class="frag mini">$f=[1,1,1,1]$ da $[4,0,0,0]$: imagen plana = solo el centro.</p>
+      <p class="frag mini">Verifícalo: <code>np.fft.fft([1,2,3,4])</code>.</p></div>
+  </div>
+</section>
+
+<!-- 8 Espectro de imagen -->
+<section class="slide" id="s-spec">
+  <h2>El espectro de una imagen médica</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="sp-img" width="380" height="380"></canvas><p class="mini soft">imagen</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="sp-mag" width="380" height="380"></canvas><p class="mini soft">$\log(1+|F|)$ centrado</p></div>
+    <div class="col">
+      <ul class="mini"><li>Casi toda la energía está cerca del centro.</li>
+        <li class="frag">Las elipses de la imagen dejan anillos y rayas en el espectro.</li>
+        <li class="frag">Sin el logaritmo solo verías un punto blanco: $F(0,0)$ es enorme.</li>
+        <li class="frag">En P5: intercambia la fase de dos imágenes; la <b>fase</b> lleva la estructura.</li></ul>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> DFT de 4 puntos de tres señales y lectura de un espectro.</p></div>
+</section>
+
+<!-- tiempo: 9 min -->
+<!-- 9 Filtrado en frecuencia -->
+<section class="slide">
+  <div class="kicker">2.7 Filtrado en el dominio de la frecuencia</div>
+  <h2>Convolucionar en el espacio = multiplicar en frecuencia</h2>
+  <svg viewBox="0 0 1420 200" width="1420" height="200">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="26" text-anchor="middle" fill="#e9ebf2">
+      <rect x="10" y="40" width="200" height="110" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="110" y="105">f(x,y)</text>
+      <line x1="215" y1="95" x2="270" y2="95" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><text x="243" y="80" font-size="18" fill="#9aa0b4">DFT</text>
+      <rect x="275" y="40" width="200" height="110" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="375" y="105">F(u,v)</text>
+      <line x1="480" y1="95" x2="535" y2="95" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><text x="508" y="80" font-size="18" fill="#9aa0b4">×</text>
+      <rect x="540" y="40" width="330" height="110" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="705" y="105">H(u,v)·F(u,v)</text>
+      <line x1="875" y1="95" x2="930" y2="95" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><text x="903" y="80" font-size="18" fill="#9aa0b4">IDFT</text>
+      <rect x="935" y="40" width="200" height="110" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1035" y="105">g(x,y)</text>
+      <text x="1280" y="85" font-size="22" fill="#9aa0b4">H se diseña</text><text x="1280" y="115" font-size="22" fill="#9aa0b4">directo en (u,v)</text>
+    </g>
+  </svg>
+  <ul><li class="frag">Teorema de convolución: $f*w\ \Leftrightarrow\ F\cdot W$.</li>
+    <li class="frag">La respuesta en frecuencia de un kernel $W(u)$ dice qué frecuencias deja pasar.</li>
+    <li class="frag acc">Para evitar que la convolución «dé la vuelta», se rellena con ceros a $2M\times2N$.</li></ul>
+</section>
+
+<!-- 10 Respuesta de kernels -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · respuesta en frecuencia</div>
+  <h2>Por qué el promedio es pasa bajas y el laplaciano pasa altas</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Kernel $[1\ 1\ 1]/3$: $\;H(\omega)=\frac{1+2\cos\omega}{3}$</p>
+      <p class="mini frag">$\omega=0$: <span class="dep">1</span> (pasa el promedio) · $\omega=\pi/2$: <span class="dep">0.333</span> · $\omega=\pi$: <span class="dep">−0.333</span></p>
+      <p class="mini frag">Kernel $[-1\ 2\ -1]$: $\;H(\omega)=2-2\cos\omega$</p>
+      <p class="mini frag">$\omega=0$: <span class="dep">0</span> (borra lo plano) · $\omega=\pi/2$: <span class="dep">2</span> · $\omega=\pi$: <span class="dep">4</span></p>
+      <p class="mini frag ok">Promedio: deja lo lento. Segunda derivada: deja lo rápido.</p>
+    </div>
+    <div class="col card"><canvas id="cv-resp" width="600" height="420"></canvas>
+      <p class="mini"><span class="ind">—</span> [1 1 1]/3 &nbsp; <span class="vio">—</span> [−1 2 −1] (÷4) &nbsp; eje: $\omega$ de 0 a $\pi$</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 11 Suavizado en frecuencia -->
+<section class="slide">
+  <div class="kicker">2.9 Suavizado con filtros en frecuencia</div>
+  <h2>Tres pasa bajas según qué tan brusco es el corte</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Ideal</span><p>$$H=\begin{cases}1&D\le D_0\\0&D>D_0\end{cases}$$</p><p class="soft mini">Corte brusco → <b>anillos</b> (ringing).</p></div>
+    <div class="col card dep"><span class="tag dep">Butterworth</span><p>$$H=\frac{1}{1+(D/D_0)^{2n}}$$</p><p class="soft mini">$n$ controla lo brusco; con $n=2$ casi sin anillos.</p></div>
+    <div class="col card ok"><span class="tag ok">Gaussiano</span><p>$$H=e^{-D^2/2D_0^2}$$</p><p class="soft mini">Sin anillos. Es el kernel gaussiano de S5.</p></div>
+  </div>
+  <p class="frag mini">$D$: distancia al centro del espectro. Pasa altas: $H_{HP}=1-H_{LP}$.</p>
+</section>
+
+<!-- 12 Demo filtrado -->
+<section class="slide" id="s-filt">
+  <h2>Muévelo: corta frecuencias y mira la imagen</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="ff-sp" width="360" height="360"></canvas><p class="mini soft">espectro × filtro</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="ff-out" width="360" height="360"></canvas><p class="mini soft">resultado (IDFT)</p></div>
+    <div class="col card" style="gap:14px;justify-content:center">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-f="ideal">ideal</button><button class="btn" data-f="butter">Butterworth</button><button class="btn on" data-f="gauss">gauss</button></div>
+      <div style="display:flex;gap:8px"><button class="btn on" data-h="lp">pasa bajas</button><button class="btn" data-h="hp">pasa altas</button></div>
+      <div class="ctrl">$D_0$ <input id="ff-d" type="range" min="2" max="60" value="14"><b id="ff-dv"></b></div>
+      <p class="mini">Energía conservada: <b id="ff-e" class="dep"></b></p>
+      <p class="mini soft">Con «ideal» y $D_0$ chico busca los anillos alrededor de los bordes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Ejemplo filtros -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>¿Cuánto deja pasar cada filtro justo en el corte?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Ideal en $D=D_0$: <span class="dep">1</span>; un pelo después: 0.</li>
+        <li class="frag">Butterworth ($n=2$) en $D=D_0$: $\frac{1}{1+1}=$ <span class="dep">0.5</span></li>
+        <li class="frag">Gauss en $D=D_0$: $e^{-1/2}=$ <span class="dep">0.607</span></li>
+        <li class="frag">En $D=2D_0$: Butterworth $\frac{1}{1+2^4}=$ <span class="dep">0.059</span>; gauss $e^{-2}=$ <span class="dep">0.135</span></li></ul>
+    </div>
+    <div class="col card"><h3>Realce (high-boost)</h3>
+      <p>$$g=f+k\,(f-f_{suave})$$</p>
+      <p class="frag mini">Píxel de borde $f=100$, suavizado $80$: $k=1$ → <span class="dep">120</span>; $k=2$ → <span class="dep">140</span>.</p>
+      <p class="frag mini soft">Es sumar el pasa altas: la máscara de enfoque (<i>unsharp mask</i>) de los editores de fotos.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> valores de $H$ de los tres filtros para varios $D$; respuesta de dos kernels.</p></div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 14 Gradiente y Sobel -->
+<section class="slide">
+  <div class="kicker">Adelanto de 6.1 · Detección de bordes</div>
+  <h2>Un borde es donde la intensidad cambia rápido: el gradiente</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$|\nabla f|=\sqrt{G_x^2+G_y^2}\qquad\theta=\arctan\frac{G_y}{G_x}$$</p>
+      <p class="mini">Sobel $G_x$: $\begin{bmatrix}-1&0&1\\-2&0&2\\-1&0&1\end{bmatrix}$ · $G_y$ = su transpuesta.</p>
+      <p class="mini soft">Deriva en una dirección y promedia en la otra: tolera algo de ruido.</p>
+    </div>
+    <div class="col card"><h3>Ejemplo</h3>
+      <table class="mat"><tr><td>10</td><td>10</td><td>10</td></tr><tr><td>10</td><td>10</td><td class="dep">80</td></tr><tr><td>10</td><td class="dep">80</td><td class="dep">80</td></tr></table>
+      <p class="frag mini">$G_x=(10-10)+2(80-10)+(80-10)=$ <span class="dep">210</span></p>
+      <p class="frag mini">$G_y=(10-10)+2(80-10)+(80-10)=$ <span class="dep">210</span></p>
+      <p class="frag mini">$|\nabla f|=$ <span class="dep">297</span>, $\theta=$ <span class="dep">45°</span>: borde diagonal.</p></div>
+  </div>
+</section>
+
+<!-- 15 Canny -->
+<section class="slide">
+  <div class="kicker">Adelanto de 6.1 · Detección de bordes</div>
+  <h2>Canny: cuatro pasos para bordes finos y continuos</h2>
+  <ol style="padding-left:40px;display:flex;flex-direction:column;gap:14px">
+    <li class="frag"><b>Suavizar</b> con gauss de $\sigma$: el gradiente amplifica el ruido (pasa altas).</li>
+    <li class="frag"><b>Gradiente</b>: magnitud y dirección (Sobel).</li>
+    <li class="frag"><b>Supresión de no máximos</b>: deja solo la cresta, borde de 1 píxel.</li>
+    <li class="frag"><b>Histéresis</b>: fuerte &gt; $T_{alto}$ siempre; débil entre $T_{bajo}$ y $T_{alto}$ solo si toca uno fuerte.</li>
+  </ol>
+  <p class="frag mini soft">Regla práctica: $T_{alto}\approx 2$ a $3\times T_{bajo}$. Más $\sigma$: menos ruido, bordes menos precisos.</p>
+</section>
+
+<!-- 16 Demo Canny -->
+<section class="slide" id="s-can">
+  <h2>Muévelo: Canny contra el ruido</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="cn-in" width="360" height="360"></canvas><p class="mini soft">entrada con ruido</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="cn-out" width="360" height="360"></canvas><p class="mini soft">bordes</p></div>
+    <div class="col card" style="gap:12px;justify-content:center">
+      <div class="ctrl">Ruido σ <input id="cn-n" type="range" min="0" max="40" value="15"><b id="cn-nv"></b></div>
+      <div class="ctrl">σ suave <input id="cn-s" type="range" min="0" max="6" value="2"><b id="cn-sv"></b></div>
+      <div class="ctrl">$T_{alto}$ <input id="cn-h" type="range" min="5" max="120" value="40"><b id="cn-hv"></b></div>
+      <div style="display:flex;gap:8px"><button class="btn on" id="cn-c">Canny</button><button class="btn" id="cn-g">solo |∇f| &gt; T</button></div>
+      <p class="mini">Píxeles de borde: <b id="cn-k" class="dep"></b></p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> Sobel a mano en dos vecindades: magnitud y dirección.</p></div>
+</section>
+
+<!-- tiempo: 3 min -->
+<!-- 17 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>DFT de $[2,0,2,0]$. <span class="reveal" data-a="[4, 0, 4, 0]">ver</span></li>
+    <li>$[1\ 1\ 1]/3$ con $N=8$: $H$ en $u=1$ ($\omega=\pi/4$). <span class="reveal" data-a="0.805">ver</span></li>
+    <li>Gauss pasa bajas con $D_0=20$: $H$ en $D=20$. <span class="reveal" data-a="0.607">ver</span></li>
+    <li>Sobel $G_x$ de $\begin{bmatrix}10&10&80\\10&10&80\\10&10&80\end{bmatrix}$. <span class="reveal" data-a="280 (G_y = 0, borde vertical)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<!-- 18 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Centro del espectro = bajas frecuencias; orillas = bordes y ruido.</li>
+    <li class="frag">Convolución en el espacio = producto en frecuencia.</li>
+    <li class="frag">Ideal → anillos; Butterworth y gauss → corte suave.</li>
+    <li class="frag">Canny: suavizar, gradiente, no máximos, histéresis.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P5. <b>Próxima semana:</b> examen 1 (U1–U2). Trae el cuadernillo resuelto.</p></div>
+</section>
+
+<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- P5-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Laboratorio · P5 · 3 h</div>
+  <h2>P5 · Filtrado de realce y detección de bordes</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p>Relacionar cada kernel con su espectro y ajustar Canny para encontrar bordes con y sin ruido.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · <code>camera()</code> para la prueba · radiografía de mano o tórax · retina (FIVES) del Drive.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>np.fft.fft2</code>, <code>fftshift</code>, <code>ifft2</code></li>
+        <li><code>filters.sobel</code>, <code>sobel_h</code>, <code>sobel_v</code>, <code>laplace</code></li>
+        <li><code>filters.unsharp_mask(img, radius, amount)</code></li>
+        <li><code>feature.canny(img, sigma, low_threshold, high_threshold)</code></li></ul></div>
+  </div>
+</section>
+
+<!-- P5-b Concepto: FFT en NumPy -->
+<section class="slide">
+  <div class="kicker">Laboratorio · concepto previo</div>
+  <h2>Tres detalles para ver bien un espectro en NumPy</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">1 · Centrar</span><p class="mini"><code>fft2</code> deja $F(0,0)$ en la esquina. <code>fftshift</code> lo mueve al centro.</p></div>
+    <div class="col card vio"><span class="tag vio">2 · Logaritmo</span><p class="mini">Muestra <code>np.log1p(np.abs(F))</code>; sin él, solo se ve el centro.</p></div>
+    <div class="col card dep"><span class="tag dep">3 · Rellenar</span><p class="mini">Espectro de un kernel 3×3: rellénalo a 256×256 con <code>fft2(w, s=(256, 256))</code>.</p></div>
+  </div>
+  <p class="mini frag">Para filtrar: crea $H$ <b>centrado</b> y multiplica por el espectro centrado; regresa con <code>ifftshift</code> antes de <code>ifft2</code> y toma <code>.real</code>.</p>
+</section>
+
+<!-- P5-c Código base 1 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Espectro, filtro gaussiano y espectro de un kernel</h2>
+<pre class="code">import numpy as np, matplotlib.pyplot as plt
+from skimage import data, img_as_float, filters, feature, util
+
+img = img_as_float(data.camera())
+F = np.fft.fftshift(np.fft.fft2(img))
+plt.imshow(np.log1p(np.abs(F)), cmap='gray'); plt.show()
+
+M, N = img.shape
+u, v = np.meshgrid(np.arange(N) - N//2, np.arange(M) - M//2)
+D = np.hypot(u, v); D0 = 30
+H = np.exp(-D**2 / (2 * D0**2))                      <span class="cm"># pasa bajas gaussiano</span>
+g = np.fft.ifft2(np.fft.ifftshift(H * F)).real       <span class="cm"># 1 - H: pasa altas</span>
+
+w = np.array([[0, -1, 0], [-1, 4, -1], [0, -1, 0]])     <span class="cm"># laplaciano</span>
+W = np.fft.fftshift(np.fft.fft2(w, s=(256, 256)))
+plt.imshow(np.abs(W), cmap='magma'); plt.show()</pre>
+</section>
+
+<!-- P5-d Código base 2 -->
+<section class="slide">
+  <div class="kicker">Laboratorio · código base</div>
+  <h2>Realce, Sobel y Canny con ruido</h2>
+<pre class="code">nit = filters.unsharp_mask(img, radius=2, amount=1.5)   <span class="cm"># high-boost</span>
+mag = filters.sobel(img)                                <span class="cm"># magnitud del gradiente</span>
+gx, gy = filters.sobel_v(img), filters.sobel_h(img)
+ang = np.degrees(np.arctan2(gy, gx))
+
+ruid = util.random_noise(img, mode='gaussian', var=(20/255)**2, rng=0)
+for s in (1, 2, 3):
+    e0 = feature.canny(img,  sigma=s)
+    e1 = feature.canny(ruid, sigma=s)
+    print(s, e0.sum(), e1.sum())                         <span class="cm"># píxeles de borde</span>
+
+<span class="cm"># Opcional: intercambio de fase (gancho de la práctica)</span>
+A, B = np.fft.fft2(img), np.fft.fft2(img_as_float(data.coins())[:512, :512])</pre>
+  <p class="mini soft">Para el intercambio de fase, recorta las dos imágenes al mismo tamaño antes de la FFT.</p>
+</section>
+
+<!-- P5-e Pasos -->
+<section class="slide">
+  <div class="kicker">Laboratorio · pasos</div>
+  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Espectro de 3 imágenes (TC, radiografía, retina) y de una senoide sintética</td><td>20 min</td></tr>
+    <tr><td>2</td><td>Espectro de kernels: caja, gauss, laplaciano, Sobel: ¿pasa bajas o altas?</td><td>25 min</td></tr>
+    <tr><td>3</td><td>Pasa bajas ideal, Butterworth y gauss con 3 valores de $D_0$: busca anillos</td><td>25 min</td></tr>
+    <tr><td>4</td><td>High-boost con <code>amount</code> = 0.5, 1, 2 en la radiografía de mano</td><td>20 min</td></tr>
+    <tr><td>5</td><td>Sobel: magnitud y dirección (<i>quiver</i>) en un recorte</td><td>20 min</td></tr>
+    <tr><td>6</td><td>Canny: σ, umbrales y ruido; tabla de lo que funciona y lo que no</td><td>30 min</td></tr>
+    <tr><td>7</td><td>Conclusiones + <code>bordes(img, sigma)</code> en el Drive</td><td>40 min</td></tr>
+  </table>
+</section>
+
+<!-- P5-f Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Laboratorio · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>Canny en <code>camera()</code> (píxeles de borde)</h3>
+      <table class="mini"><tr><th>σ</th><th>limpia</th><th>ruido σ = 20/255</th></tr>
+        <tr><td>1</td><td>25 934</td><td class="acc">73 101</td></tr><tr><td>2</td><td>7347</td><td class="dep">7634</td></tr><tr><td>3</td><td>5180</td><td class="ok">5229</td></tr></table>
+      <p class="mini soft">Con σ = 1 el ruido triplica los «bordes»; con σ ≥ 2 casi no cambia.</p></div>
+    <div class="col card"><h3>Comprobaciones</h3>
+      <table class="mini"><tr><td>$F(0,0)$ de <code>camera()</code> (float)</td><td class="dep">132 676.45</td></tr><tr><td>= suma de píxeles; promedio</td><td class="dep">0.506</td></tr>
+        <tr><td>Máximo de <code>filters.sobel</code></td><td class="dep">0.645</td></tr><tr><td>Laplaciano en $(0,0)$ del espectro</td><td class="dep">0</td></tr></table></div>
+  </div>
+</section>
+
+<!-- P5-g Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Laboratorio · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Multiplicar $H$ centrado por el espectro sin centrar.</li>
+        <li>Olvidar <code>.real</code> tras <code>ifft2</code>: aparecen números complejos.</li>
+        <li>Mostrar $|F|$ sin logaritmo: imagen negra.</li>
+        <li>Canny sobre <code>uint8</code> con umbrales pensados para float.</li>
+        <li>Confundir <code>sobel_h</code> (bordes horizontales) con $G_x$.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto</span>
+      <p class="mini">Intercambia magnitud y fase entre dos imágenes y explica cuál «manda». Luego encuentra σ y umbrales que den el contorno de los pulmones con ruido.</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Figura imagen–espectro–kernel · tabla de Canny (funciona / no funciona) · <code>bordes(img, sigma)</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=3;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function show(cv,arr,N,auto){let lo=0,hi=255;if(auto){lo=Infinity;hi=-Infinity;for(const v of arr){if(v<lo)lo=v;if(v>hi)hi=v;}}
+  const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const q=Math.max(0,Math.min(255,(arr[i]-lo)/(hi-lo||1)*255));id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}
+  tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);}
+// FFT radix-2
+function fft1(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}}
+  for(let len=2;len<=n;len<<=1){const a=2*Math.PI/len*(inv?1:-1),wr=Math.cos(a),wi=Math.sin(a);
+    for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const ur=re[i+k],ui=im[i+k],vr=re[i+k+len/2]*cr-im[i+k+len/2]*ci,vi=re[i+k+len/2]*ci+im[i+k+len/2]*cr;
+      re[i+k]=ur+vr;im[i+k]=ui+vi;re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t;}}}
+  if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n;}}
+function fft2(re,im,N,inv){const r=new Float64Array(N),i_=new Float64Array(N);
+  for(let y=0;y<N;y++){for(let x=0;x<N;x++){r[x]=re[y*N+x];i_[x]=im[y*N+x];}fft1(r,i_,inv);for(let x=0;x<N;x++){re[y*N+x]=r[x];im[y*N+x]=i_[x];}}
+  for(let x=0;x<N;x++){for(let y=0;y<N;y++){r[y]=re[y*N+x];i_[y]=im[y*N+x];}fft1(r,i_,inv);for(let y=0;y<N;y++){re[y*N+x]=r[y];im[y*N+x]=i_[y];}}}
+const sh=(k,N)=>(k+N/2)%N; // índice centrado
+
+// Fantoma 128
+const N=128,IMG=new Float64Array(N*N);
+const EL=[[1,.69,.92,0,0,0],[-.8,.6624,.874,0,-.0184,0],[-.2,.11,.31,.22,0,-18],[-.2,.16,.41,-.22,0,18],[.1,.21,.25,0,.35,0],[.1,.046,.046,0,.1,0],[.1,.046,.046,0,-.1,0],[.1,.046,.023,-.08,-.605,0],[.1,.023,.023,0,-.606,0],[.1,.023,.046,.06,-.605,0]];
+for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=(c+.5)/N*2-1,y=1-(r+.5)/N*2;let v=0;
+  for(const[A,a,b,x0,y0,ph]of EL){const t=ph*Math.PI/180,dx=x-x0,dy=y-y0,u=dx*Math.cos(t)+dy*Math.sin(t),w=-dx*Math.sin(t)+dy*Math.cos(t);if(u*u/(a*a)+w*w/(b*b)<=1)v+=A;}
+  IMG[r*N+c]=Math.max(0,Math.min(255,20+Math.min(v,.5)*400));}
+const FR=Float64Array.from(IMG),FI=new Float64Array(N*N);fft2(FR,FI,N,false);
+function filtered(H){const R=new Float64Array(N*N),I=new Float64Array(N*N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const h=H(Math.hypot(sh(x,N)-N/2,sh(y,N)-N/2));R[y*N+x]=FR[y*N+x]*h;I[y*N+x]=FI[y*N+x]*h;}
+  const sr=Float64Array.from(R),si=Float64Array.from(I);fft2(sr,si,N,true);return{img:sr,R,I};}
+function specImg(R,I){const o=new Float64Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)o[sh(y,N)*N+sh(x,N)]=Math.log1p(Math.hypot(R[y*N+x],I[y*N+x]));return o;}
+
+// Gancho
+(function(){show($('hk-0'),IMG,N);const lp=filtered(D=>Math.exp(-D*D/(2*12*12))).img;show($('hk-1'),lp,N);show($('hk-2'),IMG.map((v,i)=>v-lp[i]),N,true);})();
+
+// Senoide
+(function(){const M=128;function draw(){const u=+$('sn-u').value,v=+$('sn-v').value;$('sn-uv').textContent=u;$('sn-vv').textContent=v;
+  const a=new Float64Array(M*M);for(let y=0;y<M;y++)for(let x=0;x<M;x++)a[y*M+x]=127.5+127.5*Math.cos(2*Math.PI*(u*x+v*y)/M);show($('sn-img'),a,M);
+  const g=$('sn-sp').getContext('2d');g.fillStyle='#000';g.fillRect(0,0,400,400);g.strokeStyle=C.line;g.beginPath();g.moveTo(200,0);g.lineTo(200,400);g.moveTo(0,200);g.lineTo(400,200);g.stroke();
+  const s=400/48;g.fillStyle=C.txt;g.beginPath();g.arc(200,200,7,0,7);g.fill();g.fillStyle=C.dep;[[u,v],[-u,-v]].forEach(([p,q])=>{g.beginPath();g.arc(200+p*s,200+q*s,9,0,7);g.fill();});
+  g.fillStyle=C.soft;g.font='16px Inter,sans-serif';g.fillText('u →',370,190);g.fillText('v ↓',208,392);}
+  ['sn-u','sn-v'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Espectro de la imagen
+(function(){show($('sp-img'),IMG,N);show($('sp-mag'),specImg(FR,FI),N,true);})();
+
+// Respuesta de kernels
+(function(){const g=$('cv-resp').getContext('2d');g.fillStyle=C.panel;g.fillRect(0,0,600,420);const X=w=>50+w/Math.PI*520,Y=h=>230-h*180;
+  g.strokeStyle=C.line;g.beginPath();g.moveTo(50,Y(0));g.lineTo(580,Y(0));g.moveTo(50,20);g.lineTo(50,400);g.stroke();
+  g.fillStyle=C.soft;g.font='16px Inter,sans-serif';g.fillText('1',30,Y(1)+5);g.fillText('0',30,Y(0)+5);g.fillText('π/2',X(Math.PI/2)-10,410);g.fillText('π',X(Math.PI)-5,410);
+  [[w=>(1+2*Math.cos(w))/3,C.ind],[w=>(2-2*Math.cos(w))/4,C.vio]].forEach(([f,col])=>{g.strokeStyle=col;g.lineWidth=4;g.beginPath();for(let k=0;k<=200;k++){const w=k/200*Math.PI;k?g.lineTo(X(w),Y(f(w))):g.moveTo(X(w),Y(f(w)));}g.stroke();});})();
+
+// Demo filtrado
+(function(){let F='gauss',T='lp';
+  function draw(){const D0=+$('ff-d').value;$('ff-dv').textContent=D0;
+    const lp=D=>F==='ideal'?(D<=D0?1:0):F==='butter'?1/(1+(D/D0)**4):Math.exp(-D*D/(2*D0*D0)),H=T==='lp'?lp:D=>1-lp(D);
+    const r=filtered(H);show($('ff-out'),r.img,N,T==='hp');show($('ff-sp'),specImg(r.R,r.I),N,true);
+    let e0=0,e1=0;for(let i=0;i<N*N;i++){e0+=FR[i]*FR[i]+FI[i]*FI[i];e1+=r.R[i]*r.R[i]+r.I[i]*r.I[i];}$('ff-e').textContent=(100*e1/e0).toFixed(2)+' %';
+    const g=$('ff-sp').getContext('2d');g.strokeStyle=C.dep;g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.arc(180,180,D0*360/N,0,7);g.stroke();g.setLineDash([]);}
+  document.querySelectorAll('#s-filt .btn[data-f]').forEach(b=>b.onclick=()=>{F=b.dataset.f;document.querySelectorAll('#s-filt .btn[data-f]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  document.querySelectorAll('#s-filt .btn[data-h]').forEach(b=>b.onclick=()=>{T=b.dataset.h;document.querySelectorAll('#s-filt .btn[data-h]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('ff-d').addEventListener('input',draw);draw();})();
+
+// Canny
+(function(){const G0=new Float64Array(N*N);for(let i=0;i<N*N;i++)G0[i]=gauss();let mode='c';
+  function blur(a,s){if(!s)return a;const h=Math.ceil(3*s),k=[];let S=0;for(let i=-h;i<=h;i++){const v=Math.exp(-i*i/(2*s*s));k.push(v);S+=v;}
+    const t=new Float64Array(N*N),o=new Float64Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;for(let i=-h;i<=h;i++)v+=k[i+h]*a[y*N+Math.min(N-1,Math.max(0,x+i))];t[y*N+x]=v/S;}
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;for(let i=-h;i<=h;i++)v+=k[i+h]*t[Math.min(N-1,Math.max(0,y+i))*N+x];o[y*N+x]=v/S;}return o;}
+  function draw(){const ns=+$('cn-n').value,s=$('cn-s').value/2,Th=+$('cn-h').value,Tl=Th/2.5;$('cn-nv').textContent=ns;$('cn-sv').textContent=s.toFixed(1);$('cn-hv').textContent=Th;
+    const inp=IMG.map((v,i)=>v+ns*G0[i]);show($('cn-in'),inp,N);const b=blur(inp,s);const mag=new Float64Array(N*N),ang=new Float64Array(N*N);
+    const P=(x,y)=>b[Math.min(N-1,Math.max(0,y))*N+Math.min(N-1,Math.max(0,x))];
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const gx=(P(x+1,y-1)+2*P(x+1,y)+P(x+1,y+1)-P(x-1,y-1)-2*P(x-1,y)-P(x-1,y+1))/8,gy=(P(x-1,y+1)+2*P(x,y+1)+P(x+1,y+1)-P(x-1,y-1)-2*P(x,y-1)-P(x+1,y-1))/8;mag[y*N+x]=Math.hypot(gx,gy)*4;ang[y*N+x]=Math.atan2(gy,gx);}
+    const out=new Float64Array(N*N);let cnt=0;
+    if(mode==='g'){for(let i=0;i<N*N;i++)if(mag[i]>Th){out[i]=255;cnt++;}}
+    else{const nms=new Float64Array(N*N);for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){let a=ang[y*N+x]*180/Math.PI;if(a<0)a+=180;let dx,dy;
+        if(a<22.5||a>=157.5){dx=1;dy=0;}else if(a<67.5){dx=1;dy=1;}else if(a<112.5){dx=0;dy=1;}else{dx=-1;dy=1;}
+        const m=mag[y*N+x];if(m>=mag[(y+dy)*N+x+dx]&&m>=mag[(y-dy)*N+x-dx])nms[y*N+x]=m;}
+      const st=[];for(let i=0;i<N*N;i++)if(nms[i]>Th){out[i]=255;st.push(i);}
+      while(st.length){const i=st.pop(),y=Math.floor(i/N),x=i%N;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const j=(y+dy)*N+x+dx;if(j>=0&&j<N*N&&!out[j]&&nms[j]>Tl){out[j]=255;st.push(j);}}}
+      for(let i=0;i<N*N;i++)if(out[i])cnt++;}
+    show($('cn-out'),out,N);$('cn-k').textContent=cnt;}
+  $('cn-c').onclick=()=>{mode='c';$('cn-c').classList.add('on');$('cn-g').classList.remove('on');draw();};
+  $('cn-g').onclick=()=>{mode='g';$('cn-g').classList.add('on');$('cn-c').classList.remove('on');draw();};
+  ['cn-n','cn-s','cn-h'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+</script>
+</body>
+</html>

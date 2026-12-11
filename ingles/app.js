@@ -200,6 +200,36 @@ async function copy(text, btn) {
   btn.textContent = ok ? '✔ Copiado' : 'No se pudo copiar';
   setTimeout(() => { btn.textContent = old; }, 2000);
 }
+const raterPrompt = (task, ctx, answer) => `You are a strict TOEFL iBT rater (2026 format). Task: ${task}.
+${ctx}
+
+My answer:
+"""${answer}"""
+
+Reply in Spanish (keep every English example in English):
+1. Banda 0-5 según la rúbrica oficial de esta tarea y nivel MCER estimado.
+2. Lo que hice bien (2 puntos).
+3. Errores, uno por línea: ❌ original → ✅ corrección — explicación breve.
+4. Una versión mejorada nivel B2-C1 que conserve mis ideas.
+5. 3 frases útiles para memorizar.
+Termina con la línea: BANDA FINAL: x/5`;
+function claudeBox(sec, id, prompt, onSave) {
+  const go = h('button', {
+    class: 'btn primary', onclick: () => { copy(prompt, go); window.open('https://claude.ai/new?q=' + encodeURIComponent(prompt), '_blank', 'noopener'); }
+  }, '✨ Calificar con Claude');
+  const band = h('input', { type: 'number', min: 0, max: 5, step: 0.5, placeholder: '0-5', style: 'width:5em' });
+  const sv = h('button', {
+    class: 'btn', onclick: () => {
+      const v = Math.min(5, Math.max(0, +band.value));
+      if (band.value === '' || isNaN(v)) return;
+      addResult(sec, id + '·IA', v, 5); save();
+      sv.disabled = true; sv.textContent = `Guardada · ${v}/5`; if (onSave) onSave(v);
+    }
+  }, 'Guardar banda');
+  return h('div', { class: 'card' }, h('h2', {}, 'Calificación con IA'),
+    h('p', { class: 'muted' }, 'Se abre claude.ai con tu respuesta y la rúbrica (también queda copiado). Anota aquí la BANDA FINAL.'),
+    h('div', { class: 'row' }, go), h('label', { class: 'row' }, 'Banda de Claude: ', band, sv));
+}
 
 /* ---------- generic widgets ---------- */
 function seq(items, render, finish) {
@@ -391,16 +421,16 @@ function interviewQ(q, ans) {
           sv.disabled = true; sv.textContent = `Guardado · ${avg}/5`; ans(avg / 5, avg);
         }
       }, 'Guardar autoevaluación');
-      const cp = h('button', {
-        class: 'btn', onclick: () => copy(`Act as a TOEFL iBT speaking rater (2026 format, 0-5 band). Question: ${q.say}\nMy transcribed answer: ${text}\nGive a band score, 3 specific errors with corrections, and a better version at B2 level.`, cp)
-      }, 'Copiar para corregir con IA');
+      const ai = claudeBox('speak-interview', q.id, raterPrompt('Speaking · Take an Interview (45 s answer)',
+        `Interviewer question: ${q.say}\nThe answer is an automatic speech transcription: ignore punctuation/capitalization and possible recognition errors. Measured: ${wpm} words per minute, ${fill} fillers, ${words} words.`, text));
       box.replaceChildren(
         h('p', {}, h('b', {}, 'Pregunta: '), q.say),
         h('p', {}, h('b', {}, 'Transcripción: '), text || '(vacía)'),
         h('p', {}, `Palabras: ${words} · WPM: ${wpm} · Muletillas (um, uh, like, you know): ${fill}`),
         h('div', { class: 'card' }, h('h2', {}, 'Autoevaluación (0-5)'),
           names.map((n, i) => { const v = h('b', {}, '3'); return h('label', { class: 'row' }, `${n}: `, v, h('input', { type: 'range', min: 0, max: 5, step: 1, value: 3, oninput: e => { vals[i] = +e.target.value; v.textContent = vals[i]; } })); }),
-          h('div', { class: 'row' }, sv, cp)),
+          h('div', { class: 'row' }, sv)),
+        text ? ai : '',
         h('details', {}, h('summary', {}, 'Respuesta modelo'), h('p', {}, q.model)));
     };
     if (res.text) show(res.text);
@@ -480,11 +510,11 @@ function writer(o) {
     const upd = () => { const k = boxes.filter(b => b.checked).length; r0.score = k; save(); sc.textContent = `${k}/${boxes.length}`; };
     boxes.forEach(b => b.addEventListener('change', upd));
     upd();
-    const cp = h('button', { class: 'btn', onclick: () => copy(o.prompt(text), cp) }, 'Copiar para corregir con IA');
     out.replaceChildren(
       h('div', { class: 'card' }, h('h2', {}, 'Autoevaluación'), o.checks.map((c, i) => h('label', { class: 'row' }, boxes[i], c.t)), h('p', {}, 'Puntaje: ', sc)),
-      h('details', { open: true, class: 'card' }, h('summary', {}, 'Respuesta modelo'), h('pre', { class: 't' }, o.model)),
-      h('div', { class: 'row' }, cp, h('a', { class: 'btn', href: '#/progress' }, 'Ver progreso')));
+      text ? claudeBox(o.sec, o.id, o.prompt(text)) : '',
+      h('details', { class: 'card' }, h('summary', {}, 'Respuesta modelo'), h('pre', { class: 't' }, o.model)),
+      h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/progress' }, 'Ver progreso')));
   }
   return h('div', {}, ...o.top, h('div', { class: 'row' }, '⏱', tm, wc), ta, h('div', { class: 'row' }, fin), out);
 }
@@ -496,7 +526,7 @@ function writeEmail() {
       top: [h('div', { class: 'card' }, h('p', {}, it.situation), h('p', {}, h('b', {}, 'To: '), it.to), h('ul', {}, tasks.map(x => h('li', {}, x))))],
       checks: [...tasks.map(x => ({ t: 'Cubrí: ' + x })), { t: 'Incluí saludo y cierre apropiados' }, { t: 'Usé un registro cortés y adecuado' }],
       model: it.model,
-      prompt: txt => `Act as a TOEFL iBT writing rater (Write an Email task, 0-5). Prompt: ${it.situation}\nTasks: ${tasks.join('; ')}\nMy email: ${txt}\nScore it, list grammar/vocabulary errors with corrections, and rewrite it at B2-C1 level.`
+      prompt: txt => raterPrompt('Writing · Write an Email (7 min)', `Situation: ${it.situation}\nRecipient: ${it.to}\nTasks: ${tasks.join('; ')}`, txt)
     }));
   });
 }
@@ -509,7 +539,7 @@ function writeDiscussion() {
         ...st.map(([n, x]) => h('div', { class: 'card forum' }, h('b', {}, n), h('p', {}, x)))],
       checks: [{ t: 'Expreso mi opinión con claridad' }, { t: 'Doy una razón y un ejemplo' }, { t: 'Menciono la idea de un compañero' }, { t: 'Escribí 100 palabras o más', auto: (x, n) => n >= 100 }],
       model: it.model,
-      prompt: txt => `Act as a TOEFL iBT writing rater (Academic Discussion task, 0-5). Professor: ${it.professor}\nStudents: ${st.map(([n, x]) => `${n}: ${x}`).join(' | ')}\nMy post: ${txt}\nScore it, list grammar/vocabulary errors with corrections, and rewrite it at B2-C1 level.`
+      prompt: txt => raterPrompt('Writing · Academic Discussion (10 min, 100+ words)', `Professor: ${it.professor}\n${st.map(([n, x]) => `${n}: ${x}`).join('\n')}`, txt)
     }));
   });
 }

@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 10 · Kirchhoff fasorial y resonancia</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--txt);cursor:pointer}
+.sm li,.sm p{font-size:25px}
+td.c,th.c{text-align:center}
+.slide a{word-break:break-all}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos · Semana 10">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura, gancho y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 10 · Unidad 3</div>
+  <h1>Kirchhoff no cambia:<br>ahora suma <span class="ind">flechas</span></h1>
+  <div class="line"></div>
+  <h3>3.3 Leyes de Kirchhoff en el dominio de la frecuencia · Impedancias en serie y paralelo · Resonancia</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>KVL y KCL con fasores</li><li>Serie, paralelo y divisores</li><li>Circuitos mixtos</li><li>Resonancia RLC y factor Q</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>N9</b> Kirchhoff fasorial y resonancia</li><li>Barrido de un RLC serie</li><li>$V_L$ y $V_C$ mayores que la fuente</li><li>KCL en RC paralelo</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Método de casos: Kirchhoff en CA</li><li>Reducción de impedancias</li><li>Resonancia y ancho de banda</li><li>ABI: marco teórico, avance 2/5</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">El monitor de ECG · quitar los 60 Hz</div>
+  <h2>¿Podemos «atrapar» los 60 Hz con una bobina y un capacitor?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><svg id="sv-hook" viewBox="0 0 700 460" width="700" height="460"></svg></div>
+    <div class="col" style="justify-content:center">
+      <p>Un LC tiene una frecuencia donde las reactancias <b>se cancelan</b>: la resonancia.</p>
+      <p class="frag">Para 60 Hz con $C=1$ µF necesitamos $L=$ <b class="dep">7.04 H</b>.</p>
+      <p class="frag">Con $L=10$ mH: $C=$ <b class="dep">704 µF</b>.</p>
+      <p class="frag acc">Ambos son enormes. Por eso los equipos usan filtros activos o digitales.</p>
+      <p class="frag soft">Hoy: cómo se calcula eso, con Kirchhoff y fasores.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Repaso -->
+<section class="slide">
+  <div class="kicker">Repaso de la semana 9</div>
+  <h2>Cada elemento es una impedancia</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:28px">
+        <tr><th>Elemento</th><th>$\mathbf Z$</th><th>Desfase de V respecto a I</th></tr>
+        <tr><td class="ok">R</td><td>$R$</td><td>0°</td></tr>
+        <tr><td class="acc">L</td><td>$j\omega L$</td><td>+90°</td></tr>
+        <tr><td class="ind">C</td><td>$-j/(\omega C)$</td><td>−90°</td></tr>
+      </table>
+    </div>
+    <div class="col card dep" style="justify-content:center">
+      <h3>Calentamiento</h3>
+      <p style="font-size:27px">$X_L$ de 10 mH a 5 kHz: <span class="reveal" data-a="314 Ω">ver</span></p>
+      <p style="font-size:27px">$X_C$ de 100 nF a 5 kHz: <span class="reveal" data-a="318 Ω">ver</span></p>
+      <p style="font-size:27px" class="frag soft">Casi iguales... guarda este dato.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 50 min · 3.3 Kirchhoff, serie, paralelo -->
+<!-- 5 KVL KCL -->
+<section class="slide">
+  <div class="kicker">3.3 Leyes de Kirchhoff en frecuencia</div>
+  <h2>Las mismas leyes, escritas con fasores</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">KVL</span><p class="big">$$\sum_{\text{malla}}\mathbf V_k=0$$</p><p class="soft">La suma de flechas alrededor de una malla cierra.</p></div>
+    <div class="col card ok"><span class="tag ok">KCL</span><p class="big">$$\sum_{\text{nodo}}\mathbf I_k=0$$</p><p class="soft">Las flechas de corriente de un nodo se cancelan.</p></div>
+  </div>
+  <ul class="sm">
+    <li class="frag">Valen porque una suma de senoidales de la misma $\omega$ es otra senoidal de esa $\omega$.</li>
+    <li class="frag acc">No valen con amplitudes ni con valores rms leídos en el multímetro: $|V_1|+|V_2|\neq|V_1+V_2|$.</li>
+  </ul>
+</section>
+
+<!-- 6 Serie y divisor -->
+<section class="slide">
+  <div class="kicker">3.3 Impedancias en serie</div>
+  <h2>En serie las impedancias se suman</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\mathbf Z_{eq}=\mathbf Z_1+\mathbf Z_2+\cdots$$</p>
+      <p class="big">$$\mathbf V_k=\mathbf V_s\,\frac{\mathbf Z_k}{\mathbf Z_{eq}}$$</p>
+      <p class="soft sm">Divisor de voltaje: igual que en CD, con complejos.</p>
+    </div>
+    <div class="col card dep">
+      <h3>Ejemplo: RC a 1 kHz</h3>
+      <p style="font-size:26px">$\mathbf V_s=10\angle0^\circ$, $R=1$ kΩ, $C=100$ nF</p>
+      <p class="frag" style="font-size:26px">$\mathbf Z_C=-j1592\ \Omega$</p>
+      <p class="frag" style="font-size:26px">$\mathbf V_C=10\dfrac{-j1592}{1000-j1592}=$ <b class="dep">8.47∠−32.1° V</b></p>
+      <p class="frag" style="font-size:26px">$\mathbf V_R=$ <b class="dep">5.32∠57.9° V</b></p>
+      <p class="frag ok" style="font-size:24px">KVL: $\mathbf V_R+\mathbf V_C=10\angle0^\circ$ ✓ (aunque 8.47 + 5.32 = 13.8)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Ejemplo RLC serie -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.3</div>
+  <h2>RLC serie a 1 kHz: el capacitor tiene más voltaje que la fuente</h2>
+  <p class="sm">$\mathbf V_s=10\angle0^\circ$ V, $R=100$ Ω, $L=10$ mH, $C=100$ nF, $f=1$ kHz.</p>
+  <div class="row">
+    <div class="col sm">
+      <p class="frag">1. $\mathbf Z=100+j(62.8-1591.5)=$ <b class="dep">1532∠−86.3° Ω</b></p>
+      <p class="frag">2. $\mathbf I=10/\mathbf Z=$ <b class="ind">6.53∠86.3° mA</b></p>
+      <p class="frag">3. $\mathbf V_R=0.65\angle86.3^\circ$, &nbsp;$\mathbf V_L=0.41\angle176.3^\circ$</p>
+      <p class="frag">4. $\mathbf V_C=$ <b class="acc">10.39∠−3.7° V</b> &gt; 10 V</p>
+    </div>
+    <div class="col card ok frag" style="justify-content:center">
+      <h3>¿Contradice a Kirchhoff?</h3>
+      <p style="font-size:25px">No: $\mathbf V_L$ apunta casi al revés que $\mathbf V_C$ y le «resta». La suma de las tres flechas sí da $10\angle0^\circ$.</p>
+      <p style="font-size:24px" class="soft">Lo verás en la demo que sigue.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Demo KVL -->
+<section class="slide" id="s-kvl">
+  <div class="kicker">Demo · KVL con fasores</div>
+  <h2>Muévelo: la cadena de flechas siempre termina en $V_s$</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-kvl" width="1000" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$f$ <input id="kv-f" type="range" min="0" max="300" value="139"><b id="kv-fv"></b></div>
+      <div class="ctrl">$R$ <input id="kv-r" type="range" min="20" max="500" step="10" value="100"><b id="kv-rv"></b></div>
+      <p style="font-size:23px" id="kv-out"></p>
+      <p style="font-size:21px" class="soft">$\mathbf V_s=1\angle0^\circ$ V · L = 10 mH · C = 100 nF. Busca la $f$ donde $V_L$ y $V_C$ se anulan.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Paralelo -->
+<section class="slide">
+  <div class="kicker">3.3 Impedancias en paralelo</div>
+  <h2>En paralelo se suman las admitancias</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\mathbf Y_{eq}=\mathbf Y_1+\mathbf Y_2+\cdots$$</p>
+      <p class="big">$$\mathbf Z_1\parallel\mathbf Z_2=\frac{\mathbf Z_1\mathbf Z_2}{\mathbf Z_1+\mathbf Z_2}$$</p>
+    </div>
+    <div class="col card ind">
+      <h3>Divisor de corriente</h3>
+      <p class="big">$$\mathbf I_1=\mathbf I_T\frac{\mathbf Z_2}{\mathbf Z_1+\mathbf Z_2}$$</p>
+      <p class="frag" style="font-size:25px">10 mA entran a 1 kΩ ∥ 100 mH a 1 kHz ($\mathbf Z_L=j628$ Ω):</p>
+      <p class="frag" style="font-size:25px">$\mathbf I_R=$ <b class="dep">5.32∠57.9° mA</b>, &nbsp;$\mathbf I_L=$ <b class="dep">8.47∠−32.1° mA</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo KCL -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.3 (parte C de N9)</div>
+  <h2>KCL en un RC paralelo</h2>
+  <div class="row">
+    <div class="col" style="flex:.9"><svg id="sv-par" viewBox="0 0 560 420" width="560" height="420"></svg></div>
+    <div class="col sm">
+      <p>$\mathbf V=5\angle0^\circ$ V a 1 kHz sobre 1 kΩ ∥ 100 nF.</p>
+      <p class="frag">$\mathbf I_R=5/1000=$ <b class="ok">5∠0° mA</b></p>
+      <p class="frag">$\mathbf I_C=j\omega C\,\mathbf V=$ <b class="ind">3.14∠90° mA</b></p>
+      <p class="frag">$\mathbf I_T=5+j3.14=$ <b class="dep">5.91∠32.1° mA</b></p>
+      <p class="frag">$\mathbf Z=\mathbf V/\mathbf I_T=$ <b class="dep">846.7∠−32.1° Ω</b></p>
+      <p class="frag acc">Con amplitudes: 5 + 3.14 = 8.14 ≠ 5.91.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo mixto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.3</div>
+  <h2>Un circuito mixto se reduce igual que en CD</h2>
+  <div class="row">
+    <div class="col" style="flex:.9"><svg id="sv-mix" viewBox="0 0 560 420" width="560" height="420"></svg></div>
+    <div class="col sm">
+      <p>$\mathbf Z_{eq}=50+\big[\,j100\parallel(100-j200)\,\big]$</p>
+      <p class="frag">1. Producto: $j100(100-j200)=20000+j10000$</p>
+      <p class="frag">2. Suma: $j100+100-j200=100-j100$</p>
+      <p class="frag">3. Cociente: $\dfrac{20000+j10000}{100-j100}=50+j150$</p>
+      <p class="frag">4. $\mathbf Z_{eq}=100+j150=$ <b class="dep">180.3∠56.3° Ω</b> (inductivo)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11b Corrientes del mixto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.3 (continuación)</div>
+  <h2>Del $\mathbf Z_{eq}$ a cada corriente, como en CD</h2>
+  <p class="sm">Al circuito anterior se le conecta $\mathbf V_s=10\angle0^\circ$ V.</p>
+  <div class="row">
+    <div class="col sm">
+      <p class="frag">1. $\mathbf I=10/(180.3\angle56.3^\circ)=$ <b class="dep">55.5∠−56.3° mA</b></p>
+      <p class="frag">2. En 50 Ω: $\mathbf V=2.77\angle-56.3^\circ$ V</p>
+      <p class="frag">3. En el paralelo: $\mathbf V_p=\mathbf I(50+j150)=$ <b class="dep">8.77∠15.3° V</b></p>
+      <p class="frag">4. $\mathbf I_L=\mathbf V_p/j100=$ <b class="acc">87.7∠−74.7° mA</b></p>
+      <p class="frag">5. $\mathbf I_{RC}=\mathbf V_p/(100-j200)=$ <b class="ind">39.2∠78.7° mA</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.8;justify-content:center">
+      <h3>Comprueba</h3>
+      <p style="font-size:25px">KCL: $\mathbf I_L+\mathbf I_{RC}=55.5\angle-56.3^\circ$ mA ✓</p>
+      <p style="font-size:24px" class="soft">Otra vez: una rama lleva más corriente (87.7 mA) que la fuente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Tu turno 1 -->
+<section class="slide">
+  <h2>Tu turno · Kirchhoff y reducción</h2>
+  <ol style="font-size:29px;line-height:1.8;padding-left:40px">
+    <li>En una malla, $\mathbf V_R=3\angle0^\circ$ y $\mathbf V_L=4\angle90^\circ$. ¿$\mathbf V_s$? <span class="reveal" data-a="5∠53.1° V">ver</span></li>
+    <li>A un nodo entran $\mathbf I_R=2\angle0^\circ$ y $\mathbf I_C=2\angle90^\circ$ A. ¿$\mathbf I_T$? <span class="reveal" data-a="2.83∠45° A">ver</span></li>
+    <li>$\mathbf Z$ de 50 Ω + 20 mH + 1 µF en serie a 2 kHz. <span class="reveal" data-a="50 + j171.7 = 178.9∠73.8° Ω">ver</span></li>
+    <li>$\mathbf Z$ de 200 Ω ∥ 1 µF a 1 kHz. <span class="reveal" data-a="77.5 − j97.4 = 124.5∠−51.5° Ω">ver</span></li>
+  </ol>
+</section>
+
+<!-- 13 Cuadernillo Kirchhoff -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 3.3</div>
+  <h2>Método de casos: Kirchhoff en CA</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Caso: un técnico suma las lecturas del multímetro y «no cuadra» KVL. Explica por qué.</li>
+      <li>Reducción de redes serie–paralelo</li>
+      <li>Divisores de voltaje y de corriente con fasores</li>
+      <li>Diagramas fasoriales de RC, RL y RLC</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Puede un voltaje en un elemento pasivo ser mayor que el de la fuente? ¿Cuándo?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 50 min · resonancia -->
+<!-- 14 Resonancia -->
+<section class="slide">
+  <div class="kicker">3.3 Resonancia (introducción)</div>
+  <h2>En resonancia las reactancias se cancelan</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\mathbf Z=R+j\Big(\omega L-\frac1{\omega C}\Big)$$</p>
+      <p class="frag">$$\omega_0L=\frac1{\omega_0C}\ \Rightarrow\ \omega_0=\frac1{\sqrt{LC}},\quad f_0=\frac1{2\pi\sqrt{LC}}$$</p>
+    </div>
+    <div class="col card ok">
+      <h3>En $f_0$ (RLC serie)</h3>
+      <ul style="font-size:26px">
+        <li class="frag">$\mathbf Z=R$: <b>mínima</b> y real</li>
+        <li class="frag">$|I|=V_s/R$: <b>máxima</b></li>
+        <li class="frag">$\mathbf I$ en fase con $\mathbf V_s$</li>
+        <li class="frag">Abajo de $f_0$: capacitivo; arriba: inductivo</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Demo resonancia -->
+<section class="slide" id="s-res">
+  <div class="kicker">Demo · curva de resonancia</div>
+  <h2>Muévelo: menos resistencia, pico más angosto</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-res" width="1000" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$R$ <input id="rs-r" type="range" min="20" max="500" step="5" value="100"><b id="rs-rv"></b></div>
+      <div class="ctrl">$f$ <input id="rs-f" type="range" min="0" max="400" value="200"><b id="rs-fv"></b></div>
+      <p style="font-size:23px" id="rs-out"></p>
+      <p style="font-size:21px" class="soft">L = 10 mH · C = 100 nF · $V_s=1$ V. La franja amarilla es el ancho de banda.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Q -->
+<section class="slide">
+  <div class="kicker">3.3 Factor de calidad</div>
+  <h2>Q dice qué tan angosto es el pico</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$Q=\frac{\omega_0L}{R}=\frac1R\sqrt{\frac LC}$$</p>
+      <p class="big">$$BW=f_2-f_1=\frac{f_0}{Q}$$</p>
+    </div>
+    <div class="col card dep">
+      <ul style="font-size:26px">
+        <li>$f_1$ y $f_2$: donde $|I|$ cae a $0.707\,I_{max}$ (−3 dB)</li>
+        <li class="frag">En $f_0$: $|V_L|=|V_C|=Q\,|V_s|$</li>
+        <li class="frag">Q alto → selectivo, pero voltajes internos grandes</li>
+        <li class="frag acc">Toda resistencia en serie baja Q: generador, cables, $R_L$</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16b Frecuencias de corte -->
+<section class="slide">
+  <div class="kicker">3.3 Frecuencias de media potencia</div>
+  <h2>El pico no es simétrico en escala lineal</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$f_{1,2}=f_0\left(\sqrt{1+\frac1{4Q^2}}\mp\frac1{2Q}\right)$$</p>
+      <p class="sm frag">Se cumple $f_1f_2=f_0^2$: simétrico en escala <b>logarítmica</b>.</p>
+    </div>
+    <div class="col card dep sm">
+      <h3>Circuito de N9 ($f_0=5.03$ kHz)</h3>
+      <table style="font-size:24px">
+        <tr><th>Caso</th><th>$f_1$</th><th>$f_2$</th></tr>
+        <tr class="frag"><td>Ideal, Q = 3.16</td><td>4.30 kHz</td><td>5.89 kHz</td></tr>
+        <tr class="frag"><td>Banco, Q = 1.81</td><td>3.83 kHz</td><td>6.61 kHz</td></tr>
+      </table>
+      <p class="frag" style="font-size:23px">En ambos: $f_2-f_1=f_0/Q$ ✓</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Ejemplo resonancia N9 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · el circuito de N9</div>
+  <h2>10 mH, 100 nF y 100 Ω: ¿qué medirás?</h2>
+  <div class="row">
+    <div class="col sm">
+      <p class="frag">1. $f_0=\dfrac{1}{2\pi\sqrt{0.01\cdot10^{-7}}}=$ <b class="dep">5.03 kHz</b></p>
+      <p class="frag">2. $\sqrt{L/C}=316\ \Omega$ → $Q=316/100=$ <b class="dep">3.16</b></p>
+      <p class="frag">3. $BW=5033/3.16=$ <b class="dep">1.59 kHz</b></p>
+      <p class="frag">4. Con 1 V: $|V_L|=|V_C|=$ <b class="acc">3.16 V</b></p>
+    </div>
+    <div class="col card acc frag">
+      <h3>En el banco no es ideal</h3>
+      <p style="font-size:25px">Se suman 50 Ω del generador y ≈ 25 Ω del inductor:</p>
+      <p style="font-size:25px">$R_{tot}=175\ \Omega$ → $Q=$ <b class="dep">1.81</b>, &nbsp;$BW=$ <b class="dep">2.79 kHz</b></p>
+      <p style="font-size:23px" class="soft">$f_0$ no cambia: solo depende de L y C.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Resonancia paralelo -->
+<section class="slide">
+  <div class="kicker">3.3 Resonancia en paralelo</div>
+  <h2>En paralelo, el LC ideal se vuelve un circuito abierto</h2>
+  <div class="row">
+    <div class="col sm">
+      <ul>
+        <li>$\mathbf Y=\dfrac1R+j\Big(\omega C-\dfrac1{\omega L}\Big)$: misma $\omega_0=1/\sqrt{LC}$</li>
+        <li class="frag">En $f_0$ las corrientes de L y C se cancelan: $\mathbf Z=R$ <b>máxima</b></li>
+        <li class="frag">Serie: deja pasar $f_0$ · Paralelo: bloquea $f_0$</li>
+        <li class="frag">Uso: filtro «trampa» (notch) para una frecuencia</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="justify-content:center">
+      <h3>Ejemplo</h3>
+      <p style="font-size:26px">$j400\parallel(-j400)\parallel300\ \Omega$</p>
+      <p style="font-size:26px">$\mathbf Y=\dfrac1{300}+\dfrac1{j400}+\dfrac1{-j400}=\dfrac1{300}$</p>
+      <p style="font-size:26px">$\mathbf Z=$ <b class="dep">300∠0° Ω</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · resonancia</h2>
+  <ol style="font-size:29px;line-height:1.8;padding-left:40px">
+    <li>$f_0$ de $L=1$ mH y $C=1$ µF. <span class="reveal" data-a="5.03 kHz">ver</span></li>
+    <li>Con $R=10$ Ω en serie: $Q$ y $BW$. <span class="reveal" data-a="Q = 3.16; BW = 1.59 kHz">ver</span></li>
+    <li>Si $V_s=2$ V, ¿cuánto vale $|V_C|$ en $f_0$? <span class="reveal" data-a="Q·Vs = 6.32 V">ver</span></li>
+    <li>¿Qué C resuena a 60 Hz con 10 mH? <span class="reveal" data-a="704 µF: impráctico">ver</span></li>
+  </ol>
+</section>
+
+<!-- 19b Tu turno 3 -->
+<section class="slide">
+  <h2>Tu turno · integrador</h2>
+  <ol style="font-size:28px;line-height:1.8;padding-left:40px">
+    <li>$\mathbf Z$ de 50 mH ∥ 1 µF a 1 kHz. ¿Inductivo o capacitivo? <span class="reveal" data-a="−j323 Ω: capacitivo (f > f₀ = 712 Hz)">ver</span></li>
+    <li>En un RLC serie medido: $V_R=1$ V, $V_L=3$ V, $V_C=3$ V. ¿$V_s$? ¿Qué frecuencia es? <span class="reveal" data-a="1 V; está en resonancia">ver</span></li>
+    <li>Un RLC serie tiene $f_1=900$ Hz y $f_2=1100$ Hz. ¿$Q$ aproximado? <span class="reveal" data-a="f₀ ≈ √(900·1100) = 995 Hz; Q ≈ 995/200 = 5">ver</span></li>
+    <li>Si duplicas C en un RLC serie, ¿qué pasa con $f_0$? <span class="reveal" data-a="Baja a f₀/√2 (−29 %)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 20 Cuadernillo resonancia -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · resonancia</div>
+  <h2>Resonancia, Q y ancho de banda</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>$f_0$, Q y BW de RLC serie</li>
+      <li>Efecto de la resistencia del generador y del inductor</li>
+      <li>Resonancia en paralelo</li>
+      <li>Diseño: L y C para una $f_0$ dada</li></ul></div>
+    <div class="col card"><h3>ABI · marco teórico 2/5</h3>
+      <p style="font-size:26px">Describe qué filtros usa un electrocardiógrafo comercial contra los 60 Hz y en qué etapa están.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · cierre -->
+<!-- 21 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">KVL y KCL valen con <b>fasores</b>, no con amplitudes ni lecturas rms.</li>
+    <li class="frag">Serie: se suman Z · Paralelo: se suman Y · Divisores iguales que en CD.</li>
+    <li class="frag">Resonancia: $f_0=1/(2\pi\sqrt{LC})$, Z real, corriente máxima en serie.</li>
+    <li class="frag">$Q=\sqrt{L/C}/R$; $BW=f_0/Q$; en serie $|V_L|=|V_C|=Q|V_s|$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> análisis nodal y de mallas con fasores. Trae calculadora que maneje complejos o Colab.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para el taller) -->
+<!-- L1 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N9</div>
+  <h2>N9 · Kirchhoff fasorial y resonancia RLC serie</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Encontrar la resonancia de un RLC serie, comprobar <b>KVL con fasores</b> (en $f_0$, $V_L$ y $V_C$ superan a la fuente y se cancelan) y comprobar <b>KCL</b> en un RC paralelo.</p>
+      <p class="soft" style="font-size:22px">Material: 10 mH, 100 nF de película, 3 × 100 Ω, 1 kΩ, cables y caimanes.</p></div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:20</td><td>Montaje; $R_L$ con el óhmetro</td></tr>
+        <tr><td>0:20–0:55</td><td>A · Barrido 1–10 kHz: $V_R$ y fase</td></tr>
+        <tr><td>0:55–1:15</td><td>B · KVL en $f_0$: $V_R$, $V_L$, $V_C$</td></tr>
+        <tr><td>1:15–1:40</td><td>C · KCL en RC paralelo</td></tr>
+        <tr><td>1:40–2:00</td><td>Comparación y firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Concepto: medir elemento sin tierra -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · medir con tierra común</div>
+  <h2>Para medir un elemento, ponlo junto a tierra</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><svg id="sv-n9" viewBox="0 0 740 520" width="740" height="520"></svg></div>
+    <div class="col sm">
+      <ul>
+        <li>En serie la corriente es la misma: puedes <b>cambiar el orden</b> de R, L y C.</li>
+        <li class="frag">Orden L–C–R: CH2 en R da $V_R$ → corriente y fase.</li>
+        <li class="frag">Orden R–L–C: CH2 da $V_C$. Orden R–C–L: CH2 da $V_L$.</li>
+        <li class="frag">Alternativa: función MATH CH1 − CH2 (más ruidosa).</li>
+        <li class="frag acc">Nunca pongas la tierra de la punta entre L y C.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Lissajous -->
+<section class="slide" id="s-lis">
+  <div class="kicker">Concepto para la práctica · modo XY</div>
+  <h2>Muévelo: en resonancia la elipse se vuelve recta</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><canvas id="cv-lis" width="680" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$f$ <input id="ls-f" type="range" min="2000" max="10000" step="50" value="3000"><b id="ls-fv"></b></div>
+      <p style="font-size:24px" id="ls-out"></p>
+      <ul style="font-size:23px">
+        <li>X = CH1 ($V_A$), Y = CH2 ($V_R$)</li>
+        <li>Fase 0° → línea recta: esa es $f_0$</li>
+        <li>Más rápido que medir Δt cerca de 0°</li>
+      </ul>
+      <p style="font-size:21px" class="soft">Incluye 50 Ω del generador y 25 Ω del inductor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Pasos -->
+<section class="slide">
+  <div class="kicker">Pasos · 0:10–1:15</div>
+  <h2>Barrido, resonancia y KVL</h2>
+  <ol style="padding-left:34px;display:flex;flex-direction:column;gap:12px" class="sm">
+    <li>Arma L–C–R con R = 100 Ω a tierra. Generador 2 Vpp senoidal; CH1 en A, CH2 en R.</li>
+    <li>Barrido: 1, 2, 3, 4, 5, 6, 8 y 10 kHz. Anota $V_{A,pp}$, $V_{R,pp}$ y la fase de $V_R$ respecto a $V_A$.</li>
+    <li>Ajusta $f$ hasta fase 0° (o recta en XY): esa es tu $f_0$ medida.</li>
+    <li>En $f_0$, sin mover el generador: reordena para medir $V_C$ y luego $V_L$ con su fase.</li>
+    <li>Dibuja a escala $\mathbf V_R+\mathbf V_L+\mathbf V_C$ y compáralo con $\mathbf V_A$.</li>
+    <li>Calcula $|I|=V_R/100$ y $Q_{medido}=f_0/BW$ con los puntos de −3 dB.</li>
+  </ol>
+</section>
+
+<!-- L5 Tabla esperada -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados (Python, 2 Vpp en vacío, 50 Ω + $R_L$ = 25 Ω)</div>
+  <h2>El pico de corriente está en 5.03 kHz</h2>
+  <table style="font-size:23px">
+    <tr><th>$f$</th><th class="c">$V_A$ (Vpp)</th><th class="c">$V_R$ (Vpp)</th><th class="c">$\lvert I\rvert$ (mA pico)</th><th class="c">$V_L$ (Vpp)</th><th class="c">$V_C$ (Vpp)</th><th class="c">fase $V_R$ vs $V_A$</th></tr>
+    <tr><td>1 kHz</td><td class="c">1.99</td><td class="c">0.13</td><td class="c">0.65</td><td class="c">0.09</td><td class="c">2.07</td><td class="c">+85°</td></tr>
+    <tr><td>3 kHz</td><td class="c">1.90</td><td class="c">0.52</td><td class="c">2.60</td><td class="c">0.99</td><td class="c">2.76</td><td class="c">+70°</td></tr>
+    <tr><td>4 kHz</td><td class="c">1.69</td><td class="c">0.88</td><td class="c">4.38</td><td class="c">2.21</td><td class="c">3.49</td><td class="c">+50°</td></tr>
+    <tr class="dep"><td>5.03 kHz</td><td class="c">1.43</td><td class="c">1.14</td><td class="c">5.71</td><td class="c">3.63</td><td class="c">3.61</td><td class="c">0°</td></tr>
+    <tr><td>6 kHz</td><td class="c">1.61</td><td class="c">0.96</td><td class="c">4.82</td><td class="c">3.64</td><td class="c">2.56</td><td class="c">−42°</td></tr>
+    <tr><td>8 kHz</td><td class="c">1.87</td><td class="c">0.57</td><td class="c">2.85</td><td class="c">2.87</td><td class="c">1.14</td><td class="c">−68°</td></tr>
+    <tr><td>10 kHz</td><td class="c">1.94</td><td class="c">0.40</td><td class="c">2.00</td><td class="c">2.51</td><td class="c">0.64</td><td class="c">−75°</td></tr>
+  </table>
+  <p class="sm frag">Puntos de −3 dB ≈ 3.83 y 6.61 kHz → BW ≈ 2.79 kHz, Q ≈ 1.8. $V_A$ baja en $f_0$ porque el generador «ve» solo 175 Ω.</p>
+</section>
+
+<!-- L6 KVL en f0 -->
+<section class="slide">
+  <div class="kicker">Parte B · KVL en $f_0$</div>
+  <h2>$V_L$ y $V_C$ son 2.5 veces $V_A$ y casi se anulan</h2>
+  <div class="row">
+    <div class="col card dep">
+      <h3>Esperado en 5.03 kHz (respecto a $V_A$)</h3>
+      <table style="font-size:25px">
+        <tr><td>$V_A$</td><td>1.43 Vpp ∠ 0°</td></tr>
+        <tr><td>$V_R$</td><td>1.14 Vpp ∠ 0°</td></tr>
+        <tr><td>$V_L$ (con $R_L$)</td><td>3.63 Vpp ∠ +85°</td></tr>
+        <tr><td>$V_C$</td><td>3.61 Vpp ∠ −90°</td></tr>
+        <tr><td>$V_L+V_C$</td><td class="ok">0.29 Vpp ∠ 0° (es $I R_L$)</td></tr>
+      </table>
+    </div>
+    <div class="col sm">
+      <ul>
+        <li class="frag">KVL: $1.14+0.29=1.43$ Vpp ✓</li>
+        <li class="frag">$V_L$ no está a 90° exactos: su $R_L$ aporta una parte en fase.</li>
+        <li class="frag">Con amplitudes: 1.14 + 3.63 + 3.61 = 8.4 Vpp ≫ 1.43. Por eso KVL es con fasores.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Parte C -->
+<section class="slide">
+  <div class="kicker">Parte C · KCL en RC paralelo · 1:15–1:40</div>
+  <h2>Cada rama con su propio resistor de sensado</h2>
+  <div class="row">
+    <div class="col" style="flex:1.15"><svg id="sv-kcl" viewBox="0 0 760 520" width="760" height="520"></svg></div>
+    <div class="col">
+      <p class="sm">Generador 4 Vpp, 1 kHz. CH1 en G. Fases respecto a $V_G$:</p>
+      <table style="font-size:23px">
+        <tr><th>Corriente</th><th>Cómo</th><th>Esperado</th></tr>
+        <tr><td>$I_T$</td><td>MATH CH1 − CH2(A), ÷100</td><td>1.98 mA ∠ 30°</td></tr>
+        <tr><td>$I_R$</td><td>CH2 en $B_1$, ÷100</td><td>1.59 mA ∠ −3°</td></tr>
+        <tr><td>$I_C$</td><td>CH2 en $B_2$, ÷100</td><td>1.09 mA ∠ 83°</td></tr>
+      </table>
+      <p class="sm frag">Mides 0.40, 0.32 y 0.22 Vpp en los 100 Ω. Suma fasorial ✓; suma de amplitudes 2.68 ≠ 1.98.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L8 Errores, simulación, reto, entrega -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, simulación, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores y seguridad</h3><ul style="font-size:22px">
+      <li>Tierra de la punta entre L y C: cortocircuitas parte del circuito</li>
+      <li>Cambiar la amplitud del generador entre mediciones</li>
+      <li>Esperar Q = 3.16: el banco da ≈ 1.8</li>
+      <li>Capacitor cerámico de baja calidad: usa película</li></ul></div>
+    <div class="col card ind"><h3>Simulación previa</h3><ul style="font-size:22px">
+      <li>Tinkercad: RLC serie con osciloscopio de 2 canales</li>
+      <li>Laboratorio virtual: <a href="https://juliordz.com/lab/ayddce/009.html">juliordz.com/lab/ayddce/009.html</a></li>
+      <li>Barrido y curva de |I| contra f con y sin los 50 Ω</li></ul></div>
+    <div class="col card dep"><h3>Reto y entregable</h3><ul style="font-size:22px">
+      <li>Reto: con tu $f_0$ medida y C = 100 nF, calcula la L real del inductor (no hay medidor LCR)</li>
+      <li>Entrega: tabla, curva de resonancia, diagrama fasorial a escala y KCL</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const D2R=Math.PI/180;
+const Z=(re,im=0)=>({re,im});
+const add=(a,b)=>Z(a.re+b.re,a.im+b.im),sub=(a,b)=>Z(a.re-b.re,a.im-b.im);
+const mul=(a,b)=>Z(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const div=(a,b)=>{const d=b.re*b.re+b.im*b.im;return Z((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d);};
+const mag=a=>Math.hypot(a.re,a.im),ang=a=>Math.atan2(a.im,a.re)/D2R;
+const pol=(m,d)=>Z(m*Math.cos(d*D2R),m*Math.sin(d*D2R));
+const inv=a=>div(Z(1),a),par=(a,b)=>inv(add(inv(a),inv(b)));
+function eng(x,u='',d=3){if(!isFinite(x))return '∞ '+u;if(x===0)return '0 '+u;const P=[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n']];
+  for(const [v,p] of P)if(Math.abs(x)>=v*0.9995)return (+(x/v).toPrecision(d))+' '+p+u;return (+(x/1e-9).toPrecision(d))+' n'+u;}
+function fp(z,u='',d=3){return eng(mag(z),u,d)+' ∠ '+ang(z).toFixed(1)+'°';}
+function arrow(g,x0,y0,x1,y1,col,w=4){const a=Math.atan2(y1-y0,x1-x0),h=Math.min(18,Math.hypot(x1-x0,y1-y0)*.5);
+  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-Math.cos(a)*h*.6,y1-Math.sin(a)*h*.6);g.stroke();
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-h*Math.cos(a-.4),y1-h*Math.sin(a-.4));g.lineTo(x1-h*Math.cos(a+.4),y1-h*Math.sin(a+.4));g.closePath();g.fill();}
+function clr(g,cv){g.fillStyle=C.bg;g.fillRect(0,0,cv.width,cv.height);g.font='20px Inter,sans-serif';}
+// --- esquemáticos SVG
+const SCH=(function(){
+  const st='stroke="#9aa0b4" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  const bodies={
+    R:c=>`<polyline points="-40,0 -33,-14 -20,14 -7,-14 7,14 20,-14 33,14 40,0" stroke="${c}" stroke-width="4" fill="none" stroke-linejoin="round"/>`,
+    C:c=>`<line x1="-40" y1="0" x2="-9" y2="0" ${st}/><line x1="9" y1="0" x2="40" y2="0" ${st}/><line x1="-9" y1="-24" x2="-9" y2="24" stroke="${c}" stroke-width="5"/><line x1="9" y1="-24" x2="9" y2="24" stroke="${c}" stroke-width="5"/>`,
+    L:c=>`<path d="M-40 0 a10 11 0 0 1 20 0 a10 11 0 0 1 20 0 a10 11 0 0 1 20 0 a10 11 0 0 1 20 0" stroke="${c}" stroke-width="4" fill="none"/>`,
+    Z:c=>`<rect x="-40" y="-20" width="80" height="40" rx="6" fill="#1c1f2b" stroke="${c}" stroke-width="4"/>`,
+    AC:(c,a)=>`<line x1="-40" y1="0" x2="-34" y2="0" ${st}/><line x1="34" y1="0" x2="40" y2="0" ${st}/><circle r="34" fill="#1c1f2b" stroke="${c}" stroke-width="4"/><path d="M-18 0 q9 -22 18 0 t18 0" stroke="${c}" stroke-width="4" fill="none" transform="rotate(${-a})"/>`,
+    DC:c=>`<line x1="-40" y1="0" x2="-7" y2="0" ${st}/><line x1="7" y1="0" x2="40" y2="0" ${st}/><line x1="-7" y1="-30" x2="-7" y2="30" stroke="${c}" stroke-width="5"/><line x1="7" y1="-16" x2="7" y2="16" stroke="${c}" stroke-width="5"/>`,
+    IS:c=>`<line x1="-40" y1="0" x2="-34" y2="0" ${st}/><line x1="34" y1="0" x2="40" y2="0" ${st}/><circle r="34" fill="#1c1f2b" stroke="${c}" stroke-width="4"/><path d="M-18 0 H14 M4 -10 L16 0 L4 10" stroke="${c}" stroke-width="4" fill="none"/>`
+  };
+  function el(t,x1,y1,x2,y2,col,lab,side=1,fs=24){
+    const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1)*180/Math.PI,mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<1;
+    let s=`<g transform="translate(${mx},${my}) rotate(${a})"><line x1="${-L/2}" y1="0" x2="-40" y2="0" ${st}/><line x1="40" y1="0" x2="${L/2}" y2="0" ${st}/>${bodies[t](col,a)}</g>`;
+    if(lab){const lines=lab.split('|');lines.forEach((l,k)=>{
+      if(vert)s+=`<text x="${mx+side*48}" y="${my+8+(k-(lines.length-1)/2)*28}" fill="${col}" font-size="${fs}" text-anchor="${side>0?'start':'end'}">${l}</text>`;
+      else s+=`<text x="${mx}" y="${my-side*(t==='AC'||t==='IS'?48:34)+(side>0?-(lines.length-1-k)*28:k*28+20)}" fill="${col}" font-size="${fs}" text-anchor="middle">${l}</text>`;});}
+    return s;}
+  const w=(...p)=>`<polyline points="${p.map(q=>q.join(',')).join(' ')}" ${st}/>`;
+  const gnd=(x,y)=>`<g stroke="#9aa0b4" stroke-width="4"><line x1="${x}" y1="${y}" x2="${x}" y2="${y+14}"/><line x1="${x-20}" y1="${y+14}" x2="${x+20}" y2="${y+14}"/><line x1="${x-12}" y1="${y+22}" x2="${x+12}" y2="${y+22}"/><line x1="${x-5}" y1="${y+30}" x2="${x+5}" y2="${y+30}"/></g>`;
+  const dot=(x,y,lab,col='#FFD166',dx=12,dy=-14,fs=24)=>`<circle cx="${x}" cy="${y}" r="7" fill="${col}"/>`+(lab?`<text x="${x+dx}" y="${y+dy}" fill="${col}" font-size="${fs}">${lab}</text>`:'');
+  const txt=(x,y,t,col='#e9ebf2',fs=24,an='middle')=>`<text x="${x}" y="${y}" fill="${col}" font-size="${fs}" text-anchor="${an}">${t}</text>`;
+  return {el,w,gnd,dot,txt};
+})();
+function sch(id,f,dx=0){const s=$(id);if(!s)return;s.innerHTML=`<g transform="translate(${dx},0)">`+f(SCH)+'</g>';
+  try{const c=s.cloneNode(true);c.removeAttribute('id');c.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';document.body.appendChild(c);const b=c.getBBox();c.remove();
+    const v=s.viewBox.baseVal,x0=Math.min(v.x,b.x-8),y0=Math.min(v.y,b.y-8),x1=Math.max(v.x+v.width,b.x+b.width+8),y1=Math.max(v.y+v.height,b.y+b.height+8);
+    s.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`);}catch(e){}}
+
+
+// --- Esquemáticos
+sch('sv-hook',S=>S.el('AC',90,330,90,110,C.acc,'ECG +|60 Hz',-1)+S.w([90,110],[90,60],[200,60])+S.el('R',200,60,380,60,C.soft,'electrodos')+S.w([380,60],[460,60])+
+  S.dot(460,60,'al amplificador',C.dep,12,-16)+S.w([460,60],[460,120])+S.el('L',460,120,460,250,C.acc,'L',1)+S.el('C',460,250,460,380,C.ind,'C',1)+S.w([460,380],[460,410],[90,410],[90,330])+S.gnd(280,410)+
+  S.txt(560,240,'trampa LC',C.ok,24)+S.txt(560,270,'Z ≈ 0 en 60 Hz',C.ok,22),60);
+sch('sv-par',S=>S.el('AC',70,330,70,130,C.dep,'5∠0° V',-1)+S.w([70,130],[70,70],[380,70])+S.dot(200,70,'',C.dep)+S.el('R',200,70,200,370,C.ok,'1 kΩ',1)+S.el('C',380,70,380,370,C.ind,'100 nF',1)+S.w([70,330],[70,370],[380,370])+
+  S.txt(150,110,'I_T →',C.dep,24)+S.txt(250,140,'I_R ↓',C.ok,24)+S.txt(440,140,'I_C ↓',C.ind,24),60);
+sch('sv-mix',S=>S.el('AC',70,330,70,130,C.dep,'V_s',-1)+S.w([70,130],[70,70],[110,70])+S.el('R',110,70,250,70,C.ok,'50 Ω')+S.w([250,70],[400,70])+S.dot(250,70,'',C.dep)+
+  S.el('L',250,70,250,370,C.acc,'j100',-1)+S.el('R',400,70,400,220,C.ok,'100',1)+S.el('C',400,220,400,370,C.ind,'−j200',1)+S.w([70,330],[70,370],[400,370]),60);
+sch('sv-n9',S=>S.el('AC',90,380,90,150,C.dep,'gen.|2 Vpp',-1)+S.w([90,150],[90,70],[140,70])+S.el('R',140,70,280,70,C.soft,'50 Ω',-1)+
+  S.w([280,70],[420,70])+S.dot(420,70,'A · CH1',C.ind,12,-14)+S.el('L',420,70,420,180,C.acc,'10 mH',1)+S.el('C',420,180,420,290,C.ind,'100 nF',1)+S.dot(420,290,'CH2',C.ok,14,-8)+
+  S.el('R',420,290,420,420,C.ok,'R = 100 Ω',1)+S.w([420,420],[420,450],[90,450],[90,380])+S.gnd(420,450)+S.txt(170,505,'orden L–C–R: CH2 mide V_R',C.soft,22,'start'),40);
+sch('sv-kcl',S=>S.el('AC',70,380,70,150,C.dep,'gen.|4 Vpp',-1)+S.w([70,150],[70,70],[110,70])+S.el('R',110,70,230,70,C.soft,'50 Ω',-1)+S.dot(230,70,'G · CH1',C.ind,-50,-22)+
+  S.el('R',230,70,370,70,C.dep,'Rs0 100 Ω',-1)+S.dot(370,70,'A',C.dep,10,-14)+S.w([370,70],[560,70])+
+  S.el('R',370,70,370,240,C.ok,'1 kΩ',-1)+S.dot(370,240,'B1',C.ok,-48,8)+S.el('R',370,240,370,400,C.ok,'Rs1 100',1)+
+  S.el('C',560,70,560,240,C.vio,'100 nF',1)+S.dot(560,240,'B2',C.vio,14,-10)+S.el('R',560,240,560,400,C.vio,'Rs2 100',1)+
+  S.w([70,380],[70,440],[560,440],[560,400])+S.w([370,400],[370,440])+S.gnd(460,440),60);
+
+// --- KVL fasorial RLC serie
+(function(){
+  const cv=$('cv-kvl'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function draw(){
+    const f=1000*10**(1.3*$('kv-f').value/300),R=+$('kv-r').value,w=2*Math.PI*f;
+    $('kv-fv').textContent=eng(f,'Hz');$('kv-rv').textContent=R+' Ω';
+    const zl=Z(0,w*0.01),zc=Z(0,-1/(w*1e-7)),zt=add(Z(R),add(zl,zc)),I=div(Z(1),zt);
+    const vr=mul(I,Z(R)),vl=mul(I,zl),vc=mul(I,zc);
+    const pts=[Z(0),vr,add(vr,vl),add(add(vr,vl),vc)];
+    let xs=pts.map(p=>p.re).concat([0,1]),ys=pts.map(p=>p.im).concat([0]);
+    const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+    const sc=Math.min((W-140)/(xmax-xmin||1),(H-120)/(ymax-ymin||1),600);
+    const ox=70-xmin*sc+((W-140)-(xmax-xmin)*sc)/2,oy=60+ymax*sc+((H-120)-(ymax-ymin)*sc)/2;
+    const P=z=>[ox+z.re*sc,oy-z.im*sc];
+    clr(g,cv);g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.moveTo(0,oy);g.lineTo(W,oy);g.moveTo(ox,0);g.lineTo(ox,H);g.stroke();
+    const seg=(a,b,col,lab,o=0)=>{let [x0,y0]=P(a),[x1,y1]=P(b);const d=Math.hypot(x1-x0,y1-y0)||1,nx=-(y1-y0)/d*o,ny=(x1-x0)/d*o;x0+=nx;x1+=nx;y0+=ny;y1+=ny;if(Math.hypot(x1-x0,y1-y0)>4)arrow(g,x0,y0,x1,y1,col,5);g.fillStyle=col;g.font='24px Inter,sans-serif';g.fillText(lab,(x0+x1)/2+10,(y0+y1)/2-10);};
+    seg(pts[0],pts[1],C.ok,'V_R');seg(pts[1],pts[2],C.acc,'V_L');seg(pts[2],pts[3],C.ind,'V_C',14);
+    const [sx,sy]=P(pts[3]);g.setLineDash([]);arrow(g,ox,oy,sx,sy,C.dep,3);g.fillStyle=C.dep;g.fillText('V_s = 1∠0°',sx-60,sy+34);
+    g.fillStyle=C.soft;g.font='20px Inter,sans-serif';g.fillText('escala automática · 1 V = '+Math.round(sc)+' px',20,H-16);
+    $('kv-out').innerHTML=`<span class="ok">|V<sub>R</sub>| = ${mag(vr).toFixed(2)} V</span><br><span class="acc">|V<sub>L</sub>| = ${mag(vl).toFixed(2)} V</span><br><span class="ind">|V<sub>C</sub>| = ${mag(vc).toFixed(2)} V</span><br>I = ${fp(I,'A')}`;
+  }
+  ['kv-f','kv-r'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Curva de resonancia
+(function(){
+  const cv=$('cv-res'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:80,r:30,t:30,b:60},L=0.01,Cc=1e-7,f0=1/(2*Math.PI*Math.sqrt(L*Cc));
+  const fx=f=>m.l+(Math.log10(f)-3)/(Math.log10(25000)-3)*(W-m.l-m.r);
+  const Iof=(f,R)=>{const w=2*Math.PI*f;return 1/Math.hypot(R,w*L-1/(w*Cc));};
+  function draw(){
+    const R=+$('rs-r').value,f=1000*25**($('rs-f').value/400);$('rs-rv').textContent=R+' Ω';$('rs-fv').textContent=eng(f,'Hz');
+    const Imax=1/R,Q=Math.sqrt(L/Cc)/R,BW=f0/Q,y=i=>H-m.b-i/Imax*(H-m.t-m.b)*0.9;
+    const a=1/(2*Q),f1=f0*(Math.sqrt(1+a*a)-a),f2=f0*(Math.sqrt(1+a*a)+a);
+    clr(g,cv);g.fillStyle=C.dep+'22';g.fillRect(fx(f1),m.t,fx(Math.min(f2,25000))-fx(f1),H-m.t-m.b);
+    g.strokeStyle=C.line;g.lineWidth=1;g.fillStyle=C.soft;
+    [1000,2000,5000,10000,20000].forEach(v=>{const X=fx(v);g.beginPath();g.moveTo(X,m.t);g.lineTo(X,H-m.b);g.stroke();g.fillText(eng(v,'Hz',2),X-28,H-m.b+28);});
+    [0,.25,.5,.75,1].forEach(k=>{const Y=y(k*Imax);g.beginPath();g.moveTo(m.l,Y);g.lineTo(W-m.r,Y);g.stroke();g.fillText(eng(k*Imax,'A',2),4,Y+6);});
+    g.strokeStyle=C.soft;g.setLineDash([6,6]);g.beginPath();g.moveTo(m.l,y(Imax*0.7071));g.lineTo(W-m.r,y(Imax*0.7071));g.stroke();g.setLineDash([]);g.fillText('0.707 Imax',W-m.r-120,y(Imax*0.7071)-8);
+    g.strokeStyle=C.ind;g.lineWidth=4;g.beginPath();for(let p=0;p<=500;p++){const ff=1000*25**(p/500);const Y=y(Iof(ff,R));p?g.lineTo(fx(ff),Y):g.moveTo(fx(ff),Y);}g.stroke();
+    g.strokeStyle=C.ok;g.lineWidth=2;g.beginPath();g.moveTo(fx(f0),m.t);g.lineTo(fx(f0),H-m.b);g.stroke();g.fillStyle=C.ok;g.fillText('f0',fx(f0)+6,m.t+20);
+    const i=Iof(f,R);g.fillStyle=C.dep;g.beginPath();g.arc(fx(f),y(i),9,0,7);g.fill();
+    const w=2*Math.PI*f,ph=-Math.atan2(w*L-1/(w*Cc),R)/D2R;
+    $('rs-out').innerHTML=`f<sub>0</sub> = ${eng(f0,'Hz')} · Q = ${Q.toFixed(2)}<br>BW = ${eng(BW,'Hz')}<br>|I| = ${eng(i,'A')} ∠ ${ph.toFixed(0)}°<br>|V<sub>C</sub>| en f<sub>0</sub> = ${Q.toFixed(2)} V`;
+  }
+  ['rs-r','rs-f'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Lissajous XY
+(function(){
+  const cv=$('cv-lis'),g=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2,cy=H/2;
+  function draw(){
+    const f=+$('ls-f').value,w=2*Math.PI*f;$('ls-fv').textContent=eng(f,'Hz');
+    const zt=add(Z(125),Z(0,w*0.01-1/(w*1e-7))),k=div(Z(100),zt),ph=ang(k),r=mag(k);
+    clr(g,cv);g.strokeStyle=C.line;g.lineWidth=1;for(let i=0;i<=10;i++){const X=40+(W-80)*i/10,Y=40+(H-80)*i/10;g.beginPath();g.moveTo(X,40);g.lineTo(X,H-40);g.moveTo(40,Y);g.lineTo(W-40,Y);g.stroke();}
+    g.strokeStyle=C.ok;g.lineWidth=4;g.beginPath();
+    for(let p=0;p<=360;p++){const t=p*D2R,X=cx+(W-100)/2*Math.cos(t),Y=cy-(H-100)/2*r/0.8*Math.cos(t+ph*D2R);p?g.lineTo(X,Y):g.moveTo(X,Y);}g.stroke();
+    g.fillStyle=C.soft;g.fillText('X: V_A',W-110,cy-10);g.fillText('Y: V_R',cx+10,56);
+    $('ls-out').innerHTML=`Fase V<sub>R</sub> vs V<sub>A</sub>: <b class="dep">${ph.toFixed(1)}°</b><br>V<sub>R</sub>/V<sub>A</sub> = ${r.toFixed(2)}`;
+  }
+  $('ls-f').addEventListener('input',draw);draw();
+})();
+</script>
+</body>
+</html>

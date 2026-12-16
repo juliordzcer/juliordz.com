@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 12 · Teoremas en CA</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--txt);cursor:pointer}
+.btn.on{border-color:var(--ind);color:var(--ind)}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:21px;color:var(--txt);background:#11131b;border-radius:10px;padding:12px 16px;white-space:pre;line-height:1.4}
+.sm li,.sm p{font-size:25px}
+td.c,th.c{text-align:center}
+.slide a{word-break:break-all}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos · Semana 12">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura, gancho y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 12 · Unidad 3</div>
+  <h1>Separa, resuelve<br>y <span class="ind">suma</span></h1>
+  <div class="line"></div>
+  <h3>3.4.3 Superposición con fuentes de distinta frecuencia · 3.4.4 Thévenin y Norton en CA · Máxima transferencia de potencia</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Superposición CD + CA</li><li>Fuentes de distinta frecuencia</li><li>Thévenin y Norton con fasores</li><li>Máxima transferencia: carga conjugada</li><li>Mapa del examen 2</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>N11</b> Superposición y Thévenin en CA</li><li>Fuente de 5 V + generador</li><li>Acoplamiento CD/CA del osciloscopio</li><li>$\mathbf Z_{th}$ con dos cargas</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Gamificación: teoremas en CD y CA</li><li>Documento de estudio del parcial</li><li>ABI: marco teórico, avance 4/5</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">El monitor de ECG · tres señales en un cable</div>
+  <h2>En el electrodo llegan CD, ECG y 60 Hz al mismo tiempo</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2"><canvas id="cv-hook" width="760" height="460"></canvas></div>
+    <div class="col sm" style="justify-content:center">
+      <p><span class="vio">CD</span>: el electrodo genera hasta ±300 mV de desnivel.</p>
+      <p><span class="ok">ECG</span>: ≈ 1 mV, de 0.5 a 40 Hz.</p>
+      <p><span class="acc">60 Hz</span>: interferencia de la red.</p>
+      <p class="frag">Cada fuente tiene <b>su propia frecuencia</b>: se resuelve una por una y se suma en el tiempo.</p>
+      <p class="frag soft">Y el electrodo es una fuente con impedancia: un <b>Thévenin</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Repaso -->
+<section class="slide">
+  <div class="kicker">Repaso de la semana 5</div>
+  <h2>Thévenin en CD: una fuente y una resistencia</h2>
+  <div class="row">
+    <div class="col card ind sm"><ul>
+      <li>$V_{th}$: voltaje en circuito abierto</li>
+      <li>$R_{th}$: resistencia vista con las fuentes apagadas</li>
+      <li>Norton: $I_N=V_{th}/R_{th}$ en paralelo con $R_{th}$</li>
+      <li>Máxima potencia: $R_L=R_{th}$, $P=V_{th}^2/4R_{th}$</li></ul></div>
+    <div class="col card dep sm" style="justify-content:center">
+      <p>Hoy cambian tres cosas:</p>
+      <p class="frag">1. $R_{th}\to\mathbf Z_{th}$ (complejo)</p>
+      <p class="frag">2. Fuentes de distinta $\omega$ no se mezclan</p>
+      <p class="frag">3. La carga óptima es el <b>conjugado</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · 3.4.3 superposición -->
+<!-- 5 Superposición -->
+<section class="slide">
+  <div class="kicker">3.4.3 Teorema de superposición</div>
+  <h2>Una fuente a la vez; las demás apagadas</h2>
+  <div class="row">
+    <div class="col sm"><ul>
+      <li>Vale porque el circuito es <b>lineal</b>.</li>
+      <li class="frag">Fuente de voltaje apagada → <b>corto</b>; de corriente → <b>abierto</b>.</li>
+      <li class="frag">CD: C abierto, L en corto ($\omega=0$).</li>
+      <li class="frag">Cada fuente de CA con <b>su</b> $\omega$: sus propias impedancias.</li>
+    </ul></div>
+    <div class="col card acc frag" style="justify-content:center">
+      <h3>Regla de oro</h3>
+      <p>Fasores de distinta frecuencia <b>no se suman</b>. Se convierte cada respuesta a $v(t)$ y se suma en el tiempo.</p>
+      <p class="big" style="text-align:center">$$v=v_{CD}+v_{\omega_1}(t)+v_{\omega_2}(t)$$</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Ejemplo CD+CA -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4.3</div>
+  <h2>Una fuente de CD y una de CA sobre el mismo RL</h2>
+  <div class="row">
+    <div class="col" style="flex:.9"><svg id="sv-sup" viewBox="0 0 560 420" width="560" height="420"></svg></div>
+    <div class="col sm">
+      <p>$6$ V de CD en serie con $10\cos(1000t)$ V; $R=4$ Ω, $L=3$ mH.</p>
+      <p class="frag"><span class="vio">Solo CD</span>: L en corto → $I=6/4=$ <b class="vio">1.5 A</b></p>
+      <p class="frag"><span class="ok">Solo CA</span>: $\mathbf Z=4+j3=5\angle36.9^\circ$</p>
+      <p class="frag">$\mathbf I=10/5\angle36.9^\circ=$ <b class="ok">2∠−36.9° A</b></p>
+      <p class="frag">Suma en el tiempo: <b class="dep">$i(t)=1.5+2\cos(1000t-36.9^\circ)$ A</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Ejemplo dos frecuencias -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4.3</div>
+  <h2>Con una segunda frecuencia, cambia la impedancia</h2>
+  <p class="sm">Al mismo circuito se agrega $4\cos(2000t)$ V en serie.</p>
+  <div class="row">
+    <div class="col sm">
+      <p class="frag">A 2000 rad/s: $\mathbf Z=4+j(2000)(0.003)=4+j6$ Ω</p>
+      <p class="frag">$\mathbf I=4/7.21\angle56.3^\circ=$ <b class="ok">0.555∠−56.3° A</b></p>
+      <p class="frag">$$i(t)=1.5+2\cos(1000t-36.9^\circ)+0.555\cos(2000t-56.3^\circ)$$</p>
+    </div>
+    <div class="col card acc frag" style="flex:.8;justify-content:center">
+      <h3>Error típico</h3>
+      <p style="font-size:25px">«$2\angle-36.9^\circ+0.555\angle-56.3^\circ$»: no tiene sentido, giran a distinta velocidad.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7b Misma frecuencia -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4.3</div>
+  <h2>Con la misma frecuencia, los fasores sí se suman</h2>
+  <div class="row">
+    <div class="col" style="flex:.9"><svg id="sv-sf" viewBox="0 0 600 400" width="600" height="400"></svg></div>
+    <div class="col sm">
+      <p>Dos fuentes de 60 Hz, cada una con 10 Ω, a un nodo con $-j10$ Ω a tierra.</p>
+      <p class="frag">$\mathbf Y=0.1+0.1+j0.1=0.2+j0.1$ S</p>
+      <p class="frag">Solo $10\angle0^\circ$: $\mathbf V'=1/\mathbf Y=$ <b class="ind">4.47∠−26.6° V</b></p>
+      <p class="frag">Solo $5\angle90^\circ$: $\mathbf V''=j0.5/\mathbf Y=$ <b class="vio">2.24∠63.4° V</b></p>
+      <p class="frag">$\mathbf V=\mathbf V'+\mathbf V''=$ <b class="dep">5∠0° V</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Demo superposición -->
+<section class="slide" id="s-sup">
+  <div class="kicker">Demo · superposición CD + CA (parte A de N11)</div>
+  <h2>Muévelo: la forma de onda es CD + CA</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-sup" width="1000" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$V_{CD}$ <input id="sp-dc" type="range" min="0" max="10" step="0.5" value="5"><b id="sp-dcv"></b></div>
+      <div class="ctrl">$f$ <input id="sp-f" type="range" min="0" max="300" value="200"><b id="sp-fv"></b></div>
+      <div style="display:flex;gap:10px"><button class="btn on" id="sp-cd">Acopl. CD</button><button class="btn" id="sp-ca">Acopl. CA</button></div>
+      <p style="font-size:22px" id="sp-out"></p>
+      <p style="font-size:20px" class="soft">Red: 5 V–1 kΩ–X–1 kΩ–tierra; generador 2 Vpp (50 Ω) por 1 µF a X.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Tu turno superposición -->
+<section class="slide">
+  <h2>Tu turno · superposición</h2>
+  <ol style="font-size:29px;line-height:1.8;padding-left:40px">
+    <li>RL serie: 2 Ω y 1 mH con $3+4\cos(2000t)$ V. ¿$i(t)$? <span class="reveal" data-a="1.5 + 1.41cos(2000t − 45°) A">ver</span></li>
+    <li>¿Cuánto vale la parte de CD en un capacitor en serie? <span class="reveal" data-a="Corriente de CD = 0: el C está abierto">ver</span></li>
+    <li>En la demo, con $V_{CD}=5$ V y 1 kHz: mínimo y máximo de $v_X$. <span class="reveal" data-a="≈ 1.63 V y 3.37 V">ver</span></li>
+    <li>¿Por qué en acoplamiento CA desaparecen los 2.5 V? <span class="reveal" data-a="El osciloscopio pone un capacitor en serie: bloquea la CD">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 30 min · 3.4.4 Thévenin y Norton -->
+<!-- 10 Thévenin CA -->
+<section class="slide">
+  <div class="kicker">3.4.4 Teoremas de Thévenin y Norton</div>
+  <h2>Toda red lineal, vista desde dos terminales, es $\mathbf V_{th}$ y $\mathbf Z_{th}$</h2>
+  <div class="row">
+    <div class="col"><svg id="sv-th" viewBox="0 0 720 360" width="720" height="360"></svg></div>
+    <div class="col sm"><ul>
+      <li>$\mathbf V_{th}$: fasor de voltaje en circuito abierto</li>
+      <li class="frag">$\mathbf Z_{th}$: impedancia vista con fuentes apagadas</li>
+      <li class="frag">$\mathbf I_N=\mathbf I_{cc}=\mathbf V_{th}/\mathbf Z_{th}$</li>
+      <li class="frag acc">Solo vale a <b>una</b> frecuencia: $\mathbf Z_{th}$ cambia con $\omega$.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo Thévenin -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4.4</div>
+  <h2>Thévenin de una fuente con R en serie y C a tierra</h2>
+  <div class="row">
+    <div class="col" style="flex:.9"><svg id="sv-the" viewBox="0 0 560 400" width="560" height="400"></svg></div>
+    <div class="col sm">
+      <p>$\mathbf V_s=10\angle0^\circ$ V, $R=4$ Ω, $\mathbf Z_C=-j4$ Ω.</p>
+      <p class="frag">1. Divisor: $\mathbf V_{th}=10\dfrac{-j4}{4-j4}=$ <b class="dep">7.07∠−45° V</b></p>
+      <p class="frag">2. Fuente en corto: $\mathbf Z_{th}=4\parallel(-j4)=$ <b class="dep">2 − j2 Ω</b></p>
+      <p class="frag">3. Norton: $\mathbf I_N=\dfrac{7.07\angle-45^\circ}{2.83\angle-45^\circ}=$ <b class="ind">2.5∠0° A</b></p>
+      <p class="frag soft">Comprueba: en corto, toda la corriente es $10/4=2.5$ A ✓</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11b Norton -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4.4 Norton</div>
+  <h2>Norton: una fuente de corriente con $\mathbf Z_N$ en paralelo</h2>
+  <div class="row">
+    <div class="col sm">
+      <p>$\mathbf I_N=2\angle0^\circ$ A en paralelo con 5 Ω y $j5$ Ω; carga $\mathbf Z_L=-j5$ Ω.</p>
+      <p class="frag">1. $\mathbf Z_N=5\parallel j5=2.5+j2.5=$ <b class="dep">3.54∠45° Ω</b></p>
+      <p class="frag">2. Thévenin equivalente: $\mathbf V_{th}=\mathbf I_N\mathbf Z_N=$ <b class="dep">7.07∠45° V</b></p>
+      <p class="frag">3. Divisor de corriente: $\mathbf I_L=2\dfrac{2.5+j2.5}{2.5-j2.5}=$ <b class="ind">2∠90° A</b></p>
+      <p class="frag">4. $\mathbf V_L=\mathbf I_L\mathbf Z_L=$ <b class="dep">10∠0° V</b></p>
+    </div>
+    <div class="col card acc frag" style="flex:.7;justify-content:center">
+      <h3>¿Más que $V_{th}$?</h3>
+      <p style="font-size:25px">Sí: la carga capacitiva resuena con la parte inductiva de $\mathbf Z_N$ (como en S10).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11c Thévenin N11 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4.4 (parte B de N11)</div>
+  <h2>Thévenin del RC de la escalera a 1 kHz</h2>
+  <div class="row">
+    <div class="col sm">
+      <p>$\mathbf V_A=1\angle0^\circ$ V, 1 kΩ en serie, 100 nF a tierra ($-j1592$ Ω).</p>
+      <p class="frag">1. $\mathbf V_{th}=\dfrac{-j1592}{1000-j1592}=$ <b class="dep">0.847∠−32.1° V</b></p>
+      <p class="frag">2. $\mathbf Z_{th}=1000\parallel(-j1592)=$ <b class="dep">717 − j450 Ω</b></p>
+      <p class="frag">3. Con $R_L=1$ kΩ: $\mathbf V_L=\mathbf V_{th}\dfrac{1000}{1717-j450}=$ <b class="ind">0.477∠−17.4° V</b></p>
+      <p class="frag">4. Carga conjugada: 717 Ω + $j450$ Ω → $L=450/(2\pi\,1000)=$ <b class="acc">71.7 mH</b></p>
+    </div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center">
+      <h3>En el banco</h3>
+      <p style="font-size:24px">No hay 71.7 mH en el kit: la carga conjugada se prueba en el laboratorio virtual.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Medir Thévenin -->
+<section class="slide">
+  <div class="kicker">3.4.4 Thévenin medido (lo harás en N11)</div>
+  <h2>Con un osciloscopio y una carga conocida basta</h2>
+  <div class="row">
+    <div class="col sm"><ol style="padding-left:30px;display:flex;flex-direction:column;gap:14px">
+      <li>Sin carga: mide $\mathbf V_{oc}=\mathbf V_{th}$ (magnitud y fase).</li>
+      <li class="frag">Con carga $R_L$: mide $\mathbf V_L$.</li>
+      <li class="frag">Divisor: $\mathbf V_L=\mathbf V_{th}\dfrac{R_L}{\mathbf Z_{th}+R_L}$, despeja:</li>
+    </ol>
+      <p class="frag big dep" style="text-align:center">$$\mathbf Z_{th}=R_L\Big(\frac{\mathbf V_{th}}{\mathbf V_L}-1\Big)$$</p></div>
+    <div class="col card ind frag sm" style="justify-content:center">
+      <h3>¿Por qué no con el óhmetro?</h3>
+      <p>El óhmetro mide en CD: el capacitor se ve abierto. $\mathbf Z_{th}$ es a <b>la frecuencia de trabajo</b>.</p>
+      <p class="soft">Una segunda carga sirve para comprobar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Tu turno Thévenin -->
+<section class="slide">
+  <h2>Tu turno · Thévenin y Norton</h2>
+  <ol style="font-size:29px;line-height:1.8;padding-left:40px">
+    <li>$\mathbf V_s=20\angle0^\circ$ V, 10 Ω en serie y $j10$ Ω a tierra: $\mathbf V_{th}$ y $\mathbf Z_{th}$. <span class="reveal" data-a="14.14∠45° V; 5 + j5 Ω">ver</span></li>
+    <li>Norton de $\mathbf V_{th}=5\angle30^\circ$ V, $\mathbf Z_{th}=2+j2$ Ω. <span class="reveal" data-a="I_N = 1.77∠−15° A">ver</span></li>
+    <li>$\mathbf V_{th}=1\angle0^\circ$, $R_L=1$ kΩ da $\mathbf V_L=0.5\angle30^\circ$. ¿$\mathbf Z_{th}$? <span class="reveal" data-a="1000(2∠−30° − 1) = 732 − j1000 Ω">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 25 min · máxima transferencia -->
+<!-- 14 MPT -->
+<section class="slide">
+  <div class="kicker">3.4.4 Máxima transferencia de potencia en CA</div>
+  <h2>La carga ideal cancela la reactancia de la fuente</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\mathbf Z_L=\mathbf Z_{th}^{*}=R_{th}-jX_{th}$$</p>
+      <p class="big">$$P_{max}=\frac{|V_{th}|^2}{8R_{th}}\ (\text{pico})=\frac{|V_{th,rms}|^2}{4R_{th}}$$</p>
+    </div>
+    <div class="col card dep sm">
+      <ul>
+        <li>$R_L=R_{th}$ y $X_L=-X_{th}$: resonancia con la fuente</li>
+        <li class="frag">Si la carga solo puede ser resistiva: $R_L=|\mathbf Z_{th}|$</li>
+        <li class="frag">Se usa en antenas, ultrasonido y transductores</li>
+        <li class="frag soft">Conjugado ($^*$): cambia el signo de la parte imaginaria</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Demo MPT -->
+<section class="slide" id="s-mpt">
+  <div class="kicker">Demo · carga conjugada</div>
+  <h2>Muévelo: busca la carga que saca más potencia</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-mpt" width="1000" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$R_L$ <input id="mp-r" type="range" min="0.2" max="8" step="0.1" value="4"><b id="mp-rv"></b></div>
+      <div class="ctrl">$X_L$ <input id="mp-x" type="range" min="-4" max="6" step="0.1" value="0"><b id="mp-xv"></b></div>
+      <p style="font-size:23px" id="mp-out"></p>
+      <p style="font-size:20px" class="soft">Fuente del ejemplo: $\mathbf V_{th}=7.07\angle-45^\circ$ V, $\mathbf Z_{th}=2-j2$ Ω. Más brillante = más potencia.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Ejemplo MPT -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · máxima transferencia</div>
+  <h2>Conjugada contra solo resistiva</h2>
+  <table>
+    <tr><th>Carga</th><th>Cálculo</th><th>$P$ (W)</th></tr>
+    <tr class="frag"><td>$\mathbf Z_L=2+j2$ Ω (conjugada)</td><td>$7.07^2/(8\cdot2)$</td><td class="dep">3.13</td></tr>
+    <tr class="frag"><td>$R_L=|\mathbf Z_{th}|=2.83$ Ω</td><td>$\tfrac12|\mathbf I|^2R_L$</td><td class="dep">2.59</td></tr>
+    <tr class="frag"><td>$R_L=R_{th}=2$ Ω</td><td>$\tfrac12|\mathbf I|^2R_L$</td><td class="dep">2.50</td></tr>
+  </table>
+  <p class="frag sm">La bobina de $+j2$ Ω cancela la reactancia de la fuente: entra 25 % más potencia que con 2 Ω.</p>
+</section>
+
+<!-- 17 Biomédico: alta impedancia -->
+<section class="slide">
+  <div class="kicker">El monitor de ECG · ¿potencia o voltaje?</div>
+  <h2>Un amplificador de ECG no quiere máxima potencia</h2>
+  <div class="row">
+    <div class="col sm"><ul>
+      <li>Electrodo + piel ≈ 51 kΩ ∥ 47 nF → $|\mathbf Z_{th}|\approx50$ kΩ a 10 Hz.</li>
+      <li class="frag">Queremos <b>el voltaje</b>, no la potencia: $\mathbf V_L=\mathbf V_{th}\frac{\mathbf Z_{in}}{\mathbf Z_{th}+\mathbf Z_{in}}$</li>
+      <li class="frag">Con $Z_{in}=100$ kΩ llega <b class="acc">67 %</b> de la señal.</li>
+      <li class="frag">Con $Z_{in}=10$ MΩ llega <b class="ok">99.5 %</b>.</li>
+    </ul></div>
+    <div class="col card ok frag" style="justify-content:center">
+      <h3>Moraleja</h3>
+      <p>En instrumentación: $Z_{in}\gg Z_{th}$ (transferencia de <b>voltaje</b>).</p>
+      <p class="soft">Máxima potencia: actuadores, antenas, transductores de ultrasonido.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Tu turno MPT -->
+<section class="slide">
+  <h2>Tu turno · máxima transferencia</h2>
+  <ol style="font-size:29px;line-height:1.8;padding-left:40px">
+    <li>$\mathbf Z_{th}=30-j40$ Ω. ¿Carga óptima? <span class="reveal" data-a="Z_L = 30 + j40 Ω">ver</span></li>
+    <li>Con $V_{th}=10$ V pico, ¿$P_{max}$? <span class="reveal" data-a="100/(8·30) = 0.417 W">ver</span></li>
+    <li>Si solo puedes usar resistor, ¿qué valor? <span class="reveal" data-a="|Z_th| = 50 Ω">ver</span></li>
+    <li>¿Qué inductor da $+j40$ Ω a 1 kHz? <span class="reveal" data-a="6.37 mH">ver</span></li>
+  </ol>
+</section>
+
+<!-- 18b Repaso tipo examen -->
+<section class="slide">
+  <div class="kicker">Repaso para el examen 2</div>
+  <h2>Cuatro problemas tipo examen</h2>
+  <ol style="font-size:27px;line-height:1.75;padding-left:40px">
+    <li>$v=170\cos(377t+30^\circ)$ V: $V_{rms}$, $f$ y fasor. <span class="reveal" data-a="120 V; 60 Hz; 170∠30° V">ver</span></li>
+    <li>RC serie 1 kΩ y 1 µF a 159 Hz con 10∠0° V: $\mathbf V_C$. <span class="reveal" data-a="7.07∠−45° V">ver</span></li>
+    <li>RLC serie 10 Ω, 10 mH, 10 µF: $f_0$ y $Q$. <span class="reveal" data-a="503 Hz; Q = 3.16">ver</span></li>
+    <li>Thévenin: 10∠0° V, $j4$ Ω en serie y 4 Ω a tierra. <span class="reveal" data-a="V_th = 7.07∠−45° V; Z_th = 2 + j2 Ω">ver</span></li>
+  </ol>
+</section>
+
+<!-- 19 Cuadernillo y examen -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 3.4.3–3.4.4 · preparación del examen 2</div>
+  <h2>Gamificación: teoremas en CD y CA</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:26px">
+      <li>Rally por equipos: superposición, Thévenin, Norton y máxima potencia, primero en CD y luego en CA</li>
+      <li>Documento de estudio del parcial (una hoja por equipo)</li>
+      <li>ABI · marco teórico 4/5</li></ul></div>
+    <div class="col card ind"><h3>Examen 2 · semana 13 · unidad 3</h3><ul style="font-size:24px">
+      <li>Senoidal: $V_m$, $V_{rms}$, $f$, fase (S8)</li>
+      <li>Fasores, Z y Y (S9)</li>
+      <li>Kirchhoff, serie/paralelo, resonancia (S10)</li>
+      <li>Nodos y mallas en CA (S11)</li>
+      <li>Superposición, Thévenin, máxima potencia (S12)</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · cierre y repaso -->
+<!-- 20 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Superposición: una fuente a la vez, cada una con su $\omega$; se suma en el tiempo.</li>
+    <li class="frag">CD dentro de CA: C abierto, L en corto.</li>
+    <li class="frag">Thévenin/Norton en CA: $\mathbf V_{th}$, $\mathbf Z_{th}$ e $\mathbf I_N$ a <b>una</b> frecuencia.</li>
+    <li class="frag">Máxima potencia: $\mathbf Z_L=\mathbf Z_{th}^*$. En instrumentación, $Z_{in}\gg Z_{th}$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> examen 2 (unidad 3) y prueba de desempeño: medir magnitud y fase en una red RC/RL.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para el taller) -->
+<!-- L1 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N11</div>
+  <h2>N11 · Superposición CD + CA y Thévenin en CA</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Comprobar que la forma de onda medida es la <b>suma</b> de la respuesta de CD y la respuesta fasorial, y obtener el <b>equivalente de Thévenin</b> de una red RC a 1 kHz con mediciones.</p>
+      <p class="soft" style="font-size:22px">Material: 3 × 1 kΩ, 470 Ω, 10 kΩ, 1 µF y 100 nF de película.</p></div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:25</td><td>Montaje A y tierras comunes</td></tr>
+        <tr><td>0:25–1:00</td><td>A · CD sola, CA sola y juntas</td></tr>
+        <tr><td>1:00–1:35</td><td>B · $\mathbf V_{th}$ y dos cargas</td></tr>
+        <tr><td>1:35–1:40</td><td>Reto en el laboratorio virtual</td></tr>
+        <tr><td>1:40–2:00</td><td>Comparación y firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Concepto acoplamiento y tierras -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · dos fuentes y el osciloscopio</div>
+  <h2>Una sola tierra para fuente, generador y osciloscopio</h2>
+  <div class="row">
+    <div class="col card acc sm"><h3>Tierras</h3><ul>
+      <li>La tierra del generador y la del osciloscopio están unidas por el enchufe.</li>
+      <li>El negativo de la fuente de 5 V va a esa misma tierra.</li>
+      <li>Nunca conectes la tierra de una punta a un nodo con señal.</li></ul></div>
+    <div class="col card ind sm"><h3>Acoplamiento del canal</h3><ul>
+      <li><b>CD</b>: ves todo, $2.5\ \text{V}+$ la senoidal.</li>
+      <li><b>CA</b>: el canal pone un capacitor en serie: solo la parte senoidal.</li>
+      <li>Es superposición hecha por el instrumento.</li></ul></div>
+  </div>
+  <p class="frag sm">Para «apagar» el generador: desconéctalo y pon su punto en tierra. Para apagar la fuente: cambia el 5 V por un puente a tierra.</p>
+</section>
+
+<!-- L3 Parte A -->
+<section class="slide">
+  <div class="kicker">Parte A · superposición · 0:10–1:00</div>
+  <h2>$v_X=$ CD de la fuente + CA del generador</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><svg id="sv-a" viewBox="0 0 720 460" width="720" height="460"></svg></div>
+    <div class="col">
+      <ol class="sm" style="padding-left:30px;display:flex;flex-direction:column;gap:8px">
+        <li>Solo 5 V (generador a tierra): $V_X$ con el multímetro.</li>
+        <li>Solo generador 2 Vpp (5 V en puente a tierra): $V_X$ en CH2 y $V_A$ en CH1.</li>
+        <li>Las dos: CH2 en CD y luego en CA.</li>
+        <li>Repite a 100 Hz y 10 kHz.</li>
+      </ol>
+      <table style="font-size:22px">
+        <tr><th>$f$</th><th>$V_X$ CA (Vpp)</th><th>fase vs $V_A$</th><th>mín–máx</th></tr>
+        <tr><td>100 Hz</td><td>0.59</td><td>+73°</td><td>2.20–2.80 V</td></tr>
+        <tr><td>1 kHz</td><td>1.75</td><td>+18°</td><td>1.63–3.37 V</td></tr>
+        <tr><td>10 kHz</td><td>1.82</td><td>+2°</td><td>1.59–3.41 V</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Parte B -->
+<section class="slide">
+  <div class="kicker">Parte B · Thévenin en CA · 1:00–1:35</div>
+  <h2>El mismo RC de la escalera, visto desde su salida</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><svg id="sv-b" viewBox="0 0 720 420" width="720" height="420"></svg></div>
+    <div class="col">
+      <p class="sm">1 kHz, 2 Vpp. Todo relativo a $V_A$ (CH1):</p>
+      <table style="font-size:23px">
+        <tr><th>Medición</th><th>Esperado</th></tr>
+        <tr><td>$\mathbf V_{oc}/\mathbf V_A$</td><td class="dep">0.847∠−32.1°</td></tr>
+        <tr><td>$R_L=10$ kΩ</td><td>0.789∠−29.7°</td></tr>
+        <tr><td>$R_L=1$ kΩ</td><td>0.477∠−17.4°</td></tr>
+        <tr><td>$R_L=470$ Ω</td><td>0.313∠−11.4°</td></tr>
+        <tr><td>$\mathbf Z_{th}$ teórica</td><td class="dep">717 − j450 Ω</td></tr>
+      </table>
+      <p class="sm frag">Con 1 kΩ: $\mathbf Z_{th}=1000(\mathbf V_{oc}/\mathbf V_L-1)$; comprueba con 470 Ω.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Errores, simulación, reto, entrega -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, simulación, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores y seguridad</h3><ul style="font-size:22px">
+      <li>Negativo de la fuente sin conectar a la tierra común</li>
+      <li>Electrolítico de 1 µF al revés con CD: usa película</li>
+      <li>Leer la fase de $\mathbf V_L$ contra el generador y no contra $V_A$</li>
+      <li>Medir $Z_{th}$ con el óhmetro (es CD)</li></ul></div>
+    <div class="col card ind"><h3>Simulación previa</h3><ul style="font-size:22px">
+      <li>Tinkercad: fuente de 5 V + generador y osciloscopio en CD y CA</li>
+      <li>Laboratorio virtual: <a href="https://juliordz.com/lab/ayddce/011.html">juliordz.com/lab/ayddce/011.html</a></li>
+      <li>Ahí prueba la carga conjugada</li></ul></div>
+    <div class="col card dep"><h3>Reto y entregable</h3><ul style="font-size:22px">
+      <li>Reto (virtual): carga $717\ \Omega+71.7$ mH; compara la potencia con 1 kΩ (0.125 contra 0.114 mW por V pico)</li>
+      <li>Entrega: capturas CD/CA, tabla, $\mathbf Z_{th}$ medida y error %</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const D2R=Math.PI/180;
+const Z=(re,im=0)=>({re,im});
+const add=(a,b)=>Z(a.re+b.re,a.im+b.im),sub=(a,b)=>Z(a.re-b.re,a.im-b.im);
+const mul=(a,b)=>Z(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const div=(a,b)=>{const d=b.re*b.re+b.im*b.im;return Z((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d);};
+const mag=a=>Math.hypot(a.re,a.im),ang=a=>Math.atan2(a.im,a.re)/D2R;
+const pol=(m,d)=>Z(m*Math.cos(d*D2R),m*Math.sin(d*D2R));
+const inv=a=>div(Z(1),a),par=(a,b)=>inv(add(inv(a),inv(b)));
+function eng(x,u='',d=3){if(!isFinite(x))return '∞ '+u;if(x===0)return '0 '+u;const P=[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n']];
+  for(const [v,p] of P)if(Math.abs(x)>=v*0.9995)return (+(x/v).toPrecision(d))+' '+p+u;return (+(x/1e-9).toPrecision(d))+' n'+u;}
+function fp(z,u='',d=3){return eng(mag(z),u,d)+' ∠ '+ang(z).toFixed(1)+'°';}
+function arrow(g,x0,y0,x1,y1,col,w=4){const a=Math.atan2(y1-y0,x1-x0),h=Math.min(18,Math.hypot(x1-x0,y1-y0)*.5);
+  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-Math.cos(a)*h*.6,y1-Math.sin(a)*h*.6);g.stroke();
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-h*Math.cos(a-.4),y1-h*Math.sin(a-.4));g.lineTo(x1-h*Math.cos(a+.4),y1-h*Math.sin(a+.4));g.closePath();g.fill();}
+function clr(g,cv){g.fillStyle=C.bg;g.fillRect(0,0,cv.width,cv.height);g.font='20px Inter,sans-serif';}
+// --- esquemáticos SVG
+const SCH=(function(){
+  const st='stroke="#9aa0b4" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  const bodies={
+    R:c=>`<polyline points="-40,0 -33,-14 -20,14 -7,-14 7,14 20,-14 33,14 40,0" stroke="${c}" stroke-width="4" fill="none" stroke-linejoin="round"/>`,
+    C:c=>`<line x1="-40" y1="0" x2="-9" y2="0" ${st}/><line x1="9" y1="0" x2="40" y2="0" ${st}/><line x1="-9" y1="-24" x2="-9" y2="24" stroke="${c}" stroke-width="5"/><line x1="9" y1="-24" x2="9" y2="24" stroke="${c}" stroke-width="5"/>`,
+    L:c=>`<path d="M-40 0 a10 11 0 0 1 20 0 a10 11 0 0 1 20 0 a10 11 0 0 1 20 0 a10 11 0 0 1 20 0" stroke="${c}" stroke-width="4" fill="none"/>`,
+    Z:c=>`<rect x="-40" y="-20" width="80" height="40" rx="6" fill="#1c1f2b" stroke="${c}" stroke-width="4"/>`,
+    AC:(c,a)=>`<line x1="-40" y1="0" x2="-34" y2="0" ${st}/><line x1="34" y1="0" x2="40" y2="0" ${st}/><circle r="34" fill="#1c1f2b" stroke="${c}" stroke-width="4"/><path d="M-18 0 q9 -22 18 0 t18 0" stroke="${c}" stroke-width="4" fill="none" transform="rotate(${-a})"/>`,
+    DC:c=>`<line x1="-40" y1="0" x2="-7" y2="0" ${st}/><line x1="7" y1="0" x2="40" y2="0" ${st}/><line x1="-7" y1="-30" x2="-7" y2="30" stroke="${c}" stroke-width="5"/><line x1="7" y1="-16" x2="7" y2="16" stroke="${c}" stroke-width="5"/>`,
+    IS:c=>`<line x1="-40" y1="0" x2="-34" y2="0" ${st}/><line x1="34" y1="0" x2="40" y2="0" ${st}/><circle r="34" fill="#1c1f2b" stroke="${c}" stroke-width="4"/><path d="M-18 0 H14 M4 -10 L16 0 L4 10" stroke="${c}" stroke-width="4" fill="none"/>`
+  };
+  function el(t,x1,y1,x2,y2,col,lab,side=1,fs=24){
+    const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1)*180/Math.PI,mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<1;
+    let s=`<g transform="translate(${mx},${my}) rotate(${a})"><line x1="${-L/2}" y1="0" x2="-40" y2="0" ${st}/><line x1="40" y1="0" x2="${L/2}" y2="0" ${st}/>${bodies[t](col,a)}</g>`;
+    if(lab){const lines=lab.split('|');lines.forEach((l,k)=>{
+      if(vert)s+=`<text x="${mx+side*48}" y="${my+8+(k-(lines.length-1)/2)*28}" fill="${col}" font-size="${fs}" text-anchor="${side>0?'start':'end'}">${l}</text>`;
+      else s+=`<text x="${mx}" y="${my-side*(t==='AC'||t==='IS'?48:34)+(side>0?-(lines.length-1-k)*28:k*28+20)}" fill="${col}" font-size="${fs}" text-anchor="middle">${l}</text>`;});}
+    return s;}
+  const w=(...p)=>`<polyline points="${p.map(q=>q.join(',')).join(' ')}" ${st}/>`;
+  const gnd=(x,y)=>`<g stroke="#9aa0b4" stroke-width="4"><line x1="${x}" y1="${y}" x2="${x}" y2="${y+14}"/><line x1="${x-20}" y1="${y+14}" x2="${x+20}" y2="${y+14}"/><line x1="${x-12}" y1="${y+22}" x2="${x+12}" y2="${y+22}"/><line x1="${x-5}" y1="${y+30}" x2="${x+5}" y2="${y+30}"/></g>`;
+  const dot=(x,y,lab,col='#FFD166',dx=12,dy=-14,fs=24)=>`<circle cx="${x}" cy="${y}" r="7" fill="${col}"/>`+(lab?`<text x="${x+dx}" y="${y+dy}" fill="${col}" font-size="${fs}">${lab}</text>`:'');
+  const txt=(x,y,t,col='#e9ebf2',fs=24,an='middle')=>`<text x="${x}" y="${y}" fill="${col}" font-size="${fs}" text-anchor="${an}">${t}</text>`;
+  return {el,w,gnd,dot,txt};
+})();
+function sch(id,f,dx=0){const s=$(id);if(!s)return;s.innerHTML=`<g transform="translate(${dx},0)">`+f(SCH)+'</g>';
+  try{const c=s.cloneNode(true);c.removeAttribute('id');c.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';document.body.appendChild(c);const b=c.getBBox();c.remove();
+    const v=s.viewBox.baseVal,x0=Math.min(v.x,b.x-8),y0=Math.min(v.y,b.y-8),x1=Math.max(v.x+v.width,b.x+b.width+8),y1=Math.max(v.y+v.height,b.y+b.height+8);
+    s.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`);}catch(e){}}
+
+
+// --- Esquemáticos
+sch('sv-sup',S=>S.el('DC',70,70,70,180,C.vio,'6 V',-1)+S.el('AC',70,340,70,180,C.ok,'10cos 1000t',-1)+S.w([70,70],[70,50],[130,50])+S.el('R',130,50,330,50,C.soft,'4 Ω')+S.w([330,50],[400,50])+
+  S.el('L',400,50,400,340,C.acc,'3 mH',1)+S.w([400,340],[400,380],[70,380],[70,340]),80);
+sch('sv-th',S=>`<rect x="20" y="40" width="250" height="260" rx="18" fill="#1c1f2b" stroke="#B392F0" stroke-width="3" stroke-dasharray="10 6"/>`+S.txt(145,160,'red lineal',C.vio,26)+S.txt(145,195,'con fuentes',C.vio,22)+
+  S.w([270,90],[300,90])+S.w([270,250],[300,250])+S.dot(300,90,'a',C.dep)+S.dot(300,250,'b',C.dep)+S.txt(345,180,'=',C.txt,44)+
+  S.el('AC',420,250,420,90,C.dep,'V_th',-1)+S.w([420,90],[440,90])+S.el('Z',440,90,600,90,C.vio,'Z_th')+S.w([600,90],[640,90])+S.w([420,250],[640,250])+S.dot(640,90,'a',C.dep)+S.dot(640,250,'b',C.dep));
+sch('sv-the',S=>S.el('AC',70,330,70,130,C.dep,'10∠0° V',-1)+S.w([70,130],[70,70],[110,70])+S.el('R',110,70,290,70,C.ok,'4 Ω')+S.el('C',290,70,290,330,C.ind,'−j4',-1)+S.w([290,70],[420,70])+
+  S.w([70,330],[70,360],[420,360])+S.w([290,330],[290,360])+S.dot(420,70,'a',C.dep)+S.dot(420,360,'b',C.dep),70);
+sch('sv-a',S=>S.el('DC',60,90,60,250,C.vio,'5 V',-1)+S.w([60,90],[60,50],[120,50])+S.el('R',120,50,300,50,C.ok,'1 kΩ')+S.dot(300,50,'X · CH2',C.dep,10,-16)+S.el('R',300,50,300,260,C.ok,'1 kΩ',-1)+
+  S.w([60,250],[60,300],[300,300],[300,260])+S.w([300,50],[300,30],[470,30])+S.el('C',470,30,470,190,C.ind,'1 µF',1)+S.dot(470,190,'A · CH1',C.ind,14,8)+
+  S.el('R',470,190,470,300,C.soft,'50 Ω',1)+S.el('AC',470,300,470,420,C.dep,'gen.|2 Vpp',1)+S.w([470,420],[470,440],[300,440],[300,300])+S.gnd(300,440),70);
+sch('sv-b',S=>S.el('AC',60,330,60,150,C.dep,'gen.|2 Vpp',-1)+S.w([60,150],[60,70],[80,70])+S.el('R',80,70,190,70,C.soft,'50 Ω',-1)+S.dot(190,70,'A · CH1',C.ind,-40,-22)+
+  S.el('R',190,70,360,70,C.ok,'1 kΩ')+S.dot(360,70,'out · CH2',C.dep,6,-22)+S.el('C',360,70,360,330,C.ind,'100 nF',-1)+S.w([360,70],[480,70])+S.el('R',480,70,480,330,C.acc,'R_L',1)+
+  S.w([60,330],[60,360],[480,360],[480,330])+S.w([360,330],[360,360])+S.gnd(270,360)+`<rect x="160" y="20" width="250" height="360" rx="14" fill="none" stroke="#B392F0" stroke-width="2" stroke-dasharray="8 6"/>`+S.txt(285,405,'red de Thévenin (desde A)',C.vio,20),70);
+
+sch('sv-sf',S=>S.el('AC',70,330,70,130,C.ind,'10∠0°',-1)+S.w([70,130],[70,70],[110,70])+S.el('R',110,70,250,70,C.ok,'10 Ω')+S.dot(250,70,'V',C.dep,-8,-18)+S.el('C',250,70,250,330,C.ind,'−j10',-1)+
+  S.el('R',250,70,390,70,C.ok,'10 Ω')+S.w([390,70],[430,70])+S.el('AC',430,330,430,70,C.vio,'5∠90°',1)+S.w([70,330],[70,360],[430,360],[430,330])+S.w([250,330],[250,360])+S.gnd(340,360),60);
+
+// --- Gancho: tres señales
+(function(){
+  const cv=$('cv-hook'),g=cv.getContext('2d'),W=cv.width,H=cv.height;clr(g,cv);
+  const ecg=t=>{const p=t%1;return 1.0*Math.exp(-1*((p-.3)/.012)**2)-.15*Math.exp(-1*((p-.27)/.01)**2)-.25*Math.exp(-1*((p-.33)/.012)**2)+.18*Math.exp(-1*((p-.55)/.05)**2)+.08*Math.exp(-1*((p-.12)/.03)**2);};
+  const rows=[['CD (desnivel)',C.vio,t=>0.6],['ECG',C.ok,t=>ecg(t)],['60 Hz',C.acc,t=>0.4*Math.sin(2*Math.PI*60*t/60*12)],['suma',C.dep,t=>0.6+ecg(t)+0.4*Math.sin(2*Math.PI*12*t)]];
+  rows.forEach(([n,c,f],k)=>{const y0=60+k*105;g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.moveTo(150,y0+40);g.lineTo(W-20,y0+40);g.stroke();
+    g.fillStyle=c;g.fillText(n,10,y0+46);g.strokeStyle=c;g.lineWidth=3;g.beginPath();
+    for(let p=0;p<=600;p++){const t=2*p/600,X=150+(W-170)*p/600,Y=y0+40-f(t)*(k===3?28:40);p?g.lineTo(X,Y):g.moveTo(X,Y);}g.stroke();});
+  g.fillStyle=C.soft;g.fillText('2 s · escalas no reales',W-210,H-12);
+})();
+
+// --- Superposición CD + CA
+(function(){
+  const cv=$('cv-sup'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:70,r:30,t:30,b:50};let ac=false;
+  $('sp-cd').onclick=()=>{ac=false;$('sp-cd').classList.add('on');$('sp-ca').classList.remove('on');draw();};
+  $('sp-ca').onclick=()=>{ac=true;$('sp-ca').classList.add('on');$('sp-cd').classList.remove('on');draw();};
+  function draw(){
+    const Vdc=+$('sp-dc').value,f=10*10**(3*$('sp-f').value/300),w=2*Math.PI*f;$('sp-dcv').textContent=Vdc+' V';$('sp-fv').textContent=eng(f,'Hz');
+    const zc=Z(0,-1/(w*1e-6)),va=div(mul(Z(1),add(zc,Z(500))),add(Z(550),zc)),k=div(Z(500),add(Z(500),zc)),vx=mul(va,k);
+    const dc=Vdc/2,A=mag(vx),ph=ang(vx);
+    const y=v=>m.t+(5-v)/6*(H-m.t-m.b)*1.0,x=p=>m.l+(W-m.l-m.r)*p;
+    clr(g,cv);g.strokeStyle=C.line;g.lineWidth=1;g.fillStyle=C.soft;
+    for(let v=-1;v<=5;v++){g.beginPath();g.moveTo(m.l,y(v));g.lineTo(W-m.r,y(v));g.stroke();g.fillText(v+' V',14,y(v)+6);}
+    const off=ac?0:dc;
+    g.strokeStyle=C.vio;g.lineWidth=3;g.setLineDash([10,8]);g.beginPath();g.moveTo(m.l,y(off));g.lineTo(W-m.r,y(off));g.stroke();g.setLineDash([]);
+    g.strokeStyle=C.ind;g.lineWidth=2;g.beginPath();for(let p=0;p<=400;p++){const th=720*p/400,v=mag(va)*Math.cos(th*D2R);p?g.lineTo(x(p/400),y(v)):g.moveTo(x(p/400),y(v));}g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=5;g.beginPath();for(let p=0;p<=400;p++){const th=720*p/400,v=off+A*Math.cos((th+ph)*D2R);p?g.lineTo(x(p/400),y(v)):g.moveTo(x(p/400),y(v));}g.stroke();
+    g.fillStyle=C.ind;g.fillText('V_A (CH1)',m.l+10,m.t+20);g.fillStyle=C.dep;g.fillText('v_X (CH2, '+(ac?'CA':'CD')+')',m.l+140,m.t+20);g.fillStyle=C.vio;g.fillText('parte de CD',m.l+340,m.t+20);
+    $('sp-out').innerHTML=`CD: <b class="vio">${dc.toFixed(2)} V</b><br>CA: <b class="dep">${(2*A).toFixed(2)} Vpp ∠ ${ph.toFixed(1)}°</b><br>mín ${(off-A).toFixed(2)} V · máx ${(off+A).toFixed(2)} V`;
+  }
+  ['sp-dc','sp-f'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Máxima transferencia
+(function(){
+  const cv=$('cv-mpt'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:70,r:30,t:30,b:60};
+  const Vth=7.071,Zt=Z(2,-2),Rx=[0,8],Xx=[-4,6];
+  const P=(r,x)=>{const I=Vth/mag(add(Zt,Z(r,x)));return 0.5*I*I*r;},Pm=Vth*Vth/16;
+  const X=r=>m.l+(r-Rx[0])/(Rx[1]-Rx[0])*(W-m.l-m.r),Y=x=>H-m.b-(x-Xx[0])/(Xx[1]-Xx[0])*(H-m.t-m.b);
+  const off=document.createElement('canvas');off.width=W;off.height=H;const o=off.getContext('2d');o.fillStyle=C.bg;o.fillRect(0,0,W,H);
+  for(let i=m.l;i<W-m.r;i+=6)for(let j=m.t;j<H-m.b;j+=6){const r=Rx[0]+(i-m.l)/(W-m.l-m.r)*(Rx[1]-Rx[0]),x=Xx[0]+(H-m.b-j)/(H-m.t-m.b)*(Xx[1]-Xx[0]);const q=r>0?P(r,x)/Pm:0;
+    o.fillStyle=`rgba(255,209,102,${(q*q).toFixed(3)})`;o.fillRect(i,j,6,6);}
+  function draw(){
+    const r=+$('mp-r').value,x=+$('mp-x').value;$('mp-rv').textContent=r.toFixed(1)+' Ω';$('mp-xv').textContent=(x>=0?'+':'')+x.toFixed(1)+' Ω';
+    g.drawImage(off,0,0);g.font='20px Inter,sans-serif';g.strokeStyle=C.line;g.lineWidth=1;g.fillStyle=C.soft;
+    for(let k=0;k<=8;k+=2){g.beginPath();g.moveTo(X(k),m.t);g.lineTo(X(k),H-m.b);g.stroke();g.fillText(k+' Ω',X(k)-14,H-m.b+28);}
+    for(let k=-4;k<=6;k+=2){g.beginPath();g.moveTo(m.l,Y(k));g.lineTo(W-m.r,Y(k));g.stroke();g.fillText((k>0?'+':'')+k,20,Y(k)+6);}
+    g.fillText('R_L',W-m.r-40,H-m.b+50);g.fillText('X_L',20,m.t+6);
+    g.strokeStyle=C.ok;g.lineWidth=3;g.beginPath();g.arc(X(2),Y(2),14,0,7);g.stroke();g.fillStyle=C.ok;g.fillText('Z_th* = 2 + j2',X(2)+20,Y(2)-16);
+    g.fillStyle=C.acc;g.beginPath();g.arc(X(r),Y(x),10,0,7);g.fill();
+    const p=P(r,x);$('mp-out').innerHTML=`P = <b class="dep">${p.toFixed(2)} W</b><br>${(100*p/Pm).toFixed(0)} % de P<sub>max</sub> = ${Pm.toFixed(2)} W`;
+  }
+  ['mp-r','mp-x'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+</script>
+</body>
+</html>

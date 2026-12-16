@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 5 · Teoremas de circuitos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos electrónicos · Semana 5">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 5 · Unidad 2</div>
+  <h1>Todo circuito se ve como<br>una <span class="dep">fuente</span> y una resistencia</h1>
+  <div class="line"></div>
+  <h3>Linealidad y superposición · Thévenin · Norton · Máxima transferencia de potencia</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>2.2.1 Linealidad y superposición</li><li>2.2.2 Thévenin</li><li>2.2.3 Norton y transformación de fuentes</li><li>2.2.4 Máxima transferencia</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>N5</b> Superposición en la red de N4</li><li>Thévenin y Norton de un puente con termistor</li><li>Curva $P(R_L)$ con potenciómetro</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Bola de nieve: máxima transferencia</li><li>Thévenin encadenados</li><li>ABI: objetivos general y específicos</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">El monitor de ECG · pieza de esta semana</div>
+  <h2>¿Qué «ve» el amplificador cuando le conectas un sensor?</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>El monitor mide la temperatura del paciente con un <b>termistor NTC</b> en un puente.</li>
+        <li class="frag">El puente tiene 4 resistencias y una fuente; el amplificador solo toca <b>dos</b> terminales.</li>
+        <li class="frag">Pregunta: ¿cuánto voltaje le llega y cuánto se pierde por <span class="acc">carga</span>?</li>
+        <li class="frag">Respuesta de hoy: el puente equivale a <span class="dep">$V_{th}$</span> en serie con <span class="ind">$R_{th}$</span>.</li>
+      </ul>
+    </div>
+    <div class="col card" style="flex:.8;justify-content:center">
+      <svg viewBox="0 0 560 360" width="560" height="360">
+        <g font-size="24" fill="#e9ebf2" text-anchor="middle">
+          <rect x="20" y="70" width="220" height="200" rx="16" fill="#1c1f2b" stroke="#9aa0b4" stroke-width="3" stroke-dasharray="8 6"/>
+          <text x="130" y="160">puente</text><text x="130" y="195" font-size="20" fill="#9aa0b4">4 R + 5 V + NTC</text>
+          <path d="M240 120 H330 M240 220 H330" stroke="#9aa0b4" stroke-width="3"/>
+          <rect x="330" y="80" width="200" height="180" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/>
+          <text x="430" y="165">amplificador</text><text x="430" y="200" font-size="20" fill="#9aa0b4">R<tspan font-size="15" dy="5">in</tspan></text>
+          <text x="285" y="105" font-size="20" fill="#FFD166">a</text><text x="285" y="250" font-size="20" fill="#FFD166">b</text>
+          <text x="280" y="320" font-size="22" fill="#9aa0b4">solo importan a y b</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Diagnóstico -->
+<section class="slide">
+  <h2>Repaso rápido de la semana 4 <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol style="font-size:30px;line-height:1.7;padding-left:40px">
+    <li>¿Cuántas ecuaciones de nodo necesita un circuito con 4 nodos? <span class="reveal" data-a="3 (uno es la referencia)">ver</span></li>
+    <li>Una fuente de voltaje entre dos nodos sin tierra forma un… <span class="reveal" data-a="Supernodo">ver</span></li>
+    <li>$1\text{ k}\parallel 1\text{ k}=$ <span class="reveal" data-a="500 Ω">ver</span> · $2.2\text{ k}\parallel 3.3\text{ k}=$ <span class="reveal" data-a="1.32 kΩ">ver</span></li>
+    <li>Divisor 12 V con 6 kΩ arriba y 3 kΩ abajo: $V_{out}$ = <span class="reveal" data-a="4 V">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 30 min · 2.2.1 linealidad y superposición -->
+<!-- 5 Linealidad -->
+<section class="slide">
+  <div class="kicker">2.2.1 Linealidad</div>
+  <h2>Un circuito de R y fuentes independientes es lineal</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Homogeneidad</h3>
+      <p>Si la entrada se multiplica por $k$, la respuesta también.</p>
+      <p class="big">$$x\to y \;\Rightarrow\; kx\to ky$$</p></div>
+    <div class="col card ok"><h3>Aditividad</h3>
+      <p>La respuesta a dos entradas es la suma de las respuestas.</p>
+      <p class="big">$$x_1+x_2\to y_1+y_2$$</p></div>
+  </div>
+  <p class="frag">Voltajes y corrientes cumplen ambas; la <span class="acc">potencia</span> no ($P=V^2/R$ es cuadrática).</p>
+  <p class="frag soft">Diodos y transistores no son lineales: estos teoremas valen solo con R, L, C y fuentes.</p>
+</section>
+
+<!-- 6 Superposición: método -->
+<section class="slide">
+  <div class="kicker">2.2.1 Superposición</div>
+  <h2>Una fuente a la vez, y al final se suma</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:29px;line-height:1.6;padding-left:36px">
+        <li>Deja encendida <b>una</b> fuente independiente.</li>
+        <li class="frag">Apaga las demás: voltaje → <span class="ind">corto</span>; corriente → <span class="acc">abierto</span>.</li>
+        <li class="frag">Resuelve ese circuito (divisores, Ohm).</li>
+        <li class="frag">Repite con cada fuente.</li>
+        <li class="frag">Suma las contribuciones <b>con signo</b>.</li>
+      </ol>
+    </div>
+    <div class="col card dep frag" style="flex:.75;justify-content:center">
+      <h3>Ojo</h3>
+      <p style="font-size:26px">Las fuentes <b>dependientes</b> nunca se apagan: dependen de otra variable del circuito.</p>
+      <p style="font-size:26px" class="soft">Superposición sirve para fuentes de distinta naturaleza (CD + CA, S12).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Demo superposición -->
+<section class="slide">
+  <div class="kicker">Demo · superposición</div>
+  <h2>Tócalo: apaga una fuente y mira qué aporta la otra</h2>
+  <div class="row">
+    <div class="col" style="flex:1.25"><svg id="sv-sup" viewBox="0 0 760 450" width="760" height="450"></svg></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="bar3"><button class="btn" data-m="1">Solo V1</button><button class="btn" data-m="2">Solo V2</button><button class="btn sel" data-m="3">Ambas</button></div>
+      <div class="ctrl">$V_1$ <input id="su-v1" type="range" min="0" max="15" step="0.5" value="12"><b id="su-v1v"></b></div>
+      <div class="ctrl">$V_2$ <input id="su-v2" type="range" min="-10" max="10" step="0.5" value="5"><b id="su-v2v"></b></div>
+      <p style="font-size:25px">$V_A$ = <b id="su-va" class="dep"></b></p>
+      <p style="font-size:23px" id="su-parts"></p>
+      <p style="font-size:23px" id="su-p"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Ejemplo superposición -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 2.2.1</div>
+  <h2>La red de dos fuentes de N4, por superposición</h2>
+  <p style="font-size:27px">$V_1=12$ V con $R_1=1$ kΩ, $V_2=5$ V con $R_2=3.3$ kΩ, $R_3=2.2$ kΩ al común. Encuentra $V_A$.</p>
+  <div class="row">
+    <div class="col card ind"><h3>Solo $V_1$ ($V_2$ en corto)</h3>
+      <p class="frag" style="font-size:26px">$R_2\parallel R_3=1.32$ kΩ</p>
+      <p class="frag" style="font-size:26px">$V_A'=12\cdot\frac{1.32}{1+1.32}=$ <b class="dep">6.83 V</b></p></div>
+    <div class="col card ok"><h3>Solo $V_2$ ($V_1$ en corto)</h3>
+      <p class="frag" style="font-size:26px">$R_1\parallel R_3=0.6875$ kΩ</p>
+      <p class="frag" style="font-size:26px">$V_A''=5\cdot\frac{0.6875}{3.3+0.6875}=$ <b class="dep">0.86 V</b></p></div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <p class="big">$V_A=$ <b>7.69 V</b></p>
+      <p style="font-size:24px" class="soft">Compruébalo por nodos: $\frac{12/1+5/3.3}{1/1+1/3.3+1/2.2}$ ✓</p></div>
+  </div>
+</section>
+
+<!-- 9 Ejemplo con fuente de corriente -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 2.2.1</div>
+  <h2>Con una fuente de corriente: se apaga abriéndola</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 400" width="640" height="400">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M90 160 V70 H190 M290 70 H460 V140 M460 260 V340 H90 V260 M460 70 H580 V150 M580 250 V340 H460"/></g>
+      <circle cx="90" cy="210" r="48" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="90" y="200" fill="#FFD166" font-size="28" text-anchor="middle">+</text><text x="90" y="238" fill="#FFD166" font-size="28" text-anchor="middle">−</text>
+      <rect x="190" y="50" width="100" height="40" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+      <rect x="440" y="140" width="40" height="120" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+      <circle cx="580" cy="200" r="48" fill="#1c1f2b" stroke="#06D6A0" stroke-width="4"/><path d="M580 230 V172 M566 186 L580 170 L594 186" stroke="#06D6A0" stroke-width="4" fill="none"/>
+      <text x="20" y="300" fill="#FFD166" font-size="24">10 V</text><text x="240" y="40" fill="#e9ebf2" font-size="24" text-anchor="middle">2 kΩ</text>
+      <text x="400" y="210" fill="#e9ebf2" font-size="24" text-anchor="end">3 kΩ</text><text x="580" y="290" fill="#06D6A0" font-size="24" text-anchor="middle">2 mA</text>
+      <circle cx="460" cy="70" r="8" fill="#FFD166"/><text x="460" y="50" fill="#FFD166" font-size="24" text-anchor="middle">v</text>
+    </svg></div>
+    <div class="col">
+      <p class="frag" style="font-size:27px">1. Solo 10 V (2 mA abierta): divisor $10\cdot\frac{3}{5}=$ <b class="ind">6.0 V</b></p>
+      <p class="frag" style="font-size:27px">2. Solo 2 mA (10 V en corto): $2\text{ mA}\cdot(2\parallel3)\text{ k}=$ <b class="ok">2.4 V</b></p>
+      <p class="frag big">$v=6.0+2.4=$ <b class="dep">8.4 V</b></p>
+      <p class="frag soft" style="font-size:25px">Si la fuente de corriente se duplica, solo su parte se duplica: $v=6+4.8=10.8$ V.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 La potencia no se superpone -->
+<section class="slide">
+  <div class="kicker">2.2.1 Advertencia</div>
+  <h2>La potencia no se superpone</h2>
+  <div class="row">
+    <div class="col card acc">
+      <p style="font-size:27px">Red de N4: corriente en $R_3$</p>
+      <p style="font-size:27px">$I'=3.10$ mA, $I''=0.39$ mA, $I=3.50$ mA ✓</p>
+      <p class="frag" style="font-size:27px">Sumando potencias: $(I'^2+I''^2)R_3=$ <b class="acc">21.5 mW</b> ✗</p>
+      <p class="frag" style="font-size:27px">Correcto: $I^2R_3=(3.50\text{ mA})^2(2.2\text{ k})=$ <b class="ok">26.9 mW</b></p>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <p>Primero suma <b>corrientes o voltajes</b>; después calcula la potencia.</p>
+      <p class="soft" style="font-size:25px">$(a+b)^2\neq a^2+b^2$: falta el término cruzado $2ab$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Cuadernillo superposición -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 2.2.1</div>
+  <h2>Superposición: tres circuitos para practicar</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Dos fuentes de voltaje en red T</li>
+      <li>Fuente de voltaje + fuente de corriente</li>
+      <li>Linealidad: ¿qué pasa si una fuente se duplica?</li>
+      <li>Por qué la potencia no se superpone</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p style="font-size:27px">En la red de N4, $V_2$ <b>absorbe</b> potencia. ¿Cómo lo sabes con el signo de $I_2$?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 40 min · 2.2.2 Thévenin y 2.2.3 Norton -->
+<!-- 12 Thévenin -->
+<section class="slide">
+  <div class="kicker">2.2.2 Teorema de Thévenin</div>
+  <h2>Visto desde dos terminales, cualquier red lineal es $V_{th}$ + $R_{th}$</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li><span class="dep">$V_{th}$</span> = voltaje entre a y b <b>sin carga</b> (circuito abierto).</li>
+        <li class="frag"><span class="ind">$R_{th}$</span> = resistencia entre a y b con las fuentes independientes <b>apagadas</b>.</li>
+        <li class="frag">O bien: $R_{th}=V_{oc}/I_{sc}$ (abierto entre corto).</li>
+        <li class="frag">Con fuentes dependientes: fuente de prueba o $V_{oc}/I_{sc}$.</li>
+      </ul>
+    </div>
+    <div class="col card" style="flex:.8;justify-content:center">
+      <svg viewBox="0 0 520 360" width="520" height="360">
+        <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M90 130 V60 H190 M310 60 H420 M90 230 V300 H420"/></g>
+        <circle cx="90" cy="180" r="48" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="90" y="170" fill="#FFD166" font-size="28" text-anchor="middle">+</text><text x="90" y="208" fill="#FFD166" font-size="28" text-anchor="middle">−</text>
+        <rect x="190" y="40" width="120" height="40" rx="8" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/>
+        <text x="250" y="120" fill="#4CC9F0" font-size="26" text-anchor="middle">Rth</text><text x="160" y="250" fill="#FFD166" font-size="26">Vth</text>
+        <circle cx="420" cy="60" r="10" fill="#e9ebf2"/><circle cx="420" cy="300" r="10" fill="#e9ebf2"/>
+        <text x="450" y="70" fill="#e9ebf2" font-size="28">a</text><text x="450" y="310" fill="#e9ebf2" font-size="28">b</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Ejemplo Thévenin -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 2.2.2</div>
+  <h2>Thévenin en tres pasos y la carga ya no cuesta</h2>
+  <p style="font-size:27px">12 V con 6 kΩ arriba y 3 kΩ abajo; de ese nodo sale una de 2 kΩ hacia la terminal a. Halla la corriente en $R_L$ = 1, 4 y 10 kΩ.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:27px">1. $V_{th}$: sin carga no pasa corriente por 2 kΩ → $12\cdot\frac{3}{9}=$ <b class="dep">4 V</b></p>
+      <p class="frag" style="font-size:27px">2. $R_{th}$: 12 V en corto → $(6\parallel3)+2=$ <b class="ind">4 kΩ</b></p>
+      <p class="frag" style="font-size:27px">3. $I_L=\dfrac{V_{th}}{R_{th}+R_L}$</p>
+    </div>
+    <div class="col frag" style="flex:.8">
+      <table style="font-size:26px">
+        <tr><th>$R_L$</th><th>$I_L$</th><th>$V_L$</th></tr>
+        <tr><td>1 kΩ</td><td>0.80 mA</td><td>0.80 V</td></tr>
+        <tr><td>4 kΩ</td><td>0.50 mA</td><td>2.00 V</td></tr>
+        <tr><td>10 kΩ</td><td>0.29 mA</td><td>2.86 V</td></tr>
+      </table>
+      <p class="soft" style="font-size:23px">Tres cargas, una sola cuenta: ya no se resuelve toda la red cada vez.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Demo caja negra -->
+<section class="slide">
+  <div class="kicker">Demo · Thévenin en el banco</div>
+  <h2>Muévelo: dos mediciones bastan para conocer la caja</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-th" width="880" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$V_{th}$ <input id="th-v" type="range" min="1" max="12" step="0.5" value="4"><b id="th-vv"></b></div>
+      <div class="ctrl">$R_{th}$ <input id="th-r" type="range" min="0.5" max="10" step="0.1" value="4"><b id="th-rv"></b></div>
+      <div class="ctrl">$R_L$ <input id="th-l" type="range" min="0" max="100" value="50"><b id="th-lv"></b></div>
+      <p style="font-size:24px">$V_L$ = <b id="th-vl" class="dep"></b> · $I_L$ = <b id="th-il" class="ind"></b></p>
+      <p style="font-size:21px" class="soft"><span class="ok">●</span> abierto: $V_{oc}=V_{th}$ · <span class="acc">●</span> corto: $I_{sc}=V_{th}/R_{th}$</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Fuentes dependientes -->
+<section class="slide">
+  <div class="kicker">2.2.2 Con fuente dependiente</div>
+  <h2>Si hay fuente dependiente, usa $V_{oc}/I_{sc}$</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><svg viewBox="0 0 700 380" width="700" height="380">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M80 150 V60 H170 M290 60 H560 M360 60 V130 M360 250 V320 H80 V250 M600 60 H660 M360 320 H660"/></g>
+      <circle cx="80" cy="200" r="48" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="80" y="190" fill="#FFD166" font-size="28" text-anchor="middle">+</text><text x="80" y="228" fill="#FFD166" font-size="28" text-anchor="middle">−</text>
+      <rect x="170" y="40" width="120" height="40" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+      <rect x="340" y="130" width="40" height="120" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+      <path d="M580 30 L610 60 L580 90 L550 60 Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="4"/><text x="568" y="67" fill="#B392F0" font-size="20">+</text>
+      <text x="20" y="290" fill="#FFD166" font-size="22">10 V</text><text x="230" y="115" fill="#e9ebf2" font-size="22" text-anchor="middle">2 kΩ → iₓ</text>
+      <text x="395" y="200" fill="#e9ebf2" font-size="22">2 kΩ</text><text x="520" y="125" fill="#B392F0" font-size="22">1000·iₓ</text>
+      <circle cx="660" cy="60" r="9" fill="#e9ebf2"/><circle cx="660" cy="320" r="9" fill="#e9ebf2"/><text x="640" y="110" fill="#e9ebf2" font-size="24">a</text><text x="640" y="300" fill="#e9ebf2" font-size="24">b</text>
+    </svg></div>
+    <div class="col">
+      <p class="frag" style="font-size:26px">Abierto: $i_x=10/4\text{ k}=2.5$ mA → $V_{oc}=5+2.5=$ <b class="dep">7.5 V</b></p>
+      <p class="frag" style="font-size:26px">Corto: $v_A=-1000\,i_x$ y $i_x=(10-v_A)/2\text{ k}$ → $i_x=10$ mA, $v_A=-10$ V</p>
+      <p class="frag" style="font-size:26px">$I_{sc}=i_x-v_A/2\text{ k}=$ <b>15 mA</b></p>
+      <p class="frag big">$R_{th}=7.5/15\text{ m}=$ <b class="ind">500 Ω</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Norton -->
+<section class="slide">
+  <div class="kicker">2.2.3 Teorema de Norton</div>
+  <h2>Norton es Thévenin visto como fuente de corriente</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Thévenin</h3><p>$V_{th}$ en serie con $R_{th}$</p></div>
+    <div class="col card ok"><h3>Norton</h3><p>$I_N$ en paralelo con $R_N$</p></div>
+  </div>
+  <p class="big frag" style="text-align:center">$$I_N=I_{sc}=\frac{V_{th}}{R_{th}}\qquad R_N=R_{th}$$</p>
+  <p class="frag">Ejemplo anterior: $V_{th}=4$ V, $R_{th}=4$ kΩ → $I_N=$ <span class="reveal" data-a="1 mA en paralelo con 4 kΩ">ver</span></p>
+  <p class="frag soft">Útil cuando la carga va en paralelo o cuando el sensor entrega corriente (fotodiodo).</p>
+</section>
+
+<!-- 17 Transformación de fuentes -->
+<section class="slide">
+  <div class="kicker">2.2.3 Transformación de fuentes</div>
+  <h2>Convierte, combina y vuelve a convertir</h2>
+  <p style="font-size:27px">Mismo circuito: 12 V con 6 kΩ, 3 kΩ al común, 2 kΩ a la salida.</p>
+  <table style="font-size:27px">
+    <tr><th>Paso</th><th>Qué haces</th><th>Resultado</th></tr>
+    <tr class="frag"><td>1</td><td>12 V en serie con 6 kΩ → Norton</td><td>2 mA ∥ 6 kΩ</td></tr>
+    <tr class="frag"><td>2</td><td>Junta 6 kΩ ∥ 3 kΩ</td><td>2 mA ∥ 2 kΩ</td></tr>
+    <tr class="frag"><td>3</td><td>Regresa a Thévenin</td><td>4 V en serie con 2 kΩ</td></tr>
+    <tr class="frag"><td>4</td><td>Suma la de 2 kΩ en serie</td><td class="dep">4 V en serie con 4 kΩ ✓</td></tr>
+  </table>
+  <p class="frag soft" style="font-size:25px">Solo se transforman fuentes con su resistencia propia (serie para V, paralelo para I).</p>
+</section>
+
+<!-- 18 Puente con termistor -->
+<section class="slide">
+  <div class="kicker">2.2.2 Aplicación biomédica</div>
+  <h2>El puente del termómetro es un Thévenin que cambia con la temperatura</h2>
+  <div class="row">
+    <div class="col" style="flex:1.05"><svg id="sv-br1" viewBox="0 0 640 440" width="640" height="440"></svg></div>
+    <div class="col">
+      <p style="font-size:26px">5 V; $R_1=R_2=R_3=10$ kΩ; NTC de 10 kΩ a 25 °C.</p>
+      <p class="frag" style="font-size:26px">$V_{th}=5\left(\frac{R_T}{10+R_T}-\frac12\right)$</p>
+      <p class="frag" style="font-size:26px">$R_{th}=(10\parallel R_T)+(10\parallel10)$</p>
+      <table class="frag" style="font-size:24px">
+        <tr><th>T</th><th>$R_T$</th><th>$V_{th}$</th><th>$R_{th}$</th></tr>
+        <tr><td>25 °C</td><td>10.0 kΩ</td><td>0 V</td><td>10.0 kΩ</td></tr>
+        <tr><td>32 °C</td><td>7.38 kΩ</td><td>−0.377 V</td><td>9.25 kΩ</td></tr>
+        <tr><td>37 °C</td><td>5.99 kΩ</td><td>−0.627 V</td><td>8.75 kΩ</td></tr>
+      </table>
+      <p class="soft" style="font-size:21px">NTC con β = 3950 K (revisa la hoja de datos del tuyo).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Efecto de carga -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · efecto de carga</div>
+  <h2>Con $R_{in}$ pequeña, el amplificador se come la señal</h2>
+  <p style="font-size:27px">Puente a 32 °C: $V_{th}=-0.377$ V, $R_{th}=9.25$ kΩ. $V_{in}=V_{th}\dfrac{R_{in}}{R_{th}+R_{in}}$</p>
+  <table style="font-size:27px">
+    <tr><th>$R_{in}$ del amplificador</th><th>$V_{in}$</th><th>Fracción de $V_{th}$</th></tr>
+    <tr class="frag"><td>10 kΩ</td><td>−0.196 V</td><td class="acc">52 %</td></tr>
+    <tr class="frag"><td>100 kΩ</td><td>−0.345 V</td><td class="dep">92 %</td></tr>
+    <tr class="frag"><td>1 MΩ</td><td>−0.374 V</td><td class="ok">99 %</td></tr>
+  </table>
+  <p class="frag">Regla: para <b>leer voltaje</b> se quiere $R_{in}\gg R_{th}$ (al menos 10 veces). Por eso los ECG usan amplificadores de instrumentación.</p>
+</section>
+
+<!-- 20 Tu turno 1 -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Red T: 10 V con 2 kΩ, 6 V con 2 kΩ, 1 kΩ al común. $V_A$ por superposición. <span class="reveal" data-a="2.5 V + 1.5 V = 4 V">ver</span></li>
+    <li>9 V con 1 kΩ arriba y 2 kΩ abajo; 1 kΩ en serie a la salida. ¿$V_{th}$ y $R_{th}$? <span class="reveal" data-a="6 V; 1.67 kΩ">ver</span></li>
+    <li>Con ese equivalente, ¿$I$ en $R_L=2$ kΩ? <span class="reveal" data-a="1.64 mA">ver</span></li>
+    <li>¿Su equivalente de Norton? <span class="reveal" data-a="3.6 mA en paralelo con 1.67 kΩ">ver</span></li>
+  </ol>
+</section>
+
+<!-- 21 Cuadernillo Thévenin -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 2.2.2–2.2.3</div>
+  <h2>Thévenin encadenados</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Escalera de 3 etapas: Thévenin etapa por etapa</li>
+      <li>Norton ↔ Thévenin por transformación de fuentes</li>
+      <li>Una red con fuente dependiente ($V_{oc}/I_{sc}$)</li>
+      <li>Efecto de carga del puente con termistor</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p style="font-size:27px">¿Por qué $R_{th}$ se mide con el óhmetro solo si las fuentes están <b>quitadas y puenteadas</b>?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · 2.2.4 máxima transferencia -->
+<!-- 22 Máxima transferencia -->
+<section class="slide">
+  <div class="kicker">2.2.4 Máxima transferencia de potencia</div>
+  <h2>La carga recibe la mayor potencia cuando $R_L=R_{th}$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$P_L=\frac{V_{th}^2\,R_L}{(R_{th}+R_L)^2}$$</p>
+      <p class="frag">Deriva e iguala a cero: $\dfrac{dP_L}{dR_L}=0\Rightarrow R_L=R_{th}$</p>
+      <p class="frag big">$$P_{max}=\frac{V_{th}^2}{4R_{th}}$$</p>
+    </div>
+    <div class="col card acc frag" style="flex:.8;justify-content:center">
+      <h3>El precio</h3>
+      <p style="font-size:27px">Eficiencia $\eta=\dfrac{R_L}{R_{th}+R_L}$</p>
+      <p style="font-size:27px">En el máximo, $\eta=$ <b class="acc">50 %</b>: la mitad se calienta dentro de la fuente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 Demo P(RL) -->
+<section class="slide">
+  <div class="kicker">Demo · máxima transferencia</div>
+  <h2>Muévelo: busca el pico de potencia</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-mp" width="880" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$V_{th}$ <input id="mp-v" type="range" min="1" max="12" step="0.5" value="6"><b id="mp-vv"></b></div>
+      <div class="ctrl">$R_{th}$ <input id="mp-r" type="range" min="0.5" max="10" step="0.1" value="2.2"><b id="mp-rv"></b></div>
+      <div class="ctrl">$R_L$ <input id="mp-l" type="range" min="0" max="100" value="40"><b id="mp-lv"></b></div>
+      <p style="font-size:24px">$P_L$ = <b id="mp-p" class="dep"></b></p>
+      <p style="font-size:24px">$\eta$ = <b id="mp-e" class="ok"></b></p>
+      <p style="font-size:21px" class="soft">Eje horizontal logarítmico, de 100 Ω a 100 kΩ.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 24 Ejemplo máx transferencia -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 2.2.4</div>
+  <h2>Fuera del máximo, la curva es plana</h2>
+  <p style="font-size:27px">$V_{th}=6$ V, $R_{th}=2.2$ kΩ. Calcula $P_L$ y $\eta$ para varias cargas.</p>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:26px">
+        <tr><th>$R_L$</th><th>$P_L$</th><th>$\eta$</th></tr>
+        <tr class="frag"><td>1 kΩ</td><td>3.52 mW</td><td>31 %</td></tr>
+        <tr class="frag"><td class="dep">2.2 kΩ</td><td class="dep">4.09 mW</td><td>50 %</td></tr>
+        <tr class="frag"><td>4.7 kΩ</td><td>3.55 mW</td><td>68 %</td></tr>
+        <tr class="frag"><td>10 kΩ</td><td>2.42 mW</td><td>82 %</td></tr>
+      </table>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <p style="font-size:27px">$P_{max}=\dfrac{36}{4(2.2\text{ k})}=$ <b>4.09 mW</b></p>
+      <p style="font-size:25px" class="soft">Con el doble o la mitad de $R_{th}$ aún llegas a ≈ 89 % del máximo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 25 Cuándo importa -->
+<section class="slide">
+  <div class="kicker">2.2.4 ¿Cuándo buscarla?</div>
+  <h2>Máxima potencia o máximo voltaje: depende del objetivo</h2>
+  <div class="row">
+    <div class="col card ok"><h3>Se busca $R_L=R_{th}$</h3><ul style="font-size:26px">
+      <li>Transductor de ultrasonido y su cable</li><li>Antenas de telemetría (RF)</li><li>Señales débiles donde cada µW cuenta</li></ul></div>
+    <div class="col card ind"><h3>Se busca $R_L\gg R_{th}$</h3><ul style="font-size:26px">
+      <li>Entrada del amplificador de ECG</li><li>Voltímetro y osciloscopio</li><li>Lectura del puente con termistor</li></ul></div>
+    <div class="col card acc"><h3>Se evita</h3><ul style="font-size:26px">
+      <li>Baterías y fuentes de poder</li><li>η = 50 % sería desperdicio</li><li>Ahí se quiere $R_{th}\ll R_L$</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · segunda ronda y cierre -->
+<!-- 26 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>Para $V_{th}=6$ V, $R_{th}=1.67$ kΩ, ¿$R_L$ y $P_{max}$? <span class="reveal" data-a="1.67 kΩ; 5.4 mW">ver</span></li>
+    <li>Si $R_L=2R_{th}$, ¿qué fracción de $P_{max}$ recibe? <span class="reveal" data-a="8/9 ≈ 89 %">ver</span></li>
+    <li>Transforma 5 mA ∥ 2 kΩ a Thévenin. <span class="reveal" data-a="10 V en serie con 2 kΩ">ver</span></li>
+    <li>Red de N4 con $V_1$ = 24 V (el doble). ¿$V_A$? <span class="reveal" data-a="2(6.83) + 0.86 = 14.52 V: no se duplica, V2 sigue igual">ver</span></li>
+  </ol>
+</section>
+
+<!-- 27 Cuadernillo máx transferencia -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 2.2.4</div>
+  <h2>Bola de nieve: máxima transferencia</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Cada equipo encuentra $R_{th}$ y pasa el circuito</li>
+      <li>El siguiente calcula $R_L$ óptima y $P_{max}$</li>
+      <li>El último dibuja $P(R_L)$ y marca $\eta$</li>
+      <li>ABI: redacta objetivo general y 3 específicos</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p style="font-size:27px">¿Por qué una batería nunca se diseña para trabajar en máxima transferencia?</p></div>
+  </div>
+</section>
+
+<!-- 28 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Superposición: una fuente a la vez; suma voltajes y corrientes, <span class="acc">nunca potencias</span>.</li>
+    <li class="frag">Thévenin: $V_{th}$ = abierto; $R_{th}$ = fuentes apagadas o $V_{oc}/I_{sc}$.</li>
+    <li class="frag">Norton: $I_N=V_{th}/R_{th}$ en paralelo con la misma resistencia.</li>
+    <li class="frag">Máxima potencia en $R_L=R_{th}$, con η = 50 %; para leer voltaje, $R_L\gg R_{th}$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> circuitos RC y RL; el tiempo entra al circuito. Trae 10 kΩ, 100 nF, 100 Ω y el inductor de 10 mH.</p></div>
+</section>
+
+<!-- taller: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N5 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N5</div>
+  <h2>N5 · Superposición, Thévenin/Norton y máxima transferencia</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Comprobar en el banco la <b>superposición</b> en la red de N4 y obtener el equivalente de <b>Thévenin y Norton</b> de un puente con termistor midiendo $V_{oc}$, $R_{th}$ e $I_{sc}$; ubicar el máximo de $P(R_L)$.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:40</td><td>A · Superposición: 3 montajes</td></tr>
+        <tr><td>0:40–1:10</td><td>B · Puente: $V_{oc}$, $R_{th}$, $I_{sc}$, carga</td></tr>
+        <tr><td>1:10–1:40</td><td>C · Curva $P(R_L)$ con potenciómetro</td></tr>
+        <tr><td>1:40–2:00</td><td>Teoría vs simulación vs medición; firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Conceptos de medición -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · medir un equivalente</div>
+  <h2>Tres mediciones en las terminales a–b</h2>
+  <div class="row">
+    <div class="col card dep"><h3>$V_{oc}$</h3><ul style="font-size:25px">
+      <li>Voltímetro entre a y b</li><li>Sin carga conectada</li><li>Su $R_{in}$ ≈ 10 MΩ casi no carga</li></ul></div>
+    <div class="col card ind"><h3>$R_{th}$</h3><ul style="font-size:25px">
+      <li>Quita la fuente de la red</li><li><b>Puentea</b> sus dos puntos con un cable</li><li>Óhmetro entre a y b</li></ul></div>
+    <div class="col card ok"><h3>$I_{sc}$</h3><ul style="font-size:25px">
+      <li>Amperímetro (mA) entre a y b</li><li>Él mismo hace el corto</li><li>Comprueba $R_{th}=V_{oc}/I_{sc}$</li></ul></div>
+  </div>
+  <p class="frag acc" style="font-size:27px">Nunca uses el óhmetro con la fuente conectada: la lectura es falsa y puedes dañar el medidor.</p>
+</section>
+
+<!-- L3 Termistor -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · hoja de datos del NTC</div>
+  <h2>Muévelo: el termistor desbalancea el puente</h2>
+  <div class="row">
+    <div class="col" style="flex:1.05"><svg id="sv-br2" viewBox="0 0 640 440" width="640" height="440"></svg></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl">T <input id="nt-t" type="range" min="15" max="42" step="0.5" value="25"><b id="nt-tv"></b></div>
+      <div class="bar3"><span style="font-size:22px">$R_3$:</span><button class="btn sel" data-r="10">10 kΩ</button><button class="btn" data-r="4.7">4.7 kΩ</button></div>
+      <p style="font-size:24px">$R_T$ = <b id="nt-r"></b></p>
+      <p style="font-size:24px">$V_{th}$ = <b id="nt-v" class="dep"></b> · $R_{th}$ = <b id="nt-rt" class="ind"></b></p>
+      <p style="font-size:24px">$I_N$ = <b id="nt-i" class="ok"></b></p>
+      <p style="font-size:20px" class="soft">$R_T=R_{25}\,e^{\beta(1/T-1/298.15)}$, T en K, β = 3950 K.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Parte A -->
+<section class="slide">
+  <div class="kicker">Parte A · 0:10–0:40 · superposición</div>
+  <h2>Mide con las dos fuentes, luego con cada una</h2>
+  <div class="row">
+    <div class="col"><svg id="sv-labA" viewBox="0 0 760 450" width="680" height="403"></svg></div>
+    <div class="col">
+      <table style="font-size:22px">
+        <tr><th>Montaje</th><th>$V_A$</th><th>$I_1$</th><th>$I_2$</th><th>$I_3$</th></tr>
+        <tr><td>Solo $V_1$</td><td>6.83 V</td><td>5.17</td><td>−2.07</td><td>3.10</td></tr>
+        <tr><td>Solo $V_2$</td><td>0.86 V</td><td>−0.86</td><td>1.25</td><td>0.39</td></tr>
+        <tr><td class="dep">Ambas</td><td class="dep">7.69 V</td><td>4.31</td><td>−0.82</td><td>3.50</td></tr>
+      </table>
+      <p style="font-size:21px" class="soft">Corrientes en mA; $I_1$ e $I_2$ entran al nodo A desde cada fuente. Apagar = retirar la fuente y poner un puente.</p>
+      <p style="font-size:22px" class="frag">Comprueba fila 1 + fila 2 = fila 3 y que $P_{R3}\neq P'+P''$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Parte B -->
+<section class="slide">
+  <div class="kicker">Parte B · 0:40–1:10 · puente con termistor</div>
+  <h2>Equivalente del puente a temperatura ambiente y con la mano</h2>
+  <table style="font-size:25px">
+    <tr><th>Condición ($R_3$ = 10 kΩ)</th><th>$R_T$</th><th>$V_{oc}$</th><th>$R_{th}$</th><th>$I_{sc}$</th><th>Medido</th></tr>
+    <tr><td>25 °C</td><td>10.0 kΩ</td><td>0.000 V</td><td>10.0 kΩ</td><td>0 µA</td><td></td></tr>
+    <tr><td>30 °C</td><td>8.04 kΩ</td><td>−0.272 V</td><td>9.46 kΩ</td><td>−28.8 µA</td><td></td></tr>
+    <tr><td>NTC entre los dedos (≈ 32 °C)</td><td>7.38 kΩ</td><td>−0.377 V</td><td>9.25 kΩ</td><td>−40.8 µA</td><td></td></tr>
+  </table>
+  <ul style="font-size:25px">
+    <li class="frag">Primero mide $R_T$ suelto con el óhmetro: de ahí sale tu temperatura real.</li>
+    <li class="frag">Verifica con una carga de 10 kΩ: $V_L=V_{th}\cdot10/(R_{th}+10)$, calculado contra medido.</li>
+    <li class="frag">Los µA de $I_{sc}$ piden la escala más baja del amperímetro.</li>
+  </ul>
+</section>
+
+<!-- L6 Parte C -->
+<section class="slide">
+  <div class="kicker">Parte C · 1:10–1:40 · máxima transferencia</div>
+  <h2>Cambia $R_3$ por 4.7 kΩ y barre la carga</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:25px">A 25 °C: $V_{th}=0.901$ V, $R_{th}=8.20$ kΩ. Carga: potenciómetro de 10 kΩ como reóstato.</p>
+      <table style="font-size:24px">
+        <tr><th>$R_L$ (óhmetro)</th><th>$V_L$</th><th>$P_L=V_L^2/R_L$</th></tr>
+        <tr><td>1.0 kΩ</td><td>0.098 V</td><td>9.6 µW</td></tr>
+        <tr><td>2.2 kΩ</td><td>0.191 V</td><td>16.5 µW</td></tr>
+        <tr><td>4.7 kΩ</td><td>0.328 V</td><td>23.0 µW</td></tr>
+        <tr><td class="dep">8.2 kΩ</td><td class="dep">0.451 V</td><td class="dep">24.8 µW</td></tr>
+        <tr><td>10 kΩ</td><td>0.495 V</td><td>24.5 µW</td></tr>
+      </table>
+    </div>
+    <div class="col card dep" style="flex:.75;justify-content:center">
+      <ul style="font-size:24px">
+        <li>Desconecta el pot. para medir $R_L$; reconecta y mide $V_L$.</li>
+        <li class="frag">Toma ≥ 8 puntos; más cerca de $R_{th}$.</li>
+        <li class="frag">En el máximo, $V_L\approx V_{th}/2$.</li>
+        <li class="frag">Grafica en Colab con eje $R_L$ logarítmico.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Errores y simulación -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, seguridad y simulación</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:23px">
+      <li>«Apagar» la fuente solo bajando la perilla: queda su $R$ interna; mejor retírala y puentea</li>
+      <li>Óhmetro con la fuente conectada</li><li>Signos de $I_1$, $I_2$ invertidos</li><li>Calentar el NTC con cautín: se daña</li></ul></div>
+    <div class="col card ind"><h3>Simulación previa</h3><ul style="font-size:23px">
+      <li>Tinkercad: red de N4 con multímetros; activa y quita cada fuente</li>
+      <li>Laboratorio virtual: <a href="https://juliordz.com/lab/ayddce/005.html">juliordz.com/lab/ayddce/005.html</a> (puente con barrido de $R_L$)</li>
+      <li>Guarda capturas y enlaces</li></ul></div>
+  </div>
+  <p class="soft" style="font-size:23px">Seguridad: límite de corriente de la fuente en 50 mA; la red completa consume menos de 10 mA.</p>
+</section>
+
+<!-- L8 Reto y entregable -->
+<section class="slide">
+  <div class="kicker">Reto y entregable</div>
+  <h2>Usa tu equivalente para predecir, no para describir</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Reto</h3>
+      <p style="font-size:25px">Con tu $V_{th}$ y $R_{th}$ medidos, <b>predice</b> $V_L$ con una carga de 3.3 kΩ y luego mídelo. Error aceptable: &lt; 5 %.</p>
+      <p style="font-size:23px" class="soft">Extra: ¿qué $R_{in}$ mínima debe tener un amplificador para leer el 95 % de $V_{th}$?</p></div>
+    <div class="col card ok"><h3>Entregable (reporte N5)</h3><ul style="font-size:24px">
+      <li>Tabla A con la suma de contribuciones</li>
+      <li>Tabla B y equivalentes Thévenin y Norton dibujados</li>
+      <li>Gráfica $P(R_L)$ con el máximo marcado</li>
+      <li>Error % y su causa (tolerancia, $R$ del amperímetro)</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const par=(a,b)=>a*b/(a+b);
+
+// --- Red T (dibujo compartido)
+function tnet(sv,on1,on2,lab){
+  const src=(x,on,col,txt)=>on?`<circle cx="${x}" cy="230" r="50" fill="#1c1f2b" stroke="${col}" stroke-width="4"/><text x="${x}" y="220" fill="${col}" font-size="30" text-anchor="middle">+</text><text x="${x}" y="258" fill="${col}" font-size="30" text-anchor="middle">−</text><text x="${x}" y="330" fill="${col}" font-size="24" text-anchor="middle">${txt}</text>`
+    :`<path d="M${x} 180 V280" stroke="#EF476F" stroke-width="5"/><text x="${x}" y="330" fill="#EF476F" font-size="22" text-anchor="middle">corto</text>`;
+  sv.innerHTML=`<g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M90 180 V80 H170 M290 80 H470 M590 80 H670 V180 M380 80 V170 M380 290 V390 M90 280 V390 H670 V280"/></g>
+   <rect x="170" y="60" width="120" height="40" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+   <rect x="470" y="60" width="120" height="40" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+   <rect x="360" y="170" width="40" height="120" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+   <text x="230" y="40" fill="#e9ebf2" font-size="24" text-anchor="middle">R1 = 1 kΩ</text><text x="530" y="40" fill="#e9ebf2" font-size="24" text-anchor="middle">R2 = 3.3 kΩ</text>
+   <text x="415" y="238" fill="#e9ebf2" font-size="24">R3 = 2.2 kΩ</text>
+   <circle cx="380" cy="80" r="9" fill="#FFD166"/><text x="395" y="125" fill="#FFD166" font-size="26">A</text>
+   ${src(90,on1,'#4CC9F0',lab[0])}${src(670,on2,'#06D6A0',lab[1])}
+   <text x="380" y="430" fill="#9aa0b4" font-size="22" text-anchor="middle">común</text>`;
+}
+
+// --- Demo superposición
+(function(){
+  const sv=$('sv-sup');let m=3;const R1=1,R2=3.3,R3=2.2;
+  const btn=[...document.querySelectorAll('[data-m]')];
+  function upd(){
+    const V1=+$('su-v1').value,V2=+$('su-v2').value;
+    $('su-v1v').textContent=V1+' V';$('su-v2v').textContent=V2+' V';
+    const a=V1*par(R2,R3)/(R1+par(R2,R3)),b=V2*par(R1,R3)/(R2+par(R1,R3));
+    const va=(m&1?a:0)+(m&2?b:0);
+    tnet(sv,m&1,m&2,[V1+' V',V2+' V']);
+    $('su-va').textContent=va.toFixed(2)+' V';
+    $('su-parts').innerHTML=`<span class="ind">V1 aporta ${a.toFixed(2)} V</span> · <span class="ok">V2 aporta ${b.toFixed(2)} V</span>`;
+    $('su-p').innerHTML=`P<sub>R3</sub> = ${(va*va/R3).toFixed(1)} mW`+(m===3?` <span class="acc">(≠ ${((a*a+b*b)/R3).toFixed(1)} mW)</span>`:'');
+    btn.forEach(x=>x.classList.toggle('sel',+x.dataset.m===m));
+  }
+  btn.forEach(x=>x.onclick=()=>{m=+x.dataset.m;upd();});
+  ['su-v1','su-v2'].forEach(i=>$(i).addEventListener('input',upd));upd();
+})();
+
+// --- Demo caja negra Thévenin
+(function(){
+  const cv=$('cv-th'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=70;
+  const rl=p=>p>=100?Infinity:0.1*Math.pow(1000,p/99.9);
+  function draw(){
+    const V=+$('th-v').value,R=+$('th-r').value,L=rl(+$('th-l').value);
+    const I=V/(R+L),VL=isFinite(L)?I*L:V,Isc=V/R;
+    $('th-vv').textContent=V+' V';$('th-rv').textContent=R.toFixed(1)+' kΩ';
+    $('th-lv').textContent=isFinite(L)?(L<1?(L*1000).toFixed(0)+' Ω':L.toFixed(1)+' kΩ'):'abierto';
+    $('th-vl').textContent=VL.toFixed(2)+' V';$('th-il').textContent=(isFinite(L)?I:0).toFixed(2)+' mA';
+    const Im=Math.ceil(Isc*1.25),Vm=12,X=i=>m+i/Im*(W-1.5*m),Y=v=>H-m-v/Vm*(H-1.5*m);
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let k=0;k<=12;k+=2){g.beginPath();g.moveTo(m,Y(k));g.lineTo(W-m/2,Y(k));g.stroke();}
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(m,Y(Vm));g.lineTo(m,Y(0));g.lineTo(W-m/2,Y(0));g.stroke();
+    g.fillStyle=C.soft;g.font='20px Inter,sans-serif';g.fillText('I (mA)',W-110,Y(0)+40);g.fillText('V (V)',10,Y(Vm)-10);
+    for(let k=0;k<=5;k++)g.fillText((Im*k/5).toFixed(Im<5?1:0),X(Im*k/5)-8,Y(0)+24);for(let k=0;k<=12;k+=4)g.fillText(k,m-34,Y(k)+6);
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();g.moveTo(X(0),Y(V));g.lineTo(X(Math.min(Isc,Im)),Y(Math.max(0,V-Math.min(Isc,Im)*R)));g.stroke();
+    if(isFinite(L)){g.strokeStyle=C.vio;g.lineWidth=2;g.setLineDash([8,6]);g.beginPath();g.moveTo(X(0),Y(0));const ie=Math.min(Im,Vm/L);g.lineTo(X(ie),Y(ie*L));g.stroke();g.setLineDash([]);}
+    g.fillStyle=C.ok;g.beginPath();g.arc(X(0),Y(V),10,0,7);g.fill();
+    if(Isc<=Im){g.fillStyle=C.acc;g.beginPath();g.arc(X(Isc),Y(0),10,0,7);g.fill();}
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(isFinite(L)?I:0),Y(VL),11,0,7);g.fill();
+    g.fillStyle=C.dep;g.fillText('fuente: V = Vth − I·Rth',X(0)+20,Y(V)-16);
+    g.fillStyle=C.vio;if(isFinite(L))g.fillText('carga: V = I·RL',X(Math.min(Im,Vm/L)*0.55)+10,Y(Math.min(Im,Vm/L)*0.55*L)-10);
+  }
+  ['th-v','th-r','th-l'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Demo máxima transferencia
+(function(){
+  const cv=$('cv-mp'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=80;
+  const rl=p=>0.1*Math.pow(1000,p/100);
+  function draw(){
+    const V=+$('mp-v').value,R=+$('mp-r').value,L=rl(+$('mp-l').value);
+    const P=x=>V*V*x/((R+x)*(R+x)),Pm=V*V/(4*R);
+    $('mp-vv').textContent=V+' V';$('mp-rv').textContent=R.toFixed(1)+' kΩ';$('mp-lv').textContent=L<1?(L*1000).toFixed(0)+' Ω':L.toFixed(2)+' kΩ';
+    $('mp-p').textContent=P(L).toFixed(2)+' mW ('+(P(L)/Pm*100).toFixed(0)+' % del máx.)';$('mp-e').textContent=(L/(R+L)*100).toFixed(0)+' %';
+    const X=x=>m+Math.log10(x/0.1)/3*(W-1.4*m),Y=p=>H-m-p/(Pm*1.15)*(H-1.5*m),Ye=e=>H-m-e*(H-1.5*m);
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.line;g.lineWidth=1;[0.1,1,10,100].forEach(x=>{g.beginPath();g.moveTo(X(x),Y(0));g.lineTo(X(x),40);g.stroke();});
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(m,40);g.lineTo(m,Y(0));g.lineTo(W-m/2,Y(0));g.stroke();
+    g.fillStyle=C.soft;g.font='20px Inter,sans-serif';['100 Ω','1 k','10 k','100 k'].forEach((t,k)=>g.fillText(t,X(0.1*10**k)-20,Y(0)+28));g.fillText('RL',W-60,Y(0)+56);
+    g.strokeStyle=C.ok;g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();for(let k=0;k<=300;k++){const x=0.1*Math.pow(1000,k/300);k?g.lineTo(X(x),Ye(x/(R+x))):g.moveTo(X(x),Ye(x/(R+x)));}g.stroke();g.setLineDash([]);
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();for(let k=0;k<=300;k++){const x=0.1*Math.pow(1000,k/300);k?g.lineTo(X(x),Y(P(x))):g.moveTo(X(x),Y(P(x)));}g.stroke();
+    g.strokeStyle=C.ind;g.lineWidth=2;g.beginPath();g.moveTo(X(R),Y(0));g.lineTo(X(R),Y(Pm));g.stroke();
+    g.fillStyle=C.ind;g.fillText('RL = Rth',X(R)+8,Y(0)-12);
+    g.fillStyle=C.dep;g.fillText('P máx = '+Pm.toFixed(2)+' mW',X(R)+8,Y(Pm)-14);
+    g.fillStyle=C.ok;g.fillText('η',W-m+10,Ye(0.95));
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(L),Y(P(L)),10,0,7);g.fill();
+  }
+  ['mp-v','mp-r','mp-l'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Puente con NTC
+function bridge(sv,vals){
+  sv.innerHTML=`<g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M80 170 V50 H520 V100 M300 50 V100 M300 200 V280 M300 380 V410 H80 V270 M520 200 V280 M520 380 V410 H300 M300 240 H390 M520 240 H430"/></g>
+   <circle cx="80" cy="220" r="48" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="80" y="210" fill="#FFD166" font-size="28" text-anchor="middle">+</text><text x="80" y="248" fill="#FFD166" font-size="28" text-anchor="middle">−</text><text x="20" y="320" fill="#FFD166" font-size="22">5 V</text>
+   <rect x="280" y="100" width="40" height="100" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/><text x="270" y="158" fill="#e9ebf2" font-size="22" text-anchor="end">R1 10k</text>
+   <rect x="280" y="280" width="40" height="100" rx="8" fill="#1c1f2b" stroke="#EF476F" stroke-width="4"/><path d="M268 370 L332 290" stroke="#EF476F" stroke-width="3"/><text x="270" y="338" fill="#EF476F" font-size="22" text-anchor="end" id="${sv.id}-rt">NTC</text>
+   <rect x="500" y="100" width="40" height="100" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/><text x="550" y="158" fill="#e9ebf2" font-size="22">R2 10k</text>
+   <rect x="500" y="280" width="40" height="100" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/><text x="550" y="338" fill="#e9ebf2" font-size="22" id="${sv.id}-r3">R3 ${vals.r3}</text>
+   <circle cx="390" cy="240" r="9" fill="#FFD166"/><circle cx="430" cy="240" r="9" fill="#FFD166"/>
+   <text x="390" y="215" fill="#FFD166" font-size="24" text-anchor="middle">a</text><text x="430" y="215" fill="#FFD166" font-size="24" text-anchor="middle">b</text>
+   <text x="410" y="290" fill="#FFD166" font-size="22" text-anchor="middle" id="${sv.id}-vt">Vth</text>`;
+}
+bridge($('sv-br1'),{r3:'10k'});
+(function(){
+  const sv=$('sv-br2');let r3=10;const btn=[...document.querySelectorAll('[data-r]')];
+  function upd(){
+    const T=+$('nt-t').value,RT=10*Math.exp(3950*(1/(T+273.15)-1/298.15));
+    bridge(sv,{r3:(r3===10?'10k':'4.7k')});
+    const Vth=5*(RT/(10+RT)-r3/(10+r3)),Rth=par(10,RT)+par(10,r3);
+    $('nt-tv').textContent=T.toFixed(1)+' °C';$('nt-r').textContent=RT.toFixed(2)+' kΩ';
+    $('nt-v').textContent=Vth.toFixed(3)+' V';$('nt-rt').textContent=Rth.toFixed(2)+' kΩ';$('nt-i').textContent=(Vth/Rth*1000).toFixed(1)+' µA';
+    $('sv-br2-rt').textContent='NTC '+RT.toFixed(2)+'k';$('sv-br2-vt').textContent=Vth.toFixed(3)+' V';
+    btn.forEach(x=>x.classList.toggle('sel',+x.dataset.r===r3));
+  }
+  btn.forEach(x=>x.onclick=()=>{r3=+x.dataset.r;upd();});
+  $('nt-t').addEventListener('input',upd);upd();
+})();
+tnet($('sv-labA'),true,true,['V1 = 12 V','V2 = 5 V']);
+</script>
+</body>
+</html>

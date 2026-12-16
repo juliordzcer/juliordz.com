@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 15 · Propiedades de la transformada de Fourier</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:21px;padding:8px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+pre.code{margin:0;font:20px/1.4 "JetBrains Mono",Consolas,monospace;background:#11131b;border:2px solid #2a2e3d;border-radius:14px;padding:16px 20px;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}
+.ro{font-size:24px}
+</style>
+
+</head>
+<body data-chip="Análisis y diseño de circuitos electrónicos · Semana 15">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura y gancho -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 15 · Unidad 4</div>
+  <h1>Estirar, mover y derivar<br>un <span class="ind">espectro</span></h1>
+  <div class="line"></div>
+  <h3>4.2 Propiedades de la transformada de Fourier · 4.3 Duración y ancho de banda</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Linealidad y simetría</li><li>Escalado, retardo y modulación</li><li>Derivación y convolución</li><li>Parseval y dualidad</li><li>Duración contra ancho de banda</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li>Quiz de 10 min</li><li><b>N13</b> Propiedades de Fourier en el banco</li><li>Derivador RC de 1 kΩ y 100 nF</li><li>FFT y Vrms</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Jigsaw: propiedades de la TF</li><li>13 problemas</li><li>ABI: bibliografía en APA</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">El monitor de ECG · el Holter</div>
+  <h2>24 horas de ECG se revisan en 24 minutos</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>El Holter graba un día entero; el cardiólogo lo reproduce <b>60 veces</b> más rápido.</li>
+        <li class="frag">¿Qué le pasa al espectro de 0.5–40 Hz?</li>
+        <li class="frag">¿Y si el cable solo <b>retrasa</b> la señal 2 ms: se deforma?</li>
+        <li class="frag">Las propiedades de la TF contestan sin integrar nada.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center">
+      <h3>Respuesta (escalado)</h3>
+      <p style="font-size:28px">0.5–40 Hz × 60 = <b class="dep">30 Hz – 2.4 kHz</b></p>
+      <p class="soft" style="font-size:24px">Cabe en el audio: por eso se puede «escuchar» un ECG acelerado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Mapa -->
+<section class="slide">
+  <div class="kicker">4.2 Mapa de propiedades</div>
+  <h2>Nueve propiedades, una tabla</h2>
+  <table style="font-size:23px">
+    <tr><th>Propiedad</th><th>Tiempo</th><th>Frecuencia</th><th>Para qué sirve</th></tr>
+    <tr><td>Linealidad</td><td>$a x_1+b x_2$</td><td>$aX_1+bX_2$</td><td>ECG + ruido de 60 Hz</td></tr>
+    <tr><td>Escalado</td><td>$x(at)$</td><td>$\frac{1}{|a|}X(\omega/a)$</td><td>Holter acelerado</td></tr>
+    <tr><td>Retardo</td><td>$x(t-t_0)$</td><td>$X(\omega)e^{-j\omega t_0}$</td><td>cables, filtros</td></tr>
+    <tr><td>Modulación</td><td>$x(t)\cos\omega_0t$</td><td>$\frac12[X(\omega-\omega_0)+X(\omega+\omega_0)]$</td><td>telemetría, AM</td></tr>
+    <tr><td>Derivación</td><td>$dx/dt$</td><td>$j\omega X(\omega)$</td><td>derivador RC</td></tr>
+    <tr><td>Convolución</td><td>$h*x$</td><td>$H(\omega)X(\omega)$</td><td>todo circuito LIT</td></tr>
+    <tr><td>Parseval · dualidad · simetría</td><td>$\int|x|^2dt$ · $X(t)$ · $x$ real</td><td>$\frac1{2\pi}\int|X|^2d\omega$ · $2\pi x(-\omega)$ · $X^*(-\omega)$</td><td>energía, filtros ideales</td></tr>
+  </table>
+</section>
+
+<!-- tiempo: 15 min · linealidad, simetría, escalado -->
+<!-- 5 Linealidad -->
+<section class="slide">
+  <div class="kicker">4.2 Linealidad</div>
+  <h2>El espectro de una suma es la suma de espectros</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$a\,x_1(t)+b\,x_2(t)\;\leftrightarrow\;a\,X_1(\omega)+b\,X_2(\omega)$$</p>
+      <ul>
+        <li class="frag">ECG con interferencia de red: espectro del ECG <b>+</b> dos líneas en ±60 Hz.</li>
+        <li class="frag">Por eso un filtro puede quitar una y dejar la otra.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <h3>Ejemplo</h3>
+      <p style="font-size:26px">Pulso de 5 V y 1 ms + pulso de 2 V y 3 ms, centrados. $X(0)$:</p>
+      <p style="font-size:28px">$5(1\text{ m})+2(3\text{ m})=$ <b class="dep">11 mV·s</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Simetría -->
+<section class="slide">
+  <div class="kicker">4.2 Simetría</div>
+  <h2>La forma de la señal dice si $X$ es real o imaginaria</h2>
+  <table>
+    <tr><th>Si $x(t)$ es…</th><th>entonces $X(\omega)$ es…</th><th>Ejemplo</th></tr>
+    <tr class="frag"><td>real</td><td>$|X|$ par, fase impar</td><td>toda señal medida</td></tr>
+    <tr class="frag"><td>real y par</td><td>real y par</td><td>pulso centrado → sinc</td></tr>
+    <tr class="frag"><td>real e impar</td><td>imaginaria pura e impar</td><td>$\sin\omega_0t$</td></tr>
+  </table>
+  <p class="frag">Consecuencia: el osciloscopio solo muestra $f\ge0$; la otra mitad es el espejo.</p>
+</section>
+
+<!-- 7 Escalado -->
+<section class="slide">
+  <div class="kicker">4.2 Escalado en el tiempo</div>
+  <h2>Comprimir en el tiempo estira en frecuencia</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$x(at)\;\leftrightarrow\;\frac{1}{|a|}\,X\!\left(\frac{\omega}{a}\right)$$</p>
+      <ul><li class="frag">$a&gt;1$: señal más rápida → espectro más ancho y más bajo.</li>
+        <li class="frag">$a&lt;1$: cámara lenta → espectro angosto.</li></ul>
+    </div>
+    <div class="col card dep frag" style="flex:.9">
+      <h3>Ejemplo resuelto</h3>
+      <p style="font-size:25px">Pulso de 5 V y 1 ms; ahora $x(2t)$:</p>
+      <p style="font-size:25px">1. Ancho: 1 ms → <b>0.5 ms</b></p>
+      <p style="font-size:25px">2. $X(0)$: 5 → <b class="dep">2.5 mV·s</b></p>
+      <p style="font-size:25px">3. Primer cero: 1 → <b class="ind">2 kHz</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · retardo, modulación y demo -->
+<!-- 8 Retardo -->
+<section class="slide">
+  <div class="kicker">4.2 Desplazamiento en el tiempo</div>
+  <h2>Retrasar no cambia la magnitud, solo la fase</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$x(t-t_0)\;\leftrightarrow\;X(\omega)\,e^{-j\omega t_0}$$</p>
+      <ul><li class="frag">$|e^{-j\omega t_0}|=1$: la FFT se ve <b>igual</b>.</li>
+        <li class="frag">Fase extra $-\omega t_0$: <b>lineal</b> en frecuencia.</li>
+        <li class="frag">Fase lineal = todas las frecuencias llegan con el mismo retraso: no hay deformación.</li></ul>
+    </div>
+    <div class="col card ind frag" style="flex:.8">
+      <h3>Ejemplo</h3>
+      <p style="font-size:25px">Retardo de 2 ms. Fase extra en 100 Hz:</p>
+      <p style="font-size:25px">$-360°\cdot100\cdot0.002=$ <b class="ind">−72°</b></p>
+      <p style="font-size:25px">En 250 Hz: <span class="reveal" data-a="−180°">ver</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Modulación -->
+<section class="slide">
+  <div class="kicker">4.2 Modulación (desplazamiento en frecuencia)</div>
+  <h2>Multiplicar por un coseno copia el espectro a $\pm\omega_0$</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$x(t)\cos\omega_0t\;\leftrightarrow\;\tfrac12\left[X(\omega-\omega_0)+X(\omega+\omega_0)\right]$$</p>
+      <ul style="font-size:27px"><li class="frag">Telemetría: el ECG viaja en una portadora.</li>
+        <li class="frag">Oxímetro: el LED se enciende a una frecuencia fija y se demodula.</li>
+        <li class="frag">Doppler: el corrimiento en frecuencia mide velocidad de la sangre.</li></ul>
+    </div>
+    <div class="col card dep frag" style="flex:.85">
+      <h3>Ejemplo resuelto · AM</h3>
+      <p style="font-size:24px">Portadora 10 kHz de 1 V, tono de 1 kHz, índice $m=0.5$:</p>
+      <p style="font-size:24px">$v=[1+0.5\cos\omega_mt]\cos\omega_ct$</p>
+      <p style="font-size:24px">Líneas: <b>9, 10 y 11 kHz</b></p>
+      <p style="font-size:24px">Bandas laterales: $m/2=$ <b class="dep">0.25 V</b> (−12 dB)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Demo propiedades -->
+<section class="slide" id="s-prop">
+  <div class="kicker">Demo · laboratorio de propiedades</div>
+  <h2>Muévelo: escala, retrasa y modula un pulso</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2;gap:8px">
+      <canvas id="cv-pt" width="1000" height="190"></canvas>
+      <canvas id="cv-pm" width="1000" height="200"></canvas>
+      <canvas id="cv-pp" width="1000" height="170"></canvas>
+    </div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$a$ <input id="pr-a" type="range" min="0.5" max="4" step="0.25" value="1"><b id="pr-av"></b></div>
+      <div class="ctrl">$t_0$ <input id="pr-t" type="range" min="-2" max="2" step="0.1" value="0"><b id="pr-tv"></b></div>
+      <div class="ctrl">$f_0$ <input id="pr-f" type="range" min="0" max="4" step="0.25" value="0"><b id="pr-fv"></b></div>
+      <p class="ro">Pulso base: 1 V, 1 ms</p>
+      <p class="ro">$X(0)$: <b id="pr-x0" class="dep"></b></p>
+      <p class="ro soft">Arriba $x(t)$ · en medio $|X(f)|$ · abajo fase</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · derivación y convolución -->
+<!-- 11 Derivación -->
+<section class="slide">
+  <div class="kicker">4.2 Derivación e integración</div>
+  <h2>Derivar multiplica cada frecuencia por $j\omega$</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\frac{dx}{dt}\leftrightarrow j\omega X(\omega)\qquad \int x\,dt\leftrightarrow\frac{X(\omega)}{j\omega}+\pi X(0)\delta(\omega)$$</p>
+      <ul style="font-size:27px">
+        <li class="frag">Derivar <b>realza</b> las altas frecuencias: el armónico $n$ crece × $n$.</li>
+        <li class="frag">Triangular (armónicos $1/n^2$) → derivada cuadrada ($1/n$).</li>
+        <li class="frag">Integrar las <b>atenúa</b>: suaviza el ruido.</li>
+      </ul>
+    </div>
+    <div class="col card ind frag" style="flex:.75;justify-content:center">
+      <h3>En un circuito</h3>
+      <p style="font-size:25px">RC pasa altas: $H=\dfrac{j\omega\tau}{1+j\omega\tau}\approx j\omega\tau$ si $\omega\tau\ll1$.</p>
+      <p class="soft" style="font-size:23px">Con τ chico, el RC <b>deriva</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Ejemplo derivador -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · derivación</div>
+  <h2>Triangular de 100 Hz en un RC de 1 kΩ y 100 nF</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $\tau=RC=100$ µs; $\omega\tau$ en 100 Hz $=0.063\ll1$ ✓</p>
+      <p class="frag">2. Pendiente de la triangular de 10 V<sub>pp</sub>: $10/5\text{ ms}=2000$ V/s</p>
+      <p class="frag">3. $v_R\approx\tau\,dv/dt=100\text{ µ}\cdot2000=$ <b class="dep">±0.2 V</b> cuadrada</p>
+      <p class="frag">4. $|H|$ en 100, 300, 500 Hz: <b class="ind">0.063, 0.185, 0.300</b> ≈ × $n$</p>
+    </div>
+    <div class="col card ok frag" style="flex:.7;justify-content:center">
+      <h3>Comprobación</h3>
+      <p style="font-size:25px">Simulado en Python: salida entre <b>+0.200</b> y <b>−0.200</b> V.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Demo derivador -->
+<section class="slide" id="s-der">
+  <div class="kicker">Demo · el RC como derivador</div>
+  <h2>Muévelo: con τ chico el RC deriva; con τ grande, copia</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-der" width="1000" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$\tau$ <input id="dr-t" type="range" min="0" max="40" value="20"><b id="dr-tv"></b></div>
+      <div class="bar3"><button class="btn sel" id="dr-tri">Triangular</button><button class="btn" id="dr-sq">Cuadrada</button></div>
+      <p class="ro">Entrada: 100 Hz, 10 V<sub>pp</sub></p>
+      <p class="ro">$\omega\tau$ en 100 Hz: <b id="dr-wt" class="dep"></b></p>
+      <p class="ro">$v_R$ pico: <b id="dr-pk" class="ind"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Convolución -->
+<section class="slide">
+  <div class="kicker">4.2 Convolución</div>
+  <h2>Convolucionar en el tiempo es multiplicar en frecuencia</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$y(t)=\int_{-\infty}^{\infty}h(\lambda)\,x(t-\lambda)\,d\lambda\;\leftrightarrow\;Y=H\,X$$</p>
+      <ul style="font-size:27px">
+        <li class="frag">$h(t)$: respuesta del circuito a un impulso.</li>
+        <li class="frag">En el tiempo: voltear, desplazar, multiplicar e integrar.</li>
+        <li class="frag">En frecuencia: <b>una multiplicación</b>. Es la base de la semana 16.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8">
+      <h3>Ejemplo resuelto</h3>
+      <p style="font-size:24px">Pulso de 1 V y 1 ms consigo mismo:</p>
+      <p style="font-size:24px">1. Resultado: <b>triángulo</b> de base 2 ms</p>
+      <p style="font-size:24px">2. Pico (solape total): <b class="dep">1 mV·s</b></p>
+      <p style="font-size:24px">3. Espectro: $(\tau\,\mathrm{sinc}\,f\tau)^2$ ✓ el par del triángulo</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Demo convolución -->
+<section class="slide" id="s-conv">
+  <div class="kicker">Demo · convolución paso a paso</div>
+  <h2>Muévelo: desliza la señal volteada y mira el área</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2;gap:10px">
+      <canvas id="cv-c1" width="1000" height="260"></canvas>
+      <canvas id="cv-c2" width="1000" height="260"></canvas>
+    </div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="bar3"><button class="btn sel" id="cv-rr">Pulso * pulso</button><button class="btn" id="cv-re">Pulso * RC</button></div>
+      <div class="ctrl">$t$ <input id="cv-t" type="range" min="-1.5" max="3.5" step="0.05" value="0.5"><b id="cv-tv"></b></div>
+      <p class="ro">$y(t)$ = <b id="cv-y" class="dep"></b></p>
+      <p class="ro soft"><span class="acc">—</span> $x(\lambda)$ · <span class="ind">—</span> $h(t-\lambda)$ · <span class="dep">▬</span> área</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · Parseval, dualidad y 4.3 -->
+<!-- 16 Parseval -->
+<section class="slide">
+  <div class="kicker">4.2 Teorema de Parseval</div>
+  <h2>La energía es la misma contada en tiempo o en frecuencia</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$E=\int|x(t)|^2dt=\int|X(f)|^2df\qquad P=\sum_n|c_n|^2$$</p>
+      <ul style="font-size:26px">
+        <li class="frag">Pulso de 5 V y 1 ms: $E=25\cdot10^{-3}$ V²·s; el lóbulo principal lleva el <b>90.3 %</b>.</li>
+        <li class="frag">Cuadrada ±1 V: $P=1$ V². El fundamental lleva <b class="dep">81.1 %</b>; tres armónicos, <b class="dep">93.3 %</b>.</li>
+        <li class="frag">En el banco: $V_{rms}^2=\sum V_{n,rms}^2$.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Demo Parseval -->
+<section class="slide" id="s-pars">
+  <div class="kicker">Demo · ¿cuántos armónicos llevan la potencia?</div>
+  <h2>Muévelo: suma armónicos hasta llegar al 95 %</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-par" width="1000" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="bar3" id="pa-b"><button class="btn sel" data-s="sq">Cuadrada</button><button class="btn" data-s="tri">Triangular</button><button class="btn" data-s="pu">Pulsos 10 %</button></div>
+      <div class="ctrl">$N$ <input id="pa-n" type="range" min="1" max="15" value="3"><b id="pa-nv"></b></div>
+      <p class="ro">Potencia acumulada: <b id="pa-p" class="dep"></b></p>
+      <p class="ro">$V_{rms}$ parcial: <b id="pa-v" class="ind"></b></p>
+      <p class="ro">$V_{rms}$ total: <b id="pa-t" class="ok"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Dualidad -->
+<section class="slide">
+  <div class="kicker">4.2 Dualidad</div>
+  <h2>Si pulso → sinc, entonces sinc → pulso</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$x(t)\leftrightarrow X(\omega)\;\Rightarrow\;X(t)\leftrightarrow2\pi\,x(-\omega)$$</p>
+      <ul style="font-size:27px">
+        <li class="frag">Una sinc en el tiempo tiene espectro <b>rectangular</b>.</li>
+        <li class="frag">Filtro pasa bajas <b>ideal</b> (rectángulo) → respuesta al impulso sinc.</li>
+        <li class="frag">La sinc empieza en $t=-\infty$: el filtro ideal <b class="acc">no es causal</b>.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.75;justify-content:center">
+      <h3>Ejemplo</h3>
+      <p style="font-size:25px">$x(t)=\mathrm{sinc}(1000\,t)$, ceros cada 1 ms.</p>
+      <p style="font-size:25px">Espectro: plano de <b class="dep">−500 a 500 Hz</b>, altura 1 ms.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 4.3 Duración-ancho de banda -->
+<section class="slide">
+  <div class="kicker">4.3 Relación duración temporal – ancho de banda</div>
+  <h2>Ninguna señal es a la vez corta y de banda angosta</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\Delta t\cdot\Delta f\approx\text{constante}$$</p>
+      <table style="font-size:25px">
+        <tr><th>Evento</th><th>Duración</th><th>Banda ≈ 1/Δt</th></tr>
+        <tr><td>Pulso de N12</td><td>100 µs</td><td>10 kHz</td></tr>
+        <tr><td>QRS</td><td>100 ms</td><td>10 Hz</td></tr>
+        <tr><td>Latido completo</td><td>0.8 s</td><td>1.2 Hz (separación)</td></tr>
+      </table>
+    </div>
+    <div class="col card ind frag" style="flex:.8;justify-content:center">
+      <h3>El mínimo</h3>
+      <p style="font-size:25px">Con anchos rms, $\sigma_t\,\sigma_\omega\ge\tfrac12$.</p>
+      <p style="font-size:25px">Solo la <b>gaussiana</b> llega a la igualdad: su TF también es gaussiana.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Ejemplo ultrasonido -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.3 en biomédica</div>
+  <h2>Un pulso de ultrasonido corto necesita un transductor ancho</h2>
+  <p>Transductor de 5 MHz que emite 3 ciclos. ¿Qué ancho de banda necesita?</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Duración: $3/5\text{ MHz}=$ <b>0.6 µs</b></p>
+      <p class="frag">2. Ancho de banda $\approx1/\Delta t=$ <b class="dep">1.67 MHz</b> alrededor de 5 MHz</p>
+      <p class="frag">3. Modulación: la banda se centra en la portadora</p>
+    </div>
+    <div class="col card ok frag" style="flex:.8;justify-content:center">
+      <p style="font-size:26px">Pulso más corto → mejor <b>resolución axial</b>, pero más banda.</p>
+      <p class="soft" style="font-size:24px">Escalado, modulación y 4.3 en un solo equipo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min · tu turno, cuadernillo y cierre -->
+<!-- 21 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px">
+    <li>Pulso de 1 V y 4 ms → $x(4t)$: ancho, $X(0)$ y primer cero. <span class="reveal" data-a="1 ms; 1 mV·s; 1 kHz">ver</span></li>
+    <li>Retardo de 0.5 ms: fase extra en 1 kHz y en 250 Hz. <span class="reveal" data-a="−180°; −45°">ver</span></li>
+    <li>Portadora de 20 kHz y 5 V, tono de 2 kHz, $m=0.4$: líneas y amplitudes. <span class="reveal" data-a="18, 20, 22 kHz; 1 V, 5 V, 1 V">ver</span></li>
+    <li>Cuadrada ±2 V: $V_{rms}$ de los tres primeros armónicos juntos. <span class="reveal" data-a="2·√0.933 = 1.93 V">ver</span></li>
+  </ol>
+</section>
+
+<!-- 22 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:28px;line-height:1.75;padding-left:40px">
+    <li>$e^{-1000(t-1\text{ ms})}u(t-1\text{ ms})$ en $\omega=1000$: magnitud y fase. <span class="reveal" data-a="0.707 ms; −45° − 57.3° = −102.3°">ver</span></li>
+    <li>Derivador con τ = 50 µs y triangular de 200 Hz, 4 V<sub>pp</sub>. ¿$v_R$? <span class="reveal" data-a="pendiente 1600 V/s → ±0.08 V">ver</span></li>
+    <li>El ECG (0.5–40 Hz) modula una portadora de 1 kHz. ¿Banda ocupada? <span class="reveal" data-a="960 a 1040 Hz: 80 Hz">ver</span></li>
+    <li>Pulso de 2 ms consigo mismo: forma, base y pico. <span class="reveal" data-a="triángulo de 4 ms de base, pico 2 mV·s">ver</span></li>
+  </ol>
+</section>
+
+<!-- 23 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 4.2 y 4.3</div>
+  <h2>Jigsaw: cada equipo se vuelve experto en dos propiedades</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:26px">
+      <li>Escalado y retardo de pulsos</li><li>Modulación AM y banda ocupada</li>
+      <li>Derivador RC y armónicos</li><li>Convolución de pulsos</li><li>Parseval con armónicos y Vrms</li></ul></div>
+    <div class="col card"><h3>Dinámica</h3>
+      <p style="font-size:25px">Grupos de expertos (15 min) → regresan a su equipo y explican su propiedad con un ejemplo numérico.</p>
+      <p class="soft" style="font-size:23px">ABI: bibliografía en formato APA.</p></div>
+  </div>
+</section>
+
+<!-- 24 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Escalar en el tiempo escala al revés en frecuencia.</li>
+    <li class="frag">Retardo: misma magnitud, fase lineal $-\omega t_0$.</li>
+    <li class="frag">Modular copia el espectro a $\pm\omega_0$; derivar lo multiplica por $j\omega$.</li>
+    <li class="frag">Convolución ↔ producto; Parseval reparte la potencia entre armónicos.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> series de Fourier, función de transferencia y Bode. Trae 1.5 kΩ y 100 nF.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el taller) -->
+<!-- L1 N13 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N13</div>
+  <h2>N13 · Propiedades de Fourier en el banco</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Comprobar con FFT y Vrms cinco propiedades: <b>escalado</b>, <b>retardo</b>, <b>derivación</b>, <b>modulación</b> y <b>Parseval</b>.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:25</td><td>A. Escalado</td></tr>
+        <tr><td>0:25–0:40</td><td>B. Retardo</td></tr>
+        <tr><td>0:40–1:05</td><td>C. Derivador RC</td></tr>
+        <tr><td>1:05–1:20</td><td>D. Modulación</td></tr>
+        <tr><td>1:20–1:40</td><td>E. Parseval</td></tr>
+        <tr><td>1:40–2:00</td><td>Comparación y firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Conceptos -->
+<section class="slide">
+  <div class="kicker">Conceptos para la práctica · disparo y modulación del generador</div>
+  <h2>Dos perillas que no hemos usado</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Posición del disparo</h3>
+      <ul style="font-size:24px"><li>Mueve la forma de onda en la pantalla: es un <b>retardo</b> $t_0$.</li>
+        <li>La FFT (magnitud) no cambia.</li>
+        <li>La fase de cada armónico sí: calcúlala en Colab con el CSV.</li></ul></div>
+    <div class="col card dep"><h3>MOD / AM del generador</h3>
+      <ul style="font-size:24px"><li>Portadora 10 kHz, 2 V<sub>pp</sub>.</li>
+        <li>Fuente interna 1 kHz, profundidad 50 %.</li>
+        <li>Sin AM: usa el lab virtual o multiplica en Python.</li></ul></div>
+  </div>
+</section>
+
+<!-- L3 Montaje derivador -->
+<section class="slide">
+  <div class="kicker">Montaje C · derivador RC</div>
+  <h2>La salida se toma en la resistencia</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg viewBox="0 0 760 440" width="760" height="440">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M120 120 V70 H300"/><path d="M340 70 H520 V160"/><path d="M520 300 V380 H120 V280"/></g>
+      <circle cx="120" cy="200" r="70" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/>
+      <path d="M80 220 L100 180 L120 220 L140 180 L160 220" stroke="#FFD166" stroke-width="3" fill="none"/>
+      <text x="120" y="310" fill="#FFD166" font-size="20" text-anchor="middle"></text>
+      <g stroke="#B392F0" stroke-width="5"><path d="M300 40 V100"/><path d="M340 40 V100"/></g>
+      <text x="320" y="135" fill="#B392F0" font-size="22" text-anchor="middle">100 nF</text>
+      <rect x="495" y="160" width="50" height="140" rx="8" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/>
+      <text x="570" y="238" fill="#4CC9F0" font-size="22">1 kΩ</text>
+      <circle cx="220" cy="70" r="8" fill="#e9ebf2"/><text x="190" y="40" fill="#e9ebf2" font-size="22">CH1</text>
+      <circle cx="520" cy="130" r="8" fill="#06D6A0"/><text x="560" y="128" fill="#06D6A0" font-size="22">CH2 = v_R</text>
+      <text x="320" y="420" fill="#9aa0b4" font-size="20" text-anchor="middle">tierra común: generador, CH1, CH2</text>
+      <text x="20" y="300" fill="#FFD166" font-size="20">triangular</text><text x="20" y="325" fill="#FFD166" font-size="20">100 Hz, 10 Vpp</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>$\tau=100$ µs; $\omega\tau=0.063$ en 100 Hz.</li>
+        <li>CH2 debe mostrar una <b>cuadrada de ±0.2 V</b>.</li>
+        <li class="frag">Cambia a senoidal de 100 Hz: $v_R$ adelanta ≈ 86°.</li>
+        <li class="frag">FFT de CH2: armónicos 3 y 5 crecen × 3 y × 5 respecto a la entrada.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Pasos -->
+<section class="slide">
+  <div class="kicker">Procedimiento · 0:10–1:40</div>
+  <h2>Cinco propiedades, una medición cada una</h2>
+  <ol style="font-size:24px;line-height:1.5;padding-left:36px">
+    <li><b>A Escalado (15 min).</b> Cuadrada ±1 V a 1 kHz y luego a 2 kHz: ¿a dónde se mueven las líneas? ¿Cambia su altura?</li>
+    <li class="frag"><b>B Retardo (15 min).</b> Misma cuadrada; mueve el disparo 100 µs. Guarda dos CSV y compara magnitud y fase en Colab.</li>
+    <li class="frag"><b>C Derivación (25 min).</b> Monta el RC; triangular 100 Hz, 10 V<sub>pp</sub>. Mide $v_R$ y la FFT de entrada y salida.</li>
+    <li class="frag"><b>D Modulación (15 min).</b> AM 10 kHz con tono de 1 kHz, 50 %: mide las tres líneas.</li>
+    <li class="frag"><b>E Parseval (20 min).</b> Cuadrada ±1 V: $V_{rms}$ con el multímetro TRMS y con la FFT (armónicos 1, 3, 5).</li>
+  </ol>
+</section>
+
+<!-- L5 Tabla esperada -->
+<section class="slide">
+  <div class="kicker">Resultados esperados (calculados con Python)</div>
+  <h2>Lo que debes encontrar en cada parte</h2>
+  <table style="font-size:22px">
+    <tr><th>Parte</th><th>Cantidad</th><th>Esperado</th></tr>
+    <tr><td>A</td><td>Líneas de la cuadrada ±1 V</td><td>1.273, 0.424, 0.255 V en 1, 3, 5 kHz → en 2, 6, 10 kHz (iguales)</td></tr>
+    <tr><td>B</td><td>Fase extra con $t_0=100$ µs (armónicos 1, 3, 5)</td><td>−36°, −108°, −180°; magnitud sin cambio</td></tr>
+    <tr><td>C</td><td>$v_R$ en el tiempo</td><td>cuadrada ±0.20 V</td></tr>
+    <tr><td>C</td><td>Armónicos 1, 3, 5 entrada → salida</td><td>4.05 → 0.254 V · 0.450 → 0.083 V · 0.162 → 0.049 V</td></tr>
+    <tr><td>D</td><td>AM, $m=0.5$, portadora 1 V</td><td>9 y 11 kHz: 0.25 V (−12.0 dB); 10 kHz: 1 V</td></tr>
+    <tr><td>E</td><td>$V_{rms}$ total · fundamental · 3 armónicos</td><td>1.000 · 0.900 · 0.966 V (81.1 % y 93.3 %)</td></tr>
+  </table>
+</section>
+
+<!-- L6 Errores, simulación, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, simulación, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores y seguridad</h3><ul style="font-size:22px">
+      <li>Tierras de CH2 en el nodo C–R: corto</li><li>Multímetro sin TRMS: Vrms falso</li><li>Pocos periodos en el CSV</li><li>No pases de 10 V<sub>pp</sub></li></ul></div>
+    <div class="col card ind"><h3>Simulación previa</h3><ul style="font-size:22px">
+      <li>Lab virtual: <a style="word-break:break-all" href="https://juliordz.com/lab/ayddce/013.html">juliordz.com/lab/ayddce/013.html</a></li>
+      <li>Tinkercad: derivador RC con generador y osciloscopio</li><li>Colab: AM y fase del retardo</li></ul></div>
+    <div class="col card dep"><h3>Reto y entregable</h3><ul style="font-size:22px">
+      <li>Reto: cuadrada en el derivador. Predice la forma y el espectro de $v_R$</li>
+      <li>Entrega: tabla A–E con error %, capturas de FFT, cuaderno de Colab</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',card:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const sinc=x=>Math.abs(x)<1e-9?1:Math.sin(Math.PI*x)/(Math.PI*x);
+function frame(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,16,16,40];
+  const [x0,x1]=o.xr,[y0,y1]=o.yr;
+  const X=x=>m[0]+(x-x0)/(x1-x0)*(W-m[0]-m[2]);
+  const Y=y=>H-m[3]-(y-y0)/(y1-y0)*(H-m[1]-m[3]);
+  const cl=y=>Math.max(m[1],Math.min(H-m[3],Y(y)));
+  g.fillStyle=C.card;g.fillRect(0,0,W,H);g.font='17px Inter,sans-serif';g.lineWidth=1;
+  (o.gx||[]).forEach(v=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(X(v),m[1]);g.lineTo(X(v),H-m[3]);g.stroke();g.fillStyle=C.soft;g.textAlign='center';g.fillText(o.fx?o.fx(v):v,X(v),H-m[3]+22);});
+  (o.gy||[]).forEach(v=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(m[0],Y(v));g.lineTo(W-m[2],Y(v));g.stroke();g.fillStyle=C.soft;g.textAlign='right';g.fillText(o.fy?o.fy(v):v,m[0]-8,Y(v)+6);});
+  g.strokeStyle=C.soft;g.lineWidth=1.5;g.beginPath();
+  if(y0<=0&&y1>=0){g.moveTo(m[0],Y(0));g.lineTo(W-m[2],Y(0));}
+  g.moveTo(m[0],m[1]);g.lineTo(m[0],H-m[3]);g.stroke();
+  g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[2]-4,H-m[3]-8);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[1]+16);
+  return {g,X,Y,W,H,m,
+    fn(f,col,lw,n){n=n||600;g.strokeStyle=col;g.lineWidth=lw||3;g.beginPath();for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=f(x);i?g.lineTo(X(x),cl(y)):g.moveTo(X(x),cl(y));}g.stroke();},
+    stem(x,y,col,lw){const yb=Math.max(y0,Math.min(y1,0));g.strokeStyle=col;g.lineWidth=lw||4;g.beginPath();g.moveTo(X(x),Y(yb));g.lineTo(X(x),cl(y));g.stroke();g.fillStyle=col;g.beginPath();g.arc(X(x),cl(y),5,0,7);g.fill();},
+    text(s,x,y,col,al){g.fillStyle=col||C.txt;g.textAlign=al||'left';g.fillText(s,X(x),Y(y));},
+    vline(x,col,dash){g.strokeStyle=col;g.lineWidth=2;g.setLineDash(dash?[6,6]:[]);g.beginPath();g.moveTo(X(x),m[1]);g.lineTo(X(x),H-m[3]);g.stroke();g.setLineDash([]);}
+  };
+}
+
+
+
+// --- Propiedades: escala, retardo, modulación
+(function(){
+  const N=1600,tmin=-4,tmax=4,dt=(tmax-tmin)/N;
+  function draw(){
+    const a=+$('pr-a').value,t0=+$('pr-t').value,f0=+$('pr-f').value,w=1/a;
+    $('pr-av').textContent=a.toFixed(2);$('pr-tv').textContent=t0.toFixed(1)+' ms';$('pr-fv').textContent=f0.toFixed(2)+' kHz';
+    const x=t=>(Math.abs(t-t0)<w/2?1:0)*(f0>0?Math.cos(2*Math.PI*f0*t):1);
+    const xs=[];for(let i=0;i<N;i++){const t=tmin+(i+.5)*dt;xs.push([t,x(t)]);}
+    const XF=f=>{let re=0,im=0;for(const [t,v] of xs){if(!v)continue;re+=v*Math.cos(2*Math.PI*f*t)*dt;im-=v*Math.sin(2*Math.PI*f*t)*dt;}return [re,im];};
+    $('pr-x0').textContent=XF(0)[0].toFixed(2)+' mV·s';
+    const A=frame($('cv-pt'),{xr:[tmin,tmax],yr:[-1.3,1.3],gx:[-4,-2,0,2,4],fx:v=>v+' ms',gy:[-1,0,1],xl:'t'});
+    A.fn(x,C.acc,2.5,1600);
+    const F=[];for(let i=0;i<=300;i++){const f=-6+12*i/300;F.push([f,XF(f)]);}
+    const B=frame($('cv-pm'),{xr:[-6,6],yr:[0,2.2],gx:[-6,-4,-2,0,2,4,6],fx:v=>v+' kHz',gy:[0,1,2],yl:'|X| (mV·s)'});
+    B.g.strokeStyle=C.dep;B.g.lineWidth=3;B.g.beginPath();F.forEach(([f,[r,i]],k)=>{const y=B.Y(Math.min(2.2,Math.hypot(r,i)));k?B.g.lineTo(B.X(f),y):B.g.moveTo(B.X(f),y);});B.g.stroke();
+    const P=frame($('cv-pp'),{xr:[-6,6],yr:[-200,200],gx:[-6,-4,-2,0,2,4,6],fx:v=>v+' kHz',gy:[-180,0,180],fy:v=>v+'°',yl:'fase'});
+    P.g.fillStyle=C.ind;F.forEach(([f,[r,i]])=>{if(Math.hypot(r,i)<0.02)return;P.g.beginPath();P.g.arc(P.X(f),P.Y(Math.atan2(i,r)*180/Math.PI),3,0,7);P.g.fill();});
+  }
+  ['pr-a','pr-t','pr-f'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Derivador RC
+(function(){
+  let sq=false;
+  function draw(){
+    const k=+$('dr-t').value,tau=10*Math.pow(10,k/20)*1e-6; // 10 µs a 1 ms
+    $('dr-tv').textContent=tau<1e-3?(tau*1e6).toFixed(0)+' µs':(tau*1e3).toFixed(2)+' ms';
+    const f=100,T=1/f,dt=T/4000;
+    const vin=t=>{const u=((t%T)+T)%T/T;return sq?(u<0.5?5:-5):(u<0.5?-5+20*u:15-20*u);};
+    let y=0,prev=vin(0);const out=[];
+    for(let i=0;i<4000*4;i++){const t=i*dt,v=vin(t);y=(y+v-prev)*Math.exp(-dt/tau);prev=v;if(i>=4000*2)out.push([t-2*T,y]);}
+    // corrección: y(n)=e^{-dt/τ}(y(n-1)+Δv)
+    const pk=Math.max(...out.map(p=>Math.abs(p[1])));
+    $('dr-wt').textContent=(2*Math.PI*f*tau).toFixed(3);$('dr-pk').textContent=pk.toFixed(3)+' V';
+    const sc=Math.max(pk,0.05);
+    const A=frame($('cv-der'),{xr:[0,2*T*1e3],yr:[-1.25,1.25],gx:[0,5,10,15,20],fx:v=>v+' ms',gy:[-1,0,1],fy:v=>'',xl:'t'});
+    A.fn(t=>vin(t/1e3)/5,C.acc,2.5,1200);
+    A.g.strokeStyle=C.ind;A.g.lineWidth=3;A.g.beginPath();out.forEach(([t,v],i)=>{if(i%4)return;const X=A.X(t*1e3),Y=A.Y(v/sc);i?A.g.lineTo(X,Y):A.g.moveTo(X,Y);});A.g.stroke();
+    A.g.font='19px Inter,sans-serif';A.g.textAlign='left';A.g.fillStyle=C.acc;A.g.fillText('entrada (±5 V a escala completa)',80,40);
+    A.g.fillStyle=C.ind;A.g.fillText('v_R (±'+sc.toFixed(3)+' V a escala completa)',80,66);
+  }
+  $('dr-t').addEventListener('input',draw);
+  $('dr-tri').onclick=()=>{sq=false;$('dr-tri').classList.add('sel');$('dr-sq').classList.remove('sel');draw();};
+  $('dr-sq').onclick=()=>{sq=true;$('dr-sq').classList.add('sel');$('dr-tri').classList.remove('sel');draw();};
+  draw();
+})();
+
+// --- Convolución
+(function(){
+  let mode='rr';
+  const x=l=>(l>=0&&l<1)?1:0;
+  const h=l=>mode==='rr'?((l>=0&&l<1)?1:0):(l>=0?2*Math.exp(-l/0.5):0);
+  const conv=t=>{let s=0;const d=0.005;for(let l=-2;l<4;l+=d)s+=x(l)*h(t-l)*d;return s;};
+  function draw(){
+    const t=+$('cv-t').value;$('cv-tv').textContent=t.toFixed(2)+' ms';
+    const A=frame($('cv-c1'),{xr:[-2,4],yr:[-0.2,2.3],gx:[-2,-1,0,1,2,3,4],fx:v=>v+' ms',gy:[0,1,2],xl:'λ'});
+    A.g.fillStyle=C.dep+'66';A.g.beginPath();A.g.moveTo(A.X(-2),A.Y(0));
+    for(let i=0;i<=600;i++){const l=-2+6*i/600;A.g.lineTo(A.X(l),A.Y(x(l)*h(t-l)));}A.g.lineTo(A.X(4),A.Y(0));A.g.fill();
+    A.fn(x,C.acc,3,1200);A.fn(l=>h(t-l),C.ind,3,1200);
+    const y=conv(t);$('cv-y').textContent=y.toFixed(3)+' mV·s';
+    const B=frame($('cv-c2'),{xr:[-2,4],yr:[-0.2,1.3],gx:[-2,-1,0,1,2,3,4],fx:v=>v+' ms',gy:[0,0.5,1],xl:'t',yl:'y(t)'});
+    B.g.strokeStyle=C.dep;B.g.lineWidth=3;B.g.beginPath();let first=true;
+    for(let tt=-2;tt<=t;tt+=0.02){const X=B.X(tt),Y=B.Y(conv(tt));first?B.g.moveTo(X,Y):B.g.lineTo(X,Y);first=false;}B.g.stroke();
+    B.g.fillStyle=C.dep;B.g.beginPath();B.g.arc(B.X(t),B.Y(y),7,0,7);B.g.fill();
+  }
+  $('cv-t').addEventListener('input',draw);
+  $('cv-rr').onclick=()=>{mode='rr';$('cv-rr').classList.add('sel');$('cv-re').classList.remove('sel');draw();};
+  $('cv-re').onclick=()=>{mode='re';$('cv-re').classList.add('sel');$('cv-rr').classList.remove('sel');draw();};
+  draw();
+})();
+
+// --- Parseval
+(function(){
+  let s='sq';
+  function list(){const L=[];
+    if(s==='sq'){for(let n=1;L.length<15;n+=2)L.push([n,4/(Math.PI*n)]);return {L,dc:0,tot:1};}
+    if(s==='tri'){for(let n=1;L.length<15;n+=2)L.push([n,8/(Math.PI**2*n*n)]);return {L,dc:0,tot:1/3};}
+    for(let n=1;L.length<15;n++){const a=2*0.1*Math.abs(sinc(n*0.1));if(a>1e-9)L.push([n,a]);}return {L,dc:0.1,tot:0.1};}
+  function draw(){
+    const N=+$('pa-n').value,{L,dc,tot}=list();
+    $('pa-nv').textContent=N+(N===1?' armónico':' armónicos');
+    let p=dc*dc;for(let k=0;k<N;k++)p+=L[k][1]**2/2;
+    $('pa-p').textContent=(100*p/tot).toFixed(1)+' %';$('pa-v').textContent=Math.sqrt(p).toFixed(3)+' V';$('pa-t').textContent=Math.sqrt(tot).toFixed(3)+' V';
+    const nmax=L[14][0];
+    const A=frame($('cv-par'),{xr:[-0.8,nmax+1],yr:[0,105],m:[70,30,16,40],gx:[0,5,10,15,20,25,30].filter(v=>v<=nmax),fx:v=>'n='+v,gy:[0,25,50,75,100],fy:v=>v+' %',yl:'% de la potencia total'});
+    let acc=dc*dc;
+    if(dc){A.g.fillStyle=C.vio;A.g.fillRect(A.X(0)-10,A.Y(100*acc/tot),20,A.Y(0)-A.Y(100*acc/tot));}
+    const pts=[[0,100*acc/tot]];
+    L.forEach(([n,a],k)=>{const pn=a*a/2/tot*100;A.g.fillStyle=k<N?C.dep:C.line;A.g.fillRect(A.X(n)-10,A.Y(pn),20,A.Y(0)-A.Y(pn));if(k<N){acc+=a*a/2;pts.push([n,100*acc/tot]);}});
+    A.g.strokeStyle=C.ok;A.g.lineWidth=3;A.g.beginPath();pts.forEach(([n,v],i)=>i?A.g.lineTo(A.X(n),A.Y(v)):A.g.moveTo(A.X(n),A.Y(v)));A.g.stroke();
+    pts.forEach(([n,v])=>{A.g.fillStyle=C.ok;A.g.beginPath();A.g.arc(A.X(n),A.Y(v),5,0,7);A.g.fill();});
+    A.g.strokeStyle=C.acc;A.g.setLineDash([6,6]);A.g.beginPath();A.g.moveTo(A.X(-0.8),A.Y(95));A.g.lineTo(A.X(nmax+1),A.Y(95));A.g.stroke();A.g.setLineDash([]);
+    A.g.font='18px Inter,sans-serif';A.g.fillStyle=C.ok;A.g.textAlign='right';A.g.fillText('— acumulada',A.W-30,60);A.g.fillStyle=C.dep;A.g.fillText('▬ cada armónico',A.W-30,86);
+  }
+  $('pa-n').addEventListener('input',draw);
+  document.querySelectorAll('#pa-b .btn').forEach(b=>b.onclick=()=>{s=b.dataset.s;document.querySelectorAll('#pa-b .btn').forEach(x=>x.classList.toggle('sel',x===b));draw();});
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 8 · Señales sinusoidales</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos electrónicos · Semana 8">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 8 · Unidad 3</div>
+  <h1>La <span class="ind">senoidal</span>:<br>la señal que todo lo describe</h1>
+  <div class="line"></div>
+  <h3>Amplitud · Periodo y frecuencia · Fase · Valor medio y valor eficaz</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>3.1 Por qué corriente alterna</li><li>3.1.1 Amplitud, T, f, ω y fase</li><li>Adelanto, atraso y cómo medirlos</li><li>Valor medio y valor eficaz</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>N7</b> La señal sinusoidal</li><li>Osciloscopio: $V_p$, $V_{pp}$, $V_{rms}$, $f$</li><li>Multímetro TRMS contra no TRMS</li><li>Fase de un RC: Δt y Lissajous</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Bola de nieve: circuito con fuente senoidal</li><li>Problemas de fase y rms</li><li>ABI: metodología y cronograma</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">El monitor de ECG · pieza de esta semana</div>
+  <h2>El enemigo número uno del ECG es una senoidal de 60 Hz</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <rect x="0" y="0" width="1420" height="330" rx="16" fill="#1c1f2b"/>
+    <path id="hum-g" d="" stroke="#EF476F" stroke-width="2" fill="none"/>
+    <text x="30" y="40" fill="#EF476F" font-size="24">ECG + interferencia de la red eléctrica (60 Hz)</text>
+  </svg>
+  <ul>
+    <li class="frag">Los cables del paciente funcionan como antena de la red de 127 V.</li>
+    <li class="frag">Para quitarla hay que saber su <b>frecuencia</b>, <b>amplitud</b> y <b>fase</b>: eso es hoy.</li>
+  </ul>
+</section>
+
+<!-- 4 Diagnóstico -->
+<section class="slide">
+  <h2>¿Qué recuerdas? <span class="soft" style="font-size:30px">· 5 min</span></h2>
+  <ol style="font-size:30px;line-height:1.7;padding-left:40px">
+    <li>Si $f$ = 60 Hz, ¿cuánto dura un periodo? <span class="reveal" data-a="16.7 ms">ver</span></li>
+    <li>¿Cuántos radianes son 90°? <span class="reveal" data-a="π/2 ≈ 1.571 rad">ver</span></li>
+    <li>$\sin(30°)$ = <span class="reveal" data-a="0.5">ver</span> · $\cos(0)$ = <span class="reveal" data-a="1">ver</span></li>
+    <li>En un capacitor, ¿qué relación hay entre $i$ y $v$? <span class="reveal" data-a="i = C dv/dt">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 40 min · 3.1 y 3.1.1 senoidal y fase -->
+<!-- 5 Por qué -->
+<section class="slide">
+  <div class="kicker">3.1 Introducción</div>
+  <h2>Por qué estudiar justo la senoidal</h2>
+  <div class="row">
+    <div class="col card ind"><h3>La genera la red</h3><p style="font-size:26px">Un generador que gira produce $\sin\omega t$. En México: 127 V<sub>rms</sub>, 60 Hz.</p></div>
+    <div class="col card ok"><h3>No cambia de forma</h3><p style="font-size:26px">Derivar o integrar una senoidal da otra senoidal de la <b>misma frecuencia</b>: R, L y C solo cambian amplitud y fase.</p></div>
+    <div class="col card dep"><h3>Arma cualquier señal</h3><p style="font-size:26px">Fourier (U4): el ECG es una suma de senoidales de 0.05 a 150 Hz.</p></div>
+  </div>
+</section>
+
+<!-- 6 Anatomía -->
+<section class="slide">
+  <div class="kicker">3.1.1 Señales sinusoidales</div>
+  <h2>Tres números describen una senoidal</h2>
+  <p class="big" style="text-align:center">$$v(t)=\color{#FFD166}{V_m}\sin(\color{#4CC9F0}{\omega} t+\color{#B392F0}{\phi})$$</p>
+  <div class="row">
+    <div class="col card dep frag"><h3>Amplitud $V_m$</h3><p style="font-size:25px">Valor pico. $V_{pp}=2V_m$.</p></div>
+    <div class="col card ind frag"><h3>Frecuencia angular ω</h3><p style="font-size:25px">$\omega=2\pi f$ rad/s; $T=1/f$.</p></div>
+    <div class="col card frag" style="border-color:#B392F0"><h3>Fase φ</h3><p style="font-size:25px">Dónde empieza el ciclo en $t=0$. En grados o radianes.</p></div>
+  </div>
+  <p class="frag soft">Ojo: en $\omega t+\phi$, ω t está en radianes; si φ está en grados, convierte antes de evaluar.</p>
+</section>
+
+<!-- 7 Demo senoidal -->
+<section class="slide">
+  <div class="kicker">Demo · anatomía de la senoidal</div>
+  <h2>Muévelo: cada perilla cambia una sola cosa</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-sin" width="880" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl">$V_m$ <input id="sn-a" type="range" min="0.5" max="5" step="0.1" value="3"><b id="sn-av"></b></div>
+      <div class="ctrl">$f$ <input id="sn-f" type="range" min="1" max="5" step="0.5" value="2"><b id="sn-fv"></b></div>
+      <div class="ctrl">φ <input id="sn-p" type="range" min="-180" max="180" step="15" value="0"><b id="sn-pv"></b></div>
+      <div class="ctrl">CD <input id="sn-d" type="range" min="-2" max="2" step="0.5" value="0"><b id="sn-dv"></b></div>
+      <p style="font-size:23px" id="sn-out"></p>
+      <p style="font-size:20px" class="soft">Eje de tiempo: 0 a 1 ms (f en kHz).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Ejemplo resuelto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.1.1</div>
+  <h2>Lee todo lo que dice $v(t)=170\sin(377t+30°)$ V</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:28px">Amplitud: $V_m=$ <b class="dep">170 V</b> → $V_{pp}=340$ V</p>
+      <p class="frag" style="font-size:28px">$f=\dfrac{377}{2\pi}=$ <b class="dep">60.0 Hz</b> → $T=$ <b class="dep">16.7 ms</b></p>
+      <p class="frag" style="font-size:28px">$V_{rms}=170/\sqrt2=$ <b class="dep">120.2 V</b></p>
+      <p class="frag" style="font-size:28px">$v(0)=170\sin30°=$ <b class="dep">85 V</b></p>
+    </div>
+    <div class="col card ind frag" style="flex:.7;justify-content:center">
+      <p style="font-size:25px">Es el voltaje de un contacto de 120 V<sub>rms</sub>: los «120 V» de la placa son el valor <b>eficaz</b>, no el pico.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Adelanto y atraso -->
+<section class="slide">
+  <div class="kicker">3.1.1 Fase relativa</div>
+  <h2>Para comparar fases, primero iguala la forma</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:27px;line-height:1.6;padding-left:34px">
+        <li>Misma frecuencia (si no, la fase relativa no es constante).</li>
+        <li class="frag">Misma función: todo en seno o todo en coseno.</li>
+        <li class="frag">Amplitud positiva: $-\sin x=\sin(x\pm180°)$.</li>
+        <li class="frag">La de mayor φ <span class="ok">adelanta</span>; la otra <span class="acc">atrasa</span>.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.8;justify-content:center;gap:10px">
+      <h3>Identidades útiles</h3>
+      <p style="font-size:25px">$\cos x=\sin(x+90°)$</p>
+      <p style="font-size:25px">$\sin x=\cos(x-90°)$</p>
+      <p style="font-size:25px">$-\sin x=\cos(x+90°)$</p>
+      <p style="font-size:25px">$-\cos x=\cos(x\pm180°)$</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo fase -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.1.1</div>
+  <h2>¿Quién adelanta: $v_1=10\cos(\omega t+50°)$ o $v_2=-12\sin(\omega t-10°)$?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:28px">1. Pasa $v_2$ a coseno: $-\sin x=\cos(x+90°)$</p>
+      <p class="frag" style="font-size:28px">2. $v_2=12\cos(\omega t-10°+90°)=12\cos(\omega t+80°)$</p>
+      <p class="frag" style="font-size:28px">3. Compara: $80°-50°=30°$</p>
+      <p class="frag big">$v_2$ <span class="ok">adelanta</span> a $v_1$ por <b class="dep">30°</b></p>
+    </div>
+    <div class="col card acc frag" style="flex:.7;justify-content:center">
+      <p style="font-size:25px">Error típico: comparar −10° con 50° directo y concluir que $v_1$ adelanta 60°.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Demo fase y Lissajous -->
+<section class="slide">
+  <div class="kicker">Demo · desfase en el tiempo y en XY</div>
+  <h2>Muévelo: el mismo desfase, visto de dos maneras</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-ph" width="640" height="440"></canvas></div>
+    <div class="col" style="flex:1"><canvas id="cv-xy" width="420" height="440"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px;flex:.9">
+      <div class="ctrl">φ <input id="ph-p" type="range" min="-180" max="180" step="5" value="-30"><b id="ph-pv"></b></div>
+      <div class="ctrl">B/A <input id="ph-b" type="range" min="0.3" max="1" step="0.05" value="0.8"><b id="ph-bv"></b></div>
+      <p style="font-size:22px">Δt = <b id="ph-dt" class="dep"></b></p>
+      <p style="font-size:22px">$\sin\phi=b/a$ = <b id="ph-s" class="vio"></b></p>
+      <p style="font-size:19px" class="soft">f = 1 kHz. <span class="ind">CH1</span> referencia, <span class="ok">CH2</span> desfasada.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Medir fase -->
+<section class="slide">
+  <div class="kicker">3.1.1 Medir la fase</div>
+  <h2>Dos formas de medir φ con el osciloscopio</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Con Δt (modo YT)</h3>
+      <p class="big">$$\phi=360°\cdot f\cdot\Delta t$$</p>
+      <p style="font-size:25px">Δt entre cruces por cero en el mismo sentido. 1 kHz y Δt = 89 µs → 32°.</p></div>
+    <div class="col card vio" style="border-color:#B392F0"><h3>Con Lissajous (modo XY)</h3>
+      <p class="big">$$\sin\phi=\frac{b}{a}$$</p>
+      <p style="font-size:25px">$b$: cruce de la elipse con el eje vertical; $a$: altura máxima. Recta = 0°, círculo = 90°.</p></div>
+  </div>
+  <p class="frag soft">Con Lissajous no se sabe quién adelanta; con Δt sí.</p>
+</section>
+
+<!-- 13 Tu turno 1 -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>$v=5\sin(2\pi\cdot250\,t)$ V. ¿$f$, $T$, $V_{pp}$, $V_{rms}$? <span class="reveal" data-a="250 Hz; 4 ms; 10 V; 3.54 V">ver</span></li>
+    <li>Red europea: 230 V<sub>rms</sub>, 50 Hz. ¿$V_m$ y ω? <span class="reveal" data-a="325 V; 314 rad/s">ver</span></li>
+    <li>A 1 kHz, CH2 cruza por cero 0.125 ms después que CH1. ¿φ? <span class="reveal" data-a="45°, CH2 atrasa">ver</span></li>
+    <li>$i=2\sin(\omega t+20°)$, $v=5\cos(\omega t-40°)$. ¿Quién adelanta? <span class="reveal" data-a="v = 5 sin(ωt + 50°): v adelanta a i por 30°">ver</span></li>
+  </ol>
+</section>
+
+<!-- 14 Cuadernillo 1 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 3.1.1</div>
+  <h2>Bola de nieve: características de una fuente senoidal</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Equipo 1: $V_m$, $f$, $T$ de una expresión</li>
+      <li>Equipo 2: pásala a coseno con fase positiva</li>
+      <li>Equipo 3: compárala con otra (adelanto/atraso)</li>
+      <li>Equipo 4: dibújala en la pantalla del osciloscopio</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p style="font-size:27px">¿Por qué no tiene sentido hablar de la fase entre una señal de 60 Hz y una de 50 Hz?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 55 min · valor medio, eficaz y senoidal en elementos -->
+<!-- 15 Medio y eficaz -->
+<section class="slide">
+  <div class="kicker">3.1.1 Valor medio y valor eficaz</div>
+  <h2>El valor eficaz es el voltaje de CD que calienta igual</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Valor medio</h3>
+      <p class="big">$$V_{avg}=\frac1T\int_0^T v\,dt$$</p>
+      <p style="font-size:25px">Senoidal pura: 0. Es la componente de CD.</p></div>
+    <div class="col card dep"><h3>Valor eficaz (rms)</h3>
+      <p class="big">$$V_{rms}=\sqrt{\frac1T\int_0^T v^2\,dt}$$</p>
+      <p style="font-size:25px">Raíz de la media del cuadrado: $P=V_{rms}^2/R$.</p></div>
+  </div>
+</section>
+
+<!-- 16 Derivación -->
+<section class="slide">
+  <div class="kicker">3.1.1 Valor eficaz de la senoidal</div>
+  <h2>Por qué aparece $\sqrt2$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:28px">$v^2=V_m^2\sin^2\omega t=\dfrac{V_m^2}{2}\big(1-\cos2\omega t\big)$</p>
+      <p class="frag" style="font-size:28px">El coseno promedia cero en un periodo:</p>
+      <p class="frag" style="font-size:28px">$\dfrac1T\displaystyle\int_0^T v^2dt=\dfrac{V_m^2}{2}$</p>
+      <p class="frag big">$$V_{rms}=\frac{V_m}{\sqrt2}\approx0.707\,V_m$$</p>
+    </div>
+    <div class="col card acc frag" style="flex:.7;justify-content:center">
+      <p style="font-size:25px">Solo vale para la senoidal. Cuadrada: $V_{rms}=V_m$. Triangular: $V_m/\sqrt3$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Demo rms -->
+<section class="slide">
+  <div class="kicker">Demo · rms de distintas formas de onda</div>
+  <h2>Tócalo: misma $V_m$, distinto valor eficaz</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-rms" width="880" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="bar3"><button class="btn sel" data-w="s">Senoidal</button><button class="btn" data-w="q">Cuadrada</button><button class="btn" data-w="t">Triangular</button></div>
+      <div class="ctrl">CD <input id="rm-d" type="range" min="0" max="1" step="0.1" value="0"><b id="rm-dv"></b></div>
+      <p style="font-size:23px">TRMS lee: <b id="rm-t" class="ok"></b></p>
+      <p style="font-size:23px">No TRMS lee: <b id="rm-n" class="acc"></b></p>
+      <p style="font-size:20px" class="soft">$V_m$ = 1 V. <span class="dep">Área amarilla</span> = $v^2$; la línea es su media. El no TRMS mide $1.111\cdot\overline{|v|}$ (calibrado para seno) en acoplamiento AC.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Ejemplo potencia -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · valor eficaz</div>
+  <h2>La potencia promedio se calcula con valores rms</h2>
+  <p style="font-size:27px">Un calentador de 100 Ω se conecta a 120 V<sub>rms</sub>. ¿Potencia promedio y potencia pico?</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:28px">$P=\dfrac{V_{rms}^2}{R}=\dfrac{120^2}{100}=$ <b class="dep">144 W</b></p>
+      <p class="frag" style="font-size:28px">$V_m=170$ V → $p_{max}=\dfrac{V_m^2}{R}=$ <b class="dep">289 W</b> = $2P$</p>
+      <p class="frag" style="font-size:28px">$p(t)$ oscila a <b>120 Hz</b> entre 0 y 289 W</p>
+    </div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center">
+      <p style="font-size:25px">Por eso todo equipo indica valores rms: así $P=VI$ funciona igual que en CD (con carga resistiva).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 rms con CD -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · CD + CA</div>
+  <h2>Si hay nivel de CD, los rms se suman «en cuadratura»</h2>
+  <p class="big" style="text-align:center">$$V_{rms}=\sqrt{V_{CD}^2+V_{ca,rms}^2}$$</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:28px">$v=2+3\sin\omega t$ V</p>
+      <p class="frag" style="font-size:28px">$V_{rms}=\sqrt{2^2+(3/\sqrt2)^2}=\sqrt{8.5}=$ <b class="dep">2.92 V</b></p>
+      <p class="frag" style="font-size:28px">No es $2+2.12=4.12$ V.</p>
+    </div>
+    <div class="col card ind frag" style="flex:.8;justify-content:center">
+      <p style="font-size:25px">Los electrodos de ECG tienen cientos de mV de CD (media celda) bajo una señal de ≈ 1 mV: el pasa altas de S6 quita esa CD.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 TRMS -->
+<section class="slide">
+  <div class="kicker">3.1.1 ¿Qué mide el multímetro?</div>
+  <h2>Un multímetro barato acierta solo con senoidales</h2>
+  <table style="font-size:26px">
+    <tr><th>Forma ($V_m$ = 1 V)</th><th>$V_{rms}$ real</th><th>No TRMS lee</th><th>Error</th></tr>
+    <tr class="frag"><td>Senoidal</td><td>0.707 V</td><td>0.707 V</td><td class="ok">0 %</td></tr>
+    <tr class="frag"><td>Cuadrada</td><td>1.000 V</td><td>1.111 V</td><td class="acc">+11.1 %</td></tr>
+    <tr class="frag"><td>Triangular</td><td>0.577 V</td><td>0.555 V</td><td class="acc">−3.8 %</td></tr>
+  </table>
+  <ul style="font-size:26px">
+    <li class="frag">El no TRMS rectifica, promedia y multiplica por $\pi/(2\sqrt2)=1.111$.</li>
+    <li class="frag">Además tiene <b>ancho de banda</b> limitado: a 10 kHz suele leer de menos (lo medirás en N7).</li>
+  </ul>
+</section>
+
+<!-- 21 Senoidal en R, L y C -->
+<section class="slide">
+  <div class="kicker">Avance de la semana 9</div>
+  <h2>En R, L y C la corriente sigue siendo senoidal, pero se corre</h2>
+  <div class="row">
+    <div class="col card"><h3>R</h3><p style="font-size:25px">$i=v/R$</p><p style="font-size:25px" class="ok">En fase</p></div>
+    <div class="col card dep"><h3>C</h3><p style="font-size:25px">$i=C\,dv/dt=\omega CV_m\cos\omega t$</p><p style="font-size:25px" class="ok">$i$ adelanta 90°</p></div>
+    <div class="col card ind"><h3>L</h3><p style="font-size:25px">$v=L\,di/dt$</p><p style="font-size:25px" class="acc">$i$ atrasa 90°</p></div>
+  </div>
+  <p class="frag">Regla para recordarlo: <b>ELI the ICE man</b> (en L, E antes que I; en C, I antes que E).</p>
+</section>
+
+<!-- 22 RC serie -->
+<section class="slide">
+  <div class="kicker">Ejemplo · lo que medirás en N7</div>
+  <h2>RC serie de 1 kΩ y 100 nF: $v_C$ atrasa y se achica con f</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:26px">$\dfrac{|V_C|}{|V_s|}=\dfrac1{\sqrt{1+(\omega RC)^2}}$ · $\phi=-\arctan(\omega RC)$</p>
+      <table style="font-size:24px">
+        <tr><th>f</th><th>$|V_C/V_s|$</th><th>φ</th><th>Δt</th></tr>
+        <tr><td>500 Hz</td><td>0.954</td><td>−17.4°</td><td>96.9 µs</td></tr>
+        <tr class="dep"><td>1 kHz</td><td>0.847</td><td>−32.1°</td><td>89.3 µs</td></tr>
+        <tr><td>2 kHz</td><td>0.623</td><td>−51.5°</td><td>71.5 µs</td></tr>
+        <tr><td>5 kHz</td><td>0.303</td><td>−72.3°</td><td>40.2 µs</td></tr>
+      </table>
+    </div>
+    <div class="col card ind frag" style="flex:.6;justify-content:center">
+      <p style="font-size:25px">La fórmula se deduce con <b>fasores</b> la próxima semana. Hoy la usamos para predecir y luego medir.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 Suma de senoidales -->
+<section class="slide">
+  <div class="kicker">3.1.1 Suma de senoidales</div>
+  <h2>Dos senoidales de la misma f suman otra senoidal de esa f</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:28px">$3\sin\omega t+4\cos\omega t=A\sin(\omega t+\phi)$</p>
+      <p class="frag" style="font-size:28px">$A\cos\phi=3$, $A\sin\phi=4$</p>
+      <p class="frag" style="font-size:28px">$A=\sqrt{3^2+4^2}=$ <b class="dep">5</b>; $\phi=\arctan(4/3)=$ <b class="dep">53.13°</b></p>
+    </div>
+    <div class="col card vio frag" style="flex:.8;justify-content:center;border-color:#B392F0">
+      <p style="font-size:25px">Es una suma de <b>vectores</b> (3, 4). Esa idea es el fasor: KVL en CA se vuelve suma de flechas (S9).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 24 Biomédico -->
+<section class="slide">
+  <div class="kicker">Aplicación biomédica</div>
+  <h2>ECG contra la red: frecuencias muy distintas, amplitudes parecidas</h2>
+  <table style="font-size:26px">
+    <tr><th>Señal</th><th>Frecuencia</th><th>Periodo</th><th>Amplitud típica</th></tr>
+    <tr><td>Latido a 72 lpm</td><td>1.2 Hz</td><td>0.83 s</td><td>≈ 1 mV (onda R)</td></tr>
+    <tr><td>Red eléctrica</td><td>60 Hz</td><td>16.7 ms</td><td>0.1–10 mV inducidos</td></tr>
+    <tr><td>Respiración (deriva)</td><td>0.2–0.3 Hz</td><td>3–5 s</td><td>≈ 0.1–1 mV</td></tr>
+  </table>
+  <ul style="font-size:26px">
+    <li class="frag">A 75 lpm caben <b>48</b> ciclos de la red en un latido.</li>
+    <li class="frag">La interferencia es casi una senoidal pura: un filtro «notch» de 60 Hz la puede quitar.</li>
+  </ul>
+</section>
+
+<!-- tiempo: 15 min · segunda ronda y cierre -->
+<!-- 25 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:28px;line-height:1.7;padding-left:40px">
+    <li>Cuadrada de ±3 V. ¿$V_{rms}$ real y lectura de un no TRMS? <span class="reveal" data-a="3 V; 3.33 V">ver</span></li>
+    <li>$v=1+2\sin\omega t$ V. ¿$V_{rms}$? <span class="reveal" data-a="√(1 + 2) = 1.73 V">ver</span></li>
+    <li>Pantalla: 3.4 div pico a pico a 0.5 V/div; periodo de 2.5 div a 0.1 ms/div. ¿$V_{pp}$, $V_{rms}$, $f$? <span class="reveal" data-a="1.7 V; 0.60 V; 4 kHz">ver</span></li>
+    <li>Lissajous: corte vertical $b$ = 2 div, altura $a$ = 4 div. ¿φ? <span class="reveal" data-a="arcsen(0.5) = 30°">ver</span></li>
+  </ol>
+</section>
+
+<!-- 26 Cuadernillo 2 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · valor eficaz</div>
+  <h2>Problemas de rms, potencia y lectura de pantalla</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>rms de seno, cuadrada, triangular y con CD</li>
+      <li>Potencia promedio con valores rms</li>
+      <li>Leer $V_{pp}$, $T$ y φ en pantallas</li>
+      <li>Suma de dos senoidales de la misma f</li></ul></div>
+    <div class="col card"><h3>ABI</h3>
+      <p style="font-size:27px">Redacta la <b>metodología</b> y el <b>cronograma</b> de tu proyecto: qué medirás, con qué instrumento y en qué semana.</p></div>
+  </div>
+</section>
+
+<!-- 27 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$v=V_m\sin(\omega t+\phi)$: amplitud, $\omega=2\pi f$, fase.</li>
+    <li class="frag">Compara fases con la misma función y amplitud positiva.</li>
+    <li class="frag">$\phi=360°\,f\,\Delta t$; en XY, $\sin\phi=b/a$.</li>
+    <li class="frag">$V_{rms}=V_m/\sqrt2$ solo para seno; con CD, suma en cuadratura.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> fasores e impedancia. Trae 100 Ω, 1 µF y el inductor de 10 mH.</p></div>
+</section>
+
+<!-- taller: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N7 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N7</div>
+  <h2>N7 · La señal sinusoidal: amplitud, valor eficaz, frecuencia y fase</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Medir $V_p$, $V_{pp}$, $V_{rms}$, $T$, $f$ y nivel de CD con osciloscopio y multímetro; comparar multímetro <b>TRMS y no TRMS</b>; medir la fase de $v_C$ en un RC por Δt y por Lissajous.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:35</td><td>A · Tres formas de onda, con y sin CD</td></tr>
+        <tr><td>0:35–0:55</td><td>B · Multímetro a 60 Hz, 1 kHz y 10 kHz</td></tr>
+        <tr><td>0:55–1:30</td><td>C · Fase del RC: Δt y Lissajous</td></tr>
+        <tr><td>1:30–1:40</td><td>Reto</td></tr>
+        <tr><td>1:40–2:00</td><td>Comparación y firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Generador -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · generador</div>
+  <h2>Lo que pides en el generador y lo que ves en la pantalla</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Amplitud</h3><ul style="font-size:24px"><li>Casi siempre se fija en <b>Vpp</b></li><li>2 Vpp → $V_m$ = 1 V</li><li>Algunos permiten Vrms: revisa la unidad</li></ul></div>
+    <div class="col card ind"><h3>Offset</h3><ul style="font-size:24px"><li>Suma CD a la señal</li><li>Con acoplamiento CD se ve subir</li><li>Con acoplamiento AC desaparece</li></ul></div>
+    <div class="col card acc"><h3>Carga</h3><ul style="font-size:24px"><li>Modo High-Z: muestra voltaje en abierto</li><li>Modo 50 Ω: supone carga de 50 Ω</li><li>Mide siempre $V_s$ con CH1 en el circuito</li></ul></div>
+  </div>
+</section>
+
+<!-- L3 Osciloscopio virtual -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · osciloscopio</div>
+  <h2>Muévelo: elige V/div y s/div hasta que la señal llene la pantalla</h2>
+  <div class="row">
+    <div class="col" style="flex:1.55"><canvas id="cv-osc" width="900" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl">V/div <input id="os-v" type="range" min="0" max="8" value="5"><b id="os-vv"></b></div>
+      <div class="ctrl">s/div <input id="os-t" type="range" min="0" max="9" value="4"><b id="os-tv"></b></div>
+      <div class="bar3"><button class="btn sel" id="os-dc">CD</button><button class="btn" id="os-new">Otra señal</button><button class="btn" id="os-ans">Medidas</button></div>
+      <p style="font-size:22px" id="os-out" class="dep"></p>
+      <p style="font-size:19px" class="soft">Cuadrícula de 10 × 8 divisiones. Cuenta divisiones, multiplica por la escala.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Parte A -->
+<section class="slide">
+  <div class="kicker">Parte A · 0:10–0:35 · formas de onda</div>
+  <h2>2 Vpp a 1 kHz: tres formas, dos multímetros, un osciloscopio</h2>
+  <table style="font-size:24px">
+    <tr><th>Forma (2 Vpp, sin offset)</th><th>$V_m$</th><th>$V_{rms}$ (osc.)</th><th>TRMS</th><th>No TRMS</th><th>Medido</th></tr>
+    <tr><td>Senoidal</td><td>1.00 V</td><td>0.707 V</td><td>0.707 V</td><td>0.707 V</td><td></td></tr>
+    <tr><td>Cuadrada</td><td>1.00 V</td><td>1.000 V</td><td>1.000 V</td><td>1.111 V</td><td></td></tr>
+    <tr><td>Triangular</td><td>1.00 V</td><td>0.577 V</td><td>0.577 V</td><td>0.555 V</td><td></td></tr>
+  </table>
+  <ul style="font-size:24px">
+    <li class="frag">Agrega offset de +1 V a la senoidal: CH1 en CD sube 1 div (a 1 V/div); en AC no cambia.</li>
+    <li class="frag">Multímetro en V⎓ lee ≈ 1.00 V; en V~ (AC) lee ≈ 0.707 V: cada modo ve una parte.</li>
+    <li class="frag">Si tu multímetro mide frecuencia, compárala con $1/T$ del osciloscopio.</li>
+  </ul>
+</section>
+
+<!-- L5 Parte B -->
+<section class="slide">
+  <div class="kicker">Parte B · 0:35–0:55 · ancho de banda del multímetro</div>
+  <h2>¿Hasta qué frecuencia le puedes creer a tu multímetro?</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:25px">
+        <tr><th>f (senoidal 2 Vpp)</th><th>Osciloscopio</th><th>Multímetro 1</th><th>Multímetro 2</th></tr>
+        <tr><td>60 Hz</td><td>0.707 V</td><td></td><td></td></tr>
+        <tr><td>1 kHz</td><td>0.707 V</td><td></td><td></td></tr>
+        <tr><td>10 kHz</td><td>0.707 V</td><td></td><td></td></tr>
+      </table>
+      <p style="font-size:22px" class="soft">Error % = (multímetro − 0.707)/0.707. Muchos multímetros de mano solo garantizan 40–400 Hz.</p>
+    </div>
+    <div class="col card dep" style="flex:.7;justify-content:center">
+      <h3>Pregunta</h3>
+      <p style="font-size:24px">Busca en el manual de tu multímetro el intervalo de frecuencia de V~. ¿Coincide con lo que mediste?</p>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Parte C -->
+<section class="slide">
+  <div class="kicker">Parte C · 0:55–1:30 · fase de un RC</div>
+  <h2>RC serie 1 kΩ / 100 nF: mide magnitud y fase de $v_C$</h2>
+  <div class="row">
+    <div class="col" style="flex:.9"><svg viewBox="0 0 600 400" width="600" height="400">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M80 150 V60 H200 M320 60 H450 V160 M450 190 V340 H80 V230"/></g>
+      <circle cx="80" cy="190" r="42" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><path d="M58 190 q11 -26 22 0 q11 26 22 0" stroke="#FFD166" stroke-width="3" fill="none"/>
+      <rect x="200" y="42" width="120" height="36" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+      <path d="M420 160 H480 M420 190 H480" stroke="#FFD166" stroke-width="5"/>
+      <text x="260" y="30" fill="#e9ebf2" font-size="22" text-anchor="middle">R = 1 kΩ</text><text x="495" y="182" fill="#FFD166" font-size="22">100 nF</text>
+      <text x="15" y="290" fill="#FFD166" font-size="20">2 Vpp, 1 kHz</text>
+      <circle cx="80" cy="60" r="9" fill="#4CC9F0"/><text x="30" y="40" fill="#4CC9F0" font-size="22">CH1 = vs</text>
+      <circle cx="450" cy="60" r="9" fill="#06D6A0"/><text x="470" y="50" fill="#06D6A0" font-size="22">CH2 = vC</text>
+      <text x="260" y="385" fill="#9aa0b4" font-size="20" text-anchor="middle">ambas tierras al mismo nodo (común)</text>
+    </svg></div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>f</th><th>$|V_C/V_s|$</th><th>φ</th><th>Δt</th><th>Medido</th></tr>
+        <tr><td>100 Hz</td><td>0.998</td><td>−3.6°</td><td>99.9 µs</td><td></td></tr>
+        <tr><td>500 Hz</td><td>0.954</td><td>−17.4°</td><td>96.9 µs</td><td></td></tr>
+        <tr class="dep"><td>1 kHz</td><td>0.847</td><td>−32.1°</td><td>89.3 µs</td><td></td></tr>
+        <tr><td>2 kHz</td><td>0.623</td><td>−51.5°</td><td>71.5 µs</td><td></td></tr>
+        <tr><td>5 kHz</td><td>0.303</td><td>−72.3°</td><td>40.2 µs</td><td></td></tr>
+      </table>
+      <p style="font-size:21px" class="soft">$f_c=1/(2\pi RC)=1.59$ kHz: ahí φ = −45° y la razón vale 0.707.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Lissajous en el banco -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · modo XY</div>
+  <h2>Lissajous en el banco: CH1 en X, CH2 en Y</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:26px;line-height:1.6;padding-left:34px">
+        <li>Display → formato <b>XY</b> (o tecla «XY»).</li>
+        <li class="frag">Ambos canales en CD y centrados en 0 (GND de cada canal).</li>
+        <li class="frag">Mide $a$ (altura máxima) y $b$ (cruce con el eje Y).</li>
+        <li class="frag">$\phi=\arcsin(b/a)$. A 1 kHz: $b/a=0.531$ → 32.1°.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.75;justify-content:center">
+      <h3>Comprueba</h3>
+      <p style="font-size:24px">Sube f: la elipse se ensancha hacia un círculo (φ → 90°) y se achata en Y porque $|V_C|$ baja.</p>
+      <p style="font-size:22px" class="soft">Si tu osciloscopio no tiene XY, usa el laboratorio virtual.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L8 Errores y simulación -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, seguridad y simulación</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:23px">
+      <li>Caimanes de tierra en nodos distintos: cortocircuitas parte del circuito</li>
+      <li>Confundir Vpp del generador con $V_m$</li>
+      <li>Punta en ×10 y canal en ×1: lees 10 veces menos</li>
+      <li>Medir Δt entre cruces en sentidos opuestos (180° de error)</li></ul></div>
+    <div class="col card ind"><h3>Simulación previa</h3><ul style="font-size:23px">
+      <li>Tinkercad: generador + osciloscopio con el RC</li>
+      <li>Laboratorio virtual: <a href="https://juliordz.com/lab/ayddce/007.html">juliordz.com/lab/ayddce/007.html</a> (Δt y XY)</li>
+      <li>Captura la tabla de 5 frecuencias</li></ul></div>
+  </div>
+  <p class="soft" style="font-size:23px">Seguridad: la práctica usa el generador (≤ 10 V). Nunca conectes el osciloscopio al contacto de 127 V para «ver la red».</p>
+</section>
+
+<!-- L9 Reto y entregable -->
+<section class="slide">
+  <div class="kicker">Reto y entregable</div>
+  <h2>Encuentra $f_c$ sin calcularla</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Reto</h3>
+      <p style="font-size:25px">Mueve la frecuencia hasta que $v_C$ atrase <b>45°</b> (o $b/a=0.707$). Esa es $f_c$. Compárala con 1.59 kHz y despeja C real.</p>
+      <p style="font-size:22px" class="soft">Sin medidor LCR, así se mide un capacitor en el banco.</p></div>
+    <div class="col card ok"><h3>Entregable (reporte N7)</h3><ul style="font-size:24px">
+      <li>Tabla A y B con error %</li>
+      <li>Gráficas $|V_C/V_s|$ y φ contra f (Colab, eje log)</li>
+      <li>Foto de la Lissajous a 1 kHz</li>
+      <li>$f_c$ medida y C inferido</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function grid(g,W,H,nx,ny){g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.strokeStyle=C.line;g.lineWidth=1;
+  for(let k=0;k<=nx;k++){g.beginPath();g.moveTo(k*W/nx,0);g.lineTo(k*W/nx,H);g.stroke();}
+  for(let k=0;k<=ny;k++){g.beginPath();g.moveTo(0,k*H/ny);g.lineTo(W,k*H/ny);g.stroke();}
+  g.strokeStyle='#3a3f52';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();}
+
+// --- ECG con 60 Hz (gancho)
+(function(){
+  let d='';const beat=x=>{const p=x%300;return p<20?-8*Math.sin(p/20*Math.PI):p<36?0:p<42?-(p-36)*14:p<48?-84+(p-42)*20:p<54?36-(p-48)*6:p<110?0:p<150?-16*Math.sin((p-110)/40*Math.PI):0;};
+  for(let x=20;x<=1400;x+=1){d+=(x===20?'M':'L')+x+' '+(190+beat(x)+14*Math.sin(x/4.2)).toFixed(1)+' ';}
+  $('hum-g').setAttribute('d',d);
+})();
+
+// --- Demo anatomía
+(function(){
+  const cv=$('cv-sin'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function draw(){
+    const A=+$('sn-a').value,f=+$('sn-f').value,p=+$('sn-p').value,d=+$('sn-d').value;
+    $('sn-av').textContent=A.toFixed(1)+' V';$('sn-fv').textContent=f+' kHz';$('sn-pv').textContent=p+'°';$('sn-dv').textContent=d+' V';
+    grid(g,W,H,10,8);const Y=v=>H/2-v*H/16,X=t=>t*W;
+    g.strokeStyle=C.ok;g.setLineDash([8,6]);g.lineWidth=2;g.beginPath();g.moveTo(0,Y(d+A/Math.SQRT2));g.lineTo(W,Y(d+A/Math.SQRT2));g.stroke();
+    g.strokeStyle=C.vio;g.beginPath();g.moveTo(0,Y(d));g.lineTo(W,Y(d));g.stroke();g.setLineDash([]);
+    g.strokeStyle=C.ind;g.lineWidth=4;g.beginPath();for(let k=0;k<=600;k++){const t=k/600,v=d+A*Math.sin(2*Math.PI*f*t+p*Math.PI/180);k?g.lineTo(X(t),Y(v)):g.moveTo(X(t),Y(v));}g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();g.moveTo(X(0.02),Y(d));g.lineTo(X(0.02),Y(d+A));g.stroke();
+    g.fillStyle=C.dep;g.font='20px Inter,sans-serif';g.fillText('Vm',X(0.03),Y(d+A/2));
+    g.fillStyle=C.ok;g.fillText('nivel rms (sobre CD)',W-210,Y(d+A/Math.SQRT2)-8);g.fillStyle=C.vio;g.fillText('CD',W-40,Y(d)-8);
+    const T=1/f;$('sn-out').innerHTML=`T = ${T.toFixed(3)} ms · ω = ${(2*Math.PI*f).toFixed(2)} krad/s<br>V<sub>pp</sub> = ${(2*A).toFixed(1)} V · V<sub>rms,ca</sub> = ${(A/Math.SQRT2).toFixed(2)} V<br>v(0) = ${(d+A*Math.sin(p*Math.PI/180)).toFixed(2)} V`;
+  }
+  ['sn-a','sn-f','sn-p','sn-d'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Demo fase + Lissajous
+(function(){
+  const c1=$('cv-ph'),g=c1.getContext('2d'),W=c1.width,H=c1.height,c2=$('cv-xy'),h=c2.getContext('2d'),W2=c2.width,H2=c2.height;
+  function draw(){
+    const p=+$('ph-p').value,B=+$('ph-b').value,r=p*Math.PI/180;
+    $('ph-pv').textContent=p+'°';$('ph-bv').textContent=B.toFixed(2);
+    grid(g,W,H,10,8);const Y=v=>H/2-v*H/2.6,X=t=>t/2*W;
+    g.lineWidth=3;g.strokeStyle=C.ind;g.beginPath();for(let k=0;k<=400;k++){const t=k/200;k?g.lineTo(X(t),Y(Math.sin(2*Math.PI*t))):g.moveTo(X(t),Y(0));}g.stroke();
+    g.strokeStyle=C.ok;g.beginPath();for(let k=0;k<=400;k++){const t=k/200,v=B*Math.sin(2*Math.PI*t+r);k?g.lineTo(X(t),Y(v)):g.moveTo(X(t),Y(v));}g.stroke();
+    let tz=(-r/(2*Math.PI));tz=((tz%1)+1)%1;
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();g.moveTo(X(1),Y(-0.95));g.lineTo(X(1),Y(0.95));g.moveTo(X(1+tz-(tz>0.5?1:0)),Y(-0.95));g.lineTo(X(1+tz-(tz>0.5?1:0)),Y(0.95));g.stroke();
+    const dt=-p/360;$('ph-dt').textContent=(dt*1000).toFixed(0)+' µs '+(p<0?'(CH2 atrasa)':p>0?'(CH2 adelanta)':'');
+    grid(h,W2,H2,8,8);const XX=v=>W2/2+v*W2/2.4,YY=v=>H2/2-v*H2/2.4;
+    h.strokeStyle=C.vio;h.lineWidth=3;h.beginPath();for(let k=0;k<=360;k++){const t=k/360;const x=Math.sin(2*Math.PI*t),y=B*Math.sin(2*Math.PI*t+r);k?h.lineTo(XX(x),YY(y)):h.moveTo(XX(x),YY(y));}h.stroke();
+    const b=B*Math.abs(Math.sin(r));h.fillStyle=C.dep;h.beginPath();h.arc(XX(0),YY(b),7,0,7);h.fill();
+    h.strokeStyle=C.dep;h.setLineDash([6,5]);h.beginPath();h.moveTo(0,YY(B));h.lineTo(W2,YY(B));h.stroke();h.setLineDash([]);
+    h.fillStyle=C.dep;h.font='20px Inter,sans-serif';h.fillText('b',XX(0)+10,YY(b)-6);h.fillText('a',8,YY(B)-6);h.fillStyle=C.soft;h.fillText('XY',W2-40,24);
+    $('ph-s').textContent=(b/B).toFixed(3)+' → '+(Math.asin(Math.min(1,b/B))*180/Math.PI).toFixed(0)+'°';
+  }
+  ['ph-p','ph-b'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Demo rms
+(function(){
+  const cv=$('cv-rms'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let w='s';const btn=[...document.querySelectorAll('[data-w]')];
+  const fn={s:t=>Math.sin(2*Math.PI*t),q:t=>(t%1)<0.5?1:-1,t:t=>{const p=((t%1)+1)%1;return p<0.25?4*p:p<0.75?2-4*p:4*p-4;}};
+  function draw(){
+    const d=+$('rm-d').value,f=t=>d+fn[w](t);$('rm-dv').textContent=d.toFixed(1)+' V';
+    let s2=0,sa=0,N=2000;for(let k=0;k<N;k++){const t=k/N,v=fn[w](t);s2+=(d+v)**2;sa+=Math.abs(v);}
+    const rms=Math.sqrt(s2/N),avr=sa/N;
+    grid(g,W,H,10,8);const Y=v=>H*0.62-v*H/4.6,X=t=>t/2*W;
+    g.fillStyle=C.dep+'40';g.beginPath();g.moveTo(X(0),Y(0));for(let k=0;k<=400;k++){const t=k/200;g.lineTo(X(t),Y(f(t)**2));}g.lineTo(X(2),Y(0));g.fill();
+    g.strokeStyle=C.dep;g.setLineDash([8,6]);g.lineWidth=2;g.beginPath();g.moveTo(0,Y(s2/N));g.lineTo(W,Y(s2/N));g.stroke();
+    g.strokeStyle=C.ok;g.beginPath();g.moveTo(0,Y(rms));g.lineTo(W,Y(rms));g.stroke();g.setLineDash([]);
+    g.strokeStyle=C.ind;g.lineWidth=4;g.beginPath();for(let k=0;k<=400;k++){const t=k/200;k?g.lineTo(X(t),Y(f(t))):g.moveTo(X(t),Y(f(t)));}g.stroke();
+    g.font='20px Inter,sans-serif';g.fillStyle=C.dep;g.fillText('media de v² = '+(s2/N).toFixed(3),12,Y(s2/N)-8);g.fillStyle=C.ok;g.fillText('Vrms = '+rms.toFixed(3)+' V',W-190,Y(rms)-8);
+    $('rm-t').textContent=rms.toFixed(3)+' V (CA+CD)';$('rm-n').textContent=(1.1107*avr).toFixed(3)+' V (solo CA)';
+    btn.forEach(b=>b.classList.toggle('sel',b.dataset.w===w));
+  }
+  btn.forEach(b=>b.onclick=()=>{w=b.dataset.w;draw();});$('rm-d').addEventListener('input',draw);draw();
+})();
+
+// --- Osciloscopio virtual
+(function(){
+  const cv=$('cv-osc'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const VD=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5],TD=[10e-6,20e-6,50e-6,100e-6,200e-6,500e-6,1e-3,2e-3,5e-3,10e-3];
+  const sig=[[1.7,4000,0,'s'],[5,60,0,'s'],[0.05,1000,0,'q'],[3,250,1.5,'t'],[0.6,10000,0,'s']];let si=0,dc=true,ans=false;
+  const fv=(t,[A,f,o,k])=>{const p=((t*f)%1+1)%1;return o+(k==='s'?A*Math.sin(2*Math.PI*p):k==='q'?(p<0.5?A:-A):(p<0.25?4*p*A:p<0.75?(2-4*p)*A:(4*p-4)*A));};
+  const fmtV=v=>v<1?(v*1000)+' mV':v+' V',fmtT=t=>t<1e-3?(t*1e6)+' µs':(t*1e3)+' ms';
+  function draw(){
+    const vd=VD[+$('os-v').value],td=TD[+$('os-t').value],S=sig[si];
+    $('os-vv').textContent=fmtV(vd);$('os-tv').textContent=fmtT(td);
+    grid(g,W,H,10,8);g.strokeStyle='#FFD166';g.lineWidth=3;g.beginPath();
+    for(let k=0;k<=1000;k++){const t=k/1000*10*td;let v=fv(t,S)-(dc?0:S[2]);let y=H/2-v/vd*H/8;y=Math.max(-5,Math.min(H+5,y));k?g.lineTo(k/1000*W,y):g.moveTo(0,y);}g.stroke();
+    g.fillStyle=C.soft;g.font='20px Inter,sans-serif';g.fillText('CH1 '+fmtV(vd)+'/div · '+fmtT(td)+'/div · '+(dc?'CD':'AC'),12,26);
+    const [A,f,o,k]=S,rms=k==='s'?A/Math.SQRT2:k==='q'?A:A/Math.sqrt(3);
+    $('os-out').innerHTML=ans?`V<sub>pp</sub> = ${fmtV(+(2*A).toPrecision(3))} · f = ${f} Hz · T = ${(1000/f).toPrecision(3)} ms<br>V<sub>rms,ca</sub> = ${rms.toPrecision(3)} V · CD = ${o} V`:'Calcula V<sub>pp</sub>, T y f; luego pulsa «Medidas».';
+    $('os-dc').textContent=dc?'CD':'AC';$('os-dc').classList.toggle('sel',dc);
+  }
+  ['os-v','os-t'].forEach(i=>$(i).addEventListener('input',draw));
+  $('os-dc').onclick=()=>{dc=!dc;draw();};$('os-new').onclick=()=>{si=(si+1)%sig.length;ans=false;draw();};$('os-ans').onclick=()=>{ans=!ans;draw();};draw();
+})();
+</script>
+</body>
+</html>

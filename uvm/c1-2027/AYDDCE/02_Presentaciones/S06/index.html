@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 6 · Circuitos de primer orden</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+pre.code{font-size:21px;line-height:1.4;background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 22px;margin:0;color:#e9ebf2;white-space:pre}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos electrónicos · Semana 6">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 6 · Unidad 2</div>
+  <h1>El tiempo entra al circuito:<br>la constante <span class="dep">τ</span></h1>
+  <div class="line"></div>
+  <h3>Circuitos RC y RL sin fuente · Respuesta al escalón · Respuesta natural y forzada</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>2.3.1 Qué es un circuito de primer orden</li><li>2.3.2 RC y RL sin fuente</li><li>2.3.3 RC y RL con fuente (escalón)</li><li>Medir τ y $t_r$</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>N6</b> RC al escalón en el osciloscopio</li><li>RL: τ real con los 50 Ω del generador</li><li>Ajuste exponencial en Colab</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Gamificación: primer orden</li><li>Documento de estudio para el parcial</li><li>ABI: hipótesis</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">El monitor de ECG · pieza de esta semana</div>
+  <h2>¿Por qué el trazo tarda segundos en volver después de que el paciente se mueve?</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <rect x="0" y="0" width="1420" height="330" rx="16" fill="#1c1f2b"/>
+    <path id="ecg-g" d="" stroke="#06D6A0" stroke-width="3" fill="none"/>
+    <path d="M20 200 H1400" stroke="#2a2e3d" stroke-width="2" stroke-dasharray="8 8"/>
+    <text x="250" y="40" fill="#EF476F" font-size="24">movimiento</text><path d="M300 50 V90" stroke="#EF476F" stroke-width="3"/>
+    <text x="760" y="310" fill="#FFD166" font-size="24">regreso exponencial a la línea base: ≈ 5τ</text>
+  </svg>
+  <p class="frag">El filtro que quita la deriva de la línea base es un <b>RC</b>. Su τ decide cuánto dura el «hueco» en el trazo.</p>
+</section>
+
+<!-- 4 Repaso C y L -->
+<section class="slide">
+  <div class="kicker">Repaso de la semana 3</div>
+  <h2>C no deja saltar su voltaje; L no deja saltar su corriente</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Capacitor</h3>
+      <p class="big">$$i_C=C\frac{dv_C}{dt}$$</p>
+      <p style="font-size:26px">$v_C(0^+)=v_C(0^-)$ · en CD es <b>abierto</b> · $w=\tfrac12Cv^2$</p></div>
+    <div class="col card ind"><h3>Inductor</h3>
+      <p class="big">$$v_L=L\frac{di_L}{dt}$$</p>
+      <p style="font-size:26px">$i_L(0^+)=i_L(0^-)$ · en CD es <b>corto</b> · $w=\tfrac12Li^2$</p></div>
+  </div>
+  <p class="frag">Estas dos reglas dan las <b>condiciones iniciales</b> de todo el tema.</p>
+</section>
+
+<!-- tiempo: 40 min · 2.3.1–2.3.2 sin fuente -->
+<!-- 5 Primer orden -->
+<section class="slide">
+  <div class="kicker">2.3.1 Introducción</div>
+  <h2>Primer orden = un solo elemento que almacena energía</h2>
+  <ul>
+    <li>Un C (o un L) más una red de resistencias y fuentes.</li>
+    <li class="frag">Kirchhoff da una <b>ecuación diferencial de primer orden</b>: $\dfrac{dx}{dt}+\dfrac{x}{\tau}=f(t)$.</li>
+    <li class="frag">La red resistiva vista por C o L se reduce a su <b>Thévenin</b> (semana 5).</li>
+    <li class="frag">Solución siempre exponencial, con una sola constante de tiempo τ.</li>
+  </ul>
+  <div class="row frag">
+    <div class="col card dep"><p style="text-align:center">RC: $\tau=R_{th}C$</p></div>
+    <div class="col card ind"><p style="text-align:center">RL: $\tau=L/R_{th}$</p></div>
+  </div>
+</section>
+
+<!-- 6 RC sin fuente -->
+<section class="slide">
+  <div class="kicker">2.3.2 Circuito RC sin fuente</div>
+  <h2>Un capacitor cargado se descarga en exponencial</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">KCL en el nodo: $C\dfrac{dv}{dt}+\dfrac{v}{R}=0$</p>
+      <p class="frag">Separa: $\dfrac{dv}{v}=-\dfrac{dt}{RC}$ e integra</p>
+      <p class="frag big">$$v(t)=V_0\,e^{-t/\tau},\quad \tau=RC$$</p>
+      <p class="frag">$i(t)=\dfrac{V_0}{R}e^{-t/\tau}$; la energía $\tfrac12CV_0^2$ termina como calor en R.</p>
+    </div>
+    <div class="col card" style="flex:.65;justify-content:center">
+      <svg viewBox="0 0 420 340" width="420" height="340">
+        <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M110 40 H310 V110 M310 230 V300 H110 V200 M110 40 V160"/></g>
+        <path d="M80 160 H140 M80 182 H140" stroke="#FFD166" stroke-width="5"/>
+        <rect x="290" y="110" width="40" height="120" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+        <text x="40" y="150" fill="#FFD166" font-size="24">C</text><text x="150" y="150" fill="#FFD166" font-size="22">+V₀</text>
+        <text x="345" y="178" fill="#e9ebf2" font-size="24">R</text>
+        <path d="M200 30 l20 0" stroke="#4CC9F0" stroke-width="3"/><text x="200" y="85" fill="#4CC9F0" font-size="22">i(t) →</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Tabla tau -->
+<section class="slide">
+  <div class="kicker">2.3.2 Constante de tiempo</div>
+  <h2>En una τ cae al 36.8 %; en cinco τ, prácticamente terminó</h2>
+  <table>
+    <tr><th>t</th><th>τ</th><th>2τ</th><th>3τ</th><th>4τ</th><th>5τ</th></tr>
+    <tr><td>Descarga $e^{-t/\tau}$</td><td class="dep">36.8 %</td><td>13.5 %</td><td>5.0 %</td><td>1.8 %</td><td>0.7 %</td></tr>
+    <tr><td>Carga $1-e^{-t/\tau}$</td><td class="dep">63.2 %</td><td>86.5 %</td><td>95.0 %</td><td>98.2 %</td><td>99.3 %</td></tr>
+  </table>
+  <ul>
+    <li class="frag">La tangente en $t=0$ corta el eje en $t=\tau$: otra forma de leerla.</li>
+    <li class="frag">Regla de taller: «estado estable» = después de <b>5τ</b>.</li>
+  </ul>
+</section>
+
+<!-- 8 Demo descarga -->
+<section class="slide">
+  <div class="kicker">Demo · descarga RC</div>
+  <h2>Muévelo: τ estira o comprime la misma curva</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-dis" width="880" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$R$ <input id="ds-r" type="range" min="0" max="12" value="6"><b id="ds-rv"></b></div>
+      <div class="ctrl">$C$ <input id="ds-c" type="range" min="0" max="6" value="3"><b id="ds-cv"></b></div>
+      <div class="ctrl">$t$ <input id="ds-t" type="range" min="0" max="100" value="20"><b id="ds-tv"></b></div>
+      <p style="font-size:24px">τ = <b id="ds-tau" class="dep"></b></p>
+      <p style="font-size:24px">$v(t)$ = <b id="ds-v" class="ind"></b> · energía = <b id="ds-w" class="ok"></b></p>
+      <p style="font-size:21px" class="soft">$V_0$ = 12 V. El eje de tiempo se ajusta a 6τ.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Ejemplo RC sin fuente -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 2.3.2</div>
+  <h2>¿Cuándo es seguro tocar un capacitor cargado?</h2>
+  <p style="font-size:27px">100 µF cargado a 12 V se descarga por 10 kΩ. Halla τ, $v(2\text{ s})$, la energía inicial y el tiempo para llegar a 1 V.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:27px">1. $\tau=10\text{ k}\cdot100\,\mu\text{F}=$ <b class="dep">1 s</b></p>
+      <p class="frag" style="font-size:27px">2. $v(2)=12e^{-2}=$ <b class="dep">1.62 V</b></p>
+      <p class="frag" style="font-size:27px">3. $w_0=\tfrac12(100\,\mu)(12^2)=$ <b class="dep">7.2 mJ</b></p>
+      <p class="frag" style="font-size:27px">4. $1=12e^{-t}\Rightarrow t=\ln 12=$ <b class="dep">2.48 s</b></p>
+    </div>
+    <div class="col card acc frag" style="flex:.75;justify-content:center">
+      <h3>En el hospital</h3>
+      <p style="font-size:25px">Un desfibrilador guarda ≈ 200 J en su capacitor; tiene resistencias de descarga internas por la misma razón.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo conmutación -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 2.3.2</div>
+  <h2>Interruptor que cambia de posición: primero $v(0^-)$, luego τ del nuevo circuito</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 680 380" width="680" height="380">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M80 140 V60 H140 M240 60 H290 M330 60 H400 V140 M400 220 V320 H80 V220 M400 60 H520 V140 M520 220 V320 H400 M520 60 H620 V140 M620 220 V320 H520"/></g>
+      <circle cx="80" cy="180" r="42" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="80" y="172" fill="#FFD166" font-size="26" text-anchor="middle">+</text><text x="80" y="204" fill="#FFD166" font-size="26" text-anchor="middle">−</text>
+      <rect x="140" y="42" width="100" height="36" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+      <path d="M290 60 L328 36" stroke="#EF476F" stroke-width="5"/><circle cx="290" cy="60" r="6" fill="#EF476F"/><circle cx="330" cy="60" r="6" fill="#EF476F"/>
+      <path d="M375 172 H425 M375 192 H425" stroke="#FFD166" stroke-width="5"/>
+      <rect x="500" y="140" width="40" height="80" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+      <rect x="600" y="140" width="40" height="80" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+      <text x="20" y="260" fill="#FFD166" font-size="22">10 V</text><text x="190" y="30" fill="#e9ebf2" font-size="22" text-anchor="middle">2 kΩ</text>
+      <text x="310" y="110" fill="#EF476F" font-size="20" text-anchor="middle">abre en t = 0</text>
+      <text x="345" y="250" fill="#FFD166" font-size="22">50 µF</text><text x="455" y="270" fill="#e9ebf2" font-size="22">3 kΩ</text><text x="580" y="270" fill="#e9ebf2" font-size="22">6 kΩ</text>
+    </svg></div>
+    <div class="col">
+      <p class="frag" style="font-size:26px">$t&lt;0$: C abierto → $v=10\cdot\frac{2}{2+2}$ con $3\parallel6=2$ k → <b class="dep">5 V</b></p>
+      <p class="frag" style="font-size:26px">$t&gt;0$: C solo con $3\parallel6=2$ kΩ → $\tau=0.1$ s</p>
+      <p class="frag big">$v(t)=5e^{-10t}$ V</p>
+      <p class="frag" style="font-size:26px">$i_{3k}(0^+)=5/3=$ <b class="ind">1.67 mA</b>; en $t=0.1$ s, $v=$ <b class="dep">1.84 V</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 RL sin fuente -->
+<section class="slide">
+  <div class="kicker">2.3.2 Circuito RL sin fuente</div>
+  <h2>La corriente del inductor decae con τ = L/R… y el voltaje puede saltar</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">KVL: $L\dfrac{di}{dt}+Ri=0\;\Rightarrow\; i(t)=I_0e^{-t/\tau}$, $\tau=\dfrac{L}{R}$</p>
+      <p class="frag">$v_R(t)=RI_0e^{-t/\tau}$: en $t=0^+$ vale $RI_0$, aunque antes fuera casi 0.</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Ejemplo</h3>
+      <p style="font-size:26px">50 mH con 0.2 A se descarga en 1 kΩ.</p>
+      <p style="font-size:26px">$\tau=50\text{ m}/1\text{ k}=$ <b class="dep">50 µs</b></p>
+      <p style="font-size:26px">$v_R(0^+)=0.2\cdot1000=$ <b class="acc">200 V</b></p>
+      <p style="font-size:26px">$i(100\,\mu s)=0.2e^{-2}=$ <b class="dep">27 mA</b></p>
+    </div>
+  </div>
+  <p class="frag soft">Es la «patada inductiva» de N3: por eso el relevador lleva diodo de rueda libre.</p>
+</section>
+
+<!-- 12 Tu turno 1 -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.75;padding-left:40px">
+    <li>RC con 4.7 kΩ y 10 µF. ¿τ y tiempo para «terminar»? <span class="reveal" data-a="47 ms; 5τ = 235 ms">ver</span></li>
+    <li>1 µF con 9 V se descarga en 1 kΩ. ¿$v$ a los 2 ms? <span class="reveal" data-a="9e⁻² = 1.22 V">ver</span></li>
+    <li>RL con 100 mH y 2 kΩ. ¿τ? <span class="reveal" data-a="50 µs">ver</span></li>
+    <li>En el osciloscopio, un RC con 6.8 kΩ llega al 63 % en 0.68 ms. ¿C? <span class="reveal" data-a="100 nF">ver</span></li>
+  </ol>
+</section>
+
+<!-- 13 Cuadernillo sin fuente -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 2.3.2</div>
+  <h2>Respuesta natural: condiciones iniciales y τ</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Descargas RC con interruptor (dos posiciones)</li>
+      <li>RL sin fuente y el pico de voltaje</li>
+      <li>Energía disipada contra tiempo</li>
+      <li>Leer τ de una gráfica</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p style="font-size:27px">¿Por qué la τ de un RC se calcula con la $R_{th}$ que «ve» el capacitor y no con cualquier resistencia del circuito?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 55 min · 2.3.3 con fuente -->
+<!-- 14 Escalón -->
+<section class="slide">
+  <div class="kicker">2.3.3 La entrada escalón</div>
+  <h2>El escalón $u(t)$ es un interruptor que se cierra en $t=0$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$u(t)=\begin{cases}0 & t&lt;0\\ 1 & t&gt;0\end{cases}$$</p>
+      <ul style="font-size:27px">
+        <li class="frag">$V_s\,u(t)$: fuente que se conecta en $t=0$.</li>
+        <li class="frag">Una <b>cuadrada lenta</b> del generador es un escalón que sube y baja.</li>
+        <li class="frag">Lo formalizamos en la Unidad 5 (impulso, rampa).</li>
+      </ul>
+    </div>
+    <div class="col card" style="flex:.8;justify-content:center">
+      <svg viewBox="0 0 480 300" width="480" height="300">
+        <path d="M40 250 H460 M60 40 V270" stroke="#9aa0b4" stroke-width="2"/>
+        <path d="M60 250 H200 V90 H440" stroke="#4CC9F0" stroke-width="5" fill="none"/>
+        <text x="200" y="285" fill="#9aa0b4" font-size="22" text-anchor="middle">0</text><text x="440" y="285" fill="#9aa0b4" font-size="22">t</text>
+        <text x="20" y="98" fill="#4CC9F0" font-size="22">Vs</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Método de tres valores -->
+<section class="slide">
+  <div class="kicker">2.3.3 Respuesta al escalón</div>
+  <h2>Tres números resuelven cualquier circuito de primer orden</h2>
+  <p class="big" style="text-align:center">$$x(t)=x(\infty)+\big[x(0^+)-x(\infty)\big]e^{-t/\tau}$$</p>
+  <div class="row">
+    <div class="col card dep frag"><h3>1 · $x(0^+)$</h3><p style="font-size:25px">Del circuito antes del cambio: $v_C$ o $i_L$ no saltan.</p></div>
+    <div class="col card ok frag"><h3>2 · $x(\infty)$</h3><p style="font-size:25px">Circuito de CD final: C abierto, L corto.</p></div>
+    <div class="col card ind frag"><h3>3 · τ</h3><p style="font-size:25px">$R_{th}$ vista por C o L, fuentes apagadas.</p></div>
+  </div>
+</section>
+
+<!-- 16 Natural + forzada -->
+<section class="slide">
+  <div class="kicker">2.3.3 Dos maneras de partir la respuesta</div>
+  <h2>Completa = natural + forzada = transitoria + permanente</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Natural + forzada</h3>
+      <p style="font-size:26px">$v=\underbrace{V_0e^{-t/\tau}}_{\text{natural}}+\underbrace{V_s(1-e^{-t/\tau})}_{\text{forzada}}$</p>
+      <p style="font-size:24px" class="soft">Por la causa: energía inicial o fuente.</p></div>
+    <div class="col card ok"><h3>Transitoria + permanente</h3>
+      <p style="font-size:26px">$v=\underbrace{V_s}_{\text{perm.}}+\underbrace{(V_0-V_s)e^{-t/\tau}}_{\text{transitoria}}$</p>
+      <p style="font-size:24px" class="soft">Por el tiempo: lo que se apaga y lo que queda.</p></div>
+  </div>
+  <p class="frag">Es superposición otra vez: la respuesta a $V_0$ más la respuesta a $V_s$.</p>
+</section>
+
+<!-- 17 Ejemplo con Thévenin -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 2.3.3</div>
+  <h2>Primero el Thévenin que ve C; luego la exponencial</h2>
+  <p style="font-size:27px">En $t=0$ se conectan 12 V a 6 kΩ arriba y 3 kΩ abajo; de ese nodo, 2 kΩ en serie hasta C = 100 µF descargado.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:27px">1. $v(0^+)=0$ (C descargado)</p>
+      <p class="frag" style="font-size:27px">2. Thévenin visto por C (semana 5): $V_{th}=4$ V → $v(\infty)=4$ V</p>
+      <p class="frag" style="font-size:27px">3. $R_{th}=(6\parallel3)+2=4$ kΩ → $\tau=4\text{ k}\cdot100\,\mu\text{F}=$ <b class="dep">0.4 s</b></p>
+    </div>
+    <div class="col card dep frag" style="flex:.85;justify-content:center">
+      <p style="font-size:26px">$v(t)=4(1-e^{-t/0.4})$ V</p>
+      <p style="font-size:26px">$v(0.3\text{ s})=$ <b>2.11 V</b></p>
+      <p style="font-size:26px">Llega a 3 V en $t=0.4\ln4=$ <b>0.555 s</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Condición inicial no nula -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 2.3.3</div>
+  <h2>Si C ya tenía carga, la curva arranca desde ahí</h2>
+  <p style="font-size:27px">10 kΩ y 100 nF con $v_C(0)=2$ V; en $t=0$ se aplica un escalón de 5 V.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:27px">$x(0^+)=2$ V, $x(\infty)=5$ V, $\tau=1$ ms</p>
+      <p class="frag big">$v(t)=5-3e^{-t/1\text{ ms}}$ V</p>
+      <p class="frag" style="font-size:27px">$v(0.5\text{ ms})=$ <b class="dep">3.18 V</b> · $v(1\text{ ms})=$ <b class="dep">3.90 V</b></p>
+      <p class="frag" style="font-size:27px">Llega a 4.5 V en $t=\tau\ln(3/0.5)=$ <b class="dep">1.79 ms</b></p>
+    </div>
+    <div class="col card ind frag" style="flex:.7;justify-content:center">
+      <p style="font-size:25px">Esto pasa en cada flanco de una cuadrada rápida: C no alcanza a descargarse y arranca desde donde quedó.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 RL con fuente -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 2.3.3</div>
+  <h2>En el RL la corriente sube despacio; el voltaje de L salta</h2>
+  <p style="font-size:27px">12 V se conectan en $t=0$ a 100 Ω en serie con 10 mH ($i_L(0)=0$).</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:27px">$i(\infty)=12/100=120$ mA; $\tau=10\text{ m}/100=$ <b class="dep">100 µs</b></p>
+      <p class="frag big">$i(t)=120\,(1-e^{-t/100\,\mu s})$ mA</p>
+      <p class="frag" style="font-size:27px">$i(50\,\mu s)=$ <b class="dep">47.2 mA</b>; $v_L(0^+)=12$ V y cae a 0</p>
+    </div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center">
+      <h3>Dualidad</h3>
+      <p style="font-size:25px">RC: v no salta, i sí. RL: i no salta, v sí. Cambia $C\leftrightarrow L$, $v\leftrightarrow i$, serie ↔ paralelo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Demo cuadrada -->
+<section class="slide">
+  <div class="kicker">Demo · RC con una cuadrada</div>
+  <h2>Muévelo: si el semiperiodo es menor que 5τ, C no alcanza</h2>
+  <div class="row">
+    <div class="col" style="flex:1.55"><canvas id="cv-sq" width="900" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$f$ <input id="sq-f" type="range" min="0" max="40" value="10"><b id="sq-fv"></b></div>
+      <div class="ctrl">$R$ <input id="sq-r" type="range" min="1" max="47" value="10"><b id="sq-rv"></b></div>
+      <div class="bar3"><button class="btn sel" data-o="c">ver $v_C$</button><button class="btn" data-o="r">ver $v_R$</button></div>
+      <p style="font-size:24px">τ = <b id="sq-tau" class="dep"></b> · $T/2$ = <b id="sq-h" class="ind"></b></p>
+      <p style="font-size:24px" id="sq-msg"></p>
+      <p style="font-size:21px" class="soft">C = 100 nF; entrada cuadrada de 0 a 5 V.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 21 Medir tau -->
+<section class="slide">
+  <div class="kicker">2.3.3 Cómo se mide τ</div>
+  <h2>Tres lecturas de la misma exponencial</h2>
+  <div class="row">
+    <div class="col card dep"><h3>63.2 %</h3><p style="font-size:25px">Tiempo desde el flanco hasta 63.2 % del salto. Para 0→5 V: <b>3.16 V</b>.</p></div>
+    <div class="col card ind"><h3>Tiempo de subida</h3><p style="font-size:25px">De 10 % a 90 %: $t_r=\tau\ln9=$ <b>2.2τ</b>. Muchos osciloscopios lo miden solos.</p></div>
+    <div class="col card ok"><h3>Ajuste</h3><p style="font-size:25px">$\ln|v-v_\infty|$ contra $t$ es una recta de pendiente $-1/\tau$ (Colab).</p></div>
+  </div>
+  <p class="frag">RC de 10 kΩ y 100 nF: τ = 1 ms, $t_r$ = 2.2 ms. Con un inductor sin medidor LCR, <b>τ te da L</b>: $L=\tau R_{total}$.</p>
+</section>
+
+<!-- 22 Biomédico -->
+<section class="slide">
+  <div class="kicker">Aplicación biomédica</div>
+  <h2>El pasa altas del ECG: τ grande para no deformar, pequeña para recuperarse</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>Monitor de diagnóstico: corte en 0.05 Hz.</li>
+        <li class="frag">1 µF con 3.3 MΩ: $\tau=3.3$ s; $f_c=1/(2\pi\tau)=$ 0.048 Hz.</li>
+        <li class="frag">Tras un artefacto, la línea base vuelve en 5τ ≈ <b class="acc">16.5 s</b>.</li>
+        <li class="frag">Modo monitor (0.5 Hz): τ ≈ 0.32 s, regresa en 1.6 s (N15).</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.75;justify-content:center">
+      <p style="font-size:25px">Por eso los monitores tienen un botón de «restablecer línea base»: descarga el capacitor de golpe (τ casi cero).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · segunda ronda y cierre -->
+<!-- 23 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:28px;line-height:1.7;padding-left:40px">
+    <li>RC con τ = 2 ms y escalón de 5 V desde 0. ¿Cuándo llega a 4 V? <span class="reveal" data-a="τ ln 5 = 3.22 ms">ver</span></li>
+    <li>¿$t_r$ de 10 kΩ con 100 nF? <span class="reveal" data-a="2.2 ms">ver</span></li>
+    <li>Cuadrada de 1 kHz (0–5 V) en un RC con τ = 1 ms. ¿Se carga por completo? <span class="reveal" data-a="No: T/2 = 0.5τ; en estado estable oscila entre 1.89 y 3.11 V">ver</span></li>
+    <li>Pasa altas con 1 µF y 3.3 MΩ. ¿τ, $f_c$ y tiempo de recuperación? <span class="reveal" data-a="3.3 s; 0.048 Hz; ≈ 16.5 s">ver</span></li>
+  </ol>
+</section>
+
+<!-- 24 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 2.3.3 y parcial</div>
+  <h2>Gamificación de primer orden y documento de estudio</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:26px">
+      <li>Rondas por equipo: $x(0^+)$, $x(\infty)$ y τ en 30 s</li>
+      <li>Respuesta al escalón con Thévenin</li>
+      <li>RL con fuente y dualidad</li>
+      <li>Documento de estudio U1–U2 (examen en la semana 7)</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p style="font-size:26px">ABI: escribe tu <b>hipótesis</b>. ¿Qué τ necesitaría el filtro de tu proyecto y por qué?</p></div>
+  </div>
+</section>
+
+<!-- 25 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Un solo almacenador → una exponencial con $\tau=R_{th}C$ o $L/R_{th}$.</li>
+    <li class="frag">$x(t)=x(\infty)+[x(0^+)-x(\infty)]e^{-t/\tau}$: tres números.</li>
+    <li class="frag">63.2 % en τ, 2.2τ de subida, terminado en 5τ.</li>
+    <li class="frag">$v_C$ e $i_L$ son continuos; $i_C$ y $v_L$ pueden saltar.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> examen 1 (U1–U2) y prueba de desempeño. Repasa con el documento de estudio y trae tu kit.</p></div>
+</section>
+
+<!-- taller: 120 min (bloque para usarse en el laboratorio) -->
+<!-- L1 Práctica N6 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N6</div>
+  <h2>N6 · Respuesta al escalón de RC y RL en el osciloscopio</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Medir τ y $t_r$ de un RC y de un RL excitados con una cuadrada, separar respuesta <b>natural y forzada</b> y explicar la diferencia con la teoría (50 Ω del generador, resistencia del inductor).</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:25</td><td>Generador y osciloscopio: cuadrada 0–5 V</td></tr>
+        <tr><td>0:25–0:55</td><td>A · RC: τ, $t_r$, carga y descarga</td></tr>
+        <tr><td>0:55–1:25</td><td>B · RL: τ real e inferir L</td></tr>
+        <tr><td>1:25–1:40</td><td>C · Captura CSV y ajuste en Colab</td></tr>
+        <tr><td>1:40–2:00</td><td>Comparación y firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Generador -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · generador de funciones</div>
+  <h2>Una cuadrada de 0 a 5 V se pide como 5 Vpp con 2.5 V de offset</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>Forma: cuadrada · amplitud <b>5 Vpp</b> · offset <b>+2.5 V</b>.</li>
+        <li class="frag">Carga en <b>High-Z</b>: así la pantalla muestra el voltaje en circuito abierto.</li>
+        <li class="frag">Por dentro el generador es un <b>Thévenin</b>: fuente ideal + <span class="acc">50 Ω</span>.</li>
+        <li class="frag">Con 10 kΩ no se nota; con 100 Ω, sí: entra en τ y en la amplitud.</li>
+      </ul>
+    </div>
+    <div class="col card" style="flex:.75;justify-content:center">
+      <svg viewBox="0 0 440 300" width="440" height="300">
+        <rect x="10" y="20" width="250" height="260" rx="16" fill="none" stroke="#9aa0b4" stroke-width="3" stroke-dasharray="8 6"/>
+        <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M80 110 V60 H130 M210 60 H420 M80 190 V250 H420"/></g>
+        <circle cx="80" cy="150" r="40" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><path d="M60 162 V140 H80 V160 H100 V138" stroke="#FFD166" stroke-width="3" fill="none"/>
+        <rect x="130" y="42" width="80" height="36" rx="8" fill="#1c1f2b" stroke="#EF476F" stroke-width="4"/>
+        <text x="170" y="115" fill="#EF476F" font-size="22" text-anchor="middle">50 Ω</text>
+        <text x="135" y="270" fill="#9aa0b4" font-size="20" text-anchor="middle">generador</text>
+        <circle cx="420" cy="60" r="8" fill="#e9ebf2"/><circle cx="420" cy="250" r="8" fill="#e9ebf2"/><text x="330" y="160" fill="#e9ebf2" font-size="22">al circuito</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Osciloscopio cursores -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · cursores del osciloscopio</div>
+  <h2>Muévelo: lleva el cursor al 63.2 % y lee τ</h2>
+  <div class="row">
+    <div class="col" style="flex:1.55"><canvas id="cv-cur" width="900" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">cursor $t$ <input id="cu-t" type="range" min="0" max="400" value="60"><b id="cu-tv"></b></div>
+      <p style="font-size:24px">Lectura: <b id="cu-v" class="dep"></b></p>
+      <p style="font-size:24px" id="cu-msg"></p>
+      <button class="btn" id="cu-new" style="align-self:flex-start">Otro circuito</button>
+      <p style="font-size:21px" class="soft">Disparo en flanco de subida de CH1; CH2 en $v_C$, acoplamiento CD, 1 V/div.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Parte A RC -->
+<section class="slide">
+  <div class="kicker">Parte A · 0:25–0:55 · RC</div>
+  <h2>RC de 10 kΩ y 100 nF a 100 Hz: el semiperiodo dura 5τ</h2>
+  <div class="row">
+    <div class="col" style="flex:.9"><svg viewBox="0 0 600 400" width="600" height="400">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M80 150 V60 H200 M320 60 H450 V160 M450 190 V340 H80 V230"/></g>
+      <circle cx="80" cy="190" r="42" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><path d="M60 202 V180 H80 V200 H100 V178" stroke="#FFD166" stroke-width="3" fill="none"/>
+      <rect x="200" y="42" width="120" height="36" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+      <path d="M420 160 H480 M420 190 H480" stroke="#FFD166" stroke-width="5"/>
+      <text x="260" y="30" fill="#e9ebf2" font-size="22" text-anchor="middle">R = 10 kΩ</text><text x="495" y="182" fill="#FFD166" font-size="22">100 nF</text>
+      <text x="20" y="290" fill="#FFD166" font-size="20">0–5 V, 100 Hz</text>
+      <circle cx="80" cy="60" r="9" fill="#4CC9F0"/><text x="30" y="40" fill="#4CC9F0" font-size="22">CH1</text>
+      <circle cx="450" cy="60" r="9" fill="#06D6A0"/><text x="470" y="50" fill="#06D6A0" font-size="22">CH2 = v_C</text>
+      <text x="260" y="385" fill="#9aa0b4" font-size="20" text-anchor="middle">tierras de las puntas al común</text>
+    </svg></div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>Medición</th><th>Esperado</th><th>Medido</th></tr>
+        <tr><td>τ (al 63.2 % = 3.16 V)</td><td>1.00 ms</td><td></td></tr>
+        <tr><td>$t_r$ 10–90 %</td><td>2.20 ms</td><td></td></tr>
+        <tr><td>$v_C$ al final del semiperiodo</td><td>4.97 V</td><td></td></tr>
+        <tr><td>τ de la descarga</td><td>1.00 ms</td><td></td></tr>
+        <tr><td>500 Hz: $v_{C,max}$ / $v_{C,min}$</td><td>3.66 / 1.34 V</td><td></td></tr>
+        <tr><td>1 kHz: $v_{C,max}$ / $v_{C,min}$</td><td>3.11 / 1.89 V</td><td></td></tr>
+      </table>
+      <p style="font-size:21px" class="soft">Con los 50 Ω del generador τ = 1.005 ms: no se distingue. Mide también $v_R$ = CH1 − CH2 (función MATH).</p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Parte B RL -->
+<section class="slide">
+  <div class="kicker">Parte B · 0:55–1:25 · RL</div>
+  <h2>RL de 10 mH y 100 Ω a 1 kHz: aquí el generador sí cuenta</h2>
+  <div class="row">
+    <div class="col" style="flex:.9"><svg viewBox="0 0 600 400" width="600" height="400">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M80 150 V60 H150 M310 60 H450 V150 M450 270 V340 H80 V230"/></g>
+      <circle cx="80" cy="190" r="42" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><path d="M60 202 V180 H80 V200 H100 V178" stroke="#FFD166" stroke-width="3" fill="none"/>
+      <path d="M150 60 q20 -36 40 0 q20 -36 40 0 q20 -36 40 0 q20 -36 40 0" stroke="#4CC9F0" stroke-width="4" fill="none"/>
+      <rect x="430" y="150" width="40" height="120" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="4"/>
+      <text x="230" y="100" fill="#4CC9F0" font-size="22" text-anchor="middle">L = 10 mH (R_L ≈ 10–30 Ω)</text><text x="485" y="218" fill="#e9ebf2" font-size="22">100 Ω</text>
+      <text x="20" y="290" fill="#FFD166" font-size="20">0–5 V, 1 kHz</text>
+      <circle cx="450" cy="150" r="9" fill="#06D6A0"/><text x="470" y="140" fill="#06D6A0" font-size="22">CH2 = v_R</text>
+    </svg></div>
+    <div class="col">
+      <p style="font-size:24px">$\tau=\dfrac{L}{50+100+R_L}$ · $v_R(\infty)=5\cdot\dfrac{100}{150+R_L}$</p>
+      <table style="font-size:23px">
+        <tr><th>$R_L$ del inductor</th><th>τ</th><th>$v_R(\infty)$</th></tr>
+        <tr><td>0 Ω (ideal)</td><td>66.7 µs</td><td>3.33 V</td></tr>
+        <tr><td>10 Ω</td><td>62.5 µs</td><td>3.13 V</td></tr>
+        <tr><td>30 Ω</td><td>55.6 µs</td><td>2.78 V</td></tr>
+      </table>
+      <p style="font-size:23px" class="frag">Mide $R_L$ con el óhmetro y τ con cursores → <b class="dep">$L=\tau\,(150+R_L)$</b>. Compara con los 10 mH nominales.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Colab -->
+<section class="slide">
+  <div class="kicker">Parte C · 1:25–1:40 · ajuste en Colab</div>
+  <h2>Del CSV del osciloscopio a τ con una recta</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3">
+<pre class="code">import numpy as np, pandas as pd
+d = pd.read_csv('rc.csv')   # t, v
+vinf = d.v.iloc[-20:].mean()
+m = (d.t > 0) &amp; (abs(vinf - d.v) > 0.05)
+p = np.polyfit(d.t[m], np.log(vinf - d.v[m]), 1)
+tau = -1 / p[0]
+print(f'tau = {tau*1e3:.3f} ms')</pre>
+    </div>
+    <div class="col card ind" style="justify-content:center">
+      <ul style="font-size:24px">
+        <li>Si el osciloscopio no exporta CSV, toma 8 puntos con cursores.</li>
+        <li class="frag">El mismo código funciona con los datos del laboratorio virtual.</li>
+        <li class="frag">Reporta τ ajustada contra τ con 63.2 %.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Errores, seguridad, simulación -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, seguridad y simulación</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores comunes</h3><ul style="font-size:23px">
+      <li>Generador en modo 50 Ω: la amplitud real sale al doble</li>
+      <li>Acoplamiento AC en CH2: deforma la exponencial</li>
+      <li>Caimán de tierra de la punta en otro nodo: corto</li>
+      <li>Olvidar la $R_L$ del inductor y los 50 Ω</li></ul></div>
+    <div class="col card ind"><h3>Simulación previa</h3><ul style="font-size:23px">
+      <li>Tinkercad: RC con generador y osciloscopio</li>
+      <li>Laboratorio virtual: <a href="https://juliordz.com/lab/ayddce/006.html">juliordz.com/lab/ayddce/006.html</a> (RC y RL con 50 Ω)</li>
+      <li>Exporta el CSV para el ajuste</li></ul></div>
+  </div>
+  <p class="soft" style="font-size:23px">Seguridad: 5 V y corrientes de mA; aun así, desconecta el generador antes de recablear y no pongas la salida en corto.</p>
+</section>
+
+<!-- L8 Reto y entregable -->
+<section class="slide">
+  <div class="kicker">Reto y entregable</div>
+  <h2>Diseña la τ que te pidan</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Reto</h3>
+      <p style="font-size:25px">Con resistores E12 y los capacitores de tu kit, arma un RC con <b>τ = 4.7 ms ± 10 %</b> y demuéstralo en pantalla. ¿Qué frecuencia de cuadrada usarías para verlo completo?</p>
+      <p style="font-size:22px" class="soft">Pista: 47 kΩ con 100 nF; semiperiodo ≥ 5τ → f ≤ 21 Hz.</p></div>
+    <div class="col card ok"><h3>Entregable (reporte N6)</h3><ul style="font-size:24px">
+      <li>Capturas RC a 100 Hz, 500 Hz y 1 kHz</li>
+      <li>τ por 63.2 %, por $t_r$ y por ajuste</li>
+      <li>L inferida y su error contra 10 mH</li>
+      <li>Natural vs forzada sobre tu captura</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2];
+const fmtT=s=>s>=1?s.toFixed(2)+' s':s>=1e-3?(s*1e3).toFixed(2)+' ms':(s*1e6).toFixed(1)+' µs';
+function grid(g,W,H,nx,ny){g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.strokeStyle=C.line;g.lineWidth=1;
+  for(let k=0;k<=nx;k++){g.beginPath();g.moveTo(k*W/nx,0);g.lineTo(k*W/nx,H);g.stroke();}
+  for(let k=0;k<=ny;k++){g.beginPath();g.moveTo(0,k*H/ny);g.lineTo(W,k*H/ny);g.stroke();}}
+
+// --- Trazo ECG del gancho
+(function(){
+  let d='';const beat=x=>{const p=x%120;return p<10?-6*Math.sin(p/10*Math.PI):p<18?0:p<22?-(p-18)*25:p<26?-100+(p-22)*35:p<30?40-(p-26)*10:p<60?0:p<80?-14*Math.sin((p-60)/20*Math.PI):0;};
+  for(let x=20;x<=1400;x+=2){const base=x<300?0:x<310?(x-300)*10:100*Math.exp(-(x-310)/180);d+=(x===20?'M':'L')+x+' '+(200-base*1.1+beat(x)*0.8).toFixed(1)+' ';}
+  $('ecg-g').setAttribute('d',d);
+})();
+
+// --- Demo descarga
+(function(){
+  const cv=$('cv-dis'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=60;
+  function draw(){
+    const Rv=[1,1.5,2.2,3.3,4.7,6.8,10,15,22,33,47,68,100][+$('ds-r').value]*1e3;
+    const Cv=[1e-9,10e-9,100e-9,1e-6,10e-6,100e-6,1000e-6][+$('ds-c').value];
+    const tau=Rv*Cv,tm=6*tau,t=$('ds-t').value/100*tm,v=12*Math.exp(-t/tau);
+    $('ds-rv').textContent=Rv>=1e3?(Rv/1e3)+' kΩ':Rv+' Ω';$('ds-cv').textContent=Cv>=1e-6?(Cv*1e6)+' µF':(Cv*1e9)+' nF';
+    $('ds-tau').textContent=fmtT(tau);$('ds-tv').textContent=fmtT(t);$('ds-v').textContent=v.toFixed(2)+' V';
+    const w=0.5*Cv*v*v;$('ds-w').textContent=w>=1e-3?(w*1e3).toFixed(2)+' mJ':(w*1e6).toFixed(2)+' µJ';
+    const X=x=>m+x/tm*(W-1.5*m),Y=y=>H-m-y/12*(H-1.6*m);
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let k=0;k<=6;k++){g.beginPath();g.moveTo(X(k*tau),Y(0));g.lineTo(X(k*tau),Y(12));g.stroke();}
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(12));g.lineTo(X(0),Y(0));g.lineTo(X(tm),Y(0));g.stroke();
+    g.fillStyle=C.soft;g.font='20px Inter,sans-serif';for(let k=1;k<=6;k++)g.fillText(k+'τ',X(k*tau)-12,Y(0)+26);g.fillText('12 V',X(0)-55,Y(12)+6);
+    g.strokeStyle=C.vio;g.setLineDash([6,6]);g.beginPath();g.moveTo(X(0),Y(12));g.lineTo(X(tau),Y(0));g.stroke();
+    g.strokeStyle=C.dep;g.beginPath();g.moveTo(X(0),Y(12*Math.exp(-1)));g.lineTo(X(tau),Y(12*Math.exp(-1)));g.stroke();g.setLineDash([]);
+    g.fillStyle=C.dep;g.fillText('36.8 % = 4.41 V',X(tau)+10,Y(12*Math.exp(-1))-8);g.fillStyle=C.vio;g.fillText('tangente',X(tau*0.55),Y(4));
+    g.strokeStyle=C.ind;g.lineWidth=4;g.beginPath();for(let k=0;k<=300;k++){const x=k/300*tm;k?g.lineTo(X(x),Y(12*Math.exp(-x/tau))):g.moveTo(X(x),Y(12));}g.stroke();
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(t),Y(v),10,0,7);g.fill();
+  }
+  ['ds-r','ds-c','ds-t'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Demo cuadrada en RC
+(function(){
+  const cv=$('cv-sq'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let o='c';
+  const btn=[...document.querySelectorAll('[data-o]')];
+  function draw(){
+    const f=10*Math.pow(10,$('sq-f').value/20)  /* 10 Hz – 1 kHz */,R=+$('sq-r').value*1e3,Cc=100e-9,tau=R*Cc,T=1/f;
+    $('sq-fv').textContent=f<100?f.toFixed(1)+' Hz':f.toFixed(0)+' Hz';$('sq-rv').textContent=(R/1e3)+' kΩ';
+    $('sq-tau').textContent=fmtT(tau);$('sq-h').textContent=fmtT(T/2);
+    const n=T/2/tau;$('sq-msg').innerHTML=n>=5?`<span class="ok">T/2 = ${n.toFixed(1)}τ: carga completa</span>`:`<span class="acc">T/2 = ${n.toFixed(2)}τ: no alcanza</span>`;
+    grid(g,W,H,10,8);
+    const span=3*T,N=900,dt=span/N;let v;const x=Math.exp(-T/2/tau);
+    const vmax=5*(1-x)/(1-x*x),vmin=5-vmax;v=vmin;
+    const yin=s=>H*0.2-s*(H/16)*0.55,yo=s=>o==='c'?H*0.92-s*(H/16)*1.4:H*0.6-s*(H/16)*0.9;
+    g.lineWidth=3;g.strokeStyle=C.ind;g.beginPath();
+    for(let k=0;k<=N;k++){const t=k*dt,s=(t%T)<T/2?5:0;const X=k/N*W;k?g.lineTo(X,yin(s)):g.moveTo(X,yin(s));}g.stroke();
+    g.strokeStyle=o==='c'?C.ok:C.dep;g.beginPath();
+    for(let k=0;k<=N;k++){const t=k*dt,s=(t%T)<T/2?5:0;const X=k/N*W;const out=o==='c'?v:s-v;k?g.lineTo(X,yo(out)):g.moveTo(X,yo(out));v+=(s-v)*(1-Math.exp(-dt/tau));}g.stroke();
+    g.fillStyle=C.ind;g.font='22px Inter,sans-serif';g.fillText('entrada 0–5 V',12,28);
+    g.fillStyle=o==='c'?C.ok:C.dep;g.fillText(o==='c'?'v_C':'v_R (pasa altas)',12,o==='c'?H*0.42:H*0.42);
+    g.fillStyle=C.soft;g.fillText(o==='c'?`estado estable: ${vmin.toFixed(2)} a ${vmax.toFixed(2)} V`:`picos de v_R: ±${(5-vmin).toFixed(2)} V`,W-400,H-14);
+    btn.forEach(b=>b.classList.toggle('sel',b.dataset.o===o));
+  }
+  btn.forEach(b=>b.onclick=()=>{o=b.dataset.o;draw();});
+  ['sq-f','sq-r'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Cursores del osciloscopio
+(function(){
+  const cv=$('cv-cur'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const cases=[[10,100,'10 kΩ · 100 nF'],[4.7,100,'4.7 kΩ · 100 nF'],[22,47,'22 kΩ · 47 nF'],[1,1000,'1 kΩ · 1 µF']];let ci=0;
+  const tdiv=0.5e-3,span=10*tdiv;
+  function draw(){
+    const [Rk,Cn,lab]=cases[ci],tau=Rk*1e3*Cn*1e-9,t0=0.5e-3;
+    const tc=$('cu-t').value/400*span,vin=t=>t<t0?0:5,vc=t=>t<t0?0:5*(1-Math.exp(-(t-t0)/tau));
+    grid(g,W,H,10,8);const X=t=>t/span*W,Y=v=>H-H/8-v*H/8;
+    g.strokeStyle=C.ind;g.lineWidth=3;g.beginPath();g.moveTo(0,Y(0));g.lineTo(X(t0),Y(0));g.lineTo(X(t0),Y(5));g.lineTo(W,Y(5));g.stroke();
+    g.strokeStyle=C.ok;g.lineWidth=3;g.beginPath();for(let k=0;k<=500;k++){const t=k/500*span;k?g.lineTo(X(t),Y(vc(t))):g.moveTo(X(t),Y(vc(t)));}g.stroke();
+    g.strokeStyle=C.dep;g.setLineDash([8,6]);g.beginPath();g.moveTo(0,Y(3.16));g.lineTo(W,Y(3.16));g.stroke();
+    g.strokeStyle=C.vio;g.beginPath();g.moveTo(X(t0),0);g.lineTo(X(t0),H);g.stroke();
+    g.strokeStyle=C.txt;g.beginPath();g.moveTo(X(tc),0);g.lineTo(X(tc),H);g.stroke();g.setLineDash([]);
+    g.fillStyle=C.dep;g.font='20px Inter,sans-serif';g.fillText('63.2 % = 3.16 V',W-170,Y(3.16)-8);
+    g.fillStyle=C.soft;g.fillText('0.5 ms/div · 1 V/div · '+lab,12,24);
+    const dt=tc-t0,v=vc(tc);$('cu-tv').textContent='Δt = '+(dt*1e3).toFixed(2)+' ms';$('cu-v').textContent=v.toFixed(2)+' V';
+    $('cu-msg').innerHTML=Math.abs(v-3.16)<0.1?`<span class="ok">¡Ahí está! τ ≈ ${(dt*1e3).toFixed(2)} ms (teórica ${(tau*1e3).toFixed(2)} ms)</span>`:`<span class="soft">Busca 3.16 V</span>`;
+  }
+  $('cu-t').addEventListener('input',draw);$('cu-new').onclick=()=>{ci=(ci+1)%cases.length;draw();};draw();
+})();
+</script>
+</body>
+</html>

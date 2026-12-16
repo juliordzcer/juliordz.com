@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P10 · Seguidor y fuentes controladas · Lab EAYD</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/lab.css">
+<script src="assets/tema.js"></script>
+</head>
+<body>
+<noscript>Esta práctica necesita JavaScript.</noscript>
+<script>
+/* P10 · N10 · Seguidor y fuentes controladas (S11). Circuitos: Simulaciones/N10_a, N10_b, N10_c del manual. */
+const R_DIV = 10000;
+const par = (a,b) => a*b/(a+b);
+
+window.PRACTICA = {
+  id: '010',
+  titulo: 'Seguidor y fuentes controladas: búfer de sensor y fuente de corriente para LED',
+  sesion: 'S11',
+  manual: '../uvm/c1-2027/EAYD/04_Manual_Practicas/Manual_Practicas_EAYD_alumno.html',
+  tinkercad: { nombre: 'EAYD N10 · Seguidor de voltaje con LDR (op-amp)', url: 'https://www.tinkercad.com/things/2uzJk2HXeXc/editel' },
+  objetivo: 'Medir el efecto de carga en un divisor con y sin seguidor, y construir una fuente de corriente controlada por voltaje (VCCS) que dé la misma corriente a LEDs de distinto color.',
+
+  predicciones: [
+    { id:'vsin', texto:'Divisor 10 kΩ / 10 kΩ a 12 V con una carga de 1 kΩ conectada <b>directo</b>: V<sub>L</sub> =', unidad:'V', valor:1.00,
+      porque:'La carga de 1 kΩ queda en paralelo con los 10 kΩ de abajo (909 Ω): el divisor ya no es 1/2 sino 909/10 909.' },
+    { id:'vcon', texto:'Mismo divisor, pero con un <b>seguidor</b> entre el divisor y la carga de 1 kΩ: V<sub>L</sub> =', unidad:'V', valor:6.00,
+      porque:'El seguidor no toma corriente del divisor (entrada de alta impedancia) y copia sus 6 V en la carga.' },
+    { id:'iled', texto:'Fuente de corriente con R<sub>E</sub> = 100 Ω y V<sub>in</sub> = 1 V: corriente por los LEDs =', unidad:'mA', valor:10, tolAbs:0.5,
+      porque:'El op-amp fuerza V<sub>E</sub> = V<sub>in</sub>, así que I = V<sub>in</sub>/R<sub>E</sub> = 1 V / 100 Ω, sin importar los LEDs.' },
+  ],
+
+  montajes: [
+    { id:'a', nombre:'N10-a · Efecto de carga',
+      params:{ RL:1000 },
+      circuito: p => `$ 1 5.0E-6 10 50 5.0 50
+R 96 48 96 16 0 0 40 12 0 0 0.5
+r 96 48 96 160 0 10000
+r 96 160 96 272 0 10000
+g 96 272 96 304 0
+w 96 160 176 160 0
+r 176 160 176 272 0 ${p.RL}
+g 176 272 176 304 0
+207 176 160 176 112 4 VLsin
+R 320 48 320 16 0 0 40 12 0 0 0.5
+r 320 48 320 160 0 10000
+r 320 160 320 272 0 10000
+g 320 272 320 304 0
+w 320 160 400 160 0
+w 400 160 400 176 0
+a 400 192 528 192 9 10.5 -11 1000000 0 0 100000
+w 400 208 400 240 0
+w 400 240 528 240 0
+w 528 240 528 192 0
+w 528 192 576 192 0
+r 576 192 576 304 0 ${p.RL}
+g 576 304 576 336 0
+207 576 192 624 192 4 VLcon
+x 40 350 260 356 0 18 sin búfer
+x 380 350 600 356 0 18 con seguidor
+`,
+      controles: [
+        { tipo:'slider', param:'RL', nombre:'Carga R<sub>L</sub> (en ambos lados)', unidad:'Ω', valores:[470,1000,2200,4700,10000,22000,47000,100000,1000000] },
+      ],
+      sondas: [
+        { id:'VLsin', nombre:'V<sub>L</sub> sin búfer', corto:'V<sub>L</sub> sin', unidad:'V', f:v=>v('VLsin') },
+        { id:'VLcon', nombre:'V<sub>L</sub> con seguidor', corto:'V<sub>L</sub> con', unidad:'V', f:v=>v('VLcon') },
+        { id:'IL', nombre:'I<sub>L</sub> con seguidor', corto:'I<sub>L</sub>', unidad:'mA', dec:3, f:(v,p)=>v('VLcon')/p.RL*1000, tolAbs:0.002 },
+        { id:'PL', nombre:'P<sub>L</sub> con seguidor', unidad:'mW', dec:2, f:(v,p)=>v('VLcon')**2/p.RL*1000 },
+      ],
+      tabla: ['VLsin','VLcon','IL'],
+      prediccionSonda: 'VLsin',
+      esperado: p => ({ VLsin: 12*par(R_DIV,p.RL)/(R_DIV+par(R_DIV,p.RL)), VLcon: 6.00, IL: 6/p.RL*1000 }),
+      casos: [
+        { nombre:'R<sub>L</sub> = 1 kΩ', set:{RL:1000} },
+        { nombre:'R<sub>L</sub> = 4.7 kΩ', set:{RL:4700} },
+        { nombre:'R<sub>L</sub> = 10 kΩ', set:{RL:10000} },
+        { nombre:'R<sub>L</sub> = 100 kΩ', set:{RL:100000} },
+      ],
+      tol: 0.03,
+    },
+
+    { id:'b', nombre:'N10-b · Fuente de corriente (VCCS)',
+      params:{ Vin:1.0, nLED:3, VCC:12 },
+      ext:{ Vin:'Vin' },
+      circuito: p => {
+        const cols=['1 0 0','0 1 0','0 0.6 1','0 0.6 1'];
+        const top=176-48*p.nLED; let s='';
+        for(let k=0;k<p.nLED;k++) s+=`162 400 ${top+48*k} 400 ${top+48*(k+1)} 0 ${cols[k]}\n`;
+        return `$ 1 5.0E-6 10 50 5.0 50
+R 400 ${top} 400 ${top-32} 0 0 40 ${p.VCC} 0 0 0.5
+${s}t 352 192 400 192 0 1 0 0 100
+w 400 208 400 240 0
+r 400 240 400 288 0 100
+g 400 288 400 320 0
+a 192 192 320 192 9 10.5 -11 1000000 0 0 100000
+w 320 192 352 192 0
+418 192 176 128 176 0 0 40 0 0 0 0.5 Vin
+w 192 208 192 240 0
+w 192 240 400 240 0
+207 400 240 464 240 4 VE
+207 192 176 192 144 4 VI
+207 400 176 464 176 4 VC
+207 400 ${top} 464 ${top} 4 VCC
+x 460 290 570 296 0 18 R_E = 100
+x 40 140 140 146 0 18 V_in
+x 220 290 360 296 0 16 2N3904, beta 100
+`; },
+      controles: [
+        { tipo:'slider', param:'Vin', nombre:'V<sub>in</sub> (control)', min:0, max:2.0, step:0.01, fmt:v=>v.toFixed(2)+' V', nota:'Límite de seguridad del manual: V<sub>in</sub> ≤ 1.82 V (LED ≤ 20 mA).' },
+        { tipo:'slider', param:'nLED', nombre:'LEDs en serie', valores:[1,2,3,4], fmt:v=>v+(v===1?' LED':' LEDs') },
+        { tipo:'slider', param:'VCC', nombre:'V<sub>CC</sub> (alimentación)', valores:[5,6,9,12], fmt:v=>v+' V' },
+      ],
+      sondas: [
+        { id:'Vin', nombre:'V<sub>in</sub>', unidad:'V', f:(v,p)=>p.Vin },
+        { id:'VE', nombre:'V<sub>E</sub> (sobre R<sub>E</sub>)', unidad:'V', f:v=>v('VE') },
+        { id:'IE', nombre:'I = V<sub>E</sub>/R<sub>E</sub>', corto:'I<sub>E</sub>', unidad:'mA', f:v=>v('VE')/100*1000, tolAbs:0.1 },
+        { id:'ILED', nombre:'I<sub>LED</sub> (amperímetro)', corto:'I<sub>LED</sub>', unidad:'mA',
+          f:(v,p,api)=>{ const e=api.getElements().find(x=>x.getType()==='LEDElm'); return e? Math.abs(e.getCurrent())*1000 : NaN; }, tolAbs:0.1 },
+        { id:'VCE', nombre:'V<sub>CE</sub>', unidad:'V', f:v=>v('VC')-v('VE') },
+        { id:'PQ', nombre:'P<sub>Q</sub> del transistor', unidad:'mW', dec:1, f:(v,p,api)=>{ const e=api.getElements().find(x=>x.getType()==='LEDElm'); return e?(v('VC')-v('VE'))*Math.abs(e.getCurrent())*1000:NaN; } },
+      ],
+      tabla: ['IE','ILED','VCE'],
+      prediccionSonda: 'ILED',
+      esperado: p => ({ IE: p.Vin/100*1000, ILED: p.Vin/100*1000 }),
+      casos: [
+        { nombre:'V<sub>in</sub> = 0.5 V', set:{Vin:0.5, nLED:3, VCC:12} },
+        { nombre:'V<sub>in</sub> = 1.0 V', set:{Vin:1.0, nLED:3, VCC:12} },
+        { nombre:'V<sub>in</sub> = 1.5 V', set:{Vin:1.5, nLED:3, VCC:12} },
+        { nombre:'V<sub>in</sub> = 1.82 V', set:{Vin:1.82, nLED:3, VCC:12} },
+      ],
+      notaDmm: 'I<sub>LED</sub> es la corriente de colector: β/(β+1) ≈ 99 % de I<sub>E</sub>.',
+      osc: {
+        canales: [
+          { nombre:'V<sub>in</sub>', f:v=>v('VI'), vdiv:0.5, pos:-3 },
+          { nombre:'V<sub>E</sub> = I·R<sub>E</sub>', f:v=>v('VE'), vdiv:0.5, pos:-3 },
+          { nombre:'V<sub>C</sub> (colector)', f:v=>v('VC'), vdiv:2, pos:-4, on:false },
+        ],
+        tdiv: 5e-4, disparo:{ ch:0, nivel:1.0, flanco:1, modo:'auto' }, xy:[0,1],
+        gen: { tipo:'ext', ext:'Vin', forma:'seno', f:400, amp:0.5, off:1.0 },
+        nota: 'Con el generador encendido, V<sub>E</sub> copia a V<sub>in</sub>: la corriente sigue a la señal (1 V ↔ 10 mA). En X-Y verás la recta de transferencia; baja V<sub>CC</sub> a 5 V y súbele la amplitud para ver cómo se recorta.',
+      },
+      barrido: {
+        param:'Vin', desde:0, hasta:2, pasos:41, xNombre:'V_in (V)',
+        salidas:[ { nombre:'I<sub>E</sub>', unidad:'mA', f:v=>v('VE')*10 }, { nombre:'I<sub>LED</sub>', unidad:'mA', f:(v,p,a,E)=>Math.abs(E('LEDElm').getCurrent())*1000 } ],
+        ideal: x => [x*10, null],
+        metricas: d => { const at=x=>{ const r=d.reduce((a,b)=>Math.abs(b[0]-x)<Math.abs(a[0]-x)?b:a); return r[1]; };
+          return [ { nombre:'Transconductancia ΔI<sub>E</sub>/ΔV<sub>in</sub> (0.2–1 V)', valor:(at(1)-at(0.2))/0.8, esperado:10, tol:0.3, unidad:'mA/V' },
+                   { nombre:'I<sub>LED</sub> máxima del barrido', valor:Math.max(...d.map(r=>r[2])), unidad:'mA' } ]; },
+        nota: 'Barre V<sub>in</sub> y grafica la corriente (transferencia de la VCCS). La recta punteada es I = V<sub>in</sub>/100 Ω. Repite con V<sub>CC</sub> = 5 V: ¿dónde se aparta la curva?',
+      },
+      tol: 0.03,
+    },
+
+    { id:'c', nombre:'N10-c · Transimpedancia',
+      params:{ Iph:10, Rf:100000 },
+      circuito: p => `$ 1 5.0E-6 10 50 5.0 50
+i 128 256 128 160 0 ${p.Iph*1e-6}
+g 128 256 128 288 0
+w 128 160 240 160 0
+w 240 160 240 176 0
+a 240 192 368 192 8 10.5 -11 1000000 0 0 100000
+w 240 208 240 240 0
+g 240 240 240 272 0
+w 240 160 240 112 0
+r 240 112 368 112 0 ${p.Rf}
+w 368 112 368 192 0
+207 368 192 432 192 4 VO
+x 20 140 140 146 0 18 fotodiodo
+x 250 100 370 106 0 18 R_f
+`,
+      controles: [
+        { tipo:'slider', param:'Iph', nombre:'Corriente del fotodiodo', valores:[1,2,5,10,20,50,100], fmt:v=>v+' µA' },
+        { tipo:'opciones', param:'Rf', nombre:'R<sub>f</sub>', opciones:[{nombre:'10 kΩ',valor:10000},{nombre:'100 kΩ',valor:100000},{nombre:'1 MΩ',valor:1000000}] },
+      ],
+      sondas: [
+        { id:'VO', nombre:'V<sub>out</sub>', unidad:'V', f:v=>v('VO') },
+        { id:'G', nombre:'Transimpedancia V<sub>out</sub>/I', unidad:'kΩ', dec:1, f:(v,p)=>-v('VO')/(p.Iph*1e-6)/1000 },
+      ],
+      tabla: ['VO'],
+      prediccionSonda: 'VO',
+      esperado: p => ({ VO: Math.max(-11, -p.Iph*1e-6*p.Rf) }),
+      casos: [
+        { nombre:'10 µA, 100 kΩ', set:{Iph:10, Rf:100000} },
+        { nombre:'50 µA, 100 kΩ', set:{Iph:50, Rf:100000} },
+        { nombre:'5 µA, 1 MΩ', set:{Iph:5, Rf:1000000} },
+        { nombre:'20 µA, 1 MΩ', set:{Iph:20, Rf:1000000} },
+      ],
+      tol: 0.03,
+    },
+  ],
+
+  pasos: [
+    { titulo:'1. Divisor con carga, sin búfer', montaje:'a', set:{RL:1000}, fila:0,
+      html:'<p>El circuito de la izquierda es un divisor 10 k/10 k a 12 V con la carga R<sub>L</sub> = 1 kΩ conectada directo. A la derecha, el mismo divisor con un seguidor.</p><p>Compara la lectura del multímetro con tu predicción y pulsa <b>Medir</b> (fila «R<sub>L</sub> = 1 kΩ»).</p>' },
+    { titulo:'2. Barre la carga', montaje:'a',
+      html:'<p>En cada fila de la tabla pulsa <b>Ir</b> y luego <b>Medir</b>. Mueve el control de R<sub>L</sub> entre 470 Ω y 1 MΩ.</p><ul><li>¿Con qué R<sub>L</sub> el divisor «sin búfer» ya da casi 6 V?</li><li>Regla práctica: la carga debe ser ≥ 10 veces la resistencia de Thévenin (5 kΩ).</li></ul>' },
+    { titulo:'3. El seguidor como búfer', montaje:'a', set:{RL:1000},
+      html:'<p>Con el seguidor, V<sub>L</sub> = 6.00 V para cualquier R<sub>L</sub>. La corriente de la carga sale del op-amp, no del divisor.</p><p>Calcula: con 6 V en un termistor (NTC) de 10 kΩ, ¿cuánto se autocalienta? (P = V²/R = 3.6 mW).</p>' },
+    { titulo:'4. Fuente de corriente para LEDs', montaje:'b', set:{Vin:1.0, nLED:3, VCC:12}, fila:1,
+      html:'<p>El op-amp fuerza V<sub>E</sub> = V<sub>in</sub>, así que I = V<sub>in</sub>/R<sub>E</sub>. Con V<sub>in</sub> = 1 V mide I<sub>E</sub> e I<sub>LED</sub> (fila «1.0 V»).</p><p>Los tres LEDs (rojo, verde, azul) llevan <b>la misma</b> corriente aunque su V<sub>F</sub> sea distinta.</p>' },
+    { titulo:'5. Barrido de V<sub>in</sub>', montaje:'b',
+      html:'<p>Llena las 4 filas: 0.5, 1.0, 1.5 y 1.82 V (botón <b>Ir</b> → <b>Medir</b>). I debe ser V<sub>in</sub>/100 Ω: 5, 10, 15 y 18.2 mA.</p><p>Observa P<sub>Q</sub> en el multímetro: el transistor disipa hasta ≈ 150 mW.</p>' },
+    { titulo:'6. Cumplimiento (compliance)', montaje:'b', set:{Vin:1.82, nLED:3, VCC:12},
+      html:'<p>Con V<sub>in</sub> = 1.82 V cambia el número de LEDs (1 a 4): la corriente no cambia mientras el transistor no se sature.</p><p>Ahora baja V<sub>CC</sub> a 9, 6 y 5 V. ¿Cuándo deja de regular? Fíjate en V<sub>CE</sub>: cuando llega a ≈ 0.2 V, la «fuente» ya no puede subir más el voltaje. Usa <b>+ fila libre</b> para registrarlo.</p>' },
+    { titulo:'7. Osciloscopio y transferencia', montaje:'b', set:{Vin:1.0, nLED:3, VCC:12}, gen:true,
+      html:'<p>Enciende el <b>generador</b> (senoidal, 400 Hz, 1 V ± 0.5 V). En el osciloscopio, CH1 = V<sub>in</sub> y CH2 = V<sub>E</sub>: deben encimarse (V<sub>pp</sub> = 1 V, f = 400 Hz). Prueba <b>X-Y</b> y los <b>cursores</b>.</p><p>Luego, en el <b>graficador</b>, pulsa <b>Barrer</b> para trazar I contra V<sub>in</sub> (pendiente de 10 mA/V). Repítelo con V<sub>CC</sub> = 5 V.</p>' },
+    { titulo:'8. Transimpedancia (oxímetro)', montaje:'c', set:{Iph:10, Rf:100000}, fila:0,
+      html:'<p>Un fotodiodo entrega una corriente pequeña; el op-amp la convierte en voltaje: V<sub>out</sub> = −I·R<sub>f</sub>. Con 10 µA y 100 kΩ, V<sub>out</sub> = −1.00 V.</p><p>Llena la tabla. ¿Qué pasa con 100 µA y 1 MΩ? (satura en −11 V).</p>' },
+    { titulo:'9. Ármalo y entrega', montaje:'a',
+      html:'<p>Abre el diseño de <b>Tinkercad</b> (botón arriba) y arma el seguidor con el 741 y el divisor con LDR; compara con el multímetro de Tinkercad.</p><p>Escribe tu nombre en «Mediciones» y descarga el <b>CSV</b> para tu reporte. Reto: R<sub>E</sub> para 20 mA en un LED IR con V<sub>in</sub> = 2 V (100 Ω).</p>' },
+  ],
+};
+</script>
+<script src="assets/lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 13 · Repaso y examen 2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:21px;padding:8px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+pre.code{margin:0;font:20px/1.4 "JetBrains Mono",Consolas,monospace;background:#11131b;border:2px solid #2a2e3d;border-radius:14px;padding:16px 20px;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}
+.ro{font-size:24px}
+</style>
+
+<style>
+.btn.good{background:#06D6A0;color:#14161f;border-color:#06D6A0}.btn.bad{background:#EF476F;color:#14161f;border-color:#EF476F}
+.mapa td{font-size:22px;padding:8px 12px}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos electrónicos · Semana 13">
+<div id="stage">
+
+<!-- tiempo: 35 min · repaso (antes del examen) -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 13 · Examen 2 (Unidad 3)</div>
+  <h1>Repaso: del <span class="ind">fasor</span><br>a Thévenin en CA</h1>
+  <div class="line"></div>
+  <h3>Mapa de temas · Formulario · Ejercicios tipo examen · Prueba de desempeño</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Repaso guiado: 35 min</li><li><b>Examen 2</b> escrito: 80 min</li><li>Dudas y cierre: 5 min</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>Prueba de desempeño</b></li><li>Medir magnitud y fase en una red RC o RL</li><li>Comparar con el cálculo fasorial</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Trae</span>
+      <ul><li>Calculadora en modo complejo</li><li>Tu formulario de una hoja (si se permite)</li><li>Kit: 1 kΩ, 100 Ω, 100 nF, 10 mH; caimanes</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Mapa U3 -->
+<section class="slide">
+  <div class="kicker">Mapa de temas · Unidad 3</div>
+  <h2>Análisis en estado estable senoidal</h2>
+  <table class="mapa">
+    <tr><th>Tema</th><th>Lo que debes saber hacer</th><th>Semana</th></tr>
+    <tr><td>3.1.1</td><td>$V_p$, $V_{pp}$, $V_{rms}=V_p/\sqrt2$, $T$, $f$, $\omega$, fase; desfase con $\Delta t$</td><td>S8</td></tr>
+    <tr><td>3.1.2–3.1.3</td><td>Tiempo ↔ fasor; suma de fasores; $V$–$I$ en R (en fase), L (adelanta 90°), C (atrasa 90°)</td><td>S9</td></tr>
+    <tr><td>3.2</td><td>$Z_L=j\omega L$, $Z_C=1/j\omega C$; impedancia y admitancia; rectangular ↔ polar</td><td>S9</td></tr>
+    <tr><td>3.3</td><td>KVL y KCL con fasores; serie, paralelo y divisor en CA; resonancia $f_0$, $Q$</td><td>S10</td></tr>
+    <tr><td>3.4.1–3.4.2</td><td>Nodos y mallas con impedancias (matriz compleja)</td><td>S11</td></tr>
+    <tr><td>3.4.3–3.4.4</td><td>Superposición CD + CA y de distintas $\omega$; Thévenin/Norton; $Z_L=Z_{th}^*$</td><td>S12</td></tr>
+  </table>
+</section>
+
+<!-- 4 Formulario -->
+<section class="slide">
+  <div class="kicker">Formulario mínimo</div>
+  <h2>Doce fórmulas cubren el examen</h2>
+  <div class="row">
+    <div class="col card ind" style="gap:10px">
+      <p style="font-size:23px">$\omega=2\pi f$, $T=1/f$, $V_{rms}=V_p/\sqrt2$</p>
+      <p style="font-size:23px">$\phi=360°\,f\,\Delta t$</p>
+      <p style="font-size:23px">$V_m\cos(\omega t+\phi)\leftrightarrow V_m\angle\phi$</p>
+      <p style="font-size:23px">$Z_R=R$, $Z_L=j\omega L$, $Z_C=\dfrac{1}{j\omega C}$</p></div>
+    <div class="col card ok" style="gap:10px">
+      <p style="font-size:23px">$Y=1/Z=G+jB$</p>
+      <p style="font-size:23px">$V_2=V_s\dfrac{Z_2}{Z_1+Z_2}$</p>
+      <p style="font-size:23px">$f_0=\dfrac{1}{2\pi\sqrt{LC}}$, $Q=\dfrac1R\sqrt{\dfrac LC}$</p>
+      <p style="font-size:23px">$\dfrac{V_C}{V_s}=\dfrac{1}{1+j\omega RC}$</p></div>
+    <div class="col card dep" style="gap:10px">
+      <p style="font-size:23px">$P=V_{rms}I_{rms}\cos\theta$</p>
+      <p style="font-size:23px">$Z_{th}$: fuentes apagadas</p>
+      <p style="font-size:23px">$Z_L=Z_{th}^*$ → $P_{max}=\dfrac{|V_{th}|^2}{8R_{th}}$ (pico)</p>
+      <p style="font-size:23px">Superposición: suma en el <b>tiempo</b></p></div>
+  </div>
+</section>
+
+<!-- 5 Método -->
+<section class="slide">
+  <div class="kicker">Método de la unidad 3</div>
+  <h2>Cinco pasos para cualquier problema de CA</h2>
+  <ol style="font-size:28px;line-height:1.6;padding-left:40px">
+    <li>Pasa cada fuente a <b>fasor</b> (todas en coseno o todas en seno).</li>
+    <li class="frag">Pasa cada R, L, C a <b>impedancia</b> a la $\omega$ de la fuente.</li>
+    <li class="frag">Resuelve con la técnica de la unidad 2: divisor, nodos, mallas, Thévenin.</li>
+    <li class="frag">Convierte el resultado a <b>polar</b>.</li>
+    <li class="frag">Regresa al tiempo: $|V|\cos(\omega t+\angle V)$. Si hay dos $\omega$, <b>superposición</b>.</li>
+  </ol>
+</section>
+
+<!-- 6 Demo fasores y osciloscopio -->
+<section class="slide" id="s-ph">
+  <div class="kicker">Demo de repaso · lo que verás en la prueba de desempeño</div>
+  <h2>Muévelo: magnitud y fase de un RC o un RL</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-sc" width="820" height="520"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <canvas id="cv-fz" width="400" height="230"></canvas>
+      <div class="bar3"><button class="btn sel" id="ph-rc">RC (salida en C)</button><button class="btn" id="ph-rl">RL (salida en R)</button></div>
+      <div class="ctrl">$f$ <input id="ph-f" type="range" min="20" max="40" value="30"><b id="ph-fv"></b></div>
+      <p class="ro">$|H|$ = <b id="ph-m" class="dep"></b> · $\angle H$ = <b id="ph-p" class="ind"></b></p>
+      <p class="ro">$\Delta t$ = <b id="ph-dt" class="ok"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Ejercicios 3.1–3.2 -->
+<section class="slide">
+  <h2>Tipo examen · señales, fasores e impedancia</h2>
+  <ol style="font-size:27px;line-height:1.7;padding-left:40px">
+    <li>$v(t)=170\sin(377t)$ V: $V_{rms}$, $f$ y $T$. <span class="reveal" data-a="120.2 V; 60 Hz; 16.67 ms">ver</span></li>
+    <li>Suma $3\angle0°+4\angle90°$ y escribe el resultado en el tiempo a 1 kHz. <span class="reveal" data-a="5∠53.1° → 5cos(2π·1000t + 53.1°)">ver</span></li>
+    <li>$i(t)=2\cos(1000t+30°)$ A en un inductor de 50 mH: $v(t)$. <span class="reveal" data-a="Z = j50 Ω → v = 100cos(1000t + 120°) V">ver</span></li>
+    <li>$R=1$ kΩ, $L=10$ mH, $C=100$ nF en serie a 1 kHz: $Z$ en polar. <span class="reveal" data-a="1000 − j1528.7 Ω = 1827∠−56.8° Ω (capacitivo)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 8 Ejercicios 3.3 -->
+<section class="slide">
+  <h2>Tipo examen · Kirchhoff, divisor y resonancia</h2>
+  <ol start="5" style="font-size:27px;line-height:1.7;padding-left:40px">
+    <li>Divisor $10\angle0°$ V con $Z_1=100$ Ω y $Z_2=j100$ Ω: $V_2$. <span class="reveal" data-a="7.07∠45° V">ver</span></li>
+    <li>RC serie 1 kΩ, 100 nF a 1 kHz: $V_C/V_s$. <span class="reveal" data-a="0.847∠−32.1°">ver</span></li>
+    <li>RLC serie 10 mH, 100 nF, 100 Ω: $f_0$, $Q$ y $V_L$ en resonancia con $V_s=1$ V. <span class="reveal" data-a="5.03 kHz; Q = 3.16; V_L = 3.16 V">ver</span></li>
+    <li>$R=100$ Ω ∥ $C=1$ µF a 1 kHz: admitancia. <span class="reveal" data-a="Y = 0.01 + j0.00628 S">ver</span></li>
+  </ol>
+</section>
+
+<!-- 9 Ejercicios 3.4 -->
+<section class="slide">
+  <h2>Tipo examen · nodos, superposición y Thévenin</h2>
+  <ol start="9" style="font-size:26px;line-height:1.65;padding-left:40px">
+    <li>Escalera RC de dos etapas (1 kΩ, 100 nF) a 1 kHz con $V_s=1\angle0°$: $V_1$ y $V_2$. <span class="reveal" data-a="V₁ = 0.597∠−40.1° V; V₂ = 0.505∠−72.2° V">ver</span></li>
+    <li>$V_s=10\angle0°$, $R_1=1$ kΩ en serie; en el nodo, $C=100$ nF ∥ $R_2=1$ kΩ a tierra (1 kHz): $V$ del nodo. <span class="reveal" data-a="4.77∠−17.4° V">ver</span></li>
+    <li>5 V de CD + 1 V<sub>p</sub> a 1 kHz sobre el RC de 1 kΩ y 100 nF: $v_C(t)$. <span class="reveal" data-a="5 + 0.847cos(2π·1000t − 32.1°) V">ver</span></li>
+    <li>Thévenin del mismo RC visto desde C con $V_s=10\angle0°$: $V_{th}$, $Z_{th}$, $Z_L$ óptima y $P_{max}$. <span class="reveal" data-a="8.47∠−32.1° V; 717 − j450 Ω; Z_L = 717 + j450 Ω (71.7 mH); 12.5 mW">ver</span></li>
+  </ol>
+</section>
+
+<!-- 10 Demo quiz -->
+<section class="slide" id="s-qz">
+  <div class="kicker">Demo de repaso · respuesta rápida</div>
+  <h2>Tócalo: ¿la salida adelanta o atrasa a la entrada?</h2>
+  <div class="row">
+    <div class="col card" style="gap:16px;justify-content:center">
+      <p style="font-size:30px" id="qz-q"></p>
+      <div class="bar3"><button class="btn" data-a="ad">Adelanta</button><button class="btn" data-a="at">Atrasa</button><button class="btn" data-a="fa">En fase</button></div>
+      <p id="qz-msg" style="font-size:25px"></p>
+      <button class="btn" id="qz-new" style="align-self:flex-start">Otra pregunta</button>
+    </div>
+    <div class="col card dep" style="flex:.6;justify-content:center">
+      <p class="ro">Aciertos: <b id="qz-ok" class="ok">0</b> de <b id="qz-n">0</b></p>
+      <p class="soft" style="font-size:23px">Regla: la corriente adelanta en el capacitor y atrasa en el inductor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Errores frecuentes -->
+<section class="slide">
+  <div class="kicker">Errores que más cuestan puntos</div>
+  <h2>Revisa esto antes de entregar</h2>
+  <div class="row">
+    <div class="col card acc"><ul style="font-size:25px">
+      <li>Calculadora en grados y no en radianes (o al revés)</li>
+      <li>Usar $f$ en vez de $\omega$ en $j\omega L$</li>
+      <li>Sumar magnitudes en lugar de fasores</li>
+      <li>Superponer fasores de distinta $\omega$</li></ul></div>
+    <div class="col card ok"><ul style="font-size:25px">
+      <li>Di si $Z$ es inductiva o capacitiva</li>
+      <li>Escribe unidades y ángulo en cada fasor</li>
+      <li>Pico o rms: dilo y no los mezcles</li>
+      <li>Regresa al tiempo al final</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 80 min · examen 2 escrito -->
+<!-- 12 Examen -->
+<section class="slide">
+  <div class="kicker">Examen 2 · 80 min</div>
+  <h2>Reglas del examen</h2>
+  <ul>
+    <li>Individual; calculadora científica (no celular).</li>
+    <li>Procedimiento completo: el resultado solo no cuenta.</li>
+    <li>Fasores en polar con unidades; di si es pico o rms.</li>
+    <li>60 % de la calificación teórica del parcial.</li>
+  </ul>
+  <div class="card dep" style="margin-top:20px"><p class="big" style="text-align:center">Tiempo: <span class="timer" id="ex-t">80:00</span> <button class="btn" id="ex-go">Iniciar</button></p></div>
+</section>
+
+<!-- tiempo: 5 min · cierre -->
+<!-- 13 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Unidad 3: con fasores e impedancias, la CA se resuelve como la CD.</li>
+    <li class="frag">Todo depende de $\omega$: el mismo RC es otro circuito a otra frecuencia.</li>
+    <li class="frag">El monitor ya sabe cómo le llega la interferencia de 60 Hz y cuánto la atenúa un RC.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Semana 14:</b> la transformada de Fourier: el espectro de un pulso y del ECG. Repasa números complejos en forma polar.</p></div>
+</section>
+
+<!-- laboratorio: 120 min · prueba de desempeño -->
+<!-- L1 Prueba de desempeño -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · Prueba de desempeño</div>
+  <h2>Mide magnitud y fase en una red RC o RL y explícalas</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Qué vas a hacer</h3>
+      <p style="font-size:25px">Cada equipo sortea una red (RC con 1 kΩ y 100 nF, o RL con 10 mH y 100 Ω) y una frecuencia. Calcula, mide $|H|$ y $\angle H$ con dos canales y explica la diferencia.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Instrucciones y sorteo</td></tr>
+        <tr><td>0:10–0:30</td><td>Cálculo fasorial esperado</td></tr>
+        <tr><td>0:30–1:20</td><td>Montaje y medición</td></tr>
+        <tr><td>1:20–1:45</td><td>Verificación con el docente</td></tr>
+        <tr><td>1:45–2:00</td><td>Hoja de resultados</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Método de medición -->
+<section class="slide">
+  <div class="kicker">Concepto para la prueba · fase con el osciloscopio</div>
+  <h2>Dos canales, tierra común y un cursor de tiempo</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:25px;line-height:1.55;padding-left:34px">
+        <li>CH1 en la entrada de la red; CH2 en la salida.</li>
+        <li>Elemento de salida conectado a <b>tierra</b> (las tierras de las puntas son el mismo nodo).</li>
+        <li>$|H|=V_{pp,2}/V_{pp,1}$.</li>
+        <li>Cursor entre cruces por cero de subida: $\Delta t$.</li>
+        <li>$\phi=-360°f\Delta t$ si CH2 llega después (atraso).</li>
+      </ol>
+    </div>
+    <div class="col card acc" style="flex:.7;justify-content:center">
+      <h3>Ojo con el inductor</h3>
+      <p style="font-size:24px">Una bobina de 10 mH tiene 20–50 Ω de alambre. Mídela con el óhmetro y súmala a $R$ en tu cálculo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montajes -->
+<section class="slide">
+  <div class="kicker">Montajes de la prueba</div>
+  <h2>La salida siempre en el elemento que va a tierra</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 660 400" width="660" height="400">
+      <text x="330" y="32" fill="#FFD166" font-size="24" text-anchor="middle">Red RC · salida en C</text>
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M90 140 V80 H200"/><path d="M320 80 H460 V160"/><path d="M460 230 V320 H90 V240"/></g>
+      <circle cx="90" cy="190" r="52" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><path d="M62 190 q14 -28 28 0 t28 0" stroke="#FFD166" stroke-width="3" fill="none"/>
+      <rect x="200" y="58" width="120" height="44" rx="8" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/><text x="260" y="140" fill="#4CC9F0" font-size="22" text-anchor="middle">1 kΩ</text>
+      <g stroke="#B392F0" stroke-width="5"><path d="M425 160 H495"/><path d="M425 230 H495"/></g><text x="510" y="202" fill="#B392F0" font-size="22">100 nF</text>
+      <circle cx="160" cy="80" r="8" fill="#e9ebf2"/><text x="135" y="50" fill="#e9ebf2" font-size="20">CH1</text>
+      <circle cx="460" cy="110" r="8" fill="#06D6A0"/><text x="480" y="105" fill="#06D6A0" font-size="20">CH2</text>
+      <text x="330" y="370" fill="#9aa0b4" font-size="20" text-anchor="middle">fc = 1.59 kHz</text>
+    </svg></div>
+    <div class="col"><svg viewBox="0 0 660 400" width="660" height="400">
+      <text x="330" y="32" fill="#06D6A0" font-size="24" text-anchor="middle">Red RL · salida en R</text>
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M90 140 V80 H200"/><path d="M320 80 H460 V140"/><path d="M460 260 V320 H90 V240"/></g>
+      <circle cx="90" cy="190" r="52" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><path d="M62 190 q14 -28 28 0 t28 0" stroke="#FFD166" stroke-width="3" fill="none"/>
+      <path d="M200 80 q15 -30 30 0 q15 -30 30 0 q15 -30 30 0 q15 -30 30 0" stroke="#B392F0" stroke-width="4" fill="none"/><text x="260" y="130" fill="#B392F0" font-size="22" text-anchor="middle">10 mH</text>
+      <rect x="438" y="140" width="44" height="120" rx="8" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/><text x="500" y="207" fill="#4CC9F0" font-size="22">100 Ω</text>
+      <circle cx="160" cy="80" r="8" fill="#e9ebf2"/><text x="135" y="50" fill="#e9ebf2" font-size="20">CH1</text>
+      <circle cx="460" cy="110" r="8" fill="#06D6A0"/><text x="480" y="105" fill="#06D6A0" font-size="20">CH2</text>
+      <text x="330" y="370" fill="#9aa0b4" font-size="20" text-anchor="middle">fc = 1.59 kHz con R = 100 Ω ideal</text>
+    </svg></div>
+  </div>
+</section>
+
+<!-- L4 Tabla RC -->
+<section class="slide">
+  <div class="kicker">Valores esperados · RC 1 kΩ, 100 nF (calculados con Python)</div>
+  <h2>Red RC: $H=1/(1+j\omega RC)$</h2>
+  <table style="font-size:25px">
+    <tr><th>$f$</th><th>$|H|$</th><th>$\angle H$</th><th>$\Delta t$ (CH2 atrasada)</th></tr>
+    <tr><td>200 Hz</td><td>0.992</td><td>−7.2°</td><td>99.5 µs</td></tr>
+    <tr><td>500 Hz</td><td>0.954</td><td>−17.4°</td><td>96.9 µs</td></tr>
+    <tr><td>1 kHz</td><td>0.847</td><td>−32.1°</td><td>89.3 µs</td></tr>
+    <tr class="dep"><td>1.59 kHz</td><td>0.707</td><td>−45.0°</td><td>78.5 µs</td></tr>
+    <tr><td>3 kHz</td><td>0.469</td><td>−62.1°</td><td>57.5 µs</td></tr>
+    <tr><td>5 kHz</td><td>0.303</td><td>−72.3°</td><td>40.2 µs</td></tr>
+  </table>
+</section>
+
+<!-- L5 Tabla RL -->
+<section class="slide">
+  <div class="kicker">Valores esperados · RL 10 mH, 100 Ω (calculados con Python)</div>
+  <h2>Red RL: $H=R/(R_T+j\omega L)$, con $R_T=R+r_L$</h2>
+  <table style="font-size:24px">
+    <tr><th>$f$</th><th>$|H|$ ideal ($r_L=0$)</th><th>$\angle H$ ideal</th><th>$|H|$ con $r_L=50$ Ω</th><th>$\angle H$ con $r_L=50$ Ω</th></tr>
+    <tr><td>500 Hz</td><td>0.954</td><td>−17.4°</td><td>0.653</td><td>−11.8°</td></tr>
+    <tr><td>1 kHz</td><td>0.847</td><td>−32.1°</td><td>0.615</td><td>−22.7°</td></tr>
+    <tr><td>1.59 kHz</td><td>0.707</td><td>−45.0°</td><td>0.555</td><td>−33.7°</td></tr>
+    <tr><td>3 kHz</td><td>0.469</td><td>−62.1°</td><td>0.415</td><td>−51.5°</td></tr>
+    <tr><td>5 kHz</td><td>0.303</td><td>−72.3°</td><td>0.287</td><td>−64.5°</td></tr>
+  </table>
+  <p class="soft" style="font-size:23px">Si tu medición cae entre ambas columnas, la diferencia es la resistencia del alambre: explícala.</p>
+</section>
+
+<!-- L6 Evaluación -->
+<section class="slide">
+  <div class="kicker">Cómo se califica · 40 % de la parte práctica</div>
+  <h2>Lista de cotejo, simulación y seguridad</h2>
+  <div class="row">
+    <div class="col card ok"><h3>Lista de cotejo</h3><ul style="font-size:23px">
+      <li>Cálculo fasorial correcto (25 %)</li><li>Montaje y conexión de puntas (20 %)</li><li>$|H|$ y $\angle H$ medidos con error ≤ 10 % (30 %)</li><li>Explicación de la diferencia (25 %)</li></ul></div>
+    <div class="col card ind"><h3>Simulación (permitida antes)</h3><ul style="font-size:23px">
+      <li>Lab virtual: RC y RL de N8–N10</li><li>Tinkercad: generador y osciloscopio de dos canales</li></ul></div>
+    <div class="col card acc"><h3>Seguridad</h3><ul style="font-size:23px">
+      <li>Generador ≤ 5 V<sub>pp</sub></li><li>Nunca la tierra de CH2 a la mitad del circuito</li><li>Apaga antes de cambiar piezas</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',card:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const sinc=x=>Math.abs(x)<1e-9?1:Math.sin(Math.PI*x)/(Math.PI*x);
+function frame(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,16,16,40];
+  const [x0,x1]=o.xr,[y0,y1]=o.yr;
+  const X=x=>m[0]+(x-x0)/(x1-x0)*(W-m[0]-m[2]);
+  const Y=y=>H-m[3]-(y-y0)/(y1-y0)*(H-m[1]-m[3]);
+  const cl=y=>Math.max(m[1],Math.min(H-m[3],Y(y)));
+  g.fillStyle=C.card;g.fillRect(0,0,W,H);g.font='17px Inter,sans-serif';g.lineWidth=1;
+  (o.gx||[]).forEach(v=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(X(v),m[1]);g.lineTo(X(v),H-m[3]);g.stroke();g.fillStyle=C.soft;g.textAlign='center';g.fillText(o.fx?o.fx(v):v,X(v),H-m[3]+22);});
+  (o.gy||[]).forEach(v=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(m[0],Y(v));g.lineTo(W-m[2],Y(v));g.stroke();g.fillStyle=C.soft;g.textAlign='right';g.fillText(o.fy?o.fy(v):v,m[0]-8,Y(v)+6);});
+  g.strokeStyle=C.soft;g.lineWidth=1.5;g.beginPath();
+  if(y0<=0&&y1>=0){g.moveTo(m[0],Y(0));g.lineTo(W-m[2],Y(0));}
+  g.moveTo(m[0],m[1]);g.lineTo(m[0],H-m[3]);g.stroke();
+  g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[2]-4,H-m[3]-8);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[1]+16);
+  return {g,X,Y,W,H,m,
+    fn(f,col,lw,n){n=n||600;g.strokeStyle=col;g.lineWidth=lw||3;g.beginPath();for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=f(x);i?g.lineTo(X(x),cl(y)):g.moveTo(X(x),cl(y));}g.stroke();},
+    stem(x,y,col,lw){const yb=Math.max(y0,Math.min(y1,0));g.strokeStyle=col;g.lineWidth=lw||4;g.beginPath();g.moveTo(X(x),Y(yb));g.lineTo(X(x),cl(y));g.stroke();g.fillStyle=col;g.beginPath();g.arc(X(x),cl(y),5,0,7);g.fill();},
+    text(s,x,y,col,al){g.fillStyle=col||C.txt;g.textAlign=al||'left';g.fillText(s,X(x),Y(y));},
+    vline(x,col,dash){g.strokeStyle=col;g.lineWidth=2;g.setLineDash(dash?[6,6]:[]);g.beginPath();g.moveTo(X(x),m[1]);g.lineTo(X(x),H-m[3]);g.stroke();g.setLineDash([]);}
+  };
+}
+
+
+const fmtHz=f=>f>=1000?(f/1000).toFixed(2)+' kHz':f.toFixed(0)+' Hz';
+
+// --- Fasores y osciloscopio
+(function(){
+  let rl=false;
+  function draw(){
+    const f=10**(+$('ph-f').value/10),w=2*Math.PI*f;
+    $('ph-fv').textContent=fmtHz(f);
+    const x=rl?w*10e-3/100:w*1e3*100e-9;// H = 1/(1+jx)
+    const m=1/Math.hypot(1,x),p=-Math.atan(x);
+    $('ph-m').textContent=m.toFixed(3);$('ph-p').textContent=(p*180/Math.PI).toFixed(1)+'°';
+    const dt=-p/w;$('ph-dt').textContent=(dt*1e6).toFixed(1)+' µs';
+    const T=1/f;
+    const A=frame($('cv-sc'),{xr:[0,2],yr:[-1.3,1.3],gx:[0,0.5,1,1.5,2],fx:v=>v+' T',gy:[-1,0,1],xl:'t'});
+    A.fn(t=>Math.sin(2*Math.PI*t),C.dep,3);A.fn(t=>m*Math.sin(2*Math.PI*t+p),C.ok,3);
+    const t1=1,t2=1+dt/T;A.g.strokeStyle=C.txt;A.g.setLineDash([5,5]);A.g.lineWidth=1.5;
+    [t1,t2].forEach(t=>{A.g.beginPath();A.g.moveTo(A.X(t),A.m[1]);A.g.lineTo(A.X(t),A.H-A.m[3]);A.g.stroke();});A.g.setLineDash([]);
+    A.g.font='19px Inter,sans-serif';A.g.fillStyle=C.dep;A.g.textAlign='left';A.g.fillText('CH1 entrada',80,40);A.g.fillStyle=C.ok;A.g.fillText('CH2 salida',80,66);
+    A.g.fillStyle=C.txt;A.g.fillText('Δt',A.X(t2)+6,A.Y(-1.15));
+    const cv=$('cv-fz'),g=cv.getContext('2d'),W=cv.width,H=cv.height,ox=40,oy=70,s=300;
+    g.fillStyle=C.card;g.fillRect(0,0,W,H);g.strokeStyle=C.soft;g.lineWidth=1.5;g.beginPath();g.moveTo(20,oy);g.lineTo(W-10,oy);g.moveTo(ox,10);g.lineTo(ox,H-10);g.stroke();
+    const arrow=(re,im,col,lab)=>{const px=ox+re*s,py=oy-im*s;g.strokeStyle=col;g.lineWidth=4;g.beginPath();g.moveTo(ox,oy);g.lineTo(px,py);g.stroke();g.fillStyle=col;g.beginPath();g.arc(px,py,6,0,7);g.fill();g.font='17px Inter,sans-serif';g.fillText(lab,Math.min(px+8,W-60),py+(im<0?18:-8));};
+    arrow(1,0,C.dep,'Vs');arrow(m*Math.cos(p),m*Math.sin(p),C.ok,'Vout');
+    const vr=[1-m*Math.cos(p),-m*Math.sin(p)];g.strokeStyle=C.vio;g.setLineDash([5,5]);g.lineWidth=2;g.beginPath();g.moveTo(ox+m*Math.cos(p)*s,oy-m*Math.sin(p)*s);g.lineTo(ox+s,oy);g.stroke();g.setLineDash([]);
+    g.fillStyle=C.vio;g.font='16px Inter,sans-serif';g.fillText(rl?'V_L':'V_R',ox+s*0.75+10,oy+40);
+  }
+  $('ph-f').addEventListener('input',draw);
+  $('ph-rc').onclick=()=>{rl=false;$('ph-rc').classList.add('sel');$('ph-rl').classList.remove('sel');draw();};
+  $('ph-rl').onclick=()=>{rl=true;$('ph-rl').classList.add('sel');$('ph-rc').classList.remove('sel');draw();};
+  draw();
+})();
+
+// --- Quiz adelanta/atrasa
+(function(){
+  const Q=[
+    ['RC serie, salida en el <b>capacitor</b>','at','Divisor 1/(1+jωRC): fase negativa.'],
+    ['RC serie, salida en la <b>resistencia</b>','ad','jωRC/(1+jωRC): fase positiva.'],
+    ['RL serie, salida en la <b>resistencia</b>','at','R/(R+jωL): fase negativa.'],
+    ['RL serie, salida en el <b>inductor</b>','ad','jωL/(R+jωL): fase positiva.'],
+    ['RLC serie <b>en resonancia</b>, salida en R','fa','X_L = X_C: Z = R, sin desfase.'],
+    ['Corriente en un <b>capacitor</b> respecto a su voltaje','ad','I = jωC·V: adelanta 90°.'],
+    ['Corriente en un <b>inductor</b> respecto a su voltaje','at','I = V/(jωL): atrasa 90°.'],
+    ['Divisor de <b>dos resistencias</b>','fa','Todo real: sin desfase.']];
+  let k=0,ok=0,n=0,done=false;
+  function show(){const q=Q[k];$('qz-q').innerHTML=q[0];$('qz-msg').textContent='';done=false;document.querySelectorAll('#s-qz [data-a]').forEach(b=>b.classList.remove('good','bad'));}
+  document.querySelectorAll('#s-qz [data-a]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#s-qz [data-a]').forEach(x=>x.classList.remove('good','bad'));const q=Q[k];const r=b.dataset.a===q[1];if(!done){n++;if(r)ok++;}done=true;
+    b.classList.add(r?'good':'bad');if(!r)document.querySelector('#s-qz [data-a="'+q[1]+'"]').classList.add('good');
+    $('qz-msg').innerHTML=(r?'<span class="ok">Correcto.</span> ':'<span class="acc">No.</span> ')+q[2];$('qz-ok').textContent=ok;$('qz-n').textContent=n;});
+  $('qz-new').onclick=()=>{k=(k+1)%Q.length;show();};
+  show();
+})();
+
+// --- Temporizador del examen
+(function(){let s=80*60,iv=null;const f=()=>{$('ex-t').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+  $('ex-go').onclick=()=>{if(iv){clearInterval(iv);iv=null;$('ex-go').textContent='Seguir';return;}$('ex-go').textContent='Pausa';iv=setInterval(()=>{if(s>0){s--;f();}},1000);};f();})();
+</script>
+</body>
+</html>

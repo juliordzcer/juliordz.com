@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P12 · Compuertas y familias lógicas · Lab EAYD</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/lab.css">
+<script src="assets/tema.js"></script>
+</head>
+<body>
+<noscript>Esta práctica necesita JavaScript.</noscript>
+<script>
+/* P12 · N13a · Compuertas y familias lógicas (S14). Circuitos: Simulaciones/N13a_b.txt y N13a_a.txt del manual.
+   En N13a_a sólo se hizo variable R_B (10 k en el original). */
+const salida = (api,k) => { const o=api.getElements().filter(e=>e.getType()==='LogicOutputElm')[k]; return o? o.getVoltage(0) : NaN; };
+const nivel = x => x>2.0 ? '1' : x<0.8 ? '0' : '?';
+const GATES = [['AND','74LS08',(a,b)=>a&b],['OR','74LS32',(a,b)=>a|b],['NAND','74LS00',(a,b)=>1-(a&b)],['NOR','74LS02',(a,b)=>1-(a|b)],['XOR','74LS86',(a,b)=>a^b],['NOT A','74LS04',(a,b)=>1-a]];
+
+window.PRACTICA = {
+  id: '012',
+  titulo: 'Compuertas y familias lógicas: tablas de verdad y niveles',
+  sesion: 'S14',
+  manual: '../uvm/c1-2027/EAYD/04_Manual_Practicas/Manual_Practicas_EAYD_alumno.html',
+  tinkercad: { nombre: 'COMPUERTAS LÓGICAS (DIP-switch, 74HCxx y LEDs)', url: 'https://www.tinkercad.com/things/gFepwMyE9JY/editel' },
+  objetivo: 'Obtener la tabla de verdad de seis compuertas 74LS con las mismas entradas A y B, y ver por dentro cómo un transistor hace de inversor (niveles V<sub>OH</sub>, V<sub>OL</sub>).',
+
+  predicciones: [
+    { id:'nand', texto:'NAND (74LS00) con A = 1 y B = 1: salida =', unidad:'(0 o 1)', valor:0, tol:0, tolAbs:0.01, porque:'NAND es AND negada: sólo da 0 cuando todas las entradas valen 1.' },
+    { id:'xor', texto:'XOR (74LS86) con A = 1 y B = 1: salida =', unidad:'(0 o 1)', valor:0, tol:0, tolAbs:0.01, porque:'XOR da 1 sólo si las entradas son distintas.' },
+    { id:'inv', texto:'Inversor con BJT (R<sub>B</sub> = 10 kΩ, R<sub>C</sub> = 1 kΩ, 5 V) con A = 1: V<sub>Y</sub> ≈', unidad:'V', valor:0.1, tol:0, tolAbs:0.25, porque:'Con A = 1 el transistor se satura: V<sub>Y</sub> = V<sub>CE(sat)</sub> ≈ 0.1–0.2 V, un 0 lógico.' },
+  ],
+
+  montajes: [
+    { id:'a', nombre:'N13a-b · Seis compuertas',
+      params:{ A:1, B:0 },
+      logic:{ A:0, B:1 },
+      circuito: () => `$ 1 0.000005 10.20027730826997 50 5 50
+L 128 32 64 32 0 1 false 5 0
+L 160 560 96 560 0 0 false 5 0
+x 40 20 100 26 0 20 A
+x 72 600 132 606 0 20 B
+150 224 80 320 80 0 2 0 5
+w 128 32 128 64 0
+w 128 64 224 64 0
+w 160 96 224 96 0
+M 320 80 384 80 0 2.5
+x 400 86 560 92 0 18 AND 74LS08
+152 224 168 320 168 0 2 0 5
+w 128 64 128 152 0
+w 128 152 224 152 0
+w 160 184 224 184 0
+M 320 168 384 168 0 2.5
+x 400 174 560 180 0 18 OR 74LS32
+151 224 256 320 256 0 2 0 5
+w 128 152 128 240 0
+w 128 240 224 240 0
+w 160 272 224 272 0
+M 320 256 384 256 0 2.5
+x 400 262 560 268 0 18 NAND 74LS00
+153 224 344 320 344 0 2 0 5
+w 128 240 128 328 0
+w 128 328 224 328 0
+w 160 360 224 360 0
+M 320 344 384 344 0 2.5
+x 400 350 560 356 0 18 NOR 74LS02
+154 224 432 320 432 0 2 0 5
+w 128 328 128 416 0
+w 128 416 224 416 0
+w 160 448 224 448 0
+M 320 432 384 432 0 2.5
+x 400 438 560 444 0 18 XOR 74LS86
+w 160 560 160 448 0
+w 160 448 160 360 0
+w 160 360 160 272 0
+w 160 272 160 184 0
+w 160 184 160 96 0
+w 128 416 128 512 0
+I 128 512 320 512 0 0.5 5
+M 320 512 384 512 0 2.5
+x 400 518 560 524 0 18 NOT A 74LS04
+`,
+      controles: [ { tipo:'bits', nombre:'A B', params:['A','B'], dec:n=>'fila '+n } ],
+      sondas: GATES.map(([g,chip,fn],k)=>({ id:'g'+k, nombre:`${g} <small>${chip}</small>`, corto:g, tipo:'txt', f:(v,p,api)=>nivel(salida(api,k)) })),
+      esperado: p => Object.fromEntries(GATES.map(([g,c,fn],k)=>['g'+k, ''+fn(p.A,p.B)])),
+      casos: ['00','01','10','11'].map(r=>({ nombre:'A B = '+r, set:{A:+r[0],B:+r[1]} })),
+      notaDmm: 'Nivel lógico de cada salida: 1 si &gt; 2.0 V, 0 si &lt; 0.8 V (umbrales TTL).',
+      osc: {
+        canales: [
+          { nombre:'A', f:(v,p,a,E)=>E('LogicInputElm',0).getVoltage(0), vdiv:5, pos:2.5 },
+          { nombre:'B', f:(v,p,a,E)=>E('LogicInputElm',1).getVoltage(0), vdiv:5, pos:1 },
+          { nombre:'NAND', f:(v,p,a,E)=>E('LogicOutputElm',2).getVoltage(0), vdiv:5, pos:-0.5 },
+          { nombre:'XOR', f:(v,p,a,E)=>E('LogicOutputElm',4).getVoltage(0), vdiv:5, pos:-2 },
+        ],
+        tdiv: 1e-3, disparo:{ ch:0, nivel:2.5, flanco:1, modo:'auto' },
+        gen: { tipo:'contador', params:['A','B'], T:5e-4 },
+        nota: 'Con el generador, A y B recorren 00 → 01 → 10 → 11 cada 0.5 ms: el diagrama de tiempos <i>es</i> la tabla de verdad. Cambia los canales 3 y 4 a otras compuertas editando la práctica.',
+      },
+    },
+    { id:'c', nombre:'Transferencia del inversor',
+      params:{ VA:0, RB:10000 },
+      ext:{ VA:'VA' },
+      circuito: p => `$ 1 0.000005 10.20027730826997 50 5 50
+r 240 224 320 224 0 10000
+t 320 224 368 224 0 1 0.6 0.6 100
+r 368 208 368 112 0 1000
+w 368 240 368 288 0
+L 240 224 192 224 0 1 false 5 0
+R 368 112 320 112 0 0 40 5 0 0 0.5
+M 368 208 448 208 0 2.5
+g 368 288 368 320 0
+x 200 260 330 266 0 18 R_B 10 k
+x 390 160 500 166 0 18 R_C 1 k
+x 120 190 230 196 0 18 entrada A
+x 420 190 560 196 0 18 salida Y = A negada
+`.replace('L 240 224 192 224 0 1 false 5 0', '418 240 224 192 224 0 0 40 0 0 0 0.5 VA\n207 240 224 240 176 4 VIN').replace('r 240 224 320 224 0 10000', 'r 240 224 320 224 0 '+p.RB).replace('R_B 10 k', 'R_B '+(p.RB/1000)+' k').replace('x 120 190 230 196 0 18 entrada A\n',''),
+      controles: [
+        { tipo:'slider', param:'VA', nombre:'V<sub>in</sub>', min:0, max:5, step:0.05, fmt:v=>v.toFixed(2)+' V' },
+        { tipo:'opciones', param:'RB', nombre:'R<sub>B</sub>', opciones:[{nombre:'10 kΩ',valor:10000},{nombre:'100 kΩ',valor:100000}] },
+      ],
+      sondas: [
+        { id:'VIN', nombre:'V<sub>in</sub>', unidad:'V', f:v=>v('VIN') },
+        { id:'VY', nombre:'V<sub>out</sub>', unidad:'V', f:(v,p,a,E)=>E('LogicOutputElm',0).getVoltage(0), tolAbs:0.2 },
+      ],
+      tabla: ['VY'],
+      casos: [
+        { nombre:'V<sub>in</sub> = 0 V', set:{VA:0, RB:10000}, esperado:{ VY:5.0 } },
+        { nombre:'V<sub>in</sub> = 5 V', set:{VA:5, RB:10000}, esperado:{ VY:0.1 } },
+      ],
+      osc: {
+        canales: [
+          { nombre:'V<sub>in</sub>', f:v=>v('VIN'), vdiv:0.5, pos:-5 },
+          { nombre:'V<sub>out</sub>', f:(v,p,a,E)=>E('LogicOutputElm',0).getVoltage(0), vdiv:1, pos:-4 },
+        ],
+        tdiv: 1e-3, disparo:{ ch:0, nivel:2.5, flanco:1, modo:'auto' }, xy:[0,1],
+        gen: { tipo:'ext', ext:'VA', forma:'triangular', f:200, amp:2.5, off:2.5 },
+        nota: 'Con la triangular de 0 a 5 V y el modo <b>X-Y</b> (CH1 en X a 0.5 V/div) se dibuja la curva de transferencia del inversor en tiempo real.',
+      },
+      barrido: {
+        param:'VA', desde:0, hasta:5, pasos:51, xNombre:'V_in (V)', ymin:-0.2, ymax:5.4,
+        salidas:[ { nombre:'V<sub>out</sub>', unidad:'V', f:(v,p,a,E)=>E('LogicOutputElm',0).getVoltage(0) } ],
+        metricas: (d,p) => [
+          { nombre:'V<sub>OH</sub> (V<sub>in</sub> = 0)', valor:d[0][1], esperado:5.0, tol:0.1, unidad:'V' },
+          { nombre:'V<sub>OL</sub> (V<sub>in</sub> = 5 V)', valor:d[d.length-1][1], esperado:p.RB>20000?NaN:0.1, tol:0.15, unidad:'V' },
+          { nombre:'Umbral (V<sub>out</sub> = 2.5 V)', valor:LAB.cruce(d,1,2.5), esperado:+(0.65+2.5e-3/100*p.RB).toFixed(2), tol:0.15, unidad:'V' },
+        ],
+        nota: 'Umbral esperado ≈ V<sub>BE</sub> + I<sub>B</sub>·R<sub>B</sub> con I<sub>B</sub> = 2.5 mA/β (β = 100). Compáralo con los niveles TTL: V<sub>IL</sub> = 0.8 V y V<sub>IH</sub> = 2.0 V.',
+      },
+    },
+    { id:'b', nombre:'N13a-a · Inversor con BJT',
+      params:{ A:1, RB:10000 },
+      logic:{ A:0 },
+      circuito: p => `$ 1 0.000005 10.20027730826997 50 5 50
+r 240 224 320 224 0 10000
+t 320 224 368 224 0 1 0.6 0.6 100
+r 368 208 368 112 0 1000
+w 368 240 368 288 0
+L 240 224 192 224 0 1 false 5 0
+R 368 112 320 112 0 0 40 5 0 0 0.5
+M 368 208 448 208 0 2.5
+g 368 288 368 320 0
+x 200 260 330 266 0 18 R_B 10 k
+x 390 160 500 166 0 18 R_C 1 k
+x 120 190 230 196 0 18 entrada A
+x 420 190 560 196 0 18 salida Y = A negada
+`.replace('r 240 224 320 224 0 10000', 'r 240 224 320 224 0 '+p.RB).replace('R_B 10 k', 'R_B '+(p.RB/1000)+' k'),
+      controles: [
+        { tipo:'bits', nombre:'A', params:['A'], dec:n=>n?'5 V':'0 V' },
+        { tipo:'opciones', param:'RB', nombre:'R<sub>B</sub>', opciones:[{nombre:'10 kΩ',valor:10000},{nombre:'100 kΩ',valor:100000},{nombre:'1 MΩ',valor:1000000}] },
+      ],
+      sondas: [
+        { id:'VY', nombre:'V<sub>Y</sub> (colector)', corto:'V<sub>Y</sub>', unidad:'V', dec:2, f:(v,p,api)=>salida(api,0), tolAbs:0.25, tol:0.03 },
+        { id:'Y', nombre:'Nivel lógico de Y', corto:'Y', tipo:'txt', f:(v,p,api)=>nivel(salida(api,0)) },
+      ],
+      tabla: ['VY','Y'],
+      casos: [
+        { nombre:'A = 0, R<sub>B</sub> 10 k', set:{A:0, RB:10000}, esperado:{ VY:5.0, Y:'1' } },
+        { nombre:'A = 1, R<sub>B</sub> 10 k', set:{A:1, RB:10000}, esperado:{ VY:0.1, Y:'0' } },
+      ],
+      notaDmm: 'Con R<sub>B</sub> grande la corriente de base no alcanza para saturar: usa «+ fila libre» para registrar 100 kΩ y 1 MΩ.',
+    },
+  ],
+
+  pasos: [
+    { titulo:'1. Seis compuertas, mismas entradas', montaje:'a', set:{A:0,B:0}, fila:0,
+      html:'<p>Las seis compuertas comparten las entradas A y B. Cada salida es un LED lógico (en el laboratorio: LED + 330 Ω).</p><p>Empieza en A B = 00 y pulsa <b>Medir</b>.</p>' },
+    { titulo:'2. Llena la tabla de verdad', montaje:'a',
+      html:'<p>Recorre 01, 10 y 11 con <b>Ir</b> → <b>Medir</b>. Debes obtener:</p><ul><li>AND 0001 · OR 0111 · NAND 1110</li><li>NOR 1000 · XOR 0110 · NOT A 1100</li></ul><p>¿Cuál compuerta sola basta para construir todas las demás?</p>' },
+    { titulo:'3. Diagrama de tiempos', montaje:'a', gen:true,
+      html:'<p>Enciende el <b>generador</b>: A y B recorren las cuatro combinaciones cada 0.5 ms. En el osciloscopio lee la tabla de verdad en el tiempo: NAND sólo baja cuando A = B = 1; XOR sube cuando A ≠ B.</p><p>Mide con el osciloscopio: f(B) = 1 kHz y f(A) = 500 Hz. ¿Cuál es V<sub>prom</sub> de la NAND? (3/4 de 5 V).</p>' },
+    { titulo:'4. El inversor por dentro', montaje:'b', set:{A:1,RB:10000}, fila:1,
+      html:'<p>Un BJT con R<sub>B</sub> = 10 kΩ y R<sub>C</sub> = 1 kΩ: con A = 1 el transistor se satura y Y ≈ 0.1 V; con A = 0 se corta y Y = 5 V. Mide las dos filas.</p>' },
+    { titulo:'5. ¿Satura con 100 kΩ?', montaje:'b', set:{A:1,RB:100000},
+      html:'<p>Cambia R<sub>B</sub> a 100 kΩ y a 1 MΩ y registra V<sub>Y</sub> con <b>+ fila libre</b> → <b>Medir</b>.</p><p>Con I<sub>C(sat)</sub> ≈ 5 mA y β = 100 hace falta I<sub>B</sub> ≥ 50 µA. ¿La da cada R<sub>B</sub>? ¿Y queda en zona prohibida (0.8–2.0 V)?</p>' },
+    { titulo:'6. Curva de transferencia', montaje:'c', set:{VA:0, RB:10000}, gen:false,
+      html:'<p>Aquí la entrada es una fuente analógica. En el <b>graficador</b> pulsa <b>Barrer</b> (0 a 5 V): obtienes V<sub>OH</sub>, V<sub>OL</sub> y el umbral de conmutación.</p><p>Repite con R<sub>B</sub> = 100 kΩ: el umbral sube a ≈ 3.2 V y la zona prohibida se ensancha. También puedes encender el generador (triangular) y ver la curva en X-Y.</p>' },
+    { titulo:'7. Ármalo y entrega', montaje:'a',
+      html:'<p>Abre <b>Tinkercad</b> (botón arriba): DIP-switch, 74HCxx y LEDs. Agrega un multímetro a la salida y mide V<sub>OH</sub> y V<sub>OL</sub>.</p><p>Descarga el <b>CSV</b>. Reto: NOT, AND y OR sólo con NAND (74LS00).</p>' },
+  ],
+};
+</script>
+<script src="assets/lab.js"></script>
+</body>
+</html>

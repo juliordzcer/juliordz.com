@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 1 · Carga, potencia y energía</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.bt{font-size:22px;padding:8px 16px;border-radius:10px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer;font-family:inherit}
+.bt:hover{background:#2a2e3d}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos electrónicos · Semana 1">
+<div id="stage">
+
+<!-- tiempo: 20 min · apertura, encuadre y diagnóstico -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 1 · Unidad 1</div>
+  <h1>La energía que mueve<br>un <span class="ind">circuito</span></h1>
+  <div class="line"></div>
+  <h3>Carga, corriente y voltaje · Potencia y energía · Elementos activos y pasivos</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Encuadre y diagnóstico</li><li>1.1 Carga, corriente, voltaje</li><li>1.1.3 Potencia y energía</li><li>1.2 Elementos activos y pasivos</li><li>Balance de potencias</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li>Protoboard y código de colores</li><li>Multímetro y fuente</li><li><b>N1</b> Instrumentos, potencia y energía</li><li>Tinkercad y laboratorio virtual</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Jigsaw: definiciones básicas</li><li>Tabla activo / pasivo</li><li>Problemas de potencia y energía</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Encuadre -->
+<section class="slide">
+  <h2>¿Cómo se evalúa?</h2>
+  <div class="row">
+    <div class="col card"><h3>Cada parcial · teoría</h3>
+      <table><tr><td>Examen escrito</td><td class="dep">60 %</td></tr><tr><td>Evaluación continua (cuadernillo)</td><td class="dep">30 %</td></tr><tr><td>ABI (proyecto)</td><td class="dep">10 %</td></tr></table></div>
+    <div class="col card"><h3>Cada parcial · práctica</h3>
+      <table><tr><td>Prueba de desempeño</td><td class="ok">40 %</td></tr><tr><td>Investigación previa</td><td class="ok">5 %</td></tr><tr><td>Quiz previo</td><td class="ok">5 %</td></tr><tr><td>Desarrollo</td><td class="ok">20 %</td></tr><tr><td>Reporte</td><td class="ok">30 %</td></tr></table></div>
+  </div>
+  <p class="soft frag">Exámenes: semanas 7, 13 y 19 · Final: semana 20 · Material de taller: lo compra cada equipo.</p>
+</section>
+
+<!-- 4 Hilo conductor -->
+<section class="slide">
+  <div class="kicker">El hilo del semestre</div>
+  <h2>El frente analógico de un monitor de ECG</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="26" text-anchor="middle" fill="#e9ebf2">
+      <g class="frag"><rect x="10" y="90" width="230" height="130" rx="18" fill="#1c1f2b" stroke="#06D6A0" stroke-width="4"/><text x="125" y="150">Batería</text><text x="125" y="186" font-size="20" fill="#9aa0b4">potencia · S1</text></g>
+      <g class="frag"><line x1="245" y1="155" x2="300" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="305" y="90" width="230" height="130" rx="18" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="420" y="150">Divisores</text><text x="420" y="186" font-size="20" fill="#9aa0b4">ADC · S2</text></g>
+      <g class="frag"><line x1="540" y1="155" x2="595" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="600" y="90" width="230" height="130" rx="18" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="715" y="150">Thévenin</text><text x="715" y="186" font-size="20" fill="#9aa0b4">sensor · S5</text></g>
+      <g class="frag"><line x1="835" y1="155" x2="890" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="895" y="90" width="230" height="130" rx="18" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="1010" y="150">60 Hz</text><text x="1010" y="186" font-size="20" fill="#9aa0b4">fasores · U3</text></g>
+      <g class="frag"><line x1="1130" y1="155" x2="1185" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="1190" y="90" width="220" height="130" rx="18" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="1300" y="150">Filtro ECG</text><text x="1300" y="186" font-size="20" fill="#9aa0b4">0.5–40 Hz · U4–U5</text></g>
+    </g>
+  </svg>
+  <p class="frag">Cada semana analizamos <b>una pieza</b>. Hoy: ¿cuánta energía necesita el monitor y cuánto dura su batería?</p>
+</section>
+
+<!-- 5 Diagnóstico -->
+<section class="slide">
+  <h2>Diagnóstico rápido <span class="soft" style="font-size:30px">· 5 min, sin calificación</span></h2>
+  <ol style="font-size:30px;line-height:1.7;padding-left:40px">
+    <li>¿En qué unidades se mide la carga eléctrica? <span class="reveal" data-a="coulomb (C)">ver respuesta</span></li>
+    <li>Un foco de 60 W encendido 2 h, ¿cuánta energía usa? <span class="reveal" data-a="120 Wh = 432 kJ">ver respuesta</span></li>
+    <li>¿El voltímetro va en serie o en paralelo? <span class="reveal" data-a="En paralelo">ver respuesta</span></li>
+    <li>Una resistencia de 1 kΩ con 5 V. ¿Corriente? <span class="reveal" data-a="5 mA">ver respuesta</span></li>
+    <li>¿Una pila es un elemento activo o pasivo? <span class="reveal" data-a="Activo: puede entregar energía">ver respuesta</span></li>
+  </ol>
+</section>
+
+<!-- 6 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>¿Cuánto dura un Holter con dos pilas AA?</h2>
+  <div class="row">
+    <div class="col card">
+      <ul>
+        <li>Un Holter graba el ECG de un paciente durante <b>24 a 72 h</b>.</li>
+        <li class="frag">Funciona con 2 pilas AA de <b>2500 mAh</b>.</li>
+        <li class="frag">Consume en promedio <b>30 mA</b>.</li>
+        <li class="frag">¿Alcanza para 3 días? <span class="reveal" data-a="2500/30 ≈ 83 h ≈ 3.5 días: apenas">ver</span></li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <p>Para responder necesitamos <b>carga</b>, <b>corriente</b>, <b>potencia</b> y <b>energía</b>.</p>
+      <p class="soft">Es lo que mediremos en N1.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · 1.1.1 carga y corriente -->
+<!-- 7 Carga -->
+<section class="slide">
+  <div class="kicker">1.1.1 Carga y corriente</div>
+  <h2>La carga viene en paquetes de $1.602\times10^{-19}$ C</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>El electrón tiene carga $-e=-1.602\times10^{-19}$ C.</li>
+        <li class="frag">$1$ C equivale a <b class="dep">$6.24\times10^{18}$</b> electrones.</li>
+        <li class="frag">La carga <b>se conserva</b>: no se crea ni se destruye.</li>
+        <li class="frag">En los metales se mueven electrones; en el cuerpo, <b>iones</b> (Na⁺, K⁺, Cl⁻).</li>
+      </ul>
+    </div>
+    <div class="col card ind frag" style="flex:.8;justify-content:center">
+      <h3>En el cuerpo</h3>
+      <p style="font-size:26px">El ECG es el efecto, en la piel, de iones que cruzan la membrana de las células del corazón.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Corriente -->
+<section class="slide">
+  <div class="kicker">1.1.1 Corriente</div>
+  <h2>Corriente es cuánta carga pasa por segundo</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="big">$$i=\frac{dq}{dt}\qquad q=\int_{t_0}^{t} i\,dt$$</p>
+      <p class="soft" style="text-align:center">1 A = 1 C/s</p>
+    </div>
+    <div class="col">
+      <ul>
+        <li class="frag">Sentido <b>convencional</b>: el de las cargas positivas.</li>
+        <li class="frag">Los electrones van <b>al revés</b>.</li>
+        <li class="frag"><b>CD</b>: constante en el tiempo (pila).</li>
+        <li class="frag"><b>CA</b>: cambia de sentido (contacto de pared, U3).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Demo carga -->
+<section class="slide" id="s-q">
+  <h2>Muévelo: la carga que cruza un cable</h2>
+  <div class="row">
+    <div class="col" style="flex:2"><canvas id="cv-q" width="960" height="460"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$I$ <input id="q-i" type="range" min="0" max="100" value="40"><b id="q-iv"></b></div>
+      <div><button class="bt" id="q-dir">Ver electrones</button> <button class="bt" id="q-rst">Reiniciar</button></div>
+      <p style="font-size:24px">Tiempo: <b id="q-t" class="ind"></b></p>
+      <p style="font-size:24px">Carga: <b id="q-q" class="dep"></b></p>
+      <p style="font-size:24px">Electrones: <b id="q-n" class="vio"></b></p>
+    </div>
+  </div>
+  <p class="soft frag">Pregunta: si duplicas $I$, ¿cuánto tarda en pasar 1 C?</p>
+</section>
+
+<!-- 10 Ejemplo q(t) -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.1.1</div>
+  <h2>De la carga a la corriente: deriva</h2>
+  <p>La carga que entra a un electrodo es $q(t)=10\,(1-e^{-2t})$ mC. Encuentra $i(t)$, $i(0)$ e $i(0.5\text{ s})$.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $i=\dfrac{dq}{dt}=10\cdot 2\,e^{-2t}=$ <b class="dep">$20\,e^{-2t}$ mA</b></p>
+      <p class="frag">2. $i(0)=$ <b class="dep">20 mA</b></p>
+      <p class="frag">3. $i(0.5)=20\,e^{-1}=$ <b class="dep">7.36 mA</b></p>
+      <p class="frag">4. Carga total ($t\to\infty$): <b class="dep">10 mC</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.7;justify-content:center">
+      <h3>Para notar</h3>
+      <p style="font-size:26px">La corriente es máxima al inicio y se apaga: así se carga un capacitor (S3).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo área -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.1.1</div>
+  <h2>De la corriente a la carga: el área bajo la curva</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2"><svg viewBox="0 0 700 420" width="700" height="420">
+      <g stroke="#9aa0b4" stroke-width="3" fill="none"><path d="M80 30 V360 H680"/></g>
+      <rect class="frag" x="80" y="120" width="200" height="240" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/>
+      <rect class="frag" x="280" y="240" width="300" height="120" fill="#FFD16633" stroke="#FFD166" stroke-width="3"/>
+      <g font-size="22" fill="#9aa0b4"><text x="20" y="128">4</text><text x="20" y="248">2</text><text x="10" y="40">i (mA)</text>
+      <text x="80" y="392" text-anchor="middle">0</text><text x="280" y="392" text-anchor="middle">2</text><text x="580" y="392" text-anchor="middle">5</text><text x="640" y="392">t (s)</text></g>
+      <text x="180" y="250" fill="#4CC9F0" font-size="26" text-anchor="middle">8 mC</text>
+      <text x="430" y="310" fill="#FFD166" font-size="26" text-anchor="middle">6 mC</text>
+    </svg></div>
+    <div class="col">
+      <p>¿Cuánta carga pasó de 0 a 5 s?</p>
+      <p class="frag">0–2 s: $4\text{ mA}\times 2\text{ s}=8$ mC</p>
+      <p class="frag">2–5 s: $2\text{ mA}\times 3\text{ s}=6$ mC</p>
+      <p class="frag big">$q=$ <b class="dep">14 mC</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min · 1.1.2–1.1.3 voltaje, potencia y energía -->
+<!-- 12 Voltaje -->
+<section class="slide">
+  <div class="kicker">1.1.2 Voltaje</div>
+  <h2>El voltaje es energía por unidad de carga</h2>
+  <div class="row">
+    <div class="col card dep"><p class="big">$$v=\frac{dw}{dq}$$</p><p class="soft" style="text-align:center">1 V = 1 J/C</p></div>
+    <div class="col">
+      <ul>
+        <li class="frag">Siempre se mide <b>entre dos puntos</b>.</li>
+        <li class="frag">La marca <span class="acc">+</span> indica el punto de mayor potencial supuesto.</li>
+        <li class="frag">Un punto común de referencia es la <b>tierra</b> (0 V).</li>
+        <li class="frag">ECG: ≈ 1 mV · pila AA: 1.5 V · desfibrilador: hasta ≈ 3.5 kV.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Potencia y convención -->
+<section class="slide">
+  <div class="kicker">1.1.3 Potencia</div>
+  <h2>Convención pasiva: si $i$ entra por +, el elemento absorbe</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 620 420" width="620" height="420">
+      <g stroke="#9aa0b4" stroke-width="4"><line x1="310" y1="20" x2="310" y2="110"/><line x1="310" y1="310" x2="310" y2="400"/></g>
+      <rect x="230" y="110" width="160" height="200" rx="14" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/>
+      <text x="310" y="222" fill="#e9ebf2" font-size="30" text-anchor="middle">elemento</text>
+      <text x="420" y="150" fill="#EF476F" font-size="40">+</text><text x="420" y="300" fill="#EF476F" font-size="40">−</text><text x="470" y="225" fill="#EF476F" font-size="32">v</text>
+      <path d="M270 40 V90" stroke="#4CC9F0" stroke-width="4"/><path d="M258 72 L270 96 L282 72" fill="#4CC9F0"/><text x="220" y="70" fill="#4CC9F0" font-size="32">i</text>
+    </svg></div>
+    <div class="col">
+      <p class="big">$$p=v\,i$$</p>
+      <ul>
+        <li class="frag">$p&gt;0$: <b class="ok">absorbe</b> (resistor, LED).</li>
+        <li class="frag">$p&lt;0$: <b class="acc">entrega</b> (pila que alimenta).</li>
+        <li class="frag">Si $i$ sale por +, usa $p=-v\,i$.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Demo convención -->
+<section class="slide" id="s-sg">
+  <h2>Tócalo: ¿absorbe o entrega?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg id="sv-sg" viewBox="0 0 700 480" width="700" height="480"></svg></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$|v|$ <input id="sg-v" type="range" min="1" max="12" value="5"><b id="sg-vv"></b></div>
+      <div class="ctrl">$|i|$ <input id="sg-i" type="range" min="1" max="50" value="20"><b id="sg-iv"></b></div>
+      <div><button class="bt" id="sg-pol">Invertir polaridad</button> <button class="bt" id="sg-dir">Invertir corriente</button></div>
+      <p style="font-size:26px" id="sg-eq"></p>
+      <p class="big"><b id="sg-r"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Energía -->
+<section class="slide">
+  <div class="kicker">1.1.3 Energía</div>
+  <h2>Energía es potencia acumulada en el tiempo</h2>
+  <div class="row">
+    <div class="col card"><p class="big">$$w=\int_{t_0}^{t}p\,dt$$</p><p class="soft" style="text-align:center">Con $p$ constante: $w=P\,t$</p>
+      <p class="frag" style="font-size:26px">Una batería guarda $E=V\cdot Q$: volts × ampere-hora = watt-hora.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Fuente</th><th>V</th><th>Capacidad</th><th>Energía</th></tr>
+        <tr class="frag"><td>Pila AA alcalina</td><td>1.5</td><td>2500 mAh</td><td class="dep">3.75 Wh</td></tr>
+        <tr class="frag"><td>Botón CR2032</td><td>3.0</td><td>225 mAh</td><td class="dep">0.68 Wh</td></tr>
+        <tr class="frag"><td>Marcapasos (Li-I)</td><td>2.8</td><td>1.2 Ah</td><td class="dep">3.36 Wh</td></tr>
+      </table>
+      <p class="frag soft" style="font-size:24px">1 Wh = 3600 J. La autonomía es $t=Q/I$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Ejemplo marcapasos -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.1.3</div>
+  <h2>¿Cuántos años dura la pila de un marcapasos?</h2>
+  <p>Pila de litio-yodo: 2.8 V y 1.2 Ah. El marcapasos consume en promedio 10 µA.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $t=\dfrac{Q}{I}=\dfrac{1.2\text{ Ah}}{10\times10^{-6}\text{ A}}=$ <b class="dep">120 000 h</b></p>
+      <p class="frag">2. $120\,000/8760=$ <b class="dep">13.7 años</b></p>
+      <p class="frag">3. Energía: $2.8\times1.2=3.36$ Wh $=$ <b class="dep">12.1 kJ</b></p>
+      <p class="frag">4. Potencia: $2.8\times10\,\mu\text{A}=$ <b class="dep">28 µW</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.7;justify-content:center">
+      <h3>Diseño</h3>
+      <p style="font-size:26px">Por eso cada microampere cuenta: bajar a 8 µA da 17 años.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Ejemplo desfibrilador -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.1.3</div>
+  <h2>Poca energía, entregada rápido, es mucha potencia</h2>
+  <p>Un desfibrilador entrega 200 J en un pulso de 5 ms.</p>
+  <div class="row">
+    <div class="col card acc">
+      <p class="frag">$P=\dfrac{w}{t}=\dfrac{200}{0.005}=$ <b class="dep">40 kW</b></p>
+      <p class="frag soft" style="font-size:26px">Una casa consume ≈ 1 kW en promedio.</p>
+    </div>
+    <div class="col card ind">
+      <p class="frag">200 J es <b>menos del 1 %</b> de la energía de 2 pilas AA (27 kJ).</p>
+      <p class="frag soft" style="font-size:26px">Las pilas no pueden dar 40 kW: el equipo carga un capacitor y lo descarga de golpe (S3).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Demo autonomía -->
+<section class="slide" id="s-au">
+  <h2>Muévelo: autonomía de un equipo con baterías</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><svg id="sv-au" viewBox="0 0 860 460" width="860" height="460"></svg></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$Q$ <input id="au-q" type="range" min="1" max="30" value="25"><b id="au-qv"></b></div>
+      <div class="ctrl">$I$ <input id="au-i" type="range" min="0" max="100" value="87"><b id="au-iv"></b></div>
+      <p style="font-size:26px">Autonomía: <b id="au-t" class="dep"></b></p>
+      <p style="font-size:24px" class="soft" id="au-d"></p>
+    </div>
+  </div>
+  <p class="soft frag">Prueba: Holter 2500 mAh y 30 mA · oxímetro 1000 mAh y 25 mA · marcapasos 1200 mAh y 0.01 mA.</p>
+</section>
+
+<!-- 19 Tu turno 1 -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Pasan 3 A durante 5 s. ¿Carga y número de electrones? <span class="reveal" data-a="15 C ≈ 9.36 × 10¹⁹ electrones">ver</span></li>
+    <li>$q=5t^2$ mC. ¿Corriente en $t=3$ s? <span class="reveal" data-a="i = 10t → 30 mA">ver</span></li>
+    <li>Un equipo de 9 V consume 50 mA durante 2 h. ¿Potencia y energía? <span class="reveal" data-a="0.45 W; 3240 J = 0.9 Wh">ver</span></li>
+    <li>Oxímetro con pilas de 1000 mAh y 25 mA. ¿Autonomía? <span class="reveal" data-a="40 h">ver</span></li>
+  </ol>
+</section>
+
+<!-- 20 Cuadernillo 1.1 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 1.1</div>
+  <h2>Lo que vas a resolver de conceptos básicos</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Jigsaw: carga, corriente, voltaje, potencia, energía</li>
+      <li>$i(t)$ a partir de $q(t)$ y $q$ como área de $i(t)$</li>
+      <li>Signo de la potencia con la convención pasiva</li>
+      <li>Autonomía de equipos médicos con baterías</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué dos pilas con el mismo mAh pueden guardar distinta energía?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min · 1.2 elementos activos y pasivos + balance -->
+<!-- 21 Activos vs pasivos -->
+<section class="slide">
+  <div class="kicker">1.2 Elementos de circuitos</div>
+  <h2>Activos entregan energía; pasivos la disipan o la guardan</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Activos</span>
+      <ul style="font-size:27px"><li>Fuentes de voltaje y de corriente</li><li>Fuentes dependientes (modelos de transistor y op-amp)</li><li>Pila, fuente de laboratorio, generador</li></ul></div>
+    <div class="col card ind"><span class="tag ind">Pasivos</span>
+      <ul style="font-size:27px"><li><b>R</b>: disipa (calor)</li><li><b>C</b>: guarda en campo eléctrico</li><li><b>L</b>: guarda en campo magnético</li></ul></div>
+  </div>
+  <p class="frag">Un pasivo <b>nunca</b> entrega más energía total de la que recibió.</p>
+</section>
+
+<!-- 22 Fuentes independientes -->
+<section class="slide">
+  <div class="kicker">1.2.1 Elementos activos</div>
+  <h2>La fuente ideal fija una variable, sin importar la carga</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 400" width="640" height="400">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M150 40 V120 M150 280 V360"/><path d="M470 40 V120 M470 280 V360"/></g>
+      <circle cx="150" cy="200" r="80" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/>
+      <text x="150" y="180" fill="#FFD166" font-size="36" text-anchor="middle">+</text><text x="150" y="240" fill="#FFD166" font-size="36" text-anchor="middle">−</text>
+      <circle cx="470" cy="200" r="80" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/>
+      <path d="M470 250 V150" stroke="#4CC9F0" stroke-width="5"/><path d="M452 168 L470 140 L488 168" fill="#4CC9F0"/>
+      <text x="150" y="395" fill="#e9ebf2" font-size="24" text-anchor="middle">voltaje</text><text x="470" y="395" fill="#e9ebf2" font-size="24" text-anchor="middle">corriente</text>
+    </svg></div>
+    <div class="col">
+      <ul>
+        <li>Fuente de <b class="dep">voltaje</b>: $v$ fijo; $i$ lo decide el circuito.</li>
+        <li class="frag">Fuente de <b class="ind">corriente</b>: $i$ fija; $v$ lo decide el circuito.</li>
+        <li class="frag">Real: la pila tiene <b>resistencia interna</b>; su voltaje baja con carga.</li>
+        <li class="frag">La fuente del taller limita corriente: entra en modo <span class="acc">CC</span>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 23 Fuentes dependientes -->
+<section class="slide">
+  <div class="kicker">1.2.1 Fuentes dependientes</div>
+  <h2>Una fuente dependiente copia una variable de otra rama</h2>
+  <table style="font-size:26px">
+    <tr><th>Tipo</th><th>Controla</th><th>Ley</th><th>Modela</th></tr>
+    <tr class="frag"><td>VCVS</td><td>voltaje → voltaje</td><td>$v=\mu\,v_x$</td><td>amplificador operacional</td></tr>
+    <tr class="frag"><td>CCCS</td><td>corriente → corriente</td><td>$i=\beta\,i_x$</td><td>transistor BJT</td></tr>
+    <tr class="frag"><td>VCCS</td><td>voltaje → corriente</td><td>$i=g_m\,v_x$</td><td>transistor MOSFET</td></tr>
+    <tr class="frag"><td>CCVS</td><td>corriente → voltaje</td><td>$v=r\,i_x$</td><td>amplificador de transimpedancia (fotodiodo del oxímetro)</td></tr>
+  </table>
+  <p class="frag soft">Se dibujan con un <b>rombo</b>. El amplificador de instrumentación del ECG es, en el modelo, una VCVS con $\mu\approx1000$.</p>
+</section>
+
+<!-- 24 Pasivos -->
+<section class="slide">
+  <div class="kicker">1.2.2 Elementos pasivos</div>
+  <h2>R, C y L: tres maneras de tratar la energía</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Resistor</h3><p>$p=i^2R\ge0$</p><p class="soft" style="font-size:25px">Siempre disipa. Límite: su potencia nominal (¼ W).</p></div>
+    <div class="col card ind"><h3>Capacitor</h3><p>$w=\tfrac12Cv^2$</p><p class="soft" style="font-size:25px">Guarda y devuelve. Desfibrilador. Semana 3.</p></div>
+    <div class="col card vio" style="border-color:var(--vio)"><h3>Inductor</h3><p>$w=\tfrac12Li^2$</p><p class="soft" style="font-size:25px">Guarda y devuelve. Bobina de relevador. Semana 3.</p></div>
+  </div>
+  <p class="frag">El LED también es pasivo: absorbe potencia, aunque no siga la ley de Ohm (S2).</p>
+</section>
+
+<!-- 25 Balance -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.2</div>
+  <h2>En todo circuito, la potencia suma cero</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><svg viewBox="0 0 660 440" width="660" height="440">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M100 140 V60 H220"/><path d="M380 60 H560 V150"/><path d="M100 300 V390 H560 V310"/><path d="M400 60 V150 M400 310 V390"/></g>
+      <circle cx="100" cy="220" r="70" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="100" y="208" fill="#FFD166" font-size="30" text-anchor="middle">+</text><text x="100" y="252" fill="#FFD166" font-size="30" text-anchor="middle">−</text>
+      <text x="18" y="230" fill="#FFD166" font-size="24">10 V</text>
+      <rect x="220" y="30" width="160" height="60" rx="10" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="300" y="70" fill="#EF476F" font-size="26" text-anchor="middle">A · 6 V</text>
+      <rect x="350" y="150" width="100" height="160" rx="10" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="400" y="225" fill="#4CC9F0" font-size="24" text-anchor="middle">B</text><text x="400" y="258" fill="#4CC9F0" font-size="22" text-anchor="middle">1 A</text>
+      <path d="M560 150 L610 230 L560 310 L510 230 Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="560" y="238" fill="#B392F0" font-size="22" text-anchor="middle">2 i<tspan baseline-shift="sub" font-size="16">B</tspan></text>
+      <text x="230" y="130" fill="#9aa0b4" font-size="22">i = 3 A →</text><text x="470" y="430" fill="#9aa0b4" font-size="20">B y C: 4 V</text>
+    </svg></div>
+    <div class="col">
+      <table style="font-size:25px">
+        <tr><th>Elemento</th><th>$v\cdot i$</th><th>$p$</th></tr>
+        <tr class="frag"><td>Fuente 10 V</td><td>$-10\times3$</td><td class="acc">−30 W</td></tr>
+        <tr class="frag"><td>A</td><td>$6\times3$</td><td class="ok">18 W</td></tr>
+        <tr class="frag"><td>B</td><td>$4\times1$</td><td class="ok">4 W</td></tr>
+        <tr class="frag"><td>C (dependiente)</td><td>$4\times2$</td><td class="ok">8 W</td></tr>
+        <tr class="frag"><th>Suma</th><td></td><th class="dep">0 W ✓</th></tr>
+      </table>
+      <p class="frag soft" style="font-size:24px">La fuente dependiente aquí <b>absorbe</b>: activo no significa que siempre entregue.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 26 Caso ECG -->
+<section class="slide">
+  <div class="kicker">1.2 Caso aplicado</div>
+  <h2>¿Activo o pasivo? Dentro de un monitor de ECG</h2>
+  <table style="font-size:26px">
+    <tr><th>Componente</th><th>Tipo</th><th>Qué hace con la energía</th></tr>
+    <tr class="frag"><td>Batería de litio</td><td class="acc">activo</td><td>entrega</td></tr>
+    <tr class="frag"><td>Amplificador de instrumentación</td><td class="acc">activo (VCVS)</td><td>amplifica 1 mV → 1 V con energía de la batería</td></tr>
+    <tr class="frag"><td>Resistores del filtro</td><td class="ind">pasivo</td><td>disipan</td></tr>
+    <tr class="frag"><td>Capacitores del filtro</td><td class="ind">pasivo</td><td>guardan y devuelven</td></tr>
+    <tr class="frag"><td>Electrodo y piel</td><td class="ind">pasivo</td><td>modelo R ∥ C</td></tr>
+  </table>
+</section>
+
+<!-- tiempo: 15 min · segunda ronda y cierre -->
+<!-- 27 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Elemento con 5 V y 2 A que <b>sale</b> por +. ¿$p$? ¿Absorbe o entrega? <span class="reveal" data-a="−10 W: entrega">ver</span></li>
+    <li>Fuente de 12 V entrega 3 A a dos elementos; uno absorbe 20 W. ¿Y el otro? <span class="reveal" data-a="16 W">ver</span></li>
+    <li>¿Cuánta energía guardan 2 pilas AA (2500 mAh) en serie? <span class="reveal" data-a="3 V × 2.5 Ah = 7.5 Wh = 27 kJ">ver</span></li>
+    <li>Un monitor de 15 W encendido todo el día. ¿kWh? <span class="reveal" data-a="0.36 kWh">ver</span></li>
+  </ol>
+</section>
+
+<!-- 28 Cuadernillo 1.2 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 1.2</div>
+  <h2>Tabla activo / pasivo y balance de potencias</h2>
+  <ul>
+    <li>Clasifica 8 componentes de equipos médicos en activos y pasivos.</li>
+    <li>Balance de potencias con una fuente dependiente.</li>
+    <li>Autonomía de un Holter y diseño de su batería.</li>
+    <li>Energía y potencia de un pulso de desfibrilador.</li>
+  </ul>
+</section>
+
+<!-- 29 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$i=dq/dt$: corriente es carga por segundo; $q$ es el área bajo $i(t)$.</li>
+    <li class="frag">$v=dw/dq$ se mide entre dos puntos.</li>
+    <li class="frag">$p=vi$ con convención pasiva: positivo absorbe, negativo entrega.</li>
+    <li class="frag">$\sum p=0$ en todo circuito; autonomía $t=Q/I$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> ley de Ohm, Kirchhoff y divisores (con carga). Trae protoboard, resistores y LED.</p></div>
+</section>
+
+<!-- taller: 120 min (bloque para usarse en el taller) -->
+<!-- L1 Práctica N1 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N1</div>
+  <h2>N1 · Instrumentos, potencia y energía</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Usar fuente, multímetro y protoboard para medir $v$ e $i$ de cada elemento, comprobar que <b>la potencia entregada es igual a la absorbida</b> y estimar la <b>autonomía</b> de un circuito con baterías.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:35</td><td>A · Código de colores y tolerancia</td></tr>
+        <tr><td>0:35–1:10</td><td>B · LED + 220 Ω: balance de potencias</td></tr>
+        <tr><td>1:10–1:40</td><td>C · Con pilas: corriente y autonomía</td></tr>
+        <tr><td>1:40–2:00</td><td>Calculado vs simulado vs medido · firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Protoboard -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · protoboard</div>
+  <h2>Tócalo: ¿qué agujeros están conectados?</h2>
+  <svg id="sv-pb" viewBox="0 0 1420 490" width="1420" height="490"></svg>
+  <p style="font-size:26px">Haz clic en un agujero. <span class="ind">Columnas de 5</span> conectadas; <span class="acc">rieles</span> a lo largo. Algunos rieles se cortan a la mitad: revisa con el óhmetro.</p>
+</section>
+
+<!-- L3 Código de colores -->
+<section class="slide">
+  <div class="kicker">Parte A · 0:10–0:35</div>
+  <h2>Tócalo: lee una resistencia por sus bandas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><svg id="sv-rc" viewBox="0 0 820 360" width="820" height="360"></svg>
+      <p class="soft" style="text-align:center;font-size:24px">Haz clic en cada banda para cambiar su color.</p></div>
+    <div class="col card" style="justify-content:center">
+      <p class="big" style="text-align:center"><b id="rc-val" class="dep"></b></p>
+      <p style="font-size:24px" id="rc-how"></p>
+      <p style="font-size:24px" id="rc-e12"></p>
+      <p style="font-size:24px" id="rc-tol"></p>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Parte A tabla -->
+<section class="slide">
+  <div class="kicker">Parte A · qué medir</div>
+  <h2>¿Tu resistor está dentro de su tolerancia?</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>#</th><th>Bandas</th><th>Nominal</th><th>Intervalo ±5 %</th><th>Medido</th><th>Error %</th></tr>
+        <tr><td>1</td><td>rojo-rojo-café</td><td>220 Ω</td><td>209–231 Ω</td><td></td><td></td></tr>
+        <tr><td>2</td><td>café-negro-rojo</td><td>1 kΩ</td><td>950–1050 Ω</td><td></td><td></td></tr>
+        <tr><td>3</td><td>naranja-naranja-rojo</td><td>3.3 kΩ</td><td>3.14–3.47 kΩ</td><td></td><td></td></tr>
+        <tr><td>4</td><td>café-negro-naranja</td><td>10 kΩ</td><td>9.5–10.5 kΩ</td><td></td><td></td></tr>
+        <tr><td>…</td><td colspan="5" class="soft">hasta 10 resistores del kit</td></tr>
+      </table>
+    </div>
+    <div class="col card dep" style="flex:.6;justify-content:center">
+      <p style="font-size:26px">$$\text{error}=\frac{R_{med}-R_{nom}}{R_{nom}}\times100$$</p>
+      <p class="soft" style="font-size:24px">Mide <b>fuera</b> del circuito y sin tocar ambas puntas con los dedos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Multímetro y fuente -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · multímetro y fuente</div>
+  <h2>Medir sin quemar nada</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Voltaje</h3><ul style="font-size:26px"><li>En <b>paralelo</b> al elemento</li><li>Perilla en V⎓</li><li>Punta roja en VΩ</li></ul></div>
+    <div class="col card acc"><h3>Corriente</h3><ul style="font-size:26px"><li>En <b>serie</b>: abre el circuito</li><li>Punta roja en mA</li><li>Nunca directo a la fuente</li></ul></div>
+    <div class="col card ok"><h3>Fuente</h3><ul style="font-size:26px"><li>Fija 5.0 V sin carga</li><li>Límite de corriente: 50 mA</li><li>Modo <span class="acc">CC</span> = hay un corto</li></ul></div>
+  </div>
+  <p class="frag acc">Error más común: punta en «mA» puesta en paralelo → fusible fundido.</p>
+</section>
+
+<!-- L6 Montaje B -->
+<section class="slide">
+  <div class="kicker">Parte B · 0:35–1:10</div>
+  <h2>LED + 220 Ω a 5 V: mide cada $v$ y la $i$</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2"><svg viewBox="0 0 700 470" width="700" height="470">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M120 150 V60 H260"/><path d="M340 60 H360"/><path d="M460 60 H580 V160"/><path d="M580 300 V410 H120 V290"/></g>
+      <circle cx="120" cy="220" r="66" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="120" y="208" fill="#FFD166" font-size="30" text-anchor="middle">+</text><text x="120" y="250" fill="#FFD166" font-size="30" text-anchor="middle">−</text><text x="20" y="300" fill="#FFD166" font-size="24">5 V</text>
+      <circle cx="300" cy="60" r="40" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/><text x="300" y="70" fill="#4CC9F0" font-size="28" text-anchor="middle">A</text>
+      <rect x="360" y="35" width="100" height="50" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="410" y="125" fill="#e9ebf2" font-size="24" text-anchor="middle">220 Ω</text>
+      <path d="M545 175 H615 L580 240 Z" fill="#EF476F33" stroke="#EF476F" stroke-width="4"/><path d="M545 245 H615" stroke="#EF476F" stroke-width="5"/><path d="M580 240 V300" stroke="#9aa0b4" stroke-width="4"/>
+      <text x="630" y="220" fill="#EF476F" font-size="24">LED</text>
+      <path d="M620 190 l30 -25 M632 205 l30 -25" stroke="#FFD166" stroke-width="3"/>
+      <text x="200" y="455" fill="#9aa0b4" font-size="22">A = amperímetro en serie (mA)</text>
+    </svg></div>
+    <div class="col">
+      <ol style="font-size:25px;padding-left:30px;display:flex;flex-direction:column;gap:12px">
+        <li>Arma el circuito con la fuente <b>apagada</b>.</li>
+        <li>Pata larga del LED (ánodo) hacia el resistor.</li>
+        <li>Mide $V_s$, $V_R$ y $V_{LED}$ en paralelo.</li>
+        <li>Abre el circuito y mide $I$ en serie.</li>
+        <li>Calcula $p$ de cada elemento con su signo.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Demo balance -->
+<section class="slide" id="s-led">
+  <div class="kicker">Parte B · predice antes de medir</div>
+  <h2>Muévelo: ¿a dónde se va la potencia de la fuente?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-led" width="860" height="440"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$V_s$ <input id="led-v" type="range" min="25" max="120" value="50"><b id="led-vv"></b></div>
+      <div class="ctrl">$R$ <input id="led-r" type="range" min="0" max="7" value="3"><b id="led-rv"></b></div>
+      <div class="ctrl">$V_F$ <input id="led-f" type="range" min="16" max="24" value="20"><b id="led-fv"></b></div>
+      <p style="font-size:26px">$I$ = <b id="led-i" class="ind"></b></p>
+      <p style="font-size:22px" id="led-w"></p>
+    </div>
+  </div>
+</section>
+
+<!-- L8 Resultados esperados B -->
+<section class="slide">
+  <div class="kicker">Parte B · resultados esperados ($V_F\approx2.0$ V)</div>
+  <h2>Lo que entrega la fuente lo absorben R y LED</h2>
+  <table style="font-size:26px">
+    <tr><th>Elemento</th><th>$v$ esperado</th><th>$i$</th><th>$p$ (convención pasiva)</th><th>Medido</th></tr>
+    <tr><td>Fuente</td><td>5.00 V</td><td rowspan="3" class="ind">13.6 mA</td><td class="acc">−68.2 mW</td><td></td></tr>
+    <tr><td>Resistor 220 Ω</td><td>3.00 V</td><td class="ok">+40.9 mW</td><td></td></tr>
+    <tr><td>LED rojo</td><td>2.00 V</td><td class="ok">+27.3 mW</td><td></td></tr>
+    <tr><th>Suma</th><td>KVL: 5 − 3 − 2 = 0</td><td></td><th class="dep">0 mW</th><td></td></tr>
+  </table>
+  <ul style="font-size:25px">
+    <li class="frag">Si tu LED da $V_F$ = 1.8–2.2 V, $I$ queda entre <b>12.7 y 14.5 mA</b>.</li>
+    <li class="frag">$P_R=40.9$ mW: el resistor de ¼ W (250 mW) trabaja holgado.</li>
+  </ul>
+</section>
+
+<!-- L9 Parte C -->
+<section class="slide">
+  <div class="kicker">Parte C · 1:10–1:40</div>
+  <h2>Con dos pilas AA: ¿cuántas horas dura el LED?</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:25px;padding-left:30px;display:flex;flex-direction:column;gap:12px">
+        <li>Mide el voltaje de las 2 AA en serie <b>sin carga</b>.</li>
+        <li>Cambia el 220 Ω por <b>47 Ω</b> y alimenta con las pilas.</li>
+        <li>Mide $V_{pilas}$ <b>con carga</b> e $I$. ¿Bajó el voltaje?</li>
+        <li>Calcula $P$ entregada y la autonomía $t=Q/I$.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="flex:.9">
+      <table style="font-size:23px">
+        <tr><th>Caso</th><th>$I$</th><th>Autonomía</th></tr>
+        <tr><td>3.0 V, $V_F$ = 2 V</td><td>21.3 mA</td><td>117 h</td></tr>
+        <tr><td>Pilas nuevas 3.2 V</td><td>25.5 mA</td><td>98 h</td></tr>
+        <tr><td>Referencia 20 mA</td><td>20.0 mA</td><td>125 h</td></tr>
+      </table>
+      <p class="soft" style="font-size:22px">Con 2500 mAh. La diferencia $V_{sin}-V_{con}$ revela la resistencia interna de las pilas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L10 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación · previo y comparación</div>
+  <h2>Tinkercad y el laboratorio virtual</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Tinkercad Circuits</h3><ul style="font-size:25px">
+      <li>Protoboard, fuente, 220 Ω y LED</li><li>Multímetro en V y en A</li><li>Repite con 2 pilas AA y 47 Ω</li><li>Captura con los valores</li></ul></div>
+    <div class="col card ok"><h3>Laboratorio virtual</h3><ul style="font-size:25px">
+      <li><b>juliordz.com/lab/ayddce/001.html</b></li><li>Mueve $V_s$ y $R$; observa $I$ y $p$</li><li>Compara con la tabla de la parte B</li></ul></div>
+  </div>
+  <p class="frag soft">Entrega ambos enlaces o capturas en el reporte.</p>
+</section>
+
+<!-- L11 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, seguridad, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores y seguridad</h3><ul style="font-size:23px">
+      <li>LED sin resistor: se quema al instante</li><li>Amperímetro en paralelo: fusible fundido</li><li>Pilas en corto: se calientan</li><li>Riel partido de la protoboard</li></ul></div>
+    <div class="col card ind"><h3>Reto</h3><ul style="font-size:23px">
+      <li>Elige el resistor E12 para que el LED dure <b>7 días</b> con 2 AA</li>
+      <li><span class="reveal" data-a="I ≤ 14.9 mA → R ≥ 67 Ω → 68 Ω: 14.7 mA, 170 h">ver solución</span></li></ul></div>
+    <div class="col card dep"><h3>Entregable</h3><ul style="font-size:23px">
+      <li>Tablas A, B y C con error %</li><li>Balance de potencias con signos</li><li>Autonomía calculada</li><li>Tinkercad y laboratorio virtual</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fx=(x,n=2)=>x.toFixed(n);
+
+// --- Carga que cruza un cable
+(function(){
+  const cv=$('cv-q'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  let el=false,t=0,q=0,ph=0,last=null;
+  const I=()=>$('q-i').value/20; // 0–5 A
+  function txt(){const i=I();$('q-iv').textContent=fx(i,2)+' A';$('q-t').textContent=fx(t,1)+' s';$('q-q').textContent=fx(q,2)+' C';
+    $('q-n').textContent=q>0?(q/1.602e-19).toExponential(2).replace('e+',' × 10^'):'0';}
+  function draw(){
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    g.fillStyle='#2a2e3d';g.fillRect(40,170,W-80,120);
+    g.strokeStyle=C.dep;g.lineWidth=3;g.setLineDash([10,8]);g.beginPath();g.moveTo(W/2,150);g.lineTo(W/2,310);g.stroke();g.setLineDash([]);
+    g.fillStyle=C.dep;g.font='22px Inter,sans-serif';g.fillText('sección transversal',W/2-95,140);
+    const col=el?C.vio:C.ind;g.fillStyle=col;
+    for(let k=0;k<36;k++){const x=40+((k*47+ph*(el?-1:1))%(W-80)+(W-80))%(W-80);const y=190+((k*37)%80);g.beginPath();g.arc(x,y,8,0,7);g.fill();}
+    g.fillStyle=col;g.font='26px Inter,sans-serif';
+    const arrow=el?'← electrones':'corriente convencional →';g.fillText(arrow,el?60:W-360,350);
+    g.fillStyle=C.soft;g.font='22px Inter,sans-serif';g.fillText('La carga que cruza la línea punteada en cada segundo es la corriente.',60,410);
+  }
+  function loop(ts){if(last===null)last=ts;const dt=Math.min(.1,(ts-last)/1000);last=ts;const i=I();t+=dt;q+=i*dt;ph+=i*40*dt;draw();txt();requestAnimationFrame(loop);}
+  $('q-dir').onclick=()=>{el=!el;$('q-dir').textContent=el?'Ver corriente convencional':'Ver electrones';draw();};
+  $('q-rst').onclick=()=>{t=0;q=0;txt();};
+  $('q-i').addEventListener('input',()=>{txt();draw();});txt();draw();requestAnimationFrame(loop);
+})();
+
+// --- Convención pasiva
+(function(){
+  const sv=$('sv-sg');let pol=1,dir=1;
+  function upd(){
+    const v=+$('sg-v').value,i=+$('sg-i').value;$('sg-vv').textContent=v+' V';$('sg-iv').textContent=i+' mA';
+    const top=pol>0?'+':'−',bot=pol>0?'−':'+';
+    const down=dir>0; // corriente entra por arriba
+    const entraMas=(down&&pol>0)||(!down&&pol<0);
+    const p=(entraMas?1:-1)*v*i;
+    sv.innerHTML=`<g stroke="#9aa0b4" stroke-width="5"><line x1="350" y1="20" x2="350" y2="130"/><line x1="350" y1="350" x2="350" y2="460"/></g>
+     <rect x="250" y="130" width="200" height="220" rx="16" fill="#1c1f2b" stroke="${p>0?C.ok:C.acc}" stroke-width="4"/>
+     <text x="350" y="250" fill="#e9ebf2" font-size="30" text-anchor="middle">elemento</text>
+     <text x="480" y="180" fill="#EF476F" font-size="48">${top}</text><text x="480" y="335" fill="#EF476F" font-size="48">${bot}</text>
+     <text x="530" y="255" fill="#EF476F" font-size="32">${v} V</text>
+     <path d="M300 ${down?40:110} V${down?100:50}" stroke="#4CC9F0" stroke-width="5"/>
+     <path d="${down?'M286 92 L300 118 L314 92':'M286 58 L300 32 L314 58'}" fill="#4CC9F0"/>
+     <text x="150" y="85" fill="#4CC9F0" font-size="30">${i} mA</text>`;
+    $('sg-eq').innerHTML=entraMas?'La corriente <b>entra</b> por + → $p=+v\\,i$':'La corriente <b>sale</b> por + → $p=-v\\,i$';
+    $('sg-r').innerHTML=`p = ${p>0?'+':''}${p} mW · <span class="${p>0?'ok':'acc'}">${p>0?'absorbe':'entrega'}</span>`;
+    if(window.renderMathInElement)renderMathInElement($('sg-eq'),{delimiters:[{left:'$',right:'$',display:false}]});
+  }
+  $('sg-pol').onclick=()=>{pol=-pol;upd();};$('sg-dir').onclick=()=>{dir=-dir;upd();};
+  ['sg-v','sg-i'].forEach(i=>$(i).addEventListener('input',upd));upd();
+  addEventListener('load',()=>setTimeout(upd,300));
+})();
+
+// --- Autonomía
+(function(){
+  const sv=$('sv-au');
+  const Imap=s=>0.01*10**(s/100*4); // 0.01 mA a 100 mA, log
+  function fmtI(i){return i<1?fx(i*1000,0)+' µA':fx(i,i<10?1:0)+' mA';}
+  function upd(){
+    const Q=$('au-q').value*100,I=Imap(+$('au-i').value),h=Q/I;
+    $('au-qv').textContent=Q+' mAh';$('au-iv').textContent=fmtI(I);
+    $('au-t').textContent=h<1000?fx(h,1)+' h':fx(h/8760,1)+' años';
+    $('au-d').textContent=h<1000?'≈ '+fx(h/24,1)+' días':'≈ '+fx(h,0)+' h';
+    const X=x=>60+(Math.log10(x)-0)/(6-0)*740; // 1 h a 10^6 h
+    const marks=[[1,'1 h'],[24,'1 día'],[168,'1 sem'],[720,'1 mes'],[8760,'1 año'],[87600,'10 años']];
+    let s=`<rect x="60" y="180" width="740" height="90" rx="12" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="3"/>`;
+    const hx=Math.max(60,Math.min(800,X(Math.max(1,h))));
+    s+=`<rect x="60" y="180" width="${hx-60}" height="90" rx="12" fill="${h>=72?C.ok:C.acc}" opacity=".85"/>`;
+    marks.forEach(([m,l],k)=>{const x=X(m);s+=`<line x1="${x}" y1="160" x2="${x}" y2="290" stroke="#9aa0b4" stroke-width="2"/><text x="${x}" y="${k%2?330:140}" fill="#9aa0b4" font-size="20" text-anchor="middle">${l}</text>`;});
+    s+=`<line x1="${X(72)}" y1="150" x2="${X(72)}" y2="300" stroke="#FFD166" stroke-width="3" stroke-dasharray="8 6"/><text x="${X(72)}" y="380" fill="#FFD166" font-size="20" text-anchor="middle">Holter: 72 h</text>`;
+    s+=`<text x="430" y="60" fill="#e9ebf2" font-size="28" text-anchor="middle">t = Q / I = ${Q} mAh / ${fmtI(I)}</text>`;
+    s+=`<text x="430" y="430" fill="#9aa0b4" font-size="20" text-anchor="middle">escala logarítmica de horas</text>`;
+    sv.innerHTML=s;
+  }
+  ['au-q','au-i'].forEach(i=>$(i).addEventListener('input',upd));upd();
+})();
+
+// --- Balance de potencia LED
+(function(){
+  const cv=$('cv-led'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const RS=[47,68,100,220,330,470,680,1000];
+  function upd(){
+    const Vs=$('led-v').value/10,R=RS[$('led-r').value],Vf=$('led-f').value/10;
+    const I=Math.max(0,(Vs-Vf)/R);const Ps=Vs*I*1e3,Pr=I*I*R*1e3,Pl=Vf*I*1e3;
+    $('led-vv').textContent=fx(Vs,1)+' V';$('led-rv').textContent=R+' Ω';$('led-fv').textContent=fx(Vf,1)+' V';
+    $('led-i').textContent=fx(I*1e3,1)+' mA';
+    $('led-w').innerHTML=Pr>250?'<span class="acc">El resistor pasa de ¼ W: se quema</span>':I*1e3>20?'<span class="acc">Más de 20 mA: el LED se degrada</span>':'<span class="ok">Dentro de los límites</span>';
+    g.fillStyle='#1c1f2b';g.fillRect(0,0,W,H);
+    const bars=[['Fuente entrega',Ps,C.acc],['Resistor',Pr,C.dep],['LED',Pl,C.acc+'aa']];
+    const mx=Math.max(80,Ps*1.1);g.font='24px Inter,sans-serif';
+    bars.forEach(([l,p,c],k)=>{const y=60+k*120,w=p/mx*560;g.fillStyle=k?(k===1?C.dep:C.vio):C.acc;g.fillRect(230,y,w,70);
+      g.fillStyle=C.txt;g.fillText(l,20,y+44);g.fillText(fx(p,1)+' mW',240+w,y+44);});
+    g.fillStyle=C.ok;g.fillText('Resistor + LED = '+fx(Pr+Pl,1)+' mW = fuente ✓',20,420);
+  }
+  ['led-v','led-r','led-f'].forEach(i=>$(i).addEventListener('input',upd));upd();
+})();
+
+// --- Código de colores
+(function(){
+  const COL=['#000000','#8B4513','#E53935','#FB8C00','#FDD835','#43A047','#1E88E5','#8E24AA','#9E9E9E','#FFFFFF'];
+  const NAME=['negro','café','rojo','naranja','amarillo','verde','azul','violeta','gris','blanco'];
+  const E12=[10,12,15,18,22,27,33,39,47,56,68,82];
+  const b=[2,2,1];const sv=$('sv-rc');
+  function fmt(r){return r>=1e6?+(r/1e6).toFixed(2)+' MΩ':r>=1e3?+(r/1e3).toFixed(2)+' kΩ':r+' Ω';}
+  function draw(){
+    sv.innerHTML=`<line x1="20" y1="180" x2="800" y2="180" stroke="#9aa0b4" stroke-width="8"/>
+      <rect x="170" y="90" width="480" height="180" rx="80" fill="#d8c3a0"/>`+
+      b.map((c,k)=>`<rect data-k="${k}" x="${250+k*80}" y="90" width="46" height="180" fill="${COL[c]}" stroke="#14161f" stroke-width="2" style="cursor:pointer"/>`).join('')+
+      `<rect x="540" y="90" width="40" height="180" fill="#D4AF37"/>`+
+      b.map((c,k)=>`<text x="${273+k*80}" y="320" fill="#e9ebf2" font-size="20" text-anchor="middle">${NAME[c]}</text>`).join('')+
+      `<text x="560" y="320" fill="#D4AF37" font-size="20" text-anchor="middle">oro</text>`;
+    sv.querySelectorAll('rect[data-k]').forEach(r=>r.onclick=()=>{const k=+r.dataset.k;b[k]=(b[k]+1)%(k===2?7:10);if(k===0&&b[0]===0)b[0]=1;draw();});
+    const d=b[0]*10+b[1],R=d*10**b[2];
+    $('rc-val').textContent=fmt(R)+' ±5 %';
+    $('rc-how').innerHTML=`${b[0]}${b[1]} × 10<sup>${b[2]}</sup> = ${R.toLocaleString('es-MX')} Ω`;
+    $('rc-e12').innerHTML=E12.includes(d)?'<span class="ok">Valor comercial E12 ✓</span>':'<span class="acc">No es E12: no lo encontrarás en la tienda</span>';
+    $('rc-tol').innerHTML=`Aceptable: <b>${fmt(+(R*0.95).toPrecision(3))}</b> a <b>${fmt(+(R*1.05).toPrecision(3))}</b>`;
+  }
+  draw();
+})();
+
+// --- Protoboard
+(function(){
+  const sv=$('sv-pb'),N=30,dx=44,x0=50;let t='';
+  for(let c=0;c<N;c++)for(let r=0;r<5;r++){t+=`<circle class="h" data-g="a${c}" cx="${x0+c*dx}" cy="${110+r*30}" r="9"/>`;t+=`<circle class="h" data-g="b${c}" cx="${x0+c*dx}" cy="${286+r*30}" r="9"/>`;}
+  const rails=[['t+',20,'#EF476F','+'],['t-',52,'#4CC9F0','−'],['b+',440,'#EF476F','+'],['b-',468,'#4CC9F0','−']];
+  rails.forEach(([g,y,c,l])=>{for(let k=0;k<N;k++)if(k%6!==5)t+=`<circle class="h" data-g="${g}" cx="${x0+k*dx}" cy="${y}" r="8"/>`;t+=`<text x="12" y="${y+8}" fill="${c}" font-size="24">${l}</text>`;});
+  sv.innerHTML=`<rect x="20" y="0" width="1390" height="490" rx="14" fill="#e8e4da"/><rect x="20" y="251" width="1390" height="14" fill="#c9c3b5"/>`+t+
+    `<text x="1400" y="178" fill="#555" font-size="20" text-anchor="end">a–e</text><text x="1400" y="354" fill="#555" font-size="20" text-anchor="end">f–j</text>`;
+  const hs=[...sv.querySelectorAll('.h')];hs.forEach(h=>{h.setAttribute('fill','#3a3a3a');h.style.cursor='pointer';
+    h.onclick=()=>{const g=h.dataset.g,col=g.includes('+')?'#EF476F':g.includes('-')?'#4CC9F0':'#06D6A0';hs.forEach(o=>{o.setAttribute('fill',o.dataset.g===g?col:'#3a3a3a');o.setAttribute('r',o.dataset.g===g?11:8.5);});};});
+  hs.find(h=>h.dataset.g==='a7').onclick();
+})();
+</script>
+</body>
+</html>

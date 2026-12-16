@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 11 · Nodos y mallas en CA</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:21px;color:var(--txt);background:#11131b;border-radius:10px;padding:12px 16px;white-space:pre;line-height:1.4}
+.sm li,.sm p{font-size:25px}
+td.c,th.c{text-align:center}
+.slide a{word-break:break-all}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos · Semana 11">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura, gancho y repaso -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 11 · Unidad 3</div>
+  <h1>Nodos y mallas,<br>ahora con <span class="ind">complejos</span></h1>
+  <div class="line"></div>
+  <h3>3.4 Análisis en estado estable senoidal · 3.4.1 Análisis nodal · 3.4.2 Análisis de mallas</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Nodal en CA por inspección</li><li>Cramer y Python con complejos</li><li>Mallas en CA</li><li>Escalera RC: efecto de carga</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>N10</b> Nodos y mallas en CA</li><li>Escalera RC de dos etapas</li><li>Magnitud y fase de cada nodo</li><li>Comparar con Python</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Método de casos: nodos y mallas en CA</li><li>Sistemas 2×2 complejos</li><li>Elegir el método</li><li>ABI: marco teórico, avance 3/5</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">El monitor de ECG · filtro de entrada</div>
+  <h2>Dos filtros RC seguidos no filtran «el doble»</h2>
+  <div class="row">
+    <div class="col" style="flex:1.2"><svg id="sv-hook" viewBox="0 0 760 400" width="760" height="400"></svg></div>
+    <div class="col sm" style="justify-content:center">
+      <p>Muchos frentes de ECG ponen RC en serie para proteger y quitar alta frecuencia.</p>
+      <p class="frag">Una etapa a 1 kHz deja pasar <b class="dep">0.847</b>. ¿Dos etapas: 0.847² = 0.717?</p>
+      <p class="frag">Resolviendo por nodos: <b class="acc">0.505</b>. La segunda etapa <b>carga</b> a la primera.</p>
+      <p class="frag soft">Hoy: escribir y resolver estas redes de forma sistemática.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Repaso -->
+<section class="slide">
+  <div class="kicker">Repaso de la semana 4</div>
+  <h2>Lo mismo que en CD, cambiando R por Z</h2>
+  <table>
+    <tr><th></th><th>Corriente directa (S4)</th><th>Estado estable senoidal (hoy)</th></tr>
+    <tr><td>Incógnitas</td><td>voltajes de nodo, corrientes de malla</td><td><b class="dep">fasores</b> de nodo y de malla</td></tr>
+    <tr class="frag"><td>Elementos</td><td>$R$, $G=1/R$</td><td>$\mathbf Z$, $\mathbf Y=1/\mathbf Z$</td></tr>
+    <tr class="frag"><td>Fuentes</td><td>números</td><td>fasores (todas de la misma $\omega$)</td></tr>
+    <tr class="frag"><td>Sistema</td><td>matriz real</td><td>matriz <b class="ind">compleja</b></td></tr>
+    <tr class="frag"><td>Resultado</td><td>volts</td><td>magnitud y fase → regresa a $v(t)$</td></tr>
+  </table>
+</section>
+
+<!-- tiempo: 45 min · 3.4.1 nodal -->
+<!-- 5 Pasos nodal -->
+<section class="slide">
+  <div class="kicker">3.4.1 Análisis nodal</div>
+  <h2>Cinco pasos del análisis nodal en CA</h2>
+  <ol class="sm" style="padding-left:34px;display:flex;flex-direction:column;gap:14px">
+    <li>Pasa todo a fasores: fuentes $\to$ $V_m\angle\phi$, elementos $\to$ $\mathbf Z$ con la $\omega$ del circuito.</li>
+    <li class="frag">Elige tierra y numera los nodos $\mathbf V_1,\mathbf V_2,\dots$</li>
+    <li class="frag">KCL en cada nodo: corrientes que salen = corrientes de fuente que entran.</li>
+    <li class="frag">Resuelve el sistema complejo (Cramer, calculadora o Python).</li>
+    <li class="frag">Convierte a tiempo: $\mathbf V=V\angle\theta\ \to\ V\cos(\omega t+\theta)$.</li>
+  </ol>
+  <p class="frag acc">Fuentes de distinta frecuencia: no se mezclan en un mismo sistema (semana 12).</p>
+</section>
+
+<!-- 6 Por inspección -->
+<section class="slide">
+  <div class="kicker">3.4.1 Nodal por inspección</div>
+  <h2>La matriz de admitancias se escribe a simple vista</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\begin{bmatrix}\mathbf Y_{11}&-\mathbf Y_{12}\\-\mathbf Y_{12}&\mathbf Y_{22}\end{bmatrix}\begin{bmatrix}\mathbf V_1\\\mathbf V_2\end{bmatrix}=\begin{bmatrix}\mathbf I_1\\\mathbf I_2\end{bmatrix}$$</p>
+    </div>
+    <div class="col card dep sm">
+      <ul>
+        <li>$\mathbf Y_{kk}$: suma de admitancias conectadas al nodo $k$</li>
+        <li class="frag">$\mathbf Y_{12}$: admitancia entre los nodos 1 y 2 (con signo −)</li>
+        <li class="frag">$\mathbf I_k$: fuentes de corriente que <b>entran</b> al nodo</li>
+        <li class="frag">Fuente de voltaje con impedancia en serie: conviértela a Norton $\mathbf V_s/\mathbf Z$</li>
+        <li class="frag soft">Solo si no hay fuentes dependientes; la matriz es simétrica.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Ejemplo nodal -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4.1</div>
+  <h2>Dos nodos, una fuente de voltaje y una de corriente</h2>
+  <div class="row">
+    <div class="col" style="flex:1"><svg id="sv-nod" viewBox="0 0 720 420" width="720" height="420"></svg></div>
+    <div class="col sm">
+      <p class="frag">Nodo 1: $\Big(\frac1{10}+\frac1{-j10}+\frac1{j10}\Big)\mathbf V_1-\frac1{j10}\mathbf V_2=\frac{10}{10}$</p>
+      <p class="frag">Nodo 2: $-\frac1{j10}\mathbf V_1+\Big(\frac1{j10}+\frac1{10}\Big)\mathbf V_2=1$</p>
+      <p class="frag">$$\begin{bmatrix}0.1&j0.1\\j0.1&0.1-j0.1\end{bmatrix}\begin{bmatrix}\mathbf V_1\\\mathbf V_2\end{bmatrix}=\begin{bmatrix}1\\1\end{bmatrix}$$</p>
+      <p class="frag soft">En el nodo 1, C y L se cancelan: $j0.1-j0.1=0$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Cramer -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4.1 (continuación)</div>
+  <h2>Cramer con complejos: tres determinantes</h2>
+  <div class="row">
+    <div class="col sm">
+      <p class="frag">$\Delta=0.1(0.1-j0.1)-(j0.1)^2=$ <b>$0.02-j0.01$</b></p>
+      <p class="frag">$\Delta_1=1(0.1-j0.1)-j0.1(1)=0.1-j0.2$</p>
+      <p class="frag">$\Delta_2=0.1(1)-j0.1(1)=0.1-j0.1$</p>
+      <p class="frag">$\mathbf V_1=\Delta_1/\Delta=8-j6=$ <b class="dep">10∠−36.9° V</b></p>
+      <p class="frag">$\mathbf V_2=\Delta_2/\Delta=6-j2=$ <b class="dep">6.32∠−18.4° V</b></p>
+    </div>
+    <div class="col card ind frag" style="justify-content:center">
+      <h3>Lo mismo en Python</h3>
+      <div class="mono">import numpy as np
+Y = np.array([[0.1, 0.1j],
+              [0.1j, 0.1-0.1j]])
+I = np.array([1, 1])
+V = np.linalg.solve(Y, I)
+print(abs(V), np.degrees(np.angle(V)))</div>
+      <p style="font-size:22px" class="soft">En la calculadora: modo CMPLX y la tecla ∠.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Escalera por nodos -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4.1 (el circuito de N10)</div>
+  <h2>La escalera RC por nodos, a 1 kHz</h2>
+  <div class="row">
+    <div class="col" style="flex:1"><svg id="sv-lad" viewBox="0 0 640 380" width="640" height="380"></svg></div>
+    <div class="col sm">
+      <p>$R=1$ kΩ, $C=100$ nF, $\mathbf V_s=1\angle0^\circ$ V. $\mathbf Y_C=j0.628$ mS.</p>
+      <p class="frag">$\mathbf Y_{11}=1+1+j0.628$ mS, &nbsp;$\mathbf Y_{12}=1$ mS</p>
+      <p class="frag">$\mathbf Y_{22}=1+j0.628$ mS, &nbsp;$\mathbf I_1=\mathbf V_s/R=1$ mA</p>
+      <p class="frag">$\mathbf V_1=$ <b class="dep">0.597∠−40.1° V</b></p>
+      <p class="frag">$\mathbf V_2=$ <b class="dep">0.505∠−72.2° V</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Demo escalera -->
+<section class="slide" id="s-lad">
+  <div class="kicker">Demo · la escalera en vivo</div>
+  <h2>Muévelo: cada nodo se atrasa y se achica</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-lad" width="1000" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$f$ <input id="ld-f" type="range" min="0" max="300" value="150"><b id="ld-fv"></b></div>
+      <div class="ctrl">$R$ <input id="ld-r" type="range" min="0" max="8" value="4"><b id="ld-rv"></b></div>
+      <div class="ctrl">$C$ <input id="ld-c" type="range" min="0" max="4" value="2"><b id="ld-cv"></b></div>
+      <p style="font-size:22px" id="ld-out"></p>
+      <p style="font-size:20px" class="soft"><span class="dep">—</span> $V_s$ · <span class="ind">—</span> $V_1$ · <span class="ok">—</span> $V_2$</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Supernodo -->
+<section class="slide">
+  <div class="kicker">3.4.1 Supernodo</div>
+  <h2>Una fuente de voltaje entre dos nodos forma un supernodo</h2>
+  <div class="row">
+    <div class="col sm">
+      <ul>
+        <li>Encierra los dos nodos y la fuente: KCL al <b>conjunto</b>.</li>
+        <li class="frag">Ecuación extra: $\mathbf V_a-\mathbf V_b=\mathbf V_s$ (fasor).</li>
+        <li class="frag">Si la fuente va a tierra: ese nodo ya es conocido.</li>
+        <li class="frag">Igual que en la semana 4, ahora con $\mathbf Z$.</li>
+      </ul>
+    </div>
+    <div class="col card dep sm frag">
+      <h3>Ejemplo rápido</h3>
+      <p>Un solo nodo: 10∠0° V con 5 Ω al nodo; del nodo a tierra $j5$ Ω y $-j10$ Ω.</p>
+      <p>$\mathbf V\big(\tfrac15+\tfrac1{j5}+\tfrac1{-j10}\big)=\tfrac{10}{5}$</p>
+      <p>$\mathbf V=$ <span class="reveal" data-a="8.94∠26.6° V">ver</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 11b Fuente a tierra -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4.1</div>
+  <h2>Si la fuente va a tierra, ese nodo ya lo conoces</h2>
+  <div class="row">
+    <div class="col" style="flex:.9"><svg id="sv-gnd" viewBox="0 0 560 400" width="560" height="400"></svg></div>
+    <div class="col sm">
+      <p>$\mathbf V_a=10\angle0^\circ$ V fijo. Solo falta KCL en $b$:</p>
+      <p class="frag">$\dfrac{\mathbf V_b-10}{-j5}+\dfrac{\mathbf V_b}{5}+\dfrac{\mathbf V_b}{j10}=0$</p>
+      <p class="frag">$\mathbf V_b(0.2+j0.1)=j2$</p>
+      <p class="frag">$\mathbf V_b=$ <b class="dep">8.94∠63.4° V</b></p>
+      <p class="frag soft">Una ecuación en lugar de dos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Tu turno nodal -->
+<section class="slide">
+  <h2>Tu turno · nodal</h2>
+  <ol style="font-size:29px;line-height:1.8;padding-left:40px">
+    <li>Resuelve $\begin{bmatrix}2-j&-1\\-1&1+j\end{bmatrix}\mathbf V=\begin{bmatrix}10\\0\end{bmatrix}$. <span class="reveal" data-a="V₁ = 6.32∠18.4°, V₂ = 4.47∠−26.6°">ver</span></li>
+    <li>Determinante del inciso 1. <span class="reveal" data-a="Δ = 2 + j">ver</span></li>
+    <li>En la escalera a 1592 Hz ($X_C=R$), ¿cuánto vale $\mathbf V_2/\mathbf V_s$? <span class="reveal" data-a="1/3∠−90°">ver</span></li>
+    <li>¿Cuántas ecuaciones da el nodal de una escalera de 3 etapas? <span class="reveal" data-a="3 (un nodo por capacitor)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 50 min · 3.4.2 mallas -->
+<!-- 13 Mallas -->
+<section class="slide">
+  <div class="kicker">3.4.2 Análisis de mallas</div>
+  <h2>Mallas: KVL con corrientes que circulan</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\begin{bmatrix}\mathbf Z_{11}&-\mathbf Z_{12}\\-\mathbf Z_{12}&\mathbf Z_{22}\end{bmatrix}\begin{bmatrix}\mathbf I_1\\\mathbf I_2\end{bmatrix}=\begin{bmatrix}\mathbf V_1\\\mathbf V_2\end{bmatrix}$$</p>
+    </div>
+    <div class="col card ind sm">
+      <ul>
+        <li>Todas las corrientes en sentido horario</li>
+        <li class="frag">$\mathbf Z_{kk}$: suma de impedancias de la malla $k$</li>
+        <li class="frag">$\mathbf Z_{12}$: impedancia compartida (con signo −)</li>
+        <li class="frag">$\mathbf V_k$: fuentes que empujan en el sentido de la malla</li>
+        <li class="frag">Fuente de corriente compartida → supermalla</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Ejemplo mallas -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4.2</div>
+  <h2>Dos mallas que comparten un capacitor</h2>
+  <div class="row">
+    <div class="col" style="flex:1"><svg id="sv-mal" viewBox="0 0 640 400" width="640" height="400"></svg></div>
+    <div class="col sm">
+      <p class="frag">Malla 1: $(4-j4)\mathbf I_1-(-j4)\mathbf I_2=12$</p>
+      <p class="frag">Malla 2: $-(-j4)\mathbf I_1+(-j4+j6+6)\mathbf I_2=0$</p>
+      <p class="frag">$\begin{bmatrix}4-j4&j4\\j4&6+j2\end{bmatrix}$, &nbsp;$\Delta=48-j16$</p>
+      <p class="frag">$\mathbf I_1=$ <b class="dep">1.5∠36.9° A</b>, &nbsp;$\mathbf I_2=$ <b class="dep">0.949∠−71.6° A</b></p>
+      <p class="frag">$\mathbf I_C=\mathbf I_1-\mathbf I_2=$ <b class="ind">2.01∠63.4° A</b>; &nbsp;$\mathbf V_{6\Omega}=5.69\angle-71.6^\circ$ V</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14b Supermalla -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4.2 supermalla</div>
+  <h2>Fuente de corriente compartida: una supermalla</h2>
+  <div class="row">
+    <div class="col" style="flex:.9"><svg id="sv-sm" viewBox="0 0 600 400" width="600" height="400"></svg></div>
+    <div class="col sm">
+      <p class="frag">Restricción: $\mathbf I_1-\mathbf I_2=2\angle0^\circ$ A</p>
+      <p class="frag">KVL rodeando la fuente: $10=4\mathbf I_1+(4+j4)\mathbf I_2$</p>
+      <p class="frag">Sustituye $\mathbf I_1=\mathbf I_2+2$: $\ (8+j4)\mathbf I_2=2$</p>
+      <p class="frag">$\mathbf I_2=$ <b class="dep">0.224∠−26.6° A</b>, &nbsp;$\mathbf I_1=$ <b class="dep">2.20∠−2.6° A</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Escalera por mallas -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.4.2</div>
+  <h2>La escalera por mallas da lo mismo</h2>
+  <div class="row">
+    <div class="col sm">
+      <p>A 1 kHz: $\mathbf Z_C=-j1592$ Ω, $\mathbf V_s=1\angle0^\circ$.</p>
+      <p class="frag">$$\begin{bmatrix}R+\mathbf Z_C&-\mathbf Z_C\\-\mathbf Z_C&R+2\mathbf Z_C\end{bmatrix}\begin{bmatrix}\mathbf I_1\\\mathbf I_2\end{bmatrix}=\begin{bmatrix}1\\0\end{bmatrix}$$</p>
+      <p class="frag">$\mathbf I_1=0.665\angle35.2^\circ$ mA, &nbsp;$\mathbf I_2=0.317\angle17.8^\circ$ mA</p>
+      <p class="frag">$\mathbf V_2=\mathbf I_2\mathbf Z_C=$ <b class="dep">0.505∠−72.2° V</b> ✓</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>¿Nodos o mallas?</h3>
+      <ul style="font-size:25px">
+        <li>Cuenta ecuaciones: nodos − 1 contra mallas</li>
+        <li>Muchas fuentes de corriente → nodos</li>
+        <li>Muchas fuentes de voltaje → mallas</li>
+        <li>Para medir con osciloscopio, los nodos son lo que ves</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Demo efecto de carga -->
+<section class="slide" id="s-bode">
+  <div class="kicker">Demo · efecto de carga</div>
+  <h2>Muévelo: una carga cambia toda la respuesta</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-bode" width="1000" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$R_{carga}$ <input id="bd-l" type="range" min="0" max="5" value="5"><b id="bd-lv"></b></div>
+      <div class="ctrl">$f$ <input id="bd-f" type="range" min="0" max="400" value="200"><b id="bd-fv"></b></div>
+      <p style="font-size:22px" id="bd-out"></p>
+      <p style="font-size:20px" class="soft"><span class="ok">—</span> escalera real · <span class="vio">- -</span> (una etapa)² sin carga entre etapas · <span class="ind">—</span> una etapa</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Errores típicos -->
+<section class="slide">
+  <div class="kicker">3.4 Cuidado</div>
+  <h2>Cinco errores que arruinan un análisis en CA</h2>
+  <ul>
+    <li class="frag">Calculadora en <b>radianes</b> cuando escribes grados.</li>
+    <li class="frag">Usar $f$ donde va $\omega=2\pi f$.</li>
+    <li class="frag">Invertir parte por parte: $1/(a+jb)\neq 1/a+1/(jb)$.</li>
+    <li class="frag">Sumar magnitudes en vez de fasores.</li>
+    <li class="frag">Sumar ángulos al sumar complejos (eso es al multiplicar).</li>
+  </ul>
+  <p class="frag ok">Comprueba siempre con KCL o KVL al final.</p>
+</section>
+
+<!-- 18 Tu turno mallas -->
+<section class="slide">
+  <h2>Tu turno · mallas</h2>
+  <ol style="font-size:29px;line-height:1.8;padding-left:40px">
+    <li>Una malla con 10∠0° V, $3+j4$ y $3-j4$ Ω en serie: $\mathbf I$. <span class="reveal" data-a="1.67∠0° A (las reactancias se cancelan)">ver</span></li>
+    <li>Resuelve $\begin{bmatrix}5+j5&-5\\-5&5-j5\end{bmatrix}\mathbf I=\begin{bmatrix}10\\0\end{bmatrix}$. <span class="reveal" data-a="I₁ = 2.83∠−45° A, I₂ = 2∠0° A">ver</span></li>
+    <li>Del ejemplo de dos mallas, ¿qué voltaje tiene el capacitor? <span class="reveal" data-a="I_C·(−j4) = 8.05∠−26.6° V">ver</span></li>
+    <li>¿Cuántas ecuaciones de malla tiene la escalera de 3 etapas? <span class="reveal" data-a="3">ver</span></li>
+  </ol>
+</section>
+
+<!-- 18b Tu turno 3 -->
+<section class="slide">
+  <h2>Tu turno · elige el método</h2>
+  <ol style="font-size:28px;line-height:1.8;padding-left:40px">
+    <li>Red con 4 nodos (sin tierra) y 3 mallas, solo fuentes de voltaje. ¿Método? <span class="reveal" data-a="Nodos: 3 ecuaciones; mallas: 3. Empate → mallas, porque las fuentes son de voltaje">ver</span></li>
+    <li>Escalera con carga de 1 kΩ a 1 kHz: ¿$\mathbf V_2$ por volt? <span class="reveal" data-a="0.276∠−44.0° V">ver</span></li>
+    <li>$v_1$ del ejemplo nodal a $\omega=1000$ rad/s, en el tiempo. <span class="reveal" data-a="v₁(t) = 10cos(1000t − 36.9°) V">ver</span></li>
+    <li>¿Qué cambia en la matriz si duplicas la frecuencia? <span class="reveal" data-a="Solo los términos jωC y 1/(jωL); las R no cambian">ver</span></li>
+  </ol>
+</section>
+
+<!-- 19 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 3.4.1–3.4.2</div>
+  <h2>Método de casos: nodos y mallas en CA</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Caso: el filtro de entrada de un ECG, por nodos y por mallas</li>
+      <li>Sistemas 2×2 complejos con Cramer y con Python</li>
+      <li>Supernodo y supermalla en CA</li>
+      <li>Efecto de carga entre etapas</li></ul></div>
+    <div class="col card"><h3>ABI · marco teórico 3/5</h3>
+      <p style="font-size:26px">Explica qué impedancia tiene el electrodo y la piel y cómo se modela con R y C.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · cierre -->
+<!-- 20 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Nodal y mallas en CA = los de CD con $\mathbf Z$, $\mathbf Y$ y fasores.</li>
+    <li class="frag">Por inspección: diagonal = suma; fuera de la diagonal = compartida con −.</li>
+    <li class="frag">Resuelve con Cramer o <code>np.linalg.solve</code> y comprueba con KCL/KVL.</li>
+    <li class="frag">Dos etapas RC no son el producto de dos etapas: hay <b>carga</b>.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> superposición con fuentes de distinta frecuencia, Thévenin y Norton en CA y máxima transferencia de potencia.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para el taller) -->
+<!-- L1 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N10</div>
+  <h2>N10 · Nodos y mallas en CA: red escalera RC</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Medir <b>magnitud y fase</b> de los nodos de una escalera RC de dos etapas y compararlas con el análisis nodal resuelto en Python y con la simulación.</p>
+      <p class="soft" style="font-size:22px">Material: 2 × 1 kΩ, 2 × 100 nF de película, 1 kΩ extra para el reto.</p></div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:20</td><td>Montaje y revisión de puntas</td></tr>
+        <tr><td>0:20–0:50</td><td>A · $V_1$ y $V_2$ a 1 kHz contra Python</td></tr>
+        <tr><td>0:50–1:20</td><td>B · Barrido 100 Hz–10 kHz</td></tr>
+        <tr><td>1:20–1:40</td><td>C · Reto: carga de 1 kΩ en la salida</td></tr>
+        <tr><td>1:40–2:00</td><td>Comparación y firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Concepto -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · ¿el osciloscopio carga el circuito?</div>
+  <h2>La punta es otra impedancia en paralelo</h2>
+  <div class="row">
+    <div class="col sm">
+      <ul>
+        <li>Punta ×1: ≈ 1 MΩ ∥ 100 pF · punta ×10: 10 MΩ ∥ 15 pF.</li>
+        <li class="frag">A 10 kHz, 100 pF son <b>159 kΩ</b>: 100 veces el nodo de 1.6 kΩ. Despreciable.</li>
+        <li class="frag">Con capacitores de 1 nF o resistencias de 100 kΩ <span class="acc">sí importaría</span>.</li>
+        <li class="frag">Usa ×10 si tienes dudas y ajusta el canal a ×10.</li>
+      </ul>
+    </div>
+    <div class="col card dep sm">
+      <h3>Cómo leer la fase</h3>
+      <ul>
+        <li>CH1 siempre en A (referencia, después de los 50 Ω).</li>
+        <li>CH2 en el nodo 1 y luego en el nodo 2.</li>
+        <li>$\phi=-360^\circ f\,\Delta t$ si CH2 llega después.</li>
+        <li>Disparo (trigger) en CH1.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montaje y pasos -->
+<section class="slide">
+  <div class="kicker">Montaje y pasos · 0:10–1:20</div>
+  <h2>Escalera RC de dos etapas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><svg id="sv-n10" viewBox="0 0 740 400" width="740" height="400"></svg></div>
+    <div class="col sm">
+      <ol style="padding-left:30px;display:flex;flex-direction:column;gap:10px">
+        <li>Generador: senoidal 4 Vpp, 1 kHz, sin offset.</li>
+        <li>Mide $V_A$, $V_1$ y $V_2$ (pp) y los desfases respecto a $V_A$.</li>
+        <li>Calcula en Colab con tus R y C medidos.</li>
+        <li>Barrido: 100, 300 Hz, 1, 1.59, 3 y 10 kHz.</li>
+        <li>Gráfica $|V_2/V_A|$ y fase contra $f$ (log).</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Tabla esperada -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados (Python, 4 Vpp en vacío, 50 Ω del generador)</div>
+  <h2>En 1.59 kHz, $V_2$ es un tercio y va 90° atrás</h2>
+  <table style="font-size:24px">
+    <tr><th>$f$</th><th class="c">$V_A$ (Vpp)</th><th class="c">$V_1$ (Vpp)</th><th class="c">fase $V_1$</th><th class="c">$V_2$ (Vpp)</th><th class="c">fase $V_2$</th><th class="c">$\lvert V_2/V_A\rvert$</th></tr>
+    <tr><td>100 Hz</td><td class="c">4.00</td><td class="c">3.95</td><td class="c">−7°</td><td class="c">3.94</td><td class="c">−11°</td><td class="c">0.986</td></tr>
+    <tr><td>300 Hz</td><td class="c">3.97</td><td class="c">3.61</td><td class="c">−20°</td><td class="c">3.55</td><td class="c">−30°</td><td class="c">0.894</td></tr>
+    <tr><td>1 kHz</td><td class="c">3.89</td><td class="c">2.32</td><td class="c">−40°</td><td class="c">1.97</td><td class="c">−72°</td><td class="c">0.505</td></tr>
+    <tr class="dep"><td>1.59 kHz</td><td class="c">3.87</td><td class="c">1.82</td><td class="c">−45°</td><td class="c">1.29</td><td class="c">−90°</td><td class="c">0.333</td></tr>
+    <tr><td>3 kHz</td><td class="c">3.85</td><td class="c">1.32</td><td class="c">−52°</td><td class="c">0.62</td><td class="c">−114°</td><td class="c">0.161</td></tr>
+    <tr><td>10 kHz</td><td class="c">3.82</td><td class="c">0.57</td><td class="c">−73°</td><td class="c">0.089</td><td class="c">−154°</td><td class="c">0.023</td></tr>
+  </table>
+  <p class="sm frag">Fases respecto a $V_A$. El −3 dB de la escalera está en ≈ 596 Hz, no en 1.59 kHz.</p>
+</section>
+
+<!-- L5 Colab -->
+<section class="slide">
+  <div class="kicker">Para el reporte · Colab</div>
+  <h2>El mismo nodal, para todas las frecuencias</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><div class="mono">import numpy as np
+R, C, Rg = 1e3, 100e-9, 50
+f = np.logspace(2, 4, 50)
+H = []
+for fk in f:
+    Yc = 1j*2*np.pi*fk*C
+    Y = np.array([[1/(R+Rg)+Yc+1/R, -1/R],
+                  [-1/R, 1/R+Yc]])
+    V1, V2 = np.linalg.solve(Y, [2/(R+Rg), 0])
+    VA = 2 - (2-V1)*Rg/(R+Rg)
+    H.append(V2/VA)
+H = np.array(H)  # grafica abs(H) y np.angle(H)</div></div>
+    <div class="col card dep sm" style="justify-content:center">
+      <ul>
+        <li>Pon tus valores <b>medidos</b> de R y C.</li>
+        <li>Grafica teoría (línea), simulación y medición (puntos).</li>
+        <li>Error % en magnitud y diferencia en grados.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Errores, simulación, reto, entrega -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, simulación, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores y seguridad</h3><ul style="font-size:22px">
+      <li>Referenciar la fase al generador en vacío y no a $V_A$</li>
+      <li>Disparo en CH2: la fase «salta»</li>
+      <li>Leer Vpp con ruido a 10 kHz: usa promedio (Average)</li>
+      <li>Capacitores cerámicos con tolerancia de ±20 %</li></ul></div>
+    <div class="col card ind"><h3>Simulación previa</h3><ul style="font-size:22px">
+      <li>Tinkercad: escalera con osciloscopio en $V_1$ y $V_2$</li>
+      <li>Laboratorio virtual: <a href="https://juliordz.com/lab/ayddce/010.html">juliordz.com/lab/ayddce/010.html</a></li>
+      <li>Captura a 1 kHz y a 1.59 kHz</li></ul></div>
+    <div class="col card dep"><h3>Reto y entregable</h3><ul style="font-size:22px">
+      <li>Reto: pon 1 kΩ en la salida y predice $V_1$, $V_2$ a 1 kHz (0.579∠−26.5° y 0.276∠−44.0° por volt de fuente ideal)</li>
+      <li>Entrega: tabla, gráfica teoría–simulación–medición y código</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const D2R=Math.PI/180;
+const Z=(re,im=0)=>({re,im});
+const add=(a,b)=>Z(a.re+b.re,a.im+b.im),sub=(a,b)=>Z(a.re-b.re,a.im-b.im);
+const mul=(a,b)=>Z(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const div=(a,b)=>{const d=b.re*b.re+b.im*b.im;return Z((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d);};
+const mag=a=>Math.hypot(a.re,a.im),ang=a=>Math.atan2(a.im,a.re)/D2R;
+const pol=(m,d)=>Z(m*Math.cos(d*D2R),m*Math.sin(d*D2R));
+const inv=a=>div(Z(1),a),par=(a,b)=>inv(add(inv(a),inv(b)));
+function eng(x,u='',d=3){if(!isFinite(x))return '∞ '+u;if(x===0)return '0 '+u;const P=[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n']];
+  for(const [v,p] of P)if(Math.abs(x)>=v*0.9995)return (+(x/v).toPrecision(d))+' '+p+u;return (+(x/1e-9).toPrecision(d))+' n'+u;}
+function fp(z,u='',d=3){return eng(mag(z),u,d)+' ∠ '+ang(z).toFixed(1)+'°';}
+function arrow(g,x0,y0,x1,y1,col,w=4){const a=Math.atan2(y1-y0,x1-x0),h=Math.min(18,Math.hypot(x1-x0,y1-y0)*.5);
+  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-Math.cos(a)*h*.6,y1-Math.sin(a)*h*.6);g.stroke();
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-h*Math.cos(a-.4),y1-h*Math.sin(a-.4));g.lineTo(x1-h*Math.cos(a+.4),y1-h*Math.sin(a+.4));g.closePath();g.fill();}
+function clr(g,cv){g.fillStyle=C.bg;g.fillRect(0,0,cv.width,cv.height);g.font='20px Inter,sans-serif';}
+// --- esquemáticos SVG
+const SCH=(function(){
+  const st='stroke="#9aa0b4" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  const bodies={
+    R:c=>`<polyline points="-40,0 -33,-14 -20,14 -7,-14 7,14 20,-14 33,14 40,0" stroke="${c}" stroke-width="4" fill="none" stroke-linejoin="round"/>`,
+    C:c=>`<line x1="-40" y1="0" x2="-9" y2="0" ${st}/><line x1="9" y1="0" x2="40" y2="0" ${st}/><line x1="-9" y1="-24" x2="-9" y2="24" stroke="${c}" stroke-width="5"/><line x1="9" y1="-24" x2="9" y2="24" stroke="${c}" stroke-width="5"/>`,
+    L:c=>`<path d="M-40 0 a10 11 0 0 1 20 0 a10 11 0 0 1 20 0 a10 11 0 0 1 20 0 a10 11 0 0 1 20 0" stroke="${c}" stroke-width="4" fill="none"/>`,
+    Z:c=>`<rect x="-40" y="-20" width="80" height="40" rx="6" fill="#1c1f2b" stroke="${c}" stroke-width="4"/>`,
+    AC:(c,a)=>`<line x1="-40" y1="0" x2="-34" y2="0" ${st}/><line x1="34" y1="0" x2="40" y2="0" ${st}/><circle r="34" fill="#1c1f2b" stroke="${c}" stroke-width="4"/><path d="M-18 0 q9 -22 18 0 t18 0" stroke="${c}" stroke-width="4" fill="none" transform="rotate(${-a})"/>`,
+    DC:c=>`<line x1="-40" y1="0" x2="-7" y2="0" ${st}/><line x1="7" y1="0" x2="40" y2="0" ${st}/><line x1="-7" y1="-30" x2="-7" y2="30" stroke="${c}" stroke-width="5"/><line x1="7" y1="-16" x2="7" y2="16" stroke="${c}" stroke-width="5"/>`,
+    IS:c=>`<line x1="-40" y1="0" x2="-34" y2="0" ${st}/><line x1="34" y1="0" x2="40" y2="0" ${st}/><circle r="34" fill="#1c1f2b" stroke="${c}" stroke-width="4"/><path d="M-18 0 H14 M4 -10 L16 0 L4 10" stroke="${c}" stroke-width="4" fill="none"/>`
+  };
+  function el(t,x1,y1,x2,y2,col,lab,side=1,fs=24){
+    const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1)*180/Math.PI,mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<1;
+    let s=`<g transform="translate(${mx},${my}) rotate(${a})"><line x1="${-L/2}" y1="0" x2="-40" y2="0" ${st}/><line x1="40" y1="0" x2="${L/2}" y2="0" ${st}/>${bodies[t](col,a)}</g>`;
+    if(lab){const lines=lab.split('|');lines.forEach((l,k)=>{
+      if(vert)s+=`<text x="${mx+side*48}" y="${my+8+(k-(lines.length-1)/2)*28}" fill="${col}" font-size="${fs}" text-anchor="${side>0?'start':'end'}">${l}</text>`;
+      else s+=`<text x="${mx}" y="${my-side*(t==='AC'||t==='IS'?48:34)+(side>0?-(lines.length-1-k)*28:k*28+20)}" fill="${col}" font-size="${fs}" text-anchor="middle">${l}</text>`;});}
+    return s;}
+  const w=(...p)=>`<polyline points="${p.map(q=>q.join(',')).join(' ')}" ${st}/>`;
+  const gnd=(x,y)=>`<g stroke="#9aa0b4" stroke-width="4"><line x1="${x}" y1="${y}" x2="${x}" y2="${y+14}"/><line x1="${x-20}" y1="${y+14}" x2="${x+20}" y2="${y+14}"/><line x1="${x-12}" y1="${y+22}" x2="${x+12}" y2="${y+22}"/><line x1="${x-5}" y1="${y+30}" x2="${x+5}" y2="${y+30}"/></g>`;
+  const dot=(x,y,lab,col='#FFD166',dx=12,dy=-14,fs=24)=>`<circle cx="${x}" cy="${y}" r="7" fill="${col}"/>`+(lab?`<text x="${x+dx}" y="${y+dy}" fill="${col}" font-size="${fs}">${lab}</text>`:'');
+  const txt=(x,y,t,col='#e9ebf2',fs=24,an='middle')=>`<text x="${x}" y="${y}" fill="${col}" font-size="${fs}" text-anchor="${an}">${t}</text>`;
+  return {el,w,gnd,dot,txt};
+})();
+function sch(id,f,dx=0){const s=$(id);if(!s)return;s.innerHTML=`<g transform="translate(${dx},0)">`+f(SCH)+'</g>';
+  try{const c=s.cloneNode(true);c.removeAttribute('id');c.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';document.body.appendChild(c);const b=c.getBBox();c.remove();
+    const v=s.viewBox.baseVal,x0=Math.min(v.x,b.x-8),y0=Math.min(v.y,b.y-8),x1=Math.max(v.x+v.width,b.x+b.width+8),y1=Math.max(v.y+v.height,b.y+b.height+8);
+    s.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`);}catch(e){}}
+
+
+// --- Esquemáticos
+const ladder=(S,o)=>S.el('AC',70,330,70,130,C.dep,o.src,-1)+S.w([70,130],[70,70],[110,70])+S.el('R',110,70,260,70,C.ok,o.r1)+S.dot(260,70,'V₁',C.ind,-10,-18)+
+  S.el('C',260,70,260,330,C.ind,o.c1,1)+S.el('R',260,70,450,70,C.ok,o.r2)+S.dot(450,70,'V₂',C.ok,8,-18)+S.el('C',450,70,450,330,C.ind,o.c2,1)+S.w([70,330],[70,350],[450,350],[450,330])+S.w([260,330],[260,350])+S.gnd(260,350);
+sch('sv-hook',S=>S.dot(40,70,'ECG',C.acc,-10,-20)+S.el('R',40,70,200,70,C.ok,'R')+S.dot(200,70,'',C.ind)+S.el('C',200,70,200,300,C.ind,'C',-1)+S.el('R',200,70,380,70,C.ok,'R')+S.dot(380,70,'',C.ok)+S.el('C',380,70,380,300,C.ind,'C',1)+
+  S.w([200,300],[200,320],[380,320],[380,300])+S.gnd(290,320)+S.w([380,70],[480,70])+`<path d="M480 20 L480 120 L580 70 Z" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/>`+S.txt(540,160,'amplificador',C.vio,22)+S.txt(290,385,'cada etapa sola: 0.847 a 1 kHz',C.soft,22),60);
+sch('sv-lad',S=>ladder(S,{src:'1∠0°',r1:'1 kΩ',r2:'1 kΩ',c1:'100 nF',c2:'100 nF'}),60);
+sch('sv-nod',S=>S.el('AC',70,330,70,130,C.dep,'10∠0° V',-1)+S.w([70,130],[70,70],[100,70])+S.el('R',100,70,240,70,C.ok,'10 Ω')+S.dot(240,70,'V₁',C.ind,-10,-18)+
+  S.el('C',240,70,240,330,C.ind,'−j10',-1)+S.el('L',240,70,420,70,C.acc,'j10')+S.dot(420,70,'V₂',C.ok,8,-18)+S.el('R',420,70,420,330,C.ok,'10 Ω',-1)+S.w([420,70],[520,70])+S.el('IS',520,330,520,70,C.vio,'1∠0° A',1)+
+  S.w([70,330],[70,360],[520,360],[520,330])+S.w([240,330],[240,360])+S.w([420,330],[420,360])+S.gnd(330,360),50);
+sch('sv-mal',S=>S.el('AC',70,330,70,130,C.dep,'12∠0° V',-1)+S.w([70,130],[70,70],[110,70])+S.el('R',110,70,250,70,C.ok,'4 Ω')+S.w([250,70],[290,70])+S.el('C',290,70,290,330,C.ind,'−j4',-1)+
+  S.el('L',290,70,470,70,C.acc,'j6')+S.el('R',470,70,470,330,C.ok,'6 Ω',1)+S.w([70,330],[70,360],[470,360],[470,330])+S.w([290,330],[290,360])+
+  `<path d="M170 300 a32 32 0 1 1 30 8" stroke="#FFD166" stroke-width="3" fill="none"/>`+S.txt(178,285,'I₁',C.dep,24)+`<path d="M370 300 a32 32 0 1 1 30 8" stroke="#FFD166" stroke-width="3" fill="none"/>`+S.txt(378,285,'I₂',C.dep,24),60);
+sch('sv-n10',S=>S.el('AC',70,330,70,150,C.dep,'gen.|4 Vpp',-1)+S.w([70,150],[70,70],[90,70])+S.el('R',90,70,190,70,C.soft,'50 Ω',-1)+S.dot(190,70,'A · CH1',C.dep,-40,-22)+
+  S.el('R',190,70,330,70,C.ok,'1 kΩ',-1)+S.dot(330,70,'1 · CH2',C.ind,-20,-22)+S.el('C',330,70,330,330,C.ind,'100 nF',1)+S.el('R',330,70,500,70,C.ok,'1 kΩ',-1)+S.dot(500,70,'2 · CH2',C.ok,0,-22)+S.el('C',500,70,500,330,C.ind,'100 nF',1)+
+  S.w([70,330],[70,360],[500,360],[500,330])+S.w([330,330],[330,360])+S.gnd(410,360),60);
+
+sch('sv-gnd',S=>S.el('AC',70,330,70,130,C.dep,'10∠0° V',-1)+S.w([70,130],[70,70],[110,70])+S.dot(110,70,'a',C.dep,-6,-16)+S.el('C',110,70,290,70,C.ind,'−j5')+S.dot(290,70,'b',C.ok,6,-16)+
+  S.el('R',290,70,290,330,C.ok,'5 Ω',-1)+S.w([290,70],[420,70])+S.el('L',420,70,420,330,C.acc,'j10',1)+S.w([70,330],[70,360],[420,360],[420,330])+S.w([290,330],[290,360])+S.gnd(240,360),60);
+sch('sv-sm',S=>S.el('AC',70,330,70,130,C.dep,'10∠0° V',-1)+S.w([70,130],[70,70],[110,70])+S.el('R',110,70,270,70,C.ok,'4 Ω')+S.w([270,70],[290,70])+S.el('IS',290,70,290,330,C.vio,'2∠0° A',-1)+
+  S.el('L',290,70,470,70,C.acc,'j4')+S.el('R',470,70,470,330,C.ok,'4 Ω',1)+S.w([70,330],[70,360],[470,360],[470,330])+S.w([290,330],[290,360])+S.txt(180,260,'I₁',C.dep,26)+S.txt(380,260,'I₂',C.dep,26),60);
+
+// --- Escalera en vivo
+(function(){
+  const E=[220,470,680,820,1000,1500,2200,3300,4700],CC=[22e-9,47e-9,100e-9,220e-9,470e-9];
+  const cv=$('cv-lad'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function draw(){
+    const f=10*10**(4*$('ld-f').value/300),R=E[$('ld-r').value],Cv=CC[$('ld-c').value],w=2*Math.PI*f;
+    $('ld-fv').textContent=eng(f,'Hz');$('ld-rv').textContent=eng(R,'Ω');$('ld-cv').textContent=eng(Cv,'F');
+    const Yc=Z(0,w*Cv),G=Z(1/R),y11=add(add(G,G),Yc),y22=add(G,Yc),det=sub(mul(y11,y22),mul(G,G));
+    const V1=div(mul(G,y22),det),V2=div(mul(G,G),det);
+    clr(g,cv);const cx=200,cy=280,Rr=170;
+    g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.arc(cx,cy,Rr,0,7);g.moveTo(cx-Rr-10,cy);g.lineTo(cx+Rr+10,cy);g.moveTo(cx,cy-Rr-10);g.lineTo(cx,cy+Rr+10);g.stroke();
+    const ph=(z,col)=>arrow(g,cx,cy,cx+Rr*z.re,cy-Rr*z.im,col,5);
+    ph(Z(1),C.dep);ph(V1,C.ind);ph(V2,C.ok);g.fillStyle=C.soft;g.fillText('fasores (V_s = 1∠0°)',cx-100,cy+Rr+40);
+    const x0=420,x1=W-30,A=200;g.strokeStyle=C.line;g.beginPath();g.moveTo(x0,cy);g.lineTo(x1,cy);g.moveTo(x0,cy-A-10);g.lineTo(x0,cy+A+10);g.stroke();
+    const wave=(z,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(let p=0;p<=400;p++){const th=720*p/400,X=x0+(x1-x0)*p/400,Y=cy-A*mag(z)*Math.cos((th+ang(z))*D2R);p?g.lineTo(X,Y):g.moveTo(X,Y);}g.stroke();};
+    wave(Z(1),C.dep,3);wave(V1,C.ind,4);wave(V2,C.ok,4);g.fillStyle=C.soft;g.fillText('dos periodos',x1-130,cy+A+30);
+    $('ld-out').innerHTML=`<span class="ind">V₁ = ${fp(V1,'V')}</span><br><span class="ok">V₂ = ${fp(V2,'V')}</span><br><span class="soft">f para X<sub>C</sub> = R: ${eng(1/(2*Math.PI*R*Cv),'Hz')}</span>`;
+  }
+  ['ld-f','ld-r','ld-c'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Efecto de carga (respuesta en frecuencia)
+(function(){
+  const LD=[100,470,1000,4700,10000,Infinity],R=1000,Cv=100e-9;
+  const cv=$('cv-bode'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:80,r:30,t:30,b:60},hM=(H-m.t-m.b)*0.62,top2=m.t+hM+20;
+  const fx=f=>m.l+(Math.log10(f)-1)/4*(W-m.l-m.r),my=v=>m.t+hM-v*hM,py=d=>top2+(-d)/180*(H-m.b-top2);
+  const lad=(f,RL)=>{const w=2*Math.PI*f,Yc=Z(0,w*Cv),G=Z(1/R),y11=add(add(G,G),Yc),y22=add(add(G,Yc),Z(isFinite(RL)?1/RL:0)),det=sub(mul(y11,y22),mul(G,G));return div(mul(G,G),det);};
+  const one=f=>{const zc=Z(0,-1/(2*Math.PI*f*Cv));return div(zc,add(Z(R),zc));};
+  function draw(){
+    const RL=LD[$('bd-l').value],f=10*10**(4*$('bd-f').value/400);$('bd-lv').textContent=isFinite(RL)?eng(RL,'Ω'):'sin carga';$('bd-fv').textContent=eng(f,'Hz');
+    clr(g,cv);g.strokeStyle=C.line;g.lineWidth=1;g.fillStyle=C.soft;
+    for(let d=1;d<=5;d++){const X=fx(10**d);g.beginPath();g.moveTo(X,m.t);g.lineTo(X,H-m.b);g.stroke();g.fillText(eng(10**d,'Hz',1),X-26,H-m.b+28);}
+    [0,.5,1].forEach(v=>{g.beginPath();g.moveTo(m.l,my(v));g.lineTo(W-m.r,my(v));g.stroke();g.fillText(v.toFixed(1),30,my(v)+6);});
+    [0,-90,-180].forEach(d=>{g.beginPath();g.moveTo(m.l,py(d));g.lineTo(W-m.r,py(d));g.stroke();g.fillText(d+'°',20,py(d)+6);});
+    g.fillText('|V₂/V_s|',m.l+8,m.t+18);g.fillText('fase',m.l+8,top2+18);
+    const curve=(fn,yf,col,dash,lw=4)=>{g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();for(let p=0;p<=300;p++){const ff=10*10**(4*p/300),Y=yf(fn(ff));p?g.lineTo(fx(ff),Y):g.moveTo(fx(ff),Y);}g.stroke();g.setLineDash([]);};
+    curve(one,z=>my(mag(z)),C.ind,null,2);curve(f=>mul(one(f),one(f)),z=>my(mag(z)),C.vio,[8,8],3);curve(f=>lad(f,RL),z=>my(mag(z)),C.ok);
+    curve(f=>lad(f,RL),z=>py(ang(z)<5?ang(z):ang(z)-360),C.ok);curve(one,z=>py(ang(z)),C.ind,null,2);
+    g.strokeStyle=C.dep;g.lineWidth=2;g.beginPath();g.moveTo(fx(f),m.t);g.lineTo(fx(f),H-m.b);g.stroke();
+    const h=lad(f,RL),p2=mul(one(f),one(f));
+    $('bd-out').innerHTML=`<span class="ok">Escalera: ${fp(h)}</span><br><span class="vio">(una etapa)²: ${fp(p2)}</span>`;
+  }
+  ['bd-l','bd-f'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+</script>
+</body>
+</html>

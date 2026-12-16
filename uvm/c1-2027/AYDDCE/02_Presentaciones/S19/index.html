@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 19 · Examen 3</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.btn.good{background:#06D6A0;color:#14161f;border-color:#06D6A0}.btn.bad{background:#EF476F;color:#14161f;border-color:#EF476F}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mono{font-family:"JetBrains Mono","Consolas",monospace}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos electrónicos · Semana 19">
+<div id="stage">
+
+<!-- tiempo: 35 min · repaso (antes del examen) -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 19 · Examen 3 (Unidades 4 y 5)</div>
+  <h1>Del <span class="ind">espectro</span><br>al <span class="dep">transitorio</span></h1>
+  <div class="line"></div>
+  <h3>Transformada y series de Fourier · Función de transferencia y Bode · Primer y segundo orden · Prueba de desempeño</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Repaso guiado (35 min)</li><li>Examen 3 escrito (80 min)</li><li>Cierre (5 min)</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li>Prueba de desempeño: medir un filtro o un transitorio</li><li>Sin práctica nueva</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Trae</span>
+      <ul><li>Documento de estudio (una hoja)</li><li>Calculadora científica</li><li>Tu kit: R, C de 100 nF y 1 µF, 10 mH, potenciómetros</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Mapa U4 -->
+<section class="slide">
+  <div class="kicker">Mapa de temas · Unidad 4 (S14–S16)</div>
+  <h2>Toda señal es una suma de senoidales</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Transformada de Fourier</h3><ul style="font-size:24px">
+      <li>Pulso de ancho $T$: $AT\,\text{sinc}(fT)$, ceros en $k/T$</li><li>Magnitud y fase (forma polar)</li>
+      <li>Propiedades: escalado, retardo, derivación, modulación, Parseval</li><li>Duración ↔ ancho de banda</li></ul></div>
+    <div class="col card dep"><h3>Series y función de transferencia</h3><ul style="font-size:24px">
+      <li>Cuadrada: armónicos impares $4A/n\pi$</li><li>Periódica → espectro de líneas</li>
+      <li>$H(j\omega)=Y/X$; cada armónico sale × $|H(nf_0)|$</li><li>Bode: −3 dB en $f_c$, −20 dB/década</li></ul></div>
+  </div>
+</section>
+
+<!-- 4 Mapa U5 -->
+<section class="slide">
+  <div class="kicker">Mapa de temas · Unidad 5 (S17–S18)</div>
+  <h2>Cuando la entrada cambia de golpe</h2>
+  <div class="row">
+    <div class="col card ok"><h3>Primer orden</h3><ul style="font-size:24px">
+      <li>Escalón, impulso, pulso = dos escalones</li><li>$v_C$, $i_L$ no saltan</li>
+      <li>$x(\infty)+[x(0^+)-x(\infty)]e^{-t/\tau}$</li><li>Dualidad RC ↔ RL; filtro de ECG</li></ul></div>
+    <div class="col card vio" style="border-color:#B392F0"><h3>Segundo orden</h3><ul style="font-size:24px">
+      <li>$s^2+2\alpha s+\omega_0^2=0$</li><li>Sub, crítico, sobre; ζ = α/ω₀</li>
+      <li>Dos condiciones iniciales</li><li>Sobrepaso, $t_p$, δ, Q = 1/2ζ</li></ul></div>
+  </div>
+</section>
+
+<!-- 5 Formulario -->
+<section class="slide">
+  <div class="kicker">Formulario mínimo</div>
+  <h2>Doce fórmulas cubren el examen</h2>
+  <div class="row">
+    <div class="col"><ul style="font-size:24px;line-height:1.55">
+      <li>Pulso: $X(0)=AT$, 1.er cero en $1/T$</li>
+      <li>Cuadrada $\pm A$: $b_n=4A/n\pi$, $n$ impar</li>
+      <li>Retardo $t_0$: fase $-360°f\,t_0$</li>
+      <li>RC: $f_c=1/2\pi RC$, $|H|=1/\sqrt{1+(f/f_c)^2}$</li>
+      <li>dB $=20\log_{10}|H|$</li>
+      <li>$\tau=RC$, $L/R$; 5τ ≈ final</li></ul></div>
+    <div class="col"><ul style="font-size:24px;line-height:1.55">
+      <li>$x(t)=x_\infty+(x_0-x_\infty)e^{-t/\tau}$</li>
+      <li>Serie $\alpha=R/2L$; paralelo $\alpha=1/2RC$</li>
+      <li>$\omega_0=1/\sqrt{LC}$, $\omega_d=\sqrt{\omega_0^2-\alpha^2}$</li>
+      <li>$OS=e^{-\pi\zeta/\sqrt{1-\zeta^2}}$, $t_p=\pi/\omega_d$</li>
+      <li>$\delta=\ln(V_1/V_2)$, $\zeta=\delta/\sqrt{4\pi^2+\delta^2}$</li>
+      <li>$BW=R/2\pi L$, $Q=f_0/BW$</li></ul></div>
+  </div>
+</section>
+
+<!-- 6 Demo cuadrada filtrada -->
+<section class="slide" id="s-sq">
+  <h2>Muévelo: una cuadrada atraviesa un filtro RC, armónico por armónico</h2>
+  <div class="row">
+    <div class="col" style="flex:2"><canvas id="cv-sq" width="1000" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$f_c$ <input id="sq-fc" type="range" min="0" max="100" value="50"><b id="sq-fcv"></b></div>
+      <div class="ctrl">Armónicos <input id="sq-n" type="range" min="1" max="31" step="2" value="15"><b id="sq-nv"></b></div>
+      <button class="btn" id="sq-type">Pasa bajas</button>
+      <p style="font-size:21px">Cuadrada ±5 V, 1 kHz<br><span class="soft">—</span> entrada · <span class="dep">—</span> salida</p>
+      <p style="font-size:21px" class="mono" id="sq-info"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Ejercicios U4 -->
+<section class="slide">
+  <h2>Tipo examen · Unidad 4</h2>
+  <ol style="font-size:27px;line-height:1.7;padding-left:40px">
+    <li>Pulso de 2 V y 1 ms: $X(0)$ y primer cero del espectro. <span class="reveal" data-a="2 mV·s; 1 kHz">ver</span></li>
+    <li>Si el pulso dura 0.5 ms, ¿qué cambia? <span class="reveal" data-a="X(0) = 1 mV·s y el primer cero pasa a 2 kHz: más corto, más ancho de banda">ver</span></li>
+    <li>Cuadrada ±5 V de 1 kHz: amplitud de los armónicos 1, 3 y 5. <span class="reveal" data-a="6.37 V, 2.12 V y 1.27 V (1, 3 y 5 kHz)">ver</span></li>
+    <li>Retardo de 0.25 ms: efecto en magnitud y fase a 1 kHz. <span class="reveal" data-a="Magnitud igual; fase −90°">ver</span></li>
+  </ol>
+</section>
+
+<!-- 8 Ejercicios U4 función de transferencia -->
+<section class="slide">
+  <h2>Tipo examen · función de transferencia y Bode</h2>
+  <ol start="5" style="font-size:27px;line-height:1.7;padding-left:40px">
+    <li>Pasa bajas de 1.5 kΩ y 100 nF: $f_c$ y $|H|$ a 10 kHz en dB. <span class="reveal" data-a="1061 Hz; 0.106 = −19.5 dB">ver</span></li>
+    <li>La cuadrada ±5 V de 1 kHz entra a ese filtro: amplitud de salida del 1.º y del 3.er armónico. <span class="reveal" data-a="4.63 V y 0.71 V">ver</span></li>
+    <li>Pendiente del pasa bajas lejos de $f_c$ y fase en $f_c$. <span class="reveal" data-a="−20 dB/década; −45°">ver</span></li>
+  </ol>
+</section>
+
+<!-- 9 Ejercicios U5 -->
+<section class="slide">
+  <h2>Tipo examen · Unidad 5</h2>
+  <ol start="8" style="font-size:27px;line-height:1.7;padding-left:40px">
+    <li>$v_C(0)=1$ V, $V_s=5$ V, τ = 2 ms: $v_C(4\text{ ms})$. <span class="reveal" data-a="5 − 4e⁻² = 4.46 V">ver</span></li>
+    <li>RL con 10 mH y 175 Ω en total: τ y tiempo hasta casi el final. <span class="reveal" data-a="57.1 µs; 5τ = 0.29 ms">ver</span></li>
+    <li>RLC serie 10 mH, 100 nF, 300 Ω: ζ, caso y sobrepaso. <span class="reveal" data-a="ζ = 0.474; sub; 18.4 %">ver</span></li>
+    <li>RLC paralelo 2 kΩ, 10 mH, 100 nF: α y ζ. <span class="reveal" data-a="α = 2500 s⁻¹; ζ = 0.079 (muy oscilante)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 10 Demo ¿qué respuesta es? -->
+<section class="slide" id="s-q">
+  <h2>Tócalo: ¿qué respuesta es?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><canvas id="cv-q" width="860" height="460"></canvas></div>
+    <div class="col card" style="gap:12px;justify-content:center">
+      <div class="bar3" id="q-opts" style="flex-direction:column;align-items:stretch">
+        <button class="btn" data-k="0">1.er orden · escalón (sube)</button>
+        <button class="btn" data-k="1">1.er orden · pasa altas (cae)</button>
+        <button class="btn" data-k="2">2.º orden · subamortiguado</button>
+        <button class="btn" data-k="3">2.º orden · crítico</button>
+        <button class="btn" data-k="4">2.º orden · sobreamortiguado</button>
+      </div>
+      <p id="q-msg" style="font-size:21px"></p>
+      <button class="btn" id="q-new" style="align-self:flex-start">Otra curva</button>
+      <p class="soft" style="font-size:20px">Aciertos: <b id="q-score">0 / 0</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo integrador -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · une las dos unidades</div>
+  <h2>El filtro de N15 visto en frecuencia y en tiempo</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:25px">1. ECG a 72 lpm: fundamental en <b>1.2 Hz</b> → $|H|=0.913$ (−0.8 dB). Pasa.</p>
+      <p class="frag" style="font-size:25px">2. Red de 60 Hz: $|H|=0.555$ (−5.1 dB). <span class="acc">Casi no se atenúa.</span></p>
+      <p class="frag" style="font-size:25px">3. En tiempo: $\tau_2=0.32$ s; tras un artefacto, 1 % en $\tau\ln100=$ <b class="dep">1.47 s</b>.</p>
+      <p class="frag" style="font-size:25px">4. Más orden o un filtro de muesca: tema de Electrónica Análoga y Digital.</p>
+    </div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center">
+      <p style="font-size:24px">Un pasivo de 1.er orden cae solo 20 dB/década: entre 40 y 60 Hz no hay espacio para atenuar mucho.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Errores -->
+<section class="slide">
+  <div class="kicker">Errores que más cuestan puntos</div>
+  <h2>Revisa esto antes de entregar</h2>
+  <div class="row">
+    <div class="col card acc"><ul style="font-size:25px">
+      <li>Mezclar Hz con rad/s ($\omega=2\pi f$)</li>
+      <li>Olvidar que la cuadrada solo tiene armónicos impares</li>
+      <li>Usar $V_0$ en lugar de $V_0-V_s$ en la exponencial</li>
+      <li>α de serie en un RLC paralelo</li></ul></div>
+    <div class="col card ok"><ul style="font-size:25px">
+      <li>Comprueba $t=0$ y $t\to\infty$ en tu respuesta</li>
+      <li>Escribe la unidad: s⁻¹, rad/s, Hz, dB</li>
+      <li>Clasifica (ζ) antes de escribir la forma</li>
+      <li>Dos condiciones iniciales en 2.º orden</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 80 min · examen 3 escrito -->
+<!-- 13 Examen -->
+<section class="slide">
+  <div class="kicker">Examen 3 · 80 min</div>
+  <h2>Reglas del examen</h2>
+  <ul>
+    <li>Individual; calculadora científica (no celular) y tu documento de estudio de una hoja.</li>
+    <li>Procedimiento completo: el resultado solo no cuenta.</li>
+    <li>Gráficas con ejes, unidades y valores clave marcados.</li>
+    <li>60 % de la calificación teórica del parcial.</li>
+  </ul>
+  <div class="card dep" style="margin-top:20px"><p class="big" style="text-align:center">Tiempo: <span class="timer" id="ex-t">80:00</span> <button class="btn" id="ex-go">Iniciar</button></p></div>
+</section>
+
+<!-- tiempo: 5 min · cierre -->
+<!-- 14 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">U4: una señal se describe por su espectro; un circuito, por $H(j\omega)$.</li>
+    <li class="frag">U5: los mismos circuitos responden a un cambio con exponenciales u oscilaciones.</li>
+    <li class="frag">Frecuencia y tiempo son dos vistas del mismo filtro: $f_c=1/2\pi\tau$, $Q=1/2\zeta$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Semana 20:</b> repaso general (U1–U5) y examen final integrador. Repasa los tres documentos de estudio.</p></div>
+</section>
+
+<!-- laboratorio: 120 min · prueba de desempeño -->
+<!-- L1 Prueba de desempeño -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · Prueba de desempeño (40 % de la práctica)</div>
+  <h2>Arma, mide y explica un filtro o un transitorio</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Qué vas a hacer</h3>
+      <p style="font-size:24px">Cada equipo sortea <b>una</b> de cuatro tareas (A–D). Calcula lo esperado, arma, mide con el osciloscopio y explica la diferencia con números. Cada integrante responde una pregunta oral.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:05</td><td>Instrucciones y sorteo</td></tr>
+        <tr><td>0:05–0:25</td><td>Cálculo de valores esperados</td></tr>
+        <tr><td>0:25–1:15</td><td>Armado y medición</td></tr>
+        <tr><td>1:15–1:35</td><td>Hoja de resultados y error %</td></tr>
+        <tr><td>1:35–2:00</td><td>Preguntas orales y entrega</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Tareas -->
+<section class="slide">
+  <div class="kicker">Las cuatro tareas</div>
+  <h2>Cada tarea sale de una práctica que ya hiciste</h2>
+  <div class="row">
+    <div class="col card ind"><h3>A · Pasa bajas (N14)</h3><p style="font-size:22px">1.5 kΩ y 100 nF. Mide $f_c$ (−3 dB) y la fase en $f_c$.</p></div>
+    <div class="col card ok"><h3>B · Pasa altas ECG (N15)</h3><p style="font-size:22px">1 µF y 330 kΩ, punta ×10. Escalón de 0.1 Hz: mide τ.</p></div>
+    <div class="col card vio" style="border-color:#B392F0"><h3>C · RLC (N16)</h3><p style="font-size:22px">10 mH, 100 nF, 200 Ω. Mide $T_d$, sobrepaso y ζ.</p></div>
+    <div class="col card dep"><h3>D · RL (N6)</h3><p style="font-size:22px">10 mH con 100 Ω, cuadrada de 1 kHz. Mide τ en $v_R$.</p></div>
+  </div>
+  <p class="soft" style="font-size:22px">Todos: incluye los 50 Ω del generador y, donde haya bobina, su $R_L$ medida con el óhmetro.</p>
+</section>
+
+<!-- L3 Valores esperados -->
+<section class="slide">
+  <div class="kicker">Valores esperados (Python) · para el docente y la revisión</div>
+  <h2>Qué debe salir en cada tarea</h2>
+  <table style="font-size:23px">
+    <tr><th>Tarea</th><th>Ideal</th><th>Con 50 Ω y $R_L$ ≈ 25 Ω</th><th>Tolerancia aceptada</th></tr>
+    <tr><td>A · $f_c$</td><td>1061 Hz, −45°</td><td>1027 Hz</td><td>±10 %</td></tr>
+    <tr><td>B · τ</td><td>0.33 s (0.48 Hz)</td><td>0.32 s con punta ×10</td><td>±15 %</td></tr>
+    <tr><td>C · $T_d$, OS, ζ</td><td>209 µs, 35 %, 0.32</td><td>221 µs, 22 %, 0.43</td><td>ζ ± 0.05</td></tr>
+    <tr><td>D · τ</td><td>100 µs</td><td>57 µs</td><td>±15 %</td></tr>
+  </table>
+  <p class="frag soft" style="font-size:22px">La columna «ideal» es la que suele calcular el alumno; explicar el salto a la columna real es parte de la calificación.</p>
+</section>
+
+<!-- L4 Rúbrica -->
+<section class="slide">
+  <div class="kicker">Rúbrica de la prueba de desempeño (propuesta)</div>
+  <h2>Se califica el método, no solo el número</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><td>Cálculo previo correcto</td><td>20 %</td></tr>
+        <tr><td>Montaje y uso del osciloscopio (acoplamiento, escala, punta)</td><td>25 %</td></tr>
+        <tr><td>Medición y error % menor que la tolerancia</td><td>25 %</td></tr>
+        <tr><td>Explicación de la diferencia</td><td>15 %</td></tr>
+        <tr><td>Pregunta oral</td><td>15 %</td></tr>
+      </table>
+    </div>
+    <div class="col card acc" style="flex:.7;justify-content:center">
+      <h3>Seguridad</h3>
+      <p style="font-size:23px">Señales de 1 Vpp; fuente apagada si no se usa. Ningún circuito se conecta a una persona.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Preguntas orales -->
+<section class="slide">
+  <div class="kicker">Banco de preguntas orales</div>
+  <h2>Una por integrante</h2>
+  <ol style="font-size:25px;line-height:1.6;padding-left:40px">
+    <li>¿Por qué no se usa el acoplamiento AC para medir el pasa altas de 0.5 Hz?</li>
+    <li>¿Qué cambia en τ si mides con la punta en ×1?</li>
+    <li>¿Por qué el sobrepaso medido es menor que el calculado con 200 Ω?</li>
+    <li>¿Cómo obtienes L si no tienes medidor LCR?</li>
+    <li>¿Qué es la dualidad y cuál es el dual de tu circuito?</li>
+    <li>¿Cuánto se atenúa el 3.er armónico de una cuadrada de 1 kHz en la tarea A?</li>
+  </ol>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function axes(g,W,H,o){
+  const m=o.m||[70,20,20,50],X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]),Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  if(!o.keep){g.fillStyle=C.bg;g.fillRect(0,0,W,H);}g.font='18px Inter,sans-serif';g.lineWidth=1;
+  (o.xt||[]).forEach(t=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(X(t[0]),Y(o.y0));g.lineTo(X(t[0]),Y(o.y1));g.stroke();g.fillStyle=C.soft;g.textAlign='center';g.fillText(t[1],X(t[0]),Y(o.y0)+24);});
+  (o.yt||[]).forEach(t=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(X(o.x0),Y(t[0]));g.lineTo(X(o.x1),Y(t[0]));g.stroke();g.fillStyle=C.soft;g.textAlign='right';g.fillText(t[1],m[0]-8,Y(t[0])+6);});
+  g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(o.x0),Y(o.y1));g.lineTo(X(o.x0),Y(o.y0));g.lineTo(X(o.x1),Y(o.y0));g.stroke();
+  g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,X(o.x1),Y(o.y0)-8);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,Y(o.y1)+16);
+  return {X,Y};
+}
+function curve(g,X,Y,f,a,b,col,w,dash,n){n=n||500;g.strokeStyle=col;g.lineWidth=w||3;g.setLineDash(dash||[]);g.beginPath();
+  for(let k=0;k<=n;k++){const x=a+(b-a)*k/n,y=f(x);k?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();g.setLineDash([]);}
+
+// --- Cuadrada filtrada
+(function(){
+  const cv=$('cv-sq'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let lp=true;
+  function draw(){
+    const fc=100*10**(+$('sq-fc').value/50),N=+$('sq-n').value;$('sq-fcv').textContent=fc<1000?fc.toFixed(0)+' Hz':(fc/1000).toFixed(2)+' kHz';$('sq-nv').textContent='hasta '+N;
+    const hs=[];for(let n=1;n<=N;n+=2){const b=20/(n*Math.PI),r=n*1000/fc,m=lp?1/Math.sqrt(1+r*r):r/Math.sqrt(1+r*r),ph=lp?-Math.atan(r):Math.PI/2-Math.atan(r);hs.push([n,b,m,ph]);}
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    const A=axes(g,W,300,{keep:1,x0:0,x1:2,y0:-7.5,y1:7.5,m:[60,20,10,30],xl:'t (ms)',yl:'V',xt:[[0,'0'],[0.5,'0.5'],[1,'1'],[1.5,'1.5'],[2,'2']],yt:[[-5,'−5'],[0,'0'],[5,'5']]});
+    curve(g,A.X,A.Y,t=>hs.reduce((s,[n,b])=>s+b*Math.sin(2*Math.PI*n*t),0),0,2,C.soft,2,[],800);
+    curve(g,A.X,A.Y,t=>hs.reduce((s,[n,b,m,ph])=>s+b*m*Math.sin(2*Math.PI*n*t+ph),0),0,2,C.dep,3,[],800);
+    // barras
+    const x0=60,y0=H-35,bw=26,sc=150/6.5;g.font='16px Inter,sans-serif';
+    hs.slice(0,16).forEach(([n,b,m],k)=>{const x=x0+k*56;g.fillStyle=C.soft+'88';g.fillRect(x,y0-b*sc,bw,b*sc);g.fillStyle=C.dep;g.fillRect(x+bw,y0-b*m*sc,bw,b*m*sc);g.fillStyle=C.soft;g.textAlign='center';g.fillText(n+'k',x+bw,y0+22);});
+    g.textAlign='left';g.fillStyle=C.soft;g.fillText('armónicos: gris = entrada, amarillo = salida (Hz)',x0+380,y0-165);
+    const h3=hs.find(h=>h[0]===3);
+    $('sq-info').innerHTML=`|H(1 kHz)| = ${hs[0][2].toFixed(3)}`+(h3?`<br>|H(3 kHz)| = ${h3[2].toFixed(3)}`:'')+`<br>1.º armónico: ${(hs[0][1]*hs[0][2]).toFixed(2)} V`;
+  }
+  ['sq-fc','sq-n'].forEach(i=>$(i).addEventListener('input',draw));
+  $('sq-type').onclick=()=>{lp=!lp;$('sq-type').textContent=lp?'Pasa bajas':'Pasa altas';$('sq-type').classList.toggle('sel',!lp);draw();};
+  draw();
+})();
+
+// --- ¿Qué respuesta es?
+(function(){
+  const cv=$('cv-q'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let cur=0,par={},ok=0,tot=0,done=false;
+  const names=['1.er orden (escalón)','1.er orden (pasa altas)','2.º orden subamortiguado','2.º orden crítico','2.º orden sobreamortiguado'];
+  function gen(){
+    cur=Math.floor(Math.random()*5);done=false;
+    const tau=0.5+Math.random()*1.5,z=cur===2?0.1+Math.random()*0.6:cur===3?1:1.6+Math.random()*1.5,w0=2+Math.random()*3;par={tau,z,w0};
+    const f=cur===0?t=>1-Math.exp(-t/tau):cur===1?t=>Math.exp(-t/tau):(()=>{const a=z*w0;if(cur===3)return t=>1-(1+a*t)*Math.exp(-a*t);
+      if(cur===2){const wd=w0*Math.sqrt(1-z*z);return t=>1-Math.exp(-a*t)*(Math.cos(wd*t)+a/wd*Math.sin(wd*t));}
+      const r=w0*Math.sqrt(z*z-1),s1=-a+r,s2=-a-r;return t=>1+(s2*Math.exp(s1*t)-s1*Math.exp(s2*t))/(s1-s2);})();
+    const {X,Y}=axes(g,W,H,{x0:0,x1:8,y0:-0.1,y1:1.8,xl:'t',yl:'salida / entrada',xt:[[0,'0'],[2,'2'],[4,'4'],[6,'6'],[8,'8']],yt:[[0,'0'],[1,'1'],[1.5,'1.5']]});
+    curve(g,X,Y,t=>t<0?0:1,0,8,C.soft,1,[6,6]);curve(g,X,Y,f,0,8,C.ind,4);
+    $('q-msg').textContent='';document.querySelectorAll('#q-opts .btn').forEach(b=>b.classList.remove('good','bad'));
+  }
+  document.querySelectorAll('#q-opts .btn').forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.k;if(!done){tot++;if(k===cur)ok++;done=true;}
+    b.classList.add(k===cur?'good':'bad');document.querySelector(`#q-opts .btn[data-k="${cur}"]`).classList.add('good');
+    const p=cur<2?`τ = ${par.tau.toFixed(2)}`:`ζ = ${par.z.toFixed(2)}`;
+    $('q-msg').innerHTML=(k===cur?'<span class="ok">¡Correcto!</span> ':'<span class="acc">No.</span> ')+names[cur]+' · '+p;$('q-score').textContent=ok+' / '+tot;});
+  $('q-new').onclick=gen;gen();
+})();
+
+// --- Cronómetro del examen
+(function(){
+  let s=80*60,id=null;const show=()=>{$('ex-t').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+  $('ex-go').onclick=()=>{if(id){clearInterval(id);id=null;$('ex-go').textContent='Iniciar';return;}
+    $('ex-go').textContent='Pausa';id=setInterval(()=>{if(s>0)s--;show();},1000);};show();
+})();
+</script>
+</body>
+</html>

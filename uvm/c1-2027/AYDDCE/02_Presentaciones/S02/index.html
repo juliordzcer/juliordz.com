@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 2 · Ohm, Kirchhoff y divisores</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.bt{font-size:22px;padding:8px 16px;border-radius:10px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer;font-family:inherit}
+.bt.sel{background:var(--ind);color:#14161f}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos electrónicos · Semana 2">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 2 · Unidad 1</div>
+  <h1>Tres leyes para<br>cualquier <span class="ind">red</span></h1>
+  <div class="line"></div>
+  <h3>Ley de Ohm · Leyes de Kirchhoff · Serie, paralelo y divisores · Delta–Estrella</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>1.3.1 Ley de Ohm</li><li>1.3.2 Kirchhoff: KCL y KVL</li><li>1.4.1 Serie y divisor de voltaje</li><li>1.4.2 Paralelo y divisor de corriente</li><li>1.4.3 Delta–Estrella</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>N2</b> Ohm, Kirchhoff, divisores con carga y Δ–Y</li><li>Curva V–I: resistor contra LED</li><li>Divisor para un ADC</li><li>Puente desbalanceado</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Post-it: reglas de Ohm y Kirchhoff</li><li>Reducción serie–paralelo</li><li>Divisores y Δ–Y</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>¿Cómo mide su propia batería un monitor de ECG?</h2>
+  <div class="row">
+    <div class="col card">
+      <ul>
+        <li>La batería es de <b>9 V</b>; el ADC solo acepta hasta <b>3.3 V</b>.</li>
+        <li class="frag">Solución: un <b class="dep">divisor de voltaje</b> de dos resistores.</li>
+        <li class="frag">Pero al conectarle el ADC… <b class="acc">el voltaje cae</b>.</li>
+        <li class="frag">¿Por qué? Hoy: Ohm, Kirchhoff y el <b>efecto de carga</b>.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <p>En N2 lo diseñas: 9 V → <b>3.34 V</b> sin carga…</p>
+      <p>…y <b class="acc">2.76 V</b> con 10 kΩ conectados.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · 1.3.1 Ley de Ohm -->
+<!-- 4 Ohm -->
+<section class="slide">
+  <div class="kicker">1.3.1 Ley de Ohm</div>
+  <h2>En un resistor, voltaje y corriente son proporcionales</h2>
+  <div class="row">
+    <div class="col card dep"><p class="big">$$v=i\,R\qquad i=G\,v$$</p><p class="soft" style="text-align:center">$G=1/R$ en siemens (S)</p>
+      <p class="frag" style="text-align:center">$$p=v\,i=i^2R=\frac{v^2}{R}$$</p></div>
+    <div class="col">
+      <ul>
+        <li class="frag"><b>Cortocircuito</b>: $R=0$, $v=0$ con cualquier $i$.</li>
+        <li class="frag"><b>Circuito abierto</b>: $R\to\infty$, $i=0$ con cualquier $v$.</li>
+        <li class="frag">Ohm describe al <b>resistor</b>, no a todo elemento.</li>
+        <li class="frag">El LED, el diodo y la piel <b>no</b> son lineales.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Demo V-I -->
+<section class="slide" id="s-vi">
+  <h2>Muévelo: ¿quién obedece a Ohm?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.7"><canvas id="cv-vi" width="900" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$v$ <input id="vi-v" type="range" min="0" max="500" value="200"><b id="vi-vv"></b></div>
+      <div><button class="bt sel" id="vi-r">Resistor 220 Ω</button> <button class="bt" id="vi-l">LED rojo</button></div>
+      <p style="font-size:26px">$i$ = <b id="vi-i" class="ind"></b></p>
+      <p style="font-size:26px">$v/i$ = <b id="vi-ri" class="dep"></b></p>
+      <p class="soft" style="font-size:22px" id="vi-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Ejemplo Ohm -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.3.1</div>
+  <h2>¿Aguanta el resistor?</h2>
+  <p>Un resistor de 2.2 kΩ ¼ W se conecta a una batería de 9 V.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $i=\dfrac{9}{2200}=$ <b class="ind">4.09 mA</b></p>
+      <p class="frag">2. $p=\dfrac{v^2}{R}=\dfrac{81}{2200}=$ <b class="dep">36.8 mW</b></p>
+      <p class="frag">3. $G=1/2.2\text{ k}=$ <b class="dep">0.455 mS</b></p>
+      <p class="frag">4. $36.8\text{ mW}&lt;250\text{ mW}$ → <b class="ok">sí aguanta</b></p>
+    </div>
+    <div class="col card acc frag" style="flex:.8;justify-content:center">
+      <h3>¿Y con 470 Ω a 12 V?</h3>
+      <p>$p=144/470=$ <b class="dep">0.306 W</b></p>
+      <p class="acc">Más de ¼ W: se quema. Usa uno de ½ W.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · 1.3.2 Kirchhoff -->
+<!-- 7 Definiciones -->
+<section class="slide">
+  <div class="kicker">1.3.2 Leyes de Kirchhoff</div>
+  <h2>Nodo, rama y lazo: el vocabulario de un circuito</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 660 420" width="660" height="420">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M100 140 V60 H220 M320 60 H400 V140 M400 280 V360 H100 V280"/><path d="M400 60 H560 V140 M560 280 V360 H400"/></g>
+      <circle cx="100" cy="210" r="60" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="100" y="198" fill="#FFD166" font-size="28" text-anchor="middle">+</text><text x="100" y="238" fill="#FFD166" font-size="28" text-anchor="middle">−</text>
+      <rect x="220" y="35" width="100" height="50" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/>
+      <rect x="375" y="140" width="50" height="140" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/>
+      <rect x="535" y="140" width="50" height="140" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/>
+      <g class="frag"><circle cx="400" cy="60" r="14" fill="#4CC9F0"/><circle cx="400" cy="360" r="14" fill="#4CC9F0"/><text x="420" y="40" fill="#4CC9F0" font-size="24">nodo</text></g>
+      <g class="frag"><path d="M150 110 H350 V310 H150 Z" stroke="#06D6A0" stroke-width="3" stroke-dasharray="10 8" fill="none"/><text x="190" y="215" fill="#06D6A0" font-size="24">lazo 1</text>
+      <path d="M440 110 H520 V310 H440 Z" stroke="#B392F0" stroke-width="3" stroke-dasharray="10 8" fill="none"/><text x="445" y="215" fill="#B392F0" font-size="22">lazo 2</text></g>
+    </svg></div>
+    <div class="col">
+      <ul>
+        <li><b>Rama</b>: un solo elemento (aquí hay 4).</li>
+        <li class="frag"><b class="ind">Nodo</b>: punto donde se unen ramas.</li>
+        <li class="frag"><b class="ok">Lazo</b>: trayectoria cerrada.</li>
+        <li class="frag">Malla: lazo sin otros lazos dentro.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 KCL y KVL -->
+<section class="slide">
+  <div class="kicker">1.3.2 Leyes de Kirchhoff</div>
+  <h2>Lo que entra sale; lo que sube baja</h2>
+  <div class="row">
+    <div class="col card ind"><h3>KCL · corrientes</h3><p class="big">$$\textstyle\sum_{\text{nodo}} i_{\text{entra}}=\sum_{\text{nodo}} i_{\text{sale}}$$</p>
+      <p class="soft" style="font-size:26px">Conservación de la carga: el nodo no guarda carga.</p></div>
+    <div class="col card ok"><h3>KVL · voltajes</h3><p class="big">$$\textstyle\sum_{\text{lazo}} v=0$$</p>
+      <p class="soft" style="font-size:26px">Conservación de la energía: al volver al punto de partida, el potencial es el mismo.</p></div>
+  </div>
+  <p class="frag">Convención: al recorrer el lazo, suma $+v$ si entras por + y $-v$ si entras por −.</p>
+</section>
+
+<!-- 9 Demo KCL divisor de corriente -->
+<section class="slide" id="s-kcl">
+  <h2>Muévelo: la corriente se reparte en un nodo</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><svg id="sv-kcl" viewBox="0 0 820 500" width="820" height="500"></svg></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$I$ <input id="k-i" type="range" min="1" max="20" value="10"><b id="k-iv"></b></div>
+      <div class="ctrl">$R_1$ <input id="k-r1" type="range" min="0" max="12" value="0"><b id="k-r1v"></b></div>
+      <div class="ctrl">$R_2$ <input id="k-r2" type="range" min="0" max="12" value="8"><b id="k-r2v"></b></div>
+      <p style="font-size:26px">$I_1+I_2$ = <b id="k-sum" class="ok"></b></p>
+      <p class="soft" style="font-size:22px">La rama de <b>menor</b> resistencia lleva <b>más</b> corriente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo Kirchhoff -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.3.2</div>
+  <h2>Kirchhoff encuentra lo que falta</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 400" width="640" height="400">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M90 130 V50 H230 M330 50 H430 V120 M430 280 V350 H90 V270"/><path d="M430 50 H570 V120 M570 280 V350 H430"/></g>
+      <circle cx="90" cy="200" r="60" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="90" y="210" fill="#FFD166" font-size="26" text-anchor="middle">12 V</text>
+      <rect x="230" y="25" width="100" height="50" rx="8" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="280" y="105" fill="#EF476F" font-size="24" text-anchor="middle">R₁: 4 V</text>
+      <rect x="405" y="120" width="50" height="160" rx="8" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="390" y="210" fill="#4CC9F0" font-size="22" text-anchor="end">R₂</text>
+      <rect x="545" y="120" width="50" height="160" rx="8" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="610" y="210" fill="#06D6A0" font-size="22">R₃</text>
+      <text x="150" y="40" fill="#9aa0b4" font-size="22">6 mA →</text><text x="470" y="105" fill="#9aa0b4" font-size="22">2 mA ↓</text>
+    </svg></div>
+    <div class="col">
+      <p class="frag">1. KVL lazo 1: $12-4-v_2=0$ → $v_2=$ <b class="dep">8 V</b></p>
+      <p class="frag">2. KVL lazo 2: $v_3=v_2=$ <b class="dep">8 V</b></p>
+      <p class="frag">3. KCL: $i_2=6-2=$ <b class="ind">4 mA</b></p>
+      <p class="frag">4. Ohm: $R_2=8/4=$ <b class="dep">2 kΩ</b>; $R_3=8/2=$ <b class="dep">4 kΩ</b>; $R_1=4/6=$ <b class="dep">667 Ω</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · 1.4.1 serie y divisor de voltaje -->
+<!-- 11 Serie -->
+<section class="slide">
+  <div class="kicker">1.4.1 Resistores en serie</div>
+  <h2>En serie: misma corriente, el voltaje se reparte</h2>
+  <div class="row">
+    <div class="col card dep">
+      <p class="big">$$R_{eq}=R_1+R_2+\cdots+R_N$$</p>
+      <p class="frag big">$$v_k=v_s\,\frac{R_k}{R_{eq}}$$</p>
+      <p class="frag soft" style="text-align:center">divisor de voltaje</p>
+    </div>
+    <div class="col">
+      <ul>
+        <li class="frag">La resistencia mayor toma el voltaje mayor.</li>
+        <li class="frag">$R_{eq}$ siempre es <b>mayor</b> que la mayor de ellas.</li>
+        <li class="frag">Uso: adaptar 9 V a la entrada de un ADC, fijar referencias, leer un termistor.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Ejemplo diseño divisor -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.4.1</div>
+  <h2>Diseñar un divisor es despejar $R_1$</h2>
+  <p>Quieres 5 V a partir de 12 V con $R_2=10$ kΩ.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $\dfrac{R_2}{R_1+R_2}=\dfrac{5}{12}$ → $R_1=R_2\left(\dfrac{12}{5}-1\right)=$ <b class="dep">14 kΩ</b></p>
+      <p class="frag">2. E12 más cercano: <b>15 kΩ</b></p>
+      <p class="frag">3. Real: $12\cdot\dfrac{10}{25}=$ <b class="dep">4.80 V</b> (−4 %)</p>
+      <p class="frag">4. $I=12/25\text{ k}=0.48$ mA: consume poco.</p>
+    </div>
+    <div class="col card ind frag" style="flex:.8;justify-content:center">
+      <h3>Compromiso</h3>
+      <p style="font-size:26px">Resistores grandes gastan menos batería, pero el divisor se vuelve más sensible a la carga.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Efecto de carga -->
+<section class="slide">
+  <div class="kicker">1.4.1 Divisor con carga</div>
+  <h2>La carga queda en paralelo con $R_2$</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="big">$$v_o=v_s\,\frac{R_2\parallel R_L}{R_1+R_2\parallel R_L}$$</p>
+      <p class="frag soft" style="text-align:center">$R_2\parallel R_L&lt;R_2$ siempre → $v_o$ baja</p>
+    </div>
+    <div class="col">
+      <p>Ejemplo: 5 V, $R_1=R_2=10$ kΩ.</p>
+      <p class="frag">Sin carga: <b class="dep">2.50 V</b></p>
+      <p class="frag">$R_L=100$ kΩ: <b class="dep">2.38 V</b> (−5 %)</p>
+      <p class="frag">$R_L=10$ kΩ: <b class="acc">1.67 V</b> (−33 %)</p>
+      <p class="frag soft" style="font-size:26px">Regla práctica: $R_L\ge10\,(R_1\parallel R_2)$ o usa un seguidor (op-amp).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Demo divisor con carga -->
+<section class="slide" id="s-ld">
+  <h2>Muévelo: el divisor del monitor con el ADC conectado</h2>
+  <div class="row">
+    <div class="col" style="flex:1"><svg id="sv-ld" viewBox="0 0 560 480" width="560" height="480"></svg></div>
+    <div class="col" style="flex:1.1"><canvas id="cv-ld" width="620" height="380"></canvas>
+      <div class="ctrl">$R_L$ <input id="ld-r" type="range" min="0" max="100" value="50"><b id="ld-rv"></b></div>
+      <p style="font-size:26px">$v_o$ = <b id="ld-v" class="dep"></b> · error <b id="ld-e" class="acc"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · 1.4.2 paralelo, divisor de corriente y reducción -->
+<!-- 15 Paralelo -->
+<section class="slide">
+  <div class="kicker">1.4.2 Resistores en paralelo</div>
+  <h2>En paralelo: mismo voltaje, la corriente se reparte</h2>
+  <div class="row">
+    <div class="col card ind">
+      <p class="big">$$\frac{1}{R_{eq}}=\frac{1}{R_1}+\cdots+\frac{1}{R_N}$$</p>
+      <p class="frag">Dos: $R_1\parallel R_2=\dfrac{R_1R_2}{R_1+R_2}$</p>
+    </div>
+    <div class="col card dep">
+      <p class="big">$$i_1=i\,\frac{R_2}{R_1+R_2}$$</p>
+      <p class="frag soft" style="font-size:26px">Ojo: en el numerador va la <b>otra</b> resistencia.</p>
+      <p class="frag" style="font-size:26px">10 mA en 1 kΩ ∥ 4.7 kΩ: $i_1=$ <b class="dep">8.25 mA</b>, $i_2=$ <b class="dep">1.75 mA</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Ejemplo reducción -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.4</div>
+  <h2>Reduce, resuelve y regresa</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 380" width="640" height="380">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M80 120 V50 H200 M300 50 H400 V110 M400 250 V330 H80 V250"/><path d="M400 50 H540 V110 M540 250 V330 H400"/></g>
+      <circle cx="80" cy="185" r="60" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="80" y="195" fill="#FFD166" font-size="26" text-anchor="middle">10 V</text>
+      <rect x="200" y="25" width="100" height="50" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="250" y="105" fill="#e9ebf2" font-size="22" text-anchor="middle">2 kΩ</text>
+      <rect x="375" y="110" width="50" height="140" rx="8" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="360" y="185" fill="#4CC9F0" font-size="22" text-anchor="end">3 kΩ</text>
+      <rect x="515" y="110" width="50" height="140" rx="8" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="580" y="185" fill="#4CC9F0" font-size="22">6 kΩ</text>
+      <rect x="190" y="305" width="100" height="50" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="240" y="290" fill="#e9ebf2" font-size="22" text-anchor="middle">1 kΩ</text>
+    </svg></div>
+    <div class="col">
+      <p class="frag">1. $3\parallel6=$ <b>2 kΩ</b>; $R_{eq}=2+2+1=$ <b>5 kΩ</b></p>
+      <p class="frag">2. $I=10/5\text{ k}=$ <b class="ind">2 mA</b></p>
+      <p class="frag">3. $v_{\parallel}=2\text{ mA}\times2\text{ k}=$ <b class="dep">4 V</b></p>
+      <p class="frag">4. $i_{3k}=$ <b class="dep">1.33 mA</b>, $i_{6k}=$ <b class="dep">0.67 mA</b></p>
+      <p class="frag soft" style="font-size:24px">KVL: $4+4+2=10$ V ✓ · KCL: $1.33+0.67=2$ mA ✓</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Tu turno 1 -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>470 Ω a 12 V: ¿$i$ y $p$? ¿Sirve de ¼ W? <span class="reveal" data-a="25.5 mA; 0.306 W: no">ver</span></li>
+    <li>A un nodo entran 8 mA; salen 3 mA y $i_x$. ¿$i_x$? <span class="reveal" data-a="5 mA">ver</span></li>
+    <li>1 kΩ ∥ 2.2 kΩ ∥ 3.3 kΩ = <span class="reveal" data-a="569 Ω">ver</span></li>
+    <li>9 V sobre 1 kΩ y 2 kΩ en serie. ¿Voltaje en la de 2 kΩ? <span class="reveal" data-a="6 V">ver</span></li>
+  </ol>
+</section>
+
+<!-- 18 Cuadernillo 1.3-1.4 -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 1.3–1.4.2</div>
+  <h2>Post-it de reglas y reducción de redes</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Post-it collection: una regla por nota (Ohm, KCL, KVL, serie, paralelo)</li>
+      <li>Reducción serie–paralelo con corrientes de rama</li>
+      <li>Divisores de voltaje y corriente</li>
+      <li>Diseño de un divisor con carga</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué el multímetro debe tener una resistencia de entrada muy grande?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · 1.4.3 Delta–Estrella -->
+<!-- 19 Por qué Δ–Y -->
+<section class="slide">
+  <div class="kicker">1.4.3 Transformación Delta–Estrella</div>
+  <h2>Hay redes que no son ni serie ni paralelo</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 560 420" width="560" height="420">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M280 20 V60 M280 360 V400"/><path d="M280 60 L130 210 L280 360 L430 210 Z"/><path d="M130 210 H430"/></g>
+      <g font-size="22" fill="#e9ebf2"><text x="160" y="120">R₁</text><text x="380" y="120">R₂</text><text x="160" y="310">R₄</text><text x="380" y="310">R₅</text><text x="265" y="200">R₃</text></g>
+      <g font-size="24"><text x="295" y="50" fill="#FFD166">A</text><text x="95" y="218" fill="#4CC9F0">C</text><text x="445" y="218" fill="#4CC9F0">D</text><text x="295" y="395" fill="#FFD166">B</text></g>
+      <path class="frag" d="M280 60 L130 210 H430 Z" fill="#B392F033" stroke="#B392F0" stroke-width="4"/>
+    </svg></div>
+    <div class="col">
+      <ul>
+        <li>El <b>puente</b> (Wheatstone) aparece en sensores: termistor, galga, presión.</li>
+        <li class="frag">$R_3$ une dos nodos intermedios: no hay serie ni paralelo.</li>
+        <li class="frag">Truco: el triángulo <span class="vio">A–C–D</span> se cambia por una estrella equivalente.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Fórmulas -->
+<section class="slide">
+  <div class="kicker">1.4.3 Fórmulas</div>
+  <h2>Cada rama de la estrella: producto de vecinas entre la suma</h2>
+  <div class="row">
+    <div class="col card vio" style="border-color:var(--vio)"><h3>Δ → Y</h3>
+      <p class="big">$$R_a=\frac{R_{ab}R_{ac}}{R_{ab}+R_{bc}+R_{ac}}$$</p>
+      <p class="soft" style="font-size:24px">$R_a$ toca el nodo $a$: usa los dos lados del triángulo que llegan a $a$.</p></div>
+    <div class="col card ind"><h3>Y → Δ</h3>
+      <p class="big">$$R_{ab}=\frac{R_aR_b+R_bR_c+R_cR_a}{R_c}$$</p>
+      <p class="soft" style="font-size:24px">Divide entre la rama <b>opuesta</b>.</p></div>
+  </div>
+  <p class="frag">Si las tres son iguales: $R_Y=R_\Delta/3$.</p>
+</section>
+
+<!-- 21 Demo Δ-Y -->
+<section class="slide" id="s-dy">
+  <h2>Muévelo: del triángulo a la estrella</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><svg id="sv-dy" viewBox="0 0 860 480" width="860" height="480"></svg></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$R_{ab}$ <input id="dy-1" type="range" min="1" max="60" value="10"><b id="dy-1v"></b></div>
+      <div class="ctrl">$R_{bc}$ <input id="dy-2" type="range" min="1" max="60" value="30"><b id="dy-2v"></b></div>
+      <div class="ctrl">$R_{ac}$ <input id="dy-3" type="range" min="1" max="60" value="20"><b id="dy-3v"></b></div>
+      <p class="soft" style="font-size:22px">Pon las tres iguales: ¿qué pasa con la estrella?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Ejemplo puente -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.4.3</div>
+  <h2>Resistencia de un puente con Δ → Y</h2>
+  <p style="font-size:27px">Puente: $R_{AC}=10$, $R_{AD}=20$, $R_{CD}=30$, $R_{CB}=40$, $R_{DB}=50$ Ω. Halla $R_{AB}$.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Suma del triángulo A–C–D: $10+20+30=60$ Ω</p>
+      <p class="frag">2. $R_A=\frac{10\cdot20}{60}=3.33$, $R_C=\frac{10\cdot30}{60}=5$, $R_D=\frac{20\cdot30}{60}=10$ Ω</p>
+      <p class="frag">3. Ramas: $5+40=45$ y $10+50=60$ Ω en paralelo: $25.7$ Ω</p>
+      <p class="frag">4. $R_{AB}=3.33+25.7=$ <b class="dep">29.0 Ω</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.6;justify-content:center">
+      <h3>Comprobado</h3>
+      <p style="font-size:26px">Por análisis nodal (S4) sale lo mismo: 29.05 Ω.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · cierre -->
+<!-- 23 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Δ de tres resistores de 6 kΩ → Y: <span class="reveal" data-a="2 kΩ cada una">ver</span></li>
+    <li>Y de tres resistores de 1 kΩ → Δ: <span class="reveal" data-a="3 kΩ cada una">ver</span></li>
+    <li>12 V, $R_1=R_2=10$ kΩ y carga de 10 kΩ. ¿$v_o$? <span class="reveal" data-a="4 V (sin carga 6 V)">ver</span></li>
+    <li>6 mA entran a 2 kΩ ∥ 4 kΩ. ¿Corriente en la de 2 kΩ? <span class="reveal" data-a="4 mA">ver</span></li>
+  </ol>
+</section>
+
+<!-- 24 Cuadernillo Δ-Y -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 1.4.3</div>
+  <h2>Puentes y conversiones</h2>
+  <ul>
+    <li>Conversiones Δ → Y y Y → Δ con valores distintos.</li>
+    <li>Resistencia de entrada de un puente desbalanceado.</li>
+    <li>Condición de equilibrio del puente: $R_{AC}R_{DB}=R_{AD}R_{CB}$.</li>
+    <li>Divisor para el ADC del monitor con y sin carga.</li>
+  </ul>
+</section>
+
+<!-- 25 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Ohm: $v=iR$, solo para elementos lineales.</li>
+    <li class="frag">KCL: lo que entra a un nodo sale; KVL: la suma en un lazo es cero.</li>
+    <li class="frag">Serie reparte voltaje; paralelo reparte corriente.</li>
+    <li class="frag">Una carga en el divisor <span class="acc">baja</span> el voltaje: diseña con $R_L\gg R_2$.</li>
+    <li class="frag">Δ–Y resuelve puentes.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> capacitores e inductores. Trae capacitores de 10, 22, 47 y 100 µF, un relevador de 12 V y un 1N4148.</p></div>
+</section>
+
+<!-- taller: 120 min (bloque para usarse en el taller) -->
+<!-- L1 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N2</div>
+  <h2>N2 · Ohm, Kirchhoff, divisores con carga y Δ–Y</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Comprobar <b>dónde vale la ley de Ohm</b>, verificar KVL y KCL en una red mixta, diseñar un divisor para un ADC midiendo su <b>efecto de carga</b> y medir un puente comparándolo con Δ–Y.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:35</td><td>A · Curva V–I: 220 Ω contra LED</td></tr>
+        <tr><td>0:35–1:00</td><td>B · Red mixta a 12 V: KVL y KCL</td></tr>
+        <tr><td>1:00–1:20</td><td>C · Divisor 9 V → 3.3 V con carga</td></tr>
+        <tr><td>1:20–1:40</td><td>D · Puente desbalanceado</td></tr>
+        <tr><td>1:40–2:00</td><td>Comparación y firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Parte A montaje -->
+<section class="slide">
+  <div class="kicker">Parte A · 0:10–0:35 · cómo trazar una curva V–I</div>
+  <h2>Varía la fuente y mide el elemento, no la fuente</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><svg viewBox="0 0 640 440" width="640" height="440">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M100 140 V60 H240 M340 60 H440 V140 M440 260 V380 H100 V260"/></g>
+      <circle cx="100" cy="200" r="60" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="100" y="192" fill="#FFD166" font-size="22" text-anchor="middle">0–5 V</text><text x="100" y="222" fill="#FFD166" font-size="20" text-anchor="middle">variable</text>
+      <rect x="240" y="35" width="100" height="50" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="290" y="115" fill="#e9ebf2" font-size="22" text-anchor="middle">220 Ω (protege)</text>
+      <path d="M405 150 H475 L440 210 Z" fill="#EF476F33" stroke="#EF476F" stroke-width="4"/><path d="M405 215 H475" stroke="#EF476F" stroke-width="5"/><path d="M440 215 V260" stroke="#9aa0b4" stroke-width="4"/>
+      <text x="380" y="190" fill="#EF476F" font-size="22" text-anchor="end">LED</text>
+      <circle cx="560" cy="200" r="38" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/><text x="560" y="210" fill="#4CC9F0" font-size="26" text-anchor="middle">V</text>
+      <path d="M440 140 H560 V162 M560 238 V260 H440" stroke="#4CC9F0" stroke-width="3" fill="none"/>
+      <text x="170" y="420" fill="#9aa0b4" font-size="22">I = V(220 Ω) / 220: sin abrir el circuito</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>Resistor: 220 Ω solo, de 0 a 5 V en pasos de 0.5 V.</li>
+        <li class="frag">LED: en serie con 220 Ω; registra $V_{LED}$ y $I$.</li>
+        <li class="frag">Cerca del codo (1.6–2 V) toma pasos de 0.1 V.</li>
+        <li class="frag">Grafica $I$ contra $V$ en Colab: recta contra curva.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Parte A esperado -->
+<section class="slide">
+  <div class="kicker">Parte A · resultados esperados</div>
+  <h2>El LED casi no conduce hasta ≈ 1.8 V</h2>
+  <table style="font-size:25px">
+    <tr><th>$V_{fuente}$</th><th>1.0</th><th>1.5</th><th>2.0</th><th>2.5</th><th>3.0</th><th>4.0</th><th>5.0</th></tr>
+    <tr><td>$I$ en 220 Ω solo (mA)</td><td>4.55</td><td>6.82</td><td>9.09</td><td>11.4</td><td>13.6</td><td>18.2</td><td>22.7</td></tr>
+    <tr><td>$I$ con LED (mA)</td><td>≈ 0</td><td>≈ 0</td><td>0.68</td><td>2.65</td><td>4.78</td><td>9.18</td><td>13.6</td></tr>
+    <tr><td>$V_{LED}$ (V)</td><td>1.00</td><td>1.50</td><td>1.85</td><td>1.92</td><td>1.95</td><td>1.98</td><td>2.00</td></tr>
+  </table>
+  <ul style="font-size:25px">
+    <li class="frag">Con 220 Ω solo a 5 V: $P=114$ mW, aún bajo ¼ W.</li>
+    <li class="frag">LED con modelo típico; tu LED puede variar ±0.2 V. $v/i$ del LED <b>no es constante</b>.</li>
+  </ul>
+</section>
+
+<!-- L4 Parte B -->
+<section class="slide">
+  <div class="kicker">Parte B · 0:35–1:00</div>
+  <h2>Red mixta a 12 V: dos lazos y un nodo</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 660 430" width="660" height="430">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M80 140 V50 H180 M280 50 H380 V120 M380 280 V370 H330 M230 370 H80 V260"/><path d="M380 50 H540 V120 M540 280 V370 H380"/></g>
+      <circle cx="80" cy="200" r="60" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="80" y="210" fill="#FFD166" font-size="26" text-anchor="middle">12 V</text>
+      <rect x="180" y="25" width="100" height="50" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="230" y="105" fill="#e9ebf2" font-size="22" text-anchor="middle">1 kΩ</text>
+      <rect x="355" y="120" width="50" height="160" rx="8" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="340" y="205" fill="#4CC9F0" font-size="22" text-anchor="end">2.2 kΩ</text>
+      <rect x="515" y="120" width="50" height="160" rx="8" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="580" y="205" fill="#4CC9F0" font-size="22">3.3 kΩ</text>
+      <rect x="230" y="345" width="100" height="50" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="280" y="420" fill="#e9ebf2" font-size="22" text-anchor="middle">470 Ω</text>
+      <circle cx="380" cy="50" r="10" fill="#FFD166"/><text x="392" y="35" fill="#FFD166" font-size="22">N</text>
+    </svg></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Magnitud</th><th>Esperado</th><th>Medido</th></tr>
+        <tr><td>$I$ total</td><td>4.30 mA</td><td></td></tr>
+        <tr><td>$V_{1k}$</td><td>4.30 V</td><td></td></tr>
+        <tr><td>$V_{2.2k}=V_{3.3k}$</td><td>5.68 V</td><td></td></tr>
+        <tr><td>$V_{470}$</td><td>2.02 V</td><td></td></tr>
+        <tr><td>$I_{2.2k}$ / $I_{3.3k}$</td><td>2.58 / 1.72 mA</td><td></td></tr>
+      </table>
+      <p style="font-size:23px" class="soft">KVL: $12-4.30-5.68-2.02=0$ · KCL en N: $4.30=2.58+1.72$</p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Parte C -->
+<section class="slide">
+  <div class="kicker">Parte C · 1:00–1:20</div>
+  <h2>Divisor 9 V → 3.3 V para un ADC, con y sin carga</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:25px;padding-left:30px;display:flex;flex-direction:column;gap:12px">
+        <li>$R_1=5.6$ kΩ, $R_2=3.3$ kΩ con la batería de 9 V.</li>
+        <li>Mide $v_o$ sin carga.</li>
+        <li>Conecta $R_L=10$ kΩ (la entrada del ADC) y mide.</li>
+        <li>Repite con $R_L=100$ kΩ.</li>
+        <li>Calcula el error % respecto a sin carga.</li>
+      </ol>
+    </div>
+    <div class="col card dep">
+      <table style="font-size:24px">
+        <tr><th>Caso</th><th>$v_o$ esperado</th><th>Error</th></tr>
+        <tr><td>Sin carga</td><td>3.34 V</td><td>—</td></tr>
+        <tr><td>$R_L$ = 100 kΩ</td><td>3.27 V</td><td>−2.0 %</td></tr>
+        <tr><td>$R_L$ = 10 kΩ</td><td>2.76 V</td><td class="acc">−17.2 %</td></tr>
+      </table>
+      <p class="soft" style="font-size:22px">Consumo del divisor: $9/8.9\text{ k}=1.01$ mA. Conclusión: hace falta un seguidor (EAYD).</p>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Parte D -->
+<section class="slide">
+  <div class="kicker">Parte D · 1:20–1:40</div>
+  <h2>Puente desbalanceado: mide $R_{AB}$ y compara con Δ–Y</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 560 420" width="560" height="420">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M280 20 V60 M280 360 V400"/><path d="M280 60 L130 210 L280 360 L430 210 Z"/><path d="M130 210 H430"/></g>
+      <g font-size="22" fill="#e9ebf2"><text x="120" y="120">1 kΩ</text><text x="380" y="120">2.2 kΩ</text><text x="100" y="310">2.2 kΩ</text><text x="380" y="310">1 kΩ</text><text x="240" y="200">3.3 kΩ</text></g>
+      <g font-size="24"><text x="295" y="50" fill="#FFD166">A</text><text x="95" y="218" fill="#4CC9F0">C</text><text x="445" y="218" fill="#4CC9F0">D</text><text x="295" y="395" fill="#FFD166">B</text></g>
+    </svg></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Magnitud</th><th>Esperado</th><th>Medido</th></tr>
+        <tr><td>$R_{AB}$ (óhmetro, sin fuente)</td><td>1.53 kΩ</td><td></td></tr>
+        <tr><td>$I$ con 5 V entre A y B</td><td>3.28 mA</td><td></td></tr>
+        <tr><td>$V_C$ / $V_D$</td><td>3.16 / 1.84 V</td><td></td></tr>
+        <tr><td>$V_{CD}$</td><td>1.32 V</td><td></td></tr>
+      </table>
+      <p class="soft" style="font-size:22px">Δ A–C–D → Y: $R_A=338$ Ω, $R_C=508$ Ω, $R_D=1117$ Ω.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación · previo y comparación</div>
+  <h2>Tinkercad y el laboratorio virtual</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Tinkercad Circuits</h3><ul style="font-size:25px">
+      <li>Red mixta de la parte B con multímetros</li><li>Divisor con y sin $R_L$</li><li>Captura de cada medición</li></ul></div>
+    <div class="col card ok"><h3>Laboratorio virtual</h3><ul style="font-size:25px">
+      <li><b>juliordz.com/lab/ayddce/002.html</b></li><li>Barrido V–I del LED</li><li>Puente: cambia un resistor y busca el equilibrio</li></ul></div>
+  </div>
+  <p class="frag soft">El previo incluye todos los cálculos de las tablas y la simulación.</p>
+</section>
+
+<!-- L8 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, seguridad, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores y seguridad</h3><ul style="font-size:23px">
+      <li>Medir R con el circuito energizado</li><li>Olvidar la tolerancia (±5 %) al comparar</li><li>LED sin resistor de protección</li><li>Confundir nodos A y B del puente</li></ul></div>
+    <div class="col card ind"><h3>Reto</h3><ul style="font-size:23px">
+      <li>Intercambia dos resistores del puente para <b>equilibrarlo</b> ($V_{CD}=0$)</li>
+      <li><span class="reveal" data-a="CB y DB → 1 kΩ y 2.2 kΩ: VC = VD = 2.5 V, RAB = 1.375 kΩ">ver solución</span></li></ul></div>
+    <div class="col card dep"><h3>Entregable</h3><ul style="font-size:23px">
+      <li>Curvas V–I (Colab)</li><li>Tablas B, C y D con error %</li><li>Conclusión sobre el efecto de carga</li><li>Enlaces de simulación</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fx=(x,n=2)=>x.toFixed(n);
+const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2,10];
+const par=(a,b)=>a*b/(a+b);
+function fR(k){return k>=1000?fx(k/1000,k>=1e4?0:1)+' MΩ':k>=1?(+k.toPrecision(3))+' kΩ':Math.round(k*1000)+' Ω';}
+
+// --- Curva V-I
+(function(){
+  const cv=$('cv-vi'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=70;
+  const nVt=0.05,Is=0.0136/Math.exp(2.0/nVt);let led=false;
+  const iR=v=>v/220*1000, iL=v=>Is*(Math.exp(v/nVt)-1)*1000; // mA
+  const X=v=>m+v/5*(W-m-30),Y=i=>H-m-i/25*(H-m-30);
+  function draw(){
+    const v=$('vi-v').value/100;$('vi-vv').textContent=fx(v)+' V';
+    g.fillStyle='#1c1f2b';g.fillRect(0,0,W,H);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let k=0;k<=5;k++){g.beginPath();g.moveTo(X(k),Y(0));g.lineTo(X(k),Y(25));g.stroke();}
+    for(let k=0;k<=25;k+=5){g.beginPath();g.moveTo(X(0),Y(k));g.lineTo(X(5),Y(k));g.stroke();}
+    g.fillStyle=C.soft;g.font='20px Inter,sans-serif';for(let k=0;k<=5;k++)g.fillText(k,X(k)-5,Y(0)+26);for(let k=0;k<=25;k+=5)g.fillText(k,X(0)-36,Y(k)+7);
+    g.fillText('v (V)',X(5)-60,Y(0)+52);g.fillText('i (mA)',X(0)-60,Y(25)-8);
+    [[iR,C.dep,!led],[iL,C.acc,led]].forEach(([f,c,on])=>{g.strokeStyle=c;g.globalAlpha=on?1:.3;g.lineWidth=on?5:3;g.beginPath();let s=0;
+      for(let p=0;p<=500;p++){const x=p/100,y=Math.min(25,f(x));if(f(x)>25&&s)break;s?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));s=1;}g.stroke();});
+    g.globalAlpha=1;
+    const i=Math.min(25,(led?iL:iR)(v));g.fillStyle=C.txt;g.beginPath();g.arc(X(v),Y(i),10,0,7);g.fill();
+    $('vi-i').textContent=(led&&iL(v)>25)?'> 25 mA (se quema)':fx(i)+' mA';
+    $('vi-ri').textContent=i>0.001?fR(v/i):'∞';
+    $('vi-msg').textContent=led?'v/i cambia con v: el LED no obedece a Ohm.':'v/i siempre da 220 Ω: recta por el origen.';
+    g.fillStyle=C.dep;g.fillText('resistor',X(4.2),Y(iR(4.2))-14);g.fillStyle=C.acc;g.fillText('LED',X(2.08),Y(20));
+  }
+  $('vi-r').onclick=()=>{led=false;$('vi-r').classList.add('sel');$('vi-l').classList.remove('sel');draw();};
+  $('vi-l').onclick=()=>{led=true;$('vi-l').classList.add('sel');$('vi-r').classList.remove('sel');draw();};
+  $('vi-v').addEventListener('input',draw);draw();
+})();
+
+// --- KCL / divisor de corriente
+(function(){
+  const sv=$('sv-kcl');
+  function upd(){
+    const I=+$('k-i').value,R1=E12[$('k-r1').value],R2=E12[$('k-r2').value];
+    const I1=I*R2/(R1+R2),I2=I*R1/(R1+R2);
+    $('k-iv').textContent=I+' mA';$('k-r1v').textContent=R1+' kΩ';$('k-r2v').textContent=R2+' kΩ';
+    $('k-sum').textContent=fx(I1)+' + '+fx(I2)+' = '+I+' mA';
+    const w=k=>3+k*1.4;
+    sv.innerHTML=`<path d="M40 100 H300" stroke="#FFD166" stroke-width="${w(I)}" fill="none"/>
+      <path d="M300 100 H450 V170 M450 330 V420 H300" stroke="#4CC9F0" stroke-width="${w(I1)}" fill="none"/>
+      <path d="M300 100 H650 V170 M650 330 V420 H300" stroke="#06D6A0" stroke-width="${w(I2)}" fill="none"/>
+      <path d="M300 420 H40" stroke="#FFD166" stroke-width="${w(I)}" fill="none"/>
+      <circle cx="300" cy="100" r="14" fill="#e9ebf2"/><text x="285" y="70" fill="#e9ebf2" font-size="24">nodo</text>
+      <rect x="420" y="170" width="60" height="160" rx="10" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/><text x="400" y="258" fill="#4CC9F0" font-size="24" text-anchor="end">${R1} kΩ</text>
+      <rect x="620" y="170" width="60" height="160" rx="10" fill="#1c1f2b" stroke="#06D6A0" stroke-width="4"/><text x="700" y="258" fill="#06D6A0" font-size="24">${R2} kΩ</text>
+      <text x="60" y="80" fill="#FFD166" font-size="26">I = ${I} mA →</text>
+      <text x="470" y="390" fill="#4CC9F0" font-size="24" text-anchor="end">I₁ = ${fx(I1)} mA</text>
+      <text x="670" y="470" fill="#06D6A0" font-size="24" text-anchor="end">I₂ = ${fx(I2)} mA</text>
+      <text x="40" y="470" fill="#9aa0b4" font-size="22">v = ${fx(I*par(R1,R2))} V</text>`;
+  }
+  ['k-i','k-r1','k-r2'].forEach(i=>$(i).addEventListener('input',upd));upd();
+})();
+
+// --- Divisor con carga
+(function(){
+  const sv=$('sv-ld'),cv=$('cv-ld'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=60;
+  const R1=5.6,R2=3.3,Vs=9,v0=Vs*R2/(R1+R2);
+  const RL=s=>10**(-0.5+s/100*3.5); // 0.316 k a 1000 k
+  const vo=r=>Vs*par(R2,r)/(R1+par(R2,r));
+  const X=r=>m+(Math.log10(r)+0.5)/3.5*(W-m-20),Y=v=>H-m-v/4*(H-m-20);
+  function upd(){
+    const r=RL(+$('ld-r').value),v=vo(r),e=(v-v0)/v0*100;
+    $('ld-rv').textContent=fR(r);$('ld-v').textContent=fx(v)+' V';$('ld-e').textContent=fx(e,1)+' %';
+    sv.innerHTML=`<g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M90 160 V40 H300 V70 M300 190 V250 M300 370 V440 H90 V280 M300 250 H460 V300 M460 410 V440 H300"/></g>
+     <circle cx="90" cy="220" r="58" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="90" y="230" fill="#FFD166" font-size="26" text-anchor="middle">9 V</text>
+     <rect x="275" y="70" width="50" height="120" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="260" y="138" fill="#e9ebf2" font-size="22" text-anchor="end">5.6 k</text>
+     <rect x="275" y="250" width="50" height="120" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="260" y="318" fill="#e9ebf2" font-size="22" text-anchor="end">3.3 k</text>
+     <rect x="435" y="300" width="50" height="110" rx="8" fill="#1c1f2b" stroke="#EF476F" stroke-width="4"/><text x="460" y="290" fill="#EF476F" font-size="22" text-anchor="middle">RL (ADC)</text>
+     <circle cx="300" cy="250" r="9" fill="#FFD166"/><text x="330" y="235" fill="#FFD166" font-size="26">${fx(v)} V</text>`;
+    g.fillStyle='#1c1f2b';g.fillRect(0,0,W,H);
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(0.316),Y(4));g.lineTo(X(0.316),Y(0));g.lineTo(X(1000),Y(0));g.stroke();
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';[1,10,100,1000].forEach(k=>g.fillText(k>=1000?'1 M':k+' k',X(k)-14,Y(0)+24));
+    [1,2,3].forEach(k=>g.fillText(k+' V',X(0.316)-50,Y(k)+6));g.fillText('RL (escala log)',W-160,Y(0)+46);
+    g.strokeStyle=C.ok;g.setLineDash([8,6]);g.beginPath();g.moveTo(X(0.316),Y(v0));g.lineTo(X(1000),Y(v0));g.stroke();g.setLineDash([]);
+    g.fillStyle=C.ok;g.fillText('sin carga 3.34 V',X(1.2),Y(v0)-10);
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();for(let s=0;s<=100;s++){const rr=RL(s);s?g.lineTo(X(rr),Y(vo(rr))):g.moveTo(X(rr),Y(vo(rr)));}g.stroke();
+    g.fillStyle=C.txt;g.beginPath();g.arc(X(r),Y(v),9,0,7);g.fill();
+  }
+  $('ld-r').addEventListener('input',upd);upd();
+})();
+
+// --- Delta-Y
+(function(){
+  const sv=$('sv-dy');
+  function upd(){
+    const ab=+$('dy-1').value,bc=+$('dy-2').value,ac=+$('dy-3').value,S=ab+bc+ac;
+    const Ra=ab*ac/S,Rb=ab*bc/S,Rc=bc*ac/S;
+    $('dy-1v').textContent=ab+' Ω';$('dy-2v').textContent=bc+' Ω';$('dy-3v').textContent=ac+' Ω';
+    const t=(x,y,s,c,a='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="24" text-anchor="${a}">${s}</text>`;
+    sv.innerHTML=`<text x="200" y="40" fill="#B392F0" font-size="28" text-anchor="middle">Delta (Δ)</text><text x="640" y="40" fill="#4CC9F0" font-size="28" text-anchor="middle">Estrella (Y)</text>
+     <path d="M200 90 L60 400 L340 400 Z" fill="none" stroke="#B392F0" stroke-width="4"/>
+     ${t(105,240,ab+' Ω','#B392F0','end')}${t(295,240,ac+' Ω','#B392F0','start')}${t(200,440,bc+' Ω','#B392F0')}
+     <path d="M640 90 V270 M640 270 L500 400 M640 270 L780 400" fill="none" stroke="#4CC9F0" stroke-width="4"/>
+     ${t(655,180,'Ra = '+fx(Ra,1)+' Ω','#4CC9F0','start')}${t(560,320,'Rb = '+fx(Rb,1),'#4CC9F0','end')}${t(720,320,'Rc = '+fx(Rc,1),'#4CC9F0','start')}
+     ${[[200,90,'a'],[60,400,'b'],[340,400,'c'],[640,90,'a'],[500,400,'b'],[780,400,'c']].map(([x,y,l])=>`<circle cx="${x}" cy="${y}" r="10" fill="#FFD166"/>`+t(x,y<200?y-18:y+40,l,'#FFD166')).join('')}
+     <path d="M400 250 H470" stroke="#9aa0b4" stroke-width="4"/><text x="435" y="235" fill="#9aa0b4" font-size="28" text-anchor="middle">⇒</text>`;
+  }
+  ['dy-1','dy-2','dy-3'].forEach(i=>$(i).addEventListener('input',upd));upd();
+})();
+</script>
+</body>
+</html>

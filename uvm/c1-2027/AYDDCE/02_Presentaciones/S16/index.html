@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 16 · Series de Fourier y función de transferencia</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:21px;padding:8px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+pre.code{margin:0;font:20px/1.4 "JetBrains Mono",Consolas,monospace;background:#11131b;border:2px solid #2a2e3d;border-radius:14px;padding:16px 20px;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}
+.ro{font-size:24px}
+</style>
+
+</head>
+<body data-chip="Análisis y diseño de circuitos electrónicos · Semana 16">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura y gancho -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 16 · Unidad 4</div>
+  <h1>De la serie de Fourier<br>al diagrama de <span class="ind">Bode</span></h1>
+  <div class="line"></div>
+  <h3>4.4 Series de Fourier · 4.5 TF de señales periódicas · 4.6 Función de transferencia de sistemas LIT</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Serie de Fourier y simetrías</li><li>Síntesis con N armónicos y Gibbs</li><li>TF de una señal periódica</li><li>Función de transferencia $H(\omega)$</li><li>Diagrama de Bode</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li>Quiz de 10 min</li><li><b>N14</b> Función de transferencia y Bode</li><li>RC de 1.5 kΩ y 100 nF</li><li>Cuadrada filtrada armónico por armónico</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Jigsaw: series de Fourier en circuitos</li><li>Función de transferencia de un circuito</li><li>ABI: integración final del protocolo</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">El monitor de ECG · el ritmo es periódico</div>
+  <h2>A 72 latidos por minuto, el ECG es casi una señal periódica</h2>
+  <div class="row">
+    <div class="col">
+      <ul>
+        <li>Periodo 0.833 s → fundamental $f_0=$ <b class="dep">1.2 Hz</b>.</li>
+        <li class="frag">Su espectro son <b>líneas</b> cada 1.2 Hz: los armónicos.</li>
+        <li class="frag">Un filtro de 40 Hz deja pasar hasta el armónico <b>33</b>.</li>
+        <li class="frag">¿Cómo sale <b>cada</b> armónico del filtro? Hoy: $H(\omega)$.</li>
+      </ul>
+    </div>
+    <div class="col card ind frag" style="flex:.7;justify-content:center">
+      <h3>La idea de hoy</h3>
+      <p style="font-size:27px">Salida = cada armónico × $|H(nf_0)|$, corrido $\angle H(nf_0)$.</p>
+      <p class="soft" style="font-size:24px">Une la unidad 3 (fasores) con la unidad 4 (espectros).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · 4.4 series de Fourier -->
+<!-- 4 Serie trigonométrica -->
+<section class="slide">
+  <div class="kicker">4.4 Series de Fourier para señales periódicas</div>
+  <h2>Toda señal periódica es CD más senoidales en $nf_0$</h2>
+  <p>$$x(t)=a_0+\sum_{n=1}^{\infty}\left[a_n\cos n\omega_0t+b_n\sin n\omega_0t\right],\quad \omega_0=\frac{2\pi}{T}$$</p>
+  <div class="row">
+    <div class="col card dep frag"><p style="font-size:26px">$a_0=\dfrac1T\displaystyle\int_T x\,dt$ (valor medio)</p></div>
+    <div class="col card ind frag"><p style="font-size:26px">$a_n=\dfrac2T\displaystyle\int_T x\cos n\omega_0t\,dt$</p></div>
+    <div class="col card ok frag"><p style="font-size:26px">$b_n=\dfrac2T\displaystyle\int_T x\sin n\omega_0t\,dt$</p></div>
+  </div>
+</section>
+
+<!-- 5 Forma exponencial y polar -->
+<section class="slide">
+  <div class="kicker">4.4 Forma exponencial y forma polar</div>
+  <h2>Cada armónico es un fasor: amplitud $A_n$ y fase $\phi_n$</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$x(t)=\sum_{n=-\infty}^{\infty}c_n e^{jn\omega_0t},\quad c_n=\frac1T\int_T x\,e^{-jn\omega_0t}dt$$</p>
+      <p class="frag">$$x(t)=a_0+\sum_{n\ge1}A_n\cos(n\omega_0t+\phi_n),\quad A_n=2|c_n|$$</p>
+    </div>
+    <div class="col card ind frag" style="flex:.75;justify-content:center">
+      <h3>Con la semana 14</h3>
+      <p style="font-size:25px">$c_n=\dfrac{1}{T}X_1(nf_0)$: muestras de la TF de <b>un</b> periodo.</p>
+      <p class="soft" style="font-size:23px">Por eso el tren de pulsos tiene envolvente sinc.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Ejemplo cuadrada -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.4</div>
+  <h2>Serie de la cuadrada de ±A</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Valor medio cero → $a_0=0$. Señal impar → $a_n=0$.</p>
+      <p class="frag">2. $b_n=\dfrac{2}{T}\cdot2\displaystyle\int_0^{T/2}A\sin n\omega_0t\,dt=\dfrac{2A}{n\pi}(1-\cos n\pi)$</p>
+      <p class="frag">3. $n$ par: 0. $n$ impar: $b_n=\dfrac{4A}{n\pi}$</p>
+      <p class="frag">4. $x(t)=\dfrac{4A}{\pi}\left[\sin\omega_0t+\tfrac13\sin3\omega_0t+\tfrac15\sin5\omega_0t+\dots\right]$</p>
+    </div>
+    <div class="col card dep frag" style="flex:.6;justify-content:center">
+      <h3>Con A = 1 V</h3>
+      <p style="font-size:26px">$b_1=$ <b class="dep">1.273 V</b></p>
+      <p style="font-size:26px">$b_3=$ <b class="dep">0.424 V</b></p>
+      <p style="font-size:26px">$b_5=$ <b class="dep">0.255 V</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Demo síntesis -->
+<section class="slide" id="s-syn">
+  <div class="kicker">Demo · síntesis con N armónicos</div>
+  <h2>Muévelo: suma armónicos y mira aparecer la forma</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2;gap:10px">
+      <canvas id="cv-sy" width="1000" height="330"></canvas>
+      <canvas id="cv-ss" width="1000" height="220"></canvas>
+    </div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="bar3" id="sy-b" style="flex-direction:column;align-items:stretch">
+        <button class="btn sel" data-s="sq">Cuadrada</button><button class="btn" data-s="tri">Triangular</button><button class="btn" data-s="saw">Diente de sierra</button></div>
+      <div class="ctrl">$N$ <input id="sy-n" type="range" min="1" max="60" value="3"><b id="sy-nv"></b></div>
+      <p class="ro">Máximo de la suma: <b id="sy-pk" class="dep"></b></p>
+      <p class="ro soft">Sobretiro de Gibbs en la cuadrada: ≈ 9 % del salto</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Simetrías -->
+<section class="slide">
+  <div class="kicker">4.4 Simetrías que ahorran integrales</div>
+  <h2>Mira la forma antes de integrar</h2>
+  <table style="font-size:25px">
+    <tr><th>Simetría</th><th>Consecuencia</th><th>Señal (amplitud A)</th><th>Coeficientes</th></tr>
+    <tr class="frag"><td>Impar + media onda</td><td>solo senos impares</td><td>Cuadrada</td><td>$\dfrac{4A}{\pi n}$, $n$ impar</td></tr>
+    <tr class="frag"><td>Par + media onda</td><td>solo cosenos impares</td><td>Triangular</td><td>$\dfrac{8A}{\pi^2n^2}$, $n$ impar</td></tr>
+    <tr class="frag"><td>Impar</td><td>solo senos, todos los $n$</td><td>Diente de sierra</td><td>$\dfrac{2A}{\pi n}$, signo alterno</td></tr>
+    <tr class="frag"><td>Valor medio ≠ 0</td><td>$a_0$ = nivel de CD</td><td>Pulsos 0–V</td><td>$a_0=V\,d$</td></tr>
+  </table>
+</section>
+
+<!-- 9 Ejemplo tren de pulsos -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.4</div>
+  <h2>Tren de pulsos de 0 a 4 V con ciclo de trabajo de 25 %</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Valor medio: $a_0=4\cdot0.25=$ <b class="dep">1 V</b></p>
+      <p class="frag">2. Amplitudes: $A_n=2Vd\,|\mathrm{sinc}(nd)|=2|\mathrm{sinc}(n/4)|$</p>
+      <p class="frag">3. $A_1=$ <b class="dep">1.80 V</b>, $A_2=$ <b class="dep">1.27 V</b>, $A_3=$ <b class="dep">0.60 V</b>, $A_4=$ <b class="acc">0</b></p>
+    </div>
+    <div class="col card ind frag" style="flex:.7;justify-content:center">
+      <h3>Regla</h3>
+      <p style="font-size:26px">Con ciclo $d=1/k$, falta el armónico $k$ y sus múltiplos.</p>
+      <p class="soft" style="font-size:23px">Es el reto de N12.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Gibbs -->
+<section class="slide">
+  <div class="kicker">4.4 Fenómeno de Gibbs y convergencia</div>
+  <h2>En un salto, la suma siempre se pasa 9 %</h2>
+  <ul>
+    <li>Cuadrada ±1 V: el máximo de la suma se queda en <b class="dep">1.179 V</b> con 5, 25 o 101 armónicos.</li>
+    <li class="frag">El sobretiro se hace más angosto, no más bajo: 0.179/2 ≈ <b>9 % del salto</b>.</li>
+    <li class="frag">La serie converge <b>en energía</b> (Parseval), no punto a punto en el salto.</li>
+    <li class="frag">En un sistema real se ve como <b>timbre</b> al cortar el espectro con un filtro muy abrupto.</li>
+  </ul>
+</section>
+
+<!-- 11 TF de periódicas -->
+<section class="slide">
+  <div class="kicker">4.5 Transformada de Fourier de señales periódicas</div>
+  <h2>Una señal periódica tiene espectro de impulsos</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$X(\omega)=2\pi\sum_{n}c_n\,\delta(\omega-n\omega_0)$$</p>
+      <ul style="font-size:26px"><li class="frag">Un impulso en cada armónico, de área $2\pi c_n$.</li>
+        <li class="frag">Así la TF cubre señales periódicas (energía infinita).</li>
+        <li class="frag">La FFT del osciloscopio muestra estas líneas.</li></ul>
+    </div>
+    <div class="col"><svg viewBox="0 0 640 380" width="640" height="380">
+      <rect x="0" y="0" width="640" height="380" rx="16" fill="#1c1f2b"/>
+      <path d="M40 310 H620" stroke="#9aa0b4" stroke-width="2"/>
+      <path id="comb-env" fill="none" stroke="#B392F0" stroke-width="2" stroke-dasharray="6 6"/>
+      <g id="comb"></g>
+      <text x="600" y="345" fill="#9aa0b4" font-size="20" text-anchor="end">ω</text>
+      <text x="60" y="40" fill="#B392F0" font-size="20">envolvente = TF de un periodo</text>
+    </svg></div>
+  </div>
+</section>
+
+<!-- tiempo: 45 min · 4.6 función de transferencia y Bode -->
+<!-- 12 LIT -->
+<section class="slide">
+  <div class="kicker">4.6 Funciones de transferencia de sistemas LIT</div>
+  <h2>Un sistema LIT solo escala y desfasa cada senoidal</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:27px">
+        <li><b>Lineal</b> + <b>invariante en el tiempo</b>: R, L, C y fuentes fijas.</li>
+        <li class="frag">$y=h*x$ → $Y(\omega)=H(\omega)X(\omega)$ (convolución, S15).</li>
+        <li class="frag">$H(\omega)$ = TF de la respuesta al impulso $h(t)$.</li>
+        <li class="frag">Entrada $\cos\omega t$ → salida $|H|\cos(\omega t+\angle H)$.</li>
+      </ul>
+    </div>
+    <div class="col card ind frag" style="flex:.7;justify-content:center">
+      <p class="big" style="text-align:center">$$H(\omega)=\frac{Y(\omega)}{X(\omega)}$$</p>
+      <p class="soft" style="font-size:23px">Es la razón de fasores de la unidad 3, ahora como función de $\omega$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 H desde el circuito -->
+<section class="slide">
+  <div class="kicker">4.6 $H(\omega)$ a partir del circuito</div>
+  <h2>Con impedancias, $H$ es un divisor de voltaje</h2>
+  <div class="row">
+    <div class="col card ind"><h3>RC pasa bajas (salida en C)</h3>
+      <p style="font-size:27px">$$H=\frac{1/j\omega C}{R+1/j\omega C}=\frac{1}{1+j\omega RC}$$</p></div>
+    <div class="col card ok"><h3>RC pasa altas (salida en R)</h3>
+      <p style="font-size:27px">$$H=\frac{R}{R+1/j\omega C}=\frac{j\omega RC}{1+j\omega RC}$$</p></div>
+  </div>
+  <p class="frag">Frecuencia de corte: $f_c=\dfrac{1}{2\pi RC}$, donde $|H|=1/\sqrt2$ (−3 dB) y la fase es ∓45°.</p>
+  <p class="frag soft">RL: salida en R → pasa bajas con $f_c=R/2\pi L$; salida en L → pasa altas.</p>
+</section>
+
+<!-- 14 Ejemplo H -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.6</div>
+  <h2>Pasa bajas de 1.5 kΩ y 100 nF</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $f_c=1/(2\pi\cdot1500\cdot100\text{ n})=$ <b class="dep">1061 Hz</b></p>
+      <p class="frag">2. En 1 kHz: $\omega RC=0.942$ → $|H|=1/\sqrt{1+0.942^2}=$ <b class="dep">0.728</b> (−2.76 dB), <b class="ind">−43.3°</b></p>
+      <p class="frag">3. En 10 kHz: $|H|=$ <b class="dep">0.106</b> (−19.5 dB), <b class="ind">−83.9°</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.6;justify-content:center">
+      <h3>Atajo de Bode</h3>
+      <p style="font-size:25px">Una década arriba de $f_c$: ≈ −20 dB y ≈ −90°.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Bode -->
+<section class="slide">
+  <div class="kicker">Diagrama de Bode</div>
+  <h2>Magnitud en dB y fase contra $\log f$: casi rectas</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Magnitud (pasa bajas)</h3><ul style="font-size:25px">
+      <li>$f\ll f_c$: 0 dB (recta horizontal)</li><li>$f\gg f_c$: −20 dB/década</li><li>Error máximo de las asíntotas: 3 dB en $f_c$</li></ul></div>
+    <div class="col card ind"><h3>Fase (pasa bajas)</h3><ul style="font-size:25px">
+      <li>0° hasta $0.1f_c$</li><li>−45° en $f_c$</li><li>−90° desde $10f_c$</li></ul></div>
+  </div>
+  <p class="frag">Pasa altas: el espejo, +20 dB/década abajo de $f_c$ y fase de +90° a 0°.</p>
+</section>
+
+<!-- 16 Demo Bode -->
+<section class="slide" id="s-bode">
+  <div class="kicker">Demo · Bode interactivo de un RC</div>
+  <h2>Muévelo: cambia R y C y mide en el cursor</h2>
+  <div class="row">
+    <div class="col" style="flex:2.1;gap:10px">
+      <canvas id="cv-bm" width="980" height="280"></canvas>
+      <canvas id="cv-bp" width="980" height="250"></canvas>
+    </div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="bar3"><button class="btn sel" id="bd-lp">Pasa bajas</button><button class="btn" id="bd-hp">Pasa altas</button></div>
+      <div class="ctrl">$R$ <input id="bd-r" type="range" min="0" max="12" value="4"><b id="bd-rv"></b></div>
+      <div class="ctrl">$C$ <input id="bd-c" type="range" min="0" max="6" value="3"><b id="bd-cv"></b></div>
+      <div class="ctrl">$f$ <input id="bd-f" type="range" min="10" max="50" value="30"><b id="bd-fv"></b></div>
+      <p class="ro">$f_c$ = <b id="bd-fc" class="ok"></b></p>
+      <p class="ro">$|H|$ = <b id="bd-m" class="dep"></b> · <b id="bd-p" class="ind"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Ejemplo diseño ECG -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · diseño para el ECG</div>
+  <h2>Pasa bajas de 40 Hz con un capacitor de 1 µF</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $R=1/(2\pi\cdot40\cdot1\text{ µ})=3.98$ kΩ → comercial <b class="dep">3.9 kΩ</b></p>
+      <p class="frag">2. $f_c$ real: <b class="dep">40.8 Hz</b></p>
+      <p class="frag">3. ¿Y los 60 Hz de la red? $|H|=1/\sqrt{1+(60/40.8)^2}$ → <b class="acc">solo −5.0 dB</b></p>
+    </div>
+    <div class="col card acc frag" style="flex:.75;justify-content:center">
+      <h3>Conclusión de diseño</h3>
+      <p style="font-size:25px">Un orden atenúa poco cerca de $f_c$: hace falta más orden o un filtro de muesca.</p>
+      <p class="soft" style="font-size:23px">Lo retomamos en S17 y S18.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Serie + H -->
+<section class="slide">
+  <div class="kicker">4.4 + 4.6 · la idea completa</div>
+  <h2>Cada armónico sale multiplicado por $H(n\omega_0)$</h2>
+  <p class="big">$$y(t)=a_0H(0)+\sum_{n}A_n\,|H(n\omega_0)|\cos\!\big(n\omega_0t+\phi_n+\angle H(n\omega_0)\big)$$</p>
+  <ul>
+    <li class="frag">Pasa bajas: los armónicos altos se apagan → esquinas redondeadas.</li>
+    <li class="frag">Pasa altas: se pierde la CD y los bajos → picos en los flancos.</li>
+  </ul>
+</section>
+
+<!-- 19 Demo cuadrada por RC -->
+<section class="slide" id="s-sqf">
+  <div class="kicker">Demo · cuadrada filtrada armónico por armónico</div>
+  <h2>Muévelo: la cuadrada atraviesa el RC</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2;gap:10px">
+      <canvas id="cv-qt" width="1000" height="300"></canvas>
+      <canvas id="cv-qs" width="1000" height="250"></canvas>
+    </div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="bar3"><button class="btn sel" id="qf-lp">Pasa bajas</button><button class="btn" id="qf-hp">Pasa altas</button></div>
+      <div class="ctrl">$f_0$ <input id="qf-f" type="range" min="0" max="20" value="10"><b id="qf-fv"></b></div>
+      <p class="ro">$f_c$ = 1061 Hz (1.5 kΩ, 100 nF)</p>
+      <p class="ro">Armónico 1: <b id="qf-1" class="dep"></b></p>
+      <p class="ro">Armónico 3: <b id="qf-3" class="dep"></b></p>
+      <p class="ro soft"><span class="acc">▬</span> entrada · <span class="ind">▬</span> salida</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Ejemplo cuadrada -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · cuadrada de ±1 V y 1 kHz en el pasa bajas</div>
+  <h2>Tres armónicos, tres multiplicaciones</h2>
+  <table>
+    <tr><th>$n$</th><th>$f$</th><th>Entrada $4/\pi n$</th><th>$|H(nf_0)|$</th><th>Salida</th><th>Fase de $H$</th></tr>
+    <tr class="frag"><td>1</td><td>1 kHz</td><td>1.273 V</td><td>0.728</td><td class="dep">0.927 V</td><td>−43.3°</td></tr>
+    <tr class="frag"><td>3</td><td>3 kHz</td><td>0.424 V</td><td>0.333</td><td class="dep">0.142 V</td><td>−70.5°</td></tr>
+    <tr class="frag"><td>5</td><td>5 kHz</td><td>0.255 V</td><td>0.208</td><td class="dep">0.053 V</td><td>−78.0°</td></tr>
+  </table>
+  <p class="frag">El 3.er armónico pasa de 1/3 a <b>0.15</b> del fundamental: la salida se parece más a una senoidal.</p>
+</section>
+
+<!-- tiempo: 30 min · tu turno, cuadernillo y cierre -->
+<!-- 21 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px">
+    <li>Cuadrada ±5 V de 100 Hz: los tres primeros armónicos. <span class="reveal" data-a="6.37 V (100 Hz), 2.12 V (300 Hz), 1.27 V (500 Hz)">ver</span></li>
+    <li>Triangular ±2 V de 1 kHz: $A_1$, $A_3$, $A_5$. <span class="reveal" data-a="1.621, 0.180, 0.065 V">ver</span></li>
+    <li>RC pasa bajas 10 kΩ, 10 nF: $f_c$ y $|H|$ en $10f_c$. <span class="reveal" data-a="1592 Hz; −20.0 dB, −84.3°">ver</span></li>
+    <li>ECG a 75 lpm con filtro de 40 Hz: ¿hasta qué armónico pasa? <span class="reveal" data-a="f₀ = 1.25 Hz → armónico 32">ver</span></li>
+  </ol>
+</section>
+
+<!-- 22 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:28px;line-height:1.75;padding-left:40px">
+    <li>Pasa altas 1.5 kΩ, 100 nF en 300 Hz: $|H|$ en dB y fase. <span class="reveal" data-a="0.272 → −11.3 dB; +74.2°">ver</span></li>
+    <li>Senoidal de 1 V y 2 kHz en el pasa bajas de 1061 Hz: salida. <span class="reveal" data-a="0.469 V, −62.1°">ver</span></li>
+    <li>Cuadrada 0–5 V, 1 kHz en el pasa altas de 1061 Hz: CD y fundamental a la salida. <span class="reveal" data-a="CD = 0; 3.18 × 0.686 = 2.18 V, +46.7°">ver</span></li>
+    <li>Cuadrada ±3 V con 50 armónicos: máximo de la suma. <span class="reveal" data-a="≈ 3 × 1.179 = 3.54 V (Gibbs)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 23 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 4.4–4.6</div>
+  <h2>Jigsaw: series de Fourier en circuitos</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:26px">
+      <li>Coeficientes de cuadrada, triangular, diente de sierra y pulsos</li>
+      <li>$H(\omega)$ de RC y RL, $f_c$ y Bode</li>
+      <li>Diseño de un pasa bajas para ECG</li>
+      <li>Cuadrada filtrada: armónicos de salida</li></ul></div>
+    <div class="col card"><h3>Dinámica</h3>
+      <p style="font-size:25px">Cada experto domina una forma de onda o un filtro; el equipo arma la salida completa.</p>
+      <p class="soft" style="font-size:23px">ABI: integración final del protocolo.</p></div>
+  </div>
+</section>
+
+<!-- 24 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Periódica = CD + armónicos en $nf_0$; las simetrías dicen cuáles.</li>
+    <li class="frag">Su TF es un peine de impulsos con envolvente = TF de un periodo.</li>
+    <li class="frag">LIT: $Y=HX$; $H$ sale del divisor de impedancias.</li>
+    <li class="frag">Bode: 0 dB, −3 dB en $f_c$, −20 dB/década; fase −45° en $f_c$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> transitorios de primer orden y el filtro pasa banda de 0.5–40 Hz para ECG (N15). Trae 3.9 kΩ, 330 kΩ y dos de 1 µF.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el taller) -->
+<!-- L1 N14 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N14</div>
+  <h2>N14 · Función de transferencia y Bode: pasa bajas y pasa altas</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Medir $|H|$ y $\angle H$ de un RC pasa bajas y pasa altas de 100 Hz a 30 kHz, trazar el Bode y comprobar que una cuadrada sale con cada armónico multiplicado por $|H(nf_0)|$.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:45</td><td>A. Barrido del pasa bajas</td></tr>
+        <tr><td>0:45–1:10</td><td>B. Barrido del pasa altas</td></tr>
+        <tr><td>1:10–1:40</td><td>C. Cuadrada de 1 kHz y FFT</td></tr>
+        <tr><td>1:40–2:00</td><td>Bode en Colab y firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Concepto medición -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · medir $H$ con dos canales</div>
+  <h2>CH1 en la entrada del RC, CH2 en la salida</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:26px">
+        <li>$|H|=V_{pp,2}/V_{pp,1}$; en dB: $20\log|H|$.</li>
+        <li class="frag">Fase: $\angle H=-360°\cdot f\cdot\Delta t$ (Δt de CH1 a CH2; si CH2 se adelanta, positiva).</li>
+        <li class="frag">Mide CH1 <b>en el nodo de entrada</b>, no confíes en la perilla: así los 50 Ω del generador no afectan.</li>
+        <li class="frag">Tres puntos por década: 100, 300, 1 k, 3 k, 10 k, 30 k + $f_c$.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.6;justify-content:center">
+      <h3>Ejemplo</h3>
+      <p style="font-size:25px">En 1 kHz: CH1 = 2.00 V<sub>pp</sub>, CH2 = 1.46 V<sub>pp</sub>, Δt = 120 µs.</p>
+      <p style="font-size:25px">$|H|=0.73$; $\angle H=-43°$ ✓</p>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Montaje -->
+<section class="slide">
+  <div class="kicker">Montaje · 1.5 kΩ y 100 nF</div>
+  <h2>El mismo par R–C, dos filtros: solo intercambia posiciones</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 660 400" width="660" height="400">
+      <text x="330" y="32" fill="#FFD166" font-size="24" text-anchor="middle">Pasa bajas · salida en C</text>
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M90 140 V80 H200"/><path d="M320 80 H460 V160"/><path d="M460 230 V320 H90 V240"/></g>
+      <circle cx="90" cy="190" r="52" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><path d="M62 190 q14 -28 28 0 t28 0" stroke="#FFD166" stroke-width="3" fill="none"/>
+      <rect x="200" y="58" width="120" height="44" rx="8" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/><text x="260" y="140" fill="#4CC9F0" font-size="22" text-anchor="middle">1.5 kΩ</text>
+      <g stroke="#B392F0" stroke-width="5"><path d="M425 160 H495"/><path d="M425 230 H495"/></g><path d="M460 160 V160" /><text x="510" y="202" fill="#B392F0" font-size="22">100 nF</text>
+      <circle cx="160" cy="80" r="8" fill="#e9ebf2"/><text x="135" y="50" fill="#e9ebf2" font-size="20">CH1</text>
+      <circle cx="460" cy="110" r="8" fill="#06D6A0"/><text x="480" y="105" fill="#06D6A0" font-size="20">CH2</text>
+      <text x="330" y="370" fill="#9aa0b4" font-size="20" text-anchor="middle">tierras juntas abajo · senoidal 2 V<tspan baseline-shift="sub" font-size="14">pp</tspan></text>
+    </svg></div>
+    <div class="col"><svg viewBox="0 0 660 400" width="660" height="400">
+      <text x="330" y="32" fill="#06D6A0" font-size="24" text-anchor="middle">Pasa altas · salida en R</text>
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M90 140 V80 H235"/><path d="M285 80 H460 V140"/><path d="M460 260 V320 H90 V240"/></g>
+      <circle cx="90" cy="190" r="52" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><path d="M62 190 q14 -28 28 0 t28 0" stroke="#FFD166" stroke-width="3" fill="none"/>
+      <g stroke="#B392F0" stroke-width="5"><path d="M235 45 V115"/><path d="M285 45 V115"/></g><text x="260" y="145" fill="#B392F0" font-size="22" text-anchor="middle">100 nF</text>
+      <rect x="438" y="140" width="44" height="120" rx="8" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="4"/><text x="500" y="207" fill="#4CC9F0" font-size="22">1.5 kΩ</text>
+      <circle cx="160" cy="80" r="8" fill="#e9ebf2"/><text x="135" y="50" fill="#e9ebf2" font-size="20">CH1</text>
+      <circle cx="460" cy="110" r="8" fill="#06D6A0"/><text x="480" y="105" fill="#06D6A0" font-size="20">CH2</text>
+      <text x="330" y="370" fill="#9aa0b4" font-size="20" text-anchor="middle">el nodo de tierra es común a todo</text>
+    </svg></div>
+  </div>
+</section>
+
+<!-- L4 Pasos -->
+<section class="slide">
+  <div class="kicker">Procedimiento · 0:10–1:40</div>
+  <h2>Barrer, cambiar de filtro y filtrar una cuadrada</h2>
+  <ol style="font-size:25px;line-height:1.55;padding-left:36px">
+    <li><b>A Pasa bajas (35 min).</b> Senoidal 2 V<sub>pp</sub>. En 7 frecuencias anota V<sub>pp</sub> de CH1 y CH2 y Δt. Busca la $f$ donde CH2/CH1 = 0.707.</li>
+    <li class="frag"><b>B Pasa altas (25 min).</b> Intercambia R y C. Repite el barrido.</li>
+    <li class="frag"><b>C Cuadrada (30 min).</b> Cuadrada ±1 V a 1 kHz en el pasa bajas: FFT de CH1 y CH2; mide los armónicos 1, 3 y 5. Repite en el pasa altas.</li>
+    <li class="frag"><b>Cierre (20 min).</b> Bode medido sobre el teórico en Colab; error en $f_c$; firma.</li>
+  </ol>
+</section>
+
+<!-- L5 Tabla Bode esperado -->
+<section class="slide">
+  <div class="kicker">Resultados esperados · $f_c$ = 1061 Hz (calculados con Python)</div>
+  <h2>Barrido de magnitud y fase</h2>
+  <table style="font-size:22px">
+    <tr><th>$f$</th><th>PB $|H|$</th><th>PB dB</th><th>PB fase</th><th>PB Δt</th><th>PA $|H|$</th><th>PA dB</th><th>PA fase</th></tr>
+    <tr><td>100 Hz</td><td>0.996</td><td>−0.04</td><td>−5.4°</td><td>150 µs</td><td>0.094</td><td>−20.6</td><td>+84.6°</td></tr>
+    <tr><td>300 Hz</td><td>0.962</td><td>−0.33</td><td>−15.8°</td><td>146 µs</td><td>0.272</td><td>−11.3</td><td>+74.2°</td></tr>
+    <tr><td>1 kHz</td><td>0.728</td><td>−2.76</td><td>−43.3°</td><td>120 µs</td><td>0.686</td><td>−3.28</td><td>+46.7°</td></tr>
+    <tr class="dep"><td>1061 Hz</td><td>0.707</td><td>−3.01</td><td>−45.0°</td><td>118 µs</td><td>0.707</td><td>−3.01</td><td>+45.0°</td></tr>
+    <tr><td>3 kHz</td><td>0.333</td><td>−9.54</td><td>−70.5°</td><td>65 µs</td><td>0.943</td><td>−0.51</td><td>+19.5°</td></tr>
+    <tr><td>10 kHz</td><td>0.106</td><td>−19.5</td><td>−83.9°</td><td>23 µs</td><td>0.994</td><td>−0.05</td><td>+6.1°</td></tr>
+    <tr><td>30 kHz</td><td>0.035</td><td>−29.0</td><td>−88.0°</td><td>8 µs</td><td>0.999</td><td>−0.01</td><td>+2.0°</td></tr>
+  </table>
+  <p class="soft" style="font-size:22px">Con tolerancias de 5 % y 10 %, $f_c$ puede quedar entre ≈ 920 y 1240 Hz: mide R y estima C con la $f_c$ medida.</p>
+</section>
+
+<!-- L6 Cuadrada esperada -->
+<section class="slide">
+  <div class="kicker">Resultados esperados · parte C, cuadrada ±1 V a 1 kHz</div>
+  <h2>Armónicos de salida = entrada × $|H(nf_0)|$</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>$n$</th><th>Entrada</th><th>Salida PB</th><th>Salida PA</th></tr>
+        <tr><td>1</td><td>1.273 V</td><td>0.927 V</td><td>0.873 V</td></tr>
+        <tr><td>3</td><td>0.424 V</td><td>0.142 V</td><td>0.400 V</td></tr>
+        <tr><td>5</td><td>0.255 V</td><td>0.053 V</td><td>0.249 V</td></tr>
+        <tr><td>7</td><td>0.182 V</td><td>0.027 V</td><td>0.180 V</td></tr>
+      </table>
+    </div>
+    <div class="col"><pre class="code"><span class="c"># Colab: Bode medido contra teórico</span>
+import numpy as np, matplotlib.pyplot as plt
+f  = np.array([100,300,1e3,3e3,10e3,30e3])
+H  = np.array([...])       <span class="c"># CH2/CH1 medidos</span>
+ff = np.logspace(1.7, 4.7, 300)
+Ht = 1/np.sqrt(1+(ff/1061)**2)
+plt.semilogx(ff, 20*np.log10(Ht))
+plt.semilogx(f, 20*np.log10(H), 'o')</pre></div>
+  </div>
+</section>
+
+<!-- L7 Errores, simulación, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, simulación, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores y seguridad</h3><ul style="font-size:22px">
+      <li>Medir CH1 en la perilla del generador</li><li>Signo de Δt al revés</li><li>Pocos puntos cerca de $f_c$</li><li>Puntas en ×1 a 30 kHz: revisa la compensación</li></ul></div>
+    <div class="col card ind"><h3>Simulación previa</h3><ul style="font-size:22px">
+      <li>Lab virtual: <a style="word-break:break-all" href="https://juliordz.com/lab/ayddce/014.html">juliordz.com/lab/ayddce/014.html</a></li>
+      <li>Tinkercad: RC con generador y osciloscopio en 3 frecuencias</li><li>Colab: Bode teórico</li></ul></div>
+    <div class="col card dep"><h3>Reto y entregable</h3><ul style="font-size:22px">
+      <li>Reto: con 1 µF diseña el pasa altas de 0.5 Hz de N15. ¿Qué R? <span class="reveal" data-a="318 kΩ → 330 kΩ (0.48 Hz)">ver</span></li>
+      <li>Entrega: tablas A–C, Bode medido sobre teórico, $f_c$ con error %, FFT de la cuadrada</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',card:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const sinc=x=>Math.abs(x)<1e-9?1:Math.sin(Math.PI*x)/(Math.PI*x);
+function frame(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,16,16,40];
+  const [x0,x1]=o.xr,[y0,y1]=o.yr;
+  const X=x=>m[0]+(x-x0)/(x1-x0)*(W-m[0]-m[2]);
+  const Y=y=>H-m[3]-(y-y0)/(y1-y0)*(H-m[1]-m[3]);
+  const cl=y=>Math.max(m[1],Math.min(H-m[3],Y(y)));
+  g.fillStyle=C.card;g.fillRect(0,0,W,H);g.font='17px Inter,sans-serif';g.lineWidth=1;
+  (o.gx||[]).forEach(v=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(X(v),m[1]);g.lineTo(X(v),H-m[3]);g.stroke();g.fillStyle=C.soft;g.textAlign='center';g.fillText(o.fx?o.fx(v):v,X(v),H-m[3]+22);});
+  (o.gy||[]).forEach(v=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(m[0],Y(v));g.lineTo(W-m[2],Y(v));g.stroke();g.fillStyle=C.soft;g.textAlign='right';g.fillText(o.fy?o.fy(v):v,m[0]-8,Y(v)+6);});
+  g.strokeStyle=C.soft;g.lineWidth=1.5;g.beginPath();
+  if(y0<=0&&y1>=0){g.moveTo(m[0],Y(0));g.lineTo(W-m[2],Y(0));}
+  g.moveTo(m[0],m[1]);g.lineTo(m[0],H-m[3]);g.stroke();
+  g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[2]-4,H-m[3]-8);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[1]+16);
+  return {g,X,Y,W,H,m,
+    fn(f,col,lw,n){n=n||600;g.strokeStyle=col;g.lineWidth=lw||3;g.beginPath();for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=f(x);i?g.lineTo(X(x),cl(y)):g.moveTo(X(x),cl(y));}g.stroke();},
+    stem(x,y,col,lw){const yb=Math.max(y0,Math.min(y1,0));g.strokeStyle=col;g.lineWidth=lw||4;g.beginPath();g.moveTo(X(x),Y(yb));g.lineTo(X(x),cl(y));g.stroke();g.fillStyle=col;g.beginPath();g.arc(X(x),cl(y),5,0,7);g.fill();},
+    text(s,x,y,col,al){g.fillStyle=col||C.txt;g.textAlign=al||'left';g.fillText(s,X(x),Y(y));},
+    vline(x,col,dash){g.strokeStyle=col;g.lineWidth=2;g.setLineDash(dash?[6,6]:[]);g.beginPath();g.moveTo(X(x),m[1]);g.lineTo(X(x),H-m[3]);g.stroke();g.setLineDash([]);}
+  };
+}
+
+
+const fmtHz=f=>f>=1000?(f/1000).toFixed(f>=1e4?0:2)+' kHz':f.toFixed(0)+' Hz';
+
+// --- Peine de impulsos (estático)
+(function(){
+  let s='',env=[];const x0=330,dx=48,base=310,h=240;
+  for(let n=-6;n<=6;n++){const v=Math.abs(sinc(n/4));const x=x0+n*dx;if(v>1e-6)s+=`<line x1="${x}" y1="${base}" x2="${x}" y2="${base-h*v}" stroke="#FFD166" stroke-width="4"/><circle cx="${x}" cy="${base-h*v}" r="6" fill="#FFD166"/>`;}
+  for(let i=0;i<=300;i++){const n=-6.5+13*i/300;env.push((x0+n*dx).toFixed(1)+','+(base-h*Math.abs(sinc(n/4))).toFixed(1));}
+  $('comb').innerHTML=s;$('comb-env').setAttribute('d','M'+env.join(' L'));
+})();
+
+// --- Síntesis
+(function(){
+  let s='sq';
+  const coef=n=>s==='sq'?(n%2?4/(Math.PI*n):0):s==='tri'?(n%2?8/(Math.PI**2*n*n):0):2/(Math.PI*n)*(n%2?1:-1);
+  const ideal=t=>{const u=((t%1)+1)%1;return s==='sq'?(u<0.5?1:-1):s==='tri'?(u<0.5?1-4*Math.abs(u-0.25):-1+4*Math.abs(u-0.75)):(u<0.5?2*u:2*u-2);};
+  const term=(n,t)=>s==='tri'?coef(n)*Math.sin(2*Math.PI*n*t)*(((n-1)/2)%2?-1:1):coef(n)*Math.sin(2*Math.PI*n*t);
+  function draw(){
+    const N=+$('sy-n').value;
+    const ns=[];for(let n=1;ns.length<N&&n<400;n++)if(Math.abs(coef(n))>1e-12)ns.push(n);
+    $('sy-nv').textContent=N+(N===1?' término':' términos');
+    const f=t=>ns.reduce((a,n)=>a+term(n,t),0);
+    const A=frame($('cv-sy'),{xr:[0,2],yr:[-1.4,1.4],gx:[0,0.5,1,1.5,2],fx:v=>v+' T',gy:[-1,0,1],xl:'t'});
+    A.fn(ideal,C.soft,2,1200);A.fn(f,C.dep,3,1500);
+    let pk=0;for(let i=0;i<=3000;i++){pk=Math.max(pk,f(i/3000));}$('sy-pk').textContent=pk.toFixed(3);
+    const nm=Math.max(15,ns[ns.length-1]+1);
+    const B=frame($('cv-ss'),{xr:[0,Math.min(nm,120)],yr:[0,1.4],gx:[0,5,10,15,20,40,60,80,100,120].filter(v=>v<=Math.min(nm,120)),fx:v=>'n='+v,gy:[0,0.5,1],yl:'|bₙ|'});
+    ns.forEach(n=>{if(n<=120)B.stem(n,Math.abs(coef(n)),C.ind,3);});
+  }
+  $('sy-n').addEventListener('input',draw);
+  document.querySelectorAll('#sy-b .btn').forEach(b=>b.onclick=()=>{s=b.dataset.s;document.querySelectorAll('#sy-b .btn').forEach(x=>x.classList.toggle('sel',x===b));draw();});
+  draw();
+})();
+
+// --- Bode interactivo
+(function(){
+  const E=[1,1.5,2.2,3.3,4.7,6.8];let hp=false;
+  const Rv=k=>[100,220,470,1000,1500,2200,3300,4700,6800,10000,22000,47000,100000][k];
+  const Cv=k=>[10e-9,22e-9,47e-9,100e-9,220e-9,470e-9,1e-6][k];
+  function draw(){
+    const R=Rv(+$('bd-r').value),Cc=Cv(+$('bd-c').value),f=10**(+$('bd-f').value/10),fc=1/(2*Math.PI*R*Cc);
+    $('bd-rv').textContent=R>=1000?(R/1000)+' kΩ':R+' Ω';$('bd-cv').textContent=Cc>=1e-6?'1 µF':(Cc*1e9).toFixed(0)+' nF';$('bd-fv').textContent=fmtHz(f);
+    $('bd-fc').textContent=fmtHz(fc);
+    const H=x=>{const r=x/fc;return hp?[r/Math.hypot(1,r),90-Math.atan(r)*180/Math.PI]:[1/Math.hypot(1,r),-Math.atan(r)*180/Math.PI];};
+    const [m,p]=H(f);$('bd-m').textContent=m.toFixed(3)+' ('+(20*Math.log10(m)).toFixed(1)+' dB)';$('bd-p').textContent=(p>0?'+':'')+p.toFixed(1)+'°';
+    const gx=[1,2,3,4,5],fx=v=>['10 Hz','100 Hz','1 kHz','10 kHz','100 kHz'][v-1];
+    const A=frame($('cv-bm'),{xr:[1,5],yr:[-60,5],gx,fx,gy:[0,-20,-40,-60],fy:v=>v+' dB',yl:'|H|'});
+    const lfc=Math.log10(fc);
+    A.g.strokeStyle=C.vio;A.g.lineWidth=2;A.g.setLineDash([6,6]);A.g.beginPath();
+    if(hp){A.g.moveTo(A.X(1),A.Y(-20*(lfc-1)));A.g.lineTo(A.X(lfc),A.Y(0));A.g.lineTo(A.X(5),A.Y(0));}else{A.g.moveTo(A.X(1),A.Y(0));A.g.lineTo(A.X(lfc),A.Y(0));A.g.lineTo(A.X(5),A.Y(-20*(5-lfc)));}
+    A.g.stroke();A.g.setLineDash([]);
+    A.fn(l=>20*Math.log10(H(10**l)[0]),C.dep,3);A.vline(Math.log10(f),C.txt,true);if(lfc>1&&lfc<5)A.vline(lfc,C.ok,true);
+    A.g.fillStyle=C.txt;A.g.beginPath();A.g.arc(A.X(Math.log10(f)),A.Y(Math.max(-60,20*Math.log10(m))),7,0,7);A.g.fill();
+    const B=frame($('cv-bp'),{xr:[1,5],yr:hp?[-5,95]:[-95,5],gx,fx,gy:hp?[0,45,90]:[0,-45,-90],fy:v=>v+'°',yl:'∠H'});
+    B.fn(l=>H(10**l)[1],C.ind,3);B.vline(Math.log10(f),C.txt,true);if(lfc>1&&lfc<5)B.vline(lfc,C.ok,true);
+    B.g.fillStyle=C.txt;B.g.beginPath();B.g.arc(B.X(Math.log10(f)),B.Y(p),7,0,7);B.g.fill();
+  }
+  ['bd-r','bd-c','bd-f'].forEach(i=>$(i).addEventListener('input',draw));
+  $('bd-lp').onclick=()=>{hp=false;$('bd-lp').classList.add('sel');$('bd-hp').classList.remove('sel');draw();};
+  $('bd-hp').onclick=()=>{hp=true;$('bd-hp').classList.add('sel');$('bd-lp').classList.remove('sel');draw();};
+  draw();
+})();
+
+// --- Cuadrada a través del RC
+(function(){
+  let hp=false;const fc=1/(2*Math.PI*1500*100e-9);
+  function draw(){
+    const f0=100*10**(+$('qf-f').value/10);$('qf-fv').textContent=fmtHz(f0);
+    const H=f=>{const r=f/fc,d=1+r*r;return hp?[r*r/d,r/d]:[1/d,-r/d];};// re, im
+    const ns=[];for(let n=1;n<=199;n+=2)ns.push(n);
+    const out=t=>ns.reduce((a,n)=>{const [re,im]=H(n*f0),b=4/(Math.PI*n),w=2*Math.PI*n*t;return a+b*(re*Math.sin(w)+im*Math.cos(w));},0);
+    const inp=t=>(((t%1)+1)%1)<0.5?1:-1;
+    const A=frame($('cv-qt'),{xr:[0,2],yr:[-2.1,2.1],gx:[0,0.5,1,1.5,2],fx:v=>v+' T',gy:[-2,-1,0,1,2],xl:'t'});
+    A.fn(inp,C.acc,2.5,1000);A.fn(out,C.ind,3,800);
+    const m1=Math.hypot(...H(f0)),m3=Math.hypot(...H(3*f0));
+    $('qf-1').textContent=(4/Math.PI).toFixed(3)+' → '+(4/Math.PI*m1).toFixed(3)+' V';
+    $('qf-3').textContent=(4/(3*Math.PI)).toFixed(3)+' → '+(4/(3*Math.PI)*m3).toFixed(3)+' V';
+    const B=frame($('cv-qs'),{xr:[0,16],yr:[0,1.4],gx:[1,3,5,7,9,11,13,15],fx:v=>'n='+v,gy:[0,0.5,1],yl:'amplitud (V)'});
+    for(let n=1;n<=15;n+=2){const b=4/(Math.PI*n);B.g.fillStyle=C.acc;B.g.fillRect(B.X(n)-14,B.Y(b),12,B.Y(0)-B.Y(b));const o=b*Math.hypot(...H(n*f0));B.g.fillStyle=C.ind;B.g.fillRect(B.X(n)+2,B.Y(o),12,B.Y(0)-B.Y(o));}
+  }
+  $('qf-f').addEventListener('input',draw);
+  $('qf-lp').onclick=()=>{hp=false;$('qf-lp').classList.add('sel');$('qf-hp').classList.remove('sel');draw();};
+  $('qf-hp').onclick=()=>{hp=true;$('qf-hp').classList.add('sel');$('qf-lp').classList.remove('sel');draw();};
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P13 · Sumador/restador de 4 bits en C2 · Lab EAYD</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/lab.css">
+<script src="assets/tema.js"></script>
+</head>
+<body>
+<noscript>Esta práctica necesita JavaScript.</noscript>
+<script>
+/* P13 · N12 · Sumador/restador de 4 bits en complemento a 2 + alarma por Karnaugh (S15).
+   Circuitos: Simulaciones/N12_a.txt y N12_b.txt del manual, sin cambios. */
+const C2 = n => n>=8 ? n-16 : n;
+const bit = (v,n) => v(n)>2.5 ? 1 : 0;
+const setAB = (a,b,sub) => { const o={SUB:sub}; for(let k=0;k<4;k++){ o['A'+k]=+a[3-k]; o['B'+k]=+b[3-k]; } return o; };
+const sigma = v => ''+bit(v,'S3')+bit(v,'S2')+bit(v,'S1')+bit(v,'S0');
+
+window.PRACTICA = {
+  id: '013',
+  titulo: 'Sumador/restador de 4 bits en complemento a 2 y alarma por Karnaugh',
+  sesion: 'S15',
+  manual: '../uvm/c1-2027/EAYD/04_Manual_Practicas/Manual_Practicas_EAYD_alumno.html',
+  tinkercad: { nombre: 'EAYD N12 · Sumador de 4 bits 74HC283', url: 'https://www.tinkercad.com/things/e9R7fpQFMMA/editel' },
+  objetivo: 'Sumar y restar números con signo de 4 bits con un sumador (74LS283) y XOR (74LS86), detectar el desborde V = C<sub>4</sub> ⊕ C<sub>3</sub>, y comprobar la alarma «2 de 3» simplificada por Karnaugh.',
+
+  predicciones: [
+    { id:'r63', texto:'6 − 3 con el sumador/restador de 4 bits: valor con signo del resultado Σ =', unidad:'', valor:3, tol:0, tolAbs:0.01,
+      porque:'Restar es sumar el complemento a 2: 0110 + 1100 + 1 = 1 0011 → Σ = 0011 = +3 (el acarreo C<sub>4</sub> = 1 se descarta).' },
+    { id:'r54', texto:'5 + 4 en complemento a 2 de 4 bits: valor con signo que <b>muestra</b> Σ =', unidad:'', valor:-7, tol:0, tolAbs:0.01,
+      porque:'+9 no cabe en 4 bits con signo (−8 … +7): 0101 + 0100 = 1001, que en C2 se lee −7. Por eso V = 1 (desborde).' },
+    { id:'alm', texto:'Alarma «2 de 3» (T, P, S): ¿en cuántas de las 8 combinaciones Y = 1?', unidad:'', valor:4, tol:0, tolAbs:0.01,
+      porque:'Y = 1 cuando hay al menos dos sensores activos: 011, 101, 110 y 111 → 4 filas.' },
+  ],
+
+  montajes: [
+    { id:'a', nombre:'N12-a · Sumador/restador',
+      params: setAB('0110','0011',1),
+      logic: { A3:0, B3:1, A2:2, B2:3, A1:4, B1:5, A0:6, B0:7, SUB:8 },
+      circuito: () => `$ 1 0.000005 10.20027730826997 50 5 50
+L 64 48 16 48 0 0 false 5 0
+207 64 48 96 48 0 A3
+L 64 272 16 272 0 0 false 5 0
+207 64 272 96 272 0 B3
+L 64 96 16 96 0 1 false 5 0
+207 64 96 96 96 0 A2
+L 64 320 16 320 0 0 false 5 0
+207 64 320 96 320 0 B2
+L 64 144 16 144 0 1 false 5 0
+207 64 144 96 144 0 A1
+L 64 368 16 368 0 1 false 5 0
+207 64 368 96 368 0 B1
+L 64 192 16 192 0 0 false 5 0
+207 64 192 96 192 0 A0
+L 64 416 16 416 0 1 false 5 0
+207 64 416 96 416 0 B0
+L 64 496 16 496 0 1 false 5 0
+207 64 496 96 496 0 SUB
+x 16 20 200 26 0 18 A (A3..A0)
+x 16 244 200 250 0 18 B (B3..B0)
+x 16 540 300 546 0 16 SUB=1 resta (B se invierte y c0=1)
+207 240 560 208 560 0 SUB
+207 240 560 272 560 0 c0
+x 320 24 520 30 0 20 bit 0
+154 320 64 416 64 0 2 0 5
+207 320 48 288 48 0 B0
+207 320 80 288 80 0 SUB
+207 416 64 448 64 0 bx0
+154 320 160 416 160 0 2 0 5
+207 320 144 288 144 0 A0
+207 320 176 288 176 0 bx0
+207 416 160 448 160 0 x0
+154 520 160 616 160 0 2 0 5
+207 520 144 488 144 0 x0
+207 520 176 488 176 0 c0
+207 616 160 648 160 0 S0
+150 320 288 416 288 0 2 0 5
+207 320 272 288 272 0 A0
+207 320 304 288 304 0 bx0
+207 416 288 448 288 0 g0
+150 320 384 416 384 0 2 0 5
+207 320 368 288 368 0 x0
+207 320 400 288 400 0 c0
+207 416 384 448 384 0 p0
+152 520 336 616 336 0 2 0 5
+207 520 320 488 320 0 g0
+207 520 352 488 352 0 p0
+207 616 336 648 336 0 c1
+x 720 24 920 30 0 20 bit 1
+154 720 64 816 64 0 2 0 5
+207 720 48 688 48 0 B1
+207 720 80 688 80 0 SUB
+207 816 64 848 64 0 bx1
+154 720 160 816 160 0 2 0 5
+207 720 144 688 144 0 A1
+207 720 176 688 176 0 bx1
+207 816 160 848 160 0 x1
+154 920 160 1016 160 0 2 0 5
+207 920 144 888 144 0 x1
+207 920 176 888 176 0 c1
+207 1016 160 1048 160 0 S1
+150 720 288 816 288 0 2 0 5
+207 720 272 688 272 0 A1
+207 720 304 688 304 0 bx1
+207 816 288 848 288 0 g1
+150 720 384 816 384 0 2 0 5
+207 720 368 688 368 0 x1
+207 720 400 688 400 0 c1
+207 816 384 848 384 0 p1
+152 920 336 1016 336 0 2 0 5
+207 920 320 888 320 0 g1
+207 920 352 888 352 0 p1
+207 1016 336 1048 336 0 c2
+x 1120 24 1320 30 0 20 bit 2
+154 1120 64 1216 64 0 2 0 5
+207 1120 48 1088 48 0 B2
+207 1120 80 1088 80 0 SUB
+207 1216 64 1248 64 0 bx2
+154 1120 160 1216 160 0 2 0 5
+207 1120 144 1088 144 0 A2
+207 1120 176 1088 176 0 bx2
+207 1216 160 1248 160 0 x2
+154 1320 160 1416 160 0 2 0 5
+207 1320 144 1288 144 0 x2
+207 1320 176 1288 176 0 c2
+207 1416 160 1448 160 0 S2
+150 1120 288 1216 288 0 2 0 5
+207 1120 272 1088 272 0 A2
+207 1120 304 1088 304 0 bx2
+207 1216 288 1248 288 0 g2
+150 1120 384 1216 384 0 2 0 5
+207 1120 368 1088 368 0 x2
+207 1120 400 1088 400 0 c2
+207 1216 384 1248 384 0 p2
+152 1320 336 1416 336 0 2 0 5
+207 1320 320 1288 320 0 g2
+207 1320 352 1288 352 0 p2
+207 1416 336 1448 336 0 c3
+x 1520 24 1720 30 0 20 bit 3
+154 1520 64 1616 64 0 2 0 5
+207 1520 48 1488 48 0 B3
+207 1520 80 1488 80 0 SUB
+207 1616 64 1648 64 0 bx3
+154 1520 160 1616 160 0 2 0 5
+207 1520 144 1488 144 0 A3
+207 1520 176 1488 176 0 bx3
+207 1616 160 1648 160 0 x3
+154 1720 160 1816 160 0 2 0 5
+207 1720 144 1688 144 0 x3
+207 1720 176 1688 176 0 c3
+207 1816 160 1848 160 0 S3
+150 1520 288 1616 288 0 2 0 5
+207 1520 272 1488 272 0 A3
+207 1520 304 1488 304 0 bx3
+207 1616 288 1648 288 0 g3
+150 1520 384 1616 384 0 2 0 5
+207 1520 368 1488 368 0 x3
+207 1520 400 1488 400 0 c3
+207 1616 384 1648 384 0 p3
+152 1720 336 1816 336 0 2 0 5
+207 1720 320 1688 320 0 g3
+207 1720 352 1688 352 0 p3
+207 1816 336 1848 336 0 c4
+207 400 560 368 560 0 S0
+M 400 560 448 560 0 2.5
+207 520 560 488 560 0 S1
+M 520 560 568 560 0 2.5
+207 640 560 608 560 0 S2
+M 640 560 688 560 0 2.5
+207 760 560 728 560 0 S3
+M 760 560 808 560 0 2.5
+207 880 560 848 560 0 c4
+M 880 560 928 560 0 2.5
+154 1000 656 1096 656 0 2 0 5
+207 1000 640 968 640 0 c4
+207 1000 672 968 672 0 c3
+207 1096 656 1128 656 0 V
+207 1200 656 1168 656 0 V
+M 1200 656 1248 656 0 2.5
+x 360 620 900 626 0 18 salidas: S0 S1 S2 S3, C4; V = desborde (C4 xor C3)
+`,
+      controles: [
+        { tipo:'bits', nombre:'A', params:['A3','A2','A1','A0'], dec:n=>'= '+(C2(n)>0?'+':'')+C2(n) },
+        { tipo:'bits', nombre:'B', params:['B3','B2','B1','B0'], dec:n=>'= '+(C2(n)>0?'+':'')+C2(n) },
+        { tipo:'bits', nombre:'SUB', params:['SUB'], dec:n=>n?'resta (A − B)':'suma (A + B)' },
+      ],
+      sondas: [
+        { id:'S', nombre:'Σ (S3…S0)', corto:'Σ', tipo:'txt', f:v=>sigma(v) },
+        { id:'C4', nombre:'C<sub>4</sub> (acarreo)', corto:'C<sub>4</sub>', tipo:'txt', f:v=>''+bit(v,'c4') },
+        { id:'val', nombre:'Valor con signo', corto:'valor', tolAbs:0.01, tol:0, f:v=>C2(parseInt(sigma(v),2)), fmt:x=>(x>0?'+':'')+x },
+        { id:'V', nombre:'V (desborde)', corto:'V', tipo:'txt', f:v=>''+bit(v,'V') },
+      ],
+      tabla: ['S','C4','val','V'],
+      prediccionSonda: 'val',
+      esperado: p => { const a=C2(p.A3*8+p.A2*4+p.A1*2+p.A0), b=C2(p.B3*8+p.B2*4+p.B1*2+p.B0); const ub=p.B3*8+p.B2*4+p.B1*2+p.B0, ua=p.A3*8+p.A2*4+p.A1*2+p.A0;
+        const bb=p.SUB? (~ub)&15 : ub, tot=ua+bb+(p.SUB?1:0), s=tot&15, c4=tot>>4, c3=((ua&7)+(bb&7)+(p.SUB?1:0))>>3;
+        return { S:s.toString(2).padStart(4,'0'), C4:''+c4, val:C2(s), V:''+(c4^c3) }; },
+      casos: [
+        { nombre:'3 + 2',     set:setAB('0011','0010',0), esperado:{S:'0101',C4:'0',val:5, V:'0'} },
+        { nombre:'6 − 3',     set:setAB('0110','0011',1), esperado:{S:'0011',C4:'1',val:3, V:'0'} },
+        { nombre:'3 − 6',     set:setAB('0011','0110',1), esperado:{S:'1101',C4:'0',val:-3,V:'0'} },
+        { nombre:'5 + 4',     set:setAB('0101','0100',0), esperado:{S:'1001',C4:'0',val:-7,V:'1'} },
+        { nombre:'−3 − 6',    set:setAB('1101','0110',1), esperado:{S:'0111',C4:'1',val:7, V:'1'} },
+        { nombre:'−8 + 7',    set:setAB('1000','0111',0), esperado:{S:'1111',C4:'0',val:-1,V:'0'} },
+        { nombre:'7 + 7',     set:setAB('0111','0111',0), esperado:{S:'1110',C4:'0',val:-2,V:'1'} },
+        { nombre:'−4 − (−4)', set:setAB('1100','1100',1), esperado:{S:'0000',C4:'1',val:0, V:'0'} },
+      ],
+      notaDmm: 'Lógica 1 = salida &gt; 2.5 V. El valor con signo se lee de Σ en C2 (−8 … +7).',
+      osc: {
+        canales: [
+          { nombre:'B0', f:v=>v('B0'), vdiv:5, pos:2.5 },
+          { nombre:'S0', f:v=>v('S0'), vdiv:5, pos:1 },
+          { nombre:'S3 (signo)', f:v=>v('S3'), vdiv:5, pos:-0.5 },
+          { nombre:'V (desborde)', f:v=>v('V'), vdiv:5, pos:-2 },
+        ],
+        tdiv: 2e-3, disparo:{ ch:3, nivel:2.5, flanco:1, modo:'auto' },
+        gen: { tipo:'contador', params:['B3','B2','B1','B0'], T:2.5e-4 },
+        nota: 'El generador hace que B cuente de 0000 a 1111 (un valor cada 0.25 ms) con A y SUB fijos. Con A = +3 y suma, V se enciende sólo para B = 5, 6, 7 (3 + 5 = 8 ya no cabe).',
+      },
+    },
+
+    { id:'b', nombre:'N12-b · Alarma «2 de 3»',
+      params:{ T:1, P:0, S:1 },
+      logic:{ T:0, P:1, S:2 },
+      circuito: () => `$ 1 0.000005 10.20027730826997 50 5 50
+L 96 64 48 64 0 1 false 5 0
+207 96 64 128 64 0 T
+L 96 160 48 160 0 0 false 5 0
+207 96 160 128 160 0 P
+L 96 256 48 256 0 1 false 5 0
+207 96 256 128 256 0 S
+x 16 300 400 306 0 16 T fiebre, P taquicardia, S SpO2 baja
+150 240 80 336 80 0 2 0 5
+207 240 64 208 64 0 T
+207 240 96 208 96 0 P
+207 336 80 368 80 0 tp
+152 240 192 336 192 0 2 0 5
+207 240 176 208 176 0 T
+207 240 208 208 208 0 P
+207 336 192 368 192 0 tmp
+150 420 208 516 208 0 2 0 5
+207 420 192 388 192 0 S
+207 420 224 388 224 0 tmp
+207 516 208 548 208 0 stp
+152 600 144 696 144 0 2 0 5
+207 600 128 568 128 0 tp
+207 600 160 568 160 0 stp
+207 696 144 728 144 0 Y
+207 800 144 768 144 0 Y
+M 800 144 848 144 0 2.5
+x 600 220 900 226 0 18 Y = TP + S(T+P)
+`,
+      controles: [
+        { tipo:'bits', nombre:'T P S', params:['T','P','S'], dec:n=>'fila '+n },
+      ],
+      sondas: [
+        { id:'TPS', nombre:'Entradas T P S', corto:'TPS', tipo:'txt', f:(v,p)=>''+p.T+p.P+p.S },
+        { id:'Y', nombre:'Y (alarma)', corto:'Y', tipo:'txt', f:v=>''+bit(v,'Y') },
+      ],
+      tabla: ['Y'],
+      esperado: p => ({ Y: ''+((p.T&p.P)|(p.S&(p.T|p.P))) }),
+      casos: ['000','001','010','011','100','101','110','111'].map(r=>({ nombre:'T P S = '+r, set:{T:+r[0],P:+r[1],S:+r[2]} })),
+    },
+  ],
+
+  pasos: [
+    { titulo:'1. Conoce el circuito', montaje:'a', set:setAB('0110','0011',1), fila:1,
+      html:'<p>Cada bit tiene un sumador completo hecho con compuertas. La XOR de la entrada B invierte B cuando <b>SUB = 1</b>, y SUB entra también como acarreo inicial c<sub>0</sub>: así A − B = A + B̄ + 1.</p><p>El circuito ya está en 6 − 3. Compara Σ con tu predicción y pulsa <b>Medir</b>.</p>' },
+    { titulo:'2. Las ocho operaciones', montaje:'a',
+      html:'<p>Para cada fila: <b>Ir</b> (pone A, B y SUB) → mira las salidas → <b>Medir</b>. También puedes poner los bits a mano con los botones 0/1.</p><p>Anota en tu reporte Σ, C<sub>4</sub>, el valor con signo y V.</p>' },
+    { titulo:'3. Desborde', montaje:'a', set:setAB('0101','0100',0), fila:3,
+      html:'<p>5 + 4 = 9, pero con 4 bits con signo el rango es −8 … +7. El sumador muestra 1001 = −7 y enciende <b>V = C<sub>4</sub> ⊕ C<sub>3</sub></b>.</p><ul><li>¿Por qué C<sub>4</sub> sola no sirve para detectar el desborde con signo? Compara 6 − 3 (C<sub>4</sub> = 1, sin desborde).</li></ul>' },
+    { titulo:'4. Desborde en el osciloscopio', montaje:'a', set:setAB('0011','0000',0), gen:true,
+      html:'<p>A = +3, suma, y el <b>generador</b> hace contar a B. CH4 (V) se enciende 3 de cada 16 pasos: cuando B = +5, +6, +7. ¿Por qué no con B negativos?</p><p>Mide: f(B0) = 2 kHz y V<sub>prom</sub>(V) ≈ 5·3/16 = 0.94 V. Con los <b>cursores</b> mide el ancho del pulso de V (0.75 ms, uno cada 4 ms).</p><p>Fíjate en los <b>glitches</b>: pulsos falsos de ≈ 40 µs en V cuando B cambia, porque el acarreo tarda en propagarse. Por eso la f automática de CH4 marca más de 250 Hz, y por eso los sistemas reales leen las salidas con un reloj (registro síncrono).</p>' },
+    { titulo:'5. Alarma «2 de 3»', montaje:'b', set:{T:0,P:0,S:0}, fila:0,
+      html:'<p>Tres sensores: T (fiebre), P (taquicardia), S (SpO<sub>2</sub> baja). La alarma suena si hay al menos dos activos.</p><p>Por Karnaugh: <b>Y = TP + S(T + P)</b>. Recorre las 8 filas con <b>Ir</b> → <b>Medir</b> y compara con tu mapa.</p>' },
+    { titulo:'6. Ármalo y entrega', montaje:'a',
+      html:'<p>Abre <b>Tinkercad</b> (botón arriba): sumador 74HC283 con DIP-switch y LEDs; prueba A = 0101, B = 0011 → sólo S3 encendido (8). Ese montaje no tiene la XOR: agrégala con un 74HC86 para restar.</p><p>Escribe tu nombre y descarga el <b>CSV</b>. Reto: LED de desborde V = (A<sub>4</sub> ⊕ Σ<sub>4</sub>)·(B′<sub>4</sub> ⊕ Σ<sub>4</sub>).</p>' },
+  ],
+};
+</script>
+<script src="assets/lab.js"></script>
+</body>
+</html>

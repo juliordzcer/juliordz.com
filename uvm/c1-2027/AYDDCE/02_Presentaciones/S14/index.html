@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 14 · Transformada de Fourier</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:21px;padding:8px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.bar3{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+pre.code{margin:0;font:20px/1.4 "JetBrains Mono",Consolas,monospace;background:#11131b;border:2px solid #2a2e3d;border-radius:14px;padding:16px 20px;color:#e9ebf2;white-space:pre}
+pre.code .c{color:#9aa0b4}
+.ro{font-size:24px}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos electrónicos · Semana 14">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura y gancho -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 14 · Unidad 4</div>
+  <h1>Del tiempo<br>a la <span class="ind">frecuencia</span></h1>
+  <div class="line"></div>
+  <h3>4.1 Transformada de Fourier de señales aperiódicas · 4.7 Representación polar</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>De la serie a la transformada</li><li>Pares: pulso, exponencial, impulso</li><li>Magnitud y fase (forma polar)</li><li>Ancho de banda de un evento</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li>Quiz de 10 min</li><li><b>N12</b> Espectro de un pulso</li><li>FFT del osciloscopio o en Colab</li><li>Laboratorio virtual y Tinkercad</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Bola de nieve: definición y pares de la TF</li><li>12 problemas de espectros</li><li>ABI: marco teórico 5/5</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">El monitor de ECG · pieza de la unidad 4</div>
+  <h2>¿Cuánto ancho de banda necesita un ECG?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><svg viewBox="0 0 820 400" width="820" height="400">
+      <rect x="0" y="0" width="820" height="400" rx="16" fill="#1c1f2b"/>
+      <g stroke="#2a2e3d" stroke-width="1"><path d="M40 300 H790"/><path d="M40 60 V320"/></g>
+      <path id="ecg-path" fill="none" stroke="#EF476F" stroke-width="4"/>
+      <text x="60" y="44" fill="#9aa0b4" font-size="22">ECG, 2 latidos</text>
+      <text x="300" y="356" fill="#FFD166" font-size="22">QRS ≈ 0.1 s</text>
+      <text x="520" y="356" fill="#4CC9F0" font-size="22">onda T ≈ 0.2 s, suave</text>
+    </svg></div>
+    <div class="col">
+      <ul>
+        <li>Monitor de cabecera: <b class="dep">0.5–40 Hz</b>.</li>
+        <li>ECG de diagnóstico: <b class="dep">0.05–150 Hz</b>.</li>
+        <li class="frag">¿Por qué el QRS pide más banda que la onda T?</li>
+        <li class="frag">Para responder hay que ver la señal <span class="ind">en frecuencia</span>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Puente U3 -->
+<section class="slide">
+  <div class="kicker">Lo que ya sabes · Unidad 3</div>
+  <h2>El fasor solo describe una frecuencia</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Unidad 3</h3>
+      <p>Entrada $V_m\cos(\omega t+\phi)$ → un fasor $V_m\angle\phi$.</p>
+      <p class="soft">Todo el circuito a <b>una sola</b> $\omega$.</p></div>
+    <div class="col card ok"><h3>Unidad 4</h3>
+      <p>Una señal real (pulso, ECG) es una <b>suma de muchas</b> senoidales.</p>
+      <p class="soft">Fourier dice <b>cuánta</b> amplitud y <b>qué fase</b> lleva cada frecuencia.</p></div>
+  </div>
+  <p class="frag big">Espectro = «la lista de fasores» de una señal, para cada $\omega$.</p>
+</section>
+
+<!-- tiempo: 30 min · 4.1 de la serie a la transformada y pulso rectangular -->
+<!-- 5 Serie → TF -->
+<section class="slide">
+  <div class="kicker">4.1 Transformada de Fourier para señales continuas</div>
+  <h2>Una señal aperiódica es una periódica con $T\to\infty$</h2>
+  <ul>
+    <li>Tren de pulsos de periodo $T$: líneas espectrales cada $f_0=1/T$.</li>
+    <li class="frag">Si $T$ crece, las líneas se <b>juntan</b> y bajan de altura.</li>
+    <li class="frag">Al multiplicar por $T$, su contorno no cambia: es la <span class="dep">envolvente</span>.</li>
+    <li class="frag">Con $T\to\infty$ queda un solo pulso y un espectro <b>continuo</b>: la transformada.</li>
+  </ul>
+  <p class="frag big">$$T\,c_n \;\xrightarrow{\;T\to\infty\;}\; X(f)$$</p>
+</section>
+
+<!-- 6 Demo periodo -->
+<section class="slide" id="s-per">
+  <div class="kicker">Demo · de líneas a espectro continuo</div>
+  <h2>Muévelo: alarga el periodo y mira las líneas</h2>
+  <div class="row">
+    <div class="col" style="flex:2.3;gap:12px">
+      <canvas id="cv-pt" width="1000" height="230"></canvas>
+      <canvas id="cv-ps" width="1000" height="330"></canvas>
+    </div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$T$ <input id="pt-T" type="range" min="1" max="20" step="0.5" value="2"><b id="pt-Tv"></b></div>
+      <p class="ro">Pulso: $\tau=0.5$ ms, 1 V</p>
+      <p class="ro">Separación: <b id="pt-df" class="ind"></b></p>
+      <p class="ro">Líneas antes del 1.er cero: <b id="pt-n" class="dep"></b></p>
+      <p class="ro"><span class="vio">—</span> envolvente $\tau\,\mathrm{sinc}(f\tau)$</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Definición -->
+<section class="slide">
+  <div class="kicker">4.1 Definición</div>
+  <h2>La transformada y su inversa</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Análisis (tiempo → frecuencia)</h3>
+      <p class="big">$$X(\omega)=\int_{-\infty}^{\infty}x(t)\,e^{-j\omega t}\,dt$$</p>
+      <p class="soft" style="font-size:24px">Con $f$: cambia $\omega$ por $2\pi f$. Unidades: V·s = V/Hz.</p></div>
+    <div class="col card ok"><h3>Síntesis (frecuencia → tiempo)</h3>
+      <p class="big">$$x(t)=\frac{1}{2\pi}\int_{-\infty}^{\infty}X(\omega)\,e^{j\omega t}\,d\omega$$</p>
+      <p class="soft" style="font-size:24px">La señal es una suma continua de senoidales.</p></div>
+  </div>
+  <p class="frag">Existe si la señal tiene <b>energía finita</b>: $\int|x(t)|\,dt<\infty$ (pulsos, exponenciales que decaen).</p>
+</section>
+
+<!-- 8 Pulso: deducción -->
+<section class="slide">
+  <div class="kicker">4.1 Par básico 1 · pulso rectangular</div>
+  <h2>Un pulso de ancho $\tau$ da una función sinc</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $x(t)=A$ para $|t|<\tau/2$; cero fuera.</p>
+      <p class="frag">2. $X(\omega)=\int_{-\tau/2}^{\tau/2}A\,e^{-j\omega t}dt=\dfrac{A}{-j\omega}\Big[e^{-j\omega t}\Big]_{-\tau/2}^{\tau/2}$</p>
+      <p class="frag">3. Euler: $=\dfrac{2A}{\omega}\sin\dfrac{\omega\tau}{2}$</p>
+      <p class="frag">4. $X(f)=A\tau\,\mathrm{sinc}(f\tau)$, con $\mathrm{sinc}(u)=\dfrac{\sin\pi u}{\pi u}$</p>
+    </div>
+    <div class="col card dep frag" style="flex:.75;justify-content:center">
+      <h3>Lo que hay que recordar</h3>
+      <ul style="font-size:26px"><li>Altura en $f=0$: <b class="dep">$A\tau$</b> (el área)</li>
+        <li>Ceros en $f=k/\tau$</li><li>Pulso angosto → sinc ancha</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Demo pulso-sinc -->
+<section class="slide" id="s-sinc">
+  <div class="kicker">Demo · pulso ↔ sinc</div>
+  <h2>Muévelo: angosta el pulso y la sinc se ensancha</h2>
+  <div class="row">
+    <div class="col" style="flex:2.3;gap:12px">
+      <canvas id="cv-st" width="1000" height="230"></canvas>
+      <canvas id="cv-sf" width="1000" height="330"></canvas>
+    </div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$A$ <input id="sc-A" type="range" min="1" max="5" step="0.5" value="5"><b id="sc-Av"></b></div>
+      <div class="ctrl">$\tau$ <input id="sc-t" type="range" min="0.1" max="2" step="0.05" value="1"><b id="sc-tv"></b></div>
+      <p class="ro">$X(0)=A\tau$: <b id="sc-x0" class="dep"></b></p>
+      <p class="ro">Primer cero: <b id="sc-z" class="ind"></b></p>
+      <p class="ro">−3 dB en: <b id="sc-3" class="ok"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo pulso -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.1</div>
+  <h2>Pulso de 5 V y 1 ms</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Altura: $X(0)=A\tau=5\times10^{-3}=$ <b class="dep">5 mV·s</b></p>
+      <p class="frag">2. Ceros: $f=k/\tau=$ <b class="ind">1, 2, 3 kHz…</b></p>
+      <p class="frag">3. En 500 Hz: $5\text{ m}\cdot\mathrm{sinc}(0.5)=5\text{ m}\cdot0.637=$ <b class="dep">3.18 mV·s</b></p>
+      <p class="frag">4. Cae 3 dB en $f\tau=0.443$ → <b class="ok">443 Hz</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.8;justify-content:center">
+      <h3>Dato útil</h3>
+      <p style="font-size:26px">El lóbulo principal ($|f|&lt;1/\tau$) lleva el <b class="dep">90.3 %</b> de la energía del pulso.</p>
+      <p class="soft" style="font-size:24px">Por eso «ancho de banda ≈ 1/duración».</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · exponencial, impulso y tabla de pares -->
+<!-- 11 Exponencial -->
+<section class="slide">
+  <div class="kicker">4.1 Par básico 2 · exponencial que decae</div>
+  <h2>$e^{-at}u(t)$ tiene espectro $1/(a+j\omega)$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $X(\omega)=\int_0^{\infty}e^{-at}e^{-j\omega t}dt=\int_0^{\infty}e^{-(a+j\omega)t}dt$</p>
+      <p class="frag">2. $=\left[\dfrac{-e^{-(a+j\omega)t}}{a+j\omega}\right]_0^{\infty}=\dfrac{1}{a+j\omega}$ (si $a&gt;0$)</p>
+      <p class="frag">3. Magnitud $\dfrac{1}{\sqrt{a^2+\omega^2}}$, fase $-\arctan\dfrac{\omega}{a}$</p>
+    </div>
+    <div class="col card ind frag" style="flex:.8;justify-content:center">
+      <h3>¿Te suena?</h3>
+      <p style="font-size:26px">La descarga de un RC es $e^{-t/\tau}$. Con $a=1/\tau$:</p>
+      <p style="font-size:28px">$$\tau\,X(\omega)=\frac{1}{1+j\omega\tau}$$</p>
+      <p class="soft" style="font-size:24px">El mismo divisor RC de la unidad 3.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Ejemplo exponencial -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.1</div>
+  <h2>$x(t)=e^{-1000t}u(t)$ en tres frecuencias</h2>
+  <table>
+    <tr><th>$\omega$ (rad/s)</th><th>$|X|=1/\sqrt{a^2+\omega^2}$</th><th>en dB respecto a $\omega=0$</th><th>fase</th></tr>
+    <tr class="frag"><td>0</td><td class="dep">1.00 ms</td><td>0 dB</td><td>0°</td></tr>
+    <tr class="frag"><td>1000 ($=a$)</td><td class="dep">0.707 ms</td><td>−3.0 dB</td><td class="ind">−45°</td></tr>
+    <tr class="frag"><td>10 000 ($=10a$)</td><td class="dep">0.0995 ms</td><td>−20.0 dB</td><td class="ind">−84.3°</td></tr>
+  </table>
+  <p class="frag">Una exponencial <b>rápida</b> (a grande) tiene espectro <b>ancho</b>: otra vez duración contra ancho de banda.</p>
+</section>
+
+<!-- 13 Impulso y CD -->
+<section class="slide">
+  <div class="kicker">4.1 Los dos extremos</div>
+  <h2>Lo más corto tiene todas las frecuencias</h2>
+  <div class="row">
+    <div class="col card dep"><h3>Impulso</h3>
+      <p class="big">$\delta(t)\;\leftrightarrow\;1$</p>
+      <p style="font-size:26px">Duración cero → espectro plano en todas las $\omega$.</p>
+      <p class="soft" style="font-size:24px">Un chispazo o una descarga electrostática.</p></div>
+    <div class="col card ind"><h3>Constante (CD)</h3>
+      <p class="big">$1\;\leftrightarrow\;2\pi\,\delta(\omega)$</p>
+      <p style="font-size:26px">Duración infinita → una sola frecuencia: 0.</p>
+      <p class="soft" style="font-size:24px">El nivel de la batería.</p></div>
+    <div class="col card ok"><h3>Senoidal</h3>
+      <p style="font-size:28px">$\cos\omega_0t\leftrightarrow\pi[\delta(\omega-\omega_0)+\delta(\omega+\omega_0)]$</p>
+      <p style="font-size:26px">Dos líneas en $\pm\omega_0$.</p>
+      <p class="soft" style="font-size:24px">La interferencia de 60 Hz.</p></div>
+  </div>
+</section>
+
+<!-- 14 Tabla de pares -->
+<section class="slide">
+  <div class="kicker">4.1 Tabla de pares (formulario)</div>
+  <h2>Seis pares que vas a usar todo el mes</h2>
+  <table style="font-size:25px">
+    <tr><th>$x(t)$</th><th>$X(\omega)$</th><th>Lo que dice</th></tr>
+    <tr><td>Pulso $A$, ancho $\tau$</td><td>$A\tau\,\mathrm{sinc}(\omega\tau/2\pi)$</td><td>ceros en $f=k/\tau$</td></tr>
+    <tr><td>$e^{-at}u(t)$</td><td>$1/(a+j\omega)$</td><td>pasa bajas de 1.er orden</td></tr>
+    <tr><td>$e^{-a|t|}$</td><td>$2a/(a^2+\omega^2)$</td><td>señal par → $X$ real</td></tr>
+    <tr><td>Triángulo $A$, semiancho $\tau$</td><td>$A\tau\,\mathrm{sinc}^2(\omega\tau/2\pi)$</td><td>cae como $1/f^2$</td></tr>
+    <tr><td>$\delta(t)$ · $1$</td><td>$1$ · $2\pi\delta(\omega)$</td><td>extremos de duración</td></tr>
+    <tr><td>$\cos\omega_0t$</td><td>$\pi[\delta(\omega-\omega_0)+\delta(\omega+\omega_0)]$</td><td>dos líneas</td></tr>
+  </table>
+</section>
+
+<!-- 15 Suavidad -->
+<section class="slide">
+  <div class="kicker">4.1 Forma de la señal y caída del espectro</div>
+  <h2>Los saltos bruscos llenan las frecuencias altas</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Con saltos (pulso, cuadrada)</h3>
+      <p style="font-size:27px">El espectro cae como <b>$1/f$</b>: −20 dB por década.</p></div>
+    <div class="col card ok"><h3>Con picos (triángulo)</h3>
+      <p style="font-size:27px">Sin saltos, solo cambia la pendiente: cae como <b>$1/f^2$</b>, −40 dB por década.</p></div>
+  </div>
+  <p class="frag">Ejemplo: triángulo de 5 V y semiancho 2 ms → $X(0)=$ <span class="reveal" data-a="10 mV·s; primer cero en 500 Hz">ver</span></p>
+  <p class="frag soft">Por eso el QRS (flancos rápidos) pide más banda que la onda T (suave).</p>
+</section>
+
+<!-- tiempo: 20 min · 4.7 representación polar -->
+<!-- 16 Polar -->
+<section class="slide">
+  <div class="kicker">4.7 Representación polar de la transformada</div>
+  <h2>Cada frecuencia tiene magnitud y fase</h2>
+  <div class="row">
+    <div class="col">
+      <p>$X(\omega)=R(\omega)+jI(\omega)=|X(\omega)|\,e^{j\theta(\omega)}$</p>
+      <ul>
+        <li class="frag">$|X|=\sqrt{R^2+I^2}$: <b>cuánto</b> hay de esa frecuencia.</li>
+        <li class="frag">$\theta=\operatorname{atan2}(I,R)$: <b>dónde</b> arranca esa senoidal.</li>
+        <li class="frag">Señal real: $|X|$ es <b>par</b> y $\theta$ es <b>impar</b>.</li>
+        <li class="frag">Basta graficar $\omega\ge 0$.</li>
+      </ul>
+    </div>
+    <div class="col card ind frag" style="flex:.7;justify-content:center">
+      <h3>Igual que el fasor</h3>
+      <p style="font-size:26px">Rectangular ↔ polar es la misma cuenta de la unidad 3, ahora para <b>cada</b> $\omega$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Ejemplo polar -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.7</div>
+  <h2>$X=1/(200+j400)$ en forma polar</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Racionaliza: $X=\dfrac{200-j400}{200^2+400^2}=\dfrac{200-j400}{200\,000}$</p>
+      <p class="frag">2. $R=1.0\times10^{-3}$, $I=-2.0\times10^{-3}$</p>
+      <p class="frag">3. $|X|=\sqrt{R^2+I^2}=$ <b class="dep">$2.24\times10^{-3}$</b></p>
+      <p class="frag">4. $\theta=\operatorname{atan2}(-2,1)=$ <b class="ind">−63.4°</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.7;justify-content:center">
+      <h3>Atajo</h3>
+      <p style="font-size:26px">$|1/z|=1/|z|=1/447.2$ y $\angle(1/z)=-\angle z$.</p>
+      <p class="soft" style="font-size:24px">Es $e^{-200t}u(t)$ evaluada en $\omega=400$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Demo polar -->
+<section class="slide" id="s-pol">
+  <div class="kicker">Demo · magnitud, fase y plano complejo</div>
+  <h2>Muévelo: el espectro de $e^{-at}u(t)$ en forma polar</h2>
+  <div class="row">
+    <div class="col" style="flex:1.9;gap:10px">
+      <canvas id="cv-pm" width="820" height="270"></canvas>
+      <canvas id="cv-pp" width="820" height="270"></canvas>
+    </div>
+    <div class="col card" style="gap:12px">
+      <canvas id="cv-pc" width="400" height="250"></canvas>
+      <div class="ctrl">$a$ <input id="pl-a" type="range" min="200" max="2000" step="50" value="1000"><b id="pl-av"></b></div>
+      <div class="ctrl">$\omega$ <input id="pl-w" type="range" min="0" max="6000" step="50" value="1000"><b id="pl-wv"></b></div>
+      <p class="ro">$|X|$ = <b id="pl-m" class="dep"></b> · $\theta$ = <b id="pl-p" class="ind"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 dB -->
+<section class="slide">
+  <div class="kicker">4.7 Magnitud en decibeles</div>
+  <h2>En dB se ven a la vez lo grande y lo pequeño</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$|X|_{\text{dB}}=20\log_{10}\frac{|X|}{X_{\text{ref}}}$$</p>
+      <table style="font-size:25px">
+        <tr><th>Razón</th><th>dB</th></tr>
+        <tr><td>1/√2 = 0.707</td><td>−3 dB</td></tr><tr><td>1/3</td><td>−9.5 dB</td></tr>
+        <tr><td>1/10</td><td>−20 dB</td></tr><tr><td>1/100</td><td>−40 dB</td></tr>
+      </table>
+    </div>
+    <div class="col card dep" style="justify-content:center">
+      <h3>En el osciloscopio</h3>
+      <p style="font-size:26px">La FFT muestra <b>dBV</b>: 0 dBV = 1 V<sub>rms</sub>.</p>
+      <p class="frag" style="font-size:26px">Armónico de 0.984 V pico → $20\log(0.984/\sqrt2)=$ <span class="reveal" data-a="−3.2 dBV">ver</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Fase del pulso -->
+<section class="slide">
+  <div class="kicker">4.7 Fase de un espectro real</div>
+  <h2>Donde la sinc es negativa, la fase vale ±180°</h2>
+  <div class="row">
+    <div class="col" style="gap:10px"><canvas id="cv-ph1" width="820" height="230"></canvas><canvas id="cv-ph2" width="820" height="200"></canvas></div>
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>Pulso centrado: $X(f)$ es <b>real</b>.</li>
+        <li class="frag">Lóbulos positivos: $\theta=0°$.</li>
+        <li class="frag">Lóbulos negativos: $\theta=\pm180°$.</li>
+        <li class="frag">La magnitud es $|\mathrm{sinc}|$: es lo que muestra la FFT.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · ancho de banda y regreso al ECG -->
+<!-- 21 Ancho de banda -->
+<section class="slide">
+  <div class="kicker">Ancho de banda de un evento (anticipo de 4.3)</div>
+  <h2>Tres formas de medir el ancho de banda</h2>
+  <table>
+    <tr><th>Definición</th><th>Pulso de ancho $\tau$</th><th>Pulso de 1 ms</th></tr>
+    <tr class="frag"><td>Primer cero</td><td>$1/\tau$</td><td class="dep">1 kHz</td></tr>
+    <tr class="frag"><td>−3 dB (mitad de potencia)</td><td>$0.443/\tau$</td><td class="dep">443 Hz</td></tr>
+    <tr class="frag"><td>90 % de la energía</td><td>≈ $1/\tau$</td><td class="dep">≈ 1 kHz</td></tr>
+  </table>
+  <p class="frag big">Duración × ancho de banda ≈ <span class="dep">constante</span>.</p>
+</section>
+
+<!-- 22 Regreso al ECG -->
+<section class="slide">
+  <div class="kicker">Regreso al monitor de ECG</div>
+  <h2>Cada parte del latido pide una banda distinta</h2>
+  <table style="font-size:26px">
+    <tr><th>Parte del ECG</th><th>Duración típica</th><th>Banda aproximada ($\approx1/\tau$)</th></tr>
+    <tr class="frag"><td>Onda T (suave)</td><td>≈ 200 ms</td><td class="ok">≈ 5 Hz</td></tr>
+    <tr class="frag"><td>Complejo QRS</td><td>≈ 100 ms</td><td class="dep">≈ 10 Hz (lóbulo principal)</td></tr>
+    <tr class="frag"><td>Flancos del QRS</td><td>≈ 20–40 ms</td><td class="acc">25–50 Hz</td></tr>
+  </table>
+  <p class="frag">Un filtro de <b>40 Hz</b> conserva la forma; el diagnóstico fino (muescas) pide hasta 150 Hz.</p>
+  <p class="frag soft">Orden de magnitud, no regla exacta: el espectro real se mide con FFT.</p>
+</section>
+
+<!-- tiempo: 15 min · tu turno -->
+<!-- 23 Tu turno -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:29px;line-height:1.8;padding-left:40px">
+    <li>Pulso de 3 V y 2 ms: $X(0)$ y primer cero. <span class="reveal" data-a="6 mV·s; 500 Hz">ver</span></li>
+    <li>$e^{-500t}u(t)$ en $\omega=500$ rad/s: magnitud y fase. <span class="reveal" data-a="1.41 ms; −45°">ver</span></li>
+    <li>Pasa a polar: $X=-3+j4$. <span class="reveal" data-a="5∠126.9° (segundo cuadrante)">ver</span></li>
+    <li>Pulso de 100 µs: ¿dónde cae 3 dB y dónde está el primer cero? <span class="reveal" data-a="4.43 kHz; 10 kHz">ver</span></li>
+  </ol>
+</section>
+
+<!-- 24 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:29px;line-height:1.8;padding-left:40px">
+    <li>$x(t)=e^{-100|t|}$: $X(0)$ y $X$ en $\omega=100$. ¿Es real? <span class="reveal" data-a="0.02 y 0.01; sí, la señal es par">ver</span></li>
+    <li>¿Qué duración mínima tiene un evento cuyo primer cero cae en 40 Hz? <span class="reveal" data-a="τ = 1/40 = 25 ms">ver</span></li>
+    <li>Pulso de 10 V y 0.5 ms: $X$ en 1 kHz y en 2 kHz. <span class="reveal" data-a="3.18 mV·s; 0 (es un cero)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 10 min · cuadernillo y cierre -->
+<!-- 25 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 4.1 y 4.7</div>
+  <h2>Bola de nieve: definición y pares de la TF</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Altura y ceros de pulsos y triángulos</li>
+      <li>Magnitud y fase de exponenciales</li>
+      <li>Rectangular ↔ polar y dB</li>
+      <li>Resolución de una FFT</li>
+      <li>Duración mínima para una banda dada (ECG)</li></ul></div>
+    <div class="col card"><h3>Dinámica</h3>
+      <p style="font-size:26px">Cada equipo resuelve un par, lo pasa al siguiente, que lo usa para un problema más difícil.</p>
+      <p class="soft" style="font-size:24px">ABI: cierra el marco teórico (avance 5/5).</p></div>
+  </div>
+</section>
+
+<!-- 26 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">La TF es el límite de la serie cuando $T\to\infty$.</li>
+    <li class="frag">Pulso ↔ sinc: altura $A\tau$, ceros en $k/\tau$.</li>
+    <li class="frag">$e^{-at}u(t)\leftrightarrow1/(a+j\omega)$: el RC de siempre.</li>
+    <li class="frag">Forma polar: magnitud par, fase impar; magnitud en dB.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> propiedades (escalado, retardo, derivación, modulación, Parseval). Trae tu RC de 1 kΩ y 100 nF.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el taller) -->
+<!-- L1 Práctica N12 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N12</div>
+  <h2>N12 · Espectro de un pulso: duración contra ancho de banda</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Medir con FFT el espectro de un tren de pulsos, comprobar la envolvente <b>sinc</b> y sus ceros en $k/\tau$, y ver que al <b>angostar</b> el pulso el espectro se <b>ensancha</b>.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:30</td><td>Configurar generador y FFT</td></tr>
+        <tr><td>0:30–0:55</td><td>A. Pulso de 100 µs</td></tr>
+        <tr><td>0:55–1:15</td><td>B. Pulsos de 50 y 200 µs</td></tr>
+        <tr><td>1:15–1:40</td><td>C. Cuadrada y triangular</td></tr>
+        <tr><td>1:40–2:00</td><td>Comparación y firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Concepto FFT -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · FFT del osciloscopio</div>
+  <h2>La FFT ve lo que cabe en la ventana capturada</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:27px">
+        <li>Captura de duración $T_c$ → resolución $\Delta f=1/T_c$.</li>
+        <li class="frag">Muestreo $f_s$ → frecuencia máxima $f_s/2$.</li>
+        <li class="frag">Ventana <b>Hanning</b> para leer amplitudes; rectangular para ver ceros.</li>
+        <li class="frag">Escala vertical en <b>dBV</b> (rms).</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <h3>Ejemplo</h3>
+      <p style="font-size:26px">10 ms a 100 kS/s → $\Delta f=$ <b>100 Hz</b>, $f_{max}=$ <b>50 kHz</b>.</p>
+      <p style="font-size:24px" class="soft">Base de tiempo de 1 ms/div (10 div) y span de 25 kHz: ves 25 líneas del tren de 1 kHz.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Sin FFT: Colab -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · FFT en Python</div>
+  <h2>Sin FFT en el osciloscopio: exporta el CSV</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><pre class="code"><span class="c"># Colab: sube el CSV del osciloscopio o del lab virtual</span>
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+d = pd.read_csv('pulso100us.csv')      <span class="c"># columnas t, v</span>
+t, v = d.iloc[:,0].values, d.iloc[:,1].values
+fs = 1/np.mean(np.diff(t)); N = len(v)
+V = np.fft.rfft(v)/N*2                  <span class="c"># amplitud pico</span>
+f = np.fft.rfftfreq(N, 1/fs)
+plt.stem(f/1e3, 20*np.log10(abs(V)/np.sqrt(2)+1e-6))
+plt.xlim(0, 25); plt.xlabel('kHz'); plt.ylabel('dBV')</pre></div>
+    <div class="col card ind" style="justify-content:center">
+      <ul style="font-size:24px"><li>Captura un número <b>entero</b> de periodos.</li>
+        <li>Al menos 20 periodos: $\Delta f\le50$ Hz.</li>
+        <li>La línea $k$ está en $k\cdot1$ kHz.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Montaje -->
+<section class="slide">
+  <div class="kicker">Montaje · 0:10–0:30</div>
+  <h2>Generador directo al osciloscopio, sin circuito</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg viewBox="0 0 760 430" width="760" height="430">
+      <rect x="20" y="110" width="240" height="190" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/>
+      <text x="140" y="160" fill="#FFD166" font-size="26" text-anchor="middle">Generador</text>
+      <text x="140" y="198" fill="#e9ebf2" font-size="20" text-anchor="middle">Pulso 1 kHz</text>
+      <text x="140" y="226" fill="#e9ebf2" font-size="20" text-anchor="middle">0 a 5 V · 100 µs</text>
+      <text x="140" y="254" fill="#9aa0b4" font-size="18" text-anchor="middle">salida «Alta Z»</text>
+      <path d="M260 205 H420" stroke="#4CC9F0" stroke-width="4"/><circle cx="420" cy="205" r="9" fill="#4CC9F0"/>
+      <text x="300" y="190" fill="#4CC9F0" font-size="20">BNC–BNC</text>
+      <path d="M420 205 H500" stroke="#4CC9F0" stroke-width="4"/>
+      <rect x="500" y="80" width="240" height="250" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="4"/>
+      <text x="620" y="125" fill="#06D6A0" font-size="24" text-anchor="middle">Osciloscopio</text>
+      <rect x="525" y="145" width="190" height="110" rx="6" fill="#11131b" stroke="#2a2e3d"/>
+      <path d="M535 235 h20 v-70 h8 v70 h52 v-70 h8 v70 h52 v-70 h8 v70 h17" stroke="#4CC9F0" stroke-width="3" fill="none"/>
+      <text x="620" y="290" fill="#e9ebf2" font-size="20" text-anchor="middle">CH1 · CD · Math → FFT</text>
+      <text x="380" y="390" fill="#9aa0b4" font-size="20" text-anchor="middle">En el lab virtual: misma señal y exporta CSV</text>
+    </svg></div>
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>Ancho de pulso: 100 µs (o ciclo de trabajo 10 %).</li>
+        <li>Nivel bajo 0 V, alto 5 V: revisa con el cursor.</li>
+        <li>Base de tiempo 1 ms/div; FFT con span 25 kHz.</li>
+        <li class="frag acc">Si el generador está en «50 Ω» y el osciloscopio en 1 MΩ, verás el doble de voltaje.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Pasos -->
+<section class="slide">
+  <div class="kicker">Procedimiento · 0:30–1:40</div>
+  <h2>Tres señales, una misma pregunta: ¿dónde están los ceros?</h2>
+  <ol style="font-size:26px;line-height:1.55;padding-left:36px">
+    <li><b>A (25 min).</b> Pulso de 100 µs: mide el nivel de CD y las líneas 1, 2, 3, 5 y 10 en dBV. Ubica el primer cero.</li>
+    <li class="frag"><b>B (20 min).</b> Cambia a 50 µs y a 200 µs sin mover el periodo. Anota dónde cae el primer cero en cada caso.</li>
+    <li class="frag"><b>C (25 min).</b> Cuadrada y triangular de 1 kHz, 5 V<sub>pp</sub>: mide los armónicos 1, 3 y 5 relativos al fundamental.</li>
+    <li class="frag"><b>Cierre (20 min).</b> Tabla calculado · simulado · medido con error %; captura de cada FFT; firma.</li>
+  </ol>
+</section>
+
+<!-- L6 Demo FFT esperada -->
+<section class="slide" id="s-fft">
+  <div class="kicker">Qué medir · lo que debes ver en la FFT</div>
+  <h2>Tócalo: elige la señal y compara con tu pantalla</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-fft" width="1000" height="500"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="bar3" id="fft-b" style="flex-direction:column;align-items:stretch">
+        <button class="btn" data-s="0.05">Pulso 50 µs</button>
+        <button class="btn sel" data-s="0.1">Pulso 100 µs</button>
+        <button class="btn" data-s="0.2">Pulso 200 µs</button>
+        <button class="btn" data-s="sq">Cuadrada</button>
+        <button class="btn" data-s="tri">Triangular</button>
+      </div>
+      <p class="ro">CD: <b id="fft-dc" class="dep"></b></p>
+      <p class="ro">Línea 1: <b id="fft-1" class="ind"></b></p>
+      <p class="ro">Ceros: <b id="fft-z" class="ok"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Tabla esperada -->
+<section class="slide">
+  <div class="kicker">Resultados esperados · 0 a 5 V, 1 kHz (calculados con Python)</div>
+  <h2>Amplitud pico de cada línea y su valor en dBV</h2>
+  <table style="font-size:23px">
+    <tr><th>Línea $k$ (kHz)</th><th>50 µs</th><th>100 µs</th><th>200 µs</th><th>Cuadrada</th><th>Triangular</th></tr>
+    <tr><td>CD</td><td>0.25 V</td><td>0.50 V</td><td>1.00 V</td><td>2.50 V</td><td>2.50 V</td></tr>
+    <tr><td>1</td><td>0.498 V · −9.1</td><td>0.984 V · −3.2</td><td>1.871 V · +2.4</td><td>3.183 V · +7.0</td><td>2.026 V · +3.1</td></tr>
+    <tr><td>2</td><td>0.492 V · −9.2</td><td>0.935 V · −3.6</td><td>1.514 V · +0.6</td><td class="soft">0</td><td class="soft">0</td></tr>
+    <tr><td>3</td><td>0.482 V · −9.4</td><td>0.858 V · −4.3</td><td>1.009 V · −2.9</td><td>1.061 V · −2.5</td><td>0.225 V · −16.0</td></tr>
+    <tr><td>5</td><td>0.450 V · −9.9</td><td>0.637 V · −6.9</td><td class="acc">0 (cero)</td><td>0.637 V · −6.9</td><td>0.081 V · −24.8</td></tr>
+    <tr><td>10</td><td>0.318 V · −13.0</td><td class="acc">0 (cero)</td><td class="acc">0 (cero)</td><td class="soft">0</td><td class="soft">0</td></tr>
+  </table>
+  <p style="font-size:23px" class="soft">Relativo al fundamental: cuadrada −9.5 y −14.0 dB; triangular −19.1 y −28.0 dB. Error aceptable ±1 dB.</p>
+</section>
+
+<!-- L8 Errores, simulación, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, simulación, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores y seguridad</h3><ul style="font-size:22px">
+      <li>Acoplamiento CA: borra la línea de CD</li><li>Span muy grande: líneas encimadas</li><li>Captura de pocos periodos: Δf grueso</li><li>Generador en 50 Ω: amplitud doble</li><li>No pases de 10 V<sub>pp</sub></li></ul></div>
+    <div class="col card ind"><h3>Simulación previa</h3><ul style="font-size:22px">
+      <li>Lab virtual: <a style="word-break:break-all" href="https://juliordz.com/lab/ayddce/012.html">juliordz.com/lab/ayddce/012.html</a> → CSV</li>
+      <li>Tinkercad: generador y osciloscopio, mide $\tau$ y $T$</li><li>Colab: FFT del CSV simulado</li></ul></div>
+    <div class="col card dep"><h3>Reto y entregable</h3><ul style="font-size:22px">
+      <li>Reto: elige $\tau$ para que <b>desaparezca la línea 4</b>; predice y mide</li>
+      <li>Entrega: tabla con error %, 5 capturas de FFT, gráfica sinc teórica sobre los puntos medidos (Colab)</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',card:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const sinc=x=>Math.abs(x)<1e-9?1:Math.sin(Math.PI*x)/(Math.PI*x);
+function frame(cv,o){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=o.m||[70,16,16,40];
+  const [x0,x1]=o.xr,[y0,y1]=o.yr;
+  const X=x=>m[0]+(x-x0)/(x1-x0)*(W-m[0]-m[2]);
+  const Y=y=>H-m[3]-(y-y0)/(y1-y0)*(H-m[1]-m[3]);
+  const cl=y=>Math.max(m[1],Math.min(H-m[3],Y(y)));
+  g.fillStyle=C.card;g.fillRect(0,0,W,H);g.font='17px Inter,sans-serif';g.lineWidth=1;
+  (o.gx||[]).forEach(v=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(X(v),m[1]);g.lineTo(X(v),H-m[3]);g.stroke();g.fillStyle=C.soft;g.textAlign='center';g.fillText(o.fx?o.fx(v):v,X(v),H-m[3]+22);});
+  (o.gy||[]).forEach(v=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(m[0],Y(v));g.lineTo(W-m[2],Y(v));g.stroke();g.fillStyle=C.soft;g.textAlign='right';g.fillText(o.fy?o.fy(v):v,m[0]-8,Y(v)+6);});
+  g.strokeStyle=C.soft;g.lineWidth=1.5;g.beginPath();
+  if(y0<=0&&y1>=0){g.moveTo(m[0],Y(0));g.lineTo(W-m[2],Y(0));}
+  g.moveTo(m[0],m[1]);g.lineTo(m[0],H-m[3]);g.stroke();
+  g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[2]-4,H-m[3]-8);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[1]+16);
+  return {g,X,Y,W,H,m,
+    fn(f,col,lw,n){n=n||600;g.strokeStyle=col;g.lineWidth=lw||3;g.beginPath();for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=f(x);i?g.lineTo(X(x),cl(y)):g.moveTo(X(x),cl(y));}g.stroke();},
+    stem(x,y,col,lw){const yb=Math.max(y0,Math.min(y1,0));g.strokeStyle=col;g.lineWidth=lw||4;g.beginPath();g.moveTo(X(x),Y(yb));g.lineTo(X(x),cl(y));g.stroke();g.fillStyle=col;g.beginPath();g.arc(X(x),cl(y),5,0,7);g.fill();},
+    text(s,x,y,col,al){g.fillStyle=col||C.txt;g.textAlign=al||'left';g.fillText(s,X(x),Y(y));},
+    vline(x,col,dash){g.strokeStyle=col;g.lineWidth=2;g.setLineDash(dash?[6,6]:[]);g.beginPath();g.moveTo(X(x),m[1]);g.lineTo(X(x),H-m[3]);g.stroke();g.setLineDash([]);}
+  };
+}
+
+// --- ECG del gancho
+(function(){
+  const pts=[];const beat=t=>{const gs=(c,w,a)=>a*Math.exp(-(((t-c)/w)**2));return gs(0.2,0.035,18)+gs(0.38,0.012,-22)+gs(0.4,0.012,170)+gs(0.42,0.012,-40)+gs(0.7,0.06,40);};
+  for(let i=0;i<=750;i++){const t=i/750*1.6,tt=t%0.8;pts.push((40+i)+','+(260-beat(tt)).toFixed(1));}
+  $('ecg-path').setAttribute('d','M'+pts.join(' L'));
+})();
+
+// --- Demo periodo
+(function(){
+  const tau=0.5;
+  function draw(){
+    const T=+$('pt-T').value;$('pt-Tv').textContent=T+' ms';
+    $('pt-df').textContent='1/T = '+(1/T).toFixed(2)+' kHz';$('pt-n').textContent=Math.max(0,Math.ceil(T/tau)-1);
+    const a=frame($('cv-pt'),{xr:[-10,10],yr:[-0.2,1.3],gx:[-10,-5,0,5,10],fx:v=>v+' ms',gy:[0,1],xl:'t'});
+    a.fn(t=>{const u=((t%T)+T)%T;return (u<tau/2||u>T-tau/2)?1:0;},C.acc,3,2000);
+    const b=frame($('cv-ps'),{xr:[0,8],yr:[-0.15,0.55],gx:[0,2,4,6,8],fx:v=>v+' kHz',gy:[0,0.25,0.5],fy:v=>v.toFixed(2),xl:'f',yl:'T·cₙ (mV·s)'});
+    b.fn(f=>tau*sinc(f*tau),C.vio,2);
+    for(let n=0;n/T<=8;n++)b.stem(n/T,tau*sinc(n/T*tau),C.dep,T>8?2:4);
+  }
+  $('pt-T').addEventListener('input',draw);draw();
+})();
+
+// --- Demo pulso ↔ sinc
+(function(){
+  function draw(){
+    const A=+$('sc-A').value,t=+$('sc-t').value;
+    $('sc-Av').textContent=A+' V';$('sc-tv').textContent=t.toFixed(2)+' ms';
+    $('sc-x0').textContent=(A*t).toFixed(2)+' mV·s';$('sc-z').textContent=(1/t).toFixed(2)+' kHz';$('sc-3').textContent=(0.443/t).toFixed(2)+' kHz';
+    const a=frame($('cv-st'),{xr:[-3,3],yr:[-0.5,5.8],gx:[-3,-2,-1,0,1,2,3],fx:v=>v+' ms',gy:[0,5],fy:v=>v+' V',xl:'t'});
+    a.fn(x=>Math.abs(x)<t/2?A:0,C.acc,3,1500);
+    const b=frame($('cv-sf'),{xr:[-6,6],yr:[-2.5,10.5],gx:[-6,-4,-2,0,2,4,6],fx:v=>v+' kHz',gy:[0,5,10],fy:v=>v,xl:'f',yl:'X(f) en mV·s'});
+    b.fn(f=>Math.abs(A*t*sinc(f*t)),C.soft,2,1200);
+    b.fn(f=>A*t*sinc(f*t),C.dep,3,1200);
+    [-1,1].forEach(k=>{if(Math.abs(k/t)<=6)b.vline(k/t,C.ind,true);});
+  }
+  ['sc-A','sc-t'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Demo polar exp
+(function(){
+  function draw(){
+    const a=+$('pl-a').value,w=+$('pl-w').value;
+    $('pl-av').textContent=a+' s⁻¹';$('pl-wv').textContent=w+' rad/s';
+    const mag=1/Math.hypot(a,w),ph=-Math.atan2(w,a)*180/Math.PI;
+    $('pl-m').textContent=(mag*1e3).toFixed(3)+' ms';$('pl-p').textContent=ph.toFixed(1)+'°';
+    const m=frame($('cv-pm'),{xr:[0,6000],yr:[0,5.3],gx:[0,2000,4000,6000],fx:v=>v,gy:[0,1,2,3,4,5],fy:v=>v,yl:'|X| (ms)',xl:'ω (rad/s)'});
+    m.fn(x=>1e3/Math.hypot(a,x),C.dep,3);m.vline(w,C.txt,true);
+    m.g.fillStyle=C.txt;m.g.beginPath();m.g.arc(m.X(w),m.Y(mag*1e3),8,0,7);m.g.fill();
+    const p=frame($('cv-pp'),{xr:[0,6000],yr:[-95,5],gx:[0,2000,4000,6000],fx:v=>v,gy:[0,-45,-90],fy:v=>v+'°',yl:'θ',xl:'ω (rad/s)'});
+    p.fn(x=>-Math.atan2(x,a)*180/Math.PI,C.ind,3);p.vline(w,C.txt,true);
+    p.g.fillStyle=C.txt;p.g.beginPath();p.g.arc(p.X(w),p.Y(ph),8,0,7);p.g.fill();
+    // plano complejo: X·a = 1/(1+jw/a), semicirculo
+    const cv=$('cv-pc'),g=cv.getContext('2d'),W=cv.width,H=cv.height,ox=40,oy=40,s=300;
+    g.fillStyle=C.card;g.fillRect(0,0,W,H);g.strokeStyle=C.soft;g.lineWidth=1.5;
+    g.beginPath();g.moveTo(20,oy);g.lineTo(W-10,oy);g.moveTo(ox,10);g.lineTo(ox,H-10);g.stroke();
+    g.font='17px Inter,sans-serif';g.fillStyle=C.soft;g.fillText('Re',W-40,oy-8);g.fillText('Im',ox+6,H-14);
+    g.strokeStyle=C.vio;g.lineWidth=2;g.setLineDash([5,5]);g.beginPath();g.arc(ox+s/2,oy,s/2,0,Math.PI);g.stroke();g.setLineDash([]);
+    const re=a*a/(a*a+w*w),im=-a*w/(a*a+w*w);const px=ox+re*s,py=oy-im*s;
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();g.moveTo(ox,oy);g.lineTo(px,py);g.stroke();
+    g.fillStyle=C.dep;g.beginPath();g.arc(px,py,7,0,7);g.fill();
+    g.fillStyle=C.txt;g.fillText('a·X(ω)',Math.min(px+10,W-70),Math.min(py+20,H-8));
+  }
+  ['pl-a','pl-w'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Fase del pulso (estática)
+(function(){
+  const b=frame($('cv-ph1'),{xr:[0,4],yr:[-0.35,1.1],gx:[0,1,2,3,4],fx:v=>v+' kHz',gy:[0,1],fy:v=>v,yl:'sinc(fτ), τ = 1 ms'});
+  b.fn(f=>Math.abs(sinc(f)),C.soft,2);b.fn(f=>sinc(f),C.dep,3);
+  const c=frame($('cv-ph2'),{xr:[0,4],yr:[-220,220],gx:[0,1,2,3,4],fx:v=>v+' kHz',gy:[-180,0,180],fy:v=>v+'°',yl:'θ(f)'});
+  c.fn(f=>sinc(f)>=0?0:(Math.floor(f)%4===1?180:-180),C.ind,3,1600);
+})();
+
+// --- Demo FFT esperada
+(function(){
+  let s='0.1';
+  function amp(k){if(s==='tri')return k%2?20/(Math.PI**2*k*k):0;const d=s==='sq'?0.5:+s;return 2*5*d*Math.abs(sinc(k*d));}
+  function draw(){
+    const a=frame($('cv-fft'),{xr:[0,25.5],yr:[-50,12],m:[70,16,16,40],gx:[0,5,10,15,20,25],fx:v=>v+' kHz',gy:[10,0,-10,-20,-30,-40,-50],fy:v=>v,yl:'dBV',xl:'f'});
+    if(s!=='tri'){const d=s==='sq'?0.5:+s;a.fn(f=>20*Math.log10(Math.max(2*5*d*Math.abs(sinc(f*d)),1e-4)/Math.SQRT2),C.vio,2,1500);}
+    for(let k=1;k<=25;k++){const A=amp(k);if(A>1e-6)a.stem(k,20*Math.log10(A/Math.SQRT2),C.dep,4);else a.stem(k,-50,C.acc,2);}
+    const dc=s==='tri'||s==='sq'?2.5:5*(+s);$('fft-dc').textContent=dc.toFixed(2)+' V';
+    const A1=amp(1);$('fft-1').textContent=A1.toFixed(3)+' V · '+(20*Math.log10(A1/Math.SQRT2)).toFixed(1)+' dBV';
+    $('fft-z').textContent=s==='tri'||s==='sq'?'armónicos pares':'cada '+(1/(+s)).toFixed(0)+' kHz';
+  }
+  document.querySelectorAll('#fft-b .btn').forEach(b=>b.onclick=()=>{s=b.dataset.s;document.querySelectorAll('#fft-b .btn').forEach(x=>x.classList.toggle('sel',x===b));draw();});
+  draw();
+})();
+</script>
+</body>
+</html>

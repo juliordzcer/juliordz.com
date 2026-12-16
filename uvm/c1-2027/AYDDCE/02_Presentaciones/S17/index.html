@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 17 · Transitorios de primer orden</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 16px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#4CC9F0;cursor:pointer}
+.btn.sel{background:#4CC9F0;color:#14161f}
+.mono{font-family:"JetBrains Mono","Consolas",monospace}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos electrónicos · Semana 17">
+<div id="stage">
+
+<!-- tiempo: 8 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 17 · Unidad 5</div>
+  <h1>Cuando el circuito<br><span class="dep">cambia</span> de golpe</h1>
+  <div class="line"></div>
+  <h3>Funciones discontinuas · Respuesta natural y completa · Dualidad · Filtro pasa banda para ECG</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>5.1.1 Escalón, impulso y pulso</li><li>5.1.2 C y L ante un cambio</li><li>5.1.3 Respuesta natural</li><li>5.1.4 Respuesta completa</li><li>5.1.5 Dualidad · Defensa ABI (½ grupo)</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>N15</b> Filtro pasa banda para ECG (0.5–40 Hz)</li><li>Bode del filtro completo</li><li>Transitorio: regreso a la línea base</li><li>Respuesta con condición inicial</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Proyecto: diseño de un filtro pasivo</li><li>ABP: respuesta transitoria</li><li>12 problemas de primer orden</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Caso · monitor de ECG en urgencias</div>
+  <h2>El paciente se movió y la traza tardó segundos en volver</h2>
+  <div class="row">
+    <div class="col" style="flex:2"><canvas id="cv-hook" width="1000" height="430"></canvas></div>
+    <div class="col card" style="justify-content:center">
+      <p style="font-size:25px">Al moverse, el electrodo cambia su voltaje de contacto: un <span class="acc">escalón</span> de cientos de mV.</p>
+      <p class="frag" style="font-size:25px">El filtro pasa altas de 0.5 Hz deja pasar el salto y luego lo «olvida» con $\tau\approx0.32$ s.</p>
+      <p class="frag dep" style="font-size:25px">Hoy: ¿por qué tarda ≈ 5τ ≈ 1.6 s?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Mapa -->
+<section class="slide">
+  <div class="kicker">Dónde estamos</div>
+  <h2>De la semana 6 a la unidad 5: la misma exponencial, más general</h2>
+  <div class="row">
+    <div class="col card"><h3>Lo que ya sabes (2.3)</h3><ul style="font-size:26px">
+      <li>RC y RL con escalón: $\tau=RC$ o $L/R$</li><li>63.2 % en τ; casi final en 5τ</li><li>Medido en N6 con el osciloscopio</li></ul></div>
+    <div class="col card dep"><h3>Lo nuevo (5.1)</h3><ul style="font-size:26px">
+      <li>Señales con escalones e impulsos</li><li>Condiciones iniciales $\neq 0$</li><li>Natural + forzada = completa</li><li>Dualidad RC ↔ RL</li></ul></div>
+  </div>
+  <p class="frag big" style="text-align:center">$$x(t)=x(\infty)+\big[x(0^+)-x(\infty)\big]\,e^{-t/\tau}$$</p>
+</section>
+
+<!-- tiempo: 12 min · 5.1.1 funciones discontinuas -->
+<!-- 5 Escalón -->
+<section class="slide">
+  <div class="kicker">5.1.1 Funciones discontinuas</div>
+  <h2>El escalón $u(t)$ modela un interruptor</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$u(t)=\begin{cases}0,&t<0\\1,&t>0\end{cases}$$</p>
+      <ul style="font-size:26px">
+        <li class="frag">$V_0\,u(t)$: una fuente que «se enciende» en $t=0$.</li>
+        <li class="frag">$u(t-t_0)$: el mismo cambio, retrasado $t_0$.</li>
+        <li class="frag">$-u(t)$: un interruptor que se abre.</li>
+      </ul>
+    </div>
+    <div class="col card"><svg viewBox="0 0 600 380" width="600" height="380">
+      <g stroke="#9aa0b4" stroke-width="2"><line x1="60" y1="300" x2="580" y2="300"/><line x1="200" y1="40" x2="200" y2="330"/></g>
+      <path d="M60 300 H200 V110 H570" stroke="#FFD166" stroke-width="5" fill="none"/>
+      <path d="M60 300 H370 V200 H570" stroke="#4CC9F0" stroke-width="4" fill="none" stroke-dasharray="10 7"/>
+      <text x="205" y="100" fill="#FFD166" font-size="24">u(t)</text><text x="380" y="190" fill="#4CC9F0" font-size="24">0.5 u(t − t₀)</text>
+      <text x="192" y="330" fill="#9aa0b4" font-size="22" text-anchor="end">0</text><text x="370" y="330" fill="#9aa0b4" font-size="22" text-anchor="middle">t₀</text>
+      <text x="575" y="330" fill="#9aa0b4" font-size="22" text-anchor="end">t</text><text x="190" y="118" fill="#9aa0b4" font-size="22" text-anchor="end">1</text>
+    </svg></div>
+  </div>
+</section>
+
+<!-- 6 Impulso, rampa, pulso -->
+<section class="slide">
+  <div class="kicker">5.1.1 Funciones discontinuas</div>
+  <h2>Rampa, escalón e impulso son una familia</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Rampa $r(t)=t\,u(t)$</h3><p style="font-size:25px">Integral del escalón. Una fuente que sube a ritmo constante.</p></div>
+    <div class="col card dep"><h3>Escalón $u(t)$</h3><p style="font-size:25px">$\dfrac{dr}{dt}=u(t)$. El interruptor ideal.</p></div>
+    <div class="col card acc"><h3>Impulso $\delta(t)$</h3><p style="font-size:25px">$\dfrac{du}{dt}=\delta(t)$, área 1. Un golpe de carga muy corto.</p></div>
+  </div>
+  <ul style="font-size:26px;margin-top:20px">
+    <li class="frag">Pulso de amplitud $A$ y duración $T$: $\;p(t)=A\,[u(t)-u(t-T)]$.</li>
+    <li class="frag">Marcapasos: pulso de 5 V y 0.5 ms; si el pulso es muy corto frente a τ, el circuito «ve» un impulso de área $A\,T$.</li>
+  </ul>
+</section>
+
+<!-- 7 Ejemplo señales con escalones -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 5.1.1</div>
+  <h2>Toda señal por tramos se escribe con escalones</h2>
+  <div class="row">
+    <div class="col card"><svg viewBox="0 0 640 360" width="640" height="360">
+      <g stroke="#9aa0b4" stroke-width="2"><line x1="50" y1="290" x2="620" y2="290"/><line x1="70" y1="30" x2="70" y2="320"/></g>
+      <path d="M70 290 H170 V90 H320 V190 H470 V290 H610" stroke="#FFD166" stroke-width="5" fill="none"/>
+      <g fill="#9aa0b4" font-size="22" text-anchor="middle"><text x="170" y="318">1</text><text x="320" y="318">3</text><text x="470" y="318">5</text><text x="600" y="318">t (ms)</text></g>
+      <g fill="#9aa0b4" font-size="22" text-anchor="end"><text x="62" y="98">4 V</text><text x="62" y="198">2 V</text></g>
+    </svg></div>
+    <div class="col">
+      <p class="frag" style="font-size:27px">1. En $t=1$ ms sube 4 V: $\;4u(t-1)$</p>
+      <p class="frag" style="font-size:27px">2. En $t=3$ ms baja 2 V: $\;-2u(t-3)$</p>
+      <p class="frag" style="font-size:27px">3. En $t=5$ ms baja 2 V: $\;-2u(t-5)$</p>
+      <p class="frag card dep" style="font-size:27px">$v(t)=4u(t-1)-2u(t-3)-2u(t-5)$ V</p>
+      <p class="frag soft" style="font-size:23px">Cada escalón es un interruptor. Por linealidad, la respuesta total es la suma de las respuestas a cada escalón.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min · 5.1.2 C y L -->
+<!-- 8 C y L ante un cambio -->
+<section class="slide">
+  <div class="kicker">5.1.2 Inductancia y capacitancia</div>
+  <h2>El capacitor no deja saltar su voltaje; el inductor, su corriente</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Capacitor</h3>
+      <p>$$i_C=C\frac{dv_C}{dt}$$</p>
+      <ul style="font-size:24px"><li>$v_C(0^+)=v_C(0^-)$</li><li>En CD estable: <b>circuito abierto</b></li><li>Energía $\tfrac12CV^2$</li></ul></div>
+    <div class="col card vio" style="border-color:#B392F0"><h3>Inductor</h3>
+      <p>$$v_L=L\frac{di_L}{dt}$$</p>
+      <ul style="font-size:24px"><li>$i_L(0^+)=i_L(0^-)$</li><li>En CD estable: <b>corto circuito</b></li><li>Energía $\tfrac12LI^2$</li></ul></div>
+  </div>
+  <p class="frag acc" style="font-size:26px">Un salto de $v_C$ pediría corriente infinita; uno de $i_L$, voltaje infinito (la patada inductiva de N3).</p>
+</section>
+
+<!-- 9 Ejemplo condiciones iniciales -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 5.1.2</div>
+  <h2>Primero el circuito antes del cambio, luego justo después</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 400" width="640" height="400">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none">
+        <path d="M90 140 V60 H170"/><path d="M230 60 H260"/><path d="M330 60 H420 V120"/><path d="M420 240 V340 H90 V220"/>
+        <path d="M420 60 H560 V160"/><path d="M560 200 V340 H420"/></g>
+      <circle cx="90" cy="180" r="40" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="90" y="190" fill="#FFD166" font-size="24" text-anchor="middle">12 V</text>
+      <line x1="170" y1="60" x2="226" y2="38" stroke="#EF476F" stroke-width="5"/><circle cx="170" cy="60" r="6" fill="#EF476F"/><circle cx="230" cy="60" r="6" fill="#EF476F"/>
+      <text x="200" y="28" fill="#EF476F" font-size="20" text-anchor="middle">abre en t = 0</text>
+      <rect x="260" y="42" width="70" height="36" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="295" y="110" fill="#e9ebf2" font-size="22" text-anchor="middle">R₁ = 2 kΩ</text>
+      <rect x="402" y="120" width="36" height="120" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="392" y="190" fill="#e9ebf2" font-size="22" text-anchor="end">R₂ = 4 kΩ</text>
+      <g stroke="#4CC9F0" stroke-width="5"><line x1="530" y1="160" x2="590" y2="160"/><line x1="530" y1="200" x2="590" y2="200"/></g>
+      <text x="600" y="186" fill="#4CC9F0" font-size="22">C</text><text x="522" y="238" fill="#4CC9F0" font-size="20" text-anchor="end">10 µF</text>
+    </svg></div>
+    <div class="col">
+      <p class="frag" style="font-size:26px">1. $t&lt;0$ (CD estable, C abierto): divisor → $v_C(0^-)=12\cdot\frac{4}{6}=$ <b class="dep">8 V</b></p>
+      <p class="frag" style="font-size:26px">2. $t=0^+$: $v_C$ no salta → <b class="dep">8 V</b>; la fuente ya no está.</p>
+      <p class="frag" style="font-size:26px">3. $i_C(0^+)=-8/4\text{ k}=$ <b class="ind">−2 mA</b> (C se descarga por $R_2$)</p>
+      <p class="frag" style="font-size:26px">4. $v_C(\infty)=0$ y $\tau=R_2C=$ <b class="dep">40 ms</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min · 5.1.3 respuesta natural -->
+<!-- 10 Respuesta natural RC -->
+<section class="slide">
+  <div class="kicker">5.1.3 Respuesta natural</div>
+  <h2>Sin fuente, la energía guardada se gasta en R</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:26px">KCL en el nodo del capacitor: $\;C\dfrac{dv}{dt}+\dfrac{v}{R}=0$</p>
+      <p class="frag" style="font-size:26px">Proponemos $v=Ae^{st}$: $\;RCs+1=0\Rightarrow s=-\dfrac{1}{RC}$</p>
+      <p class="frag big">$$v(t)=V_0\,e^{-t/\tau},\quad \tau=RC$$</p>
+      <p class="frag soft" style="font-size:23px">$s=-1/\tau$ es la <b>raíz característica</b>: la semana que entra habrá dos.</p>
+    </div>
+    <div class="col card" style="flex:.8">
+      <table style="font-size:25px"><tr><th>$t$</th><th>$e^{-t/\tau}$</th><th>queda</th></tr>
+        <tr><td>τ</td><td>0.368</td><td>36.8 %</td></tr><tr><td>2τ</td><td>0.135</td><td>13.5 %</td></tr>
+        <tr><td>3τ</td><td>0.050</td><td>5.0 %</td></tr><tr><td>4τ</td><td>0.018</td><td>1.8 %</td></tr>
+        <tr><td class="dep">5τ</td><td class="dep">0.007</td><td class="dep">0.7 %</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Natural RL -->
+<section class="slide">
+  <div class="kicker">5.1.3 Respuesta natural RL</div>
+  <h2>En el inductor, la corriente es la que no puede saltar</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:26px">$L\dfrac{di}{dt}+Ri=0\;\Rightarrow\; i(t)=I_0\,e^{-t/\tau},\quad \tau=\dfrac{L}{R}$</p>
+      <p class="frag" style="font-size:26px">Ejemplo: 12 V con 100 Ω cargan una bobina de 50 mH. En $t=0$ se quita la fuente y la corriente pasa por $R_2=1$ kΩ.</p>
+      <p class="frag" style="font-size:26px">$I_0=12/100=$ <b class="ind">0.12 A</b> · $\tau=50\text{ mH}/1\text{ kΩ}=$ <b class="dep">50 µs</b></p>
+      <p class="frag acc" style="font-size:26px">$v_{R2}(0^+)=-0.12\cdot1000=$ <b>−120 V</b> con una fuente de 12 V.</p>
+    </div>
+    <div class="col card acc frag" style="flex:.7;justify-content:center">
+      <h3>Por eso</h3>
+      <p style="font-size:24px">Relevadores y motores llevan diodo de rueda libre: si $R_2\to\infty$, $v\to\infty$ y salta un arco.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Ejemplo natural RC -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 5.1.3</div>
+  <h2>Continuamos el circuito del interruptor</h2>
+  <p style="font-size:26px">$v_C(0^+)=8$ V, $\tau=40$ ms. ¿Voltaje a los 100 ms? ¿Energía inicial? ¿Cuándo queda en 1 V?</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:27px">1. $v_C(t)=8\,e^{-t/40\text{ ms}}$ V</p>
+      <p class="frag" style="font-size:27px">2. $v_C(100\text{ ms})=8e^{-2.5}=$ <b class="dep">0.657 V</b></p>
+      <p class="frag" style="font-size:27px">3. $W_0=\tfrac12(10\,\mu)(8^2)=$ <b class="dep">0.32 mJ</b>, todo termina en $R_2$</p>
+      <p class="frag" style="font-size:27px">4. $1=8e^{-t/\tau}\Rightarrow t=\tau\ln 8=$ <b class="dep">83.2 ms</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.7;justify-content:center">
+      <h3>Comprueba</h3><p style="font-size:24px">83.2 ms ≈ 2.1τ y $e^{-2.08}=0.125=1/8$ ✓</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · 5.1.4 respuesta completa -->
+<!-- 13 Respuesta completa -->
+<section class="slide">
+  <div class="kicker">5.1.4 Respuesta completa</div>
+  <h2>Completa = natural + forzada</h2>
+  <p class="big" style="text-align:center">$$v(t)=\underbrace{V_s}_{\text{forzada}}+\underbrace{(V_0-V_s)\,e^{-t/\tau}}_{\text{natural}}$$</p>
+  <div class="row">
+    <div class="col card ind"><h3>Lectura 1</h3><p style="font-size:24px"><b>Permanente</b> (lo que impone la fuente) + <b>transitoria</b> (lo que se extingue).</p></div>
+    <div class="col card dep"><h3>Lectura 2</h3><p style="font-size:24px"><b>Entrada cero</b> $V_0e^{-t/\tau}$ + <b>estado cero</b> $V_s(1-e^{-t/\tau})$.</p></div>
+  </div>
+  <p class="frag soft" style="font-size:24px">Las dos dan la misma curva; la segunda sirve para superponer escalones.</p>
+</section>
+
+<!-- 14 Demo RC con condición inicial -->
+<section class="slide" id="s-rc">
+  <h2>Muévelo: respuesta completa con condición inicial</h2>
+  <div class="row">
+    <div class="col" style="flex:2"><canvas id="cv-rc" width="1000" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$V_0$ <input id="rc-v0" type="range" min="-6" max="12" step="0.5" value="2"><b id="rc-v0v"></b></div>
+      <div class="ctrl">$V_s$ <input id="rc-vs" type="range" min="0" max="12" step="0.5" value="12"><b id="rc-vsv"></b></div>
+      <div class="ctrl">τ <input id="rc-t" type="range" min="0.2" max="2" step="0.05" value="1"><b id="rc-tv"></b></div>
+      <button class="btn" id="rc-dual">Ver como RL (dual)</button>
+      <p style="font-size:21px"><span class="dep">—</span> completa <span class="ind">- -</span> forzada <span class="vio">- -</span> natural</p>
+      <p style="font-size:21px" id="rc-eq" class="mono"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Ejemplo completa -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 5.1.4</div>
+  <h2>Un capacitor que no empieza descargado</h2>
+  <p style="font-size:26px">C = 100 µF con 2 V se conecta en $t=0$ a 12 V por 10 kΩ. Halla $v_C(t)$, $v_C(0.5\text{ s})$, cuándo llega a 9 V e $i(0^+)$.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:27px">1. $V_0=2$ V, $V_s=12$ V, $\tau=RC=$ <b>1 s</b></p>
+      <p class="frag" style="font-size:27px">2. $v_C=12-10\,e^{-t}$ V</p>
+      <p class="frag" style="font-size:27px">3. $v_C(0.5)=12-10e^{-0.5}=$ <b class="dep">5.93 V</b></p>
+      <p class="frag" style="font-size:27px">4. $9=12-10e^{-t}\Rightarrow t=\ln(10/3)=$ <b class="dep">1.20 s</b></p>
+      <p class="frag" style="font-size:27px">5. $i(0^+)=(12-2)/10\text{ k}=$ <b class="ind">1 mA</b></p>
+    </div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center">
+      <h3>Pruébalo arriba</h3><p style="font-size:24px">Pon $V_0=2$, $V_s=12$, τ = 1 s en la demo y lee la curva en 0.5 s.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Receta -->
+<section class="slide">
+  <div class="kicker">5.1.4 Método</div>
+  <h2>Tres números resuelven cualquier circuito de primer orden</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:26px;line-height:1.6;padding-left:36px">
+        <li class="frag">$x(0^+)$: circuito <b>antes</b> del cambio (C abierto, L en corto) y continuidad.</li>
+        <li class="frag">$x(\infty)$: circuito <b>mucho después</b>, otra vez en CD estable.</li>
+        <li class="frag">$\tau=R_{th}C$ o $L/R_{th}$: $R_{th}$ vista desde C o L con las fuentes <b>apagadas</b>.</li>
+      </ol>
+    </div>
+    <div class="col card frag" style="flex:.9">
+      <h3>Ejemplo rápido</h3>
+      <p style="font-size:24px">10 V, divisor de 1 kΩ y 1 kΩ, C = 1 µF sobre la de abajo, descargado.</p>
+      <p style="font-size:24px">$v(\infty)=$ <span class="reveal" data-a="5 V">ver</span> · $R_{th}=$ <span class="reveal" data-a="1 k ∥ 1 k = 500 Ω">ver</span></p>
+      <p style="font-size:24px">$\tau=$ <span class="reveal" data-a="0.5 ms">ver</span> · $v(t)=$ <span class="reveal" data-a="5(1 − e^(−t/0.5 ms)) V">ver</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Demo pulso -->
+<section class="slide" id="s-pul">
+  <h2>Muévelo: un pulso son dos escalones</h2>
+  <div class="row">
+    <div class="col" style="flex:2"><canvas id="cv-pul" width="1000" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$T$ <input id="pu-T" type="range" min="0.2" max="5" step="0.1" value="2"><b id="pu-Tv"></b></div>
+      <div class="ctrl">τ <input id="pu-t" type="range" min="0.1" max="3" step="0.05" value="1"><b id="pu-tv"></b></div>
+      <p style="font-size:21px"><span class="soft">—</span> pulso de 5 V<br><span class="ind">- -</span> respuesta a $5u(t)$<br><span class="acc">- -</span> respuesta a $-5u(t-T)$<br><span class="dep">—</span> suma = $v_C$</p>
+      <p style="font-size:22px">$v_C(T)=$ <b id="pu-vT" class="dep"></b></p>
+      <p class="soft" style="font-size:20px">$T\ll\tau$: casi un impulso; $T\gg\tau$: casi una copia.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min · 5.1.5 dualidad -->
+<!-- 18 Dualidad -->
+<section class="slide">
+  <div class="kicker">5.1.5 Dualidad</div>
+  <h2>Cambia V por I y obtienes otro circuito con la misma ecuación</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:25px">
+        <tr><th>Circuito</th><th>Su dual</th></tr>
+        <tr><td>voltaje $v$</td><td>corriente $i$</td></tr><tr><td>resistencia $R$</td><td>conductancia $G$</td></tr>
+        <tr><td>capacitor $C$</td><td>inductor $L$</td></tr><tr><td>serie · malla · KVL</td><td>paralelo · nodo · KCL</td></tr>
+        <tr><td>abierto</td><td>corto</td></tr>
+      </table>
+    </div>
+    <div class="col card">
+      <p style="font-size:24px">RC serie con fuente $V_s$:</p>
+      <p>$$RC\frac{dv_C}{dt}+v_C=V_s$$</p>
+      <p style="font-size:24px" class="frag">GL paralelo con fuente $I_s$:</p>
+      <p class="frag">$$GL\frac{di_L}{dt}+i_L=I_s$$</p>
+      <p class="frag dep" style="font-size:24px">Misma forma: $\tau=RC$ ↔ $\tau=GL=L/R$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Ejemplo dual -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 5.1.5</div>
+  <h2>Mismos números, otras unidades</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Original</h3>
+      <p style="font-size:25px">10 V, R = 1 kΩ en serie, C = 1 µF.</p>
+      <p class="frag" style="font-size:25px">$\tau=RC=$ <b>1 ms</b></p>
+      <p class="frag" style="font-size:25px">$v_C=10(1-e^{-t/1\text{ ms}})$ V</p></div>
+    <div class="col card vio" style="border-color:#B392F0"><h3>Dual</h3>
+      <p style="font-size:25px">10 mA, R = 1 kΩ en paralelo (G = 1 mS), L = 1 H.</p>
+      <p class="frag" style="font-size:25px">$\tau=GL=L/R=$ <b>1 ms</b></p>
+      <p class="frag" style="font-size:25px">$i_L=10(1-e^{-t/1\text{ ms}})$ mA</p></div>
+  </div>
+  <p class="frag soft" style="font-size:24px">En la demo de la respuesta completa, el botón «Ver como RL» cambia solo las etiquetas: la curva es la misma.</p>
+</section>
+
+<!-- tiempo: 17 min · ejercicios, diseño, cuadernillo -->
+<!-- 20 Tu turno 1 -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px">
+    <li>τ de 4.7 kΩ con 220 nF. <span class="reveal" data-a="1.03 ms">ver</span></li>
+    <li>Un C de 10 µF con 10 V se descarga por 2.2 kΩ. $v$ a los 30 ms. <span class="reveal" data-a="τ = 22 ms → 2.56 V">ver</span></li>
+    <li>Pulso de 5 V y 2 ms en un RC con τ = 1 ms: $v_C$ al final del pulso y 1 ms después. <span class="reveal" data-a="4.32 V; 1.59 V">ver</span></li>
+    <li>Escribe con escalones un pulso de 3 V que empieza en 2 ms y dura 4 ms. <span class="reveal" data-a="3u(t − 2) − 3u(t − 6), t en ms">ver</span></li>
+  </ol>
+</section>
+
+<!-- 21 Diseño filtro pasivo -->
+<section class="slide">
+  <div class="kicker">Proyecto del syllabus · diseño de un filtro pasivo</div>
+  <h2>Diseñemos el pasa banda de 0.5–40 Hz del monitor</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:25px;line-height:1.55;padding-left:36px">
+        <li class="frag">Fija C = 1 µF en las dos etapas (película).</li>
+        <li class="frag">Pasa bajas: $R_1=\frac{1}{2\pi(40)(1\mu)}=3.98$ kΩ → <b class="dep">3.9 kΩ</b> (40.8 Hz)</li>
+        <li class="frag">Pasa altas: $R_2=\frac{1}{2\pi(0.5)(1\mu)}=318$ kΩ → <b class="dep">330 kΩ</b> (0.48 Hz)</li>
+        <li class="frag">Carga: $R_2\gg R_1$ (85 veces): la 2.ª etapa casi no carga a la 1.ª.</li>
+        <li class="frag">Transitorio: $\tau_2=0.33$ s → línea base en ≈ 5τ ≈ 1.6 s.</li>
+      </ol>
+    </div>
+    <div class="col card acc frag" style="flex:.75;justify-content:center">
+      <h3>El compromiso</h3>
+      <p style="font-size:23px">Bajar $f_c$ a 0.05 Hz (diagnóstico) cuida la forma del segmento ST, pero la línea base tarda <b>≈ 16 s</b> en volver.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:28px;line-height:1.75;padding-left:40px">
+    <li>$V_0=-3$ V, $V_s=6$ V, τ = 0.5 s: $v(1\text{ s})$ y cuándo cruza 0 V. <span class="reveal" data-a="4.78 V; 0.203 s">ver</span></li>
+    <li>Pasa altas de 1 µF y 330 kΩ medido con punta ×1 (1 MΩ): τ y $f_c$ reales. <span class="reveal" data-a="R = 248 kΩ → τ = 0.248 s, f_c = 0.64 Hz">ver</span></li>
+    <li>Pasa altas de 0.5 Hz con C = 4.7 µF: R y valor E12. <span class="reveal" data-a="67.7 kΩ → 68 kΩ">ver</span></li>
+    <li>Dual de un RC serie de 2 kΩ y 0.5 µF: τ y qué elementos tiene. <span class="reveal" data-a="τ = 1 ms; fuente de corriente, 2 kΩ en paralelo y L = 2 H">ver</span></li>
+  </ol>
+</section>
+
+<!-- 23 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 5.1</div>
+  <h2>Lo que vas a resolver esta semana</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:26px">
+      <li>Señales con escalones y su respuesta</li>
+      <li>Condiciones iniciales en circuitos con interruptor</li>
+      <li>Respuesta natural y completa (RC y RL)</li>
+      <li>Circuitos duales</li></ul></div>
+    <div class="col card"><h3>Proyecto</h3>
+      <p style="font-size:25px">Diseño del filtro pasivo de tu ABI: cálculo, simulación y la medición de N15. Es parte del entregable final.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · defensa oral ABI (mitad del grupo) -->
+<!-- 24 Defensa ABI -->
+<section class="slide">
+  <div class="kicker">ABI · defensa oral en equipo (1/2 del grupo)</div>
+  <h2>Ocho minutos para defender tu protocolo</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.5;padding-left:34px">
+        <li>Problema y justificación (1.5 min)</li>
+        <li>Objetivos e hipótesis (1.5 min)</li>
+        <li>Metodología: qué circuito, qué se mide (3 min)</li>
+        <li>Avance: filtro diseñado y simulado (1 min)</li>
+        <li>Cronograma y bibliografía (1 min)</li>
+      </ol>
+      <p class="soft" style="font-size:21px">Preguntas posibles: ¿por qué 0.5 Hz y no 0.05 Hz? ¿Qué pasa con la carga del osciloscopio? ¿Cómo validas la hipótesis?</p>
+    </div>
+    <div class="col card dep" style="flex:.8">
+      <h3>Rúbrica (propuesta)</h3>
+      <table style="font-size:22px">
+        <tr><td>Claridad del problema y objetivos</td><td>25 %</td></tr>
+        <tr><td>Rigor de la metodología</td><td>30 %</td></tr>
+        <tr><td>Cálculos y simulación del filtro</td><td>25 %</td></tr>
+        <tr><td>Respuestas a preguntas</td><td>20 %</td></tr>
+      </table>
+      <p class="soft" style="font-size:20px">Hoy: equipos 1 a 4 · semana 18: el resto.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 25 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Escalón = interruptor; pulso = dos escalones; impulso = pulso muy corto.</li>
+    <li class="frag">$v_C$ e $i_L$ no saltan: de ahí salen las condiciones iniciales.</li>
+    <li class="frag">Completa = forzada + natural: $x(\infty)+[x(0^+)-x(\infty)]e^{-t/\tau}$.</li>
+    <li class="frag">Dualidad: RC serie ↔ GL paralelo, misma τ.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> dos elementos que guardan energía (RLC): oscilación, amortiguamiento y la segunda mitad de las defensas.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el taller) -->
+<!-- L1 Práctica N15 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N15</div>
+  <h2>N15 · Filtro pasa banda para ECG y su respuesta transitoria</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:25px">Armar el pasa banda de 0.5–40 Hz diseñado en clase, medir su <b>Bode</b> y su <b>respuesta al escalón</b>, y comparar teoría, simulación y medición.</p>
+      <p class="soft" style="font-size:21px">Material: resistores de 3.9 kΩ y 330 kΩ, 2 capacitores de película de 1 µF, punta ×10.</p></div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:25</td><td>Medir R y C; armar; revisar con el generador</td></tr>
+        <tr><td>0:25–0:55</td><td>A · Bode de 0.1 Hz a 200 Hz</td></tr>
+        <tr><td>0:55–1:20</td><td>B · Escalón: regreso a la línea base</td></tr>
+        <tr><td>1:20–1:40</td><td>C · Respuesta con condición inicial</td></tr>
+        <tr><td>1:40–2:00</td><td>Teoría vs simulación vs medición · firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Carga del osciloscopio -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · carga del osciloscopio</div>
+  <h2>El osciloscopio también es una resistencia: 1 MΩ</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 360" width="640" height="360">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M60 80 H150"/><path d="M190 80 H300 V130"/><path d="M300 250 V300 H60"/><path d="M300 80 H460 V130"/><path d="M460 250 V300 H300"/></g>
+      <g stroke="#4CC9F0" stroke-width="5"><line x1="150" y1="55" x2="150" y2="105"/><line x1="190" y1="55" x2="190" y2="105"/></g>
+      <text x="170" y="40" fill="#4CC9F0" font-size="22" text-anchor="middle">1 µF</text>
+      <rect x="282" y="130" width="36" height="120" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="240" y="196" fill="#e9ebf2" font-size="22" text-anchor="end">330 kΩ</text>
+      <rect x="442" y="130" width="36" height="120" rx="8" fill="#1c1f2b" stroke="#EF476F" stroke-width="3" stroke-dasharray="8 5"/><text x="495" y="186" fill="#EF476F" font-size="22">1 MΩ (×1)</text><text x="495" y="216" fill="#06D6A0" font-size="22">10 MΩ (×10)</text>
+      <text x="40" y="70" fill="#FFD166" font-size="22">entrada</text>
+    </svg></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Medición</th><th>R efectiva</th><th>$f_c$</th></tr>
+        <tr><td>Sin osciloscopio</td><td>330 kΩ</td><td>0.48 Hz</td></tr>
+        <tr><td class="acc">Punta ×1</td><td class="acc">248 kΩ</td><td class="acc">0.64 Hz</td></tr>
+        <tr><td class="ok">Punta ×10</td><td class="ok">320 kΩ</td><td class="ok">0.50 Hz</td></tr>
+      </table>
+      <p style="font-size:24px" class="frag">Usa la punta en <b>×10</b> y pon el canal del osciloscopio en ×10 para leer bien la amplitud.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Medir a baja frecuencia -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · medir señales lentas</div>
+  <h2>A 0.5 Hz, el osciloscopio necesita otra configuración</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Acoplamiento en DC</h3><p style="font-size:24px">El acoplamiento AC del canal es otro pasa altas (≈ 10 Hz): <b>borra</b> lo que quieres medir. Usa DC en ambos canales.</p></div>
+    <div class="col card ind"><h3>Base de tiempo</h3><p style="font-size:24px">A 0.1–0.5 Hz usa 1–2 s/div (modo <i>roll</i> si lo tiene). Mide amplitud con cursores.</p></div>
+    <div class="col card ok"><h3>Fase por Δt</h3><p style="font-size:24px">$\varphi=360°\cdot f\cdot\Delta t$. Signo +: la salida <b>adelanta</b> (zona del pasa altas).</p></div>
+  </div>
+  <p class="frag soft" style="font-size:24px">Generador: 1 Vpp senoidal sin offset. Mide $V_{in}$ en CH1 en cada frecuencia: los 50 Ω del generador bajan un poco la amplitud cerca de 40 Hz.</p>
+</section>
+
+<!-- L4 Diagrama -->
+<section class="slide">
+  <div class="kicker">Montaje · el circuito de N15</div>
+  <h2>Pasa bajas seguido de pasa altas</h2>
+  <svg viewBox="0 0 1420 440" width="1420" height="440">
+    <g stroke="#9aa0b4" stroke-width="4" fill="none">
+      <path d="M140 150 V80 H230"/><path d="M310 80 H420"/><path d="M490 80 H620"/><path d="M620 80 V170"/><path d="M620 210 V330"/>
+      <path d="M620 80 H780"/><path d="M820 80 H1000 V150"/><path d="M1000 270 V330"/><path d="M140 230 V330 H1260"/><path d="M1000 80 H1260"/></g>
+    <circle cx="140" cy="190" r="42" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><path d="M118 190 q11 -22 22 0 t22 0" stroke="#FFD166" stroke-width="3" fill="none"/>
+    <text x="140" y="275" fill="#FFD166" font-size="22" text-anchor="middle">generador</text>
+    <rect x="230" y="62" width="80" height="36" rx="8" fill="#1c1f2b" stroke="#9aa0b4" stroke-width="3"/><text x="270" y="50" fill="#9aa0b4" font-size="20" text-anchor="middle">50 Ω int.</text>
+    <rect x="420" y="62" width="70" height="36" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="455" y="50" fill="#e9ebf2" font-size="22" text-anchor="middle">R₁ 3.9 kΩ</text>
+    <g stroke="#4CC9F0" stroke-width="5"><line x1="590" y1="170" x2="650" y2="170"/><line x1="590" y1="210" x2="650" y2="210"/></g>
+    <text x="665" y="196" fill="#4CC9F0" font-size="22">C₁ 1 µF</text>
+    <g stroke="#4CC9F0" stroke-width="5"><line x1="780" y1="55" x2="780" y2="105"/><line x1="820" y1="55" x2="820" y2="105"/></g>
+    <text x="800" y="40" fill="#4CC9F0" font-size="22" text-anchor="middle">C₂ 1 µF</text>
+    <rect x="982" y="150" width="36" height="120" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="1030" y="216" fill="#e9ebf2" font-size="22">R₂ 330 kΩ</text>
+    <circle cx="560" cy="80" r="8" fill="#B392F0"/><text x="560" y="130" fill="#B392F0" font-size="22" text-anchor="middle">A</text>
+    <circle cx="1260" cy="80" r="9" fill="#06D6A0"/><text x="1260" y="55" fill="#06D6A0" font-size="22" text-anchor="middle">CH2 (×10)</text>
+    <circle cx="380" cy="80" r="9" fill="#FFD166"/><text x="380" y="130" fill="#FFD166" font-size="22" text-anchor="middle">CH1</text>
+    <text x="1260" y="365" fill="#9aa0b4" font-size="22" text-anchor="end">tierra común: generador, CH1 y CH2</text>
+    <text x="400" y="420" fill="#9aa0b4" font-size="22" text-anchor="middle">etapa 1: f_c = 40.8 Hz</text><text x="900" y="420" fill="#9aa0b4" font-size="22" text-anchor="middle">etapa 2: f_c = 0.48 Hz</text>
+  </svg>
+</section>
+
+<!-- L5 Parte A Bode -->
+<section class="slide">
+  <div class="kicker">Parte A · 0:25–0:55 · valores esperados (Python, punta ×10)</div>
+  <h2>Banda plana de 2 a 10 Hz, −3 dB en 0.5 y en 40 Hz</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1">
+      <table style="font-size:20px">
+        <tr><th>f (Hz)</th><th>$|H|$</th><th>dB</th><th>fase</th><th>medido</th></tr>
+        <tr><td>0.1</td><td>0.197</td><td>−14.1</td><td>+78°</td><td></td></tr>
+        <tr><td>0.2</td><td>0.372</td><td>−8.6</td><td>+68°</td><td></td></tr>
+        <tr><td class="dep">0.5</td><td class="dep">0.704</td><td class="dep">−3.0</td><td>+44°</td><td></td></tr>
+        <tr><td>1</td><td>0.886</td><td>−1.1</td><td>+25°</td><td></td></tr>
+        <tr><td>2</td><td>0.958</td><td>−0.4</td><td>+11°</td><td></td></tr>
+        <tr><td>5</td><td>0.976</td><td>−0.2</td><td>−1°</td><td></td></tr>
+        <tr><td>10</td><td>0.958</td><td>−0.4</td><td>−11°</td><td></td></tr>
+        <tr><td>20</td><td>0.887</td><td>−1.0</td><td>−25°</td><td></td></tr>
+        <tr><td class="dep">40</td><td class="dep">0.705</td><td class="dep">−3.0</td><td>−44°</td><td></td></tr>
+        <tr><td>100</td><td>0.373</td><td>−8.6</td><td>−68°</td><td></td></tr>
+        <tr><td>200</td><td>0.197</td><td>−14.1</td><td>−78°</td><td></td></tr>
+      </table>
+    </div>
+    <div class="col card" style="flex:1"><canvas id="cv-bode" width="620" height="460"></canvas>
+      <p class="soft" style="font-size:19px">Ganancia máxima 0.976 (−0.2 dB) en 4.5 Hz: la 2.ª etapa carga un poco a la 1.ª.</p></div>
+  </div>
+</section>
+
+<!-- L6 Demo ECG filtrado -->
+<section class="slide" id="s-ecg">
+  <h2>Muévelo: el ECG a través del filtro de N15</h2>
+  <div class="row">
+    <div class="col" style="flex:2"><canvas id="cv-ecg" width="1000" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl">$f_{c,PA}$ <input id="ec-hp" type="range" min="0" max="100" value="50"><b id="ec-hpv"></b></div>
+      <div class="ctrl">$f_{c,PB}$ <input id="ec-lp" type="range" min="10" max="150" value="40"><b id="ec-lpv"></b></div>
+      <button class="btn sel" id="ec-art">Movimiento: sí</button>
+      <button class="btn" id="ec-60">Red 60 Hz: no</button>
+      <p style="font-size:21px"><span class="soft">—</span> electrodo · <span class="dep">—</span> salida del filtro</p>
+      <p style="font-size:21px">Regreso a la línea base (5τ): <b id="ec-rec" class="dep"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Parte B transitorio -->
+<section class="slide">
+  <div class="kicker">Parte B · 0:55–1:20 · respuesta al escalón</div>
+  <h2>Sube en milisegundos, regresa en segundos</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:24px">
+        <li>Generador: cuadrada de <b>0.1 Hz</b>, 0 a 1 V (offset 0.5 V). Medio periodo = 5 s ≫ 5τ.</li>
+        <li class="frag">Dos raíces: $\tau_1=3.9$ ms (sube) y $\tau_2=0.32$ s (baja).</li>
+        <li class="frag">Mide el pico, el valor en $t=\tau_2$ y el tiempo a 5 % y a 1 %.</li>
+        <li class="frag">En el flanco de bajada sale un pico <b>negativo</b> igual: la línea base vuelve a 0.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>Qué medir</th><th>Esperado</th><th>Medido</th></tr>
+        <tr><td>Pico de $v_o$</td><td class="dep">0.94 V a los 17 ms</td><td></td></tr>
+        <tr><td>$v_o(0.33\text{ s})$</td><td>0.36 V</td><td></td></tr>
+        <tr><td>$v_o(1\text{ s})$</td><td>0.045 V</td><td></td></tr>
+        <tr><td>Baja a 5 %</td><td>0.97 s</td><td></td></tr>
+        <tr><td>Baja a 1 %</td><td class="dep">1.49 s (≈ 5τ₂)</td><td></td></tr>
+      </table>
+      <p class="soft" style="font-size:20px">Ajusta $v_o=Ae^{-t/\tau}$ en Colab con el CSV del osciloscopio: debe dar τ ≈ 0.32 s.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L8 Parte C condición inicial -->
+<section class="slide">
+  <div class="kicker">Parte C · 1:20–1:40 · respuesta completa con condición inicial</div>
+  <h2>A 100 Hz el capacitor nunca termina de cargarse</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:24px">
+        <li>Quita C₂ y R₂. Cuadrada de <b>100 Hz</b>, 0 a 1 V, a la etapa 1 sola; mide $v_A$.</li>
+        <li class="frag">Cada medio periodo (5 ms ≈ 1.27τ) empieza con $v_A\neq0$: una respuesta completa.</li>
+        <li class="frag">En estado estable: $V_H=\dfrac{1}{1+e^{-a}}$, $V_L=\dfrac{e^{-a}}{1+e^{-a}}$, $a=\dfrac{T/2}{\tau}$</li>
+      </ul>
+    </div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th></th><th>Esperado (τ = 3.95 ms)</th><th>Medido</th></tr>
+        <tr><td>$V_L$ (inicio de subida)</td><td class="dep">0.220 V</td><td></td></tr>
+        <tr><td>$V_H$ (inicio de bajada)</td><td class="dep">0.780 V</td><td></td></tr>
+        <tr><td>Rizado pico a pico</td><td>0.560 V</td><td></td></tr>
+      </table>
+      <p class="soft" style="font-size:20px">Escribe cada tramo como $x(\infty)+[x(0^+)-x(\infty)]e^{-t/\tau}$ y compara con la pantalla.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L9 Errores y seguridad -->
+<section class="slide">
+  <div class="kicker">Errores comunes y seguridad</div>
+  <h2>Cinco errores que arruinan la medición</h2>
+  <div class="row">
+    <div class="col card acc"><ul style="font-size:24px">
+      <li>Canal en acoplamiento AC a frecuencias bajas</li>
+      <li>Punta en ×10 pero el canal en ×1 (lees 10 veces menos)</li>
+      <li>Usar electrolíticos: fugas y tolerancia de ±20 %</li>
+      <li>Tierras del generador y del osciloscopio separadas</li>
+      <li>Tomar la lectura antes de que la traza se estabilice</li></ul></div>
+    <div class="col card ok" style="flex:.8"><h3>Seguridad</h3><ul style="font-size:23px">
+      <li>Señales de 1 Vpp: sin riesgo eléctrico</li>
+      <li>Nunca conectes este filtro a una persona: no tiene aislamiento</li>
+      <li>Apaga el generador antes de cambiar componentes</li></ul></div>
+  </div>
+</section>
+
+<!-- L10 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación previa</div>
+  <h2>Antes del taller: Tinkercad y el laboratorio virtual</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Tinkercad Circuits</h3><ul style="font-size:23px">
+      <li>Arma el circuito en protoboard con el generador y el osciloscopio virtuales</li>
+      <li>Verifica conexiones y amplitud a 5 Hz y a 40 Hz</li>
+      <li>Guarda el enlace del diseño</li></ul></div>
+    <div class="col card dep"><h3>Laboratorio virtual</h3><ul style="font-size:23px">
+      <li>Abre <a href="https://juliordz.com/lab/ayddce/015.html">lab/ayddce/015</a> (juliordz.com)</li>
+      <li>Barrido de 0.1 a 200 Hz y escalón de 0.1 Hz</li>
+      <li>Dual: fuente de 1 mA, 3.9 kΩ en paralelo y L = 15.2 H; $i_L$ copia a $v_C$</li></ul></div>
+    <div class="col card ok"><h3>Colab</h3><ul style="font-size:23px">
+      <li>Bode teórico con $H(j\omega)$ completo</li>
+      <li>Ajuste exponencial del transitorio</li>
+      <li>Error % por punto</li></ul></div>
+  </div>
+</section>
+
+<!-- L11 Reto y entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Reto y entregable</h2>
+  <div class="row">
+    <div class="col card vio" style="border-color:#B392F0"><h3>Reto: modo diagnóstico</h3>
+      <p style="font-size:24px">Rediseña para 0.05–150 Hz con C = 1 µF.</p>
+      <p style="font-size:23px">$R_1=$ <span class="reveal" data-a="1.06 kΩ → 1 kΩ (159 Hz)">ver</span> · $R_2=$ <span class="reveal" data-a="3.18 MΩ → 3.3 MΩ">ver</span></p>
+      <p style="font-size:23px">Con la punta ×10, $f_c$ y 5τ reales: <span class="reveal" data-a="2.48 MΩ → 0.064 Hz; 5τ = 12.4 s">ver</span></p></div>
+    <div class="col card dep"><h3>Entregable (reporte N15 + diseño)</h3><ul style="font-size:23px">
+      <li>Cálculo del diseño y elección E12</li>
+      <li>Bode medido sobre el teórico (Python)</li>
+      <li>Transitorio con τ ajustado y error %</li>
+      <li>Tabla de la parte C y foto de la pantalla</li>
+      <li>Enlaces de Tinkercad y del lab virtual</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+// ejes genéricos: devuelve X, Y
+function axes(g,W,H,o){
+  const m=o.m||[70,20,20,50],X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]),Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  g.fillStyle=C.bg;g.fillRect(0,0,W,H);g.font='18px Inter,sans-serif';g.lineWidth=1;
+  (o.xt||[]).forEach(t=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(X(t[0]),Y(o.y0));g.lineTo(X(t[0]),Y(o.y1));g.stroke();g.fillStyle=C.soft;g.textAlign='center';g.fillText(t[1],X(t[0]),H-m[3]+24);});
+  (o.yt||[]).forEach(t=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(X(o.x0),Y(t[0]));g.lineTo(X(o.x1),Y(t[0]));g.stroke();g.fillStyle=C.soft;g.textAlign='right';g.fillText(t[1],m[0]-8,Y(t[0])+6);});
+  g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(o.x0),Y(o.y1));g.lineTo(X(o.x0),Y(o.y0));g.lineTo(X(o.x1),Y(o.y0));g.stroke();
+  g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]-8);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+16);g.textAlign='left';
+  return {X,Y};
+}
+function curve(g,X,Y,f,a,b,col,w,dash,n){n=n||500;g.strokeStyle=col;g.lineWidth=w||3;g.setLineDash(dash||[]);g.beginPath();
+  for(let k=0;k<=n;k++){const x=a+(b-a)*k/n,y=f(x);k?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();g.setLineDash([]);}
+// ECG sintético (mV), t en s, 72 lpm
+function ecg(t){const T=60/72,p=((t%T)+T)%T,G=(c,w,a)=>a*Math.exp(-(((p-c)/w)**2));
+  return G(0.18,0.025,0.12)+G(0.30,0.008,-0.12)+G(0.32,0.010,1.1)+G(0.345,0.009,-0.25)+G(0.56,0.045,0.3);}
+// filtro: pasa bajas (fl) y pasa altas (fh) RC de primer orden en cascada
+function filt(x,dt,fh,fl){const t1=1/(2*Math.PI*fl),t2=1/(2*Math.PI*fh),a1=dt/(t1+dt),a2=t2/(t2+dt);let y=x[0],yp=x[0],z=0;const out=[];
+  for(let k=0;k<x.length;k++){y+=a1*(x[k]-y);z=a2*(z+y-yp);yp=y;out.push(z);}return out;}
+
+// --- Gancho: artefacto de movimiento
+(function(){
+  const cv=$('cv-hook'),g=cv.getContext('2d'),W=cv.width,H=cv.height,dt=1e-3,N=8000;
+  const x=[];for(let k=0;k<N;k++){const t=k*dt;x.push(ecg(t)+(t>2.5?0.8:0));}
+  const y=filt(x,dt,0.5,40);
+  const {X,Y}=axes(g,W,H,{x0:0,x1:8,y0:-1.4,y1:2.2,xl:'t (s)',yl:'mV',xt:[[0,'0'],[2,'2'],[4,'4'],[6,'6'],[8,'8']],yt:[[-1,'−1'],[0,'0'],[1,'1'],[2,'2']]});
+  curve(g,X,Y,t=>x[Math.min(N-1,Math.round(t/dt))],0,8,C.soft,2,[],N);
+  curve(g,X,Y,t=>y[Math.min(N-1,Math.round(t/dt))],0,8,C.dep,3,[],N);
+  g.fillStyle=C.acc;g.fillText('el paciente se mueve',X(2.6),Y(2.05));
+  g.fillStyle=C.soft;g.fillText('electrodo',X(6.3),Y(1.95));g.fillStyle=C.dep;g.fillText('monitor (0.5–40 Hz)',X(5.6),Y(-1.15));
+})();
+
+// --- Respuesta completa RC / dual RL
+(function(){
+  const cv=$('cv-rc'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let dual=false;
+  function draw(){
+    const V0=+$('rc-v0').value,Vs=+$('rc-vs').value,ta=+$('rc-t').value,u=dual?' mA':' V',q=dual?'i_L':'v_C';
+    $('rc-v0v').textContent=V0+u;$('rc-vsv').textContent=Vs+u;$('rc-tv').textContent=ta.toFixed(2)+(dual?' s (L/R)':' s (RC)');
+    const {X,Y}=axes(g,W,H,{x0:0,x1:8,y0:-7,y1:13,xl:'t (s)',yl:q+(dual?' (mA)':' (V)'),xt:[[0,'0'],[2,'2'],[4,'4'],[6,'6'],[8,'8']],yt:[[-6,'−6'],[0,'0'],[6,'6'],[12,'12']]});
+    curve(g,X,Y,t=>Vs,0,8,C.ind,2,[10,8]);
+    curve(g,X,Y,t=>(V0-Vs)*Math.exp(-t/ta),0,8,C.vio,2,[10,8]);
+    curve(g,X,Y,t=>Vs+(V0-Vs)*Math.exp(-t/ta),0,8,C.dep,4);
+    for(let n=1;n<=5;n++){const t=n*ta;if(t>8)break;const v=Vs+(V0-Vs)*Math.exp(-n);g.fillStyle=C.txt;g.beginPath();g.arc(X(t),Y(v),6,0,7);g.fill();g.fillText(n+'τ',X(t)-10,Y(v)+(V0>Vs?30:-14));}
+    const vh=Vs+(V0-Vs)*Math.exp(-0.5/ta);
+    $('rc-eq').innerHTML=`${q}(t) = ${Vs} ${V0-Vs<0?'−':'+'} ${Math.abs(V0-Vs)}·e<sup>−t/${ta.toFixed(2)}</sup>${u}<br>${q}(0.5 s) = ${vh.toFixed(2)}${u}<br>${dual?'GL paralelo con I<sub>s</sub>':'RC serie con V<sub>s</sub>'}`;
+  }
+  ['rc-v0','rc-vs','rc-t'].forEach(i=>$(i).addEventListener('input',draw));
+  $('rc-dual').onclick=()=>{dual=!dual;$('rc-dual').classList.toggle('sel',dual);$('rc-dual').textContent=dual?'Ver como RC':'Ver como RL (dual)';draw();};
+  draw();
+})();
+
+// --- Pulso como dos escalones
+(function(){
+  const cv=$('cv-pul'),g=cv.getContext('2d'),W=cv.width,H=cv.height,A=5;
+  function draw(){
+    const T=+$('pu-T').value,ta=+$('pu-t').value;$('pu-Tv').textContent=T.toFixed(1)+' ms';$('pu-tv').textContent=ta.toFixed(2)+' ms';
+    const s1=t=>t<0?0:A*(1-Math.exp(-t/ta)),s2=t=>-s1(t-T);
+    const {X,Y}=axes(g,W,H,{x0:-0.5,x1:10,y0:-5.5,y1:5.8,xl:'t (ms)',yl:'V',xt:[[0,'0'],[2,'2'],[4,'4'],[6,'6'],[8,'8'],[10,'10']],yt:[[-5,'−5'],[0,'0'],[5,'5']]});
+    curve(g,X,Y,t=>t>=0&&t<T?A:0,-0.5,10,C.soft,2,[],1500);
+    curve(g,X,Y,s1,-0.5,10,C.ind,2,[10,7]);curve(g,X,Y,s2,-0.5,10,C.acc,2,[10,7]);
+    curve(g,X,Y,t=>s1(t)+s2(t),-0.5,10,C.dep,4);
+    $('pu-vT').textContent=s1(T).toFixed(2)+' V';
+  }
+  ['pu-T','pu-t'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Bode de N15 (teórico con carga, 50 Ω y punta ×10)
+(function(){
+  const cv=$('cv-bode'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function Hm(f){const w=2*Math.PI*f,R1=3950,C1=1e-6,C2=1e-6,R2=1/(1/330e3+1/10e6);
+    // Z2 = R2 + 1/(jwC2); Zp = Z2 || 1/(jwC1); H = Zp/(R1+Zp) * R2/Z2  (complejos a mano)
+    const cm=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],cd=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];};
+    const Z2=[R2,-1/(w*C2)],Y2=cd([1,0],Z2),Zp=cd([1,0],[Y2[0],Y2[1]+w*C1]),h=cm(cd(Zp,[R1+Zp[0],Zp[1]]),cd([R2,0],Z2));return Math.hypot(h[0],h[1]);}
+  const lx=f=>Math.log10(f);
+  const {X,Y}=axes(g,W,H,{x0:-1.3,x1:2.6,y0:-24,y1:3,m:[60,15,15,45],xl:'f (Hz)',yl:'dB',xt:[[-1,'0.1'],[0,'1'],[1,'10'],[2,'100']],yt:[[-20,'−20'],[-10,'−10'],[-3,'−3'],[0,'0']]});
+  curve(g,X,Y,l=>20*Math.log10(Hm(10**l)),-1.3,2.6,C.dep,4);
+  g.fillStyle=C.ok;[[0.5],[40]].forEach(([f])=>{g.beginPath();g.arc(X(lx(f)),Y(-3),7,0,7);g.fill();});
+  g.fillText('0.5 Hz',X(lx(0.5))-30,Y(-3)+28);g.fillText('40 Hz',X(lx(40))-20,Y(-3)+28);
+})();
+
+// --- ECG filtrado (demo)
+(function(){
+  const cv=$('cv-ecg'),g=cv.getContext('2d'),W=cv.width,H=cv.height,dt=1e-3,N=8000;let art=true,n60=false;
+  const fh=()=>0.05*10**(+$('ec-hp').value/50); // 0.05 a 5 Hz, log
+  function draw(){
+    const f1=fh(),f2=+$('ec-lp').value;$('ec-hpv').textContent=f1.toFixed(2)+' Hz';$('ec-lpv').textContent=f2+' Hz';
+    $('ec-rec').textContent=(5/(2*Math.PI*f1)).toFixed(2)+' s';
+    const x=[];for(let k=0;k<N;k++){const t=k*dt;x.push(ecg(t)+(art&&t>2.5?0.8:0)+(n60?0.3*Math.sin(2*Math.PI*60*t):0));}
+    const y=filt(x,dt,f1,f2);
+    const {X,Y}=axes(g,W,H,{x0:0,x1:8,y0:-1.6,y1:2.4,xl:'t (s)',yl:'mV',xt:[[0,'0'],[2,'2'],[4,'4'],[6,'6'],[8,'8']],yt:[[-1,'−1'],[0,'0'],[1,'1'],[2,'2']]});
+    curve(g,X,Y,t=>x[Math.min(N-1,Math.round(t/dt))],0,8,C.soft,1.5,[],N);
+    curve(g,X,Y,t=>y[Math.min(N-1,Math.round(t/dt))],0,8,C.dep,3,[],N);
+  }
+  ['ec-hp','ec-lp'].forEach(i=>$(i).addEventListener('input',draw));
+  $('ec-art').onclick=()=>{art=!art;$('ec-art').classList.toggle('sel',art);$('ec-art').textContent='Movimiento: '+(art?'sí':'no');draw();};
+  $('ec-60').onclick=()=>{n60=!n60;$('ec-60').classList.toggle('sel',n60);$('ec-60').textContent='Red 60 Hz: '+(n60?'sí':'no');draw();};
+  draw();
+})();
+</script>
+</body>
+</html>

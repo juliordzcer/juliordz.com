@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 18 · Circuitos de segundo orden</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mono{font-family:"JetBrains Mono","Consolas",monospace}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos electrónicos · Semana 18">
+<div id="stage">
+
+<!-- tiempo: 8 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 18 · Unidad 5</div>
+  <h1>Dos almacenes de energía:<br>el circuito <span class="ind">oscila</span></h1>
+  <div class="line"></div>
+  <h3>RLC serie y paralelo · Sub, crítico y sobreamortiguado · Respuesta completa · Pasa banda de 2.º orden</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>5.2.1 Respuesta natural del RLC</li><li>Condiciones iniciales: dos números</li><li>5.2.2 Respuesta completa</li><li>ζ, sobrepaso y Q</li><li>Defensa ABI (½ grupo)</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>N16</b> RLC de segundo orden</li><li>Potenciómetro: de sub a sobreamortiguado</li><li>Medir α, ω<sub>d</sub> y sobrepaso</li><li>El RLC como pasa banda</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Gamificación: 1.er y 2.º orden</li><li>Documento de estudio (examen 3)</li><li>12 problemas</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Caso · el desfibrilador de onda senoidal amortiguada</div>
+  <h2>Un capacitor, un inductor y el tórax del paciente</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-hook" width="900" height="440"></canvas></div>
+    <div class="col card" style="justify-content:center">
+      <p style="font-size:24px">C = 32 µF cargado a 5 kV: <b class="dep">400 J</b>. L = 50 mH. Paciente ≈ 50 Ω.</p>
+      <p class="frag" style="font-size:24px">Sin L, el pico sería 5000/50 = 100 A en un instante. Con L, la corriente sube suave: pico de <b class="dep">61 A</b> a 1.45 ms.</p>
+      <p class="frag dep" style="font-size:24px">¿Por qué esta forma? Es un RLC serie.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 De 1.º a 2.º orden -->
+<section class="slide">
+  <div class="kicker">De primer a segundo orden</div>
+  <h2>Dos elementos que guardan energía dan dos raíces</h2>
+  <div class="row">
+    <div class="col card"><h3>Primer orden (S17)</h3><ul style="font-size:25px">
+      <li>Un C o un L</li><li>Ecuación de 1.er orden</li><li>Una raíz $s=-1/\tau$</li><li>Solo exponenciales</li></ul></div>
+    <div class="col card ind"><h3>Segundo orden (hoy)</h3><ul style="font-size:25px">
+      <li>Un C <b>y</b> un L</li><li>Ecuación de 2.º orden</li><li>Dos raíces $s_1,s_2$</li><li>La energía va y viene entre C y L: <b>oscila</b></li></ul></div>
+  </div>
+  <p class="frag soft" style="font-size:24px">El inductor «empuja» corriente aunque el capacitor ya esté cargado: por eso $v_C$ puede pasarse del valor final.</p>
+</section>
+
+<!-- tiempo: 15 min · 5.2.1 RLC serie natural -->
+<!-- 5 Ecuación característica -->
+<section class="slide">
+  <div class="kicker">5.2.1 Respuesta natural · RLC serie</div>
+  <h2>KVL en la malla da la ecuación característica</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:26px">$L\dfrac{di}{dt}+Ri+\dfrac1C\displaystyle\int i\,dt=0\;\Rightarrow\;\dfrac{d^2i}{dt^2}+\dfrac RL\dfrac{di}{dt}+\dfrac{i}{LC}=0$</p>
+      <p class="frag" style="font-size:26px">Con $i=Ae^{st}$: $\;s^2+2\alpha s+\omega_0^2=0$</p>
+      <p class="frag big">$$s_{1,2}=-\alpha\pm\sqrt{\alpha^2-\omega_0^2}$$</p>
+    </div>
+    <div class="col card dep" style="flex:.7;justify-content:center">
+      <p style="font-size:26px">$\alpha=\dfrac{R}{2L}$ <span class="soft">(amortiguamiento)</span></p>
+      <p style="font-size:26px">$\omega_0=\dfrac{1}{\sqrt{LC}}$ <span class="soft">(resonancia)</span></p>
+      <p style="font-size:26px">$\zeta=\dfrac{\alpha}{\omega_0}$</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Tres casos -->
+<section class="slide">
+  <div class="kicker">5.2.1 Tres casos</div>
+  <h2>El signo de $\alpha^2-\omega_0^2$ decide la forma</h2>
+  <table style="font-size:24px">
+    <tr><th>Caso</th><th>Condición</th><th>Raíces</th><th>Respuesta natural</th></tr>
+    <tr class="frag"><td class="ok">Sobreamortiguado</td><td>$\alpha&gt;\omega_0$ ($\zeta&gt;1$)</td><td>reales distintas</td><td>$A_1e^{s_1t}+A_2e^{s_2t}$</td></tr>
+    <tr class="frag"><td class="dep">Crítico</td><td>$\alpha=\omega_0$ ($\zeta=1$)</td><td>reales iguales</td><td>$(A_1+A_2t)\,e^{-\alpha t}$</td></tr>
+    <tr class="frag"><td class="ind">Subamortiguado</td><td>$\alpha&lt;\omega_0$ ($\zeta&lt;1$)</td><td>complejas</td><td>$e^{-\alpha t}(B_1\cos\omega_dt+B_2\sin\omega_dt)$</td></tr>
+  </table>
+  <p class="frag" style="font-size:26px">$\omega_d=\sqrt{\omega_0^2-\alpha^2}$ · En serie: $R_{crít}=2\sqrt{L/C}$</p>
+  <p class="frag soft" style="font-size:23px">El crítico es el más rápido sin pasarse del valor final.</p>
+</section>
+
+<!-- 7 Demo RLC + plano s -->
+<section class="slide" id="s-rlc">
+  <h2>Muévelo: R decide dónde caen las raíces</h2>
+  <div style="display:flex;gap:30px;justify-content:center"><canvas id="cv-rt" width="800" height="420"></canvas><canvas id="cv-s" width="500" height="420"></canvas></div>
+  <div class="row" style="align-items:center;margin-top:10px">
+    <div class="ctrl" style="flex:1">$R$ <input id="rl-r" type="range" min="10" max="1500" step="5" value="175"><b id="rl-rv"></b></div>
+    <div class="ctrl" style="flex:1">$C$ <input id="rl-c" type="range" min="20" max="400" step="10" value="100"><b id="rl-cv"></b></div>
+    <p style="font-size:22px;flex:1.3" id="rl-info" class="mono"></p>
+  </div>
+</section>
+
+<!-- 8 Ejemplo clasificación -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 5.2.1</div>
+  <h2>Mismo L y C, tres resistencias</h2>
+  <p style="font-size:26px">RLC serie con L = 100 mH y C = 10 µF: $\omega_0=1/\sqrt{10^{-6}}=$ <b>1000 rad/s</b>, $R_{crít}=2\sqrt{L/C}=$ <b>200 Ω</b>.</p>
+  <table style="font-size:25px">
+    <tr><th>R</th><th>$\alpha=R/2L$</th><th>Raíces (1/s)</th><th>Caso</th></tr>
+    <tr class="frag"><td>50 Ω</td><td>250</td><td>$-250\pm j968$</td><td class="ind">sub</td></tr>
+    <tr class="frag"><td>200 Ω</td><td>1000</td><td>$-1000$ (doble)</td><td class="dep">crítico</td></tr>
+    <tr class="frag"><td>500 Ω</td><td>2500</td><td>$-209$ y $-4791$</td><td class="ok">sobre</td></tr>
+  </table>
+  <p class="frag soft" style="font-size:23px">En el sobreamortiguado manda la raíz lenta: $-209$ s⁻¹ → tarda más que el crítico.</p>
+</section>
+
+<!-- tiempo: 10 min · condiciones iniciales -->
+<!-- 9 Condiciones iniciales -->
+<section class="slide">
+  <div class="kicker">5.2.1 Condiciones iniciales</div>
+  <h2>Dos constantes piden dos condiciones iniciales</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:26px;line-height:1.6;padding-left:36px">
+        <li class="frag">$v_C(0^+)=v_C(0^-)$ e $i_L(0^+)=i_L(0^-)$</li>
+        <li class="frag">Derivadas: $\dfrac{dv_C}{dt}(0^+)=\dfrac{i_C(0^+)}{C}$, $\;\dfrac{di_L}{dt}(0^+)=\dfrac{v_L(0^+)}{L}$</li>
+        <li class="frag">Con las dos ecuaciones despejas $A_1,A_2$ (o $B_1,B_2$).</li>
+      </ol>
+    </div>
+    <div class="col card acc frag" style="flex:.7;justify-content:center">
+      <h3>Error típico</h3>
+      <p style="font-size:24px">Suponer que la derivada inicial es cero. Solo lo es si la corriente (o el voltaje del inductor) inicial es cero.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo CI -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 5.2.1</div>
+  <h2>Un capacitor cargado se descarga por L y R</h2>
+  <p style="font-size:25px">L = 10 mH, C = 100 nF, R = 100 Ω en serie; $v_C(0)=5$ V, $i(0)=0$. Halla $v_C(t)$.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:25px">1. $\alpha=100/0.02=5000$, $\omega_0=31\,623$ → sub; $\omega_d=$ <b>31 225 rad/s</b></p>
+      <p class="frag" style="font-size:25px">2. $v_C(0)=B_1=$ <b>5 V</b></p>
+      <p class="frag" style="font-size:25px">3. $\frac{dv_C}{dt}(0)=\frac{i(0)}{C}=0=-\alpha B_1+\omega_dB_2\Rightarrow B_2=$ <b>0.80 V</b></p>
+      <p class="frag" style="font-size:25px">4. $v_C=e^{-5000t}(5\cos31\,225t+0.80\sin31\,225t)$ V</p>
+      <p class="frag" style="font-size:25px">5. $v_C(100\,\mu\text{s})=$ <b class="dep">−3.02 V</b>: ya cambió de signo</p>
+    </div>
+    <div class="col card ok frag" style="flex:.6;justify-content:center">
+      <h3>Comprueba</h3><p style="font-size:23px">Medio periodo: $\pi/\omega_d=101\,\mu$s. A los 100 µs está cerca del mínimo ✓</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min · RLC paralelo -->
+<!-- 11 RLC paralelo -->
+<section class="slide">
+  <div class="kicker">5.2.1 RLC paralelo</div>
+  <h2>En paralelo, R grande significa poco amortiguamiento</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:26px">KCL: $\;C\dfrac{dv}{dt}+\dfrac vR+\dfrac1L\displaystyle\int v\,dt=0$</p>
+      <p class="frag" style="font-size:26px">Misma forma: $s^2+2\alpha s+\omega_0^2=0$ con</p>
+      <p class="frag big">$$\alpha=\frac{1}{2RC},\quad\omega_0=\frac{1}{\sqrt{LC}}$$</p>
+    </div>
+    <div class="col card vio frag" style="border-color:#B392F0;flex:.8;justify-content:center">
+      <h3>Dualidad (5.1.5)</h3>
+      <p style="font-size:24px">Serie $R/2L$ ↔ paralelo $G/2C$. Lo que en serie amortigua (R grande), en paralelo amortigua al revés (R pequeña).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Ejemplo paralelo -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · RLC paralelo</div>
+  <h2>Un tanque LC casi sin pérdidas</h2>
+  <p style="font-size:26px">R = 1 kΩ, L = 10 mH, C = 1 µF en paralelo.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:26px">1. $\alpha=\dfrac{1}{2(1000)(10^{-6})}=$ <b>500 s⁻¹</b></p>
+      <p class="frag" style="font-size:26px">2. $\omega_0=1/\sqrt{10^{-8}}=$ <b>10 000 rad/s</b> → $\zeta=0.05$, sub</p>
+      <p class="frag" style="font-size:26px">3. $\omega_d=$ <b>9987 rad/s</b> (≈ 1.59 kHz)</p>
+      <p class="frag" style="font-size:26px">4. Para crítico: $R=\dfrac{1}{2\omega_0C}=$ <b class="dep">50 Ω</b></p>
+    </div>
+    <div class="col card dep frag" style="flex:.6;justify-content:center"><p style="font-size:24px">Para amortiguar más un RLC paralelo hay que <b>bajar</b> R.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 22 min · 5.2.2 respuesta completa -->
+<!-- 13 Respuesta completa -->
+<section class="slide">
+  <div class="kicker">5.2.2 Respuesta completa</div>
+  <h2>Completa = valor final + respuesta natural</h2>
+  <p class="big" style="text-align:center">$$v_C(t)=\underbrace{V_s}_{\text{forzada}}+\underbrace{e^{-\alpha t}(B_1\cos\omega_dt+B_2\sin\omega_dt)}_{\text{natural (caso sub)}}$$</p>
+  <ul style="font-size:26px">
+    <li class="frag">Forzada con escalón: CD estable → $v_C(\infty)=V_s$, $i(\infty)=0$.</li>
+    <li class="frag">$B_1$ y $B_2$ se calculan con $v_C(0^+)$ y $dv_C/dt(0^+)$ de la respuesta <b>completa</b>.</li>
+    <li class="frag">Mismo receta que en S17, ahora con dos constantes.</li>
+  </ul>
+</section>
+
+<!-- 14 Ejemplo completa -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 5.2.2</div>
+  <h2>Escalón de 10 V en un RLC subamortiguado</h2>
+  <p style="font-size:25px">L = 100 mH, C = 10 µF, R = 50 Ω; condiciones iniciales cero.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:25px">1. $\alpha=250$, $\omega_d=968$ rad/s; $V_s=10$ V</p>
+      <p class="frag" style="font-size:25px">2. $v_C(0)=0\Rightarrow 10+B_1=0\Rightarrow B_1=-10$</p>
+      <p class="frag" style="font-size:25px">3. $v_C'(0)=0\Rightarrow -\alpha B_1+\omega_dB_2=0\Rightarrow B_2=-2.58$</p>
+      <p class="frag" style="font-size:25px">4. $v_C=10-e^{-250t}(10\cos968t+2.58\sin968t)$ V</p>
+      <p class="frag" style="font-size:25px">5. Pico: $t_p=\pi/\omega_d=$ <b>3.24 ms</b>, $v_{máx}=$ <b class="dep">14.4 V</b> (sobrepaso 44 %)</p>
+    </div>
+    <div class="col card ok frag" style="flex:.55;justify-content:center"><h3>Compruébalo</h3><p style="font-size:23px">El sobrepaso solo depende de ζ = 0.25: en la demo pon R = 158 Ω (ζ = 0.25) y lee 44 %.</p></div>
+  </div>
+</section>
+
+<!-- 15 Parámetros -->
+<section class="slide">
+  <div class="kicker">5.2.2 Lo que se mide en el osciloscopio</div>
+  <h2>Cuatro números describen la respuesta subamortiguada</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>Sobrepaso: $\;OS=e^{-\pi\zeta/\sqrt{1-\zeta^2}}$</li>
+        <li class="frag">Tiempo de pico: $t_p=\pi/\omega_d$</li>
+        <li class="frag">Asentamiento (2 %): $t_s\approx4/\alpha$</li>
+        <li class="frag">Decremento logarítmico: $\delta=\ln\dfrac{V_1}{V_2}=\alpha T_d$</li>
+      </ul>
+    </div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>ζ</th><th>sobrepaso</th></tr>
+        <tr><td>0.1</td><td>72.9 %</td></tr><tr><td>0.2</td><td>52.7 %</td></tr><tr><td>0.4</td><td>25.4 %</td></tr>
+        <tr><td>0.5</td><td>16.3 %</td></tr><tr><td class="dep">0.7</td><td class="dep">4.6 %</td></tr><tr><td>≥ 1</td><td>0</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Demo catéter -->
+<section class="slide" id="s-cat">
+  <div class="kicker">Caso biomédico · presión arterial invasiva</div>
+  <h2>Muévelo: un catéter lleno de líquido es un sistema de 2.º orden</h2>
+  <div class="row">
+    <div class="col" style="flex:2"><canvas id="cv-cat" width="1000" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$f_n$ <input id="ca-f" type="range" min="5" max="40" step="1" value="12"><b id="ca-fv"></b></div>
+      <div class="ctrl">ζ <input id="ca-z" type="range" min="0.05" max="1.2" step="0.01" value="0.15"><b id="ca-zv"></b></div>
+      <p style="font-size:21px"><span class="soft">—</span> presión real · <span class="dep">—</span> lo que ve el monitor</p>
+      <p style="font-size:22px">Sistólica real: <b>120 mmHg</b><br>Medida: <b id="ca-sys" class="dep"></b></p>
+      <p style="font-size:22px">Sobrepaso del lavado: <b id="ca-os" class="ind"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Lectura del caso -->
+<section class="slide">
+  <div class="kicker">Caso biomédico · prueba de lavado rápido</div>
+  <h2>La enfermera mide ζ con un escalón, igual que tú en N16</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>Lavado rápido = <b>escalón</b> de presión; la traza oscila al soltarlo.</li>
+        <li class="frag">Periodo de la oscilación → $f_n$; cociente de dos picos → ζ.</li>
+        <li class="frag">ζ bajo y $f_n$ bajo: la sistólica sale <span class="acc">sobrestimada</span>.</li>
+        <li class="frag">ζ alto: la onda se «aplana» y la sistólica sale <span class="ind">subestimada</span>.</li>
+      </ul>
+    </div>
+    <div class="col card ok frag" style="flex:.7;justify-content:center">
+      <h3>Objetivo de diseño</h3>
+      <p style="font-size:24px">$f_n$ alta (> 20 Hz) y ζ ≈ 0.6–0.7: sobrepaso de 5–10 % y forma fiel.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 Pasa banda 2.º orden -->
+<section class="slide">
+  <div class="kicker">Del tiempo a la frecuencia</div>
+  <h2>El mismo RLC serie, leído en R, es un pasa banda</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:26px">$$H(j\omega)=\frac{V_R}{V_s}=\frac{R}{R+j\left(\omega L-\frac{1}{\omega C}\right)}$$</p>
+      <ul style="font-size:25px">
+        <li class="frag">Máximo en $f_0=\dfrac{1}{2\pi\sqrt{LC}}$, donde $|H|=1$.</li>
+        <li class="frag">Ancho de banda $BW=\dfrac{R}{2\pi L}$, $\;Q=\dfrac{f_0}{BW}=\dfrac{1}{2\zeta}$.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center">
+      <p style="font-size:24px">Q alta ↔ ζ baja ↔ mucha oscilación en el tiempo.</p>
+      <p style="font-size:24px">Lo viste en N9 (resonancia); hoy lo ves como transitorio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 22 min · ejercicios, gamificación y cuadernillo -->
+<!-- 19 Tu turno 1 -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px">
+    <li>RLC serie: L = 20 mH, C = 0.5 µF, R = 100 Ω. α, ω₀ y caso. <span class="reveal" data-a="α = 2500, ω₀ = 10 000 rad/s: sub (ω_d = 9682)">ver</span></li>
+    <li>R crítica en serie con L = 1 mH y C = 1 µF. <span class="reveal" data-a="63.2 Ω">ver</span></li>
+    <li>RLC paralelo: R = 10 Ω, L = 10 mH, C = 10 µF. Raíces. <span class="reveal" data-a="−1127 y −8873 s⁻¹: sobreamortiguado">ver</span></li>
+    <li>Sobrepaso con ζ = 0.5. <span class="reveal" data-a="16.3 %">ver</span></li>
+  </ol>
+</section>
+
+<!-- 20 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol start="5" style="font-size:28px;line-height:1.75;padding-left:40px">
+    <li>RLC serie sin fuente, $v_C(0)=5$ V, $i(0)=0$, L = 10 mH: $di/dt(0^+)$. <span class="reveal" data-a="−500 A/s (v_L = −5 V)">ver</span></li>
+    <li>Q y BW de R = 50 Ω, L = 10 mH, C = 100 nF en serie. <span class="reveal" data-a="Q = 6.32; BW = 796 Hz">ver</span></li>
+    <li>Catéter con ζ = 0.2: sobrepaso del lavado. <span class="reveal" data-a="52.7 %">ver</span></li>
+    <li>Dos picos sucesivos de 0.40 V y 0.066 V: δ y ζ. <span class="reveal" data-a="δ = 1.80; ζ = δ/√(4π² + δ²) = 0.276">ver</span></li>
+  </ol>
+</section>
+
+<!-- 21 Gamificación -->
+<section class="slide">
+  <div class="kicker">Gamificación · ¿qué respuesta es? (equipos, 1 punto cada una)</div>
+  <h2>Identifica el orden y el caso</h2>
+  <ol style="font-size:26px;line-height:1.7;padding-left:40px">
+    <li>Sube sin pasarse y llega al 63 % en una sola constante. <span class="reveal" data-a="1.er orden">ver</span></li>
+    <li>Arranca con pendiente cero, se pasa 16 % y oscila. <span class="reveal" data-a="2.º orden subamortiguado, ζ ≈ 0.5">ver</span></li>
+    <li>Arranca con pendiente cero, nunca se pasa y es la más rápida posible. <span class="reveal" data-a="2.º orden crítico">ver</span></li>
+    <li>Arranca con pendiente cero y se arrastra lentamente al final. <span class="reveal" data-a="2.º orden sobreamortiguado">ver</span></li>
+    <li>Salta de inmediato y luego cae exponencialmente a cero. <span class="reveal" data-a="1.er orden pasa altas (como la línea base del ECG)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 22 En el cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 5.2</div>
+  <h2>Lo que vas a resolver y tu documento de estudio</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:25px">
+      <li>Clasificar RLC serie y paralelo</li>
+      <li>Condiciones iniciales y constantes $B_1,B_2$</li>
+      <li>Respuesta completa a un escalón</li>
+      <li>Sobrepaso, $t_p$, $t_s$, Q y BW</li></ul></div>
+    <div class="col card"><h3>Documento de estudio</h3>
+      <p style="font-size:24px">Una hoja con las fórmulas de 1.er y 2.º orden, el método de tres pasos y un ejemplo resuelto de cada caso. Sirve de formulario para el examen 3.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · defensa oral ABI (otra mitad del grupo) -->
+<!-- 23 Defensa ABI -->
+<section class="slide">
+  <div class="kicker">ABI · defensa oral en equipo (2/2 del grupo)</div>
+  <h2>Segunda ronda de defensas: mismo formato, misma rúbrica</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.5;padding-left:34px">
+        <li>Problema y justificación (1.5 min)</li>
+        <li>Objetivos e hipótesis (1.5 min)</li>
+        <li>Metodología: qué circuito, qué se mide (3 min)</li>
+        <li>Avance: filtro de N15 medido (1 min)</li>
+        <li>Cronograma y bibliografía (1 min)</li>
+      </ol>
+      <p class="soft" style="font-size:21px">Ventaja de esta mitad: ya tienen los datos de N15. Muestren el Bode medido contra el teórico.</p>
+    </div>
+    <div class="col card dep" style="flex:.8">
+      <h3>Rúbrica (propuesta)</h3>
+      <table style="font-size:22px">
+        <tr><td>Claridad del problema y objetivos</td><td>25 %</td></tr>
+        <tr><td>Rigor de la metodología</td><td>30 %</td></tr>
+        <tr><td>Cálculos, simulación y medición</td><td>25 %</td></tr>
+        <tr><td>Respuestas a preguntas</td><td>20 %</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 24 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">RLC: $s^2+2\alpha s+\omega_0^2=0$; serie $\alpha=R/2L$, paralelo $\alpha=1/2RC$.</li>
+    <li class="frag">ζ &gt; 1 sobre, ζ = 1 crítico, ζ &lt; 1 sub (oscila con $\omega_d$).</li>
+    <li class="frag">Dos condiciones iniciales: el valor y su derivada.</li>
+    <li class="frag">Sobrepaso y Q dependen solo de ζ: $Q=1/2\zeta$.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> examen 3 (unidades 4 y 5) y prueba de desempeño con un filtro o un transitorio. Trae tu documento de estudio.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para usarse en el taller) -->
+<!-- L1 Práctica N16 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N16</div>
+  <h2>N16 · RLC de segundo orden y pasa banda de 2.º orden</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:25px">Ver los tres casos de amortiguamiento con un potenciómetro, medir α, ω<sub>d</sub> y el sobrepaso, y caracterizar el mismo RLC como pasa banda (f₀, BW, Q).</p>
+      <p class="soft" style="font-size:21px">Material: inductor de 10 mH, capacitor de película de 100 nF, potenciómetro de 1 kΩ, resistor de 100 Ω.</p></div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:25</td><td>Medir R del inductor; armar</td></tr>
+        <tr><td>0:25–1:05</td><td>A · Escalón: sub, crítico y sobre</td></tr>
+        <tr><td>1:05–1:40</td><td>B · Pasa banda: f₀, BW y Q</td></tr>
+        <tr><td>1:40–2:00</td><td>Teoría vs simulación vs medición · firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Resistencias ocultas -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · la R que no se ve</div>
+  <h2>El amortiguamiento real incluye al generador y a la bobina</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px">
+        <li>Generador: <b>50 Ω</b> internos en serie.</li>
+        <li class="frag">Inductor de 10 mH: alambre largo, $R_L$ de unas decenas de ohms. <b>Mídela con el óhmetro</b> (aquí suponemos 25 Ω).</li>
+        <li class="frag">$R_{total}=R_{pot}+50+R_L\approx R_{pot}+75$ Ω</li>
+        <li class="frag">Crítico: $R_{total}=2\sqrt{L/C}=632$ Ω → $R_{pot}\approx$ <b class="dep">557 Ω</b></li>
+      </ul>
+    </div>
+    <div class="col card acc frag" style="flex:.7;justify-content:center">
+      <h3>Consecuencia</h3>
+      <p style="font-size:23px">Con el potenciómetro en 0 Ω el circuito <b>no</b> oscila para siempre: ζ ≥ 0.12. Sin medidor LCR, L se obtiene de la frecuencia medida: $L=1/(\omega_0^2C)$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Medir alpha y wd -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · leer α y ζ en la pantalla</div>
+  <h2>Dos picos y un periodo bastan</h2>
+  <div class="row">
+    <div class="col"><canvas id="cv-ld" width="700" height="430"></canvas></div>
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.5;padding-left:34px">
+        <li>Cursores de tiempo entre dos picos: $T_d$ → $\omega_d=2\pi/T_d$.</li>
+        <li class="frag">Cursores de voltaje: picos $V_1,V_2$ medidos desde el valor final.</li>
+        <li class="frag">$\delta=\ln(V_1/V_2)$, $\;\alpha=\delta/T_d$</li>
+        <li class="frag">$\zeta=\dfrac{\delta}{\sqrt{4\pi^2+\delta^2}}$, $\;R_{total}=2L\alpha$</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Diagrama -->
+<section class="slide">
+  <div class="kicker">Montaje · el circuito de N16</div>
+  <h2>Parte A mide en C; parte B, en R</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 700 420" width="700" height="420">
+      <text x="20" y="30" fill="#FFD166" font-size="24">A · transitorio</text>
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M80 170 V90 H130"/><path d="M200 90 H250"/><path d="M330 90 H390"/><path d="M480 90 H560 V170"/><path d="M560 210 V320 H80 V250"/><path d="M560 90 H640"/></g>
+      <circle cx="80" cy="210" r="40" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><path d="M62 222 V198 H80 V222 H98 V198" stroke="#FFD166" stroke-width="3" fill="none"/>
+      <rect x="130" y="72" width="70" height="36" rx="8" fill="#1c1f2b" stroke="#9aa0b4" stroke-width="3"/><text x="165" y="62" fill="#9aa0b4" font-size="19" text-anchor="middle">50 Ω</text>
+      <rect x="250" y="72" width="80" height="36" rx="8" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><path d="M270 125 L312 55" stroke="#EF476F" stroke-width="3"/><text x="290" y="145" fill="#EF476F" font-size="19" text-anchor="middle">pot 1 kΩ</text>
+      <path d="M390 90 q11 -26 22 0 q11 -26 22 0 q11 -26 22 0 q11 -26 22 0" stroke="#B392F0" stroke-width="4" fill="none"/><text x="435" y="50" fill="#B392F0" font-size="19" text-anchor="middle">10 mH (R_L)</text>
+      <g stroke="#4CC9F0" stroke-width="5"><line x1="530" y1="170" x2="590" y2="170"/><line x1="530" y1="210" x2="590" y2="210"/></g>
+      <text x="520" y="196" fill="#4CC9F0" font-size="19" text-anchor="end">100 nF</text>
+      <circle cx="640" cy="90" r="8" fill="#06D6A0"/><text x="640" y="125" fill="#06D6A0" font-size="19" text-anchor="middle">CH2</text>
+      <circle cx="230" cy="90" r="7" fill="#FFD166"/><text x="230" y="130" fill="#FFD166" font-size="19" text-anchor="middle">CH1</text>
+      <text x="80" y="290" fill="#FFD166" font-size="18" text-anchor="middle">cuadrada</text>
+      <text x="320" y="380" fill="#9aa0b4" font-size="20" text-anchor="middle">cuadrada 200 Hz, 0–1 V; CH2 sobre C</text>
+    </svg></div>
+    <div class="col"><svg viewBox="0 0 640 420" width="640" height="420">
+      <text x="20" y="30" fill="#FFD166" font-size="24">B · pasa banda</text>
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M80 170 V90 H130"/><path d="M200 90 H230"/><path d="M318 90 H370"/><path d="M410 90 H500 V150"/><path d="M500 270 V320 H80 V250"/><path d="M500 90 H580"/></g>
+      <circle cx="80" cy="210" r="40" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><path d="M58 210 q11 -22 22 0 t22 0" stroke="#FFD166" stroke-width="3" fill="none"/>
+      <rect x="130" y="72" width="70" height="36" rx="8" fill="#1c1f2b" stroke="#9aa0b4" stroke-width="3"/><text x="165" y="62" fill="#9aa0b4" font-size="19" text-anchor="middle">50 Ω</text>
+      <path d="M230 90 q11 -26 22 0 q11 -26 22 0 q11 -26 22 0 q11 -26 22 0" stroke="#B392F0" stroke-width="4" fill="none"/><text x="274" y="50" fill="#B392F0" font-size="19" text-anchor="middle">10 mH</text>
+      <g stroke="#4CC9F0" stroke-width="5"><line x1="370" y1="65" x2="370" y2="115"/><line x1="410" y1="65" x2="410" y2="115"/></g><text x="390" y="50" fill="#4CC9F0" font-size="19" text-anchor="middle">100 nF</text>
+      <rect x="482" y="150" width="36" height="120" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="470" y="216" fill="#e9ebf2" font-size="19" text-anchor="end">100 Ω</text>
+      <circle cx="580" cy="90" r="8" fill="#06D6A0"/><text x="580" y="125" fill="#06D6A0" font-size="19" text-anchor="middle">CH2</text>
+      <text x="80" y="290" fill="#FFD166" font-size="18" text-anchor="middle">senoidal</text>
+      <text x="320" y="380" fill="#9aa0b4" font-size="20" text-anchor="middle">senoidal 1 Vpp, 2–10 kHz; CH2 sobre R</text>
+    </svg></div>
+  </div>
+</section>
+
+<!-- L5 Parte A tabla -->
+<section class="slide">
+  <div class="kicker">Parte A · 0:25–1:05 · valores esperados (Python, $R_{total}=R_{pot}+75$ Ω)</div>
+  <h2>Al subir el potenciómetro, la oscilación desaparece</h2>
+  <table style="font-size:22px">
+    <tr><th>$R_{pot}$</th><th>$R_{total}$</th><th>ζ</th><th>caso</th><th>$f_d$</th><th>$T_d$</th><th>sobrepaso</th><th>pico de $v_C$ (escalón 1 V)</th><th>medido</th></tr>
+    <tr><td>10 Ω</td><td>85 Ω</td><td>0.13</td><td class="ind">sub</td><td>4.99 kHz</td><td>200 µs</td><td>65 %</td><td>1.65 V</td><td></td></tr>
+    <tr><td>100 Ω</td><td>175 Ω</td><td>0.28</td><td class="ind">sub</td><td>4.84 kHz</td><td>207 µs</td><td>41 %</td><td>1.41 V</td><td></td></tr>
+    <tr><td>200 Ω</td><td>275 Ω</td><td>0.43</td><td class="ind">sub</td><td>4.53 kHz</td><td>221 µs</td><td>22 %</td><td>1.22 V</td><td></td></tr>
+    <tr><td>400 Ω</td><td>475 Ω</td><td>0.75</td><td class="ind">sub</td><td>3.32 kHz</td><td>301 µs</td><td>2.8 %</td><td>1.03 V</td><td></td></tr>
+    <tr><td class="dep">≈ 557 Ω</td><td class="dep">632 Ω</td><td class="dep">1.00</td><td class="dep">crítico</td><td>—</td><td>—</td><td>0</td><td>1.00 V</td><td></td></tr>
+    <tr><td>1000 Ω</td><td>1075 Ω</td><td>1.70</td><td class="ok">sobre</td><td>—</td><td>—</td><td>0</td><td>raíces −10.3k y −97.2k s⁻¹</td><td></td></tr>
+  </table>
+  <p class="soft" style="font-size:21px">Con R = 100 Ω sin pérdidas, $f_d=4.97$ kHz (valor de la propuesta); con las pérdidas reales, 4.84 kHz. La diferencia te dice cuánto vale $R_L$.</p>
+</section>
+
+<!-- L6 Demo pasa banda -->
+<section class="slide" id="s-bp">
+  <h2>Muévelo: Q y ancho de banda del RLC pasa banda</h2>
+  <div class="row">
+    <div class="col" style="flex:2"><canvas id="cv-bp" width="1000" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$R$ <input id="bp-r" type="range" min="22" max="1000" step="1" value="100"><b id="bp-rv"></b></div>
+      <div class="ctrl">$f$ <input id="bp-f" type="range" min="1000" max="12000" step="50" value="5050"><b id="bp-fv"></b></div>
+      <p style="font-size:22px" class="mono" id="bp-info"></p>
+      <p class="soft" style="font-size:20px">Incluye 75 Ω de generador y bobina. La ganancia máxima es $R/(R+75)$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Parte B tabla -->
+<section class="slide">
+  <div class="kicker">Parte B · 1:05–1:40 · valores esperados (R = 100 Ω, $R_{total}$ = 175 Ω)</div>
+  <h2>Pico de 0.571 en 5.03 kHz y banda de 3.83 a 6.61 kHz</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:22px">
+        <tr><th>f (kHz)</th><th>$|V_R/V_s|$</th><th>fase</th><th>medido</th></tr>
+        <tr><td>2</td><td>0.144</td><td>+75°</td><td></td></tr><tr><td>3</td><td>0.260</td><td>+63°</td><td></td></tr>
+        <tr><td class="dep">3.83</td><td class="dep">0.404</td><td>+45°</td><td></td></tr><tr><td>4</td><td>0.438</td><td>+40°</td><td></td></tr>
+        <tr><td class="dep">5.03</td><td class="dep">0.571</td><td>0°</td><td></td></tr><tr><td>6</td><td>0.482</td><td>−33°</td><td></td></tr>
+        <tr><td class="dep">6.61</td><td class="dep">0.404</td><td>−45°</td><td></td></tr><tr><td>8</td><td>0.285</td><td>−60°</td><td></td></tr><tr><td>10</td><td>0.200</td><td>−70°</td><td></td></tr>
+      </table>
+    </div>
+    <div class="col card dep" style="flex:.8;justify-content:center">
+      <p style="font-size:24px">$f_0=5.03$ kHz · $BW=R_{total}/2\pi L=$ <b>2.79 kHz</b></p>
+      <p style="font-size:24px">$Q=1.81$ ↔ $\zeta=0.28$: el mismo ζ de la fila de 100 Ω de la parte A.</p>
+      <p class="soft" style="font-size:21px">En $f_0$, $V_L$ y $V_C$ se cancelan: la fase es 0°.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L8 Errores y seguridad -->
+<section class="slide">
+  <div class="kicker">Errores comunes y seguridad</div>
+  <h2>Errores que cambian ζ sin que lo notes</h2>
+  <div class="row">
+    <div class="col card acc"><ul style="font-size:24px">
+      <li>Olvidar los 50 Ω del generador y $R_L$ en el cálculo</li>
+      <li>Potenciómetro conectado como divisor y no como reóstato</li>
+      <li>Frecuencia de la cuadrada muy alta: el transitorio no termina</li>
+      <li>Medir picos desde 0 V y no desde el valor final</li>
+      <li>Tierra del osciloscopio en un nodo que no es tierra (corto por el generador)</li></ul></div>
+    <div class="col card ok" style="flex:.8"><h3>Seguridad</h3><ul style="font-size:23px">
+      <li>Solo 1 V: sin riesgo</li>
+      <li>Aun así, en circuitos reales el RLC puede generar picos varias veces mayores que la fuente: diseña con el sobrepaso</li></ul></div>
+  </div>
+</section>
+
+<!-- L9 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación previa</div>
+  <h2>Antes del taller: Tinkercad y el laboratorio virtual</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Tinkercad Circuits</h3><ul style="font-size:23px">
+      <li>Arma el montaje en protoboard con generador y osciloscopio</li>
+      <li>Si tu versión no trae inductor, haz esa parte en el laboratorio virtual</li>
+      <li>Guarda el enlace</li></ul></div>
+    <div class="col card dep"><h3>Laboratorio virtual</h3><ul style="font-size:23px">
+      <li>Abre <a href="https://juliordz.com/lab/ayddce/016.html">lab/ayddce/016</a> (juliordz.com)</li>
+      <li>Barre R de 0 a 1 kΩ y guarda tres capturas</li>
+      <li>Barrido en frecuencia de 2 a 10 kHz</li></ul></div>
+    <div class="col card ok"><h3>Colab</h3><ul style="font-size:23px">
+      <li>Ajuste de $e^{-\alpha t}\cos\omega_dt$ al CSV</li>
+      <li>$|H(f)|$ teórico sobre los puntos medidos</li>
+      <li>Error % de α, $f_d$ y Q</li></ul></div>
+  </div>
+</section>
+
+<!-- L10 Reto y entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Reto y entregable</h2>
+  <div class="row">
+    <div class="col card vio" style="border-color:#B392F0"><h3>Reto: un «catéter» bien amortiguado</h3>
+      <p style="font-size:24px">Ajusta el potenciómetro para ζ = 0.7.</p>
+      <p style="font-size:23px">$R_{pot}$ teórico: <span class="reveal" data-a="2(0.7)√(L/C) − 75 = 368 Ω">ver</span></p>
+      <p style="font-size:23px">Sobrepaso esperado: <span class="reveal" data-a="4.6 %">ver</span></p>
+      <p style="font-size:23px">Mide y explica la diferencia.</p></div>
+    <div class="col card dep"><h3>Entregable (reporte N16)</h3><ul style="font-size:23px">
+      <li>Capturas de sub, crítico y sobre</li>
+      <li>Tabla de la parte A con α, ζ y error %</li>
+      <li>$R_L$ y L deducidos de la medición</li>
+      <li>Curva del pasa banda medida sobre la teórica</li>
+      <li>Relación Q = 1/2ζ comprobada</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+function axes(g,W,H,o){
+  const m=o.m||[70,20,20,50],X=x=>m[0]+(x-o.x0)/(o.x1-o.x0)*(W-m[0]-m[1]),Y=y=>H-m[3]-(y-o.y0)/(o.y1-o.y0)*(H-m[2]-m[3]);
+  g.fillStyle=C.bg;g.fillRect(0,0,W,H);g.font='18px Inter,sans-serif';g.lineWidth=1;
+  (o.xt||[]).forEach(t=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(X(t[0]),Y(o.y0));g.lineTo(X(t[0]),Y(o.y1));g.stroke();g.fillStyle=C.soft;g.textAlign='center';g.fillText(t[1],X(t[0]),H-m[3]+24);});
+  (o.yt||[]).forEach(t=>{g.strokeStyle=C.line;g.beginPath();g.moveTo(X(o.x0),Y(t[0]));g.lineTo(X(o.x1),Y(t[0]));g.stroke();g.fillStyle=C.soft;g.textAlign='right';g.fillText(t[1],m[0]-8,Y(t[0])+6);});
+  g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(X(o.x0),Y(o.y1));g.lineTo(X(o.x0),Y(o.y0));g.lineTo(X(o.x1),Y(o.y0));g.stroke();
+  g.fillStyle=C.soft;g.textAlign='right';if(o.xl)g.fillText(o.xl,W-m[1],H-m[3]-8);g.textAlign='left';if(o.yl)g.fillText(o.yl,m[0]+8,m[2]+16);
+  return {X,Y};
+}
+function curve(g,X,Y,f,a,b,col,w,dash,n){n=n||500;g.strokeStyle=col;g.lineWidth=w||3;g.setLineDash(dash||[]);g.beginPath();
+  for(let k=0;k<=n;k++){const x=a+(b-a)*k/n,y=f(x);k?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();g.setLineDash([]);}
+// respuesta al escalón unitario de v_C en RLC serie (condiciones iniciales cero)
+function stepRLC(a,w0){
+  if(Math.abs(a-w0)<1e-6*w0)return t=>1-(1+a*t)*Math.exp(-a*t);
+  if(a<w0){const wd=Math.sqrt(w0*w0-a*a);return t=>1-Math.exp(-a*t)*(Math.cos(wd*t)+a/wd*Math.sin(wd*t));}
+  const r=Math.sqrt(a*a-w0*w0),s1=-a+r,s2=-a-r;return t=>1+(s2*Math.exp(s1*t)-s1*Math.exp(s2*t))/(s1-s2);
+}
+
+// --- Gancho: desfibrilador
+(function(){
+  const cv=$('cv-hook'),g=cv.getContext('2d'),W=cv.width,H=cv.height,V0=5000,Cc=32e-6,L=50e-3,R=50,a=R/(2*L),w0=1/Math.sqrt(L*Cc),wd=Math.sqrt(w0*w0-a*a);
+  const i=t=>V0/(wd*L)*Math.exp(-a*t)*Math.sin(wd*t);
+  const {X,Y}=axes(g,W,H,{x0:0,x1:10,y0:-10,y1:110,xl:'t (ms)',yl:'i (A)',xt:[[0,'0'],[2,'2'],[4,'4'],[6,'6'],[8,'8'],[10,'10']],yt:[[0,'0'],[25,'25'],[50,'50'],[75,'75'],[100,'100']]});
+  curve(g,X,Y,t=>100*Math.exp(-t/1.6),0,10,C.acc,2,[10,7]);
+  curve(g,X,Y,t=>i(t*1e-3),0,10,C.dep,4);
+  g.fillStyle=C.acc;g.fillText('sin inductor (RC): 100 A de golpe',X(1.9),Y(85));
+  g.fillStyle=C.dep;g.fillText('con L = 50 mH: pico de 61 A',X(2.6),Y(55));
+})();
+
+// --- RLC + plano s
+(function(){
+  const c1=$('cv-rt'),g1=c1.getContext('2d'),c2=$('cv-s'),g2=c2.getContext('2d'),L=10e-3;
+  function draw(){
+    const R=+$('rl-r').value,Cc=+$('rl-c').value*1e-9,a=R/(2*L),w0=1/Math.sqrt(L*Cc),z=a/w0;
+    $('rl-rv').textContent=R+' Ω';$('rl-cv').textContent=(Cc*1e9).toFixed(0)+' nF';
+    const f=stepRLC(a,w0);
+    const A=axes(g1,c1.width,c1.height,{x0:0,x1:1,y0:0,y1:1.8,xl:'t (ms)',yl:'v_C (V), escalón de 1 V',xt:[[0,'0'],[0.25,'0.25'],[0.5,'0.5'],[0.75,'0.75'],[1,'1']],yt:[[0,'0'],[0.5,'0.5'],[1,'1'],[1.5,'1.5']]});
+    curve(g1,A.X,A.Y,t=>1,0,1,C.soft,1,[6,6]);
+    curve(g1,A.X,A.Y,t=>f(t*1e-3),0,1,z<0.999?C.ind:z>1.001?C.ok:C.dep,4,[],600);
+    // plano s (escala en krad/s)
+    const S=60;const B=axes(g2,c2.width,c2.height,{x0:-S,x1:8,y0:-S*0.85,y1:S*0.85,m:[50,15,15,40],xl:'σ (krad/s)',yl:'jω',xt:[[-50,'−50'],[-25,'−25'],[0,'0']],yt:[[-40,'−40'],[0,'0'],[40,'40']]});
+    g2.strokeStyle=C.soft;g2.lineWidth=1;g2.beginPath();g2.moveTo(B.X(0),B.Y(-S));g2.lineTo(B.X(0),B.Y(S));g2.stroke();
+    g2.strokeStyle=C.line;g2.lineWidth=2;g2.setLineDash([6,6]);g2.beginPath();const k0=w0/1000;
+    g2.arc(B.X(0),B.Y(0),B.X(k0)-B.X(0),Math.PI/2,3*Math.PI/2);g2.stroke();g2.setLineDash([]);
+    let roots;if(a<w0){const wd=Math.sqrt(w0*w0-a*a);roots=[[-a,wd],[-a,-wd]];}else{const r=Math.sqrt(a*a-w0*w0);roots=[[-a+r,0],[-a-r,0]];}
+    g2.strokeStyle=C.acc;g2.lineWidth=4;roots.forEach(([x,y])=>{const px=B.X(Math.max(-S,x/1000)),py=B.Y(y/1000);g2.beginPath();g2.moveTo(px-10,py-10);g2.lineTo(px+10,py+10);g2.moveTo(px+10,py-10);g2.lineTo(px-10,py+10);g2.stroke();});
+    const caso=z<0.999?'subamortiguado':z>1.001?'sobreamortiguado':'crítico';
+    const os=z<1?(100*Math.exp(-Math.PI*z/Math.sqrt(1-z*z))).toFixed(1)+' %':'0 %';
+    $('rl-info').innerHTML=`α = ${a.toFixed(0)} s⁻¹ · ω₀ = ${w0.toFixed(0)} rad/s<br>ζ = ${z.toFixed(2)} · ${caso} · OS = ${os}<br>R<sub>crít</sub> = ${(2*Math.sqrt(L/Cc)).toFixed(0)} Ω`;
+  }
+  ['rl-r','rl-c'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Catéter de presión
+(function(){
+  const cv=$('cv-cat'),g=cv.getContext('2d'),W=cv.width,H=cv.height,dt=1e-4,Tt=3.2;
+  const art=t=>{const T=0.8,p=((t%T)+T)%T,G=(c,w,a)=>a*Math.exp(-(((p-c)/w)**2));return 80+40*(G(0.13,0.07,1)+G(0.36,0.05,0.28))+8*Math.exp(-p/0.5)-8*Math.exp(-0.8/0.5);};
+  const inp=t=>t<0.35?300:art(t);
+  function draw(){
+    const fn=+$('ca-f').value,z=+$('ca-z').value,wn=2*Math.PI*fn;$('ca-fv').textContent=fn+' Hz';$('ca-zv').textContent=z.toFixed(2);
+    const N=Math.round(Tt/dt);let x=300,v=0;const out=new Float32Array(N);
+    for(let k=0;k<N;k++){const u=inp(k*dt);v+=dt*(wn*wn*(u-x)-2*z*wn*v);x+=dt*v;out[k]=x;}
+    const {X,Y}=axes(g,W,H,{x0:0,x1:Tt,y0:40,y1:320,xl:'t (s)',yl:'mmHg',xt:[[0,'0'],[1,'1'],[2,'2'],[3,'3']],yt:[[80,'80'],[120,'120'],[200,'200'],[300,'300']]});
+    curve(g,X,Y,inp,0,Tt,C.soft,2,[],1600);
+    curve(g,X,Y,t=>out[Math.min(N-1,Math.round(t/dt))],0,Tt,C.dep,3,[],1600);
+    let mx=0;for(let k=Math.round(1.6/dt);k<N;k++)mx=Math.max(mx,out[k]);
+    $('ca-sys').textContent=mx.toFixed(0)+' mmHg ('+(mx>=120?'+':'')+(mx-120).toFixed(0)+')';
+    $('ca-os').textContent=z<1?(100*Math.exp(-Math.PI*z/Math.sqrt(1-z*z))).toFixed(1)+' %':'0 %';
+    g.fillStyle=C.soft;g.fillText('lavado rápido',X(0.04),Y(306));
+  }
+  ['ca-f','ca-z'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Decremento logarítmico (estático, R total 175 Ω)
+(function(){
+  const cv=$('cv-ld'),g=cv.getContext('2d'),W=cv.width,H=cv.height,L=10e-3,Cc=100e-9,a=175/(2*L),w0=1/Math.sqrt(L*Cc),wd=Math.sqrt(w0*w0-a*a),f=stepRLC(a,w0);
+  const {X,Y}=axes(g,W,H,{x0:0,x1:0.6,y0:0,y1:1.6,m:[60,15,15,45],xl:'t (ms)',yl:'v_C (V)',xt:[[0,'0'],[0.2,'0.2'],[0.4,'0.4'],[0.6,'0.6']],yt:[[0,'0'],[0.5,'0.5'],[1,'1'],[1.5,'1.5']]});
+  curve(g,X,Y,t=>1,0,0.6,C.soft,1,[6,6]);curve(g,X,Y,t=>f(t*1e-3),0,0.6,C.ind,4);
+  const t1=Math.PI/wd,t2=3*Math.PI/wd;g.strokeStyle=C.dep;g.lineWidth=2;
+  [t1,t2].forEach((t,k)=>{const v=f(t);g.beginPath();g.moveTo(X(t*1e3),Y(1));g.lineTo(X(t*1e3),Y(v));g.stroke();g.fillStyle=C.dep;g.fillText('V'+(k+1),X(t*1e3)+8,Y((1+v)/2));});
+  g.strokeStyle=C.ok;g.beginPath();g.moveTo(X(t1*1e3),Y(1.55));g.lineTo(X(t2*1e3),Y(1.55));g.stroke();g.fillStyle=C.ok;g.fillText('T_d = 207 µs',X(t1*1e3)+20,Y(1.55)-8);
+  g.fillStyle=C.txt;g.fillText('V1 = 0.405, V2 = 0.066 → δ = 1.81',X(0.25),Y(0.3));
+})();
+
+// --- Pasa banda RLC
+(function(){
+  const cv=$('cv-bp'),g=cv.getContext('2d'),W=cv.width,H=cv.height,L=10e-3,Cc=100e-9,w0=1/Math.sqrt(L*Cc),f0=w0/2/Math.PI;
+  const Hm=(R,f)=>{const w=2*Math.PI*f;return R/Math.hypot(R+75,w*L-1/(w*Cc));};
+  function draw(){
+    const R=+$('bp-r').value,f=+$('bp-f').value;$('bp-rv').textContent=R+' Ω';$('bp-fv').textContent=(f/1000).toFixed(2)+' kHz';
+    const {X,Y}=axes(g,W,H,{x0:1,x1:12,y0:0,y1:1,xl:'f (kHz)',yl:'|V_R / V_s|',xt:[[2,'2'],[4,'4'],[6,'6'],[8,'8'],[10,'10'],[12,'12']],yt:[[0,'0'],[0.25,'0.25'],[0.5,'0.5'],[0.75,'0.75'],[1,'1']]});
+    curve(g,X,Y,k=>Hm(R,k*1000),1,12,C.dep,4);
+    const pk=R/(R+75),Rt=R+75,BW=Rt/(2*Math.PI*L),Q=f0/BW;
+    curve(g,X,Y,k=>pk/Math.SQRT2,1,12,C.soft,1,[6,6]);
+    const h=Hm(R,f);g.fillStyle=C.ind;g.beginPath();g.arc(X(f/1000),Y(h),9,0,7);g.fill();
+    $('bp-info').innerHTML=`f₀ = ${(f0/1000).toFixed(2)} kHz<br>BW = ${(BW/1000).toFixed(2)} kHz · Q = ${Q.toFixed(2)}<br>|H(f)| = ${h.toFixed(3)} (máx ${pk.toFixed(3)})`;
+  }
+  ['bp-r','bp-f'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+</script>
+</body>
+</html>

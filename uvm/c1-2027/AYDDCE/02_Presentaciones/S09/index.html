@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 9 · Fasores e impedancia</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.btn{font:inherit;font-size:22px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--txt);cursor:pointer}
+.btn.on{border-color:var(--ind);color:var(--ind)}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:22px;color:var(--txt);background:#11131b;border-radius:10px;padding:12px 16px;white-space:pre;line-height:1.4}
+.sm li,.sm p{font-size:25px}
+td.c,th.c{text-align:center}
+.slide a{word-break:break-all}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos · Semana 9">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura, gancho y repaso de la senoidal -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 9 · Unidad 3</div>
+  <h1>La senoidal como una<br><span class="ind">flecha</span> que gira</h1>
+  <div class="line"></div>
+  <h3>3.1.2 Fasores · 3.1.3 Relaciones fasoriales de R, L y C · 3.2 Impedancia y admitancia</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Números complejos en 10 min</li><li>Fasor: amplitud y fase en un número</li><li>R, L y C con fasores</li><li>Impedancia y admitancia</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>N8</b> Fasores e impedancia</li><li>Corriente con resistor de sensado</li><li>|Z| de R, L y C de 100 Hz a 10 kHz</li><li>Tinkercad + laboratorio virtual</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Colaborativo: describe un fasor</li><li>Conversiones tiempo ↔ fasor</li><li>Problemas de impedancia</li><li>ABI: marco teórico, avance 1/5</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">El monitor de ECG · la red de 60 Hz</div>
+  <h2>¿Cómo llegan 60 Hz al paciente si no hay cable?</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><svg id="sv-hook" viewBox="0 0 720 470" width="720" height="470"></svg></div>
+    <div class="col" style="justify-content:center">
+      <p>Entre el cable de la lámpara y el cuerpo hay unos <b>3 pF</b>: un capacitor «invisible».</p>
+      <p class="frag">A 60 Hz ese capacitor «vale» $\dfrac{1}{2\pi(60)(3\text{ pF})}=$ <b class="dep">884 MΩ</b></p>
+      <p class="frag">Corriente: $127/884\text{ M}=$ <b class="ind">0.14 µA</b></p>
+      <p class="frag">En 10 kΩ de diferencia entre electrodos: <b class="acc">1.4 mV</b>, ¡tanto como el ECG!</p>
+      <p class="frag soft">Hoy: ¿cómo se calcula la «resistencia» de un capacitor a una frecuencia? → <b>impedancia</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Repaso senoidal -->
+<section class="slide">
+  <div class="kicker">Repaso de la semana 8</div>
+  <h2>Una senoidal tiene tres datos</h2>
+  <p class="big" style="text-align:center">$$v(t)=\color{#FFD166}{V_m}\cos(\color{#4CC9F0}{\omega} t+\color{#B392F0}{\phi})$$</p>
+  <div class="row" style="flex:none">
+    <div class="col card dep"><h3>Amplitud $V_m$</h3><p>Valor pico. $V_{rms}=V_m/\sqrt2$</p></div>
+    <div class="col card ind"><h3>Frecuencia $\omega$</h3><p>$\omega=2\pi f$ en rad/s. 60 Hz → 377 rad/s</p></div>
+    <div class="col card"><h3 class="vio">Fase $\phi$</h3><p>Corrimiento en grados respecto a $\cos\omega t$</p></div>
+  </div>
+  <p class="frag">En un circuito lineal con una sola frecuencia, <b>$\omega$ no cambia</b>: solo cambian amplitud y fase.</p>
+  <p class="frag acc">Sumar o derivar senoidales con trigonometría es lento → usamos <b>fasores</b>.</p>
+</section>
+
+<!-- tiempo: 35 min · 3.1.2 fasores -->
+<!-- 5 Complejos -->
+<section class="slide">
+  <div class="kicker">3.1.2 Herramienta · números complejos</div>
+  <h2>Un complejo es un punto del plano</h2>
+  <div class="row">
+    <div class="col"><svg id="sv-cplx" viewBox="0 0 600 560" width="600" height="560"></svg></div>
+    <div class="col sm">
+      <ul>
+        <li>Rectangular: $z=a+jb$ &nbsp;($j=\sqrt{-1}$; la $i$ es corriente)</li>
+        <li>Polar: $z=r\angle\theta$</li>
+        <li class="frag">$r=\sqrt{a^2+b^2}$, &nbsp; $\theta=\tan^{-1}(b/a)$</li>
+        <li class="frag">$a=r\cos\theta$, &nbsp; $b=r\sin\theta$</li>
+        <li class="frag acc">Si $a&lt;0$, suma 180° al ángulo de la calculadora.</li>
+      </ul>
+      <div class="card frag" style="padding:18px 24px">
+        <p style="font-size:26px">$3+j4=$ <span class="reveal" data-a="5∠53.13°">ver</span> &nbsp; $-2+j2=$ <span class="reveal" data-a="2.83∠135°">ver</span></p>
+        <p style="font-size:26px">$10\angle30^\circ=$ <span class="reveal" data-a="8.66 + j5">ver</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Operaciones -->
+<section class="slide">
+  <div class="kicker">3.1.2 Herramienta · operaciones</div>
+  <h2>Suma en rectangular, multiplica en polar</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Suma y resta</span>
+      <p>Se suman partes reales y partes imaginarias.</p>
+      <p class="frag">$(3+j4)+(1-j2)=4+j2$</p></div>
+    <div class="col card dep"><span class="tag dep">Producto y cociente</span>
+      <p>Magnitudes se multiplican (dividen); ángulos se suman (restan).</p>
+      <p class="frag">$z_1=3+j4=5\angle53.13^\circ$, &nbsp;$z_2=2\angle30^\circ$</p>
+      <p class="frag">$z_1z_2=$ <b class="dep">10∠83.13°</b> &nbsp; $z_1/z_2=$ <b class="dep">2.5∠23.13°</b></p></div>
+  </div>
+  <div class="row" style="flex:none">
+    <div class="col card ok frag" style="padding:16px 28px"><p>Multiplicar por $j=1\angle90^\circ$ <b>gira 90°</b>; dividir entre $j$ gira −90°.</p></div>
+  </div>
+</section>
+
+<!-- 7 Euler y fasor -->
+<section class="slide">
+  <div class="kicker">3.1.2 Fasores</div>
+  <h2>El fasor guarda amplitud y fase; $\omega$ se sobreentiende</h2>
+  <p class="big" style="text-align:center">$$e^{j\theta}=\cos\theta+j\sin\theta$$</p>
+  <p class="frag" style="text-align:center">$$V_m\cos(\omega t+\phi)=\text{Re}\{\,\underbrace{V_m e^{j\phi}}_{\text{fasor }\mathbf V}\;e^{j\omega t}\}$$</p>
+  <div class="row frag" style="flex:none">
+    <div class="col card dep"><p>Fasor: $\mathbf V=V_m\angle\phi$</p><p class="soft">Un complejo fijo: «la foto en $t=0$».</p></div>
+    <div class="col card ind"><p>$e^{j\omega t}$: lo hace girar a $\omega$ rad/s</p><p class="soft">Igual para todo el circuito: no se escribe.</p></div>
+  </div>
+</section>
+
+<!-- 8 Demo fasor girando -->
+<section class="slide" id="s-rot">
+  <div class="kicker">Demo · fasor y proyección</div>
+  <h2>Muévelo: la sombra de la flecha es la senoidal</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-rot" width="1000" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:22px">
+      <div class="ctrl">$V_m$ <input id="rot-a" type="range" min="2" max="10" step="1" value="8"><b id="rot-av"></b></div>
+      <div class="ctrl">$\phi$ <input id="rot-p" type="range" min="-180" max="180" step="15" value="30"><b id="rot-pv"></b></div>
+      <button class="btn" id="rot-run">Pausar</button>
+      <p style="font-size:24px" id="rot-eq"></p>
+      <p style="font-size:22px" class="soft">La proyección sobre el eje real es $v(t)$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Tiempo ↔ fasor -->
+<section class="slide">
+  <div class="kicker">3.1.2 Fasores · conversión</div>
+  <h2>Primero escribe todo como coseno</h2>
+  <table>
+    <tr><th>Dominio del tiempo</th><th>Fasor</th><th>Regla</th></tr>
+    <tr class="frag"><td>$10\cos(377t+30^\circ)$</td><td class="dep">$10\angle30^\circ$</td><td class="soft">directo</td></tr>
+    <tr class="frag"><td>$5\sin(1000t)$</td><td class="dep">$5\angle-90^\circ$</td><td class="soft">$\sin x=\cos(x-90^\circ)$</td></tr>
+    <tr class="frag"><td>$-4\cos(\omega t+20^\circ)$</td><td class="dep">$4\angle200^\circ=4\angle-160^\circ$</td><td class="soft">el signo menos suma 180°</td></tr>
+    <tr class="frag"><td>$3\cos(377t-45^\circ)$</td><td class="dep">$3\angle-45^\circ$</td><td class="soft">de regreso: agrega $\omega$</td></tr>
+  </table>
+  <p class="frag acc">Solo se suman fasores de la <b>misma frecuencia</b>.</p>
+</section>
+
+<!-- 10 Ejemplo suma -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.1.2</div>
+  <h2>Sumar dos senoidales sin trigonometría</h2>
+  <p>$v(t)=10\cos(\omega t+30^\circ)+5\cos(\omega t-60^\circ)$. Encuentra amplitud y fase.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Fasores: $10\angle30^\circ$ y $5\angle-60^\circ$</p>
+      <p class="frag">2. Rectangular: $8.66+j5$ &nbsp;y&nbsp; $2.5-j4.33$</p>
+      <p class="frag">3. Suma: $11.16+j0.67$</p>
+      <p class="frag">4. Polar: <b class="dep">11.18∠3.43°</b></p>
+      <p class="frag">5. $v(t)=$ <b class="dep">$11.18\cos(\omega t+3.43^\circ)$</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.8;justify-content:center">
+      <h3>¿Tiene sentido?</h3>
+      <p style="font-size:26px">Las fases difieren 90°: $\sqrt{10^2+5^2}=11.18$ ✓</p>
+      <p style="font-size:26px" class="soft">La suma <b>no</b> es 15: las flechas no apuntan igual.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Demo suma de fasores -->
+<section class="slide" id="s-sum">
+  <div class="kicker">Demo · diagrama fasorial</div>
+  <h2>Muévelo: la suma de flechas es la suma de ondas</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-sum" width="1000" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl"><span class="ind">$A_1$</span> <input id="sm-a1" type="range" min="0" max="12" value="10"><b id="sm-a1v"></b></div>
+      <div class="ctrl"><span class="ind">$\phi_1$</span> <input id="sm-p1" type="range" min="-180" max="180" step="5" value="30"><b id="sm-p1v"></b></div>
+      <div class="ctrl"><span class="vio">$A_2$</span> <input id="sm-a2" type="range" min="0" max="12" value="5"><b id="sm-a2v"></b></div>
+      <div class="ctrl"><span class="vio">$\phi_2$</span> <input id="sm-p2" type="range" min="-180" max="180" step="5" value="-60"><b id="sm-p2v"></b></div>
+      <p style="font-size:24px">Suma: <b id="sm-out" class="dep"></b></p>
+      <p style="font-size:21px" class="soft">Reto: logra una suma de 0 con $A_1=A_2$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Derivar = jω -->
+<section class="slide">
+  <div class="kicker">3.1.2 Por qué conviene</div>
+  <h2>Derivar es multiplicar por $j\omega$</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\frac{d}{dt}e^{j\omega t}=j\omega\,e^{j\omega t}$$</p>
+      <table style="font-size:27px">
+        <tr><th>Tiempo</th><th>Fasor</th></tr>
+        <tr class="frag"><td>$\dfrac{dv}{dt}$</td><td class="dep">$j\omega\,\mathbf V$ (gira +90°)</td></tr>
+        <tr class="frag"><td>$\displaystyle\int v\,dt$</td><td class="dep">$\mathbf V/(j\omega)$ (gira −90°)</td></tr>
+      </table>
+    </div>
+    <div class="col card ok frag" style="justify-content:center">
+      <h3>Consecuencia</h3>
+      <p>Las ecuaciones diferenciales de L y C se vuelven <b>ecuaciones algebraicas</b> con complejos.</p>
+      <p class="soft">Todo lo de la unidad 2 (Ohm, Kirchhoff, nodos, Thévenin) vuelve a valer.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min · 3.1.3 relaciones fasoriales -->
+<!-- 13 R L C -->
+<section class="slide">
+  <div class="kicker">3.1.3 Relaciones fasoriales</div>
+  <h2>Ohm con fasores para R, L y C</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Resistor</span>
+      <p>$v=Ri$</p><p class="big">$\mathbf V=R\,\mathbf I$</p><p class="soft">V e I <b>en fase</b>.</p></div>
+    <div class="col card acc"><span class="tag acc">Inductor</span>
+      <p>$v=L\dfrac{di}{dt}$</p><p class="big">$\mathbf V=j\omega L\,\mathbf I$</p><p class="soft">V <b>adelanta</b> 90° a I.</p></div>
+    <div class="col card ind"><span class="tag ind">Capacitor</span>
+      <p>$i=C\dfrac{dv}{dt}$</p><p class="big">$\mathbf V=\dfrac{\mathbf I}{j\omega C}$</p><p class="soft">I <b>adelanta</b> 90° a V.</p></div>
+  </div>
+  <p class="frag" style="text-align:center">Regla para recordar: <b>CIVIL</b> → en <span class="ind">C</span>, <b>I</b> antes que <b>V</b>; <b>V</b> antes que <b>I</b> en <span class="acc">L</span>.</p>
+</section>
+
+<!-- 14 Demo R L C -->
+<section class="slide" id="s-rlc">
+  <div class="kicker">Demo · voltaje y corriente</div>
+  <h2>Elige el elemento: ¿quién va primero?</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-rlc" width="1000" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div style="display:flex;gap:10px"><button class="btn on" data-el="R">R</button><button class="btn" data-el="L">L</button><button class="btn" data-el="C">C</button></div>
+      <div class="ctrl">$f$ <input id="rlc-f" type="range" min="0" max="100" value="50"><b id="rlc-fv"></b></div>
+      <p style="font-size:23px" id="rlc-z"></p>
+      <p style="font-size:23px" id="rlc-i"></p>
+      <p style="font-size:21px" class="soft"><span class="dep">—</span> v(t), 1 V pico · <span class="ind">—</span> i(t)<br>R = 100 Ω · L = 10 mH · C = 1 µF</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Ejemplo L y C -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.1.3</div>
+  <h2>La misma fuente en un inductor y en un capacitor</h2>
+  <p>$v(t)=10\cos(1000t+20^\circ)$ V. Encuentra $i(t)$ si el elemento es $L=50$ mH y luego $C=10$ µF.</p>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Inductor</span>
+      <p class="frag">$j\omega L=j(1000)(0.05)=j50\ \Omega$</p>
+      <p class="frag">$\mathbf I=\dfrac{10\angle20^\circ}{50\angle90^\circ}=$ <b class="dep">0.2∠−70°</b> A</p>
+      <p class="frag">$i(t)=0.2\cos(1000t-70^\circ)$ A</p></div>
+    <div class="col card ind"><span class="tag ind">Capacitor</span>
+      <p class="frag">$\dfrac{1}{j\omega C}=\dfrac{1}{j(1000)(10^{-5})}=-j100\ \Omega$</p>
+      <p class="frag">$\mathbf I=\dfrac{10\angle20^\circ}{100\angle-90^\circ}=$ <b class="dep">0.1∠110°</b> A</p>
+      <p class="frag">$i(t)=0.1\cos(1000t+110^\circ)$ A</p></div>
+  </div>
+</section>
+
+<!-- 16 Tu turno 1 -->
+<section class="slide">
+  <h2>Tu turno · fasores</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Escribe como fasor $6\sin(377t+45^\circ)$. <span class="reveal" data-a="6∠−45°">ver</span></li>
+    <li>Suma $4\cos\omega t+3\sin\omega t$. <span class="reveal" data-a="5∠−36.87° → 5cos(ωt − 36.87°)">ver</span></li>
+    <li>$\mathbf I=2\angle0^\circ$ A entra a $L=20$ mH a 1 kHz. ¿$\mathbf V$? <span class="reveal" data-a="j125.7 Ω × 2 A = 251∠90° V">ver</span></li>
+    <li>Un capacitor tiene $\mathbf V=5\angle0^\circ$ V e $\mathbf I=10\angle90^\circ$ mA a 1 kHz. ¿$C$? <span class="reveal" data-a="|Z| = 500 Ω → C = 1/(2π·1000·500) = 318 nF">ver</span></li>
+  </ol>
+</section>
+
+<!-- 17 En el cuadernillo fasores -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 3.1.2–3.1.3</div>
+  <h2>Colaborativo: describe un fasor</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Cada equipo recibe una senoidal y la describe en 4 formas: ecuación, gráfica, fasor polar y rectangular</li>
+      <li>Conversiones tiempo ↔ fasor</li>
+      <li>Suma de senoidales con diagrama fasorial</li>
+      <li>$i(t)$ en R, L y C dada $v(t)$</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué no puedes sumar los fasores de 60 Hz y de 120 Hz?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · 3.2 impedancia y admitancia -->
+<!-- 18 Impedancia -->
+<section class="slide">
+  <div class="kicker">3.2 Impedancia</div>
+  <h2>Impedancia: la «resistencia» compleja</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\mathbf Z=\frac{\mathbf V}{\mathbf I}=R+jX\quad[\Omega]$$</p>
+      <ul class="sm">
+        <li>$R$: resistencia · $X$: <b>reactancia</b></li>
+        <li class="frag">$X&gt;0$: inductivo · $X&lt;0$: capacitivo</li>
+        <li class="frag">$\mathbf Z$ es complejo pero <b>no es fasor</b>: no gira.</li>
+        <li class="frag">Depende de la frecuencia.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <table style="font-size:27px">
+        <tr><th>Elemento</th><th>$\mathbf Z$</th><th>$f\to0$</th><th>$f\to\infty$</th></tr>
+        <tr><td class="ok">R</td><td>$R$</td><td>$R$</td><td>$R$</td></tr>
+        <tr><td class="acc">L</td><td>$j\omega L$</td><td>corto</td><td>abierto</td></tr>
+        <tr><td class="ind">C</td><td>$\dfrac{1}{j\omega C}=-\dfrac{j}{\omega C}$</td><td>abierto</td><td>corto</td></tr>
+      </table>
+      <p class="frag soft" style="font-size:24px">Coincide con la semana 6: en CD el capacitor se abre y el inductor se cortocircuita.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 Demo |Z| vs f -->
+<section class="slide" id="s-zf">
+  <div class="kicker">Demo · |Z| contra frecuencia</div>
+  <h2>Muévelo: en escala log, L y C son rectas</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-zf" width="1000" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$f$ <input id="zf-f" type="range" min="0" max="400" value="200"><b id="zf-fv"></b></div>
+      <label style="font-size:22px"><input type="checkbox" id="zf-rl"> inductor real ($R_L=25$ Ω)</label>
+      <p style="font-size:23px" id="zf-out"></p>
+      <p style="font-size:21px" class="soft">R = 1 kΩ · C = 1 µF · L = 10 mH: los valores de N8.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 Ejemplo reactancias -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.2</div>
+  <h2>El mismo capacitor: abierto en CD, conductor a 60 Hz</h2>
+  <table>
+    <tr><th>Caso</th><th>Cálculo</th><th>$|X|$</th></tr>
+    <tr class="frag"><td>3 pF a 60 Hz (gancho)</td><td>$1/(2\pi\cdot60\cdot3\times10^{-12})$</td><td class="dep">884 MΩ</td></tr>
+    <tr class="frag"><td>100 nF a 60 Hz</td><td>$1/(2\pi\cdot60\cdot10^{-7})$</td><td class="dep">26.5 kΩ</td></tr>
+    <tr class="frag"><td>100 nF a 0 Hz (CD)</td><td>$1/0$</td><td class="dep">∞ (abierto)</td></tr>
+    <tr class="frag"><td>1 µF a 1 kHz</td><td>$1/(2\pi\cdot10^3\cdot10^{-6})$</td><td class="dep">159 Ω</td></tr>
+    <tr class="frag"><td>10 mH a 1 kHz</td><td>$2\pi\cdot10^3\cdot0.01$</td><td class="dep">62.8 Ω</td></tr>
+  </table>
+  <p class="frag">Un capacitor en serie con el electrodo <b>bloquea la CD</b> pero deja pasar la señal: es el acoplamiento del ECG.</p>
+</section>
+
+<!-- 21 Admitancia -->
+<section class="slide">
+  <div class="kicker">3.2 Admitancia</div>
+  <h2>Admitancia: qué tan fácil pasa la corriente</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\mathbf Y=\frac1{\mathbf Z}=G+jB\quad[\text{S}]$$</p>
+      <ul class="sm"><li>$G$: conductancia · $B$: susceptancia</li>
+        <li class="frag">Útil en <b>paralelo</b>: las admitancias se suman.</li>
+        <li class="frag">$\mathbf Y_R=1/R$, &nbsp;$\mathbf Y_L=1/(j\omega L)$, &nbsp;$\mathbf Y_C=j\omega C$</li></ul>
+    </div>
+    <div class="col card dep">
+      <h3>Ejemplo: $\mathbf Z=8+j6\ \Omega$</h3>
+      <p class="frag">$\mathbf Z=10\angle36.87^\circ$</p>
+      <p class="frag">$\mathbf Y=0.1\angle-36.87^\circ=$ <b class="dep">0.08 − j0.06 S</b></p>
+      <p class="frag acc" style="font-size:26px">Ojo: $G=0.08\neq1/8=0.125$. No inviertas parte por parte.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 Ejemplo RL serie -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.2</div>
+  <h2>Un inductor real es una R en serie con L</h2>
+  <div class="row">
+    <div class="col" style="flex:.9"><svg id="sv-rl" viewBox="0 0 560 430" width="560" height="430"></svg></div>
+    <div class="col">
+      <p>$\mathbf V_s=5\angle0^\circ$ V a 1 kHz, $R=100$ Ω, $L=10$ mH.</p>
+      <p class="frag">1. $X_L=2\pi(1000)(0.01)=62.8\ \Omega$</p>
+      <p class="frag">2. $\mathbf Z=100+j62.8=$ <b class="dep">118.1∠32.1° Ω</b></p>
+      <p class="frag">3. $\mathbf Y=1/\mathbf Z=$ <b class="dep">8.47∠−32.1° mS</b></p>
+      <p class="frag">4. $\mathbf I=\mathbf V_s/\mathbf Z=$ <b class="ind">42.3∠−32.1° mA</b></p>
+      <p class="frag soft">La corriente atrasa 32°: inductivo, pero no 90°.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 RC serie fasorial -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.2 (lo medirás en N8)</div>
+  <h2>En RC serie, $|V_R|+|V_C|$ no da $|V_s|$</h2>
+  <div class="row">
+    <div class="col sm">
+      <p>$R=1$ kΩ, $C=1$ µF, $f=159$ Hz → $X_C=1$ kΩ. $\mathbf V_s=1\angle0^\circ$.</p>
+      <p class="frag">$\mathbf Z=1000-j1000=1414\angle-45^\circ$</p>
+      <p class="frag">$\mathbf I=0.707\angle45^\circ$ mA</p>
+      <p class="frag">$\mathbf V_R=0.707\angle45^\circ$, &nbsp;$\mathbf V_C=0.707\angle-45^\circ$</p>
+      <p class="frag acc">$|V_R|+|V_C|=1.41$ V &gt; 1 V. La suma es <b>vectorial</b>.</p>
+    </div>
+    <div class="col card"><svg viewBox="0 0 560 460" width="560" height="460">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>
+      <line x1="40" y1="230" x2="530" y2="230" stroke="#2a2e3d" stroke-width="2"/><line x1="80" y1="20" x2="80" y2="440" stroke="#2a2e3d" stroke-width="2"/>
+      <g class="frag"><line x1="80" y1="230" x2="280" y2="30" stroke="#06D6A0" stroke-width="5" marker-end="url(#ah)"/><text x="130" y="80" fill="#06D6A0" font-size="26">V_R</text></g>
+      <g class="frag"><line x1="280" y1="30" x2="480" y2="230" stroke="#4CC9F0" stroke-width="5" marker-end="url(#ah)"/><text x="400" y="100" fill="#4CC9F0" font-size="26">V_C</text></g>
+      <g class="frag"><line x1="80" y1="230" x2="476" y2="230" stroke="#FFD166" stroke-width="6" marker-end="url(#ah)"/><text x="230" y="270" fill="#FFD166" font-size="26">V_s = 1∠0°</text></g>
+      <text x="290" y="420" fill="#9aa0b4" font-size="22" text-anchor="middle">V_R ⟂ V_C: forman un triángulo rectángulo</text>
+    </svg></div>
+  </div>
+</section>
+
+<!-- 24 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · impedancia</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Reactancia de 470 nF a 60 Hz. <span class="reveal" data-a="5.64 kΩ (capacitiva)">ver</span></li>
+    <li>$\mathbf Z=200-j300\ \Omega$ en polar. ¿Es inductiva o capacitiva? <span class="reveal" data-a="360.6∠−56.3° Ω, capacitiva">ver</span></li>
+    <li>Admitancia del inciso 2. <span class="reveal" data-a="Y = 1.54 + j2.31 mS = 2.77∠56.3° mS">ver</span></li>
+    <li>5∠0° V a 1 kHz sobre 10 mH ideal. ¿$\mathbf I$? <span class="reveal" data-a="79.6∠−90° mA">ver</span></li>
+  </ol>
+</section>
+
+<!-- 25 En el cuadernillo impedancia -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 3.2</div>
+  <h2>Problemas con fasores e impedancia</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Reactancias de L y C a 60 Hz, 1 kHz y 10 kHz</li>
+      <li>Z y Y de combinaciones R–L y R–C serie</li>
+      <li>Hallar L o C a partir de V e I medidos</li>
+      <li>Diagrama fasorial de un RC serie</li></ul></div>
+    <div class="col card"><h3>ABI · marco teórico 1/5</h3>
+      <p style="font-size:26px">Busca 2 fuentes sobre la interferencia de 60 Hz en el ECG y resume cómo se acopla al paciente.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · cierre -->
+<!-- 26 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Fasor $\mathbf V=V_m\angle\phi$: amplitud y fase; $\omega$ es común a todo el circuito.</li>
+    <li class="frag">Derivar → $\times j\omega$: $\mathbf Z_L=j\omega L$, &nbsp;$\mathbf Z_C=1/(j\omega C)$.</li>
+    <li class="frag">CIVIL: en C la corriente adelanta, en L atrasa.</li>
+    <li class="frag">Impedancia $\mathbf Z=R+jX$, admitancia $\mathbf Y=1/\mathbf Z$; dependen de $f$.</li>
+    <li class="frag">Los voltajes se suman como <b>flechas</b>, no como números.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:10px"><p><b>Próxima semana:</b> Kirchhoff con fasores, impedancias en serie y paralelo, y resonancia RLC.</p></div>
+</section>
+
+<!-- laboratorio: 120 min (bloque para el taller) -->
+<!-- L1 N8 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N8</div>
+  <h2>N8 · Fasores e impedancia</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Medir la <b>magnitud y la fase</b> de la impedancia de un resistor, un capacitor y un inductor de 100 Hz a 10 kHz, y comprobar que en un RC serie los voltajes se suman como <b>fasores</b>.</p>
+      <p class="soft" style="font-size:22px">Material del equipo: 100 Ω, 1 kΩ, 1 µF de película, inductor 10 mH, cables y caimanes.</p></div>
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:25</td><td>Montaje y $R_L$ del inductor con el óhmetro</td></tr>
+        <tr><td>0:25–0:45</td><td>A · Resistor 1 kΩ (calibra el método)</td></tr>
+        <tr><td>0:45–1:20</td><td>B · Capacitor y C · inductor, 5 frecuencias</td></tr>
+        <tr><td>1:20–1:40</td><td>D · Diagrama fasorial RC serie a 159 Hz</td></tr>
+        <tr><td>1:40–2:00</td><td>Teoría vs simulación vs medición y firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Concepto resistor de sensado -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · medir corriente con el osciloscopio</div>
+  <h2>El osciloscopio mide voltaje: la corriente sale de 100 Ω</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><svg id="sv-n8" viewBox="0 0 740 520" width="740" height="520"></svg></div>
+    <div class="col sm">
+      <ul>
+        <li>$\mathbf I=\mathbf V_B/100\ \Omega$: $R_s$ va <b>a tierra</b> para medirla con una punta.</li>
+        <li class="frag">Las dos tierras de las puntas están unidas: <span class="acc">nunca</span> las pongas en nodos distintos.</li>
+        <li class="frag">El generador tiene <b>50 Ω</b> internos: $V_A$ se mide, no se lee en la pantalla del generador.</li>
+        <li class="frag">Con $V_A$, $V_B$ y su desfase:</li>
+      </ul>
+      <p class="frag big dep" style="text-align:center">$$\mathbf Z_x=100\left(\frac{\mathbf V_A}{\mathbf V_B}-1\right)$$</p>
+    </div>
+  </div>
+</section>
+
+<!-- L3 Concepto fase con Δt -->
+<section class="slide" id="s-dt">
+  <div class="kicker">Concepto para la práctica · fase en el osciloscopio</div>
+  <h2>Muévelo: la fase se lee como un retraso en el tiempo</h2>
+  <div class="row">
+    <div class="col" style="flex:2.2"><canvas id="cv-dt" width="1000" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$\phi$ <input id="dt-p" type="range" min="-90" max="90" step="1" value="58"><b id="dt-pv"></b></div>
+      <div class="ctrl">$f$ <input id="dt-f" type="range" min="0" max="4" step="1" value="2"><b id="dt-fv"></b></div>
+      <p style="font-size:24px">$\Delta t=$ <b id="dt-out" class="dep"></b></p>
+      <p class="big" style="text-align:center">$$\phi=360^\circ\,f\,\Delta t$$</p>
+      <p style="font-size:21px" class="soft">Mide entre cruces por cero de subida. Si $V_B$ llega antes, $\phi&gt;0$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L4 Pasos -->
+<section class="slide">
+  <div class="kicker">Montaje y pasos · 0:10–1:20</div>
+  <h2>Cambia $Z_x$ y repite el mismo barrido</h2>
+  <div class="row">
+    <div class="col sm" style="flex:1.2">
+      <ol style="padding-left:34px;display:flex;flex-direction:column;gap:10px">
+        <li>Mide con el óhmetro $R_s$ y la $R_L$ del inductor; anótalas.</li>
+        <li>Generador: senoidal 4 Vpp, sin offset. CH1 en A, CH2 en B, ambas en CD.</li>
+        <li>Con $Z_x=1$ kΩ: $V_A$ y $V_B$ en fase. Si no, revisa las tierras.</li>
+        <li>Para cada $f$ (100 Hz, 300 Hz, 1 k, 3 k, 10 kHz): $V_{A,pp}$, $V_{B,pp}$ y $\Delta t$.</li>
+        <li>Repite con C = 1 µF y con L = 10 mH.</li>
+        <li>Calcula $\mathbf Z_x$ en Colab y grafica |Z| contra $f$ en log–log.</li>
+      </ol>
+    </div>
+    <div class="col card dep" style="justify-content:center">
+      <h3>Código mínimo (Colab)</h3>
+      <div class="mono">import numpy as np
+VA, VB, fase = 3.44, 1.83, 57.9
+B = VB*np.exp(1j*np.radians(fase))
+Zx = 100*(VA/B - 1)
+print(abs(Zx), np.degrees(np.angle(Zx)))</div>
+      <p class="soft" style="font-size:22px">Ejemplo: C = 1 µF a 1 kHz → 159 Ω, −90°.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Qué medir · resultados esperados (Python, con 50 Ω del generador)</div>
+  <h2>R plana, C baja con $f$, L sube con $f$</h2>
+  <table style="font-size:23px">
+    <tr><th>$f$</th><th class="c">R 1 kΩ: |Z| · $V_B$</th><th class="c">C 1 µF: |Z|∠ · $V_B$ · fase B–A</th><th class="c">L 10 mH + 25 Ω: |Z|∠ · $V_B$ · fase B–A</th></tr>
+    <tr><td>100 Hz</td><td class="c">1 kΩ · 0.35 Vpp</td><td class="c">1.59 kΩ∠−90° · 0.25 Vpp · +86°</td><td class="c">25.8 Ω∠14° · 2.28 Vpp · −3°</td></tr>
+    <tr><td>300 Hz</td><td class="c">1 kΩ · 0.35 Vpp</td><td class="c">531 Ω∠−90° · 0.73 Vpp · +79°</td><td class="c">31.3 Ω∠37° · 2.27 Vpp · −9°</td></tr>
+    <tr><td>1 kHz</td><td class="c">1 kΩ · 0.35 Vpp</td><td class="c">159 Ω∠−90° · 1.83 Vpp · +58°</td><td class="c">67.6 Ω∠68° · 2.15 Vpp · −27°</td></tr>
+    <tr><td>3 kHz</td><td class="c">1 kΩ · 0.35 Vpp</td><td class="c">53 Ω∠−90° · 2.51 Vpp · +28°</td><td class="c">190 Ω∠82° · 1.56 Vpp · −56°</td></tr>
+    <tr><td>10 kHz</td><td class="c">1 kΩ · 0.35 Vpp</td><td class="c">15.9 Ω∠−90° · 2.65 Vpp · +9°</td><td class="c">629 Ω∠88° · 0.61 Vpp · −79°</td></tr>
+  </table>
+  <p class="frag sm">Generador a 4 Vpp en vacío. Pendientes en log–log: R → 0, C → −1, L → +1 (arriba de ~1 kHz).</p>
+  <p class="frag sm acc">A 100 Hz el inductor «parece» resistor: domina $R_L$. Usa la que mediste.</p>
+</section>
+
+<!-- L6 Parte D -->
+<section class="slide">
+  <div class="kicker">Parte D · 1:20–1:40</div>
+  <h2>Dibuja con tus datos el triángulo de voltajes</h2>
+  <div class="row">
+    <div class="col sm">
+      <p>RC serie: 1 kΩ y 1 µF a 159 Hz, generador a 4 Vpp.</p>
+      <ul>
+        <li class="frag">Con C junto a tierra: CH1 = $V_A$, CH2 = $V_C$.</li>
+        <li class="frag">Intercambia R y C (la corriente no cambia): CH2 = $V_R$.</li>
+        <li class="frag">Dibuja $\mathbf V_R$ y $\mathbf V_C$ cola con punta y compara con $\mathbf V_A$.</li>
+      </ul>
+    </div>
+    <div class="col card dep">
+      <h3>Esperado (Python)</h3>
+      <table style="font-size:24px">
+        <tr><td>$V_A$</td><td>3.90 Vpp ∠ −1.4°</td></tr>
+        <tr><td>$V_R$</td><td>2.76 Vpp ∠ +43.6°</td></tr>
+        <tr><td>$V_C$</td><td>2.76 Vpp ∠ −46.4°</td></tr>
+        <tr><td>$V_R+V_C$ (magnitudes)</td><td class="acc">5.52 Vpp ≠ 3.90</td></tr>
+      </table>
+      <p class="soft" style="font-size:22px">Fases respecto al generador en vacío.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L7 Errores, simulación, reto, entrega -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, simulación, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Errores y seguridad</h3><ul style="font-size:22px">
+      <li>Tierras de las puntas en nodos distintos: cortocircuitas $Z_x$ o $R_s$</li>
+      <li>Leer la amplitud en el generador y no en CH1</li>
+      <li>Puntas en ×10 con el canal en ×1</li>
+      <li>Olvidar $R_L$: |Z| de L a 100 Hz sale ≈ 26 Ω</li>
+      <li>Electrolítico en CA: usa el de película</li></ul></div>
+    <div class="col card ind"><h3>Simulación previa</h3><ul style="font-size:22px">
+      <li>Tinkercad: generador, $Z_x$, 100 Ω y osciloscopio</li>
+      <li>Laboratorio virtual: <a href="https://juliordz.com/lab/ayddce/008.html">juliordz.com/lab/ayddce/008.html</a></li>
+      <li>Captura $V_A$ y $V_B$ a 1 kHz de C y L</li></ul></div>
+    <div class="col card dep"><h3>Reto y entregable</h3><ul style="font-size:22px">
+      <li>Reto: con tus datos de L, estima L y $R_L$ ajustando $|Z|^2=R_L^2+(2\pi fL)^2$</li>
+      <li>Entrega: tabla, gráfica log–log de las tres |Z|, diagrama fasorial y capturas</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const D2R=Math.PI/180;
+const Z=(re,im=0)=>({re,im});
+const add=(a,b)=>Z(a.re+b.re,a.im+b.im),sub=(a,b)=>Z(a.re-b.re,a.im-b.im);
+const mul=(a,b)=>Z(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const div=(a,b)=>{const d=b.re*b.re+b.im*b.im;return Z((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d);};
+const mag=a=>Math.hypot(a.re,a.im),ang=a=>Math.atan2(a.im,a.re)/D2R;
+const pol=(m,d)=>Z(m*Math.cos(d*D2R),m*Math.sin(d*D2R));
+const inv=a=>div(Z(1),a),par=(a,b)=>inv(add(inv(a),inv(b)));
+function eng(x,u='',d=3){if(!isFinite(x))return '∞ '+u;if(x===0)return '0 '+u;const P=[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n']];
+  for(const [v,p] of P)if(Math.abs(x)>=v*0.9995)return (+(x/v).toPrecision(d))+' '+p+u;return (+(x/1e-9).toPrecision(d))+' n'+u;}
+function fp(z,u='',d=3){return eng(mag(z),u,d)+' ∠ '+ang(z).toFixed(1)+'°';}
+function arrow(g,x0,y0,x1,y1,col,w=4){const a=Math.atan2(y1-y0,x1-x0),h=Math.min(18,Math.hypot(x1-x0,y1-y0)*.5);
+  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-Math.cos(a)*h*.6,y1-Math.sin(a)*h*.6);g.stroke();
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-h*Math.cos(a-.4),y1-h*Math.sin(a-.4));g.lineTo(x1-h*Math.cos(a+.4),y1-h*Math.sin(a+.4));g.closePath();g.fill();}
+function clr(g,cv){g.fillStyle=C.bg;g.fillRect(0,0,cv.width,cv.height);g.font='20px Inter,sans-serif';}
+// --- esquemáticos SVG
+const SCH=(function(){
+  const st='stroke="#9aa0b4" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  const bodies={
+    R:c=>`<polyline points="-40,0 -33,-14 -20,14 -7,-14 7,14 20,-14 33,14 40,0" stroke="${c}" stroke-width="4" fill="none" stroke-linejoin="round"/>`,
+    C:c=>`<line x1="-40" y1="0" x2="-9" y2="0" ${st}/><line x1="9" y1="0" x2="40" y2="0" ${st}/><line x1="-9" y1="-24" x2="-9" y2="24" stroke="${c}" stroke-width="5"/><line x1="9" y1="-24" x2="9" y2="24" stroke="${c}" stroke-width="5"/>`,
+    L:c=>`<path d="M-40 0 a10 11 0 0 1 20 0 a10 11 0 0 1 20 0 a10 11 0 0 1 20 0 a10 11 0 0 1 20 0" stroke="${c}" stroke-width="4" fill="none"/>`,
+    Z:c=>`<rect x="-40" y="-20" width="80" height="40" rx="6" fill="#1c1f2b" stroke="${c}" stroke-width="4"/>`,
+    AC:(c,a)=>`<line x1="-40" y1="0" x2="-34" y2="0" ${st}/><line x1="34" y1="0" x2="40" y2="0" ${st}/><circle r="34" fill="#1c1f2b" stroke="${c}" stroke-width="4"/><path d="M-18 0 q9 -22 18 0 t18 0" stroke="${c}" stroke-width="4" fill="none" transform="rotate(${-a})"/>`,
+    DC:c=>`<line x1="-40" y1="0" x2="-7" y2="0" ${st}/><line x1="7" y1="0" x2="40" y2="0" ${st}/><line x1="-7" y1="-30" x2="-7" y2="30" stroke="${c}" stroke-width="5"/><line x1="7" y1="-16" x2="7" y2="16" stroke="${c}" stroke-width="5"/>`,
+    IS:c=>`<line x1="-40" y1="0" x2="-34" y2="0" ${st}/><line x1="34" y1="0" x2="40" y2="0" ${st}/><circle r="34" fill="#1c1f2b" stroke="${c}" stroke-width="4"/><path d="M-18 0 H14 M4 -10 L16 0 L4 10" stroke="${c}" stroke-width="4" fill="none"/>`
+  };
+  function el(t,x1,y1,x2,y2,col,lab,side=1,fs=24){
+    const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1)*180/Math.PI,mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<1;
+    let s=`<g transform="translate(${mx},${my}) rotate(${a})"><line x1="${-L/2}" y1="0" x2="-40" y2="0" ${st}/><line x1="40" y1="0" x2="${L/2}" y2="0" ${st}/>${bodies[t](col,a)}</g>`;
+    if(lab){const lines=lab.split('|');lines.forEach((l,k)=>{
+      if(vert)s+=`<text x="${mx+side*48}" y="${my+8+(k-(lines.length-1)/2)*28}" fill="${col}" font-size="${fs}" text-anchor="${side>0?'start':'end'}">${l}</text>`;
+      else s+=`<text x="${mx}" y="${my-side*(t==='AC'||t==='IS'?48:34)+(side>0?-(lines.length-1-k)*28:k*28+20)}" fill="${col}" font-size="${fs}" text-anchor="middle">${l}</text>`;});}
+    return s;}
+  const w=(...p)=>`<polyline points="${p.map(q=>q.join(',')).join(' ')}" ${st}/>`;
+  const gnd=(x,y)=>`<g stroke="#9aa0b4" stroke-width="4"><line x1="${x}" y1="${y}" x2="${x}" y2="${y+14}"/><line x1="${x-20}" y1="${y+14}" x2="${x+20}" y2="${y+14}"/><line x1="${x-12}" y1="${y+22}" x2="${x+12}" y2="${y+22}"/><line x1="${x-5}" y1="${y+30}" x2="${x+5}" y2="${y+30}"/></g>`;
+  const dot=(x,y,lab,col='#FFD166',dx=12,dy=-14,fs=24)=>`<circle cx="${x}" cy="${y}" r="7" fill="${col}"/>`+(lab?`<text x="${x+dx}" y="${y+dy}" fill="${col}" font-size="${fs}">${lab}</text>`:'');
+  const txt=(x,y,t,col='#e9ebf2',fs=24,an='middle')=>`<text x="${x}" y="${y}" fill="${col}" font-size="${fs}" text-anchor="${an}">${t}</text>`;
+  return {el,w,gnd,dot,txt};
+})();
+function sch(id,f,dx=0){const s=$(id);if(!s)return;s.innerHTML=`<g transform="translate(${dx},0)">`+f(SCH)+'</g>';
+  try{const c=s.cloneNode(true);c.removeAttribute('id');c.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';document.body.appendChild(c);const b=c.getBBox();c.remove();
+    const v=s.viewBox.baseVal,x0=Math.min(v.x,b.x-8),y0=Math.min(v.y,b.y-8),x1=Math.max(v.x+v.width,b.x+b.width+8),y1=Math.max(v.y+v.height,b.y+b.height+8);
+    s.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`);}catch(e){}}
+
+
+// --- Esquemáticos
+sch('sv-hook',S=>S.el('AC',100,330,100,110,C.acc,'127 V|60 Hz',-1)+S.w([100,110],[100,70],[200,70])+S.el('C',200,70,400,70,C.ind,'C ≈ 3 pF')+
+  S.w([400,70],[480,70])+`<rect x="440" y="110" width="170" height="150" rx="40" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/>`+S.txt(525,195,'paciente','#06D6A0',26)+
+  S.w([480,70],[480,110])+S.w([525,260],[525,280])+S.el('R',525,280,525,420,C.dep,'ΔZ electrodos|10 kΩ',1,22)+S.w([525,420],[525,440],[100,440],[100,330])+S.gnd(300,440)+
+  S.txt(300,120,'I ≈ 0.14 µA',C.ind,24)+S.txt(260,365,'V ≈ 1.4 mV',C.acc,26),70);
+sch('sv-cplx',S=>{const o=[100,460],sc=80;let s=`<line x1="30" y1="460" x2="580" y2="460" stroke="#2a2e3d" stroke-width="2"/><line x1="100" y1="30" x2="100" y2="540" stroke="#2a2e3d" stroke-width="2"/>`;
+  s+=S.txt(560,450,'Re',C.soft,22)+S.txt(120,45,'Im',C.soft,22,'start');
+  s+=`<line x1="100" y1="460" x2="${100+3*sc}" y2="${460-4*sc}" stroke="#FFD166" stroke-width="5"/><circle cx="${100+3*sc}" cy="${460-4*sc}" r="8" fill="#FFD166"/>`;
+  s+=`<line x1="${100+3*sc}" y1="${460-4*sc}" x2="${100+3*sc}" y2="460" stroke="#B392F0" stroke-width="3" stroke-dasharray="8 6"/><line x1="100" y1="${460-4*sc}" x2="${100+3*sc}" y2="${460-4*sc}" stroke="#4CC9F0" stroke-width="3" stroke-dasharray="8 6"/>`;
+  s+=S.txt(100+1.5*sc,495,'a = 3',C.vio,24)+S.txt(60,460-2*sc,'b = 4',C.ind,24)+S.txt(100+3*sc+20,460-4*sc-10,'z = 3 + j4',C.dep,26,'start');
+  s+=S.txt(150,330,'r = 5',C.dep,26,'start')+`<path d="M160 460 A60 60 0 0 0 136 412" stroke="#06D6A0" stroke-width="3" fill="none"/>`+S.txt(175,435,'θ = 53.13°',C.ok,22,'start');return s;});
+sch('sv-rl',S=>S.el('AC',80,340,80,120,C.dep,'5∠0° V|1 kHz',-1)+S.w([80,120],[80,70],[180,70])+S.el('R',180,70,380,70,C.ok,'100 Ω')+S.w([380,70],[460,70])+
+  S.el('L',460,70,460,340,C.acc,'10 mH',-1)+S.w([460,340],[460,390],[80,390],[80,340])+`<rect x="150" y="44" width="350" height="316" rx="14" fill="none" stroke="#B392F0" stroke-width="2" stroke-dasharray="8 6"/>`+S.txt(325,420,'inductor real: R + L',C.vio,22)+S.txt(260,230,'I →',C.ind,28),50);
+sch('sv-n8',S=>S.el('AC',90,380,90,150,C.dep,'gen.|4 Vpp',-1)+S.w([90,150],[90,70],[140,70])+S.el('R',140,70,280,70,C.soft,'50 Ω',-1)+
+  `<rect x="60" y="30" width="250" height="410" rx="14" fill="none" stroke="#9aa0b4" stroke-width="2" stroke-dasharray="8 6"/>`+S.txt(185,470,'generador',C.soft,20)+
+  S.w([280,70],[440,70])+S.dot(440,70,'A · CH1',C.ind,12,-14)+S.el('Z',440,70,440,250,C.vio,'Zx',1,28)+S.dot(440,250,'B · CH2',C.ok,14,-10)+
+  S.el('R',440,250,440,400,C.ok,'Rs = 100 Ω',1)+S.w([440,400],[440,440],[90,440],[90,380])+S.gnd(440,440)+S.txt(560,500,'tierra de CH1 y CH2',C.soft,20),50);
+
+// --- Fasor girando
+(function(){
+  const cv=$('cv-rot'),g=cv.getContext('2d'),W=cv.width,H=cv.height,cx=250,cy=280,R=210,x0=520,x1=W-30;
+  let t=0,run=true,last=null;const rev=0.2;
+  $('rot-run').onclick=()=>{run=!run;$('rot-run').textContent=run?'Pausar':'Girar';};
+  function draw(){
+    const A=+$('rot-a').value,ph=+$('rot-p').value;$('rot-av').textContent=A+' V';$('rot-pv').textContent=ph+'°';
+    $('rot-eq').innerHTML=`<span class="dep">V = ${A}∠${ph}°</span><br>v(t) = ${A} cos(ωt ${ph<0?'−':'+'} ${Math.abs(ph)}°)`;
+    clr(g,cv);const r=A/10*R;
+    g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+    g.beginPath();g.moveTo(cx-R-20,cy);g.lineTo(cx+R+20,cy);g.moveTo(cx,cy-R-20);g.lineTo(cx,cy+R+20);g.stroke();
+    g.fillStyle=C.soft;g.fillText('Re',cx+R+2,cy-10);g.fillText('Im',cx+8,cy-R-4);
+    g.strokeStyle=C.dep+'55';g.setLineDash([6,6]);g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+r*Math.cos(ph*D2R),cy-r*Math.sin(ph*D2R));g.stroke();g.setLineDash([]);
+    const th=360*rev*t+ph,x=cx+r*Math.cos(th*D2R),y=cy-r*Math.sin(th*D2R);
+    arrow(g,cx,cy,x,y,C.dep,5);
+    g.strokeStyle=C.soft;g.setLineDash([5,5]);g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x,cy);g.stroke();g.setLineDash([]);
+    g.strokeStyle=C.ind;g.lineWidth=8;g.beginPath();g.moveTo(cx,cy);g.lineTo(x,cy);g.stroke();
+    g.fillStyle=C.ind;g.beginPath();g.arc(x,cy,8,0,7);g.fill();
+    // traza temporal
+    const T=1/rev,ys=v=>cy-v/10*R;
+    g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.moveTo(x0,cy);g.lineTo(x1,cy);g.moveTo(x0,cy-R);g.lineTo(x0,cy+R);g.stroke();
+    g.fillStyle=C.soft;g.fillText('v(t)',x0+8,cy-R+6);g.fillText('t',x1-14,cy+26);
+    g.strokeStyle=C.ind;g.lineWidth=3;g.beginPath();
+    for(let p=0;p<=300;p++){const tau=t-2*T+2*T*p/300,v=A*Math.cos((360*rev*tau+ph)*D2R),X=x0+(x1-x0)*p/300;p?g.lineTo(X,ys(v)):g.moveTo(X,ys(v));}g.stroke();
+    const v=A*Math.cos(th*D2R);g.fillStyle=C.dep;g.beginPath();g.arc(x1,ys(v),8,0,7);g.fill();
+    g.fillStyle=C.txt;g.fillText('v = '+v.toFixed(2)+' V',x0+20,cy+R-6);
+  }
+  (function loop(ts){if(last!=null&&run)t+=(ts-last)/1000;if(ts!=null)last=ts;draw();requestAnimationFrame(loop);})();
+})();
+
+// --- Suma de fasores
+(function(){
+  const cv=$('cv-sum'),g=cv.getContext('2d'),W=cv.width,H=cv.height,cx=240,cy=280,sc=16,x0=520,x1=W-30,ys=v=>cy-v*sc*0.9;
+  const ids=['sm-a1','sm-p1','sm-a2','sm-p2'];
+  function draw(){
+    const a1=+$('sm-a1').value,p1=+$('sm-p1').value,a2=+$('sm-a2').value,p2=+$('sm-p2').value;
+    $('sm-a1v').textContent=a1;$('sm-p1v').textContent=p1+'°';$('sm-a2v').textContent=a2;$('sm-p2v').textContent=p2+'°';
+    const z1=pol(a1,p1),z2=pol(a2,p2),s=add(z1,z2);$('sm-out').textContent=mag(s).toFixed(2)+' ∠ '+(mag(s)<1e-9?0:ang(s)).toFixed(1)+'°';
+    clr(g,cv);g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.moveTo(cx-230,cy);g.lineTo(cx+230,cy);g.moveTo(cx,cy-260);g.lineTo(cx,cy+260);g.stroke();
+    g.fillStyle=C.soft;g.fillText('Re',cx+205,cy-10);g.fillText('Im',cx+8,cy-245);
+    const P=z=>[cx+z.re*sc*0.9,cy-z.im*sc*0.9];
+    const [ax,ay]=P(z1),[bx,by]=P(s),[cx2,cy2]=P(z2);
+    g.globalAlpha=.35;arrow(g,cx,cy,cx2,cy2,C.vio,3);g.globalAlpha=1;
+    if(a1)arrow(g,cx,cy,ax,ay,C.ind,5);if(a2)arrow(g,ax,ay,bx,by,C.vio,5);if(mag(s)>.3)arrow(g,cx,cy,bx,by,C.dep,6);
+    g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.moveTo(x0,cy);g.lineTo(x1,cy);g.moveTo(x0,cy-250);g.lineTo(x0,cy+250);g.stroke();
+    const wave=(f,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();for(let p=0;p<=300;p++){const th=720*p/300,X=x0+(x1-x0)*p/300,Y=ys(f(th));p?g.lineTo(X,Y):g.moveTo(X,Y);}g.stroke();};
+    wave(th=>a1*Math.cos((th+p1)*D2R),C.ind,2);wave(th=>a2*Math.cos((th+p2)*D2R),C.vio,2);wave(th=>mag(s)*Math.cos((th+ang(s))*D2R),C.dep,4);
+    g.fillStyle=C.soft;g.fillText('dos periodos',x1-130,cy+245);
+  }
+  ids.forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- R, L, C: v(t) e i(t)
+(function(){
+  const cv=$('cv-rlc'),g=cv.getContext('2d'),W=cv.width,H=cv.height;let el='R';
+  const btns=[...document.querySelectorAll('#s-rlc .btn')];
+  btns.forEach(b=>b.onclick=()=>{el=b.dataset.el;btns.forEach(o=>o.classList.toggle('on',o===b));draw();});
+  function draw(){
+    const f=100*10**(2*$('rlc-f').value/100),w=2*Math.PI*f;$('rlc-fv').textContent=eng(f,'Hz');
+    const z=el==='R'?Z(100):el==='L'?Z(0,w*0.01):Z(0,-1/(w*1e-6));const I=div(Z(1),z);
+    $('rlc-z').innerHTML='Z = '+fp(z,'Ω');$('rlc-i').innerHTML='I = '+fp(I,'A')+'<br>'+(el==='R'?'i en fase con v':el==='L'?'<span class="acc">i atrasa 90°</span>':'<span class="ind">i adelanta 90°</span>');
+    clr(g,cv);const cx=150,cy=280,R=120;
+    g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.arc(cx,cy,R,0,7);g.moveTo(cx-R-10,cy);g.lineTo(cx+R+10,cy);g.moveTo(cx,cy-R-10);g.lineTo(cx,cy+R+10);g.stroke();
+    arrow(g,cx,cy,cx+R,cy,C.dep,5);const ia=ang(I)*D2R;arrow(g,cx,cy,cx+R*.75*Math.cos(ia),cy-R*.75*Math.sin(ia),C.ind,5);
+    g.fillStyle=C.dep;g.fillText('V',cx+R-10,cy-14);g.fillStyle=C.ind;g.fillText('I',cx+R*.75*Math.cos(ia)+8,cy-R*.75*Math.sin(ia)-8);
+    g.fillStyle=C.soft;g.fillText('fasores',cx-36,cy+R+44);
+    const x0=330,x1=W-30,A=200;g.strokeStyle=C.line;g.beginPath();g.moveTo(x0,cy);g.lineTo(x1,cy);g.moveTo(x0,cy-A-20);g.lineTo(x0,cy+A+20);g.stroke();
+    const wave=(ph,amp,col)=>{g.strokeStyle=col;g.lineWidth=4;g.beginPath();for(let p=0;p<=400;p++){const th=720*p/400,X=x0+(x1-x0)*p/400,Y=cy-amp*Math.cos((th+ph)*D2R);p?g.lineTo(X,Y):g.moveTo(X,Y);}g.stroke();};
+    wave(0,A,C.dep);wave(ang(I),A*.7,C.ind);
+    g.fillStyle=C.soft;g.fillText('i(t) escalada para verla; amplitud real '+eng(mag(I),'A'),x0+16,cy+A+40);
+    g.fillText('ωt →  (dos periodos)',x1-200,cy-12);
+  }
+  $('rlc-f').addEventListener('input',draw);draw();
+})();
+
+// --- |Z| contra f
+(function(){
+  const cv=$('cv-zf'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m={l:90,r:30,t:30,b:60};
+  const fx=f=>m.l+(Math.log10(f)-1)/4*(W-m.l-m.r),zy=z=>H-m.b-(Math.log10(z))/5*(H-m.t-m.b);
+  function draw(){
+    const f=10*10**(4*$('zf-f').value/400),w=2*Math.PI*f,rl=$('zf-rl').checked;$('zf-fv').textContent=eng(f,'Hz');
+    clr(g,cv);g.strokeStyle=C.line;g.lineWidth=1;g.fillStyle=C.soft;
+    for(let d=1;d<=5;d++){const X=fx(10**d);g.beginPath();g.moveTo(X,m.t);g.lineTo(X,H-m.b);g.stroke();g.fillText(eng(10**d,'Hz',1),X-26,H-m.b+28);}
+    for(let d=0;d<=5;d++){const Y=zy(10**d);g.beginPath();g.moveTo(m.l,Y);g.lineTo(W-m.r,Y);g.stroke();g.fillText(eng(10**d,'Ω',1),8,Y+6);}
+    const curve=(fn,col,dash)=>{g.strokeStyle=col;g.lineWidth=4;g.setLineDash(dash||[]);g.beginPath();let st=0;for(let p=0;p<=400;p++){const ff=10*10**(4*p/400),z=fn(2*Math.PI*ff);const Y=Math.max(m.t,Math.min(H-m.b,zy(z)));st++?g.lineTo(fx(ff),Y):g.moveTo(fx(ff),Y);}g.stroke();g.setLineDash([]);};
+    curve(()=>1000,C.ok);curve(w=>1/(w*1e-6),C.ind);curve(w=>w*0.01,C.acc,rl?[8,8]:null);if(rl)curve(w=>Math.hypot(25,w*0.01),C.acc);
+    g.fillStyle=C.ok;g.fillText('R',W-m.r-24,zy(1000)-10);g.fillStyle=C.ind;g.fillText('C',fx(20)+6,zy(1/(2*Math.PI*20*1e-6))+24);g.fillStyle=C.acc;g.fillText('L',fx(60000)-30,zy(2*Math.PI*60000*0.01)-12);
+    g.strokeStyle=C.dep;g.lineWidth=2;g.beginPath();g.moveTo(fx(f),m.t);g.lineTo(fx(f),H-m.b);g.stroke();
+    const zR=1000,zC=1/(w*1e-6),zL=rl?Math.hypot(25,w*0.01):w*0.01;
+    [[zR,C.ok],[zC,C.ind],[zL,C.acc]].forEach(([z,c])=>{const Y=zy(z);if(Y>m.t&&Y<H-m.b){g.fillStyle=c;g.beginPath();g.arc(fx(f),Y,8,0,7);g.fill();}});
+    $('zf-out').innerHTML=`<span class="ok">|Z<sub>R</sub>| = ${eng(zR,'Ω')}</span><br><span class="ind">|Z<sub>C</sub>| = ${eng(zC,'Ω')}</span><br><span class="acc">|Z<sub>L</sub>| = ${eng(zL,'Ω')}</span>`+(rl?` ∠ ${(Math.atan2(w*0.01,25)/D2R).toFixed(0)}°`:'');
+  }
+  ['zf-f','zf-rl'].forEach(i=>$(i).addEventListener('input',draw));$('zf-rl').addEventListener('change',draw);draw();
+})();
+
+// --- Fase con Δt
+(function(){
+  const cv=$('cv-dt'),g=cv.getContext('2d'),W=cv.width,H=cv.height,F=[100,300,1000,3000,10000],x0=40,x1=W-30,cy=H/2;
+  function draw(){
+    const ph=+$('dt-p').value,f=F[$('dt-f').value],T=1/f,dt=ph/(360*f);
+    $('dt-pv').textContent=ph+'°';$('dt-fv').textContent=eng(f,'Hz');$('dt-out').textContent=(dt>=0?'':'−')+eng(Math.abs(dt),'s');
+    clr(g,cv);g.strokeStyle=C.line;g.lineWidth=1;for(let k=0;k<=10;k++){const X=x0+(x1-x0)*k/10;g.beginPath();g.moveTo(X,40);g.lineTo(X,H-40);g.stroke();}
+    for(let k=0;k<=8;k++){const Y=40+(H-80)*k/8;g.beginPath();g.moveTo(x0,Y);g.lineTo(x1,Y);g.stroke();}
+    const tx=t=>x0+(x1-x0)*t/(2*T);
+    const wave=(A,p,col)=>{g.strokeStyle=col;g.lineWidth=4;g.beginPath();for(let k=0;k<=400;k++){const t=2*T*k/400,Y=cy-A*Math.sin(2*Math.PI*f*t+p*D2R);k?g.lineTo(tx(t),Y):g.moveTo(tx(t),Y);}g.stroke();};
+    wave(190,0,C.ind);wave(120,ph,C.ok);
+    const tA=T,tB=T-dt;g.strokeStyle=C.dep;g.lineWidth=2;g.setLineDash([6,6]);[tA,tB].forEach(t=>{g.beginPath();g.moveTo(tx(t),60);g.lineTo(tx(t),H-60);g.stroke();});g.setLineDash([]);
+    arrow(g,tx(tA),H-70,tx(tB),H-70,C.dep,3);g.fillStyle=C.dep;g.fillText('Δt',(tx(tA)+tx(tB))/2-12,H-82);
+    g.fillStyle=C.ind;g.fillText('CH1 · V_A',x0+10,30);g.fillStyle=C.ok;g.fillText('CH2 · V_B',x0+160,30);g.fillStyle=C.soft;g.fillText('div = '+eng(2*T/10,'s'),x1-140,30);
+  }
+  ['dt-p','dt-f'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AYDDCE · Semana 3 · Capacitores e inductores</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.bt{font-size:22px;padding:8px 16px;border-radius:10px;border:2px solid var(--ind);background:#1c1f2b;color:var(--txt);cursor:pointer;font-family:inherit}
+.bt.sel{background:var(--ind);color:#14161f}
+</style>
+</head>
+<body data-chip="Análisis y diseño de circuitos electrónicos · Semana 3">
+<div id="stage">
+
+<!-- tiempo: 10 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 3 · Unidad 1</div>
+  <h1>Elementos que<br><span class="ind">guardan</span> energía</h1>
+  <div class="line"></div>
+  <h3>Capacitores · Inductores · Serie y paralelo · Energía almacenada</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>1.5.1 Capacitores</li><li>1.5.2 Capacitores en serie y paralelo</li><li>1.5.3 Inductores</li><li>1.5.4 Inductores en serie y paralelo</li><li>Energía almacenada</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>N3</b> Capacitores e inductores</li><li>Equivalentes de C</li><li>Carga lenta con cronómetro</li><li>Patada inductiva en el osciloscopio</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Método de casos: arreglos de C y L</li><li>Problemas de energía</li><li>$i=C\,dv/dt$ y $v=L\,di/dt$</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>¿Cómo da 40 kW un aparato que funciona con batería?</h2>
+  <div class="row">
+    <div class="col card">
+      <ul>
+        <li>Semana 1: el desfibrilador entrega <b>200 J en 5 ms</b> = 40 kW.</li>
+        <li class="frag">Su batería da unos pocos <b>watts</b>.</li>
+        <li class="frag">Durante ≈ 10 s carga un <b class="dep">capacitor</b>…</li>
+        <li class="frag">…y lo descarga de golpe en el paciente.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center">
+      <p>El capacitor es un <b>tanque</b>: se llena despacio y se vacía rápido.</p>
+      <p class="soft">El inductor hace lo mismo con la corriente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 45 min · 1.5.1–1.5.2 capacitores -->
+<!-- 4 Capacitor -->
+<section class="slide">
+  <div class="kicker">1.5.1 Capacitores</div>
+  <h2>Dos placas separadas por un aislante guardan carga</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 600 400" width="600" height="400">
+      <g stroke="#9aa0b4" stroke-width="4"><line x1="300" y1="20" x2="300" y2="150"/><line x1="300" y1="250" x2="300" y2="380"/></g>
+      <rect x="170" y="150" width="260" height="12" fill="#EF476F"/><rect x="170" y="238" width="260" height="12" fill="#4CC9F0"/>
+      <rect x="170" y="162" width="260" height="76" fill="#B392F022"/>
+      <g fill="#EF476F" font-size="26"><text x="190" y="140">+ + + + + + + +</text></g>
+      <g fill="#4CC9F0" font-size="26"><text x="190" y="285">− − − − − − − −</text></g>
+      <text x="300" y="208" fill="#B392F0" font-size="22" text-anchor="middle">dieléctrico, d</text>
+      <text x="450" y="160" fill="#e9ebf2" font-size="22">área A</text>
+    </svg></div>
+    <div class="col">
+      <p class="big">$$q=C\,v\qquad C=\frac{\varepsilon A}{d}$$</p>
+      <ul>
+        <li class="frag">Unidad: farad (F); en la práctica pF, nF, µF.</li>
+        <li class="frag">Electrolíticos: tienen <span class="acc">polaridad</span> y voltaje máximo.</li>
+        <li class="frag">Tolerancia típica de electrolíticos: <b>±20 %</b>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Relaciones v-i C -->
+<section class="slide">
+  <div class="kicker">1.5.1 Relación voltaje–corriente</div>
+  <h2>La corriente del capacitor depende de qué tan rápido cambia $v$</h2>
+  <div class="row">
+    <div class="col card dep"><p class="big">$$i=C\,\frac{dv}{dt}$$</p><p class="big">$$w=\tfrac12\,C\,v^2$$</p></div>
+    <div class="col">
+      <ul>
+        <li class="frag">En CD ($v$ constante): $i=0$ → <b>circuito abierto</b>.</li>
+        <li class="frag">$v$ no puede <b>saltar</b>: haría falta $i\to\infty$.</li>
+        <li class="frag">Guarda energía, no la disipa (ideal).</li>
+        <li class="frag">Ejemplo: 10 µF y $v$ sube 5 V en 1 ms → $i=$ <span class="reveal" data-a="50 mA">ver</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5b Ejemplo rampa -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.5.1</div>
+  <h2>Rampa de voltaje → escalón de corriente</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1"><svg viewBox="0 0 680 440" width="680" height="440">
+      <g stroke="#9aa0b4" stroke-width="2" fill="none"><path d="M70 20 V190 H640"/><path d="M70 240 V420 H640"/></g>
+      <path d="M70 190 L270 50 H470 L570 190 H640" stroke="#FFD166" stroke-width="4" fill="none"/>
+      <g class="frag"><path d="M70 330 V290 H270 V330 H470 V380 H570 V330 H640" stroke="#4CC9F0" stroke-width="4" fill="none"/>
+      <text x="170" y="280" fill="#4CC9F0" font-size="22" text-anchor="middle">+10 mA</text><text x="520" y="405" fill="#4CC9F0" font-size="22" text-anchor="middle">−20 mA</text></g>
+      <g font-size="20" fill="#9aa0b4"><text x="20" y="58">10 V</text><text x="10" y="30">v(t)</text><text x="10" y="250">i(t)</text>
+      <text x="270" y="212" text-anchor="middle">2</text><text x="470" y="212" text-anchor="middle">4</text><text x="570" y="212" text-anchor="middle">5</text><text x="610" y="212">ms</text></g>
+    </svg></div>
+    <div class="col">
+      <p>$C=2$ µF. Halla $i(t)$ con $i=C\,dv/dt$.</p>
+      <p class="frag">0–2 ms: $2\,\mu\cdot\frac{10}{2\text{ m}}=$ <b class="ind">10 mA</b></p>
+      <p class="frag">2–4 ms: $dv/dt=0$ → <b class="ind">0</b></p>
+      <p class="frag">4–5 ms: $2\,\mu\cdot\frac{-10}{1\text{ m}}=$ <b class="ind">−20 mA</b></p>
+      <p class="frag">Energía máxima: $\tfrac12(2\,\mu)(10)^2=$ <b class="dep">100 µJ</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Demo carga RC -->
+<section class="slide" id="s-rc">
+  <h2>Muévelo: llenar el tanque a través de una resistencia</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-rc" width="940" height="480"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$R$ <input id="rc-r" type="range" min="0" max="6" value="3"><b id="rc-rv"></b></div>
+      <div class="ctrl">$C$ <input id="rc-c" type="range" min="0" max="4" value="3"><b id="rc-cv"></b></div>
+      <div class="ctrl">$t$ <input id="rc-t" type="range" min="0" max="100" value="20"><b id="rc-tv"></b></div>
+      <p style="font-size:24px">$\tau=RC$ = <b id="rc-tau" class="vio"></b></p>
+      <p style="font-size:24px">$v_C$ = <b id="rc-v" class="dep"></b> · $i$ = <b id="rc-i" class="ind"></b></p>
+      <p style="font-size:24px">$w$ = <b id="rc-w" class="ok"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Curva de carga -->
+<section class="slide">
+  <div class="kicker">1.5.1 Carga a través de R (adelanto de S6)</div>
+  <h2>En una constante de tiempo llega al 63 %</h2>
+  <div class="row">
+    <div class="col card"><p class="big">$$v_C(t)=V_s\left(1-e^{-t/\tau}\right),\quad\tau=RC$$</p></div>
+    <div class="col">
+      <table style="font-size:26px">
+        <tr><th>$t$</th><th>$v_C/V_s$</th></tr>
+        <tr class="frag"><td>$\tau$</td><td class="dep">63.2 %</td></tr>
+        <tr class="frag"><td>$2\tau$</td><td class="dep">86.5 %</td></tr>
+        <tr class="frag"><td>$3\tau$</td><td class="dep">95.0 %</td></tr>
+        <tr class="frag"><td>$5\tau$</td><td class="dep">99.3 % ≈ lleno</td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="frag">N3: 100 kΩ y 100 µF → $\tau=10$ s. Lento como para medirlo con el multímetro y un cronómetro.</p>
+</section>
+
+<!-- 8 Serie y paralelo C -->
+<section class="slide">
+  <div class="kicker">1.5.2 Capacitores en serie y paralelo</div>
+  <h2>Los capacitores se combinan al revés que los resistores</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Paralelo: se suman</h3><p class="big">$$C_{eq}=C_1+C_2+\cdots$$</p><p class="soft" style="font-size:25px">Más área de placa. Mismo $v$.</p></div>
+    <div class="col card vio" style="border-color:var(--vio)"><h3>Serie: como R en paralelo</h3><p class="big">$$\frac1{C_{eq}}=\frac1{C_1}+\frac1{C_2}+\cdots$$</p><p class="soft" style="font-size:25px">Más separación. Misma carga $q$.</p></div>
+  </div>
+  <p class="frag">En serie, el capacitor <b>menor</b> toma el voltaje <b>mayor</b>: $v_k=q/C_k$.</p>
+</section>
+
+<!-- 9 Demo combinador -->
+<section class="slide" id="s-cb">
+  <h2>Tócalo: arma un arreglo y calcula el equivalente</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6"><svg id="sv-cb" viewBox="0 0 880 460" width="880" height="460"></svg></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div><button class="bt sel" id="cb-c">Capacitores</button> <button class="bt" id="cb-l">Inductores</button></div>
+      <div><button class="bt" id="cb-m">Cambiar arreglo</button></div>
+      <p style="font-size:26px" id="cb-d"></p>
+      <p class="big"><b id="cb-r" class="dep"></b></p>
+      <p class="soft" style="font-size:22px">Valores de tu kit: C de 10, 22 y 47 µF · L de 10 y 1 mH.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo C -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.5.2</div>
+  <h2>Equivalentes con 10, 22 y 47 µF</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. Los tres en paralelo: $10+22+47=$ <b class="dep">79 µF</b></p>
+      <p class="frag">2. Los tres en serie: $\left(\frac1{10}+\frac1{22}+\frac1{47}\right)^{-1}=$ <b class="dep">6.00 µF</b></p>
+      <p class="frag">3. (10 serie 22) ∥ 47: $6.875+47=$ <b class="dep">53.9 µF</b></p>
+      <p class="frag">4. (10 ∥ 22) serie 47: $\dfrac{32\cdot47}{79}=$ <b class="dep">19.0 µF</b></p>
+    </div>
+    <div class="col card acc frag" style="flex:.7;justify-content:center">
+      <h3>Cuidado</h3>
+      <p style="font-size:26px">En serie, cada capacitor debe aguantar su propio voltaje: el de 10 µF toma la mayor parte.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo energía C -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · energía</div>
+  <h2>El capacitor del desfibrilador</h2>
+  <p>Un desfibrilador usa $C=100$ µF cargado a 2 kV.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $w=\tfrac12(100\times10^{-6})(2000)^2=$ <b class="dep">200 J</b></p>
+      <p class="frag">2. Carga: $q=Cv=$ <b class="dep">0.2 C</b></p>
+      <p class="frag">3. Si se carga en 10 s: $P=200/10=$ <b class="dep">20 W</b> (la batería sí puede)</p>
+      <p class="frag">4. Si se descarga en 5 ms: <b class="acc">40 kW</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.7;justify-content:center">
+      <h3>En N3</h3>
+      <p style="font-size:26px">100 µF a 5 V: $w=$ <b>1.25 mJ</b>. Misma física, 160 000 veces menos energía.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Tu turno 1 -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>¿Cuánta carga guarda 47 µF a 12 V? ¿Y energía? <span class="reveal" data-a="564 µC; 3.38 mJ">ver</span></li>
+    <li>10 µF en serie con 22 µF = <span class="reveal" data-a="6.875 µF">ver</span></li>
+    <li>$R=10$ kΩ y $C=22$ µF. ¿$\tau$ y tiempo para «llenarse»? <span class="reveal" data-a="τ = 0.22 s; 5τ = 1.1 s">ver</span></li>
+    <li>¿Qué corriente pasa por un capacitor en CD, ya cargado? <span class="reveal" data-a="Cero: es un circuito abierto">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 45 min · 1.5.3–1.5.4 inductores -->
+<!-- 13 Inductor -->
+<section class="slide">
+  <div class="kicker">1.5.3 Inductores</div>
+  <h2>Una bobina guarda energía en su campo magnético</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 600 360" width="600" height="360">
+      <path d="M40 180 H120" stroke="#9aa0b4" stroke-width="4"/>
+      <path d="M120 180 a40 40 0 0 1 80 0 a40 40 0 0 1 80 0 a40 40 0 0 1 80 0 a40 40 0 0 1 80 0" stroke="#B392F0" stroke-width="6" fill="none"/>
+      <path d="M440 180 H560" stroke="#9aa0b4" stroke-width="4"/>
+      <g stroke="#4CC9F0" stroke-width="2" fill="none" stroke-dasharray="6 6"><ellipse cx="280" cy="180" rx="200" ry="70"/><ellipse cx="280" cy="180" rx="250" ry="120"/></g>
+      <text x="280" y="320" fill="#4CC9F0" font-size="22" text-anchor="middle">campo magnético</text>
+      <text x="280" y="110" fill="#B392F0" font-size="24" text-anchor="middle">N vueltas</text>
+    </svg></div>
+    <div class="col">
+      <p class="big">$$v=L\,\frac{di}{dt}\qquad w=\tfrac12\,L\,i^2$$</p>
+      <ul>
+        <li class="frag">Unidad: henry (H); en la práctica mH y µH.</li>
+        <li class="frag">En CD: $v=0$ → <b>cortocircuito</b> (ideal).</li>
+        <li class="frag">$i$ no puede <b>saltar</b>: haría falta $v\to\infty$.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Ejemplo L -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.5.3</div>
+  <h2>Cortar la corriente de golpe produce un pico de voltaje</h2>
+  <p>Por un inductor de 10 mH pasan 50 mA; un interruptor la corta en 10 µs.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $\dfrac{di}{dt}=\dfrac{-0.05}{10\times10^{-6}}=-5000$ A/s</p>
+      <p class="frag">2. $v=L\dfrac{di}{dt}=0.01\times(-5000)=$ <b class="acc">−50 V</b></p>
+      <p class="frag">3. Energía que se libera: $\tfrac12(0.01)(0.05)^2=$ <b class="dep">12.5 µJ</b></p>
+      <p class="frag">4. Si se corta en 1 µs: <b class="acc">−500 V</b></p>
+    </div>
+    <div class="col card acc frag" style="flex:.7;justify-content:center">
+      <h3>Consecuencia</h3>
+      <p style="font-size:26px">Ese pico quema el transistor que maneja un relevador. Solución: <b>diodo de rueda libre</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Demo patada inductiva -->
+<section class="slide" id="s-kick">
+  <h2>Tócalo: abre el interruptor de un relevador</h2>
+  <div class="row">
+    <div class="col" style="flex:1.8"><canvas id="cv-kick" width="940" height="480"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div><button class="bt" id="kk-sw">Abrir interruptor ▶</button></div>
+      <div><button class="bt" id="kk-d">Poner diodo</button></div>
+      <div class="ctrl">$R_s$ <input id="kk-r" type="range" min="0" max="4" value="0"><b id="kk-rv"></b></div>
+      <p style="font-size:24px">Pico: <b id="kk-pk" class="acc"></b></p>
+      <p class="soft" style="font-size:22px">Bobina: 12 V, 400 Ω, 0.5 H (30 mA). $R_s$: resistor en serie con el diodo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Rueda libre -->
+<section class="slide">
+  <div class="kicker">1.5.3 Aplicación</div>
+  <h2>El diodo de rueda libre le da un camino a la corriente</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 620 420" width="620" height="420">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M200 40 H400 M200 40 V100 M200 260 V320 M400 40 V130 M400 230 V320 M200 320 H260 M340 320 H400"/></g>
+      <path d="M200 100 a30 20 0 0 1 0 40 a30 20 0 0 1 0 40 a30 20 0 0 1 0 40 a30 20 0 0 1 0 40" stroke="#B392F0" stroke-width="5" fill="none"/>
+      <text x="120" y="190" fill="#B392F0" font-size="22">bobina</text>
+      <path d="M370 130 H430 L400 180 Z" fill="#06D6A033" stroke="#06D6A0" stroke-width="4"/><path d="M370 130 H430" stroke="#06D6A0" stroke-width="5"/>
+      <path d="M400 180 V230" stroke="#06D6A0" stroke-width="4"/>
+      <text x="445" y="170" fill="#06D6A0" font-size="22">1N4148</text>
+      <circle cx="300" cy="320" r="10" fill="#EF476F"/><path d="M262 320 L330 290" stroke="#EF476F" stroke-width="4"/>
+      <text x="300" y="370" fill="#EF476F" font-size="22" text-anchor="middle">interruptor</text>
+      <text x="300" y="25" fill="#FFD166" font-size="22" text-anchor="middle">+12 V</text>
+      <path class="frag" d="M215 120 V240 Q300 280 385 240 V110 Q300 60 215 120" stroke="#FFD166" stroke-width="3" stroke-dasharray="10 6" fill="none"/>
+    </svg></div>
+    <div class="col">
+      <ul>
+        <li>Encendido: el diodo está en inversa, no conduce.</li>
+        <li class="frag">Al abrir: la bobina invierte su voltaje; el diodo conduce.</li>
+        <li class="frag">La corriente <span class="dep">circula</span> por el lazo y se apaga con $\tau=L/R$.</li>
+        <li class="frag">El pico queda en ≈ 0.7 V por encima de 12 V.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16b Estado estable CD -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 1.5 en CD</div>
+  <h2>En estado estable: C abierto, L en corto</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 400" width="640" height="400">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M80 130 V50 H180 M280 50 H480 M330 50 V160 M330 230 V350 M480 50 V90 M480 190 V220 M480 320 V350 M80 260 V350 H480"/></g>
+      <circle cx="80" cy="195" r="60" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="80" y="205" fill="#FFD166" font-size="26" text-anchor="middle">12 V</text>
+      <rect x="180" y="25" width="100" height="50" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="230" y="105" fill="#e9ebf2" font-size="22" text-anchor="middle">1 kΩ</text>
+      <path d="M290 185 H370 M290 205 H370" stroke="#4CC9F0" stroke-width="6"/><path d="M330 160 V185 M330 205 V230" stroke="#9aa0b4" stroke-width="4"/><text x="300" y="270" fill="#4CC9F0" font-size="22" text-anchor="end">10 µF</text>
+      <path d="M480 90 a20 25 0 0 1 0 33 a20 25 0 0 1 0 33 a20 25 0 0 1 0 34" stroke="#B392F0" stroke-width="5" fill="none"/><text x="510" y="145" fill="#B392F0" font-size="22">10 mH</text>
+      <rect x="455" y="220" width="50" height="100" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="520" y="278" fill="#e9ebf2" font-size="22">2 kΩ</text>
+    </svg></div>
+    <div class="col">
+      <p class="frag">1. C abierto, L corto: queda 1 k + 2 k en serie</p>
+      <p class="frag">2. $i_L=12/3\text{ k}=$ <b class="ind">4 mA</b>; $v_C=4\text{ mA}\times2\text{ k}=$ <b class="dep">8 V</b></p>
+      <p class="frag">3. $w_C=\tfrac12(10\,\mu)(8)^2=$ <b class="dep">0.32 mJ</b></p>
+      <p class="frag">4. $w_L=\tfrac12(10\text{ m})(4\text{ m})^2=$ <b class="dep">80 nJ</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 Serie y paralelo L -->
+<section class="slide">
+  <div class="kicker">1.5.4 Inductores en serie y paralelo</div>
+  <h2>Los inductores se combinan como los resistores</h2>
+  <div class="row">
+    <div class="col card vio" style="border-color:var(--vio)"><h3>Serie: se suman</h3><p class="big">$$L_{eq}=L_1+L_2+\cdots$$</p><p class="soft" style="font-size:25px">10 mH + 1 mH = <b>11 mH</b></p></div>
+    <div class="col card ind"><h3>Paralelo</h3><p class="big">$$\frac1{L_{eq}}=\frac1{L_1}+\frac1{L_2}+\cdots$$</p><p class="soft" style="font-size:25px">10 mH ∥ 1 mH = <b>0.909 mH</b></p></div>
+  </div>
+  <p class="frag soft">Supuesto: bobinas separadas, sin acoplamiento magnético entre ellas.</p>
+</section>
+
+<!-- 18 Comparación -->
+<section class="slide">
+  <div class="kicker">1.5 Resumen de elementos</div>
+  <h2>R, C y L lado a lado</h2>
+  <table style="font-size:25px">
+    <tr><th></th><th>Resistor</th><th>Capacitor</th><th>Inductor</th></tr>
+    <tr><td>Ley</td><td>$v=iR$</td><td>$i=C\,dv/dt$</td><td>$v=L\,di/dt$</td></tr>
+    <tr class="frag"><td>Energía</td><td>disipa $i^2R$</td><td>$\tfrac12Cv^2$</td><td>$\tfrac12Li^2$</td></tr>
+    <tr class="frag"><td>En CD</td><td>$R$</td><td class="ind">abierto</td><td class="vio">corto</td></tr>
+    <tr class="frag"><td>No puede saltar</td><td>—</td><td class="dep">$v$</td><td class="dep">$i$</td></tr>
+    <tr class="frag"><td>Serie</td><td>se suman</td><td>como R ∥</td><td>se suman</td></tr>
+    <tr class="frag"><td>Paralelo</td><td>$1/R$ se suman</td><td>se suman</td><td>$1/L$ se suman</td></tr>
+  </table>
+</section>
+
+<!-- 19 Caso biomédico -->
+<section class="slide">
+  <div class="kicker">1.5 Caso aplicado</div>
+  <h2>La interfaz electrodo–piel es un R ∥ C</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 600 380" width="600" height="380">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M60 190 H160 M160 110 V270 M160 110 H240 M340 110 H420 M160 270 H270 M310 270 H420 M420 110 V270 M420 190 H540"/></g>
+      <rect x="240" y="85" width="100" height="50" rx="8" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="290" y="70" fill="#FFD166" font-size="22" text-anchor="middle">R ≈ 50 kΩ</text>
+      <path d="M270 240 V300 M310 240 V300" stroke="#4CC9F0" stroke-width="6"/><text x="290" y="340" fill="#4CC9F0" font-size="22" text-anchor="middle">C ≈ 50 nF</text>
+      <text x="40" y="175" fill="#e9ebf2" font-size="20">piel</text><text x="480" y="175" fill="#e9ebf2" font-size="20">cable</text>
+    </svg></div>
+    <div class="col">
+      <ul>
+        <li>Gel y capa de la piel guardan carga: <b>capacitor</b>.</li>
+        <li class="frag">La conducción iónica: <b>resistor</b>.</li>
+        <li class="frag">En CD domina R; a frecuencias altas, C «cortocircuita».</li>
+        <li class="frag">Por eso la impedancia de la piel depende de la frecuencia (U3).</li>
+      </ul>
+      <p class="soft frag" style="font-size:22px">Valores ilustrativos; cambian con el gel y la preparación de la piel.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · tu turno 2, cuadernillo y cierre -->
+<!-- 20 Tu turno 2 -->
+<section class="slide">
+  <h2>Tu turno · segunda ronda</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>10 mH y 1 mH en serie; en paralelo: <span class="reveal" data-a="11 mH; 0.909 mH">ver</span></li>
+    <li>Energía en 0.5 H con 30 mA: <span class="reveal" data-a="0.225 mJ">ver</span></li>
+    <li>Por 100 mH la corriente sube 20 mA en 1 ms. ¿$v_L$? <span class="reveal" data-a="2 V">ver</span></li>
+    <li>(10 µF ∥ 22 µF) en serie con 47 µF: <span class="reveal" data-a="19.0 µF">ver</span></li>
+  </ol>
+</section>
+
+<!-- 21 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 1.5</div>
+  <h2>Método de casos: arreglos de C y L</h2>
+  <div class="row">
+    <div class="col card dep"><ul style="font-size:27px">
+      <li>Equivalentes de arreglos mixtos de C y de L</li>
+      <li>Voltajes de capacitores en serie</li>
+      <li>$i$ a partir de $v(t)$ en un capacitor y $v$ a partir de $i(t)$ en un inductor</li>
+      <li>Energía: desfibrilador, relevador, bobina</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p>¿Por qué un capacitor «se ve» abierto en CD y un inductor, en corto?</p></div>
+  </div>
+</section>
+
+<!-- 22 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">C: $i=C\,dv/dt$, guarda $\tfrac12Cv^2$; abierto en CD.</li>
+    <li class="frag">L: $v=L\,di/dt$, guarda $\tfrac12Li^2$; corto en CD.</li>
+    <li class="frag">C en paralelo se suman; L en serie se suman.</li>
+    <li class="frag">Cortar la corriente de una bobina da un <span class="acc">pico</span>: usa diodo de rueda libre.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Próxima semana:</b> análisis nodal y de mallas. Repasa cómo resolver sistemas de ecuaciones 2×2 y 3×3.</p></div>
+</section>
+
+<!-- taller: 120 min (bloque para usarse en el taller) -->
+<!-- L1 -->
+<section class="slide">
+  <div class="kicker">Taller · 2 h · N3</div>
+  <h2>N3 · Capacitores e inductores</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Objetivo</h3>
+      <p style="font-size:26px">Comprobar los <b>equivalentes</b> de capacitores, medir la <b>carga lenta</b> de un RC y su energía, y observar en el osciloscopio la <b>patada inductiva</b> de un relevador con y sin diodo.</p></div>
+    <div class="col">
+      <table style="font-size:24px">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Quiz</td></tr>
+        <tr><td>0:10–0:30</td><td>A · Equivalentes de 10, 22 y 47 µF</td></tr>
+        <tr><td>0:30–1:05</td><td>B · Carga lenta: 100 kΩ, 100 µF</td></tr>
+        <tr><td>1:05–1:40</td><td>C · Patada inductiva del relevador</td></tr>
+        <tr><td>1:40–2:00</td><td>Comparación y firma</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- L2 Electrolíticos y multímetro -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · el capacitor electrolítico</div>
+  <h2>Pata larga al positivo y descarga antes de medir</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Polaridad</h3><ul style="font-size:25px">
+      <li>Pata larga = +; franja con «−» = negativo</li><li>Al revés: se calienta y puede reventar</li><li>Respeta el voltaje máximo impreso (p. ej. 16 V)</li></ul></div>
+    <div class="col card ind"><h3>Medir C con el multímetro</h3><ul style="font-size:25px">
+      <li>Escala de capacitancia (⊣⊢) si la tiene</li><li>Capacitor <b>descargado</b> y fuera del circuito</li><li>Descarga: 100 Ω entre sus patas, 5 s</li><li>Si no hay escala: usa el τ de la parte B</li></ul></div>
+  </div>
+</section>
+
+<!-- L3 Parte A -->
+<section class="slide">
+  <div class="kicker">Parte A · 0:10–0:30</div>
+  <h2>¿Cuadra el equivalente medido con el calculado?</h2>
+  <table style="font-size:25px">
+    <tr><th>Arreglo</th><th>Calculado</th><th>Intervalo ±20 %</th><th>Medido</th><th>Error %</th></tr>
+    <tr><td>10, 22 y 47 µF individuales</td><td>10 / 22 / 47 µF</td><td>—</td><td></td><td></td></tr>
+    <tr><td>Los tres en paralelo</td><td>79 µF</td><td>63–95 µF</td><td></td><td></td></tr>
+    <tr><td>Los tres en serie</td><td>6.00 µF</td><td>4.8–7.2 µF</td><td></td><td></td></tr>
+    <tr><td>(10 serie 22) ∥ 47</td><td>53.9 µF</td><td>43–65 µF</td><td></td><td></td></tr>
+    <tr><td>(10 ∥ 22) serie 47</td><td>19.0 µF</td><td>15–23 µF</td><td></td><td></td></tr>
+  </table>
+  <p class="frag soft" style="font-size:24px">Usa los valores <b>medidos</b> individuales para recalcular: el error baja. L en serie y paralelo (10 y 1 mH) se calcula; su L se estima en la parte C.</p>
+</section>
+
+<!-- L4 Parte B montaje -->
+<section class="slide">
+  <div class="kicker">Parte B · 0:30–1:05</div>
+  <h2>Carga lenta: lee el multímetro cada 5 s</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 620 420" width="620" height="420">
+      <g stroke="#9aa0b4" stroke-width="4" fill="none"><path d="M90 140 V50 H170 M230 50 H260 M360 50 H420 V150 M420 250 V370 H90 V260"/></g>
+      <circle cx="90" cy="200" r="58" fill="#1c1f2b" stroke="#FFD166" stroke-width="4"/><text x="90" y="210" fill="#FFD166" font-size="26" text-anchor="middle">5 V</text>
+      <circle cx="200" cy="50" r="10" fill="#EF476F"/><path d="M170 50 L222 25" stroke="#EF476F" stroke-width="4"/><text x="200" y="100" fill="#EF476F" font-size="20" text-anchor="middle">cable: t = 0</text>
+      <rect x="260" y="25" width="100" height="50" rx="8" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="3"/><text x="310" y="110" fill="#e9ebf2" font-size="22" text-anchor="middle">100 kΩ</text>
+      <path d="M380 190 H460 M380 210 H460" stroke="#4CC9F0" stroke-width="6"/><path d="M420 150 V190 M420 210 V250" stroke="#9aa0b4" stroke-width="4"/><text x="470" y="180" fill="#4CC9F0" font-size="22">100 µF</text><text x="470" y="210" fill="#4CC9F0" font-size="20">+ arriba</text>
+      <circle cx="560" cy="200" r="36" fill="#1c1f2b" stroke="#06D6A0" stroke-width="4"/><text x="560" y="210" fill="#06D6A0" font-size="26" text-anchor="middle">V</text>
+      <path d="M420 150 H560 V164 M560 236 V250 H420" stroke="#06D6A0" stroke-width="3" fill="none"/>
+    </svg></div>
+    <div class="col">
+      <ol style="font-size:25px;padding-left:30px;display:flex;flex-direction:column;gap:12px">
+        <li>Descarga el capacitor (100 Ω, 5 s).</li>
+        <li>Un compañero conecta el cable y arranca el cronómetro.</li>
+        <li>Otro dicta $v_C$ cada 5 s hasta 60 s.</li>
+        <li>Desconecta la fuente y repite la <b>descarga</b> sobre 100 kΩ.</li>
+        <li>Repite con 47 µF ($\tau=4.7$ s).</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- L5 Parte B esperado -->
+<section class="slide">
+  <div class="kicker">Parte B · resultados esperados</div>
+  <h2>A los 10 s debe ir en 3.16 V</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:23px">
+        <tr><th>$t$ (s)</th><th>ideal (V)</th><th>con multímetro 10 MΩ</th><th>medido</th></tr>
+        <tr><td>0</td><td>0.00</td><td>0.00</td><td></td></tr>
+        <tr><td>5</td><td>1.97</td><td>1.96</td><td></td></tr>
+        <tr><td>10</td><td>3.16</td><td>3.15</td><td></td></tr>
+        <tr><td>20</td><td>4.32</td><td>4.29</td><td></td></tr>
+        <tr><td>30</td><td>4.75</td><td>4.71</td><td></td></tr>
+        <tr><td>50</td><td>4.97</td><td>4.92</td><td></td></tr>
+      </table>
+    </div>
+    <div class="col card dep">
+      <ul style="font-size:23px">
+        <li>$\tau=RC=10$ s; energía final $\tfrac12CV^2=$ <b>1.25 mJ</b></li>
+        <li>El multímetro (10 MΩ) carga al circuito: $V_f=4.95$ V, $\tau=9.90$ s</li>
+        <li>Con C a ±20 %: $\tau$ entre 8 y 12 s</li>
+        <li>Ajusta $\tau$ en Colab y despeja tu $C$ real</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- L6 Osciloscopio disparo único -->
+<section class="slide">
+  <div class="kicker">Concepto para la práctica · osciloscopio en disparo único</div>
+  <h2>Un evento que dura microsegundos se atrapa con «Single»</h2>
+  <div class="row">
+    <div class="col card ind"><ul style="font-size:25px">
+      <li>Punta en <b>×10</b> (y canal en ×10): aguanta el pico</li>
+      <li>Tierra de la punta al lado de 0 V de la bobina</li>
+      <li>Escala: 10 V/div (sin diodo empieza en 20 V/div)</li>
+      <li>Base de tiempo: 200 µs/div</li></ul></div>
+    <div class="col card dep"><ul style="font-size:25px">
+      <li>Trigger por flanco de <b>subida</b>, nivel ≈ 6 V, modo <b>Single</b></li>
+      <li>Abre el interruptor: la pantalla se congela</li>
+      <li>Mide pico con cursores</li>
+      <li>Guarda la imagen o el CSV</li></ul></div>
+  </div>
+</section>
+
+<!-- L7 Parte C montaje -->
+<section class="slide">
+  <div class="kicker">Parte C · 1:05–1:40</div>
+  <h2>Patada inductiva: sin diodo, con diodo y con diodo + 100 Ω</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;padding-left:30px;display:flex;flex-direction:column;gap:10px">
+        <li>Mide la resistencia de la bobina $R_b$ con el óhmetro.</li>
+        <li>Bobina a 12 V con un cable como interruptor; CH1 en la bobina.</li>
+        <li><b>Sin diodo</b>: abre y captura el pico (Single).</li>
+        <li><b>Con 1N4148</b> (cátodo a +12 V): repite.</li>
+        <li><b>Diodo + 100 Ω</b> en serie: mide el $\tau$ de la caída y despeja $L=\tau\,(R_b+100)$.</li>
+      </ol>
+    </div>
+    <div class="col card dep">
+      <table style="font-size:23px">
+        <tr><th>Caso</th><th>Esperado</th></tr>
+        <tr><td>$I$ en la bobina</td><td>12 V / $R_b$ ≈ 30 mA (400 Ω)</td></tr>
+        <tr><td>Sin diodo</td><td>pico de decenas a cientos de V</td></tr>
+        <tr><td>Con diodo</td><td>≈ 12.7 V, sin pico</td></tr>
+        <tr><td>Diodo + 100 Ω</td><td>≈ 15.7 V (12.7 + 3), $\tau=L/(R_b+100)$</td></tr>
+      </table>
+      <p class="soft" style="font-size:21px">Con $L=0.5$ H: $\tau=1$ ms, $w=0.225$ mJ. Tu relevador puede variar: mídelo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- L8 Simulación -->
+<section class="slide">
+  <div class="kicker">Simulación · previo y comparación</div>
+  <h2>Tinkercad y el laboratorio virtual</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Tinkercad Circuits</h3><ul style="font-size:25px">
+      <li>RC 100 kΩ / 100 µF con multímetro</li><li>Interruptor deslizable para iniciar la carga</li><li>Compara $v_C$ a los 10 s</li></ul></div>
+    <div class="col card ok"><h3>Laboratorio virtual</h3><ul style="font-size:25px">
+      <li><b>juliordz.com/lab/ayddce/003.html</b></li><li>Bobina + interruptor con y sin diodo</li><li>Mide el pico y el $\tau$ en el osciloscopio virtual</li></ul></div>
+  </div>
+  <p class="frag soft">Tinkercad no muestra bien la patada inductiva: para la parte C usa el laboratorio virtual.</p>
+</section>
+
+<!-- L9 Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Antes de salir</div>
+  <h2>Errores comunes, seguridad, reto y entrega</h2>
+  <div class="row">
+    <div class="col card acc"><h3>Seguridad</h3><ul style="font-size:23px">
+      <li>Electrolítico al revés: puede reventar</li><li>No toques la bobina al abrir: el pico da toques</li><li>Punta ×1 con el pico: daña la entrada</li><li>Diodo al revés: cortocircuito a la fuente</li></ul></div>
+    <div class="col card ind"><h3>Reto</h3><ul style="font-size:23px">
+      <li>Con tus datos de B, ¿cuánto vale tu C real?</li>
+      <li>¿Qué R da $\tau=5$ s con tu 100 µF? <span class="reveal" data-a="50 kΩ → 47 kΩ E12: τ = 4.7 s">ver</span></li></ul></div>
+    <div class="col card dep"><h3>Entregable</h3><ul style="font-size:23px">
+      <li>Tabla A con error %</li><li>Curva de carga y descarga con ajuste</li><li>3 capturas del osciloscopio y $L$ estimada</li><li>Enlaces de simulación</li></ul></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const fx=(x,n=2)=>x.toFixed(n);
+function fT(s){return s>=1?fx(s,2)+' s':s>=1e-3?fx(s*1e3,2)+' ms':fx(s*1e6,1)+' µs';}
+
+// --- Carga RC
+(function(){
+  const cv=$('cv-rc'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=60,Vs=5;
+  const RS=[1e3,4.7e3,10e3,47e3,100e3,220e3,470e3],CS=[1e-6,10e-6,47e-6,100e-6,220e-6];
+  function upd(){
+    const R=RS[$('rc-r').value],Cc=CS[$('rc-c').value],tau=R*Cc,T=8*tau,t=$('rc-t').value/100*T;
+    $('rc-rv').textContent=R>=1e3?R/1e3+' kΩ':R+' Ω';$('rc-cv').textContent=Cc*1e6+' µF';$('rc-tv').textContent=fT(t);
+    $('rc-tau').textContent=fT(tau);
+    const v=Vs*(1-Math.exp(-t/tau)),i=Vs/R*Math.exp(-t/tau);
+    $('rc-v').textContent=fx(v)+' V';$('rc-i').textContent=i>=1e-3?fx(i*1e3,2)+' mA':fx(i*1e6,1)+' µA';
+    const w=0.5*Cc*v*v;$('rc-w').textContent=w>=1e-3?fx(w*1e3,2)+' mJ':fx(w*1e6,1)+' µJ';
+    const X=x=>m+x/T*(W-m-20),Y=y=>H-m-y/Vs*(H-m-30);
+    g.fillStyle='#1c1f2b';g.fillRect(0,0,W,H);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let k=0;k<=8;k++){g.beginPath();g.moveTo(X(k*tau),Y(0));g.lineTo(X(k*tau),Y(Vs));g.stroke();}
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';for(let k=0;k<=8;k++)g.fillText(k+'τ',X(k*tau)-8,Y(0)+24);
+    [0,1,2,3,4,5].forEach(k=>g.fillText(k+' V',X(0)-48,Y(k)+6));
+    g.strokeStyle=C.ind;g.lineWidth=3;g.beginPath();for(let p=0;p<=300;p++){const x=p/300*T,y=Vs*Math.exp(-x/tau);p?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=5;g.beginPath();for(let p=0;p<=300;p++){const x=p/300*T,y=Vs*(1-Math.exp(-x/tau));p?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();
+    g.setLineDash([6,6]);g.strokeStyle=C.vio;g.beginPath();g.moveTo(X(tau),Y(0));g.lineTo(X(tau),Y(Vs*0.632));g.lineTo(X(0),Y(Vs*0.632));g.stroke();g.setLineDash([]);
+    g.fillStyle=C.vio;g.fillText('63.2 %',X(0)+8,Y(Vs*0.632)-8);
+    g.strokeStyle=C.txt;g.lineWidth=2;g.beginPath();g.moveTo(X(t),Y(0));g.lineTo(X(t),Y(Vs));g.stroke();
+    g.fillStyle=C.dep;g.beginPath();g.arc(X(t),Y(v),9,0,7);g.fill();
+    g.fillStyle=C.dep;g.fillText('vC',X(T)-40,Y(Vs*(1-Math.exp(-8)))-10);g.fillStyle=C.ind;g.fillText('i·R (corriente)',X(0.6*tau),Y(Vs*Math.exp(-0.6))-14);
+  }
+  ['rc-r','rc-c','rc-t'].forEach(i=>$(i).addEventListener('input',upd));upd();
+})();
+
+// --- Combinador C/L
+(function(){
+  const sv=$('sv-cb');let L=false,mode=0;
+  const MODES=['Los tres en serie','Los tres en paralelo','(1 serie 2) ∥ 3','(1 ∥ 2) serie 3'];
+  const par=(...a)=>1/a.reduce((s,x)=>s+1/x,0),sum=(...a)=>a.reduce((s,x)=>s+x,0);
+  function upd(){
+    const v=L?[10,1,10]:[10,22,47],u=L?' mH':' µF';
+    const ser=L?sum:par,pll=L?par:sum;
+    const r=[ser(...v),pll(...v),pll(ser(v[0],v[1]),v[2]),ser(pll(v[0],v[1]),v[2])][mode];
+    $('cb-d').textContent=MODES[mode]+(L?' (10, 1 y 10 mH)':' (10, 22 y 47 µF)');
+    $('cb-r').textContent=(+r.toPrecision(3))+u;
+    const col=L?'#B392F0':'#4CC9F0';
+    const el=(x,y,k,vert)=>L?`<rect x="${x-50}" y="${y-22}" width="100" height="44" rx="22" fill="#1c1f2b" stroke="${col}" stroke-width="4"/><text x="${x}" y="${y+8}" fill="${col}" font-size="22" text-anchor="middle">${v[k]} mH</text>`
+      :`<rect x="${x-50}" y="${y-22}" width="100" height="44" rx="6" fill="#1c1f2b" stroke="${col}" stroke-width="4"/><path d="M${x-6} ${y-16} V${y+16} M${x+6} ${y-16} V${y+16}" stroke="${col}" stroke-width="4"/><text x="${x}" y="${y+50}" fill="${col}" font-size="22" text-anchor="middle">${v[k]} µF</text>`;
+    const w='stroke="#9aa0b4" stroke-width="4" fill="none"';let s='';
+    if(mode===0){s=`<path d="M40 230 H840" ${w}/>`+el(220,230,0)+el(440,230,1)+el(660,230,2);}
+    if(mode===1){s=`<path d="M40 230 H200 M680 230 H840 M200 100 V360 M680 100 V360 M200 100 H680 M200 230 H680 M200 360 H680" ${w}/>`+el(440,100,0)+el(440,230,1)+el(440,360,2);}
+    if(mode===2){s=`<path d="M40 230 H120 M760 230 H840 M120 140 V320 M760 140 V320 M120 140 H760 M120 320 H760" ${w}/>`+el(300,140,0)+el(580,140,1)+el(440,320,2);}
+    if(mode===3){s=`<path d="M40 230 H120 M120 140 V320 M480 140 V320 M120 140 H480 M120 320 H480 M480 230 H840" ${w}/>`+el(300,140,0)+el(300,320,1)+el(660,230,2);}
+    s+=`<circle cx="40" cy="230" r="9" fill="#FFD166"/><circle cx="840" cy="230" r="9" fill="#FFD166"/><text x="40" y="440" fill="#9aa0b4" font-size="22">${L?'Inductores: se combinan como resistores':'Capacitores: al revés que los resistores'}</text>`;
+    sv.innerHTML=s;
+  }
+  $('cb-c').onclick=()=>{L=false;$('cb-c').classList.add('sel');$('cb-l').classList.remove('sel');upd();};
+  $('cb-l').onclick=()=>{L=true;$('cb-l').classList.add('sel');$('cb-c').classList.remove('sel');upd();};
+  $('cb-m').onclick=()=>{mode=(mode+1)%4;upd();};upd();
+})();
+
+// --- Patada inductiva
+(function(){
+  const cv=$('cv-kick'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=70;
+  const V=12,Rb=400,L=0.5,I0=V/Rb,Rss=[0,47,100,220,470];let diode=false,t0=null,anim=0;
+  const T0=1e-3,T=6e-3; // abre en 1 ms, ventana 6 ms
+  function vcoil(t){ // voltaje en el nodo inferior de la bobina respecto a tierra (lo que ve la punta)
+    if(t<T0)return 0.2;
+    const dt=t-T0,Rs=Rss[$('kk-r').value];
+    if(!diode){const pk=150;return V+pk*Math.exp(-dt/20e-6)*Math.cos(dt*2*Math.PI/60e-6)*1;}
+    const tau=L/(Rb+Rs);return V+0.7*Math.exp(-dt/tau)+I0*Rs*Math.exp(-dt/tau);
+  }
+  function draw(frac){
+    const Rs=Rss[$('kk-r').value];$('kk-rv').textContent=Rs+' Ω';
+    const Vmax=diode?20:170;
+    const X=t=>m+t/T*(W-m-20),Y=v=>H-m-(v+10)/(Vmax+10)*(H-m-30);
+    g.fillStyle='#1c1f2b';g.fillRect(0,0,W,H);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let k=0;k<=6;k++){g.beginPath();g.moveTo(X(k*1e-3),Y(-10));g.lineTo(X(k*1e-3),Y(Vmax));g.stroke();}
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';for(let k=0;k<=6;k++)g.fillText(k+' ms',X(k*1e-3)-14,Y(-10)+24);
+    const st=diode?5:40;for(let v=0;v<=Vmax;v+=st)g.fillText(v+' V',X(0)-58,Y(v)+6);
+    g.strokeStyle=C.soft;g.setLineDash([6,6]);g.beginPath();g.moveTo(X(0),Y(12));g.lineTo(X(T),Y(12));g.stroke();g.setLineDash([]);
+    g.strokeStyle=diode?C.ok:C.acc;g.lineWidth=3;g.beginPath();
+    const N=1500,lim=Math.floor(N*frac);
+    for(let p=0;p<=lim;p++){const t=p/N*T,v=Math.min(Vmax,vcoil(t));p?g.lineTo(X(t),Y(v)):g.moveTo(X(t),Y(v));}g.stroke();
+    g.fillStyle=C.txt;g.fillText(diode?'con diodo'+(Rs?' + '+Rs+' Ω':''):'sin diodo (recortado por la escala)',X(1.3e-3),Y(Vmax)+24);
+    g.fillText('abre ↓',X(T0)-30,Y(-10)-8);
+    const pk=diode?V+0.7+I0*Rs:150;
+    $('kk-pk').textContent=diode?fx(pk,1)+' V · τ = '+fx(L/(Rb+Rs)*1e3,2)+' ms':'≈ 150 V (sin límite ideal)';
+  }
+  function play(){t0=performance.now();cancelAnimationFrame(anim);
+    (function step(){const f=Math.min(1,(performance.now()-t0)/1200);draw(f);if(f<1)anim=requestAnimationFrame(step);})();}
+  $('kk-sw').onclick=play;
+  $('kk-d').onclick=()=>{diode=!diode;$('kk-d').textContent=diode?'Quitar diodo':'Poner diodo';$('kk-d').classList.toggle('sel',diode);draw(1);};
+  $('kk-r').addEventListener('input',()=>draw(1));draw(1);
+})();
+</script>
+</body>
+</html>

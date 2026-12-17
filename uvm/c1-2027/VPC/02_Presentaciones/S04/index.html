@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 4 · Filtros y Fourier</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:22px;line-height:1.45;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.eq td,.eq th{text-align:center;padding:8px 10px}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 4">
+<div id="stage">
+
+<!-- tiempo: 6 min · apertura y gancho -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 4 · Unidad 2</div>
+  <h1>Mirar a los <span class="dep">vecinos</span>:<br>filtros y frecuencia</h1>
+  <div class="line"></div>
+  <h3>2.3 Filtros lineales · 2.4 Filtros bilaterales · 2.5 Transformada de Fourier bidimensional</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Convolución: caja, gauss, Sobel y gradiente</li><li>Cuánto ruido quita un filtro</li><li>Mediana y bilateral</li><li>Espectro y teorema de convolución</li><li>Briefing y quiz de P6</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P6</b> Filtros lineales y bilaterales</li><li>Torneo: PSNR, SSIM y bordes</li><li>Espectro de imagen y kernel</li><li>Pipeline: <code>suavizar()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Convolución 3 × 3 a mano</li><li>Peso bilateral de un vecino</li><li>PSNR y DFT de 4 puntos</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>¿Puedes quitar el ruido sin borrar las costillas?</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center"><canvas id="hk-a" width="360" height="360"></canvas><p class="mini">limpia</p></div>
+    <div class="col card" style="align-items:center"><canvas id="hk-b" width="360" height="360"></canvas><p class="mini acc">ruido gaussiano σ = 20 · PSNR 22.3 dB</p></div>
+    <div class="col"><p class="frag">Un píxel aislado no sabe si es ruido o detalle.</p><p class="frag">Sus <span class="dep">vecinos</span> sí: hoy el valor de salida depende de una ventana.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 37 min · 2.3 -->
+<!-- 4 Convolución -->
+<section class="slide">
+  <div class="kicker">2.3 Filtros lineales</div>
+  <h2>Un filtro lineal es una suma ponderada de la vecindad</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$g(x,y)=\sum_{k,l}h(k,l)\,f(x+k,\,y+l)$$</p>
+      <ul><li>$h$: <b>kernel</b> (máscara) de $k\times k$, se desliza por la imagen.</li>
+        <li class="frag">Correlación (arriba) y convolución difieren en voltear $h$; para kernels simétricos son iguales.</li>
+        <li class="frag">Lineal: filtrar $(a+b)$ = filtrar $a$ + filtrar $b$.</li>
+        <li class="frag">Bordes: rellenar con reflejo, cero o repetición.</li></ul>
+    </div>
+    <div class="col card"><h3>Szeliski §3.2</h3><p class="mini">Si los pesos suman 1, conserva el brillo promedio (suavizado). Si suman 0, responde a cambios (bordes).</p>
+      <p class="mini frag dep">Una capa convolucional de la S12 es exactamente esto, con $h$ aprendido.</p></div>
+  </div>
+</section>
+
+<!-- 5 Demo convolución -->
+<section class="slide" id="s-cv">
+  <h2>Tócalo: el kernel recorre la imagen (haz clic en un píxel)</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 540px"><canvas id="cv-g" width="520" height="520" style="cursor:pointer"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn on" data-k="box">caja</button><button class="btn" data-k="gau">gauss</button><button class="btn" data-k="sx">Sobel x</button><button class="btn" data-k="sy">Sobel y</button><button class="btn" data-k="sh">nitidez</button></div>
+      <canvas id="cv-k" width="640" height="190"></canvas>
+      <p class="mini" id="cv-sum"></p>
+      <div class="ctrl">fila <input id="cv-r" type="range" min="1" max="6" value="3"><b id="cv-rv"></b></div>
+      <div class="ctrl">columna <input id="cv-c" type="range" min="1" max="6" value="3"><b id="cv-cv"></b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 Kernels -->
+<section class="slide">
+  <div class="kicker">2.3 Filtros lineales</div>
+  <h2>Tres kernels que usarás todo el semestre</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Caja</span><p>$$\tfrac19\begin{bmatrix}1&1&1\\1&1&1\\1&1&1\end{bmatrix}$$</p><p class="mini soft">Promedio parejo. Deja «escalones».</p></div>
+    <div class="col card dep"><span class="tag dep">Gaussiano</span><p>$$\tfrac1{16}\begin{bmatrix}1&2&1\\2&4&2\\1&2&1\end{bmatrix}$$</p><p class="mini soft">Pesa más el centro. Separable: $[1\,2\,1]^T[1\,2\,1]/16$.</p></div>
+    <div class="col card vio"><span class="tag vio">Sobel x</span><p>$$\begin{bmatrix}-1&0&1\\-2&0&2\\-1&0&1\end{bmatrix}$$</p><p class="mini soft">Suma 0: derivada horizontal + suavizado.</p></div>
+  </div>
+  <p class="frag mini">Separable (Szeliski §3.2.1): un $k\times k$ cuesta $k^2$ multiplicaciones por píxel; dos pasadas 1D cuestan $2k$.</p>
+</section>
+
+<!-- 6b Gauss y Sobel: de dónde salen -->
+<section class="slide">
+  <div class="kicker">2.3 De dónde salen los kernels</div>
+  <h2>Gauss y Sobel se construyen con dos vectores de 3 números</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Gauss 2D se separa: $G(x,y)=G(x)\,G(y)$ → kernel = producto exterior.</li>
+        <li class="frag">Muestras binomiales de una campana: $\tfrac14[1\;2\;1]$ (≈ gauss con $\sigma\approx0.7$).</li>
+        <li class="frag">$\tfrac14\begin{bmatrix}1\\2\\1\end{bmatrix}\tfrac14[1\;2\;1]=\tfrac1{16}\begin{bmatrix}1&2&1\\2&4&2\\1&2&1\end{bmatrix}$</li>
+        <li class="frag">Derivada central: $f'(x)\approx\tfrac{f(x+1)-f(x-1)}{2}$ → $[-1\;0\;1]$.</li>
+        <li class="frag">Sobel x = suavizar en $y$ × derivar en $x$ (ver recuadro).</li></ul>
+    </div>
+    <div class="col card dep"><p class="mini">$$\text{Sobel}_x=\begin{bmatrix}1\\2\\1\end{bmatrix}[-1\;0\;1]$$</p><h3>Gradiente</h3>
+      <p>$$|\nabla f|=\sqrt{G_x^2+G_y^2}\qquad\theta=\operatorname{atan2}(G_y,G_x)$$</p>
+      <p class="mini">Magnitud: qué tan fuerte es el borde. Ángulo: hacia dónde <b>crece</b> la intensidad (perpendicular al borde).</p></div>
+  </div>
+</section>
+
+<!-- 6c Ejemplo resuelto gradiente (nuevo) -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · borde diagonal</div>
+  <h2>Magnitud y dirección del borde del diafragma</h2>
+  <div class="row">
+    <div class="col card"><p>$$P=\begin{bmatrix}50&50&120\\50&120&200\\120&200&200\end{bmatrix}$$</p>
+      <p class="mini soft">Oscuro arriba a la izquierda, claro abajo a la derecha.</p></div>
+    <div class="col">
+      <ul><li class="frag">$G_x=(120-50)+2(200-50)+(200-120)=$ <span class="dep">450</span></li>
+        <li class="frag">$G_y=(120-50)+2(200-50)+(200-120)=$ <span class="dep">450</span> (fila de abajo − fila de arriba)</li>
+        <li class="frag">$|\nabla f|=\sqrt{450^2+450^2}=$ <span class="dep">636.4</span></li>
+        <li class="frag">$\theta=\operatorname{atan2}(450,450)=$ <span class="dep">45°</span>: crece hacia abajo-derecha</li>
+        <li class="frag">El borde corre a −45°, perpendicular al gradiente.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6d Cuánto ruido quita -->
+<section class="slide">
+  <div class="kicker">2.3 Cuánto ruido quita un filtro</div>
+  <h2>Promediar baja el ruido por $\sqrt{\sum w^2}$</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Ruido independiente de varianza $\sigma^2$ en cada píxel.</li>
+        <li class="frag">Salida $g=\sum_i w_i f_i$ → $\operatorname{Var}(g)=\sigma^2\sum_i w_i^2$.</li>
+        <li class="frag">Caja 3 × 3: $\sum w^2=9\cdot\tfrac1{81}$ → $\sigma_g=\sigma/3=$ <span class="dep">0.333 σ</span></li>
+        <li class="frag">Gauss 3 × 3: $\sum w^2=\tfrac{36}{256}$ → $\sigma_g=$ <span class="dep">0.375 σ</span></li>
+        <li class="frag">La caja quita más ruido… pero también más detalle: no hay almuerzo gratis.</li></ul>
+    </div>
+    <div class="col card"><h3>Dos tipos de ruido</h3>
+      <table class="mini"><tr><td class="ind">Gaussiano</td><td>todos los píxeles, poco</td><td>promedio, bilateral</td></tr>
+        <tr><td class="acc">Sal y pimienta</td><td>pocos píxeles, extremo</td><td>mediana</td></tr></table>
+      <p class="mini soft">Con σ = 20, gauss 3 × 3 deja σ ≈ 7.5 en zonas planas.</p></div>
+  </div>
+</section>
+
+<!-- 7 Ejemplo resuelto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Un píxel «sal» (200) entre vecinos de 50–90</h2>
+  <div class="row">
+    <div class="col card"><p>$$P=\begin{bmatrix}50&60&70\\60&\mathbf{200}&80\\70&80&90\end{bmatrix}$$</p></div>
+    <div class="col">
+      <ul><li class="frag">Caja: $760/9=$ <span class="dep">84.4</span></li>
+        <li class="frag">Gauss: $(50+120+70+120+800+160+70+160+90)/16=$ <span class="dep">102.5</span></li>
+        <li class="frag">Mediana de [50, 60, 60, 70, <b>70</b>, 80, 80, 90, 200] = <span class="dep">70</span></li>
+        <li class="frag">Sobel x: $(70-50)+2(80-60)+(90-70)=$ <span class="dep">80</span>; Sobel y = 80</li>
+        <li class="frag">Magnitud del gradiente $\sqrt{80^2+80^2}=$ <span class="dep">113.1</span></li></ul>
+    </div>
+  </div>
+  <p class="frag mini acc">Caja y gauss «embarran» el 200 en el vecindario; la mediana lo descarta.</p>
+</section>
+
+<!-- 8 Mediana -->
+<section class="slide">
+  <div class="kicker">2.3 · un no lineal para comparar</div>
+  <h2>La mediana no promedia: elige el de en medio</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Ordena la vecindad y toma el valor central.</li>
+        <li class="frag">Un valor extremo (sal o pimienta) nunca queda en medio: desaparece.</li>
+        <li class="frag">Conserva escalones (bordes) mejor que la caja.</li>
+        <li class="frag acc">No es lineal: no tiene espectro ni se puede hacer con FFT.</li></ul>
+    </div>
+    <div class="col card"><h3>En la P6 (sal y pimienta 5 %)</h3>
+      <table class="mini"><tr><th>filtro</th><th>PSNR</th><th>bordes</th></tr><tr><td>ruidosa</td><td>18.2</td><td>0.437</td></tr><tr><td>gauss 5</td><td>27.0</td><td>0.751</td></tr><tr><td>mediana 3</td><td class="ok">35.5</td><td class="ok">0.966</td></tr><tr><td>bilateral 5</td><td class="acc">19.0</td><td class="acc">0.365</td></tr></table></div>
+  </div>
+</section>
+
+<!-- 8b Profundiza 1 -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §3.2 Filtrado lineal</div>
+  <h2>Separable, pasa-banda y orientable: el mismo molde</h2>
+  <div class="row">
+    <div class="col card ind">
+      <p class="mini">Szeliski §3.2.1 explica cuándo un kernel se separa (rango 1 en su SVD) y cuánto ahorra; §3.2.2 muestra el Laplaciano del gaussiano como filtro pasa-banda y los filtros orientables, que miden bordes en cualquier ángulo.</p>
+      <p class="mini soft">Lee §3.2 y §3.3.1 (mediana y filtros no lineales).</p></div>
+    <div class="col card dep"><span class="tag dep">Reflexión</span>
+      <p class="mini">Una CNN aprende miles de kernels 3 × 3. ¿Por qué crees que en las primeras capas aparecen kernels parecidos a Sobel y a gaussianos?</p>
+      <p class="mini frag soft">Pista: bordes y manchas son lo primero que distingue un objeto; lo verás con Grad-CAM en S12.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · 2.4 -->
+<!-- 9 Bilateral -->
+<section class="slide">
+  <div class="kicker">2.4 Filtros bilaterales</div>
+  <h2>Bilateral: el vecino pesa si está cerca <i>y</i> se parece</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$w=\underbrace{e^{-\frac{d^2}{2\sigma_s^2}}}_{\text{cercanía}}\;\underbrace{e^{-\frac{(\Delta I)^2}{2\sigma_r^2}}}_{\text{parecido}}\qquad g=\frac{\sum w\,f}{\sum w}$$</p>
+      <ul><li class="frag">Del otro lado de un borde $\Delta I$ es grande: $w\approx0$.</li>
+        <li class="frag">No es lineal: los pesos dependen de la imagen.</li>
+        <li class="frag">OpenCV: <code>bilateralFilter(img, d, σcolor, σespacio)</code>.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo resuelto · $\sigma_s=2$, $\sigma_r=50$</h3>
+      <p class="mini frag">Vecino a $d=1$, $\Delta I=30$: $e^{-1/8}e^{-900/5000}=0.883\cdot0.835=$ <span class="dep">0.737</span></p>
+      <p class="mini frag">Vecino a $d=1$, $\Delta I=150$: $0.883\cdot0.011=$ <span class="dep">0.0098</span></p>
+      <p class="mini frag ok">75 veces menos peso: el borde sobrevive. Szeliski §3.3.2.</p></div>
+  </div>
+</section>
+
+<!-- 9b Ejemplo bilateral en un borde (nuevo) -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · bilateral contra gauss en un borde</div>
+  <h2>Ventana [52, <b>48</b>, 200] con $\sigma_s=1$, $\sigma_r=20$</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Cercanía ($d=-1,0,1$): $e^{-1/2}=0.607$, 1, 0.607.</li>
+        <li class="frag">Parecido: $\Delta I=4\to e^{-16/800}=0.980$; $\Delta I=152\to e^{-28.9}\approx0$.</li>
+        <li class="frag">Pesos bilaterales: 0.595, 1, ≈ 0.</li>
+        <li class="frag">Bilateral: $(0.595\cdot52+48)/1.595=$ <span class="ok">49.5</span></li>
+        <li class="frag">Gauss: $(0.607\cdot52+48+0.607\cdot200)/2.214=$ <span class="acc">90.8</span></li></ul>
+    </div>
+    <div class="col card"><h3>Lectura</h3>
+      <p class="mini">El gauss «arrastra» el 200 al lado oscuro: el borde se emborrona 43 niveles.</p>
+      <p class="mini">El bilateral ignora al vecino distinto: el borde queda en su lugar.</p>
+      <p class="mini acc frag">Si $\sigma_r$ es mayor que el salto (p. ej. 200), vuelve a ser un gauss.</p></div>
+  </div>
+</section>
+
+<!-- 10 Demo torneo -->
+<section class="slide" id="s-tn">
+  <h2>Torneo de filtros: muévelo y mira el PSNR</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 440px;gap:8px"><canvas id="tn-img" width="420" height="420"></canvas>
+      <div style="display:flex;gap:8px"><button class="btn on" data-n="g">ruido gaussiano</button><button class="btn" data-n="s">sal y pimienta</button></div></div>
+    <div class="col card" style="gap:12px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-f="none">sin filtro</button><button class="btn" data-f="box">caja</button><button class="btn on" data-f="gau">gauss</button><button class="btn" data-f="med">mediana</button><button class="btn" data-f="bil">bilateral</button></div>
+      <div class="ctrl">ruido σ / % <input id="tn-s" type="range" min="5" max="40" value="20"><b id="tn-sv"></b></div>
+      <div class="ctrl">kernel k <input id="tn-k" type="range" min="1" max="4" value="2"><b id="tn-kv"></b></div>
+      <div class="ctrl">σ color <input id="tn-r" type="range" min="10" max="150" value="50"><b id="tn-rv"></b></div>
+      <p>PSNR ruidosa <b id="tn-p0" class="acc"></b> → filtrada <b id="tn-p1" class="ok"></b></p>
+      <p class="mini soft">PSNR $=10\log_{10}(255^2/\text{MSE})$ contra la radiografía limpia.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10b SSIM y variantes -->
+<section class="slide">
+  <div class="kicker">2.4 Cómo juzgar un filtro</div>
+  <h2>PSNR mide error; SSIM mide si la estructura se parece</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">$\text{PSNR}=10\log_{10}\dfrac{255^2}{\text{MSE}}$: cada ÷10 del MSE suma 10 dB.</li>
+        <li class="frag">SSIM compara, por ventanas, brillo ($\mu$), contraste ($\sigma$) y estructura (correlación):</li>
+        <li class="frag">$\text{SSIM}=\dfrac{(2\mu_x\mu_y+c_1)(2\sigma_{xy}+c_2)}{(\mu_x^2+\mu_y^2+c_1)(\sigma_x^2+\sigma_y^2+c_2)}\in[-1,1]$</li>
+        <li class="frag">Un desenfoque puede tener buen PSNR y mal SSIM: borró estructura.</li></ul>
+    </div>
+    <div class="col card vio"><h3>Más allá del bilateral</h3>
+      <table class="mini"><tr><td>Medias no locales</td><td>promedia parches parecidos de toda la imagen</td></tr>
+        <tr><td>Difusión anisotrópica</td><td>suaviza a lo largo del borde</td></tr>
+        <tr><td>Redes (DnCNN)</td><td>aprenden a restar el ruido</td></tr></table>
+      <p class="mini soft">Más costo, más calidad; la idea base es la misma: no promediar a través del borde.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 28 min · 2.5 -->
+<!-- 11 Fourier -->
+<section class="slide">
+  <div class="kicker">2.5 Transformada de Fourier bidimensional</div>
+  <h2>Toda imagen es una suma de ondas de distinta frecuencia</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$F(u,v)=\sum_{x,y}f(x,y)\,e^{-j2\pi\left(\frac{ux}{M}+\frac{vy}{N}\right)}$$</p>
+      <ul><li class="frag">$|F|$: cuánto hay de cada onda; centro (con <code>fftshift</code>) = promedio.</li>
+        <li class="frag">Cerca del centro: cambios lentos (pulmón). Lejos: bordes, costillas, ruido.</li>
+        <li class="frag">Se muestra $\log(1+|F|)$: el centro es miles de veces mayor.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo resuelto · DFT de 4 puntos</h3>
+      <p class="mini frag">$[4,4,4,4]\to[16,0,0,0]$: solo promedio.</p>
+      <p class="mini frag">$[1,-1,1,-1]\to[0,0,4,0]$: solo la frecuencia más alta.</p>
+      <p class="mini frag">$[1,2,3,4]\to[10,\,-2+2j,\,-2,\,-2-2j]$</p>
+      <p class="mini frag dep">$F(0)=\sum f$ = 4 × media. Szeliski §3.4.1.</p></div>
+  </div>
+</section>
+
+<!-- 11b Demo ondas (nueva) -->
+<section class="slide" id="s-wv">
+  <div class="kicker">Demo · una onda 2D y su espectro</div>
+  <h2>Cada par de puntos del espectro es una onda en la imagen</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center"><canvas id="wv-a" width="340" height="340"></canvas><p class="mini">$f(x,y)=128+100\cos\!\big(2\pi(ux+vy)/64\big)$</p></div>
+    <div class="col card" style="align-items:center"><canvas id="wv-b" width="340" height="340"></canvas><p class="mini">$|F(u,v)|$ (centrado)</p></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$u$ <input id="wv-u" type="range" min="-12" max="12" value="4"><b id="wv-uv"></b></div>
+      <div class="ctrl">$v$ <input id="wv-v" type="range" min="-12" max="12" value="0"><b id="wv-vv"></b></div>
+      <p class="mini" id="wv-t"></p>
+      <p class="mini soft">El punto central es la media (128 · 64² en $F$). La onda aparece como dos puntos simétricos.</p></div>
+  </div>
+</section>
+
+<!-- 12 Teorema -->
+<section class="slide">
+  <div class="kicker">2.5 Teorema de convolución</div>
+  <h2>Convolucionar en el espacio = multiplicar en frecuencia</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$f*h\;\longleftrightarrow\;F\cdot H$$</p>
+      <ul><li class="frag">$|H|$ dice qué frecuencias deja pasar el filtro.</li>
+        <li class="frag">Gauss → otro gauss: <b>pasa-bajas</b> suave.</li>
+        <li class="frag">Caja → «sinc» con lóbulos: deja pasar algo de altas.</li>
+        <li class="frag">Sobel → cero en el centro: <b>pasa-altas</b> (bordes).</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo resuelto (circular, 1D)</h3>
+      <p class="mini">$f=[1,2,3,4]$, $h=[0.5,\,0.25,\,0,\,0.25]$</p>
+      <p class="mini frag">Directo: $g_0=0.5\cdot1+0.25\cdot4+0.25\cdot2=2$ … $g=[2,2,3,3]$</p>
+      <p class="mini frag">Con FFT: $\text{IFFT}(F\cdot H)=$ <span class="dep">[2, 2, 3, 3]</span> ✓</p>
+      <p class="mini frag soft">En la P6 lo compruebas en 2D: diferencia ≈ 6 × 10⁻¹⁴.</p></div>
+  </div>
+</section>
+
+<!-- 12b Teorema: por qué -->
+<section class="slide">
+  <div class="kicker">2.5 Por qué funciona el teorema</div>
+  <h2>Una onda que entra a un filtro lineal sale igual, solo escalada</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Entra $f(x)=e^{j\omega x}$: $g(x)=\sum_k h(k)\,e^{j\omega(x-k)}$</li>
+        <li class="frag">$=e^{j\omega x}\underbrace{\sum_k h(k)e^{-j\omega k}}_{H(\omega)}$: misma onda × un número.</li>
+        <li class="frag">Toda imagen es suma de ondas (Fourier) y el filtro es lineal → $G(\omega)=H(\omega)F(\omega)$.</li>
+        <li class="frag">Gauss de ancho $\sigma$ en píxeles → gauss de ancho $\sigma_u=\dfrac{N}{2\pi\sigma}$ en frecuencia.</li>
+        <li class="frag">$N=128$, $\sigma=2$: $\sigma_u=$ <span class="dep">10.2</span> ciclos por imagen. Más ancho en espacio = más angosto en frecuencia.</li></ul>
+    </div>
+    <div class="col card dep"><h3>Costo</h3>
+      <p class="mini">Directo: $k^2$ por píxel. FFT: $\sim 2\log_2 N$ por píxel, sin importar $k$.</p>
+      <p class="mini frag">Kernel 31 × 31 en imagen 512²: 961 contra ≈ 18 → conviene la FFT.</p></div>
+  </div>
+</section>
+
+<!-- 13 Demo espectro -->
+<section class="slide" id="s-ft">
+  <h2>Muévelo: el kernel, su espectro y el resultado</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center;gap:8px"><canvas id="ft-F" width="300" height="300"></canvas><p class="mini">log |F| de la radiografía</p></div>
+    <div class="col card" style="align-items:center;gap:8px"><canvas id="ft-H" width="300" height="300"></canvas><p class="mini">|H| del kernel</p></div>
+    <div class="col card" style="align-items:center;gap:8px"><canvas id="ft-G" width="300" height="300"></canvas><p class="mini">IFFT(F · H)</p></div>
+  </div>
+  <div style="display:flex;gap:20px;align-items:center;justify-content:center">
+    <button class="btn" data-h="sob">Sobel x</button><button class="btn on" data-h="gau">gauss</button><button class="btn" data-h="box">caja</button>
+    <div class="ctrl" style="width:520px">tamaño <input id="ft-s" type="range" min="1" max="7" value="2"><b id="ft-sv"></b></div></div>
+</section>
+
+<!-- 13b Profundiza 2 -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §3.4 Transformadas de Fourier</div>
+  <h2>El filtro óptimo depende del espectro del ruido y de la señal</h2>
+  <div class="row">
+    <div class="col card ind">
+      <p class="mini">Szeliski §3.4.1–3.4.3: la DFT 2D, el filtrado por frecuencia y el filtro de <b>Wiener</b>, que atenúa cada frecuencia según la razón entre la potencia del ruido y la de la imagen: deja pasar donde domina la señal y corta donde domina el ruido.</p>
+      <p class="mini soft">Lee §3.4 y el ejemplo de Wiener.</p></div>
+    <div class="col card dep"><span class="tag dep">Reflexión</span>
+      <p class="mini">El ruido gaussiano blanco tiene la misma potencia en todas las frecuencias; una radiografía concentra su energía en las bajas. ¿Qué forma tendría el filtro de Wiener?</p>
+      <p class="mini frag soft">Pista: un pasa-bajas cuyo corte depende del nivel de ruido.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · caso clínico y actividad en parejas -->
+<!-- 13c Caso clínico -->
+<section class="slide">
+  <div class="kicker">Caso clínico · TC de baja dosis</div>
+  <h2>Menos radiación, más ruido: el filtro decide si se ve el nódulo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">El ruido cuántico es de Poisson: $\sigma\propto1/\sqrt{\text{dosis}}$.</li>
+        <li class="frag">Bajar la dosis a la mitad sube el ruido × $\sqrt2=$ <span class="dep">1.41</span>; a un cuarto, × 2.</li>
+        <li class="frag">Tamizaje de cáncer de pulmón: TC de baja dosis en fumadores.</li>
+        <li class="frag">El reto: quitar ruido sin borrar un nódulo de 4–6 mm (≈ 6–9 píxeles).</li></ul>
+    </div>
+    <div class="col card"><h3>Qué hacen los equipos</h3>
+      <p class="mini">Reconstrucción iterativa y redes de reducción de ruido entrenadas con pares baja/normal dosis.</p>
+      <p class="mini acc">Riesgo: un filtro muy fuerte «pinta» textura falsa o borra lesiones pequeñas. Se valida con radiólogos, no solo con PSNR.</p></div>
+  </div>
+</section>
+
+<!-- 13d Actividad en parejas -->
+<section class="slide">
+  <div class="kicker">Actividad en parejas · 7 min</div>
+  <h2>Elijan filtro y parámetro para cada escenario</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">A</span><p class="mini">Detector de rayos X con píxeles muertos (negros) y calientes (blancos) aislados.</p></div>
+    <div class="col card vio"><span class="tag vio">B</span><p class="mini">TC de baja dosis: ruido granulado en todo el pulmón; hay que conservar bordes de vasos.</p></div>
+    <div class="col card ok"><span class="tag ok">C</span><p class="mini">Paso previo a Sobel para hallar el borde del diafragma en una radiografía de 128 px.</p></div>
+  </div>
+  <p class="mini"><span class="reveal" data-a="A: mediana 3 (valores extremos aislados). B: bilateral con σr del orden del ruido (o medias no locales). C: gauss σ≈1–2: Sobel amplifica el ruido, así que se suaviza antes.">ver propuesta</span></p>
+</section>
+
+<!-- tiempo: 5 min · tu turno -->
+<!-- 14 Tu turno -->
+<section class="slide">
+  <h2>Tu turno <span class="soft" style="font-size:30px">· comprobación rápida</span></h2>
+  <ol style="font-size:32px;line-height:1.9;padding-left:40px">
+    <li>Un kernel cuyos pesos suman 0, ¿qué da en una zona de gris constante? <span class="reveal" data-a="0: solo responde a cambios (bordes)">ver</span></li>
+    <li>Si haces el gauss más ancho en el espacio, ¿su espectro se ensancha o se angosta? <span class="reveal" data-a="Se angosta: corta más frecuencias altas (σu = N/2πσ)">ver</span></li>
+  </ol>
+  <div class="card dep"><p class="mini"><b>En el cuadernillo:</b> problemas 1–7 y 13–14 (convolución, gradiente, ruido), 8–9 y 15 (bilateral y PSNR) y 10–12 y 16 (Fourier).</p></div>
+</section>
+
+<!-- tiempo: 12 min · briefing y quiz de P6 -->
+<!-- 14b Briefing -->
+<section class="slide">
+  <div class="kicker">Briefing del taller · 2 h</div>
+  <h2>En el taller: un torneo de filtros con números</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Bloques 1–2 · 80 min</span>
+      <ul class="mini"><li>Ruido gaussiano σ = 20 y sal y pimienta 5 %</li><li>Caja, gauss, mediana (k = 3, 5) y bilateral</li><li>PSNR, SSIM y bordes conservados</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Tabla, espectros, pipeline · 40 min</span>
+      <ul class="mini"><li>Ganador por tipo de ruido</li><li>$|F|$, $|H|$ y teorema en 2D</li><li><code>suavizar()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Extensión (en casa)</span>
+      <ul class="mini"><li>Bloque 3 con tu imagen</li><li>Mapa mental de Fourier</li><li>Reto y reporte</li></ul></div>
+  </div>
+</section>
+
+<!-- 14c Quiz previo -->
+<section class="slide">
+  <h2>Quiz previo <span class="soft" style="font-size:30px">· 5 % de la práctica</span></h2>
+  <ol style="font-size:26px;line-height:1.55;padding-left:40px">
+    <li>Para sal y pimienta conviene: a) caja · b) mediana · c) Sobel <span class="reveal" data-a="b) mediana">ver</span></li>
+    <li>El PSNR se mide contra: a) la ruidosa · b) la limpia · c) la filtrada <span class="reveal" data-a="b) la imagen limpia (referencia)">ver</span></li>
+    <li><code>cv2.GaussianBlur(img, (4, 4), 0)</code>: a) funciona · b) error: el tamaño debe ser impar <span class="reveal" data-a="b) kernel impar">ver</span></li>
+    <li>En el bilateral, $\sigma_r$ controla: a) el tamaño de la ventana · b) cuánto se toleran diferencias de intensidad <span class="reveal" data-a="b) el parecido en intensidad">ver</span></li>
+    <li>El espectro se muestra con: a) $|F|$ · b) $\log(1+|F|)$ · c) la fase <span class="reveal" data-a="b) log: el centro es miles de veces mayor">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min · cierre -->
+<!-- 15 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Filtro lineal = kernel que se desliza; suma 1 suaviza, suma 0 detecta bordes.</li>
+    <li class="frag">Mediana para sal y pimienta; bilateral para ruido gaussiano sin perder bordes.</li>
+    <li class="frag">Fourier: centro = lento, orilla = bordes y ruido.</li>
+    <li class="frag"><span class="dep">Convolución ↔ producto</span>: todo filtro lineal es un filtro de frecuencias.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P6. <b>Próxima semana:</b> interpolación, wavelets y transformaciones geométricas (afín, homografía).</p></div>
+</section>
+
+<!-- Taller: 2 h -->
+<!-- tiempo: 120 min · práctica P6 -->
+<!-- P6-a -->
+<section class="slide">
+  <div class="kicker">Taller · P6 · 2 h</div>
+  <h2>P6 · Filtros lineales y bilaterales en imágenes digitales</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Aplicar filtros lineales y bilaterales sobre imágenes biomédicas en Python, interpretando su efecto sobre la calidad y el contenido diagnóstico.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Cuaderno <code>P06_filtros_lineales_bilaterales.ipynb</code> · test #3 (128 px) con ruido simulado · tu imagen de US, TC o RM.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>cv2.blur</code>, <code>cv2.GaussianBlur(img, (k, k), 0)</code></li>
+        <li><code>cv2.medianBlur(img, k)</code></li>
+        <li><code>cv2.bilateralFilter(img, d, σcolor, σespacio)</code></li>
+        <li><code>skimage.metrics</code>: PSNR y SSIM</li>
+        <li><code>np.fft.fft2</code>, <code>fftshift</code>, <code>ifft2</code></li></ul></div>
+  </div>
+</section>
+
+<!-- P6-b métricas -->
+<section class="slide">
+  <div class="kicker">Taller · concepto previo · cómo se mide</div>
+  <h2>Ruido simulado: conocemos la imagen limpia y podemos medir</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">PSNR</span><p>$$10\log_{10}\frac{255^2}{\text{MSE}}$$</p><p class="mini">MSE 100 → 28.13 dB; MSE 400 (σ = 20) → 22.11 dB. +3 dB ≈ la mitad del error.</p></div>
+    <div class="col card vio"><span class="tag vio">SSIM</span><p class="mini">Compara media, contraste y estructura en ventanas locales. 1 = idéntica.</p><p class="mini soft">Se parece más a lo que ve un radiólogo.</p></div>
+    <div class="col card ok"><span class="tag ok">Bordes</span><p class="mini">Correlación entre la magnitud de Sobel de la filtrada y la de la limpia.</p><p class="mini soft">1 = mismos bordes. Castiga el «embarrado».</p></div>
+  </div>
+</section>
+
+<!-- P6-c código -->
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>Ruido, ocho filtros y tres métricas</h2>
+<pre class="code">rng = np.random.default_rng(0)
+ruido_g = np.clip(limpia + rng.normal(0, 20, limpia.shape), 0, 255).astype(np.uint8)
+ruido_sp = limpia.copy(); u = rng.random(limpia.shape)
+ruido_sp[u &lt; 0.025] = 0; ruido_sp[u &gt; 0.975] = 255        <span class="cm"># sal y pimienta 5 %</span>
+
+FILTROS = {'caja 3': lambda x: cv2.blur(x, (3, 3)),
+           'gauss 5': lambda x: cv2.GaussianBlur(x, (5, 5), 0),
+           'mediana 3': lambda x: cv2.medianBlur(x, 3),
+           'bilateral 5, 50, 50': lambda x: cv2.bilateralFilter(x, 5, 50, 50)}   <span class="cm"># … 8 en total</span>
+
+def metricas(x):
+    return dict(PSNR=psnr(limpia, x), SSIM=ssim(limpia, x),
+                bordes=np.corrcoef(sobel_mag(x).ravel(), sobel_mag(limpia).ravel())[0, 1])</pre>
+</section>
+
+<!-- P6-d pasos -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento del núcleo (120 min)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Bloque 1: caja, gauss y mediana con k = 3 y 5 sobre los dos ruidos</td><td>45 min</td></tr>
+    <tr><td>2</td><td>Bloque 2: bilateral con 2 configuraciones; figura original / mejor lineal / mejor bilateral</td><td>35 min</td></tr>
+    <tr><td>3</td><td>Tabla del torneo y elección del ganador por ruido</td><td>10 min</td></tr>
+    <tr><td>4</td><td>Espectros: log |F|, |H| del gauss 5 × 5 y comprobación del teorema</td><td>15 min</td></tr>
+    <tr><td>5</td><td><code>suavizar()</code> en <code>vpc_torax.py</code></td><td>15 min</td></tr>
+  </table>
+  <div class="card dep"><p class="mini"><b>Extensión (trabajo independiente):</b> Bloque 3 con tu imagen real, mapa mental de Fourier, reto, cuestionario (sección 7) y reporte.</p></div>
+</section>
+
+<!-- P6-e resultados -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados</div>
+  <h2>Tabla del torneo (test #3, semilla 0)</h2>
+  <table class="mini">
+    <tr><th>filtro</th><th>PSNR gauss</th><th>SSIM gauss</th><th>bordes gauss</th><th>PSNR s&amp;p</th><th>SSIM s&amp;p</th><th>bordes s&amp;p</th></tr>
+    <tr><td>ruidosa</td><td>22.26</td><td>0.578</td><td>0.687</td><td>18.20</td><td>0.484</td><td>0.437</td></tr>
+    <tr><td>caja 3 / 5</td><td>29.45 / 28.10</td><td>0.860 / 0.845</td><td>0.848 / 0.758</td><td>26.17 / 26.50</td><td>0.769 / 0.794</td><td>0.718 / 0.711</td></tr>
+    <tr><td>gauss 3 / 5</td><td>29.42 / <b class="ok">29.88</b></td><td>0.852 / <b class="ok">0.878</b></td><td>0.842 / 0.854</td><td>25.75 / 26.99</td><td>0.755 / 0.803</td><td>0.672 / 0.751</td></tr>
+    <tr><td>mediana 3 / 5</td><td>28.39 / 28.64</td><td>0.821 / 0.842</td><td>0.810 / 0.796</td><td><b class="ok">35.53</b> / 31.35</td><td><b class="ok">0.973</b> / 0.922</td><td><b class="ok">0.966</b> / 0.906</td></tr>
+    <tr><td>bilateral 5,50,50 / 9,75,75</td><td>29.46 / 27.43</td><td>0.862 / 0.816</td><td><b class="ok">0.863</b> / 0.794</td><td>18.99 / 22.66</td><td>0.525 / 0.632</td><td>0.365 / 0.409</td></tr>
+  </table>
+  <p class="mini">Ganadores: gaussiano → gauss 5 (PSNR) y bilateral 5 (bordes); sal y pimienta → mediana 3 en todo.</p>
+</section>
+
+<!-- P6-f cierre -->
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Kernel par en <code>GaussianBlur</code> o <code>medianBlur</code>: error.</li>
+        <li>Sumar ruido en <code>uint8</code> sin <code>np.clip</code>.</li>
+        <li>Medir PSNR contra la ruidosa y no contra la limpia.</li>
+        <li>Mostrar $|F|$ sin logaritmo: un punto blanco y nada más.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">Encadena mediana 3 y luego bilateral sobre una imagen con <b>ambos</b> ruidos. ¿Supera a cada filtro solo? ¿Importa el orden?</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Tabla del torneo · figura comparativa · espectros · tu imagen justificada · <code>suavizar()</code> · cuestionario.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+// Radiografías PneumoniaMNIST (MedMNIST v2, CC BY 4.0): test #3 normal, #5 neumonía
+const IMG={"N128": "data:image/png;base64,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"};
+function loadGray(src,cb){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,c.width,c.height).data,a=new Float32Array(c.width*c.height);for(let i=0;i<a.length;i++)a[i]=d[4*i];cb(a,c.width);};im.src=src;}
+function show(cv,arr,N,smooth){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const q=Math.max(0,Math.min(255,arr[i]));id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}
+  tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=!!smooth;g.drawImage(t,0,0,cv.width,cv.height);}
+function hist(a){const h=new Array(256).fill(0);for(const v of a)h[Math.max(0,Math.min(255,Math.round(v)))]++;return h;}
+function drawHist(cv,h,col,x0,y0,w,hh,cdf){const g=cv.getContext('2d');const mx=Math.max(...h);g.fillStyle=col;
+  h.forEach((n,k)=>{const b=n/mx*hh;g.fillRect(x0+k*w/256,y0+hh-b,Math.max(1.5,w/256),b);});
+  if(cdf){let s=0,T=h.reduce((a,b)=>a+b,0);g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();h.forEach((n,k)=>{s+=n;const y=y0+hh-s/T*hh;k?g.lineTo(x0+k*w/256,y):g.moveTo(x0,y);});g.stroke();g.lineWidth=1;}}
+function psnr(a,b){let m=0;for(let i=0;i<a.length;i++){const d=Math.max(0,Math.min(255,a[i]))-Math.max(0,Math.min(255,b[i]));m+=d*d;}m/=a.length;return 10*Math.log10(255*255/Math.max(m,1e-9));}
+function fft1(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}}
+  for(let len=2;len<=n;len<<=1){const a=(inv?2:-2)*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const ur=re[i+k],ui=im[i+k],xr=re[i+k+len/2],xi=im[i+k+len/2],vr=xr*cr-xi*ci,vi=xr*ci+xi*cr;
+    re[i+k]=ur+vr;im[i+k]=ui+vi;re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t;}}}
+  if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n;}}
+function fft2(re,im,N,inv){const r=new Float64Array(N),i2=new Float64Array(N);
+  for(let y=0;y<N;y++){for(let x=0;x<N;x++){r[x]=re[y*N+x];i2[x]=im[y*N+x];}fft1(r,i2,inv);for(let x=0;x<N;x++){re[y*N+x]=r[x];im[y*N+x]=i2[x];}}
+  for(let x=0;x<N;x++){for(let y=0;y<N;y++){r[y]=re[y*N+x];i2[y]=im[y*N+x];}fft1(r,i2,inv);for(let y=0;y<N;y++){re[y*N+x]=r[y];im[y*N+x]=i2[y];}}}
+function filt(a,N,K,k){const h=k>>1,o=new Float32Array(N*N);for(let r=0;r<N;r++)for(let c=0;c<N;c++){let s=0;for(let i=-h;i<=h;i++)for(let j=-h;j<=h;j++){const rr=Math.min(N-1,Math.max(0,r+i)),cc=Math.min(N-1,Math.max(0,c+j));s+=K[(i+h)*k+j+h]*a[rr*N+cc];}o[r*N+c]=s;}return o;}
+function gk(k){const s=0.3*((k-1)*0.5-1)+0.8,g=[];let t=0;for(let i=0;i<k;i++){const v=Math.exp(-((i-(k-1)/2)**2)/(2*s*s));g.push(v);t+=v;}const K=[];for(let i=0;i<k;i++)for(let j=0;j<k;j++)K.push(g[i]*g[j]/t/t);return K;}
+
+loadGray(IMG.N128,(A)=>{const N=128;
+  // Gancho
+  seed=7;const NZ=A.map(v=>Math.max(0,Math.min(255,v+20*gauss())));show($('hk-a'),A,N,true);show($('hk-b'),NZ,N,true);
+
+  // Demo convolución en 8×8
+  (function(){const G=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)G.push(Math.round(A[(40+r*4)*N+20+c*4]));G[3*8+3]=250;
+    const KS={box:[[1,1,1,1,1,1,1,1,1],9,'caja /9'],gau:[[1,2,1,2,4,2,1,2,1],16,'gauss /16'],sx:[[-1,0,1,-2,0,2,-1,0,1],1,'Sobel x'],sy:[[-1,-2,-1,0,0,0,1,2,1],1,'Sobel y'],sh:[[0,-1,0,-1,5,-1,0,-1,0],1,'nitidez']};
+    let K='box';const cv=$('cv-g'),g=cv.getContext('2d'),kc=$('cv-k').getContext('2d');
+    function draw(){const r0=+$('cv-r').value,c0=+$('cv-c').value;$('cv-rv').textContent=r0;$('cv-cv').textContent=c0;const [k,d,nm]=KS[K];
+      g.fillStyle=C.panel;g.fillRect(0,0,520,520);g.font='18px monospace';g.textAlign='center';
+      for(let r=0;r<8;r++)for(let c=0;c<8;c++){const v=G[r*8+c];g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(4+c*64,4+r*64,60,60);g.fillStyle=v>128?'#111':'#eee';g.fillText(v,34+c*64,40+r*64);}
+      g.strokeStyle=C.dep;g.lineWidth=4;g.strokeRect(4+(c0-1)*64,4+(r0-1)*64,190,190);
+      let s=0,terms=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++){const v=G[(r0-1+i)*8+c0-1+j];s+=k[i*3+j]*v;if(k[i*3+j])terms.push((k[i*3+j]===1?'':k[i*3+j]+'·')+v);}
+      kc.fillStyle=C.panel;kc.fillRect(0,0,640,190);kc.font='22px monospace';kc.textAlign='center';
+      for(let i=0;i<3;i++)for(let j=0;j<3;j++){kc.fillStyle=k[i*3+j]>0?C.ind:k[i*3+j]<0?C.acc:C.soft;kc.fillText(k[i*3+j],40+j*60,50+i*55);}
+      kc.fillStyle=C.soft;kc.font='18px Inter,sans-serif';kc.textAlign='left';kc.fillText(nm,200,40);kc.fillStyle=C.dep;kc.font='30px Inter,sans-serif';kc.fillText('salida = '+(s/d).toFixed(1),200,110);
+      $('cv-sum').textContent='('+terms.slice(0,9).join(' + ')+(d>1?') / '+d:')');
+      document.querySelectorAll('#s-cv .btn').forEach(b=>b.classList.toggle('on',b.dataset.k===K));}
+    cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect();$('cv-c').value=Math.max(1,Math.min(6,Math.floor((e.clientX-b.left)/b.width*8)));$('cv-r').value=Math.max(1,Math.min(6,Math.floor((e.clientY-b.top)/b.height*8)));draw();});
+    document.querySelectorAll('#s-cv .btn').forEach(b=>b.onclick=()=>{K=b.dataset.k;draw();});['cv-r','cv-c'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+  // Demo torneo
+  (function(){let nt='g',F='gau',noisy=null;
+    function mknoise(){const s=+$('tn-s').value;seed=3;noisy=nt==='g'?A.map(v=>Math.max(0,Math.min(255,Math.round(v+s*gauss())))):A.map(v=>{const u=rnd();return u<s/200?0:u>1-s/200?255:v;});}
+    function med(a,k){const h=k>>1,o=new Float32Array(N*N),w=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){w.length=0;for(let i=-h;i<=h;i++)for(let j=-h;j<=h;j++)w.push(a[Math.min(N-1,Math.max(0,r+i))*N+Math.min(N-1,Math.max(0,c+j))]);w.sort((x,y)=>x-y);o[r*N+c]=w[w.length>>1];}return o;}
+    function bil(a,k,sr){const h=k>>1,ss=Math.max(1,k/3),o=new Float32Array(N*N);for(let r=0;r<N;r++)for(let c=0;c<N;c++){let s=0,W=0;const v0=a[r*N+c];
+      for(let i=-h;i<=h;i++)for(let j=-h;j<=h;j++){const v=a[Math.min(N-1,Math.max(0,r+i))*N+Math.min(N-1,Math.max(0,c+j))],w=Math.exp(-(i*i+j*j)/(2*ss*ss)-(v-v0)**2/(2*sr*sr));s+=w*v;W+=w;}o[r*N+c]=s/W;}return o;}
+    function draw(){const k=2*+$('tn-k').value+1,sr=+$('tn-r').value,s=+$('tn-s').value;$('tn-kv').textContent=k+' × '+k;$('tn-rv').textContent=sr;$('tn-sv').textContent=nt==='g'?'σ = '+s:(s/1).toFixed(0)+' %';
+      const out=F==='none'?noisy:F==='box'?filt(noisy,N,new Array(k*k).fill(1/(k*k)),k):F==='gau'?filt(noisy,N,gk(k),k):F==='med'?med(noisy,k):bil(noisy,k,sr);
+      show($('tn-img'),out,N,true);$('tn-p0').textContent=psnr(A,noisy).toFixed(2)+' dB';$('tn-p1').textContent=psnr(A,out).toFixed(2)+' dB';
+      document.querySelectorAll('#s-tn [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===F));document.querySelectorAll('#s-tn [data-n]').forEach(b=>b.classList.toggle('on',b.dataset.n===nt));}
+    document.querySelectorAll('#s-tn [data-f]').forEach(b=>b.onclick=()=>{F=b.dataset.f;draw();});
+    document.querySelectorAll('#s-tn [data-n]').forEach(b=>b.onclick=()=>{nt=b.dataset.n;mknoise();draw();});
+    $('tn-s').addEventListener('input',()=>{mknoise();draw();});['tn-k','tn-r'].forEach(i=>$(i).addEventListener('input',draw));mknoise();draw();})();
+
+  // Demo espectro
+  (function(){const re=Float64Array.from(A),im=new Float64Array(N*N);fft2(re,im,N,false);
+    const sh=(a)=>{const o=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)o[((y+N/2)%N)*N+(x+N/2)%N]=a[y*N+x];return o;};
+    const L=new Float32Array(N*N);for(let i=0;i<N*N;i++)L[i]=Math.log(1+Math.hypot(re[i],im[i]));const mx=Math.max(...L);show($('ft-F'),sh(L.map(v=>v/mx*255)),N,false);
+    let H='gau';
+    function draw(){const s=+$('ft-s').value,k=2*s+1;$('ft-sv').textContent=H==='sob'?'3 × 3':k+' × '+k;
+      let K,kk;if(H==='gau'){K=gk(k);kk=k;}else if(H==='box'){K=new Array(k*k).fill(1/(k*k));kk=k;}else{K=[-1,0,1,-2,0,2,-1,0,1];kk=3;}
+      const hr=new Float64Array(N*N),hi=new Float64Array(N*N),h=kk>>1;for(let i=0;i<kk;i++)for(let j=0;j<kk;j++)hr[((i-h+N)%N)*N+(j-h+N)%N]=K[i*kk+j];
+      fft2(hr,hi,N,false);const M=new Float32Array(N*N);let mm=0;for(let i=0;i<N*N;i++){M[i]=Math.hypot(hr[i],hi[i]);mm=Math.max(mm,M[i]);}show($('ft-H'),sh(M.map(v=>v/mm*255)),N,false);
+      const gr=new Float64Array(N*N),gi=new Float64Array(N*N);for(let i=0;i<N*N;i++){gr[i]=re[i]*hr[i]-im[i]*hi[i];gi[i]=re[i]*hi[i]+im[i]*hr[i];}fft2(gr,gi,N,true);
+      show($('ft-G'),H==='sob'?Array.from(gr,v=>128+v/4):gr,N,true);document.querySelectorAll('#s-ft .btn').forEach(b=>b.classList.toggle('on',b.dataset.h===H));}
+    document.querySelectorAll('#s-ft .btn').forEach(b=>b.onclick=()=>{H=b.dataset.h;draw();});$('ft-s').addEventListener('input',draw);draw();})();
+});
+
+// Demo ondas (nueva)
+(function(){const N=64;function draw(){const u=+$('wv-u').value,v=+$('wv-v').value;$('wv-uv').textContent=u;$('wv-vv').textContent=v;
+  const A=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)A[y*N+x]=128+100*Math.cos(2*Math.PI*(u*x+v*y)/N);show($('wv-a'),A,N);
+  const g=$('wv-b').getContext('2d'),s=340/N;g.fillStyle='#000';g.fillRect(0,0,340,340);g.fillStyle='#fff';
+  const dot=(a,b,r)=>{g.beginPath();g.arc((a+N/2+0.5)*s,(b+N/2+0.5)*s,r,0,7);g.fill();};dot(0,0,7);g.fillStyle=C.dep;
+  if(u||v){dot(u,v,6);dot(-u,-v,6);}
+  const f=Math.hypot(u,v);$('wv-t').textContent=f?`${f.toFixed(1)} ciclos por imagen · periodo ${(N/f).toFixed(1)} px · ángulo ${(Math.atan2(v,u)*180/Math.PI).toFixed(0)}°`:'sin onda: solo la media';}
+  ['wv-u','wv-v'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+</script>
+</body>
+</html>

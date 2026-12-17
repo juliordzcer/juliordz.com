@@ -38,9 +38,9 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
-      <ul><li>Convolución con un kernel</li><li>Caja, gaussiano, mediana</li><li>PSNR: cuánto mejoró</li><li>Lógica difusa (10 min)</li><li>Briefing y quiz de P4</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Convolución con un kernel</li><li>Caja, gaussiano, mediana</li><li>Separabilidad, PSNR, bilateral</li><li>Caso: TC de baja dosis · difusa</li><li>Briefing y quiz de P4</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
       <ul><li><b>P4</b> Filtrado espacial y suavización</li><li>Kernel animado</li><li>Filtros con PSNR y SSIM</li><li>Perfil de un vaso de retina</li><li>Pipeline: <code>suavizar()</code></li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>Convolución 3×3 a mano</li><li>Mediana a mano en 5×5</li><li>PSNR a partir del MSE</li><li>Reglas difusas</li></ul></div>
@@ -63,7 +63,7 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
   </div>
 </section>
 
-<!-- tiempo: 16 min -->
+<!-- tiempo: 36 min -->
 <!-- 4 Filtrado espacial -->
 <section class="slide">
   <div class="kicker">2.4 Filtrado espacial</div>
@@ -117,7 +117,61 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
   </div>
 </section>
 
-<!-- tiempo: 17 min -->
+<!-- 6b Separabilidad -->
+<section class="slide">
+  <div class="kicker">2.4 · Derivación</div>
+  <h2>Un kernel separable se aplica en dos pasadas 1D</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:27px;line-height:1.7;padding-left:36px">
+        <li class="frag">Si $w(s,t)=u(s)\,v(t)$, la doble suma se factoriza:</li>
+        <li class="frag" style="list-style:none">$$g=\sum_s u(s)\Big[\sum_t v(t)\,f(x+s,y+t)\Big]$$</li>
+        <li class="frag">Primero filtra filas con $v$, luego columnas con $u$.</li>
+        <li class="frag">$\tfrac1{16}\!\begin{bmatrix}1&2&1\\2&4&2\\1&2&1\end{bmatrix}=\tfrac14\!\begin{bmatrix}1\\2\\1\end{bmatrix}\tfrac14[1\ 2\ 1]$</li></ol>
+    </div>
+    <div class="col card"><h3>Costo por píxel</h3>
+      <p class="mini frag">Kernel $k\times k$: $k^2$ multiplicaciones; separable: $2k$.</p>
+      <p class="mini frag">7×7: 49 contra <span class="dep">14</span> · 31×31: 961 contra <span class="dep">62</span>.</p>
+      <p class="mini frag">Caja y gauss son separables; la mediana <span class="acc">no</span> (ni siquiera es lineal).</p>
+      <p class="mini frag soft">TC 512×512×300 con 31×31: 75 mil millones de operaciones contra 4.9 mil millones.</p></div>
+  </div>
+</section>
+
+<!-- 6c Ejemplo 2 gauss -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2</div>
+  <h2>Construye el kernel gaussiano 3×3 con $\sigma=1$</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Evalúa $e^{-(s^2+t^2)/2}$: centro $e^0=1$; lado $e^{-0.5}=0.607$; esquina $e^{-1}=0.368$.</li>
+        <li class="frag">Suma: $1+4(0.607)+4(0.368)=4.898$.</li>
+        <li class="frag">Normaliza (para que sume 1): centro <span class="dep">0.204</span>, lado <span class="dep">0.124</span>, esquina <span class="dep">0.075</span>.</li>
+        <li class="frag">El clásico $\tfrac1{16}[1\,2\,1]$ da 0.25, 0.125, 0.0625: un gauss con $\sigma\approx0.85$.</li></ul>
+    </div>
+    <div class="col card"><h3>¿Cuánto ruido quita?</h3>
+      <p class="mini frag">Salida = $\sum w_i\eta_i$ ⟹ $\sigma_{sal}=\sigma\sqrt{\sum w_i^2}$.</p>
+      <p class="mini frag">Caja 3×3: $\sqrt{9/81}=0.333$ · gauss $\sigma=1$: <span class="dep">0.354</span> · 1/16: 0.375.</p>
+      <p class="mini frag">La caja reduce más el ruido, pero borra más los bordes.</p></div>
+  </div>
+</section>
+
+<!-- 6d Demo gauss -->
+<section class="slide" id="s-gk">
+  <h2>Muévelo: el kernel gaussiano según $\sigma$</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 520px"><canvas id="cv-gk" width="500" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$\sigma$ <input id="gk-s" type="range" min="4" max="30" value="10"><b id="gk-sv"></b></div>
+      <p class="mini">Tamaño ($\approx6\sigma$, impar): <b id="gk-k" class="ind"></b></p>
+      <p class="mini">Peso del centro: <b id="gk-c" class="dep"></b></p>
+      <p class="mini">Ruido que queda $\sqrt{\sum w^2}$: <b id="gk-r" class="dep"></b></p>
+      <p class="mini">Operaciones por píxel: <b id="gk-o" class="ok"></b></p>
+      <p class="mini soft">Arriba: kernel 2D en mapa de calor · abajo: perfil 1D.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 45 min -->
 <!-- 7 Tipos de suavizado -->
 <section class="slide">
   <div class="kicker">2.5 Filtrado de suavización</div>
@@ -147,7 +201,8 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
       <p class="frag">MSE = 100 → $10\log_{10}(650.25)=$ <span class="dep">28.13 dB</span></p>
       <p class="frag">MSE = 25 → <span class="dep">34.15 dB</span></p>
       <p class="frag">Ruido gaussiano σ = 20 → MSE ≈ 400 → <span class="dep">22.11 dB</span></p>
-      <p class="frag mini">Bajar el MSE a la cuarta parte suma ≈ 6 dB.</p></div>
+      <p class="frag mini">Bajar el MSE a la cuarta parte suma $10\log_{10}4=6.02$ dB.</p>
+      <p class="frag mini soft">Si el ruido es gaussiano, MSE ≈ $\sigma^2$ ⟹ PSNR ≈ $20\log_{10}(255/\sigma)$.</p></div>
   </div>
 </section>
 
@@ -181,7 +236,7 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
     </div>
     <div class="col card"><canvas id="cv-edge" width="560" height="380"></canvas></div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> caja, gauss y mediana 3×3 sobre una matriz 5×5 con ruido impulsivo; PSNR a partir del MSE.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–9 (tamaño de salida, PSNR, caja, gauss, mediana, ganancia).</p></div>
 </section>
 
 <!-- 11 Diseña tu kernel -->
@@ -197,6 +252,75 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
       <p class="mini soft">Ganancia ≠ 1 cambia el brillo. «Nitidez» suma 1 pero resta vecinos: realce, tema de S6.</p>
     </div>
   </div>
+</section>
+
+<!-- 11b Varianza de la caja -->
+<section class="slide">
+  <div class="kicker">2.5 · Derivación</div>
+  <h2>¿Por qué la caja $k\times k$ divide el ruido entre $k$?</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:27px;line-height:1.7;padding-left:36px">
+        <li class="frag">Caja = promedio de $n=k^2$ píxeles vecinos.</li>
+        <li class="frag">Si el ruido es independiente entre píxeles, es el caso de S4: $\sigma/\sqrt n$.</li>
+        <li class="frag">$\sqrt{k^2}=k$ ⟹ $\sigma_{sal}=\sigma/k$.</li>
+        <li class="frag">3×3: σ/3 · 5×5: σ/5 · 7×7: σ/7.</li></ol>
+      <p class="mini frag acc">Supone que la señal es constante en la ventana: en un borde, no lo es.</p>
+    </div>
+    <div class="col card"><h3>Promediar en espacio vs en tiempo</h3>
+      <p class="mini frag">S4: $N$ tomas del mismo píxel → no borra bordes, pero cuesta tiempo.</p>
+      <p class="mini frag">S5: $k^2$ vecinos en una toma → gratis, pero borra detalles de tamaño ≲ $k$.</p></div>
+  </div>
+</section>
+
+<!-- 11c Bilateral -->
+<section class="slide">
+  <div class="kicker">2.5 · Más allá del promedio</div>
+  <h2>Filtro bilateral: promediar solo a los vecinos parecidos</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$w=\underbrace{e^{-\frac{d^2}{2\sigma_s^2}}}_{\text{cerca}}\cdot\underbrace{e^{-\frac{(\Delta I)^2}{2\sigma_r^2}}}_{\text{parecido}}$$</p>
+      <ul class="mini"><li class="frag">El peso depende de la distancia <b>y</b> de la diferencia de gris.</li>
+        <li class="frag">No es lineal: el kernel cambia en cada píxel.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo, $\sigma_r=30$</h3>
+      <p class="mini frag">Vecino del mismo lado, $\Delta I=5$: $e^{-25/1800}=$ <span class="ok">0.986</span></p>
+      <p class="mini frag">Vecino al otro lado del borde, $\Delta I=150$: $e^{-12.5}\approx$ <span class="acc">0.000004</span></p>
+      <p class="mini frag">El borde no se promedia: <b>suaviza sin ensanchar bordes</b>.</p>
+      <p class="mini frag soft">En skimage: <code>restoration.denoise_bilateral</code>.</p></div>
+  </div>
+</section>
+
+<!-- 11d Caso TC baja dosis -->
+<section class="slide">
+  <div class="kicker">Caso clínico</div>
+  <h2>TC de baja dosis: menos radiación, más ruido, ¿y el filtro?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Cuenta de fotones ∝ dosis; ruido de Poisson ⟹ $\sigma\propto1/\sqrt{\text{dosis}}$.</li>
+        <li class="frag">25 % de dosis ⟹ $\sigma\times2$: de 10 a <span class="acc">20 HU</span>.</li>
+        <li class="frag">Caja 3×3: $20/3=$ <span class="dep">6.7 HU</span>, mejor que la dosis completa.</li>
+        <li class="frag acc">Pero un nódulo de 3 mm con píxel de 0.7 mm mide ~4 px: el filtro lo aplana.</li></ul>
+    </div>
+    <div class="col card"><h3>Lo que hacen los equipos</h3>
+      <p class="mini frag">Reconstrucción iterativa y redes que filtran respetando bordes.</p>
+      <p class="mini frag">Tamizaje de cáncer pulmonar: TC de baja dosis ≈ 1.5 mSv.</p>
+      <p class="mini frag soft">PSNR: σ = 20 → 22.1 dB; σ = 6.7 → 31.7 dB (sin contar el desenfoque).</p></div>
+  </div>
+</section>
+
+<!-- 11e Parejas -->
+<section class="slide">
+  <div class="kicker">En parejas · 6 min</div>
+  <h2>Diseña el protocolo: dosis contra filtro</h2>
+  <table class="mini">
+    <tr><th>Pregunta</th><th>Respuesta</th></tr>
+    <tr><td>Dosis completa: σ = 12 HU. ¿σ con 50 % de dosis?</td><td><span class="reveal" data-a="12·√2 ≈ 17 HU">ver</span></td></tr>
+    <tr><td>¿Qué caja lleva ese ruido a ≤ 6 HU?</td><td><span class="reveal" data-a="3×3: 17/3 ≈ 5.7 HU">ver</span></td></tr>
+    <tr><td>Nódulo de 4 mm, píxel 0.8 mm: ¿cuántos píxeles mide?</td><td><span class="reveal" data-a="5 px: un 5×5 ya lo borraría">ver</span></td></tr>
+    <tr><td>¿Gauss, caja, mediana o bilateral? Justifica.</td><td><span class="reveal" data-a="Bilateral o gauss pequeño: baja ruido y respeta el borde del nódulo">ver</span></td></tr>
+  </table>
+  <div class="card dep"><p class="mini"><b>En el cuadernillo:</b> problemas 10–15 (separabilidad, kernel gaussiano, ruido tras filtrar, bilateral, dosis).</p></div>
 </section>
 
 <!-- tiempo: 10 min -->
@@ -231,19 +355,56 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
       <p class="mini soft">La curva amarilla abajo es $s(r)$: una curva en S, como un estiramiento suave.</p>
     </div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> calcula pertenencias y salida difusa para 3 valores de gris.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problema 16 (salida difusa).</p></div>
 </section>
 
 <!-- tiempo: 7 min -->
+<!-- 14a Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza · Gonzalez y Woods, 4a ed.</div>
+  <h2>Cap. 3: fundamentos del filtrado espacial y suavizado</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">§3.4 · pp. 153–163</span>
+      <p class="mini"><b>Fundamentals of spatial filtering</b>: correlación contra convolución con un impulso, kernels separables (rango 1 de la matriz) y su costo.</p>
+      <p class="mini dep frag">¿Cómo sabes si un kernel 3×3 es separable mirando su matriz? Pruébalo con Sobel.</p></div>
+    <div class="col card vio"><span class="tag vio">§3.5 · pp. 164–173</span>
+      <p class="mini"><b>Smoothing (lowpass) spatial filters</b>: caja, gaussiano (por qué $6\sigma$), filtros de orden (mediana) y su uso para «borrar» objetos pequeños.</p>
+      <p class="mini dep frag">¿Por qué el libro usa un kernel de $6\sigma$ y no de $2\sigma$? ¿Qué se pierde si es más chico?</p></div>
+  </div>
+</section>
+
 <!-- 14 Tu turno -->
 <section class="slide">
-  <h2>Tu turno</h2>
-  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
-    <li>Caja 3×3 de $\begin{bmatrix}10&20&30\\40&50&60\\70&80&90\end{bmatrix}$ en el centro. <span class="reveal" data-a="50">ver</span></li>
-    <li>Mediana de la misma vecindad si el 50 fuera 255. <span class="reveal" data-a="60">ver</span></li>
+  <h2>Comprueba en 2 minutos</h2>
+  <ol style="font-size:32px;line-height:1.9;padding-left:40px">
     <li>Imagen 256×256, kernel 5×5 sin relleno. ¿Tamaño de salida? <span class="reveal" data-a="252 × 252">ver</span></li>
-    <li>MSE = 400. ¿PSNR? <span class="reveal" data-a="22.11 dB">ver</span></li>
     <li>Kernel con pesos que suman 2. ¿Qué le pasa a la imagen? <span class="reveal" data-a="Duplica el brillo (y satura en 255)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 12 min -->
+<!-- 14b Briefing P4 -->
+<section class="slide">
+  <div class="kicker">Briefing · P4 en el taller</div>
+  <h2>Hoy en el taller: torneo de filtros</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Núcleo · 2 h</span>
+      <ul class="mini" style="gap:8px"><li>Convolución a mano vs <code>ndi.correlate</code></li><li>Torneo con <code>camera()</code>: 2 ruidos, 6 filtros, PSNR y SSIM</li><li>Perfil de un vaso de retina</li><li><code>suavizar(img, filtro, tam)</code> en el Drive</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Extensión · independiente</span>
+      <ul class="mini" style="gap:8px"><li>Ecografía BUSI: speckle</li><li>Diseña tu kernel; regla difusa (opcional)</li><li>Reto y reporte</li></ul></div>
+  </div>
+</section>
+
+<!-- 14c Quiz P4 -->
+<section class="slide">
+  <div class="kicker">Quiz previo · P4</div>
+  <h2>Cinco preguntas antes del taller</h2>
+  <ol style="font-size:26px;line-height:1.6;padding-left:36px">
+    <li>Para ruido sal y pimienta conviene: (a) caja (b) gauss (c) mediana <span class="reveal" data-a="(c) mediana">ver</span></li>
+    <li>σ = 20 en 8 bits equivale en float 0–1 a <code>var=</code>: (a) 0.078 (b) 0.0062 (c) 400 <span class="reveal" data-a="(b) (20/255)² ≈ 0.0062">ver</span></li>
+    <li>El PSNR de la filtrada se calcula contra: (a) la ruidosa (b) la limpia (c) la filtrada <span class="reveal" data-a="(b) la limpia">ver</span></li>
+    <li><code>ndi.uniform_filter(img, 5)</code> es: (a) mediana 5×5 (b) caja 5×5 (c) gauss σ = 5 <span class="reveal" data-a="(b) caja 5×5">ver</span></li>
+    <li>MSE = 100 (8 bits). PSNR: (a) 20 dB (b) 28.1 dB (c) 40 dB <span class="reveal" data-a="(b) 28.13 dB">ver</span></li>
   </ol>
 </section>
 
@@ -256,14 +417,15 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
     <li class="frag">Caja y gauss: ruido gaussiano. Mediana: sal y pimienta.</li>
     <li class="frag">Todo suavizado ensancha los bordes; la mediana los respeta más.</li>
     <li class="frag">PSNR = $10\log_{10}(255^2/\text{MSE})$; más dB, mejor.</li>
+    <li class="frag">Caja $k\times k$: σ/k; separable → $2k$ operaciones; bilateral respeta bordes.</li>
   </ul>
   <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P4. <b>Próxima semana:</b> ¿por qué el promedio borra bordes? Fourier responde.</p></div>
 </section>
 
-<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- tiempo: 120 min (práctica) -->
 <!-- P4-a Objetivo -->
 <section class="slide">
-  <div class="kicker">Laboratorio · P4 · 3 h</div>
+  <div class="kicker">Laboratorio · P4 · 2 h</div>
   <h2>P4 · Filtrado espacial y suavización</h2>
   <div class="row">
     <div class="col card ind"><h3>Objetivo</h3>
@@ -321,15 +483,14 @@ for k, f in filtros.items():
 <!-- P4-d Pasos -->
 <section class="slide">
   <div class="kicker">Laboratorio · pasos</div>
-  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <h2>Procedimiento: núcleo de 120 min en el taller</h2>
   <table class="mini">
     <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
     <tr><td>1</td><td>Convolución a mano en NumPy (dos <code>for</code>) y compárala con <code>ndi.correlate</code></td><td>25 min</td></tr>
     <tr><td>2</td><td>Torneo con <code>camera()</code>: ruido gaussiano y sal y pimienta, 6 filtros, PSNR y SSIM</td><td>35 min</td></tr>
     <tr><td>3</td><td>Retina: perfil que cruza un vaso con cada filtro (cuánto se ensancha)</td><td>30 min</td></tr>
-    <tr><td>4</td><td>Ecografía BUSI: el speckle; elige filtro y tamaño y justifícalo</td><td>25 min</td></tr>
-    <tr><td>5</td><td>Diseña tu kernel 3×3; opcional: regla difusa de contraste</td><td>25 min</td></tr>
-    <tr><td>6</td><td>Tabla filtro–PSNR–SSIM, conclusiones y <code>suavizar(img, filtro, tam)</code></td><td>40 min</td></tr>
+    <tr><td>4</td><td>Tabla filtro–PSNR–SSIM y <code>suavizar(img, filtro, tam)</code> en el Drive</td><td>30 min</td></tr>
+    <tr><td colspan="2" class="dep"><b>Extensión (trabajo independiente):</b> speckle en BUSI, diseña tu kernel y regla difusa, reto y reporte</td><td>—</td></tr>
   </table>
 </section>
 
@@ -357,7 +518,7 @@ for k, f in filtros.items():
         <li>Filtrar <code>uint8</code> y perder decimales en cada paso.</li>
         <li>Confundir <code>sigma</code> (gauss) con tamaño de kernel.</li>
         <li>Juzgar solo «a ojo» sin perfil ni métrica.</li></ul></div>
-    <div class="col card dep"><span class="tag dep">Reto</span>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
       <p class="mini">Encuentra el filtro y tamaño que maximizan el PSNR para cada ruido y muestra con el perfil del vaso cuánto ancho se pierde.</p>
       <span class="tag ok" style="margin-top:14px">Entregable</span>
       <p class="mini">Tabla filtro–parámetro–PSNR–SSIM · figura de perfiles · elección justificada para BUSI · <code>suavizar()</code>.</p></div>
@@ -462,6 +623,20 @@ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=(c+.5)/N*2-1,y=1-(r+.5)/N*2;let
 const RES={g:[['ruidosa','22.40','0.367'],['caja 3','27.41','0.642'],['caja 7','24.87','0.676'],['gauss σ=1','27.96','0.700'],['mediana 3','26.96','0.574']],
            s:[['ruidosa','17.87','0.365'],['caja 3','24.96','0.513'],['caja 7','24.31','0.619'],['gauss σ=1','25.73','0.576'],['mediana 3','30.08','0.864']]};
 ['g','s'].forEach(k=>{document.getElementById('res-'+k).innerHTML='<tr><th>filtro</th><th>PSNR dB</th><th>SSIM</th></tr>'+RES[k].map(r=>`<tr><td>${r[0]}</td><td class="dep">${r[1]}</td><td>${r[2]}</td></tr>`).join('');});
+// Kernel gaussiano según sigma
+(function(){
+  const cv=$('cv-gk'),g=cv.getContext('2d');
+  function draw(){const sg=$('gk-s').value/10;let k=Math.ceil(6*sg);if(k%2===0)k++;const h=(k-1)/2;$('gk-sv').textContent=sg.toFixed(1);
+    const W=[];let S=0;for(let i=-h;i<=h;i++){W.push([]);for(let j=-h;j<=h;j++){const v=Math.exp(-(i*i+j*j)/(2*sg*sg));W[i+h].push(v);S+=v;}}
+    let mx=0,q=0;W.forEach(r=>r.forEach((v,j,a)=>{a[j]=v/S;mx=Math.max(mx,a[j]);q+=a[j]*a[j];}));
+    g.fillStyle=C.bg;g.fillRect(0,0,500,500);const cs=Math.min(300/k,40),x0=250-cs*k/2;
+    for(let i=0;i<k;i++)for(let j=0;j<k;j++){const t=W[i][j]/mx;g.fillStyle=`rgba(255,209,102,${t.toFixed(3)})`;g.fillRect(x0+j*cs,10+i*cs,cs-1,cs-1);}
+    if(cs>=34){g.fillStyle=C.txt;g.font='12px Inter,sans-serif';g.textAlign='center';for(let i=0;i<k;i++)for(let j=0;j<k;j++)g.fillText(W[i][j].toFixed(3),x0+j*cs+cs/2,14+i*cs+cs/2);}
+    g.strokeStyle=C.ind;g.lineWidth=3;g.beginPath();for(let x=0;x<=460;x++){const u=(x-230)/230*h*1.4,v=Math.exp(-u*u/(2*sg*sg));const y=490-v*150;x?g.lineTo(20+x,y):g.moveTo(20+x,y);}g.stroke();
+    g.strokeStyle=C.soft;g.lineWidth=1;g.beginPath();g.moveTo(20,490);g.lineTo(480,490);g.stroke();
+    $('gk-k').textContent=k+' × '+k;$('gk-c').textContent=W[h][h].toFixed(3);$('gk-r').textContent=Math.sqrt(q).toFixed(3)+' σ';$('gk-o').textContent=k*k+' (2D) vs '+2*k+' (separable)';}
+  $('gk-s').addEventListener('input',draw);draw();
+})();
 </script>
 </body>
 </html>

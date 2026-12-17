@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 5 · Interpolación, wavelets y geometría</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:22px;line-height:1.45;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.eq td,.eq th{text-align:center;padding:8px 10px}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 5">
+<div id="stage">
+
+<!-- tiempo: 6 min · apertura y gancho -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 5 · Unidad 2</div>
+  <h1>Cambiar <span class="dep">tamaño</span> y forma<br>sin inventar lo que no está</h1>
+  <div class="line"></div>
+  <h3>2.6 Interpolación · 2.7 Transformada Wavelet · 2.8 Transformaciones paramétricas</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Vecino, bilineal, bicúbica</li><li>Haar, multirresolución y umbral suave</li><li>Homogéneas, afín y homografía</li><li>Caso: patología digital</li><li>Briefing y quiz de P7</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P7</b> Fourier 2D, Wavelet e interpolación</li><li>Pasa-bajas en frecuencia</li><li>Haar: 4 subbandas y limpieza</li><li>Pipeline: <code>redimensionar()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Bilineal de un punto</li><li>Un nivel de Haar de 4 × 4</li><li>Matriz de rotación + escala</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>La radiografía mide 3000 px; la red de la S12 recibe 64. ¿Qué se pierde?</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center"><canvas id="hk-a" width="340" height="340"></canvas><p class="mini">28 px ampliada con vecino</p></div>
+    <div class="col card" style="align-items:center"><canvas id="hk-b" width="340" height="340"></canvas><p class="mini ok">128 px real (misma radiografía)</p></div>
+    <div class="col"><p class="frag">Al cambiar de tamaño hay que <b>calcular</b> píxeles que no existían.</p><p class="frag">Al girar o alinear, cada píxel cae <b>entre</b> píxeles: otra vez interpolar.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min · 2.6 -->
+<!-- 4 Interpolación -->
+<section class="slide">
+  <div class="kicker">2.6 Interpolación</div>
+  <h2>Cada píxel nuevo se calcula con sus vecinos de la original</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Mapeo inverso: para cada píxel de salida, ¿de dónde viene? $x_s=(x_d+0.5)\frac{W_s}{W_d}-0.5$</li>
+        <li class="frag"><b class="ind">Vecino</b>: copia el más cercano (1 píxel). Bloques.</li>
+        <li class="frag"><b class="dep">Bilineal</b>: promedio ponderado de 4. Suave, algo borroso.</li>
+        <li class="frag"><b class="ok">Bicúbica</b>: polinomio cúbico con 16. Más nítida, puede «rebotar».</li></ul>
+    </div>
+    <div class="col card"><h3>Szeliski §3.5.1</h3>
+      <p class="mini">Interpolar = convolucionar las muestras con un kernel $h$: caja (vecino), triángulo (bilineal), cúbico.</p>
+      <p class="mini frag dep">Vecino no inventa valores (útil para máscaras y etiquetas); bilineal y bicúbica sí.</p></div>
+  </div>
+</section>
+
+<!-- 5 Ejemplo bilineal -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · bilineal</div>
+  <h2>Valor en (0.3, 0.6) entre cuatro píxeles</h2>
+  <div class="row">
+    <div class="col card"><svg viewBox="0 0 520 400" width="520" height="400"><g font-size="26" fill="#e9ebf2" text-anchor="middle">
+      <rect x="80" y="60" width="360" height="280" fill="none" stroke="#2a2e3d" stroke-width="3"/>
+      <circle cx="80" cy="60" r="10" fill="#4CC9F0"/><text x="80" y="40">f(0,0) = 100</text>
+      <circle cx="440" cy="60" r="10" fill="#4CC9F0"/><text x="440" y="40">f(1,0) = 150</text>
+      <circle cx="80" cy="340" r="10" fill="#4CC9F0"/><text x="80" y="380">f(0,1) = 120</text>
+      <circle cx="440" cy="340" r="10" fill="#4CC9F0"/><text x="440" y="380">f(1,1) = 200</text>
+      <circle cx="188" cy="228" r="12" fill="#FFD166"/><text x="260" y="220" fill="#FFD166">(0.3, 0.6)</text></g></svg></div>
+    <div class="col">
+      <p class="mini">$f=(1-x)(1-y)f_{00}+x(1-y)f_{10}+(1-x)y\,f_{01}+xy\,f_{11}$</p>
+      <ul><li class="frag">$0.7\cdot0.4\cdot100=28$ · $0.3\cdot0.4\cdot150=18$</li>
+        <li class="frag">$0.7\cdot0.6\cdot120=50.4$ · $0.3\cdot0.6\cdot200=36$</li>
+        <li class="frag">Bilineal: <span class="dep">132.4</span></li>
+        <li class="frag">Vecino: $(0,1)$ → <span class="dep">120</span></li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5b Bilineal = dos lineales -->
+<section class="slide">
+  <div class="kicker">2.6 De dónde sale la fórmula bilineal</div>
+  <h2>Bilineal = interpolar en $x$ dos veces y luego en $y$</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Lineal 1D: $f(x)=(1-x)\,f_0+x\,f_1$ (pesos = distancia al <b>otro</b> punto).</li>
+        <li class="frag">Fila de arriba en $x=0.3$: $0.7\cdot100+0.3\cdot150=115$</li>
+        <li class="frag">Fila de abajo: $0.7\cdot120+0.3\cdot200=144$</li>
+        <li class="frag">Entre filas en $y=0.6$: $0.4\cdot115+0.6\cdot144=$ <span class="dep">132.4</span> ✓</li>
+        <li class="frag">Al desarrollar salen los 4 productos de pesos: $(1-x)(1-y)$, $x(1-y)$, $(1-x)y$, $xy$.</li></ul>
+    </div>
+    <div class="col card"><h3>Como kernel</h3>
+      <p class="mini">Vecino = caja de ancho 1. Bilineal = <b>triángulo</b> $h(t)=1-|t|$ para $|t|&lt;1$.</p>
+      <p class="mini">Bicúbica = kernel cúbico de Keys, ancho 4, con lóbulos negativos.</p>
+      <p class="mini soft frag">Los pesos siempre suman 1: una zona plana sigue plana.</p></div>
+  </div>
+</section>
+
+<!-- 5c Ejemplo bicúbica (nuevo) -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · bicúbica 1D y su «rebote»</div>
+  <h2>Cuatro pesos, uno negativo en cada orilla</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Kernel de Keys ($a=-0.5$) a mitad de camino ($t=0.5$): pesos $[-0.0625,\;0.5625,\;0.5625,\;-0.0625]$.</li>
+        <li class="frag">Muestras $[100,120,200,210]$: $-6.25+67.5+112.5-13.125=$ <span class="dep">160.6</span> (bilineal: 160).</li>
+        <li class="frag">Muestras $[0,100,100,100]$: $0+56.25+56.25-6.25=$ <span class="acc">106.25</span></li>
+        <li class="frag">¡Sale más de 100! Junto a un escalón la bicúbica <b>rebota</b> (halo).</li>
+        <li class="frag">Por eso se recorta a $[0,255]$ y nunca se usa en máscaras.</li></ul>
+    </div>
+    <div class="col card"><canvas id="bc-c" width="520" height="330"></canvas>
+      <div class="ctrl">parámetro $a$ <input id="bc-a" type="range" min="-100" max="0" value="-50"><b id="bc-av"></b></div>
+      <p class="mini soft">Azul: bilineal · verde: bicúbica sobre [0, 0, 100, 100, 100]. Máximo: <b id="bc-m" class="acc"></b></p></div>
+  </div>
+</section>
+
+<!-- 6 Demo interpolación -->
+<section class="slide" id="s-in">
+  <h2>Compáralo: 28 → 128 px contra la radiografía real</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 460px;gap:10px"><canvas id="in-img" width="440" height="440"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-m="nn">vecino</button><button class="btn" data-m="bl">bilineal</button><button class="btn on" data-m="bc">bicúbica</button><button class="btn" data-m="re">real 128</button></div>
+      <div class="ctrl">origen <input id="in-s" type="range" min="0" max="1" value="0"><b id="in-sv"></b></div>
+      <div class="ctrl">zoom <input id="in-z" type="range" min="1" max="4" value="1"><b id="in-zv"></b></div>
+      <p>PSNR contra la real: <b id="in-p" class="dep"></b></p>
+      <p class="mini soft">En la P7 (OpenCV): 28 → 128 vecino 22.72, bilineal 24.02, bicúbica 24.78 dB; 64 → 128: 30.07, 31.90, 34.19 dB.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Reducir -->
+<section class="slide">
+  <div class="kicker">2.6 Interpolación · reducir</div>
+  <h2>Reducir sin promediar crea patrones falsos (aliasing)</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Tomar 1 de cada $k$ píxeles salta detalles finos.</li>
+        <li class="frag">Las costillas (rayas) pueden volverse un patrón ondulado que no existe.</li>
+        <li class="frag">Solución: <b>suavizar antes</b> (pasa-bajas) o promediar áreas: <code>cv2.INTER_AREA</code>.</li>
+        <li class="frag">Regla: para reducir, área; para ampliar, bicúbica o bilineal.</li></ul>
+    </div>
+    <div class="col card dep"><h3>Tu función de la semana</h3>
+<pre class="code" style="font-size:19px">def redimensionar(img, tamano=64, metodo=None):
+    if metodo is None:
+        metodo = 'area' if tamano &lt; img.shape[0] \
+                 else 'bicubica'
+    ...
+    return cv2.resize(img, (tamano, tamano),
+                      interpolation=m)</pre></div>
+  </div>
+</section>
+
+<!-- 7b Profundiza 1 -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §3.5.1–3.5.2 Interpolación y decimación</div>
+  <h2>Ampliar y reducir son dos filtros distintos</h2>
+  <div class="row">
+    <div class="col card ind">
+      <p class="mini">Szeliski: ampliar = convolucionar las muestras con un kernel de interpolación (bilineal, bicúbico, windowed sinc); reducir = primero un pasa-bajas para evitar aliasing y luego muestrear. Compara la calidad de cada kernel en frecuencia.</p>
+      <p class="mini soft">Lee §3.5.1 y §3.5.2.</p></div>
+    <div class="col card dep"><span class="tag dep">Reflexión</span>
+      <p class="mini">Un modelo se entrenó con radiografías reducidas con <code>INTER_AREA</code> y en producción llegan reducidas con vecino. ¿Qué podría pasar?</p>
+      <p class="mini frag soft">Pista: cambia la textura fina (aliasing); es un cambio de distribución que el modelo no vio.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 27 min · 2.7 -->
+<!-- 8 Haar -->
+<section class="slide">
+  <div class="kicker">2.7 Transformada Wavelet</div>
+  <h2>Haar separa cada bloque 2 × 2 en promedio y tres diferencias</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Bloque $\begin{bmatrix}a&b\\c&d\end{bmatrix}$ (convención de <code>pywt</code>):</p>
+      <ul><li>$cA=\frac{a+b+c+d}{2}$ · aproximación (media × 2)</li>
+        <li class="frag">$cH=\frac{a+b-c-d}{2}$ · cambio entre filas (borde horizontal)</li>
+        <li class="frag">$cV=\frac{a-b+c-d}{2}$ · cambio entre columnas (borde vertical)</li>
+        <li class="frag">$cD=\frac{a-b-c+d}{2}$ · diagonal</li></ul>
+    </div>
+    <div class="col card"><h3>Multirresolución · Szeliski §3.5.4</h3>
+      <p class="mini">Se repite sobre $cA$: niveles de 64, 32, 16… píxeles. Cada coeficiente sabe <b>qué frecuencia</b> y <b>dónde</b>.</p>
+      <p class="mini frag dep">Fourier sabe «cuánto», pero no «dónde». Por eso JPEG 2000 y la limpieza de ruido local usan wavelets.</p></div>
+  </div>
+</section>
+
+<!-- 8b Haar 1D -->
+<section class="slide">
+  <div class="kicker">2.7 Haar en 1D: promedio y diferencia</div>
+  <h2>Dos números entran, dos salen, y nada se pierde</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">$c_A=\dfrac{x_0+x_1}{\sqrt2}$ · $c_D=\dfrac{x_0-x_1}{\sqrt2}$ (el $\sqrt2$ conserva la energía).</li>
+        <li class="frag">$[6,2]$ → $c_A=8/\sqrt2=$ <span class="dep">5.657</span>, $c_D=4/\sqrt2=$ <span class="dep">2.828</span></li>
+        <li class="frag">Inversa: $x_0=\dfrac{c_A+c_D}{\sqrt2}=6$, $x_1=\dfrac{c_A-c_D}{\sqrt2}=2$ ✓</li>
+        <li class="frag">Energía: $6^2+2^2=40=5.657^2+2.828^2$ ✓</li>
+        <li class="frag">2D = filas y luego columnas: $\tfrac1{\sqrt2}\cdot\tfrac1{\sqrt2}=\tfrac12$ → las fórmulas con «/2».</li></ul>
+    </div>
+    <div class="col card"><h3>Por qué comprime</h3>
+      <p class="mini">En zonas suaves $x_0\approx x_1$ → $c_D\approx0$. Casi toda la energía queda en pocos $c_A$.</p>
+      <p class="mini dep frag">Guardar solo los coeficientes grandes = compresión (JPEG 2000) y limpieza de ruido.</p></div>
+  </div>
+</section>
+
+<!-- 9 Ejemplo Haar -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · un nivel de Haar</div>
+  <h2>De 4 × 4 a cuatro subbandas de 2 × 2</h2>
+  <div class="row">
+    <div class="col card"><p>$$B=\begin{bmatrix}100&100&50&50\\100&100&50&50\\80&120&60&60\\80&120&60&60\end{bmatrix}$$</p></div>
+    <div class="col">
+      <ul><li class="frag">Bloque sup. izq.: $cA=400/2=$ <span class="dep">200</span>, detalles 0</li>
+        <li class="frag">$cA=$ <span class="dep">[[200, 100], [200, 120]]</span></li>
+        <li class="frag">Bloque inf. izq. $\begin{bmatrix}80&120\\80&120\end{bmatrix}$: $cV=(80-120+80-120)/2=$ <span class="dep">−40</span></li>
+        <li class="frag">$cH$ y $cD$ = 0: no hay cambios entre filas</li>
+        <li class="frag ok">Solo 1 de 12 detalles ≠ 0: se comprime muy bien.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Demo Haar -->
+<section class="slide" id="s-hw">
+  <h2>Muévelo: niveles de Haar y cuántos detalles conservas</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 440px;gap:8px"><canvas id="hw-d" width="420" height="420"></canvas><p class="mini soft">descomposición (detalles en |valor|, realzados)</p></div>
+    <div class="col" style="flex:0 0 440px;gap:8px"><canvas id="hw-r" width="420" height="420"></canvas><p class="mini soft">reconstrucción</p></div>
+    <div class="col card" style="gap:14px;justify-content:center">
+      <div class="ctrl">niveles <input id="hw-n" type="range" min="1" max="4" value="1"><b id="hw-nv"></b></div>
+      <div class="ctrl">umbral <input id="hw-t" type="range" min="0" max="60" value="0"><b id="hw-tv"></b></div>
+      <p class="mini">Detalles conservados: <b id="hw-k" class="dep"></b></p>
+      <p class="mini">PSNR: <b id="hw-p" class="ok"></b></p>
+      <p class="mini soft">En la P7: un nivel, energía de cA 99.73 %.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10b Umbral suave -->
+<section class="slide">
+  <div class="kicker">2.7 Limpiar ruido con wavelets</div>
+  <h2>El ruido vive en los detalles pequeños: encógelos</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Umbral suave: $\hat c=\operatorname{sign}(c)\,\max(|c|-T,\,0)$; $c_A$ no se toca.</li>
+        <li class="frag">Umbral universal (Donoho): $T=\sigma\sqrt{2\ln N}$.</li>
+        <li class="frag">128 × 128: $N=16\,384$ → $\sqrt{2\ln N}=4.41$; con $\sigma=10$: $T=$ <span class="dep">44.1</span></li>
+        <li class="frag">Detalles $[60,-30,45,-80]$ → <span class="dep">$[15.9,\;0,\;0.9,\;-35.9]$</span></li>
+        <li class="frag">Bordes fuertes sobreviven (reducidos); el ruido chico se vuelve 0.</li></ul>
+    </div>
+    <div class="col card vio"><h3>Fourier contra wavelet</h3>
+      <table class="mini"><tr><th></th><th>Fourier</th><th>Wavelet</th></tr><tr><td>Sabe qué frecuencia</td><td class="ok">sí</td><td class="ok">aprox.</td></tr>
+        <tr><td>Sabe dónde</td><td class="acc">no</td><td class="ok">sí</td></tr><tr><td>Bordes</td><td>anillos al cortar</td><td>se conservan</td></tr></table></div>
+  </div>
+</section>
+
+<!-- 10c Profundiza 2 -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §3.5.4 Wavelets</div>
+  <h2>Pirámides y wavelets: la imagen a varias escalas</h2>
+  <div class="row">
+    <div class="col card ind">
+      <p class="mini">Szeliski: las wavelets son filtros que localizan la señal en espacio y en frecuencia a la vez; la pirámide de wavelets es <b>no redundante</b> (mismo número de coeficientes que píxeles), a diferencia de la pirámide laplaciana. Muestra su uso en compresión y limpieza.</p>
+      <p class="mini soft">Lee §3.5.3 (pirámides) y §3.5.4.</p></div>
+    <div class="col card dep"><span class="tag dep">Reflexión</span>
+      <p class="mini">Una CNN también reduce la imagen por niveles (pooling) y aprende filtros en cada nivel. ¿En qué se parece a una pirámide de wavelets y en qué no?</p>
+      <p class="mini frag soft">Pista: varias escalas sí; pero sus filtros se aprenden y no son invertibles.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 28 min · 2.8 -->
+<!-- 11 Jerarquía -->
+<section class="slide">
+  <div class="kicker">2.8 Transformaciones paramétricas</div>
+  <h2>Pocos números mueven toda la imagen</h2>
+  <table class="mini">
+    <tr><th>Transformación</th><th>Matriz (coordenadas homogéneas)</th><th>Grados de libertad</th><th>Conserva</th></tr>
+    <tr><td>Traslación</td><td>$[I\ |\ t]$</td><td>2</td><td>todo</td></tr>
+    <tr class="frag"><td>Euclidiana (rígida)</td><td>$[R\ |\ t]$</td><td>3</td><td>distancias</td></tr>
+    <tr class="frag"><td>Similitud</td><td>$[sR\ |\ t]$</td><td>4</td><td>ángulos</td></tr>
+    <tr class="frag"><td>Afín</td><td>$\begin{bmatrix}a_{00}&a_{01}&t_x\\a_{10}&a_{11}&t_y\end{bmatrix}$</td><td>6</td><td>paralelas</td></tr>
+    <tr class="frag"><td>Proyectiva (homografía)</td><td>$\tilde H$ de 3 × 3, escala libre</td><td>8</td><td>rectas</td></tr>
+  </table>
+  <p class="frag mini soft">Szeliski §2.1.1 y §3.6.1. Afín: 3 correspondencias de puntos; homografía: 4. En la S6 registrarás dos radiografías con afín.</p>
+</section>
+
+<!-- 12 Ejemplo afín -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · rotación + escala</div>
+  <h2>Girar 30° y ampliar ×2 el punto (10, 0)</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$sR=2\begin{bmatrix}\cos30°&-\sin30°\\ \sin30°&\cos30°\end{bmatrix}=\begin{bmatrix}1.732&-1\\1&1.732\end{bmatrix}$$</p>
+      <ul><li class="frag">$(10,0)\to(17.32,\ 10)$</li>
+        <li class="frag">Con traslación $t=(5,-3)$: <span class="dep">(22.32, 7)</span></li>
+        <li class="frag">$(0,10)\to(-10,\ 17.32)$: el ángulo de 90° se conserva</li></ul>
+    </div>
+    <div class="col card acc"><h3>Ojo con OpenCV</h3>
+      <p class="mini">El eje $y$ de la imagen apunta hacia abajo. <code>cv2.getRotationMatrix2D(c, 30, 2)</code> gira 30° antihorario <i>en pantalla</i>:</p>
+      <p class="mini">$\begin{bmatrix}1.732&1&\cdot\\-1&1.732&\cdot\end{bmatrix}$ (signos del seno invertidos).</p></div>
+  </div>
+</section>
+
+<!-- 12b Homogéneas y composición -->
+<section class="slide">
+  <div class="kicker">2.8 Coordenadas homogéneas</div>
+  <h2>Con un 1 extra, la traslación también es un producto</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">$(x,y)\to(x,y,1)$: $\begin{bmatrix}x'\\y'\\1\end{bmatrix}=\begin{bmatrix}a&b&t_x\\c&d&t_y\\0&0&1\end{bmatrix}\begin{bmatrix}x\\y\\1\end{bmatrix}$</li>
+        <li class="frag">Encadenar = multiplicar matrices: $M=T\,R\,S$ (se aplica de derecha a izquierda).</li>
+        <li class="frag">El orden importa: girar 90° y luego mover 10 en $x$: $(1,0)\to$ <span class="dep">(10, 1)</span></li>
+        <li class="frag">Mover y luego girar: $(1,0)\to$ <span class="dep">(0, 11)</span></li></ul>
+    </div>
+    <div class="col card"><h3>Mapeo inverso al deformar</h3>
+      <p class="mini">Para cada píxel de <b>salida</b> se calcula $M^{-1}(x',y')$ y se <b>interpola</b> ahí la entrada.</p>
+      <p class="mini soft">Así no quedan huecos. Es lo que hace <code>cv2.warpAffine</code>: 2.6 + 2.8 juntas.</p></div>
+  </div>
+</section>
+
+<!-- 12c Estimar afín (derivación) -->
+<section class="slide">
+  <div class="kicker">2.8 Estimar una afín con 3 correspondencias</div>
+  <h2>Seis incógnitas, seis ecuaciones</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Cada par $(x,y)\to(x',y')$ da 2 ecuaciones: $x'=ax+by+t_x$, $y'=cx+dy+t_y$.</li>
+        <li class="frag">$(0,0)\to(5,-3)$: $t_x=5$, $t_y=-3$ directo.</li>
+        <li class="frag">$(10,0)\to(22.32,7)$: $10a+5=22.32$ → $a=1.732$; $10c-3=7$ → $c=1$.</li>
+        <li class="frag">$(0,10)\to(-5,14.32)$: $10b+5=-5$ → $b=-1$; $10d-3=14.32$ → $d=1.732$.</li>
+        <li class="frag">Recuperamos <span class="dep">$sR$ (30°, ×2) y $t=(5,-3)$</span> del ejemplo anterior ✓</li></ul>
+    </div>
+    <div class="col card dep"><h3>Con más puntos</h3>
+      <p class="mini">Con $n&gt;3$ pares (ruidosos) el sistema sobra: se resuelve por <b>mínimos cuadrados</b> $\min\|A\mathbf p-\mathbf b\|^2$.</p>
+      <p class="mini soft">Eso es la S6: ajuste y optimización.</p></div>
+  </div>
+</section>
+
+<!-- 12d Ejemplo homografía (nuevo) -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · homografía</div>
+  <h2>La perspectiva divide entre $w$: lo lejano se encoge</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">$$x'=\frac{h_{00}x+h_{01}y+h_{02}}{h_{20}x+h_{21}y+h_{22}},\quad y'=\frac{h_{10}x+h_{11}y+h_{12}}{h_{20}x+h_{21}y+h_{22}}$$</p>
+      <ul><li class="frag">$H=\begin{bmatrix}1&0&0\\0&1&0\\0.001&0&1\end{bmatrix}$, punto $(100,50)$.</li>
+        <li class="frag">$H\,[100,50,1]^T=[100,\,50,\,1.1]$ → $w=1.1$</li>
+        <li class="frag">$(x',y')=(100/1.1,\;50/1.1)=$ <span class="dep">(90.9, 45.5)</span></li>
+        <li class="frag">En $(0,50)$: $w=1$, no cambia. Más a la derecha, más se encoge.</li></ul>
+    </div>
+    <div class="col card"><h3>¿Dónde aparece?</h3>
+      <p class="mini">Foto de un monitor o de una placa tomada en ángulo; mosaico de campos de microscopio (S17); calibrar la cámara del celular (S18).</p>
+      <p class="mini soft">8 incógnitas → 4 puntos (ningún trío alineado).</p></div>
+  </div>
+</section>
+
+<!-- 13 Demo afín -->
+<section class="slide" id="s-af">
+  <h2>Muévelo: afín y homografía sobre la radiografía</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 460px"><canvas id="af-img" width="440" height="440"></canvas></div>
+    <div class="col card" style="gap:10px">
+      <div class="ctrl">ángulo θ <input id="af-a" type="range" min="-45" max="45" value="0"><b id="af-av"></b></div>
+      <div class="ctrl">escala s <input id="af-s" type="range" min="5" max="15" value="10"><b id="af-sv"></b></div>
+      <div class="ctrl">cizalla <input id="af-h" type="range" min="-5" max="5" value="0"><b id="af-hv"></b></div>
+      <div class="ctrl">t<sub>x</sub> <input id="af-x" type="range" min="-30" max="30" value="0"><b id="af-xv"></b></div>
+      <div class="ctrl">perspectiva <input id="af-p" type="range" min="-8" max="8" value="0"><b id="af-pv"></b></div>
+      <p class="mini" id="af-m" style="font-family:monospace"></p>
+      <button class="btn" id="af-0">reiniciar</button>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · caso clínico y actividad en parejas -->
+<!-- 13b Caso clínico -->
+<section class="slide">
+  <div class="kicker">Caso clínico · patología digital</div>
+  <h2>Una laminilla escaneada pesa 28 GiB: se guarda como pirámide</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Escáner a 40×: ~100 000 × 100 000 píxeles RGB → $10^{10}\cdot3$ B = <span class="dep">27.9 GiB</span> sin comprimir.</li>
+        <li class="frag">Se guarda en <b>niveles</b> (cada uno ½ del anterior) partidos en mosaicos de 256 × 256.</li>
+        <li class="frag">El visor solo carga los mosaicos del nivel y la zona que miras.</li>
+        <li class="frag">Un modelo de IA analiza mosaicos a 20× y resume a nivel laminilla (Paige Prostate).</li></ul>
+    </div>
+    <div class="col card"><h3>Lo que viste hoy, junto</h3>
+      <table class="mini"><tr><td class="ind">2.6</td><td>reducir con área entre niveles</td></tr><tr><td class="vio">2.7</td><td>multirresolución y compresión (JPEG 2000)</td></tr><tr><td class="ok">2.8</td><td>registrar cortes consecutivos con afín</td></tr></table></div>
+  </div>
+</section>
+
+<!-- 13c Actividad en parejas -->
+<section class="slide">
+  <div class="kicker">Actividad en parejas · 7 min</div>
+  <h2>¿Qué interpolación y qué transformación usarían?</h2>
+  <table class="mini">
+    <tr><th>Caso</th><th>Interpolación</th><th>Transformación</th></tr>
+    <tr><td>Máscara de segmentación de pulmón a 64 px</td><td><span class="reveal" data-a="vecino (no inventar etiquetas)">?</span></td><td>escala</td></tr>
+    <tr><td>Radiografía de 2000 px para la red de 64 px</td><td><span class="reveal" data-a="área (evita aliasing)">?</span></td><td>escala</td></tr>
+    <tr><td>Alinear dos radiografías del mismo paciente</td><td><span class="reveal" data-a="bilineal">?</span></td><td><span class="reveal" data-a="afín (o rígida)">?</span></td></tr>
+    <tr><td>Foto de una placa tomada en ángulo con el celular</td><td><span class="reveal" data-a="bilineal o bicúbica">?</span></td><td><span class="reveal" data-a="homografía (4 esquinas)">?</span></td></tr>
+  </table>
+</section>
+
+<!-- tiempo: 5 min · tu turno -->
+<!-- 14 Tu turno -->
+<section class="slide">
+  <h2>Tu turno <span class="soft" style="font-size:30px">· comprobación rápida</span></h2>
+  <ol style="font-size:32px;line-height:1.9;padding-left:40px">
+    <li>¿Qué interpolación nunca produce un valor que no estaba en la imagen original? <span class="reveal" data-a="Vecino más cercano">ver</span></li>
+    <li>Una afín, ¿puede convertir un cuadrado en un trapecio (lados no paralelos)? <span class="reveal" data-a="No: conserva paralelas; eso requiere homografía">ver</span></li>
+  </ol>
+  <div class="card dep"><p class="mini"><b>En el cuadernillo:</b> problemas 1–5 y 13 (interpolación), 6–8 y 14–15 (Haar y umbral) y 9–12 y 16 (afín y homografía).</p></div>
+</section>
+
+<!-- tiempo: 12 min · briefing y quiz de P7 -->
+<!-- 14b Briefing -->
+<section class="slide">
+  <div class="kicker">Briefing del taller · 2 h</div>
+  <h2>En el taller: frecuencia, wavelet y tamaño, medidos con PSNR</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Bloque 1 · 40 min</span>
+      <ul class="mini"><li>Espectro y energía por radio</li><li>Pasa-bajas ideal contra gaussiano</li><li>Anillos (Gibbs) del ideal</li></ul></div>
+    <div class="col card vio"><span class="tag vio">Bloque 2 · 40 min</span>
+      <ul class="mini"><li>Haar de 1 nivel y 4 subbandas</li><li>Limpieza con umbral suave</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Bloque 3 + pipeline · 40 min</span>
+      <ul class="mini"><li>28/64 → 128 con 3 métodos</li><li><code>redimensionar()</code></li></ul></div>
+  </div>
+</section>
+
+<!-- 14c Quiz previo -->
+<section class="slide">
+  <h2>Quiz previo <span class="soft" style="font-size:30px">· 5 % de la práctica</span></h2>
+  <ol style="font-size:26px;line-height:1.55;padding-left:40px">
+    <li>Para reducir una radiografía conviene: a) <code>INTER_NEAREST</code> · b) <code>INTER_AREA</code> · c) <code>INTER_CUBIC</code> <span class="reveal" data-a="b) área">ver</span></li>
+    <li>La bilineal usa: a) 1 vecino · b) 4 vecinos · c) 16 vecinos <span class="reveal" data-a="b) 4">ver</span></li>
+    <li>En Haar, la subbanda $cA$ es: a) el detalle diagonal · b) la aproximación (promedio) <span class="reveal" data-a="b) aproximación">ver</span></li>
+    <li>El pasa-bajas ideal produce: a) anillos · b) nada raro · c) bordes más nítidos <span class="reveal" data-a="a) anillos (efecto de Gibbs)">ver</span></li>
+    <li>Una homografía necesita al menos: a) 2 · b) 3 · c) 4 correspondencias <span class="reveal" data-a="c) 4">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min · cierre -->
+<!-- 15 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Interpolar = estimar entre muestras: vecino (1), bilineal (4), bicúbica (16).</li>
+    <li class="frag">Reducir con <code>INTER_AREA</code>; ampliar no recupera detalle perdido.</li>
+    <li class="frag">Haar: promedio + 3 detalles por bloque; multirresolución y localización.</li>
+    <li class="frag">Traslación 2 · rígida 3 · similitud 4 · <span class="dep">afín 6</span> · homografía 8 parámetros.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P7. <b>Próxima semana:</b> alinear dos radiografías y ajustar modelos: mínimos cuadrados, sobreajuste y desajuste.</p></div>
+</section>
+
+<!-- Taller: 2 h -->
+<!-- tiempo: 120 min · práctica P7 -->
+<!-- P7-a -->
+<section class="slide">
+  <div class="kicker">Taller · P7 · 2 h</div>
+  <h2>P7 · Transformada de Fourier 2D, Wavelet e interpolación</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Aplicar Fourier 2D, Wavelet e interpolación sobre imágenes biomédicas en Python, interpretando resultados en frecuencia, detalle y resolución espacial.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Cuaderno <code>P07_fourier_wavelet_interpolacion.ipynb</code> · test #3 en 28, 64 y 128 px (misma radiografía).</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>np.fft.fft2</code>, <code>fftshift</code>, <code>ifft2</code></li>
+        <li><code>pywt.dwt2(img, 'haar')</code>, <code>idwt2</code>, <code>wavedec2</code>, <code>threshold</code></li>
+        <li><code>cv2.resize(img, (w, h), interpolation=cv2.INTER_*)</code></li>
+        <li><code>peak_signal_noise_ratio</code> (PSNR)</li></ul></div>
+  </div>
+</section>
+
+<!-- P7-b concepto -->
+<section class="slide">
+  <div class="kicker">Taller · concepto previo · pasa-bajas en frecuencia</div>
+  <h2>Un círculo en el espectro: corte ideal (anillos) o gaussiano (suave)</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>$D(u,v)$ = distancia al centro del espectro centrado.</li>
+        <li class="frag">Ideal: $H=1$ si $D\le D_0$. Corte brusco → anillos (efecto Gibbs).</li>
+        <li class="frag">Gaussiano: $H=e^{-D^2/2D_0^2}$. Sin anillos: mejor PSNR.</li>
+        <li class="frag">Altas = original − bajas: ahí viven bordes y costillas.</li></ul>
+    </div>
+    <div class="col card"><h3>Energía de test #3 dentro del radio</h3>
+      <table class="mini"><tr><td>$D_0=5$</td><td class="dep">96.59 %</td></tr><tr><td>10</td><td class="dep">98.57 %</td></tr><tr><td>20</td><td class="dep">99.58 %</td></tr><tr><td>40</td><td class="dep">99.87 %</td></tr></table>
+      <p class="mini soft">El 0.4 % restante es lo que el radiólogo usa para ver bordes.</p></div>
+  </div>
+</section>
+
+<!-- P7-c código -->
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>Los tres bloques en doce líneas</h2>
+<pre class="code">F = np.fft.fftshift(np.fft.fft2(img))
+v, u = np.mgrid[:128, :128] - 64; D = np.hypot(u, v)
+def pasa_bajas(D0, tipo='ideal'):
+    H = (D &lt;= D0).astype(float) if tipo == 'ideal' else np.exp(-D**2 / (2 * D0**2))
+    return np.real(np.fft.ifft2(np.fft.ifftshift(F * H)))
+
+cA, (cH, cV, cD) = pywt.dwt2(img, 'haar')                 <span class="cm"># 4 subbandas de 64×64</span>
+recon = pywt.idwt2((cA, (cH, cV, cD)), 'haar')            <span class="cm"># error ≈ 2e-13</span>
+
+for m in (cv2.INTER_NEAREST, cv2.INTER_LINEAR, cv2.INTER_CUBIC):
+    up = cv2.resize(I[28], (128, 128), interpolation=m)
+    print(psnr(I[128], up))</pre>
+</section>
+
+<!-- P7-d pasos -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento del núcleo (120 min)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Bloque 1: espectro, energía por radio, pasa-bajas ideal y gaussiano (D0 = 10, 20, 40)</td><td>40 min</td></tr>
+    <tr><td>2</td><td>Bloque 2: Haar de un nivel, 4 subbandas, reconstrucción; limpieza con 2 niveles (Haar)</td><td>40 min</td></tr>
+    <tr><td>3</td><td>Bloque 3: 64 → 128 y 28 → 128 con 3 métodos, tabla PSNR/MAE</td><td>30 min</td></tr>
+    <tr><td>4</td><td><code>redimensionar()</code> en <code>vpc_torax.py</code></td><td>10 min</td></tr>
+  </table>
+  <div class="card dep"><p class="mini"><b>Extensión (trabajo independiente):</b> filtro pasa-altas, db2, figura con zoom, infografía Wavelet, reto, cuestionario (sección 5) y reporte.</p></div>
+</section>
+
+<!-- P7-e resultados -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados</div>
+  <h2>Test #3: con estos números vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>Pasa-bajas (PSNR, dB)</h3>
+      <table class="mini"><tr><th>$D_0$</th><th>ideal</th><th>gauss</th></tr><tr><td>10</td><td>22.98</td><td>24.92</td></tr><tr><td>20</td><td>28.28</td><td>29.96</td></tr><tr><td>40</td><td>33.52</td><td>36.82</td></tr></table>
+      <p class="mini">Haar: cA 99.731 %, cH 0.107 %, cV 0.150 %, cD 0.012 % de la energía.</p></div>
+    <div class="col card"><h3>Interpolación (PSNR / MAE)</h3>
+      <table class="mini"><tr><th></th><th>64 → 128</th><th>28 → 128</th></tr><tr><td>vecino</td><td>30.07 / 5.49</td><td>22.72 / 13.69</td></tr><tr><td>bilineal</td><td>31.90 / 4.48</td><td>24.02 / 11.66</td></tr><tr><td>bicúbica</td><td class="ok">34.19 / 3.43</td><td class="ok">24.78 / 10.78</td></tr></table>
+      <p class="mini">Limpieza σ = 20 (umbral 30): ruidosa 22.14 · Haar 26.74 · db2 28.15 · gauss 5 29.99 dB.</p></div>
+  </div>
+</section>
+
+<!-- P7-f cierre -->
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Olvidar <code>ifftshift</code> antes de <code>ifft2</code>.</li>
+        <li>Quedarse con la parte compleja: usa <code>np.real</code>.</li>
+        <li><code>cv2.resize</code> recibe (ancho, alto), no (filas, columnas).</li>
+        <li>Comparar interpolaciones mostradas a distinta escala.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">Reduce 128 → 32 con <code>INTER_NEAREST</code> y con <code>INTER_AREA</code>, vuelve a 128 con bicúbica y compara el PSNR. ¿Cuál aliasa?</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Espectro + pasa-bajas con PSNR · 4 subbandas y reconstrucción · tabla de interpolación con recomendación · <code>redimensionar()</code> · cuestionario.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+// Radiografías PneumoniaMNIST (MedMNIST v2, CC BY 4.0): test #3 normal, #5 neumonía
+const IMG={"N128": "data:image/png;base64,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", "N28": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACiUlEQVR42gXBW28TRxgA0G/uM7s7u1nHjhs7wiBUogopLzz3oT+cP4DES6uKqtBCCODE8a6z98vcOAcBALUQXf1x82Y3hOju9O7tnyVk+XWiKX02TCNAvguPH8oB9P3HbrUBvtts84zQXdMMU/zq+jm0uHXZKdFRNmpN5Hni6O/tRJP8lyVrbEx6kVxP3Qsfxm6hUU21dCxOEzxZqoHEvqCJLg5omYTqQK+wG62f4BM6X8REjn+jsyWOok1ZfnukiiINttr/J8M2lfgwFz9e/LoNHjePJ9y3c/ZyF/4vyqrzDAbTHfajQse+eChwMWbDw+moM9eWMwrrdbWWtx+AmzsItJH1Wfu5LF1gkUTWGRiC8XlWQtfif09uhb/3zWw8wYB5ms6DaQ4oSaYG79sotEguORcEAZXrC+95+LFfbNmIEUu/fCY2AZUoglFQSxXqen9PL2NDTaI+NfY7qXIMiKPOX/T3x4iYItMB27N2EMY0XEduJpzAYpM5QU53KldU5/enYNawWF2y2WHAXEUiffrKfss0BVz3RT+yEE+LPNRE1/p5/5e5UJXgdLYuEGIGivE0Z2T+SGKQlKS3i4sEC18dqiDVCDDUo5lUGF2kui+PDynGDM3d4AmfRi8kQgLm3qo8BlQ4Q+3sSGhaWykmYAJ5stB9+/ok0LHjlDSH0vqBxKZqBhdgGs0U1ERqfIwpfXow5xnLYiUiliCCsVztXrf+vTtKOnSwvbmUZzWp5yGnNl2lqkFKxrcHTkl582oTIr7gXR9zRNZeEb407bNY/0PRYnd1bgTC3FkKPiiDnAUWUSYEdekqJkg6wriUzIV48MYiwQwTEQWGei+x9w6YYA45Y7wjFBlM+U8aPWDsc+mZuQAAAABJRU5ErkJggg=="};
+function loadGray(src,cb){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,c.width,c.height).data,a=new Float32Array(c.width*c.height);for(let i=0;i<a.length;i++)a[i]=d[4*i];cb(a,c.width);};im.src=src;}
+function show(cv,arr,N,smooth){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const q=Math.max(0,Math.min(255,arr[i]));id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}
+  tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=!!smooth;g.drawImage(t,0,0,cv.width,cv.height);}
+function hist(a){const h=new Array(256).fill(0);for(const v of a)h[Math.max(0,Math.min(255,Math.round(v)))]++;return h;}
+function drawHist(cv,h,col,x0,y0,w,hh,cdf){const g=cv.getContext('2d');const mx=Math.max(...h);g.fillStyle=col;
+  h.forEach((n,k)=>{const b=n/mx*hh;g.fillRect(x0+k*w/256,y0+hh-b,Math.max(1.5,w/256),b);});
+  if(cdf){let s=0,T=h.reduce((a,b)=>a+b,0);g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();h.forEach((n,k)=>{s+=n;const y=y0+hh-s/T*hh;k?g.lineTo(x0+k*w/256,y):g.moveTo(x0,y);});g.stroke();g.lineWidth=1;}}
+function psnr(a,b){let m=0;for(let i=0;i<a.length;i++){const d=Math.max(0,Math.min(255,a[i]))-Math.max(0,Math.min(255,b[i]));m+=d*d;}m/=a.length;return 10*Math.log10(255*255/Math.max(m,1e-9));}
+function cub(t){const a=-0.75,x=Math.abs(t);return x<=1?((a+2)*x-(a+3))*x*x+1:x<2?((a*x-5*a)*x+8*a)*x-4*a:0;}
+function resize(a,S,D,m){const o=new Float32Array(D*D),sc=S/D,cl=v=>Math.max(0,Math.min(S-1,v));
+  const tmp=new Float32Array(S*D);
+  const W=(x)=>{if(m==='nn'){return [[cl(Math.floor(x*sc)),1]];}const s=(x+.5)*sc-.5,i=Math.floor(s),t=s-i;
+    if(m==='bl')return [[cl(i),1-t],[cl(i+1),t]];return [-1,0,1,2].map(k=>[cl(i+k),cub(t-k)]);};
+  for(let x=0;x<D;x++){const w=W(x);for(let r=0;r<S;r++){let s=0;w.forEach(([j,c])=>s+=a[r*S+j]*c);tmp[r*D+x]=s;}}
+  for(let y=0;y<D;y++){const w=W(y);for(let x=0;x<D;x++){let s=0;w.forEach(([j,c])=>s+=tmp[j*D+x]*c);o[y*D+x]=Math.round(Math.max(0,Math.min(255,s)));}}return o;}
+function haar(a,N){const h=N/2,o=new Float32Array(N*N);for(let r=0;r<h;r++)for(let c=0;c<h;c++){const A=a[2*r*N+2*c],B=a[2*r*N+2*c+1],C2=a[(2*r+1)*N+2*c],D=a[(2*r+1)*N+2*c+1];
+  o[r*N+c]=(A+B+C2+D)/2;o[r*N+c+h]=(A-B+C2-D)/2;o[(r+h)*N+c]=(A+B-C2-D)/2;o[(r+h)*N+c+h]=(A-B-C2+D)/2;}return o;}
+function ihaar(o,N){const h=N/2,a=new Float32Array(N*N);for(let r=0;r<h;r++)for(let c=0;c<h;c++){const cA=o[r*N+c],cV=o[r*N+c+h],cH=o[(r+h)*N+c],cD=o[(r+h)*N+c+h];
+  a[2*r*N+2*c]=(cA+cV+cH+cD)/2;a[2*r*N+2*c+1]=(cA-cV+cH-cD)/2;a[(2*r+1)*N+2*c]=(cA+cV-cH-cD)/2;a[(2*r+1)*N+2*c+1]=(cA-cV-cH+cD)/2;}return a;}
+function sub(a,N,n){const o=new Float32Array(n*n);for(let r=0;r<n;r++)for(let c=0;c<n;c++)o[r*n+c]=a[r*N+c];return o;}
+function put(a,N,s,n){for(let r=0;r<n;r++)for(let c=0;c<n;c++)a[r*N+c]=s[r*n+c];}
+
+loadGray(IMG.N28,(A28)=>{loadGray(IMG.N128,(A)=>{const N=128;
+  show($('hk-a'),resize(A28,28,128,'nn'),128,false);show($('hk-b'),A,128,true);
+
+  // Demo interpolación
+  (function(){let m='bc';const A64=resize(A,128,64,'bl');
+    function draw(){const src=+$('in-s').value,z=+$('in-z').value;$('in-sv').textContent=src?'64 px':'28 px';$('in-zv').textContent='×'+z;
+      const X=m==='re'?A:src?resize(A64,64,128,m):resize(A28,28,128,m);
+      const n=128/z,o=Math.floor((128-n)/2),Z=new Float32Array(n*n);for(let r=0;r<n;r++)for(let c=0;c<n;c++)Z[r*n+c]=X[(o+r)*128+o+c];
+      show($('in-img'),Z,n,false);$('in-p').textContent=m==='re'?'—':psnr(A,X).toFixed(2)+' dB';
+      document.querySelectorAll('#s-in .btn').forEach(b=>b.classList.toggle('on',b.dataset.m===m));}
+    document.querySelectorAll('#s-in .btn').forEach(b=>b.onclick=()=>{m=b.dataset.m;draw();});['in-s','in-z'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+  // Demo Haar
+  (function(){function draw(){const L=+$('hw-n').value,T=+$('hw-t').value;$('hw-nv').textContent=L;$('hw-tv').textContent=T;
+      const C=Float32Array.from(A);let n=N;for(let l=0;l<L;l++){put(C,N,haar(sub(C,N,n),n),n);n/=2;}
+      let kept=0,tot=0;const Q=Float32Array.from(C);for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(r<n&&c<n)continue;tot++;if(Math.abs(Q[r*N+c])<T)Q[r*N+c]=0;else kept++;}
+      const V=new Float32Array(N*N);let s=1;for(let r=0;r<N;r++)for(let c=0;c<N;c++){const lv=Math.max(r,c)<n?-1:0;V[r*N+c]=(r<n&&c<n)?C[r*N+c]/(2**L):Math.min(255,Math.abs(Q[r*N+c])*4);}
+      show($('hw-d'),V,N,false);
+      const R=Float32Array.from(Q);let m=n;for(let l=0;l<L;l++){m*=2;put(R,N,ihaar(sub(R,N,m),m),m);}
+      show($('hw-r'),R,N,true);$('hw-k').textContent=`${kept} de ${tot} (${(100*kept/tot).toFixed(1)} %)`;$('hw-p').textContent=T?psnr(A,R).toFixed(2)+' dB':'∞ (exacta)';}
+    ['hw-n','hw-t'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+  // Demo afín
+  (function(){const cv=$('af-img');
+    function draw(){const th=+$('af-a').value*Math.PI/180,s=$('af-s').value/10,sh=$('af-h').value/10,tx=+$('af-x').value,p=$('af-p').value/2000;
+      $('af-av').textContent=$('af-a').value+'°';$('af-sv').textContent=s.toFixed(1);$('af-hv').textContent=sh.toFixed(1);$('af-xv').textContent=tx;$('af-pv').textContent=(p*1000).toFixed(1)+'e-3';
+      const a=s*Math.cos(th),b=-s*Math.sin(th)+sh*s*Math.cos(th),c=s*Math.sin(th),d=s*Math.cos(th)+sh*s*Math.sin(th);
+      const H=[[a,b,tx],[c,d,0],[p,0,1]];
+      const det=a*d-b*c;$('af-m').innerHTML=`H = [[${a.toFixed(2)}, ${b.toFixed(2)}, ${tx}],<br>&nbsp;&nbsp;&nbsp;&nbsp; [${c.toFixed(2)}, ${d.toFixed(2)}, 0],<br>&nbsp;&nbsp;&nbsp;&nbsp; [${p.toFixed(4)}, 0, 1]]`;
+      const inv=(()=>{const m=H,A2=m[1][1]*m[2][2]-m[1][2]*m[2][1],B2=-(m[1][0]*m[2][2]-m[1][2]*m[2][0]),C2=m[1][0]*m[2][1]-m[1][1]*m[2][0],dt=m[0][0]*A2+m[0][1]*B2+m[0][2]*C2;
+        return [[A2,-(m[0][1]*m[2][2]-m[0][2]*m[2][1]),m[0][1]*m[1][2]-m[0][2]*m[1][1]],[B2,m[0][0]*m[2][2]-m[0][2]*m[2][0],-(m[0][0]*m[1][2]-m[0][2]*m[1][0])],[C2,-(m[0][0]*m[2][1]-m[0][1]*m[2][0]),m[0][0]*m[1][1]-m[0][1]*m[1][0]]].map(r=>r.map(v=>v/dt));})();
+      const O=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=x-64,Y=y-64,w=inv[2][0]*X+inv[2][1]*Y+inv[2][2],u=(inv[0][0]*X+inv[0][1]*Y+inv[0][2])/w+64,v=(inv[1][0]*X+inv[1][1]*Y+inv[1][2])/w+64;
+        if(u<0||v<0||u>N-1||v>N-1){O[y*N+x]=20;continue;}const i=Math.floor(v),j=Math.floor(u),fy=v-i,fx=u-j,i1=Math.min(N-1,i+1),j1=Math.min(N-1,j+1);
+        O[y*N+x]=(1-fy)*((1-fx)*A[i*N+j]+fx*A[i*N+j1])+fy*((1-fx)*A[i1*N+j]+fx*A[i1*N+j1]);}
+      show(cv,O,N,true);const g=cv.getContext('2d');g.strokeStyle=C.dep;g.lineWidth=2;const k=cv.width/N;
+      for(let q=-64;q<=64;q+=32){[[q,-64,q,64],[-64,q,64,q]].forEach(([x0,y0,x1,y1])=>{g.beginPath();for(let t=0;t<=1.0001;t+=0.05){const X=x0+(x1-x0)*t,Y=y0+(y1-y0)*t,w=H[2][0]*X+H[2][1]*Y+1,px=(H[0][0]*X+H[0][1]*Y+H[0][2])/w+64,py=(H[1][0]*X+H[1][1]*Y)/w+64;t?g.lineTo(px*k,py*k):g.moveTo(px*k,py*k);}g.stroke();});}}
+    ['af-a','af-s','af-h','af-x','af-p'].forEach(i=>$(i).addEventListener('input',draw));
+    $('af-0').onclick=()=>{[['af-a',15],['af-s',10],['af-h',0],['af-x',0],['af-p',0]].forEach(([i,v])=>$(i).value=v);draw();};$('af-a').value=15;draw();})();
+});});
+
+// Escalón: bilineal vs bicúbica (demo nueva)
+(function(){const g=$('bc-c').getContext('2d'),v=[0,0,100,100,100];
+  const X=x=>40+x*110,Y=y=>280-y*2;const at=i=>v[Math.max(0,Math.min(4,i))];
+  function draw(){const a=$('bc-a').value/100;$('bc-av').textContent=a.toFixed(2);
+    const K=t=>{t=Math.abs(t);return t<=1?(a+2)*t**3-(a+3)*t**2+1:t<2?a*t**3-5*a*t**2+8*a*t-4*a:0;};
+    g.fillStyle=C.panel;g.fillRect(0,0,520,330);g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.moveTo(40,Y(100));g.lineTo(500,Y(100));g.stroke();let mx=0;
+    [[x=>{const i=Math.floor(x),t=x-i;return (1-t)*at(i)+t*at(i+1);},C.ind,0],[x=>{const i=Math.floor(x),t=x-i;let s=0;for(let k=-1;k<=2;k++)s+=K(t-k)*at(i+k);return s;},C.ok,1]].forEach(([f,c,b])=>{
+      g.strokeStyle=c;g.lineWidth=3;g.beginPath();for(let k=0;k<=400;k++){const x=k/100,y=f(x);if(b&&y>mx)mx=y;k?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();});
+    g.fillStyle=C.dep;v.forEach((y,i)=>{g.beginPath();g.arc(X(i),Y(y),7,0,7);g.fill();});
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText('100',8,Y(100)+6);$('bc-m').textContent=mx.toFixed(2);}
+  $('bc-a').addEventListener('input',draw);draw();})();
+</script>
+</body>
+</html>

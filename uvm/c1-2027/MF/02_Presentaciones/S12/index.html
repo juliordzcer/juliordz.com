@@ -21,7 +21,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <body data-chip="Modelado fisiológico · Semana 12">
 <div id="stage">
 
-<!-- ===================== CLASE (60 min) ===================== -->
+<!-- ===================== CLASE (120 min) ===================== -->
 <!-- tiempo: 1 min -->
 <section class="slide title-slide">
   <div class="kicker">Semana 12 · Unidad 3</div>
@@ -34,9 +34,9 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
       <ul><li>Páncreas artificial: PID sobre un modelo E/S</li><li>Nitroprusiato: modelo de Slate</li><li>Windkessel: $R$ y $C$ de las arterias</li><li>Deconvolución: recuperar la entrada</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
       <ul><li><b>P11</b> (adelantada) Modelos lineales</li><li>Crisis hipertensiva: Windkessel + bomba</li><li>Exposición + repaso para el examen 2</li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>Análogo eléctrico del Windkessel</li><li>$R$ y $C$ con la pendiente de $\ln P$</li><li>Dosis en estado estable</li></ul></div>
@@ -62,7 +62,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 4 min -->
+<!-- tiempo: 6 min -->
 <section class="slide">
   <div class="kicker">3.5.2 E/S para glucosa en sangre por insulina</div>
   <h2>Páncreas artificial: un PID decide la insulina</h2>
@@ -79,7 +79,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 4 min -->
+<!-- tiempo: 6 min -->
 <section class="slide">
   <div class="kicker">3.5.3 E/S para presión arterial con nitroprusiato</div>
   <h2>El modelo del paciente de Slate y Sheppard</h2>
@@ -115,6 +115,22 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
+<!-- tiempo: 11 min -->
+<section class="slide" id="s-slate">
+  <h2>Muévelo: el modelo de Slate, término por término</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.2;align-items:center"><canvas id="cv-slate" width="1000" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:10px">
+      <div class="ctrl sm">$K$ <input id="sl-k" type="range" min="-3" max="-0.2" step="0.04" value="-0.72"><b id="sl-kv"></b></div>
+      <div class="ctrl sm">$T_i$ <input id="sl-i" type="range" min="10" max="90" step="5" value="30"><b id="sl-iv"></b></div>
+      <div class="ctrl sm">$T_c$ <input id="sl-c" type="range" min="20" max="120" step="5" value="45"><b id="sl-cv"></b></div>
+      <div class="ctrl sm">$\alpha$ <input id="sl-a" type="range" min="0" max="0.8" step="0.05" value="0.4"><b id="sl-av"></b></div>
+      <p style="font-size:22px">Caída final <b class="dep" id="sl-f"></b><br>PAM final <b class="ok" id="sl-p"></b><br>Estado <b id="sl-st"></b></p>
+      <p class="src">Escalón de bomba de 30 mL/h desde $t$ = 0; PAM inicial 140 mmHg.</p>
+    </div>
+  </div>
+</section>
+
 <!-- tiempo: 4 min -->
 <section class="slide">
   <div class="kicker">4.2.1 Modelo circulatorio de Windkessel (adelantado)</div>
@@ -137,6 +153,48 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
       <p>$$C\,\frac{dP}{dt}=Q(t)-\frac{P}{R}$$</p>
       <ul style="font-size:24px"><li>$C$: distensibilidad, $\Delta V/\Delta P$ (mL/mmHg)</li><li>$R$: resistencia periférica (mmHg·s/mL)</li><li>Análogo eléctrico: $Q$ = corriente, $P$ = voltaje</li><li>Lineal e invariante → todo lo de la S11 aplica</li></ul>
       <p class="src">Cobelli y Carson, 2019, §5.3.1; Westerhof, Lankhaar y Westerhof (2009, <i>Med Biol Eng Comput</i> 47:131).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">4.2.1 Windkessel · derivación</div>
+  <h2>Es un balance de volumen, nada más</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">Lo que entra menos lo que sale cambia el volumen arterial:</p>
+      <p class="frag" style="font-size:24px">$$\frac{dV}{dt}=Q(t)-Q_{\text{salida}}$$</p>
+      <ul style="font-size:24px"><li class="frag">Pared elástica: $V=V_0+C\,P$ ⇒ $\dot V=C\dot P$</li><li class="frag">Salida por la periferia (ley de Ohm): $Q_{\text{salida}}=P/R$</li></ul>
+      <p class="frag">$$C\,\frac{dP}{dt}=Q(t)-\frac{P}{R}$$</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>El análogo eléctrico</h3>
+      <table style="font-size:24px"><tr><th>Circulación</th><th>Circuito</th></tr>
+        <tr><td>Presión $P$</td><td>voltaje</td></tr>
+        <tr><td>Flujo $Q$</td><td>corriente</td></tr>
+        <tr><td>Distensibilidad $C$</td><td>capacitor</td></tr>
+        <tr><td>Resistencia periférica $R$</td><td>resistor</td></tr></table>
+      <p style="font-size:23px">Es el mismo RC de la S2: un tanque que se llena y se vacía.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">4.2.1 Windkessel · derivación (2/2)</div>
+  <h2>En estado estable, la PAM solo depende de $R$</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">Promediamos la ecuación sobre un ciclo completo. Si la presión vuelve al mismo valor cada latido, $\overline{\dot P}=0$:</p>
+      <p class="frag" style="font-size:25px">$$0=\bar Q-\frac{\overline P}{R}\;\Rightarrow\;\text{PAM}=\bar Q\,R=\text{GC}\times R$$</p>
+      <p class="frag" style="font-size:24px">Con GC = 87.5 mL/s y $R=1.6$: PAM = <b class="dep">140 mmHg</b>.</p>
+      <p class="frag" style="font-size:24px">$C$ <b>no aparece</b>: cambia la forma del pulso, no su media.</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Dos consecuencias clínicas</h3>
+      <ul style="font-size:24px"><li>Para bajar la PAM hay que bajar $R$ (vasodilatadores) o la GC</li><li>El envejecimiento baja $C$: sube la sistólica y la presión de pulso, con la misma PAM</li></ul>
+      <p class="src">Por eso la hipertensión sistólica aislada es típica del adulto mayor.</p>
     </div>
   </div>
 </section>
@@ -180,7 +238,28 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 10 min -->
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2 · la presión de pulso</div>
+  <h2>¿Por qué las arterias rígidas suben la sistólica?</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">Durante la sístole entra el volumen latido $V_L$ y casi nada sale. El tanque elástico sube:</p>
+      <p class="frag" style="font-size:25px">$$\Delta P\approx\frac{V_L}{C}\quad\text{(cota superior)}$$</p>
+      <p class="frag"><b>1.</b> $V_L=70$ mL, $C=1.0$: $\Delta P\le70$ mmHg; con la fuga periférica el pulso real es <b class="dep">46 mmHg</b></p>
+      <p class="frag"><b>2.</b> Si $C$ baja a 0.5: cota 140 → pulso real <b class="acc">90 mmHg</b></p>
+      <p class="frag"><b>3.</b> La PAM no cambia (misma $R$ y GC): sube la sistólica y <b>baja</b> la diastólica</p>
+    </div>
+    <div class="col card acc frag">
+      <h3>Lectura clínica</h3>
+      <p style="font-size:24px">188/98 con $C=0.5$ contra 164/118 con $C=1.0$: misma PAM ≈ 140 mmHg.</p>
+      <p style="font-size:24px">Presión de pulso &gt; 60 mmHg es marcador de rigidez arterial y de riesgo cardiovascular.</p>
+      <p class="src">Números del simulador de la práctica <span class="ilus">ilustrativos</span>; la cota $V_L/C$ se cumple con factor ≈ 0.65 por la fuga durante la sístole.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
 <section class="slide" id="s-wk">
   <h2>Muévelo: Windkessel latido a latido</h2>
   <div class="row">
@@ -214,6 +293,26 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">3.5.4 · derivación · por qué deconvolucionar es difícil</div>
+  <h2>Un 2 % de ruido se vuelve un 80 % de error</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:23px">Con $g=[0.2,\,0.5,\,0.3]$ y una infusión constante $u=[1,1,1]$, la salida exacta es $c=[0.2,\,0.7,\,1.0]$.</p>
+      <p class="frag" style="font-size:23px">Despejando hacia adelante: $u_0=c_0/g_0$, $u_1=(c_1-g_1u_0)/g_0$, …</p>
+      <p class="frag" style="font-size:23px">Si medimos $c=[0.22,\,0.68,\,1.02]$ (±0.02):</p>
+      <p class="frag" style="font-size:25px">$$\hat u=[1.10,\;0.65,\;1.83]$$</p>
+      <p class="frag" style="font-size:23px">El error se <b>amplifica y oscila</b>: cada paso arrastra el anterior dividido entre $g_0=0.2$.</p>
+    </div>
+    <div class="col card acc frag">
+      <h3>La raíz del problema</h3>
+      <ul style="font-size:24px"><li>$\mathbf G$ es casi singular: aquí su número de condición es <b>24</b></li><li>Convolucionar <b>suaviza</b>; deconvolucionar tiene que <b>derivar</b>, y derivar ruido es ruido puro</li><li>Tikhonov pide una $u$ suave: $\lambda$ decide cuánto creerle a los datos</li></ul>
+      <p style="font-size:23px">Es el mismo dilema sesgo–varianza de siempre.</p>
+    </div>
+  </div>
+</section>
+
 <!-- tiempo: 7 min -->
 <section class="slide" id="s-dc">
   <h2>Muévelo: ¿qué infundió realmente la bomba?</h2>
@@ -228,31 +327,94 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 7 min -->
+<section class="slide">
+  <div class="kicker">Caso clínico · en parejas (7 min)</div>
+  <h2>Tres pacientes, la misma bomba</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:23px"><tr><th>Paciente</th><th>$K$</th><th>PAM inicial</th><th>ΔPAM con 30 mL/h</th><th>PAM final</th></tr>
+        <tr><td>X</td><td>−0.72</td><td>140</td><td class="frag">−30.2</td><td class="frag ok">110</td></tr>
+        <tr><td>Y</td><td>−1.44</td><td>140</td><td class="frag">−60.5</td><td class="frag acc">79</td></tr>
+        <tr><td>Z</td><td>−0.36</td><td>140</td><td class="frag">−15.1</td><td class="frag dep">125</td></tr></table>
+      <p style="font-size:24px">$\Delta P=K(1+\alpha)U$ con $\alpha=0.4$. Meta: 105–110 mmHg.</p>
+    </div>
+    <div class="col card ind">
+      <h3>Cada pareja responde</h3>
+      <ol style="font-size:24px;padding-left:28px;margin:0"><li>¿Qué dosis necesita cada uno para quedar en 110?</li><li>¿Por qué se empieza siempre con dosis baja y se titula?</li></ol>
+      <p class="frag" style="font-size:24px">X: 30 mL/h · Y: 15 mL/h · Z: 60 mL/h. $K$ varía hasta 4 veces entre pacientes y <b>no se conoce de antemano</b>: con dosis alta, Y cae a 79 mmHg.</p>
+      <p class="frag src">Titular = identificar el modelo del paciente mientras lo tratas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>Qué leer esta semana</h2>
+  <div class="row">
+    <div class="col card dep">
+      <h3>Lecturas</h3>
+      <ul style="font-size:24px"><li><b>Cobelli y Carson §4.8.2</b>: control de glucosa por insulina (el PID del páncreas artificial)</li><li><b>§4.8.3</b>: presión arterial con nitroprusiato (modelo de Slate)</li><li><b>§4.9.3</b>: reconstruir la entrada (deconvolución)</li><li><b>Cap. 9, §9.4–9.5</b>: por qué es mal condicionado y la regularización</li></ul>
+    </div>
+    <div class="col card ok">
+      <h3>Pregunta de reflexión</h3>
+      <p style="font-size:25px">El cap. 9 elige $\lambda$ con criterios automáticos (discrepancia, validación cruzada).</p>
+      <p style="font-size:25px">¿Qué pasa si eliges $\lambda$ «a ojo» mirando la curva que más te gusta?</p>
+      <p class="src">Pista: estarías metiendo tu expectativa como si fuera dato.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
 <section class="slide">
   <h2>Tu turno</h2>
-  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+  <ol style="font-size:30px;line-height:1.9;padding-left:40px;margin:0">
     <li>Diástole: 100 → 80 mmHg en 0.3 s. ¿$\tau$? <span class="reveal" data-a="0.3/ln(1.25) = 1.34 s">ver</span></li>
-    <li>PAM 105 mmHg, GC 6 L/min. ¿$R$? Con $\tau$ = 1.34 s, ¿$C$? <span class="reveal" data-a="R = 105/100 = 1.05 mmHg·s/mL; C = 1.28 mL/mmHg">ver</span></li>
     <li>Paciente de Slate con $K=-0.72$ y $\alpha=0.4$: ¿qué bomba baja 20 mmHg? <span class="reveal" data-a="20/(0.72·1.4) = 19.8 mL/h">ver</span></li>
-    <li>Si $C$ baja a la mitad con la misma $R$, ¿qué pasa con $\tau$ y la presión de pulso? <span class="reveal" data-a="τ a la mitad; la presión de pulso sube">ver</span></li>
   </ol>
+  <p class="src" style="margin-top:24px">Dos de comprobación; el resto se trabaja en el cuadernillo.</p>
 </section>
 
 <!-- tiempo: 2 min -->
 <section class="slide">
-  <h2>En el cuadernillo</h2>
+  <h2>En el cuadernillo: problemas 1–14</h2>
   <div class="row">
     <div class="col card dep"><ul>
-      <li>Análogo eléctrico del Windkessel</li><li>$\tau$, $R$ y $C$ de una diástole</li><li>Estado estable del modelo de Slate</li><li>Dosis para una PAM meta</li><li>Idea de la deconvolución</li></ul></div>
+      <li>1–3 Análogo eléctrico y PAM = GC·$R$</li><li>4–7 $\tau$, $R$, $C$ y presión de pulso</li><li>8–10 Estado estable del modelo de Slate y dosis</li><li>11–12 Sensibilidad entre pacientes</li><li>13–14 Deconvolución y regularización</li></ul></div>
     <div class="col card ind"><p style="font-size:26px"><b>Examen 2 (semana 13):</b> Unidad 3 (S8–S12). Teórico (1 h) + desempeño en Colab (1 h).</p></div>
   </div>
 </section>
 
-<!-- ===================== TALLER: P11 ===================== -->
-<!-- tiempo: 5 min -->
+<!-- tiempo: 4 min -->
 <section class="slide">
-  <div class="kicker">Taller · Práctica 11 (adelantada) · 2 h 30</div>
+  <div class="kicker">Briefing de la práctica · P11</div>
+  <h2>Qué vas a hacer en el taller y con qué</h2>
+  <div class="row">
+    <div class="col card ind"><h3>El encargo</h3>
+      <ul style="font-size:24px"><li>Identificar $R$ y $C$ con una diástole real</li><li>Comparar Windkessel de 2 y 3 elementos</li><li>Diseñar una infusión que cumpla la meta sin hipotensión</li></ul></div>
+    <div class="col card dep"><h3>Lo que debes traer listo</h3>
+      <ul style="font-size:24px"><li><code>stats.linregress</code> sobre $\ln P$</li><li>Unidades: GC en mL/s con $R$ en mmHg·s/mL</li><li>Tu predicción escrita del POE</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide">
+  <div class="kicker">Quiz previo del taller · respuestas ocultas</div>
+  <h2>Cinco preguntas antes de entrar</h2>
+  <ol style="font-size:25px;line-height:1.6;padding-left:40px;margin:0">
+    <li>La recta para $\tau$ se ajusta sobre: (a) $P$ contra $t$, (b) $\ln P$ contra $t$, (c) $\log_{10}P$ contra $t$. <span class="reveal" data-a="(b): con log₁₀ el τ sale mal por el factor 2.303">ver</span></li>
+    <li>Los puntos deben venir de: (a) la sístole, (b) la diástole, (c) todo el latido. <span class="reveal" data-a="(b): solo ahí vale Q = 0">ver</span></li>
+    <li>Para separar $R$ de $C$ hace falta: (a) solo $\tau$, (b) además el gasto cardiaco, (c) la frecuencia. <span class="reveal" data-a="(b): R = PAM/GC y luego C = τ/R">ver</span></li>
+    <li>Si el paciente es el doble de sensible, la dosis que cumple la meta es: (a) el doble, (b) la mitad, (c) igual. <span class="reveal" data-a="(b): ΔP = K(1+α)U, con K al doble basta la mitad de U">ver</span></li>
+    <li>Un esquema se juzga por: (a) la PAM final, (b) también por la PAM mínima en el camino, (c) la dosis total. <span class="reveal" data-a="(b): una carga grande puede cumplir la meta y causar hipotensión transitoria">ver</span></li>
+  </ol>
+</section>
+
+<!-- ===================== TALLER: P11 · 120 min ===================== -->
+<!-- tiempo: 5 min (práctica) -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 11 (adelantada) · 2 h</div>
   <h2>P11 · Desarrollo y evaluación de modelos lineales para sistemas fisiológicos</h2>
   <h3 style="margin-top:-12px">Modelo de esta versión: crisis hipertensiva, Windkessel + bomba de nitroprusiato</h3>
   <div class="row">
@@ -263,7 +425,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 10 min (práctica) -->
 <section class="slide">
   <div class="kicker">P11 · Concepto: dos escalas de tiempo <span class="ilus">valores ilustrativos</span></div>
   <h2>El latido dura segundos; el fármaco, minutos</h2>
@@ -278,7 +440,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min (práctica) -->
 <section class="slide">
   <div class="kicker">P11 · Concepto: los datos <span class="ilus">datos ilustrativos</span></div>
   <h2>Una diástole de don Ramón (presión aórtica)</h2>
@@ -292,7 +454,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 12 min -->
+<!-- tiempo: 15 min (práctica) -->
 <section class="slide" id="s-snp">
   <h2>Muévelo: monitor de UCI con bomba de nitroprusiato</h2>
   <div class="row">
@@ -308,7 +470,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 10 min -->
+<!-- tiempo: 10 min (práctica) -->
 <section class="slide">
   <div class="kicker">P11 · Código base en Colab</div>
   <h2>Recta de $\ln P$ y simulación de la bomba</h2>
@@ -337,20 +499,31 @@ te, dt = 2/np.log(2), 0.001; t = np.arange(0, 20, dt)   <span class="c"># minuto
   </div>
 </section>
 
-<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<!-- tiempo: 40 min (práctica) -->
 <section class="slide">
-  <div class="kicker">P11 · Pasos</div>
+  <div class="kicker">P11 · Pasos · núcleo de 2 h</div>
   <h2>Qué hacer y cuánto tiempo</h2>
-  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
-    <li><b>Quiz + caso (15 min)</b>: Windkessel, $\tau=RC$, Slate.</li>
-    <li><b>POE (20 min)</b>: $C$ a la mitad en el simulador de latidos.</li>
-    <li><b>Identificar (30 min)</b>: $\tau$, $R$, $C$; compara 2 y 3 elementos.</li>
-    <li><b>Bomba (40 min)</b>: PAM con 1, 1.5, 2, 2.5 y 3 μg/kg/min.</li>
-    <li><b>Reto (45 min)</b>: esquema que cumpla la meta; paciente 2× sensible.</li>
-  </ol>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.35;padding-left:34px;margin:0">
+        <li><b>Conceptos (20 min)</b>: las dos escalas y los datos del caso.</li>
+        <li><b>POE (15 min)</b>: $C$ a la mitad en el simulador de latidos.</li>
+        <li><b>Código base (10 min)</b>: recta de $\ln P$ y bomba.</li>
+        <li><b>Núcleo A (25 min)</b>: $\tau$, $R$, $C$ y 2 contra 3 elementos.</li>
+        <li><b>Núcleo B (25 min)</b>: PAM con 1, 1.5, 2, 2.5 y 3 μg/kg/min.</li>
+        <li><b>Verificación (15 min)</b>: contra la tabla esperada.</li>
+        <li><b>Relámpago (10 min)</b>: un esquema por equipo.</li>
+      </ol>
+    </div>
+    <div class="col card acc">
+      <h3>Extensión (trabajo independiente)</h3>
+      <ul style="font-size:24px"><li>Esquema con carga que cumpla la meta sin bajar de 105</li><li>Paciente 2× sensible</li><li>Reporte: $R$ y $C$ con su recta, perfil en mL/h y PAM(t)</li></ul>
+      <p style="font-size:23px">≈ 1 h fuera de clase.</p>
+    </div>
+  </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 15 min (práctica) -->
 <section class="slide">
   <div class="kicker">P11 · Resultados esperados <span class="ilus">modelo ilustrativo</span></div>
   <h2>Así deben salir tus números</h2>
@@ -374,7 +547,7 @@ te, dt = 2/np.log(2), 0.001; t = np.arange(0, 20, dt)   <span class="c"># minuto
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min (práctica) -->
 <section class="slide">
   <div class="kicker">P11 · Errores comunes, reto y entregable</div>
   <h2>Antes de entregar, revisa esto</h2>
@@ -388,15 +561,15 @@ te, dt = 2/np.log(2), 0.001; t = np.arange(0, 20, dt)   <span class="c"># minuto
   </div>
 </section>
 
-<!-- tiempo: 30 min (cierre del taller) -->
+<!-- tiempo: 15 min (práctica) -->
 <section class="slide">
-  <div class="kicker">Cierre del taller · 30 min</div>
-  <h2>Exposición y repaso para el examen 2</h2>
+  <div class="kicker">Cierre del taller · 15 min</div>
+  <h2>Relámpago, repaso y qué queda de tarea</h2>
   <div class="row">
-    <div class="col card dep"><h3>Exposición (15 min)</h3>
-      <p style="font-size:25px">Cada equipo, 3 min: su esquema de nitroprusiato y qué haría si la PAM bajara de 105.</p></div>
-    <div class="col card ind"><h3>Repaso (15 min)</h3>
-      <ul style="font-size:24px"><li>S8–S9: cosinor, autocorrelación, FFT, AR</li><li>S10: recta, LB, no lineal, IC</li><li>S11–S12: convolución, $G(s)$, Windkessel</li><li>Trae calculadora; Colab con P7–P11</li></ul></div>
+    <div class="col card dep"><h3>En clase (15 min)</h3>
+      <ul style="font-size:24px"><li>Cada equipo, 1 min: su esquema y qué haría si la PAM bajara de 105</li><li>Repaso del examen 2: S8–S9 cosinor, FFT y AR; S10 regresión e IC; S11–S12 convolución, $G(s)$ y Windkessel</li><li>Trae calculadora; Colab con P7–P11</li></ul></div>
+    <div class="col card acc"><h3>Extensión (trabajo independiente)</h3>
+      <ul style="font-size:24px"><li>Reporte con $R$, $C$, el perfil de infusión y PAM(t) con sus límites</li><li>Guía de repaso del cuadernillo de la semana 13</li></ul></div>
   </div>
 </section>
 
@@ -425,6 +598,43 @@ function rng(s){return ()=>{s=(s*16807)%2147483647;return s/2147483647;};}
 function gauss(r){return (r()+r()+r()+r()+r()+r()-3)/Math.sqrt(0.5);}
 function wkSim(R,Cc,HR,Zc){const T=60/HR,Ts=0.3,Qm=70*Math.PI/(2*Ts),dt=5e-4;let P=80;const out=[];const nb=15;
   for(let i=0;i<nb*T/dt;i++){const tt=(i*dt)%T,q=tt<Ts?Qm*Math.sin(Math.PI*tt/Ts):0;P+=dt*(q-P/R)/Cc;if(i*dt>=(nb-3)*T&&i%4===0)out.push([i*dt-(nb-3)*T,P+Zc*q]);}return {out,T};}
+
+// --- Modelo de Slate: retardo, recirculación y primer orden
+(function(){
+  const cv=$('cv-slate'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const TF=360,dt=0.5,tau=40,U=30,P0=140;   // s
+  function draw(){
+    const K=+$('sl-k').value,Ti=+$('sl-i').value,Tc=+$('sl-c').value,al=+$('sl-a').value;
+    $('sl-kv').textContent=K.toFixed(2);$('sl-iv').textContent=Ti+' s';
+    $('sl-cv').textContent=Tc+' s';$('sl-av').textContent=al.toFixed(2);
+    const dpF=K*(1+al)*U;
+    $('sl-f').textContent=dpF.toFixed(1)+' mmHg';
+    $('sl-p').textContent=(P0+dpF).toFixed(1)+' mmHg';
+    const st=$('sl-st');const pf=P0+dpF;
+    st.textContent=pf<105?'hipotensión':(pf>110?'insuficiente':'en meta');
+    st.className=pf<105?'acc':(pf>110?'dep':'ok');
+    const resp=t=>{   // suma de dos escalones de 1er orden retrasados
+      let y=0;
+      if(t>Ti)y+=K*U*(1-Math.exp(-(t-Ti)/tau));
+      if(t>Ti+Tc)y+=al*K*U*(1-Math.exp(-(t-Ti-Tc)/tau));
+      return y;};
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    const x0=90,y0=30,w=840,h=420,X=t=>x0+t/TF*w,Y=p=>y0+h-(p-90)/60*h;
+    frame(g,x0,y0,w,h,'t (s)','PAM (mmHg)');
+    g.fillStyle=C.soft;g.font='21px Inter,sans-serif';
+    [90,105,120,135,150].forEach(p=>g.fillText(p,x0-54,Y(p)+7));
+    [0,60,120,180,240,300,360].forEach(t=>g.fillText(t,X(t)-12,y0+h+26));
+    g.setLineDash([6,6]);line(g,[[x0,Y(110)],[x0+w,Y(110)]],C.ok,2);line(g,[[x0,Y(105)],[x0+w,Y(105)]],C.acc,2);g.setLineDash([]);
+    g.fillStyle=C.ok;g.fillText('meta 110',x0+w-150,Y(110)-8);
+    g.fillStyle=C.acc;g.fillText('mínimo 105',x0+w-170,Y(105)+26);
+    const P=[];for(let t=0;t<=TF;t+=dt)P.push([X(t),Y(Math.max(90,Math.min(150,P0+resp(t))))]);
+    line(g,P,C.ind,3.5);
+    [[Ti,'T_i: empieza a bajar',C.dep],[Ti+Tc,'T_i+T_c: recirculación',C.vio]].forEach(([t,tx,col])=>{
+      if(t<TF){g.strokeStyle=col;g.lineWidth=2;g.setLineDash([4,5]);g.beginPath();g.moveTo(X(t),y0);g.lineTo(X(t),y0+h);g.stroke();g.setLineDash([]);
+        g.fillStyle=col;g.fillText(tx,X(t)+8,y0+22);}});
+  }
+  ['sl-k','sl-i','sl-c','sl-a'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
 
 // --- Windkessel
 (function(){

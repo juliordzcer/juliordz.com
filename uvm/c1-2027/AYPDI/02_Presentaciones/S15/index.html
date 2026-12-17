@@ -25,7 +25,7 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
 <body data-chip="Análisis y procesamiento de imágenes · Semana 15">
 <div id="stage">
 
-<!-- tiempo: 2 min -->
+<!-- tiempo: 3 min · apertura -->
 <!-- 1 Portada -->
 <section class="slide title-slide">
   <div class="kicker">Semana 15 · Unidad 6</div>
@@ -38,16 +38,16 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
-      <ul><li>Crecimiento de regiones</li><li>Dividir y fusionar</li><li>Watershed: inundar el relieve</li><li>Transformada de distancia + marcadores</li><li>Briefing y quiz de P12</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Crecimiento de regiones</li><li>Dividir y fusionar</li><li>Watershed: inundar el relieve</li><li>Transformada de distancia + marcadores</li><li>Dice · caso Ki-67 · quiz de P12</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
       <ul><li><b>P12</b> Watershed y contornos activos</li><li>Separar los grupos de P11</li><li><i>Snake</i> y Chan-Vese en una lesión</li><li>Coeficiente Dice</li><li>Pipeline: <code>separar_pegadas()</code></li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>Crecimiento de regiones en 6×6</li><li>Inundación de un perfil 1D</li><li>Transformada de distancia</li><li>Elegir $h$ y calcular Dice</li></ul></div>
   </div>
 </section>
 
-<!-- tiempo: 3 min -->
+<!-- tiempo: 4 min · gancho -->
 <!-- 3 Gancho -->
 <section class="slide">
   <div class="kicker">Para empezar</div>
@@ -63,7 +63,7 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
-<!-- tiempo: 12 min -->
+<!-- tiempo: 28 min · 6.4 regiones -->
 <!-- 4 Crecimiento de regiones -->
 <section class="slide">
   <div class="kicker">6.4 Segmentación basada en regiones · crecimiento</div>
@@ -81,6 +81,26 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
       <p class="mini">Parte la imagen en 4 mientras un cuadro no sea homogéneo (árbol cuaternario).</p>
       <p class="mini frag">Luego fusiona vecinos que juntos cumplan $Q$.</p>
       <p class="mini frag soft">Mismo predicado, sin semilla; deja bordes en escalera.</p></div>
+  </div>
+</section>
+
+<!-- 4b Predicados -->
+<section class="slide">
+  <div class="kicker">6.4 El predicado decide qué es «parecido»</div>
+  <h2>Del umbral fijo a un predicado que aprende de la región</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag mini"><b>Fijo a la semilla</b>: $|f(p)-f(s)|\le T$. Sencillo, pero depende de dónde hiciste clic.</p>
+      <p class="frag mini"><b>Media de la región</b>: $|f(p)-\mu_R|\le T$, con $\mu_R$ actualizada al crecer.</p>
+      <p class="frag mini"><b>Estadístico</b>: $|f(p)-\mu_R|\le k\,\sigma_R$ (<i>confidence connected</i>): se adapta al ruido del tejido.</p>
+      <p class="frag mini"><b>Textura</b>: compara la varianza local, no el gris (hígado contra bazo en TC).</p>
+      <p class="frag mini acc">Todos necesitan <b>conectividad</b>: el píxel parecido pero aislado no entra.</p>
+    </div>
+    <div class="col card dep frag" style="flex:0 0 340px"><span class="tag dep">Media actualizada</span>
+      <p class="mini">Región {90, 88, 95}: $\mu_R=91$.</p>
+      <p class="mini">Candidato 80, $T=10$: $|80-91|=11$ → <span class="acc">no</span>.</p>
+      <p class="mini">Con semilla fija en 90: $|80-90|=10$ → <span class="ok">sí</span>.</p>
+      <p class="mini soft">El orden de visita ya importa.</p></div>
   </div>
 </section>
 
@@ -114,7 +134,38 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
-<!-- tiempo: 15 min -->
+<!-- 6b Ejemplo dividir y fusionar -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · dividir y fusionar</div>
+  <h2>Un 4×4 con $Q$: máx − mín ≤ 10</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col card" style="flex:0 0 auto;align-items:center"><div class="gn" id="qt4" style="grid-template-columns:repeat(4,44px)"></div><p class="mini soft">azul: región oscura · amarillo: clara</p></div>
+    <div class="col">
+      <ol class="mini" style="padding-left:28px;display:flex;flex-direction:column;gap:8px">
+        <li class="frag">Imagen completa: 10 a 55 → no cumple, divide en 4.</li>
+        <li class="frag">Cuadrantes: ↖ 10–13 ✓, ↗ 50–55 ✓, ↘ 50–54 ✓, ↙ 10–49 ✗ → divide en píxeles.</li>
+        <li class="frag">Fusiona ↗ + ↘ (50–55 ✓) y les pega 48 y 49 (48–55 ✓).</li>
+        <li class="frag">Fusiona 10 y 12 con ↖ (10–13 ✓).</li>
+        <li class="frag ok">Resultado: oscura <b>6 px</b>, clara <b>10 px</b>.</li></ol></div>
+  </div>
+</section>
+
+<!-- 6c Demo árbol cuaternario -->
+<section class="slide" id="s-qt">
+  <h2>Muévelo: divide en cuadros hasta que cada uno sea homogéneo</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="qt-a" width="400" height="400"></canvas><p class="mini soft">imagen y cuadros del árbol</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="qt-b" width="400" height="400"></canvas><p class="mini soft">cada hoja pintada con su media</p></div>
+    <div class="col card" style="gap:12px;justify-content:center">
+      <div class="ctrl">$Q$: máx − mín ≤ <input id="qt-t" type="range" min="5" max="200" value="60"><b id="qt-tv"></b></div>
+      <div class="ctrl">Cuadro mínimo <input id="qt-m" type="range" min="1" max="4" value="1"><b id="qt-mv"></b></div>
+      <p class="mini" id="qt-msg"></p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–5 y 13 (crecimiento con varios $T$ y dividir y fusionar).</p></div>
+</section>
+
+<!-- tiempo: 24 min · watershed -->
 <!-- 7 Watershed -->
 <section class="slide">
   <div class="kicker">6.4 Watershed (líneas divisorias)</div>
@@ -137,6 +188,27 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
         <text x="180" y="30" font-size="19" fill="#EF476F" text-anchor="middle">dique</text><text x="340" y="30" font-size="19" fill="#EF476F" text-anchor="middle">dique</text>
         <text x="230" y="290" font-size="18" fill="#9aa0b4" text-anchor="middle">tres cuencas = tres regiones</text>
       </svg></div>
+  </div>
+</section>
+
+<!-- 7b Algoritmo -->
+<section class="slide">
+  <div class="kicker">6.4 Cómo se inunda en la computadora</div>
+  <h2>Una cola de prioridad: siempre se moja primero el píxel más bajo</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="mini" style="padding-left:30px;display:flex;flex-direction:column;gap:8px">
+        <li class="frag">Etiqueta los marcadores (o los mínimos): 1, 2, 3…</li>
+        <li class="frag">Mete a la cola sus vecinos, con prioridad = altura $f$.</li>
+        <li class="frag">Saca el más bajo: si sus vecinos etiquetados son de <b>una</b> etiqueta, la hereda.</li>
+        <li class="frag">Si toca <b>dos</b> etiquetas distintas → es dique (o se lo queda la primera que llegó).</li>
+        <li class="frag">Mete a sus vecinos sin etiqueta y repite hasta vaciar la cola.</li></ol>
+    </div>
+    <div class="col card ind frag" style="flex:0 0 420px"><span class="tag ind">Propiedades</span>
+      <ul class="mini" style="gap:8px"><li>Cada píxel entra una vez: $O(N\log N)$.</li>
+        <li>Contornos cerrados siempre.</li>
+        <li>Un marcador = una región, ni más ni menos.</li>
+        <li><code>watershed_line</code>: dique = 0.</li></ul></div>
   </div>
 </section>
 
@@ -167,10 +239,29 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
     <div class="bts"><button class="btn on" data-m="3">3 marcadores (todos los mínimos)</button><button class="btn" data-m="2">2 marcadores (3 y 13)</button></div>
     <p class="mini" id="fl-msg" style="margin:0"></p>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> crecimiento de regiones con varios $T$ e inundación de un perfil con y sin marcadores.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 6–7 (inundación de un perfil con y sin marcadores).</p></div>
 </section>
 
-<!-- tiempo: 15 min -->
+<!-- 9b Sobresegmentación -->
+<section class="slide">
+  <div class="kicker">6.4 Por qué el watershed «crudo» falla</div>
+  <h2>Cada mínimo del ruido es una cuenca: miles de regiones</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini"><li class="frag">El gradiente de una imagen con ruido tiene un mínimo local casi en cada célula de 3×3.</li>
+        <li class="frag">P12, frotis de 30 células: watershed sobre Sobel → <span class="acc">11 822</span> regiones.</li>
+        <li class="frag">Remedio 1: suavizar antes (menos mínimos, no cero).</li>
+        <li class="frag">Remedio 2: <b>marcadores</b> internos (objetos) y externos (fondo).</li>
+        <li class="frag">Remedio 3: fusionar después regiones con medias parecidas.</li></ul>
+    </div>
+    <div class="col card vio frag" style="flex:0 0 360px"><span class="tag vio">Sobre qué relieve inundar</span>
+      <p class="mini">$-D$: corta en el cuello (forma).</p>
+      <p class="mini">Gradiente $|\nabla f|$: corta en el borde real (intensidad).</p>
+      <p class="mini soft">Marcadores de $D$ + relieve del gradiente: lo mejor de los dos (reto de P12).</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 29 min · 6.5 morfología y validación -->
 <!-- 10 Transformada de distancia -->
 <section class="slide">
   <div class="kicker">6.5 Segmentación usando análisis morfológico</div>
@@ -182,6 +273,34 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
         <li class="frag">Cuello: $D=1$ en (3, 5): ahí va el dique.</li>
         <li class="frag">Watershed sobre $-D$: cada pico es un mínimo.</li>
         <li class="frag">La misma $D$ de S2 (vecindad y distancias).</li></ul></div>
+  </div>
+</section>
+
+<!-- 10b Derivación de la silla -->
+<section class="slide">
+  <div class="kicker">6.5 De dónde sale $s=\sqrt{r^2-(d/2)^2}$</div>
+  <h2>La silla es la mitad de la cuerda común de los dos círculos</h2>
+  <div class="row">
+    <div class="col card" style="flex:0 0 auto">
+      <svg viewBox="0 0 420 300" width="420" height="300">
+        <circle cx="160" cy="150" r="100" fill="rgba(76,201,240,.18)" stroke="#4CC9F0" stroke-width="3"/>
+        <circle cx="260" cy="150" r="100" fill="rgba(6,214,160,.18)" stroke="#06D6A0" stroke-width="3"/>
+        <line x1="160" y1="150" x2="260" y2="150" stroke="#9aa0b4" stroke-width="2" stroke-dasharray="6 5"/>
+        <line x1="210" y1="150" x2="210" y2="63" stroke="#FFD166" stroke-width="4"/>
+        <line x1="160" y1="150" x2="210" y2="63" stroke="#EF476F" stroke-width="3"/>
+        <circle cx="210" cy="150" r="6" fill="#FFD166"/>
+        <text x="185" y="172" font-size="18" fill="#9aa0b4" text-anchor="middle">d/2</text>
+        <text x="228" y="110" font-size="20" fill="#FFD166">s</text>
+        <text x="168" y="100" font-size="20" fill="#EF476F">r</text>
+        <text x="210" y="290" font-size="17" fill="#9aa0b4" text-anchor="middle">centros a distancia d</text>
+      </svg></div>
+    <div class="col">
+      <p class="frag mini">1. El cuello está en el punto medio de los centros.</p>
+      <p class="frag mini">2. El fondo más cercano son los puntos donde se cruzan los círculos.</p>
+      <p class="frag mini">3. Pitágoras con hipotenusa $r$ y cateto $d/2$: $s=\sqrt{r^2-(d/2)^2}$.</p>
+      <p class="frag mini">4. Pico $=r$ → se separan si $h&lt;r-s$.</p>
+      <p class="frag mini dep">$d\to2r$: $s\to0$ (apenas se tocan); $d\to0$: $s\to r$ (una sola).</p>
+    </div>
   </div>
 </section>
 
@@ -207,6 +326,20 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
+<!-- 11b Dos formas de elegir marcadores -->
+<section class="slide">
+  <div class="kicker">6.5 Marcadores · dos recetas</div>
+  <h2><code>h_maxima</code> mira la altura; <code>peak_local_max</code>, la separación</h2>
+  <table class="mini">
+    <tr><th></th><th><code>h_maxima(D, h)</code></th><th><code>peak_local_max(D, min_distance=k)</code></th></tr>
+    <tr class="frag"><td>criterio</td><td>pico − silla ≥ $h$</td><td>máximo en una ventana de radio $k$</td></tr>
+    <tr class="frag"><td>parámetro en</td><td>píxeles de altura de $D$</td><td>píxeles de distancia</td></tr>
+    <tr class="frag"><td>falla si</td><td>células muy encimadas (silla alta)</td><td>$k$ &gt; distancia entre centros</td></tr>
+    <tr class="frag"><td>mesetas</td><td>una sola marca por meseta</td><td>puede marcar varios píxeles iguales</td></tr>
+    <tr class="frag"><td>en P12</td><td>$h=0.5$: 30 de 30</td><td>$k=5$: 30 de 30</td></tr></table>
+  <p class="mini frag soft" style="margin-top:12px">Regla práctica: $k\approx$ radio de la célula / 2; $h$ entre 0.5 y 1 px con máscara limpia.</p>
+</section>
+
 <!-- 12 Demo distancia + watershed -->
 <section class="slide" id="s-dt">
   <h2>Muévelo: acerca las células y cambia $h$</h2>
@@ -220,22 +353,136 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
       <p class="mini soft">Tres células de radio 16: dos se acercan, una está sola.</p>
     </div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> crecimiento de regiones en 6×6, inundación de un perfil 1D, transformada de distancia de dos células y elección de $h$.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 8–10 y 16 (transformada de distancia, silla y elección de $h$).</p></div>
 </section>
 
-<!-- tiempo: 7 min -->
+<!-- 12b Dice e IoU -->
+<section class="slide">
+  <div class="kicker">Validar la segmentación</div>
+  <h2>Dice e IoU miden el traslape; uno se convierte en el otro</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag mini">$\text{Dice}=\dfrac{2|A\cap B|}{|A|+|B|}$, $\quad J=\text{IoU}=\dfrac{|A\cap B|}{|A\cup B|}$</p>
+      <p class="frag mini">Como $|A\cup B|=|A|+|B|-|A\cap B|$: $\;\boxed{\text{Dice}=\dfrac{2J}{1+J}}$, $\;J=\dfrac{\text{Dice}}{2-\text{Dice}}$.</p>
+      <p class="frag mini">Dice ≥ IoU siempre; ambos valen 1 solo si las máscaras son idénticas.</p>
+      <p class="frag mini acc">Ninguno mide el conteo: dos células pegadas en una región pueden tener Dice 0.98.</p>
+    </div>
+    <div class="col card dep frag" style="flex:0 0 360px"><span class="tag dep">Ejemplo resuelto</span>
+      <p class="mini">$|A|=300$, $|B|=320$, $|A\cap B|=280$.</p>
+      <p class="mini">Dice $=560/620=$ <span class="dep">0.903</span></p>
+      <p class="mini">$|A\cup B|=340$ → IoU $=$ <span class="dep">0.824</span></p>
+      <p class="mini">Comprueba: $2(0.824)/1.824=0.903$ ✓</p></div>
+  </div>
+</section>
+
+<!-- 12c Chan-Vese 1D -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · la idea de Chan-Vese</div>
+  <h2>Elegir el corte que deja cada lado lo más parejo posible</h2>
+  <p class="mini">$I=[8, 9, 10, 25, 27, 26]$; «dentro» = primeras $k$ muestras; energía $=\sum_{\text{dentro}}(I-c_1)^2+\sum_{\text{fuera}}(I-c_2)^2$.</p>
+  <table class="mini" style="margin-top:10px">
+    <tr><th>$k$</th><th>$c_1$</th><th>$c_2$</th><th>energía</th></tr>
+    <tr class="frag"><td>2</td><td>8.5</td><td>22</td><td>194.5</td></tr>
+    <tr class="frag"><td>3</td><td>9</td><td>26</td><td class="ok">4 ← mínimo</td></tr>
+    <tr class="frag"><td>4</td><td>13</td><td>26.5</td><td>194.5</td></tr></table>
+  <p class="mini frag" style="margin-top:12px">Es Otsu con conectividad: en 2D se agrega $\mu\cdot$longitud del contorno para que no salga «picado».</p>
+  <div class="card dep frag" style="margin-top:12px"><p class="mini"><b>En el cuadernillo:</b> problemas 11–12 y 15 (Dice, IoU y Chan-Vese en 1D).</p></div>
+</section>
+
+<!-- tiempo: 12 min · caso clínico y parejas -->
+<!-- 12d Caso Ki-67 -->
+<section class="slide">
+  <div class="kicker">Caso clínico · patología mamaria</div>
+  <h2>Índice Ki-67: si no separas los núcleos, cambias el tratamiento</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini"><li class="frag">Ki-67 marca de café los núcleos que se están dividiendo.</li>
+        <li class="frag">Índice = núcleos positivos / núcleos totales.</li>
+        <li class="frag">En cáncer de mama, ≈ 20 % separa «baja» de «alta» proliferación (St. Gallen).</li>
+        <li class="frag">Los núcleos que proliferan se <b>amontonan</b>: los grupos pegados son más positivos que el promedio.</li>
+        <li class="frag acc">Contar grupos como uno subestima justo a los positivos.</li></ul>
+    </div>
+    <div class="col card frag" style="flex:0 0 470px"><h3>Mismo campo</h3>
+      <table class="mini" style="font-size:21px"><tr><th></th><th>+</th><th>total</th><th>índice</th></tr>
+        <tr><td>sin separar</td><td>30</td><td>170</td><td class="ok">17.6 %</td></tr>
+        <tr><td>con watershed</td><td>41</td><td>195</td><td class="acc">21.0 %</td></tr></table>
+      <p class="mini">De «baja» a «alta» proliferación.</p></div>
+  </div>
+</section>
+
+<!-- 12e Parejas -->
+<section class="slide">
+  <div class="kicker">En parejas · 8 min</div>
+  <h2>¿Qué tanto pesa un $h$ mal elegido?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Un campo tiene 40 núcleos positivos y 200 totales (referencia del patólogo).</p>
+      <ol class="mini" style="padding-left:28px;display:flex;flex-direction:column;gap:6px">
+        <li>Con $h$ grande, 6 pares de positivos y 10 pares de negativos quedan sin separar. Índice medido.</li>
+        <li>Con $h$ muy chico, 8 negativos se parten en dos. Índice medido.</li>
+        <li>¿Cuál error cambia la clasificación (corte 20 %)?</li></ol></div>
+    <div class="col card ok frag"><span class="tag ok">Solución</span>
+      <p class="mini">1. $(40-6)/(200-16)=34/184=$ <span class="dep">18.5 %</span> → «baja».</p>
+      <p class="mini">2. $40/208=$ <span class="dep">19.2 %</span> → también «baja».</p>
+      <p class="mini">3. Ambos: el verdadero es 20.0 %, justo en el corte.</p>
+      <p class="mini soft">Cerca del corte, reporta el índice con su incertidumbre.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · tu turno -->
 <!-- 13 Tu turno -->
 <section class="slide">
-  <h2>Tu turno</h2>
+  <h2>Tu turno · comprobación rápida</h2>
   <ol style="font-size:29px;line-height:1.75;padding-left:40px">
-    <li>Semilla 100, $T=10$. ¿Entran 95, 112, 108 y 89? <span class="reveal" data-a="Entran 95 y 108; quedan fuera 112 y 89">ver</span></li>
-    <li>Picos de $D$: 9.9 y 7.2; silla 6.5. ¿Cuántos marcadores con $h=1$ y con $h=0.5$? <span class="reveal" data-a="h = 1: uno (7.2 − 6.5 = 0.7 < 1); h = 0.5: dos">ver</span></li>
-    <li>Discos de $r=10$ con centros a $d=12$. ¿Hasta qué $h$ se separan? <span class="reveal" data-a="s = √(100 − 36) = 8 → h < 2">ver</span></li>
-    <li>Máscara de 300 px, referencia de 320 px, coinciden 280. Dice. <span class="reveal" data-a="2·280/620 = 0.903">ver</span></li>
+    <li>Dos discos de $r=8$ con centros a $d=8$. ¿Se separan con $h=1$? <span class="reveal" data-a="s = √(64 − 16) = 6.93; r − s = 1.07 > 1 → sí, apenas">ver</span></li>
+    <li>¿Por qué se le pasa $-D$ y no $D$ a <code>watershed</code>? <span class="reveal" data-a="Inunda desde mínimos: los centros (máximos de D) deben ser mínimos">ver</span></li>
   </ol>
 </section>
 
-<!-- tiempo: 6 min -->
+<!-- tiempo: 4 min · profundiza -->
+<!-- 13b Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>Dónde leer más y una pregunta para pensar</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Lecturas</span>
+      <ul class="mini" style="gap:8px"><li>Gonzalez y Woods, 4.ª ed., §10.4: crecimiento de regiones y dividir y fusionar (árbol cuaternario).</li>
+        <li>Gonzalez y Woods, §10.7: watershed morfológico, presas y marcadores.</li>
+        <li>Solem, <i>Programming Computer Vision with Python</i>, §9.3 Métodos variacionales (Chan-Vese) y §9.1 cortes de grafo (abierto en 06_Referencias).</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Para reflexionar</span>
+      <p class="mini">Watershed garantiza una región por marcador. Entonces, ¿quién tiene la culpa de un mal conteo: el watershed o los marcadores? ¿Cómo lo comprobarías en P12?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min · briefing, quiz P12 y cierre -->
+<!-- 13c Briefing -->
+<section class="slide">
+  <div class="kicker">Briefing de P12</div>
+  <h2>En el taller: separar las pegadas y delinear una lesión</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Qué harás (2 h)</span>
+      <ul class="mini" style="gap:6px"><li>Ver $D$ en 3D y subir el agua.</li>
+        <li>Barrido de $h$ y volver a medir con <code>medir()</code>.</li>
+        <li><i>Snake</i> y Chan-Vese con su Dice.</li>
+        <li>Guardar <code>separar_pegadas()</code>.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">En casa (extensión)</span>
+      <ul class="mini" style="gap:6px"><li>BBBC039 y BUSI o ISIC.</li><li>Reto: marcadores + gradiente.</li><li>Reporte.</li></ul></div>
+  </div>
+</section>
+
+<!-- 13d Quiz P12 -->
+<section class="slide">
+  <div class="kicker">Quiz previo de P12</div>
+  <h2>Cinco preguntas antes de entrar al taller</h2>
+  <ol class="ex" style="font-size:24px;gap:8px;padding-left:40px;line-height:1.5">
+    <li>Watershed sin marcadores sobre Sobel da: (a) 30 regiones (b) miles (c) una <span class="reveal" data-a="(b): un mínimo por cada ondita del ruido">ver</span></li>
+    <li>Sin <code>mask=m</code>: (a) falla (b) el fondo también se reparte (c) no cambia <span class="reveal" data-a="(b)">ver</span></li>
+    <li>Dice = 1 significa: (a) máscaras idénticas (b) sin traslape (c) mitad de traslape <span class="reveal" data-a="(a)">ver</span></li>
+    <li>La <i>snake</i> necesita: (a) empezar cerca del borde (b) imagen en 0–255 (c) marcadores <span class="reveal" data-a="(a), y la imagen en [0, 1] suavizada">ver</span></li>
+    <li>Chan-Vese conviene en ecografía porque: (a) usa bordes fuertes (b) compara medias de región (c) no tiene parámetros <span class="reveal" data-a="(b): tolera bordes difusos y speckle">ver</span></li>
+  </ol>
+</section>
+
 <!-- 14 Cierre -->
 <section class="slide">
   <h2>Para llevar</h2>
@@ -248,10 +495,10 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P12. <b>Próxima semana:</b> wavelets, la transformada que sí dice <i>dónde</i> está cada frecuencia.</p></div>
 </section>
 
-<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- tiempo: 120 min · práctica P12 (núcleo en el taller) -->
 <!-- P12-a Objetivo -->
 <section class="slide">
-  <div class="kicker">Laboratorio · P12 · 3 h</div>
+  <div class="kicker">Laboratorio · P12 · 2 h</div>
   <h2>P12 · Watershed y contornos activos</h2>
   <div class="row">
     <div class="col card ind"><h3>Objetivo</h3>
@@ -357,17 +604,17 @@ print(dice(m_sn, ref), dice(cv, ref), dice(us &lt; filters.threshold_otsu(us), r
 <!-- P12-f Pasos -->
 <section class="slide">
   <div class="kicker">Laboratorio · pasos</div>
-  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <h2>Procedimiento: núcleo de 120 min en el taller</h2>
   <table class="mini">
     <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
-    <tr><td>1</td><td>Relieve 3D de $D$ con slider de nivel del agua sobre un grupo de P11</td><td>15 min</td></tr>
+    <tr><td>1</td><td>Relieve 3D de $D$ con slider de nivel del agua sobre un grupo de P11</td><td>10 min</td></tr>
     <tr><td>2</td><td>Watershed sin marcadores sobre Sobel: cuenta regiones</td><td>10 min</td></tr>
     <tr><td>3</td><td>Barrido de $h$: regiones y células bien separadas; elige $h$</td><td>25 min</td></tr>
     <tr><td>4</td><td>Vuelve a medir con <code>medir()</code>: ¿cambia el histograma de diámetros?</td><td>15 min</td></tr>
-    <tr><td>5</td><td><i>Snake</i>: varía $\alpha$, $\beta$ y el contorno inicial; Dice</td><td>25 min</td></tr>
-    <tr><td>6</td><td>Chan-Vese animado con <code>iter_callback</code>; Dice por iteración; BUSI o ISIC</td><td>30 min</td></tr>
-    <tr><td>7</td><td>BBBC039: watershed contra la máscara de referencia (Dice y conteo)</td><td>20 min</td></tr>
-    <tr><td>8</td><td>Conclusiones + <code>separar_pegadas()</code> en el Drive</td><td>40 min</td></tr>
+    <tr><td>5</td><td><i>Snake</i>: varía $\alpha$, $\beta$ y el contorno inicial; Dice</td><td>20 min</td></tr>
+    <tr><td>6</td><td>Chan-Vese animado con <code>iter_callback</code>; Dice por iteración</td><td>20 min</td></tr>
+    <tr><td>7</td><td><code>separar_pegadas()</code> en el Drive y conclusiones en el notebook</td><td>20 min</td></tr>
+    <tr class="soft"><td>E</td><td><b>Extensión (trabajo independiente):</b> BBBC039 contra su referencia; BUSI o ISIC; reto; reporte</td><td>casa</td></tr>
   </table>
 </section>
 
@@ -406,7 +653,7 @@ print(dice(m_sn, ref), dice(cv, ref), dice(us &lt; filters.threshold_otsu(us), r
         <li>Juzgar solo por el conteo total.</li>
         <li><i>Snake</i> con la imagen en 0–255: no se mueve.</li>
         <li>Chan-Vese con la máscara invertida: Dice ≈ 0.</li></ul></div>
-    <div class="col card dep"><span class="tag dep">Reto</span>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
       <p class="mini">Combina: marcadores de <code>peak_local_max</code> y watershed sobre el gradiente (no sobre $-D$). ¿Los diques siguen mejor el borde real?</p>
       <span class="tag ok" style="margin-top:14px">Entregable</span>
       <p class="mini">Conteo antes/después del watershed · tabla de $h$ · Dice de <i>snake</i> y Chan-Vese · <code>separar_pegadas()</code>.</p></div>
@@ -483,6 +730,24 @@ function wshed(D,m,mk,N){const L=new Int32Array(mk);const H=[];const push=(p,i)=
 (function(){const S=["...........",".###...###.",".####.####.",".#########.",".####.####.",".###...###.","..........."],N=S.length,M=S[0].length;
   const D=S.map(r=>[...r].map(c=>c==='#'?99:0));for(let it=0;it<10;it++)for(let y=0;y<N;y++)for(let x=0;x<M;x++){if(!D[y][x])continue;const v=1+Math.min(y>0?D[y-1][x]:0,y<N-1?D[y+1][x]:0,x>0?D[y][x-1]:0,x<M-1?D[y][x+1]:0);D[y][x]=Math.min(D[y][x],v);}
   $('dt4').innerHTML=D.flatMap((r,y)=>r.map((v,x)=>`<div class="${v===3?'y':(y===3&&x===5)?'b':''}">${v||'·'}</div>`)).join('');})();
+
+// Ejemplo dividir y fusionar 4x4
+(function(){const G=[[10,12,50,52],[11,13,51,55],[10,48,50,53],[12,49,52,54]];
+  $('qt4').innerHTML=G.flatMap(r=>r.map(v=>`<div class="${v<30?'b':'y'}">${v}</div>`)).join('');})();
+
+// Demo árbol cuaternario
+(function(){const N=64,r=mkRnd(4),A=new Float32Array(N*N);const cs=[[18,20,9],[44,40,12],[20,48,7],[50,14,6]];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=60+40*x/N+6*r.g();cs.forEach(([a,b,rr])=>{if(Math.hypot(x-b,y-a)<rr)v=190+6*r.g();});A[y*N+x]=Math.max(0,Math.min(255,v));}
+  function draw(){const T=+$('qt-t').value,mn=[1,2,4,8][+$('qt-m').value-1];$('qt-tv').textContent=T;$('qt-mv').textContent=mn+'×'+mn+' px';
+    const leaves=[];(function sp(y,x,s){let lo=1e9,hi=-1e9,sum=0;for(let i=y;i<y+s;i++)for(let j=x;j<x+s;j++){const v=A[i*N+j];if(v<lo)lo=v;if(v>hi)hi=v;sum+=v;}
+      if(hi-lo<=T||s<=mn){leaves.push([y,x,s,sum/(s*s)]);return;}const h=s/2;sp(y,x,h);sp(y,x+h,h);sp(y+h,x,h);sp(y+h,x+h,h);})(0,0,N);
+    const S=400/N,g=$('qt-a').getContext('2d'),b=$('qt-b').getContext('2d');
+    for(let i=0;i<N*N;i++){const q=Math.round(A[i]);g.fillStyle=`rgb(${q},${q},${q})`;g.fillRect((i%N)*S,Math.floor(i/N)*S,S+.5,S+.5);}
+    g.strokeStyle=C.dep;g.lineWidth=1.2;leaves.forEach(([y,x,s])=>g.strokeRect(x*S+.5,y*S+.5,s*S-1,s*S-1));
+    leaves.forEach(([y,x,s,m])=>{const q=Math.round(m);b.fillStyle=`rgb(${q},${q},${q})`;b.fillRect(x*S,y*S,s*S,s*S);});
+    $('qt-msg').innerHTML='Hojas del árbol: <b class="dep">'+leaves.length+'</b> (de '+N*N+' px)<br>'+(leaves.length>1500?'<span class="acc">$Q$ estricto: casi píxel por píxel</span>':leaves.length<20?'<span class="acc">$Q$ laxo: las células se pierden</span>':'<span class="ok">bordes en escalera: falta fusionar</span>');
+    if(window.renderMathInElement)renderMathInElement($('qt-msg'),{delimiters:[{left:'$',right:'$',display:false}]});}
+  $('qt-t').addEventListener('input',draw);$('qt-m').addEventListener('input',draw);draw();})();
 
 // Demo distancia + watershed
 (function(){const N=110,R=16;

@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 16 · Movimiento y seguimiento</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.chk{font-size:23px;display:flex;align-items:center;gap:10px}
+.chk input{width:22px;height:22px;accent-color:#4CC9F0}
+ol.mc{font-size:24px;line-height:1.45;padding-left:36px;display:flex;flex-direction:column;gap:10px}
+ol.mc .op{color:#9aa0b4;font-size:21px}
+.prof{border-left:6px solid #B392F0}
+.cuad{font-size:21px;color:#9aa0b4;margin-top:8px}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 16">
+<div id="stage">
+
+<!-- tiempo: 4 min · portada -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 16 · Unidad 4</div>
+  <h1>Seguir lo que se <span class="ind">mueve</span><br>y medirlo</h1>
+  <div class="line"></div>
+  <h3>4.4 Movimiento y seguimiento · 4.4.1 Desafíos · 4.4.2 Detección en movimiento · 4.4.3 Seguimiento de características · 4.4.4 Contornos</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Video = imagen + tiempo</li><li>Resta de fondo (MOG2)</li><li>Flujo óptico y Lucas-Kanade</li><li>Trackers y contornos</li><li>Ángulo articular · quiz de P15</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P15</b> Movimiento y seguimiento en video</li><li>Video del celular con marcadores</li><li>MOG2 + morfología</li><li>Color, LK, CSRT/KCF/MIL</li><li>Pipeline: <code>seguir()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Ecuación del flujo óptico</li><li>Sistema 2×2 de Lucas-Kanade</li><li>Ángulo entre tres puntos</li><li>Trayectoria y velocidad</li><li>14 problemas (Básico → Reto)</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · gancho -->
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>¿Cuánto dobla el codo después de la fractura?</h2>
+  <div class="row">
+    <div class="col card"><h3>Hoy: goniómetro</h3>
+      <ul class="mini"><li>Una medición estática, en una sola posición.</li>
+        <li>Dos fisioterapeutas pueden diferir <b class="acc">5–10°</b>.</li>
+        <li>No dice <b>cómo</b> se movió: velocidad, temblor, compensaciones.</li></ul></div>
+    <div class="col card ind"><h3>Con video</h3>
+      <ul class="mini"><li>Tres marcadores de cinta: hombro, codo, muñeca.</li>
+        <li>30 mediciones por segundo durante todo el ejercicio.</li>
+        <li>Rango de movimiento, velocidad y frame a frame.</li></ul></div>
+  </div>
+  <p class="frag">Pregunta: ¿qué información clínica está en el <b>movimiento</b> y no en una imagen fija? Piensa en un ecocardiograma.</p>
+</section>
+
+<!-- tiempo: 10 min · 4.4 y 4.4.1 -->
+<!-- 4 Video -->
+<section class="slide">
+  <div class="kicker">4.4 Movimiento y seguimiento</div>
+  <h2>Un video es una imagen que también depende del tiempo</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$I(x, y, t), \qquad t = k/\text{fps}$$</p>
+      <ul class="mini">
+        <li class="frag">A 30 fps hay <b>33 ms</b> entre frames: lo que se mueve, se mueve poco.</li>
+        <li class="frag">10 s de 640×480 RGB sin comprimir: <b class="dep">276 MB</b>.</li>
+        <li class="frag">Dos preguntas distintas: <b>¿qué se movió?</b> (detección) y <b>¿a dónde fue este objeto?</b> (seguimiento).</li>
+        <li class="frag soft">Szeliski §9 (estimación de movimiento) · Davies cap. 20.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:.9"><svg viewBox="0 0 620 420" width="620" height="420">
+      <g font-size="22" fill="#e9ebf2">
+        <rect x="200" y="40" width="300" height="220" rx="10" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="3"/>
+        <rect x="160" y="80" width="300" height="220" rx="10" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3" opacity=".7"/>
+        <rect x="120" y="120" width="300" height="220" rx="10" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/>
+        <circle cx="220" cy="240" r="16" fill="#EF476F"/><circle cx="262" cy="200" r="16" fill="#EF476F" opacity=".5"/><circle cx="300" cy="166" r="16" fill="#EF476F" opacity=".3"/>
+        <text x="130" y="370">frame k</text><text x="420" y="30" fill="#9aa0b4">k + 2</text>
+        <path d="M40 380 L560 380" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar4)"/><text x="565" y="388" fill="#9aa0b4">t</text>
+        <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+      </g></svg></div>
+  </div>
+</section>
+
+<!-- 5 Desafíos -->
+<section class="slide">
+  <div class="kicker">4.4.1 Desafíos</div>
+  <h2>Seis razones por las que un seguimiento se pierde</h2>
+  <div class="row" style="flex-wrap:wrap;gap:22px">
+    <div class="col card acc" style="flex:1 1 30%"><h3>Oclusión</h3><p class="mini">Algo pasa por delante: la mano del terapeuta, una costilla en el eco.</p></div>
+    <div class="col card acc" style="flex:1 1 30%"><h3>Deriva</h3><p class="mini">Errores pequeños por frame que se acumulan: el punto «resbala».</p></div>
+    <div class="col card acc" style="flex:1 1 30%"><h3>Iluminación</h3><p class="mini">Cambia el brillo y la resta de fondo «ve» movimiento falso.</p></div>
+    <div class="col card dep" style="flex:1 1 30%"><h3>Apariencia</h3><p class="mini">El objeto gira o se deforma: el corazón cambia de forma en cada latido.</p></div>
+    <div class="col card dep" style="flex:1 1 30%"><h3>Cámara que se mueve</h3><p class="mini">Todo «se mueve»: la sonda del ultrasonido, el endoscopio.</p></div>
+    <div class="col card dep" style="flex:1 1 30%"><h3>Fuera del plano</h3><p class="mini">El video ve una proyección 2D de un movimiento 3D.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 22 min · 4.4.2 -->
+<!-- 6 Resta de fondo -->
+<section class="slide">
+  <div class="kicker">4.4.2 Detección en movimiento</div>
+  <h2>Restar el fondo: lo que no se parece al modelo, se movió</h2>
+  <div class="row">
+    <div class="col card"><h3>Diferencia de frames</h3>
+      <p>$$M_t = |I_t - I_{t-1}| > T$$</p>
+      <p class="mini soft">Simple, pero solo ve los <b>bordes</b> del objeto y lo pierde si se detiene.</p></div>
+    <div class="col card ind"><h3>Fondo que aprende (media móvil)</h3>
+      <p>$$B_t = (1-\alpha)\,B_{t-1} + \alpha\, I_t$$</p>
+      <p>$$M_t = |I_t - B_{t-1}| > T$$</p>
+      <p class="mini soft">$\alpha$ grande: se adapta rápido… y «absorbe» lo que se queda quieto.</p></div>
+  </div>
+  <p class="frag"><b>MOG2</b> (OpenCV): cada píxel es una <span class="ind">mezcla de gaussianas</span>; es primer plano si su distancia de Mahalanobis² supera <code>varThreshold</code>.</p>
+</section>
+
+<!-- 6b Media móvil exponencial -->
+<section class="slide">
+  <div class="kicker">4.4.2 Qué «recuerda» la media móvil · derivación</div>
+  <h2>El fondo es un promedio con pesos que se apagan</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag mini">Desenrolla $B_t=(1-\alpha)B_{t-1}+\alpha I_t$:</p>
+      <p class="frag">$$B_t=\alpha\sum_{k\ge0}(1-\alpha)^k I_{t-k}$$</p>
+      <ul class="mini" style="gap:8px"><li class="frag">Pesos geométricos que suman 1; memoria efectiva $\approx 1/\alpha$ frames.</li>
+        <li class="frag">Si algo se detiene con diferencia $D_0$, tras $n$ frames queda $D_0(1-\alpha)^n$.</li>
+        <li class="frag">Desaparece cuando $D_0(1-\alpha)^n&lt;T$: $\;n&gt;\dfrac{\ln(T/D_0)}{\ln(1-\alpha)}$</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 560px"><h3>Ejemplo resuelto 1</h3>
+      <p class="mini">El brazo se detiene: $D_0=100$, $T=25$, video a 30 fps.</p>
+      <p class="frag mini">$\alpha=0.05$: $n&gt;\ln 0.25/\ln 0.95=27.03$ → <span class="dep">28 frames ≈ 0.93 s</span></p>
+      <p class="frag mini">$\alpha=0.2$: $n&gt;6.21$ → <span class="dep">7 frames ≈ 0.23 s</span></p>
+      <p class="frag mini">Memoria: 20 frames contra 5 frames.</p>
+      <p class="frag mini acc">Paciente que se queda quieto en rehabilitación: con $\alpha$ alto «desaparece» en un cuarto de segundo.</p>
+      <p class="cuad">En el cuadernillo: problemas 1–3, 11 y 13.</p></div>
+  </div>
+</section>
+
+<!-- 7 Demo resta de fondo -->
+<section class="slide" id="s-bg">
+  <div class="kicker">Demo · 4.4.2</div>
+  <h2>Muévelo: aprendizaje, umbral y apertura</h2>
+  <div class="row">
+    <div class="col" style="flex:2.1"><canvas id="cv-bg" width="960" height="300"></canvas>
+      <p class="mini soft" style="text-align:center">frame actual · modelo de fondo $B$ · máscara $|I-B|&gt;T$</p></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$\alpha$ <input id="bg-a" type="range" min="1" max="200" value="20"><b id="bg-av"></b></div>
+      <div class="ctrl">$T$ <input id="bg-t" type="range" min="4" max="80" value="25"><b id="bg-tv"></b></div>
+      <label class="chk"><input type="checkbox" id="bg-op"> apertura 3×3</label>
+      <button class="btn" id="bg-luz">Prender la luz</button>
+      <p class="mini">Primer plano: <b id="bg-fg" class="dep"></b><br>Píxeles sueltos: <b id="bg-sp" class="acc"></b></p>
+    </div>
+  </div>
+  <p class="soft mini">Prueba: $\alpha$ alto y el brazo se detiene → desaparece. «Prender la luz» → todo es movimiento por un momento.</p>
+</section>
+
+<!-- 8 MOG2 ejemplo -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.4.2</div>
+  <h2>¿Primer plano o fondo? Una gaussiana del modelo</h2>
+  <p>El fondo de un píxel tiene media $\mu = 100$ y $\sigma = 10$. MOG2 con <code>varThreshold</code> = 16.</p>
+  <div class="row">
+    <div class="col card ok"><h3>Llega $I = 130$</h3>
+      <p class="frag">$d^2 = (130-100)^2/10^2 =$ <b class="dep">9</b></p>
+      <p class="frag">$9 &lt; 16$ → <b class="ok">fondo</b> (está a 3σ)</p></div>
+    <div class="col card acc"><h3>Llega $I = 145$</h3>
+      <p class="frag">$d^2 = (145-100)^2/10^2 =$ <b class="dep">20.25</b></p>
+      <p class="frag">$20.25 &gt; 16$ → <b class="acc">primer plano</b> (más de 4σ)</p></div>
+  </div>
+  <p class="frag mini">En el video sintético de P15: <code>varThreshold</code> 4 → <b>928</b> manchas por frame; 16 → <b>54</b>; 64 → <b>12</b>. La apertura 5×5 deja <b class="ok">0.8</b>.</p>
+</section>
+
+<!-- tiempo: 28 min · 4.4.3 flujo óptico -->
+<!-- 9a Derivación -->
+<section class="slide">
+  <div class="kicker">4.4.3 De dónde sale la ecuación del flujo óptico · derivación</div>
+  <h2>Brillo constante + Taylor de primer orden</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="mini" style="padding-left:28px;display:flex;flex-direction:column;gap:12px">
+        <li class="frag">Supuesto: el punto conserva su brillo al moverse $(u,v)$ en un frame: $I(x+u,y+v,t+1)=I(x,y,t)$.</li>
+        <li class="frag">Taylor: $I(x+u,y+v,t+1)\approx I+I_x u+I_y v+I_t$.</li>
+        <li class="frag">Igualando y cancelando $I$: $\;I_xu+I_yv+I_t=0$.</li>
+        <li class="frag">Vale si el movimiento es <b>pequeño</b> (Taylor) y la <b>luz no cambia</b>.</li>
+        <li class="frag">LK: muchas ecuaciones $A\mathbf{u}=\mathbf{b}$ → mínimos cuadrados $A^TA\,\mathbf{u}=A^T\mathbf{b}$ (como la recta de S6).</li></ol>
+    </div>
+    <div class="col card" style="flex:0 0 520px"><h3>¿Y si se mueve mucho? Pirámide</h3>
+      <p class="mini">Cada nivel reduce la imagen a la mitad: el movimiento también.</p>
+      <p class="frag mini">Muñeca: 20 px/frame. Con <code>maxLevel=3</code>: $20/2^3=$ <span class="dep">2.5 px</span> en el nivel más chico.</p>
+      <p class="frag mini">Se estima ahí, se multiplica por 2 y se refina en cada nivel.</p>
+      <p class="frag mini soft">Sin pirámide, 20 px viola Taylor y LK falla.</p></div>
+  </div>
+</section>
+
+<!-- 9 Flujo óptico -->
+<section class="slide">
+  <div class="kicker">4.4.3 Seguimiento de características · flujo óptico</div>
+  <h2>Si el brillo se conserva, el movimiento sale de los gradientes</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Brillo constante: $I(x+u,\,y+v,\,t+1) = I(x,y,t)$. Con Taylor:</p>
+      <p class="big">$$I_x\,u + I_y\,v + I_t = 0$$</p>
+      <ul class="mini">
+        <li class="frag">Una ecuación, <b class="acc">dos incógnitas</b> $(u, v)$: es una recta en el plano $(u,v)$.</li>
+        <li class="frag">Solo se recupera el flujo <b>normal</b> (en dirección del gradiente): $\;|v_\perp| = |I_t| / \lVert\nabla I\rVert$.</li>
+        <li class="frag">Es el <b class="dep">problema de la apertura</b>: por una rendija, un borde que se mueve en diagonal parece moverse de lado.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.75;justify-content:center"><h3>Un píxel</h3>
+      <p class="mini">$I_x = 2,\; I_y = 1,\; I_t = -4$</p>
+      <p class="mini">Recta: $2u + v = 4$</p>
+      <p class="mini">Flujo normal: $4/\sqrt5 =$ <b class="dep">1.79 px/frame</b><br>en dirección $(2,1)/\sqrt5$ → $(1.6,\,0.8)$</p></div>
+  </div>
+</section>
+
+<!-- 10 Lucas-Kanade -->
+<section class="slide">
+  <div class="kicker">4.4.3 Lucas-Kanade · Szeliski §9.3, §7.1.5</div>
+  <h2>Lucas-Kanade: misma $(u, v)$ en toda una ventana</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Cada píxel de la ventana aporta una ecuación → mínimos cuadrados:</p>
+      <p>$$\underbrace{\begin{bmatrix}\sum I_x^2 & \sum I_xI_y\\ \sum I_xI_y & \sum I_y^2\end{bmatrix}}_{A^TA}\begin{bmatrix}u\\v\end{bmatrix} = -\begin{bmatrix}\sum I_xI_t\\ \sum I_yI_t\end{bmatrix}$$</p>
+      <ul class="mini">
+        <li class="frag">Se resuelve si $A^TA$ es invertible: <b>dos eigenvalores grandes</b>.</li>
+        <li class="frag">Zona plana: $\lambda_1\approx\lambda_2\approx 0$. Borde: un $\lambda$ grande. <b class="ok">Esquina</b>: ambos.</li>
+        <li class="frag">Por eso se siguen <b>esquinas</b> (Shi-Tomasi: $\min(\lambda_1,\lambda_2)$ grande).</li>
+      </ul>
+    </div>
+    <div class="col card ind frag" style="flex:.7;justify-content:center"><h3>Pirámide</h3>
+      <p class="mini">LK supone movimientos de ~1 px. Para movimientos grandes se resuelve primero en una imagen reducida y se refina hacia abajo (<code>maxLevel=3</code>).</p></div>
+  </div>
+</section>
+
+<!-- 11 Demo LK -->
+<section class="slide" id="s-lk">
+  <div class="kicker">Demo · 4.4.3</div>
+  <h2>Muévelo: Lucas-Kanade y el problema de la apertura</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><canvas id="cv-lk" width="620" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="lk-pat">
+        <button class="btn" data-p="plano">plano</button><button class="btn" data-p="borde">borde</button>
+        <button class="btn on" data-p="esquina">esquina</button><button class="btn" data-p="textura">textura</button></div>
+      <div class="ctrl">$u$ <input id="lk-u" type="range" min="-150" max="150" value="80"><b id="lk-uv"></b></div>
+      <div class="ctrl">$v$ <input id="lk-v" type="range" min="-150" max="150" value="40"><b id="lk-vv"></b></div>
+      <p class="mini"><span class="ind">→</span> verdad &nbsp; <span class="dep">→</span> Lucas-Kanade</p>
+      <p class="mini">Estimado: <b id="lk-est" class="dep"></b></p>
+      <p class="mini">$\lambda_1, \lambda_2$: <b id="lk-eig"></b></p>
+      <p class="mini" id="lk-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Ejemplo LK -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.4.3</div>
+  <h2>Resolver el sistema 2×2 de una ventana</h2>
+  <p class="mini">En una ventana 5×5: $\sum I_x^2 = 20,\ \sum I_xI_y = 4,\ \sum I_y^2 = 10,\ \sum I_xI_t = -22,\ \sum I_yI_t = -9$.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">1. $A^TA = \begin{bmatrix}20&4\\4&10\end{bmatrix}$, $\;\det = 200 - 16 = 184$</p>
+      <p class="frag">2. $u = \dfrac{22\cdot10 - 4\cdot 9}{184} =$ <b class="dep">1.0 px</b></p>
+      <p class="frag">3. $v = \dfrac{20\cdot 9 - 4\cdot22}{184} =$ <b class="dep">0.5 px</b></p>
+    </div>
+    <div class="col card ok frag" style="flex:.8;justify-content:center"><h3>¿Es confiable?</h3>
+      <p class="mini">$\lambda = \dfrac{30 \pm \sqrt{100+64}}{2}$ → <b>21.4</b> y <b>8.6</b></p>
+      <p class="mini">Ambos grandes: es una <b class="ok">esquina</b>, el sistema está bien condicionado.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min · trackers y contornos -->
+<!-- 12b Shi-Tomasi -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2 · elegir qué puntos seguir (Shi-Tomasi)</div>
+  <h2>Se siguen las ventanas con el menor eigenvalor grande</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Puntaje de Shi-Tomasi: $R=\min(\lambda_1,\lambda_2)$ de $A^TA$; se aceptan las ventanas con $R&gt;\tau$ (<code>goodFeaturesToTrack</code>).</p>
+      <p class="frag mini">Para $\begin{bmatrix}a&amp;b\\b&amp;c\end{bmatrix}$: $\lambda=\dfrac{a+c\pm\sqrt{(a-c)^2+4b^2}}{2}$</p>
+      <p class="frag mini soft">Harris usa $\det-k\,\text{tr}^2$, que evita la raíz; la idea es la misma.</p>
+    </div>
+    <div class="col card" style="flex:0 0 620px">
+      <table class="mini"><tr><th>ventana</th><th>$A^TA$</th><th>$\lambda_1,\lambda_2$</th><th>$R$ (τ = 10)</th></tr>
+        <tr><td>piel lisa</td><td>[[1, 0], [0, 1]]</td><td class="frag">1, 1</td><td class="frag acc">1 ✘</td></tr>
+        <tr><td>borde del brazo</td><td>[[50, 0], [0, 1]]</td><td class="frag">50, 1</td><td class="frag acc">1 ✘</td></tr>
+        <tr><td>esquina del marcador</td><td>[[40, 10], [10, 30]]</td><td class="frag">46.2, 23.8</td><td class="frag ok">23.8 ✔</td></tr></table>
+      <p class="frag mini">Por eso los marcadores llevan <b>esquinas</b> y textura, no solo color.</p>
+      <p class="cuad">En el cuadernillo: problemas 4–6 y 14.</p></div>
+  </div>
+</section>
+
+<!-- 13 Trackers -->
+<section class="slide">
+  <div class="kicker">4.4.3 Seguir un objeto completo</div>
+  <h2>Detectar en cada frame o seguir con memoria</h2>
+  <table class="mini">
+    <tr><th>Método</th><th>Idea</th><th>Muñeca, video de P15</th></tr>
+    <tr><td>Color (HSV)</td><td>umbral y centroide en cada frame, sin memoria</td><td>pierde <b>1</b> frame · RMSE <b>0.49 px</b></td></tr>
+    <tr class="frag"><td>Lucas-Kanade</td><td>flujo de 3 puntos, frame a frame</td><td>se pierde en la oclusión: <b class="acc">31</b> frames</td></tr>
+    <tr class="frag"><td>KCF</td><td>filtro de correlación en Fourier: rápido</td><td>pierde <b>1</b> · RMSE <b>0.41 px</b> · <b>1.1 ms</b></td></tr>
+    <tr class="frag"><td>CSRT</td><td>correlación con confiabilidad espacial</td><td>se declara perdido: <b class="acc">31</b> · ~11 ms</td></tr>
+    <tr class="frag"><td>MIL</td><td>clasificador en línea de «parches»</td><td>nunca se pierde… pero <b class="acc">deriva hasta 28 px</b> · ~50 ms</td></tr>
+  </table>
+  <p class="frag mini">No hay ganador universal: <b>un tracker que dice «lo perdí» es más útil</b> que uno que sigue con confianza a la cosa equivocada.</p>
+</section>
+
+<!-- 14 Contornos -->
+<section class="slide">
+  <div class="kicker">4.4.4 Contornos · Szeliski §7.3</div>
+  <h2>De la máscara al contorno, del contorno al número</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini">
+        <li><code>cv2.findContours</code> sobre la máscara limpia → lista de polígonos.</li>
+        <li class="frag">Momentos: área $m_{00}$, centroide $(m_{10}/m_{00},\ m_{01}/m_{00})$.</li>
+        <li class="frag">Seguir el contorno = seguir su centroide, su área o su forma.</li>
+        <li class="frag"><b>Contornos activos</b> (snakes): una curva que se deforma para pegarse a los bordes; se inicializa con la del frame anterior.</li>
+        <li class="frag">Eco: el área del ventrículo en diástole y sístole da la <b class="dep">fracción de eyección</b> (aprox. por área).</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center"><h3>Ejemplo</h3>
+      <p class="mini">Área del ventrículo: 1 800 px² en diástole, 1 050 px² en sístole.</p>
+      <p class="mini">Cambio de área: $(1800-1050)/1800 =$ <b class="dep">41.7 %</b></p>
+      <p class="mini soft">La FE real usa volúmenes (Simpson), no áreas.</p></div>
+  </div>
+</section>
+
+<!-- 14b Demo FAC -->
+<section class="slide" id="s-fac">
+  <div class="kicker">Demo · contornos en el tiempo</div>
+  <h2>Muévelo: con pocos cuadros por segundo, la sístole se escapa</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 700px"><canvas id="fc-c" width="680" height="420"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">fps <input id="fc-f" type="range" min="4" max="60" value="30"><b id="fc-fv"></b></div>
+      <div class="ctrl">frecuencia cardiaca <input id="fc-h" type="range" min="50" max="160" value="75"><b id="fc-hv"></b></div>
+      <div class="ctrl">fase de la toma <input id="fc-p" type="range" min="0" max="100" value="30"><b id="fc-pv"></b></div>
+      <table class="mini"><tr><td>Cambio de área real</td><td class="ok">40.0 %</td></tr><tr><td>Medido</td><td id="fc-m" class="dep"></td></tr></table>
+      <p class="mini soft">Área real del ventrículo: 1800 px² (diástole) a 1080 px² (sístole).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · caso clínico y actividad -->
+<!-- 15 Ángulo -->
+<section class="slide">
+  <div class="kicker">Del seguimiento a la clínica · ejemplo resuelto</div>
+  <h2>El ángulo del codo sale de tres puntos</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\theta = \arccos\frac{(A-B)\cdot(C-B)}{\lVert A-B\rVert\,\lVert C-B\rVert}$$</p>
+      <p class="mini">Hombro $A=(95, 60)$, codo $B=(163, 92)$, muñeca $C=(150, 20)$ px.</p>
+      <p class="frag mini">1. $A-B = (-68, -32)$, $\;C-B = (-13, -72)$</p>
+      <p class="frag mini">2. Producto punto: $884 + 2304 = 3188$</p>
+      <p class="frag mini">3. Normas: $75.15$ y $73.16$ → $\cos\theta = 0.580$</p>
+      <p class="frag">$\theta =$ <b class="dep">54.6°</b> (flexión)</p>
+    </div>
+    <div class="col card ind frag" style="flex:.75;justify-content:center"><h3>Rango de movimiento</h3>
+      <p class="mini">ROM = $\theta_{máx} - \theta_{mín}$ a lo largo del video.</p>
+      <p class="mini">P15 (sintético): <b>169.4° − 49.5° = 119.9°</b> contra 120° reales; error medio <b class="ok">0.48°</b> por color, <b>2.9°</b> con LK.</p></div>
+  </div>
+</section>
+
+<!-- 16 Demo goniómetro -->
+<section class="slide" id="s-gon">
+  <div class="kicker">Demo · el video ve una proyección</div>
+  <h2>Muévelo: si la cámara no está de frente, el ángulo miente</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4"><svg id="sv-gon" viewBox="0 0 760 500" width="760" height="500"></svg></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div class="ctrl">$\theta$ real <input id="g-th" type="range" min="30" max="180" value="60"><b id="g-thv"></b></div>
+      <div class="ctrl">giro de cámara <input id="g-ph" type="range" min="0" max="70" value="0"><b id="g-phv"></b></div>
+      <p>Medido en el video: <b id="g-med" class="dep"></b></p>
+      <p class="mini">Error: <b id="g-err" class="acc"></b></p>
+      <p class="mini soft">Brazo horizontal; la cámara gira alrededor del eje vertical. Lo verás en S18 con la cámara estenopeica.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16b Caso clínico y actividad -->
+<section class="slide">
+  <div class="kicker">Caso clínico · rehabilitación de codo · mini-actividad en parejas (8 min)</div>
+  <h2>¿Recuperó el rango de movimiento?</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini" style="gap:10px"><li>Tras una fractura del codo, el fisioterapeuta mide la ROM cada semana; con goniómetro la variabilidad entre evaluadores es de varios grados.</li>
+        <li class="frag">Rango funcional para actividades diarias: ~30°–130° de flexión (100° de arco).</li>
+        <li class="frag">El video da la curva completa, no solo dos posiciones.</li></ul>
+    </div>
+    <div class="col card dep"><span class="tag dep">En parejas</span>
+      <p class="mini">Hombro (80, 120), codo (200, 130). Muñeca en extensión: (320, 150); en flexión: (150, 40).</p>
+      <ol class="mini" style="padding-left:26px"><li>Ángulo en extensión y en flexión.</li><li>ROM.</li><li>¿Arco funcional? ¿Qué le dirían al paciente?</li></ol>
+      <p class="mini"><span class="reveal" data-a="175.3° y 56.2°; ROM 119.1°: cubre el arco funcional (≥ 100°) si la cámara estuvo de frente">ver</span></p>
+      <p class="cuad">En el cuadernillo: problemas 7–9 y 12.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Profundiza -->
+<!-- 16c Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §9.3 «Optical flow» · Davies (2018) cap. 20 «Motion»</div>
+  <h2>Del flujo de Lucas-Kanade al filtro de Kalman</h2>
+  <div class="row">
+    <div class="col card prof">
+      <ul class="mini" style="gap:10px"><li>Szeliski §9.3: flujo denso (Horn-Schunck), regularización y redes que estiman flujo.</li>
+        <li>Davies §20.3: cómo leer un campo de flujo (foco de expansión, rotación).</li>
+        <li>Davies §20.8: filtro de Kalman, la base de «predecir y luego asociar».</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Para reflexionar</span>
+      <p class="mini">Lucas-Kanade supone flujo constante en una ventana; Horn-Schunck supone que el flujo cambia suave en toda la imagen. En un video de ecocardiograma, con ruido moteado (speckle), ¿cuál supuesto se rompe primero y por qué?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · tu turno -->
+<!-- 17 Tu turno -->
+<section class="slide">
+  <h2>Tu turno · comprobación rápida</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>En una pared blanca lisa, ¿qué dará Lucas-Kanade? <span class="reveal" data-a="Nada confiable: los dos eigenvalores ≈ 0 (zona plana)">ver</span></li>
+    <li>¿Detectar en cada frame conserva la identidad del objeto? <span class="reveal" data-a="No: hay que asociar las detecciones entre frames (seguimiento)">ver</span></li>
+  </ol>
+  <p class="cuad">Los ejercicios están en el cuadernillo (14 problemas, de Básico a Reto).</p>
+</section>
+
+<!-- tiempo: 15 min · briefing, quiz y cierre -->
+<!-- 18a Briefing -->
+<section class="slide">
+  <div class="kicker">Briefing P15 · lo que harán en el taller</div>
+  <h2>Del video del celular a una curva de ángulo en 2 h</h2>
+  <svg viewBox="0 0 1420 190" width="1420" height="190"><g font-size="21" text-anchor="middle" fill="#e9ebf2">
+    <rect x="10" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="135" y="88">Leer el video</text><text x="135" y="118" font-size="17" fill="#9aa0b4">120 frames, 320 px</text>
+    <rect x="300" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="425" y="88">MOG2 + apertura</text><text x="425" y="118" font-size="17" fill="#9aa0b4">tabla de varThreshold</text>
+    <rect x="590" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="715" y="88">Color · LK</text><text x="715" y="118" font-size="17" fill="#9aa0b4">CSRT · KCF · MIL</text>
+    <rect x="880" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="1005" y="88">Ángulo y ROM</text><text x="1005" y="118" font-size="17" fill="#9aa0b4">trayectoria, velocidad</text>
+    <rect x="1170" y="40" width="240" height="110" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1290" y="88">seguir()</text><text x="1290" y="118" font-size="17" fill="#9aa0b4">al pipeline</text>
+    <g stroke="#9aa0b4" stroke-width="3"><line x1="260" y1="95" x2="300" y2="95"/><line x1="550" y1="95" x2="590" y2="95"/><line x1="840" y1="95" x2="880" y2="95"/><line x1="1130" y1="95" x2="1170" y2="95"/></g></g></svg>
+  <ul class="mini"><li>Graben el video (5–10 s, marcadores de color) <b>antes</b> del taller; si no, usen el sintético.</li>
+    <li>Propuesta clínica, reto y reporte: trabajo independiente.</li></ul>
+</section>
+
+<!-- 18b Quiz -->
+<section class="slide">
+  <div class="kicker">Quiz previo P15 · opción múltiple</div>
+  <h2>Cinco preguntas antes del taller</h2>
+  <ol class="mc">
+    <li>OpenCV guarda los canales de color en orden… <span class="op">(a) RGB · (b) BGR · (c) HSV</span> <span class="reveal" data-a="(b)">ver</span></li>
+    <li>En los primeros frames, MOG2… <span class="op">(a) ya es exacto · (b) todavía aprende el fondo y marca casi todo · (c) no marca nada</span> <span class="reveal" data-a="(b)">ver</span></li>
+    <li>Para quitar puntos sueltos de la máscara se usa… <span class="op">(a) dilatación · (b) apertura · (c) cierre</span> <span class="reveal" data-a="(b): erosión y luego dilatación">ver</span></li>
+    <li>Lucas-Kanade sigue mejor… <span class="op">(a) zonas planas · (b) bordes rectos · (c) esquinas</span> <span class="reveal" data-a="(c): dos eigenvalores grandes">ver</span></li>
+    <li>Un video de 4 s a 30 fps tiene… <span class="op">(a) 34 · (b) 120 · (c) 7.5 frames</span> <span class="reveal" data-a="(b)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 18 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 4.4</div>
+  <h2>Lo que vas a resolver esta semana</h2>
+  <div class="row">
+    <div class="col card dep"><ul class="mini">
+      <li>Tamaño de un video y diferencia de frames a mano</li>
+      <li>Media móvil del fondo y prueba de MOG2</li>
+      <li>Ecuación del flujo óptico y flujo normal</li>
+      <li>Sistema 2×2 de Lucas-Kanade y sus eigenvalores</li>
+      <li>Ángulo de tres puntos, ROM, velocidad, IoU de cajas</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p class="mini">¿Por qué un tracker que nunca dice «lo perdí» puede ser peligroso en un sistema clínico?</p></div>
+  </div>
+</section>
+
+<!-- 19 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Detectar ≠ seguir: el seguimiento conserva la <b>identidad</b>.</li>
+    <li class="frag">Resta de fondo + <b>apertura</b>: el umbral fija cuánto ruido aceptas.</li>
+    <li class="frag">Flujo óptico: $I_xu+I_yv+I_t=0$; LK necesita <b class="ok">esquinas</b>.</li>
+    <li class="frag">Del seguimiento salen números clínicos: <b class="dep">ángulo, ROM, velocidad</b>.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:18px"><p><b>Próxima semana:</b> alinear imágenes (ORB + RANSAC), mosaicos y reconstrucción 3D con 3D Slicer. Revisa que 3D Slicer abra en tu equipo.</p></div>
+</section>
+
+<!-- Taller: 2 h (práctica) -->
+<!-- tiempo: 10 min · práctica · paso 1 (leer el video) -->
+<!-- P15-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Taller · P15 · 2 h</div>
+  <h2>P15 · Análisis de movimiento y seguimiento de objetos en video</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Aplicar técnicas de análisis de movimiento y seguimiento sobre video biomédico, interpretando los resultados en términos de utilidad clínica y reconociendo los desafíos del análisis temporal, con criterio analítico y responsabilidad ética.</p>
+      <h3 style="margin-top:10px">Material</h3>
+      <p class="mini">Colab · <code>P15_seguimiento_video.ipynb</code> · video del equipo (celular) · cinta de 3 colores.</p></div>
+    <div class="col card"><h3>Investigación previa</h3>
+      <ul class="mini" style="gap:8px"><li>¿Qué es un frame y cómo se relaciona con una imagen fija?</li>
+        <li>Sustracción de fondo en video</li><li>Seguimiento contra detección</li>
+        <li>Video biomédico: eco, endoscopía, fluoroscopía</li><li>Tutoriales «Video Analysis» de OpenCV</li></ul></div>
+  </div>
+</section>
+
+
+<!-- P15-c Grabar el video -->
+<section class="slide">
+  <div class="kicker">Taller · concepto previo · el video del equipo</div>
+  <h2>Grabar bien vale más que cualquier algoritmo</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 640 430" width="640" height="430">
+      <g font-size="20" fill="#e9ebf2">
+        <rect x="20" y="20" width="420" height="300" rx="12" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="3"/>
+        <text x="30" y="48" fill="#9aa0b4">fondo liso, sin gente atrás</text>
+        <line x1="120" y1="110" x2="230" y2="160" stroke="#d9b38c" stroke-width="22" stroke-linecap="round"/>
+        <line x1="230" y1="160" x2="320" y2="90" stroke="#d9b38c" stroke-width="22" stroke-linecap="round"/>
+        <circle cx="120" cy="110" r="12" fill="#EF476F"/><circle cx="230" cy="160" r="12" fill="#06D6A0"/><circle cx="320" cy="90" r="12" fill="#4CC9F0"/>
+        <text x="80" y="88" fill="#EF476F">hombro</text><text x="205" y="200" fill="#06D6A0">codo</text><text x="300" y="70" fill="#4CC9F0">muñeca</text>
+        <rect x="490" y="120" width="110" height="70" rx="10" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><circle cx="545" cy="155" r="20" fill="none" stroke="#FFD166" stroke-width="3"/>
+        <text x="482" y="225" fill="#FFD166">celular fijo,</text><text x="482" y="250" fill="#FFD166">de frente al</text><text x="482" y="275" fill="#FFD166">plano del brazo</text>
+        <text x="30" y="370" fill="#9aa0b4">5–10 s · 30 fps · horizontal · sin rostros de terceros</text>
+        <text x="30" y="400" fill="#9aa0b4">mide el brazo con cinta métrica → cm por píxel</text>
+      </g></svg></div>
+    <div class="col">
+      <ul class="mini">
+        <li>Marcadores de cinta <b>mate</b> de 2 cm: rojo, verde y azul.</li>
+        <li>Ropa de un color distinto a los marcadores.</li>
+        <li>Celular en tripié o apoyado: la cámara <b>no</b> se mueve.</li>
+        <li>Luz constante: nada de sol que entra y sale.</li>
+        <li class="acc"><b>Ética:</b> consentimiento del compañero, sin rostros, el video no se publica.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · práctica · paso 2 (MOG2) -->
+<!-- P15-d Código base 1 -->
+<section class="slide">
+  <div class="kicker">Taller · código base · bloque 1</div>
+  <h2>Leer el video, restar el fondo y limpiar la máscara</h2>
+<pre class="code">cap = cv2.VideoCapture('mi_video.mp4'); frames = []
+while True:
+    ok, f = cap.read()                       <span class="cm"># f en BGR, uint8</span>
+    if not ok: break
+    frames.append(cv2.resize(f, (320, 240)))  <span class="cm"># 320 px: rápido en CPU</span>
+
+mog = cv2.createBackgroundSubtractorMOG2(history=60, varThreshold=16, detectShadows=False)
+k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+for f in frames:
+    m = mog.apply(f)                         <span class="cm"># 0 = fondo, 255 = primer plano</span>
+    m = cv2.dilate(cv2.erode(m, k), k)       <span class="cm"># apertura: quita puntos sueltos</span>
+
+hsv = cv2.cvtColor(f, cv2.COLOR_BGR2HSV)     <span class="cm"># marcador azul: H 100–125, S &gt; 150</span>
+azul = cv2.inRange(hsv, (100, 150, 80), (125, 255, 255))</pre>
+</section>
+
+<!-- tiempo: 25 min · práctica · paso 3 (color y LK) -->
+<!-- P15-e Código base 2 -->
+<section class="slide">
+  <div class="kicker">Taller · código base · bloque 2</div>
+  <h2>Seguir puntos con Lucas-Kanade y cajas con un tracker</h2>
+<pre class="code">p = np.float32(puntos0).reshape(-1, 1, 2)    <span class="cm"># hombro, codo, muñeca del frame 0</span>
+ant = cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY)
+for f in frames[1:]:
+    g = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)
+    p, st, err = cv2.calcOpticalFlowPyrLK(ant, g, p, None, winSize=(21, 21), maxLevel=3)
+    ant = g                                   <span class="cm"># st == 0: ese punto se perdió</span>
+
+t = cv2.TrackerCSRT_create()                  <span class="cm"># o TrackerKCF_create / TrackerMIL_create</span>
+t.init(frames[0], (x, y, 28, 28))             <span class="cm"># en Colab no hay selectROI: da la caja</span>
+for f in frames[1:]:
+    ok, (x, y, w, h) = t.update(f)            <span class="cm"># ok False: el tracker la perdió</span>
+
+theta = np.degrees(np.arccos(np.dot(A - B, C - B) / (norm(A - B) * norm(C - B))))</pre>
+</section>
+
+<!-- tiempo: 20 min · práctica · paso 4 (trackers) -->
+<!-- P15-f Pasos -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento: núcleo de 120 min en el taller</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Video del equipo (grabado antes) o sintético: leer y ver 5 frames</td><td>10 min</td></tr>
+    <tr><td>2</td><td>MOG2 + apertura; tabla de <code>varThreshold</code> (manchas, IoU)</td><td>25 min</td></tr>
+    <tr><td>3</td><td>Marcadores por color (HSV) y Lucas-Kanade de los 3 puntos</td><td>25 min</td></tr>
+    <tr><td>4</td><td>CSRT, KCF y MIL en la muñeca: perdidos, RMSE, ms/frame</td><td>20 min</td></tr>
+    <tr><td>5</td><td>Trayectoria, velocidad, ángulo del codo contra el tiempo y ROM</td><td>30 min</td></tr>
+    <tr><td>6</td><td>Cierre: <code>seguir()</code> en <code>vpc_torax.py</code>; 2–3 equipos muestran su ROM</td><td>10 min</td></tr>
+    <tr><td colspan="2"><b class="vio">Extensión (trabajo independiente):</b> repetir con su video si usaron el sintético, propuesta clínica (≤ 10 líneas), reto, cuestionario y reporte</td><td>—</td></tr>
+  </table>
+</section>
+
+<!-- tiempo: 30 min · práctica · paso 5 (trayectoria y ángulo) -->
+<!-- P15-g Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados (video sintético, semilla 0)</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>Resta de fondo (frames 30–79)</h3>
+      <table class="mini"><tr><th></th><th>cruda</th><th>apertura</th></tr>
+        <tr><td>% primer plano</td><td>0.74</td><td>0.39</td></tr>
+        <tr><td>manchas / frame</td><td class="acc">54.3</td><td class="ok">0.84</td></tr>
+        <tr><td>IoU con antebrazo</td><td>0.24</td><td>0.20</td></tr></table>
+      <p class="mini soft" style="margin-top:8px">IoU bajo: MOG2 ve el <b>cambio</b>, no el objeto completo.</p></div>
+    <div class="col card"><h3>Muñeca y codo</h3>
+      <table class="mini"><tr><td>Desplazamiento total</td><td class="dep">588.6 px = 235.4 cm</td></tr>
+        <tr><td>Velocidad media</td><td class="dep">4.95 px/frame = 59.4 cm/s</td></tr>
+        <tr><td>Mayor desplazamiento</td><td class="dep">frame 46</td></tr>
+        <tr><td>ROM (color)</td><td class="dep">119.9° (real 120°)</td></tr>
+        <tr><td>Error medio del ángulo</td><td>color 0.48° · LK 2.92°</td></tr></table></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · práctica · paso 6 (cierre) -->
+<!-- P15-h Cierre -->
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Tratar BGR como RGB: el rojo sale azul.</li>
+        <li>El rojo en HSV está en H ≈ 0 <b>y</b> H ≈ 180.</li>
+        <li>Buscar <code>selectROI</code> en Colab: no hay ventana.</li>
+        <li>Celular inclinado: el ángulo proyectado no es el real.</li>
+        <li>Sin escala (cm/px): la velocidad no tiene unidades.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">Haz que la muñeca no se pierda en la oclusión: combina color y LK (si el color falla usa LK; si LK se aleja &gt; 10 px del color, reinícialo).</p>
+      <span class="tag ok" style="margin-top:12px">Entregable</span>
+      <p class="mini">Notebook con tu video · tablas de MOG2 y de seguimiento · gráfica del ángulo con ROM · propuesta clínica · cuestionario de cierre · <code>seguir()</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+
+// --- Demo resta de fondo (media móvil)
+(function(){
+  const cv=$('cv-bg'),g=cv.getContext('2d'),W=96,H=72,S=3,PW=W*S,GAP=24;
+  let B=null,t=0,luz=0,img=g.createImageData(W,H);
+  let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const gauss=()=>{let s=0;for(let i=0;i<4;i++)s+=rnd();return (s-2)*1.7;};
+  const fondo=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)fondo[y*W+x]=70+40*x/W+12*Math.sin(y/4)*Math.cos(x/6);
+  function frame(){
+    const F=new Float32Array(W*H);
+    const fase=t/40,mov=(Math.floor(t/150)%2===0);       // se mueve 150 frames, se queda quieto 150
+    const ang=mov?0.9*Math.sin(fase):0.9*Math.sin(Math.floor(t/150)*150/40);
+    const cx=40,cy=40,L=26,ex=cx+L*Math.cos(-1.2+ang),ey=cy+L*Math.sin(-1.2+ang);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      let v=fondo[y*W+x]+luz;
+      const px=x-cx,py=y-cy,dx=ex-cx,dy=ey-cy,l2=dx*dx+dy*dy;let k=Math.max(0,Math.min(1,(px*dx+py*dy)/l2));
+      const d=Math.hypot(px-k*dx,py-k*dy);if(d<4)v=200+luz;
+      F[y*W+x]=v+gauss()*4;
+    }
+    return F;
+  }
+  function blit(arr,ox,col){
+    for(let i=0;i<W*H;i++){const v=Math.max(0,Math.min(255,arr[i]));const j=4*i;
+      if(col){img.data[j]=v?6:20;img.data[j+1]=v?214:22;img.data[j+2]=v?160:31;}else{img.data[j]=img.data[j+1]=img.data[j+2]=v;}img.data[j+3]=255;}
+    const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;tmp.getContext('2d').putImageData(img,0,0);
+    g.imageSmoothingEnabled=false;g.drawImage(tmp,ox,0,PW,H*S);
+  }
+  function paso(){
+    const a=$('bg-a').value/1000,T=+$('bg-t').value,op=$('bg-op').checked;
+    $('bg-av').textContent=a.toFixed(3);$('bg-tv').textContent=T;
+    const F=frame();if(!B)B=Float32Array.from(F);
+    let M=new Uint8Array(W*H);for(let i=0;i<W*H;i++)M[i]=Math.abs(F[i]-B[i])>T?1:0;
+    if(op){const E=new Uint8Array(W*H),D=new Uint8Array(W*H);
+      for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){let m=1;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)m&=M[(y+j)*W+x+i];E[y*W+x]=m;}
+      for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){let m=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)m|=E[(y+j)*W+x+i];D[y*W+x]=m;}M=D;}
+    let n=0,sp=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(M[i]){n++;if(!(M[i-1]|M[i+1]|M[i-W]|M[i+W]))sp++;}}
+    $('bg-fg').textContent=(100*n/(W*H)).toFixed(1)+' %';$('bg-sp').textContent=sp;
+    for(let i=0;i<W*H;i++)B[i]=(1-a)*B[i]+a*F[i];
+    g.fillStyle='#14161f';g.fillRect(0,0,cv.width,cv.height);
+    blit(F,0,false);blit(B,PW+GAP,false);blit(M,2*(PW+GAP),true);
+    g.strokeStyle='#9aa0b4';g.lineWidth=2;for(let k=0;k<3;k++)g.strokeRect(k*(PW+GAP)+1,1,PW-2,H*S-2);
+    luz=Math.max(0,luz-2);t++;
+  }
+  $('bg-luz').onclick=()=>{luz=60;paso();};
+  ['bg-a','bg-t','bg-op'].forEach(i=>$(i).addEventListener('input',paso));$('bg-op').addEventListener('change',paso);
+  paso();setInterval(()=>{if($('s-bg').classList.contains('on'))paso();},50);
+})();
+
+// --- Demo Lucas-Kanade
+(function(){
+  const cv=$('cv-lk'),g=cv.getContext('2d'),N=41,S=12,R=20;let pat='esquina';
+  const sg=z=>1/(1+Math.exp(-z));
+  const F={plano:(x,y)=>100,
+    borde:(x,y)=>60+120*sg((x*0.8+y*0.6)/2.5),
+    esquina:(x,y)=>60+120*sg(x/2.5)*sg(y/2.5),
+    textura:(x,y)=>120+40*Math.sin(x/3.1+0.5)*Math.cos(y/2.3)+30*Math.sin((x+y)/4.2)};
+  function draw(){
+    const u=$('lk-u').value/100,v=$('lk-v').value/100,f=F[pat];
+    $('lk-uv').textContent=u.toFixed(2);$('lk-vv').textContent=v.toFixed(2);
+    let a=0,b=0,c=0,d=0,e=0;
+    for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){
+      if(i*i+j*j>R*R)continue;
+      const Ix=(f(i+1,j)-f(i-1,j))/2,Iy=(f(i,j+1)-f(i,j-1))/2,It=f(i-u,j-v)-f(i,j);
+      a+=Ix*Ix;b+=Ix*Iy;c+=Iy*Iy;d+=Ix*It;e+=Iy*It;}
+    const tr=a+c,det=a*c-b*b,disc=Math.sqrt(Math.max(0,tr*tr/4-det)),l1=tr/2+disc,l2=tr/2-disc;
+    let eu=NaN,ev=NaN,msg='';
+    if(l2>1e-3*Math.max(l1,1)&&l1>1){eu=(-c*d+b*e)/det;ev=(b*d-a*e)/det;msg='<span class="ok">bien condicionado: se recupera (u, v)</span>';}
+    else if(l1>1){const n=Math.sqrt(a+c);const nx=Math.sqrt(a)/n,ny=Math.sign(b||1)*Math.sqrt(c)/n;const s=-(d*nx+e*ny)/l1;eu=s*nx;ev=s*ny;msg='<span class="acc">apertura: solo el flujo normal al borde</span>';}
+    else msg='<span class="acc">zona plana: no hay información</span>';
+    $('lk-est').textContent=isNaN(eu)?'—':'('+eu.toFixed(2)+', '+ev.toFixed(2)+')';
+    $('lk-eig').textContent=Math.round(l1)+', '+Math.round(Math.max(0,l2));$('lk-msg').innerHTML=msg;
+    g.fillStyle=C.bg;g.fillRect(0,0,cv.width,cv.height);
+    const ox=310-N*S/2,oy=260-N*S/2;
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const val=Math.max(0,Math.min(255,f(i-20,j-20)));g.fillStyle=`rgb(${val},${val},${val})`;g.fillRect(ox+i*S,oy+j*S,S,S);}
+    g.strokeStyle=C.vio;g.lineWidth=2;g.beginPath();g.arc(310,260,R*S,0,7);g.stroke();
+    const arrow=(dx,dy,col)=>{const k=60,x2=310+dx*k,y2=260+dy*k;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=7;g.beginPath();g.moveTo(310,260);g.lineTo(x2,y2);g.stroke();
+      const an=Math.atan2(dy,dx);g.beginPath();g.moveTo(x2+14*Math.cos(an),y2+14*Math.sin(an));g.lineTo(x2+14*Math.cos(an+2.4),y2+14*Math.sin(an+2.4));g.lineTo(x2+14*Math.cos(an-2.4),y2+14*Math.sin(an-2.4));g.fill();};
+    arrow(u,v,C.ind);if(!isNaN(eu))arrow(eu,ev,C.dep);
+  }
+  document.querySelectorAll('#lk-pat .btn').forEach(bt=>bt.onclick=()=>{pat=bt.dataset.p;document.querySelectorAll('#lk-pat .btn').forEach(o=>o.classList.toggle('on',o===bt));draw();});
+  ['lk-u','lk-v'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Demo goniómetro con cámara girada
+(function(){
+  const sv=$('sv-gon');
+  function draw(){
+    const th=+$('g-th').value,ph=+$('g-ph').value,c=Math.cos(ph*Math.PI/180);
+    $('g-thv').textContent=th+'°';$('g-phv').textContent=ph+'°';
+    const L=220,B=[420,300];
+    const A=[B[0]-L*c,B[1]];                                   // brazo hacia la izquierda (eje x de la cámara)
+    const t=Math.PI-th*Math.PI/180;                              // antebrazo: ángulo th con el brazo
+    const Cc=[B[0]+L*Math.cos(t)*c,B[1]-L*Math.sin(t)];
+    const u=[A[0]-B[0],A[1]-B[1]],v=[Cc[0]-B[0],Cc[1]-B[1]];
+    const med=Math.acos((u[0]*v[0]+u[1]*v[1])/Math.hypot(...u)/Math.hypot(...v))*180/Math.PI;
+    $('g-med').textContent=med.toFixed(1)+'°';$('g-err').textContent=(med-th>=0?'+':'')+(med-th).toFixed(1)+'°';
+    const At=[B[0]-L,B[1]],Ct=[B[0]+L*Math.cos(t),B[1]-L*Math.sin(t)];
+    sv.innerHTML=`<rect x="0" y="0" width="760" height="500" rx="14" fill="#1c1f2b"/>
+      <g stroke="#9aa0b4" stroke-width="3" stroke-dasharray="8 8" opacity=".6"><line x1="${At[0]}" y1="${At[1]}" x2="${B[0]}" y2="${B[1]}"/><line x1="${B[0]}" y1="${B[1]}" x2="${Ct[0]}" y2="${Ct[1]}"/></g>
+      <g stroke="#d9b38c" stroke-width="24" stroke-linecap="round"><line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/><line x1="${B[0]}" y1="${B[1]}" x2="${Cc[0]}" y2="${Cc[1]}"/></g>
+      <circle cx="${A[0]}" cy="${A[1]}" r="13" fill="#EF476F"/><circle cx="${B[0]}" cy="${B[1]}" r="13" fill="#06D6A0"/><circle cx="${Cc[0]}" cy="${Cc[1]}" r="13" fill="#4CC9F0"/>
+      <text x="24" y="40" fill="#9aa0b4" font-size="22">punteado: de frente (0°) · sólido: lo que ve la cámara</text>
+      <text x="${B[0]-20}" y="${B[1]+55}" fill="#FFD166" font-size="28">${med.toFixed(0)}°</text>`;
+  }
+  ['g-th','g-ph'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Demo FAC: muestreo del ciclo cardiaco
+(function(){const cv=$('fc-c'),g=cv.getContext('2d');const A=t=>1800-720*(0.5-0.5*Math.cos(2*Math.PI*t));
+  function draw(){const f=+$('fc-f').value,h=+$('fc-h').value,ph=+$('fc-p').value/100;$('fc-fv').textContent=f;$('fc-hv').textContent=h+' lpm';$('fc-pv').textContent=Math.round(ph*100)+' %';
+    const T=60/h,dur=3*T,smp=[];for(let k=0;(k+ph)/f<=dur;k++){const t=(k+ph)/f;smp.push([t,A(t/T)]);}
+    const mx=Math.max(...smp.map(q=>q[1])),mn=Math.min(...smp.map(q=>q[1]));
+    g.fillStyle=C.bg;g.fillRect(0,0,680,420);const X=t=>60+t/dur*600,Y=a=>380-(a-900)/1000*340;
+    g.strokeStyle=C.line;g.strokeRect(60,40,600,340);g.strokeStyle=C.ok;g.lineWidth=2;g.beginPath();for(let i=0;i<=600;i++){const t=i/600*dur;i?g.lineTo(X(t),Y(A(t/T))):g.moveTo(X(t),Y(A(t/T)));}g.stroke();
+    g.fillStyle=C.dep;smp.forEach(([t,a])=>{g.beginPath();g.arc(X(t),Y(a),5,0,7);g.fill();});
+    g.strokeStyle=C.acc;g.setLineDash([6,5]);[mx,mn].forEach(a=>{g.beginPath();g.moveTo(60,Y(a));g.lineTo(660,Y(a));g.stroke();});g.setLineDash([]);
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';g.fillText('área (px²) — verde: real · amarillo: frames tomados',66,30);g.fillText('tiempo (3 latidos)',300,405);
+    $('fc-m').textContent=(100*(mx-mn)/mx).toFixed(1)+' %';}
+  ['fc-f','fc-h','fc-p'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+</script>
+</body>
+</html>

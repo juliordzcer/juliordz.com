@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 12 · Redes convolucionales</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.fig{max-width:100%;max-height:420px;border-radius:12px;background:#fff}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 12">
+<div id="stage">
+
+<!-- tiempo: 5 min · apertura y gancho -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 12 · Unidad 3</div>
+  <h1>Respetar la vecindad:<br>redes <span class="dep">convolucionales</span></h1>
+  <div class="line"></div>
+  <h3>3.3.6 Entrenamiento y optimización · 3.4 CNN · 3.4.1 Pooling y upsampling · 3.4.2 Arquitecturas · 3.4.3 CNN 3D</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>SGD, momento, Adam, paro temprano</li><li>Convolución con pesos aprendidos</li><li>Pooling y upsampling</li><li>LeNet → ResNet, transferencia, Grad-CAM</li><li>Caso clínico; quiz de P13</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P13</b> CNN: clasificación de imágenes biomédicas</li><li>CNN base en PneumoniaMNIST 64</li><li>Variantes, MobileNetV2, Grad-CAM</li><li>Demo CNN 3D (NoduleMNIST3D)</li><li>Pipeline: <code>cnn()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Tamaño de salida de una capa conv</li><li>Número de parámetros</li><li>Max y average pooling a mano</li><li>Campo receptivo</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>Revuelve los píxeles igual en todas las radiografías: a la red densa le da lo mismo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>La red densa de P12 recibe 784 números sin saber quién es vecino de quién.</li>
+        <li class="frag">Si permutas los píxeles (la misma permutación en todas), aprende <b>exactamente</b> igual.</li>
+        <li class="frag">Nosotros no: una opacidad es un <b>grupo</b> de píxeles vecinos.</li>
+        <li class="frag">La CNN usa esa estructura: filtros pequeños que se <span class="dep">deslizan</span> y comparten pesos.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 460px;align-items:center"><canvas id="hk" width="420" height="210"></canvas>
+      <p class="mini soft">Izquierda: radiografía sintética. Derecha: los mismos píxeles permutados.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 16 min · 3.3.6 -->
+<!-- 4 Optimización -->
+<section class="slide">
+  <div class="kicker">3.3.6 Entrenamiento y optimización</div>
+  <h2>Del descenso de gradiente a Adam</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">SGD por minilotes</span>
+      <p class="mini">$w\leftarrow w-\eta\,g$ con $g$ calculado en un lote de 32–64 imágenes.</p><p class="soft mini">Ruidoso pero barato; 1 época = ver todo el conjunto una vez (4708/64 = 74 pasos).</p></div>
+    <div class="col card vio"><span class="tag vio">Momento</span>
+      <p class="mini">$v\leftarrow\beta v+g$, $\;w\leftarrow w-\eta v$ ($\beta\approx0.9$)</p><p class="soft mini">Acumula dirección: cruza valles alargados sin zigzaguear.</p></div>
+    <div class="col card ok"><span class="tag ok">Adam</span>
+      <p class="mini">$m$: media de $g$; $v$: media de $g^2$; paso $\eta\,\hat m/(\sqrt{\hat v}+\epsilon)$</p><p class="soft mini">Un η por parámetro. Opción por defecto: η = 10⁻³.</p></div>
+  </div>
+  <p class="frag mini">Más: <b>paro temprano</b> (S11), <b>reducir η</b> cuando la validación se estanca, <b>semilla fija</b> para comparar.</p>
+</section>
+
+<!-- 5 Demo optimizadores -->
+<section class="slide" id="s-opt">
+  <h2>Carrera de optimizadores en un valle alargado</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 700px"><canvas id="op-c" width="680" height="460"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <p class="mini">$L(w_1,w_2)=0.5\,w_1^2+5\,w_2^2$ · salida en $(-4.5,\,1.8)$</p>
+      <div class="ctrl">η <input id="op-lr" type="range" min="1" max="20" value="6"><b id="op-lrv"></b></div>
+      <div style="display:flex;gap:10px"><button class="btn" id="op-run">▶ Correr 40 pasos</button><button class="btn" id="op-rst">reiniciar</button></div>
+      <p class="mini"><span class="ind">■ SGD</span> · <span class="vio">■ momento</span> · <span class="ok">■ Adam</span></p>
+      <p class="mini">Pérdida tras los pasos: <b id="op-L" class="dep"></b></p>
+      <p class="mini soft">Sube η: SGD empieza a zigzaguear en $w_2$ y diverge con η &gt; 0.2.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.3.6 Ejemplo resuelto · nuevo</div>
+  <h2>Momento y Adam con números: por qué Adam da pasos de tamaño η</h2>
+  <div class="row">
+    <div class="col card vio"><span class="tag vio">Momento ($\beta=0.9$), gradiente constante $g=1$</span>
+      <p class="mini frag">$v_1=1$, $v_2=0.9+1=1.9$, $v_3=1.71+1=2.71$</p>
+      <p class="mini frag">Tiende a $g/(1-\beta)=10$: en una pendiente constante acelera hasta 10×.</p>
+      <p class="mini frag">Si $g$ cambia de signo (zigzag), los términos se cancelan: frena la oscilación.</p></div>
+    <div class="col card ok"><span class="tag ok">Adam, primer paso con $g=0.5$, $\eta=10^{-3}$</span>
+      <p class="mini frag">$m=0.1\cdot0.5=0.05$; $v=0.001\cdot0.25=0.00025$</p>
+      <p class="mini frag">Corrección de sesgo: $\hat m=\frac{0.05}{1-0.9}=0.5$; $\hat v=\frac{0.00025}{1-0.999}=0.25$</p>
+      <p class="mini frag">Paso $=\eta\,\frac{\hat m}{\sqrt{\hat v}}=10^{-3}\cdot\frac{0.5}{0.5}=$ <span class="dep">0.001</span></p>
+      <p class="mini frag">Sin corrección, $m$ y $v$ arrancan en 0 y el primer paso sería engañoso. El tamaño ya no depende de la escala de $g$.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 26 min · 3.4 -->
+<!-- 6 Convolución aprendida -->
+<section class="slide">
+  <div class="kicker">3.4 Redes neuronales convolucionales · Szeliski §5.4</div>
+  <h2>Una capa conv es la convolución de S4, pero los pesos se aprenden</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$y_{ij}^{(c)}=f\Big(b_c+\sum_{u,v,k} w^{(c)}_{uvk}\,x_{i+u,\,j+v,\,k}\Big)$$</p>
+      <ul><li class="frag"><b>Local</b>: cada salida ve un parche $k\times k$.</li>
+        <li class="frag"><b>Pesos compartidos</b>: el mismo filtro en toda la imagen.</li>
+        <li class="frag">$C_{\text{sal}}$ filtros → $C_{\text{sal}}$ <b>mapas de características</b>.</li>
+        <li class="frag">En S4 diseñabas Sobel a mano; aquí la red elige los 9 números.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 520px"><h3>Cuentas que debes dominar</h3>
+      <p>$$n_{\text{sal}}=\Big\lfloor\frac{n+2p-k}{s}\Big\rfloor+1$$</p>
+      <p>$$\text{parámetros}=(k^2C_{\text{ent}}+1)\,C_{\text{sal}}$$</p>
+      <p class="frag mini">Conv2D(32, 3×3) sobre 64 × 64 × 1: salida 62 × 62 × 32 y <span class="dep">320</span> parámetros, contra 524 416 de una Dense(128).</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.4 Derivación del tamaño de salida</div>
+  <h2>¿De dónde sale $\lfloor(n+2p-k)/s\rfloor+1$? Cuenta dónde puede empezar el filtro</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini"><li>Con relleno $p$ la fila mide $n+2p$.</li>
+        <li class="frag">El filtro de ancho $k$ puede empezar en las posiciones $0,\,s,\,2s,\dots$ mientras quepa: inicio $\le n+2p-k$.</li>
+        <li class="frag">Número de inicios: $\Big\lfloor\dfrac{n+2p-k}{s}\Big\rfloor+1$ (el «+1» es la posición 0).</li>
+        <li class="frag">«Same» con $s=1$: $p=(k-1)/2$ deja $n_{\text{sal}}=n$.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo: $n=7$, $k=3$, $p=0$, $s=2$</h3>
+      <svg viewBox="0 0 460 120" width="460" height="120"><g font-size="18" text-anchor="middle">
+        <g fill="#1c1f2b" stroke="#9aa0b4" stroke-width="2"><rect x="10" y="20" width="60" height="40"/><rect x="70" y="20" width="60" height="40"/><rect x="130" y="20" width="60" height="40"/><rect x="190" y="20" width="60" height="40"/><rect x="250" y="20" width="60" height="40"/><rect x="310" y="20" width="60" height="40"/><rect x="370" y="20" width="60" height="40"/></g>
+        <rect x="10" y="66" width="180" height="10" fill="#4CC9F0"/><rect x="130" y="82" width="180" height="10" fill="#06D6A0"/><rect x="250" y="98" width="180" height="10" fill="#FFD166"/>
+        <g fill="#e9ebf2"><text x="40" y="46">0</text><text x="100" y="46">1</text><text x="160" y="46">2</text><text x="220" y="46">3</text><text x="280" y="46">4</text><text x="340" y="46">5</text><text x="400" y="46">6</text></g></g></svg>
+      <p class="mini frag">Inicios 0, 2, 4 → $\lfloor4/2\rfloor+1=$ <span class="dep">3</span> salidas.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.4 Ejemplo resuelto · nuevo</div>
+  <h2>Una capa conv a mano: filtro de borde vertical, ReLU y max pooling</h2>
+  <div class="row">
+    <div class="col">
+      <table class="eq mini" style="font-size:26px"><tr><td>1</td><td>2</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>3</td><td>2</td></tr><tr><td>2</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>3</td></tr></table>
+      <p class="mini">Entrada 4 × 4; filtro $\begin{bmatrix}-1&0&1\\-1&0&1\\-1&0&1\end{bmatrix}$, $b=0$, sin relleno.</p>
+    </div>
+    <div class="col card">
+      <p class="mini frag">Salida $4-3+1=2$: cada valor = (suma de la columna derecha) − (suma de la izquierda) del parche.</p>
+      <p class="mini frag">(0,0): $3-3=0$ · (0,1): $3-4=-1$ · (1,0): $4-3=1$ · (1,1): $5-2=3$</p>
+      <p class="mini frag">ReLU: $\begin{bmatrix}0&0\\1&3\end{bmatrix}$ → max pool 2×2: <span class="dep">3</span></p>
+      <p class="mini frag">Parámetros de esta capa: $9+1=10$, los mismos en las 4 posiciones (pesos compartidos).</p></div>
+  </div>
+</section>
+
+<!-- 7 Demo convolución -->
+<section class="slide" id="s-cv">
+  <h2>Muévelo: filtro, relleno y paso de una capa conv</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 360px;gap:10px;align-items:center"><canvas id="cv-in" width="320" height="320"></canvas><p class="mini soft">entrada 64 × 64</p></div>
+    <div class="col" style="flex:0 0 360px;gap:10px;align-items:center"><canvas id="cv-out" width="320" height="320"></canvas><p class="mini" id="cv-sz"></p></div>
+    <div class="col card" style="gap:12px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn on" data-k="v">borde vertical</button><button class="btn" data-k="h">borde horizontal</button><button class="btn" data-k="g">suavizar</button><button class="btn" data-k="l">realce</button></div>
+      <div class="ctrl">k <input id="cv-k" type="range" min="1" max="3" value="2"><b id="cv-kv"></b></div>
+      <div class="ctrl">relleno p <input id="cv-p" type="range" min="0" max="1" value="0"><b id="cv-pv"></b></div>
+      <div class="ctrl">paso s <input id="cv-s" type="range" min="1" max="2" value="1"><b id="cv-sv"></b></div>
+      <label class="ctrl"><input id="cv-r" type="checkbox"> ReLU + MaxPool 2</label>
+      <p class="mini">Parámetros de 32 filtros así: <b id="cv-par" class="dep"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Jerarquía -->
+<section class="slide">
+  <div class="kicker">3.4 Redes neuronales convolucionales</div>
+  <h2>Capa tras capa, el campo receptivo crece</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Dos conv 3×3 seguidas «ven» un parche de 5×5; tres, de 7×7.</li>
+        <li class="frag">Con pooling entre ellas, el campo crece el doble cada vez.</li>
+        <li class="frag">Primeras capas: bordes y texturas. Profundas: partes (costillas, hilio, opacidades).</li>
+        <li class="frag">Dos 3×3 cuestan $18C^2$ parámetros contra $25C^2$ de una 5×5: por eso VGG usa solo 3×3.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 560px">
+      <svg viewBox="0 0 520 330" width="520" height="330">
+        <g fill="none" stroke-width="3">
+          <rect x="20" y="40" width="250" height="250" stroke="#2a2e3d"/>
+          <rect x="95" y="115" width="100" height="100" stroke="#EF476F"/>
+          <rect x="120" y="140" width="50" height="50" stroke="#FFD166"/>
+          <rect x="135" y="155" width="20" height="20" fill="#06D6A0" stroke="#06D6A0"/>
+        </g>
+        <g font-size="19" fill="#e9ebf2"><text x="300" y="90" fill="#06D6A0">1 neurona de la capa 3</text><text x="300" y="150" fill="#FFD166">ve 3×3 de la capa 2</text><text x="300" y="210" fill="#EF476F">ve 5×5 (7×7…) de la entrada</text>
+          <text x="20" y="320" fill="#9aa0b4" font-size="17">campo receptivo = región de la entrada que influye en una salida</text></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s-rf">
+  <h2>Apila capas y mira crecer el campo receptivo</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 560px"><canvas id="rf-cv" class="fix" width="540" height="540"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">capas conv <input id="rf-L" type="range" min="1" max="6" value="2"><b id="rf-Lv"></b></div>
+      <div class="ctrl">kernel $k$ <input id="rf-k" type="range" min="1" max="3" value="2"><b id="rf-kv"></b></div>
+      <label class="ctrl"><input id="rf-p" type="checkbox"> max pool 2 después de cada 2 conv</label>
+      <p>campo receptivo: <b id="rf-r" class="dep"></b> píxeles</p>
+      <p class="mini">$r_\ell=r_{\ell-1}+(k-1)\,j_{\ell-1}$, $\;j_\ell=j_{\ell-1}\,s_\ell$</p>
+      <p class="mini soft">$j$: separación en la entrada entre dos salidas vecinas. Cada pooling la duplica, y con ella lo que suma cada conv siguiente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 14 min · 3.4.1 -->
+<!-- 9 Pooling y upsampling -->
+<section class="slide">
+  <div class="kicker">3.4.1 Pooling y upsampling</div>
+  <h2>Pooling resume; upsampling regresa a la resolución</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Max pooling 2×2</span>
+      <p class="mini">Toma el máximo de cada bloque: tamaño ÷2, <b>0 parámetros</b>.</p>
+      <p class="mini">Tolera pequeños desplazamientos; pierde la posición exacta.</p></div>
+    <div class="col card vio"><span class="tag vio">Average / global</span>
+      <p class="mini">Promedio por bloque. <b>Global average pooling</b>: un número por mapa → reemplaza a Flatten.</p></div>
+    <div class="col card ok"><span class="tag ok">Upsampling</span>
+      <p class="mini">Vecino más cercano, bilineal (S5) o <b>convolución transpuesta</b> (pesos aprendidos).</p>
+      <p class="soft mini">Lo usa la U-Net para segmentar (S15).</p></div>
+  </div>
+  <div class="frag card dep"><p class="mini">$\begin{pmatrix}1&amp;3&amp;2&amp;0\\4&amp;6&amp;1&amp;1\\0&amp;2&amp;5&amp;7\\1&amp;1&amp;3&amp;2\end{pmatrix}\xrightarrow{\text{max}}\begin{pmatrix}6&amp;2\\2&amp;7\end{pmatrix}\qquad\xrightarrow{\text{prom.}}\begin{pmatrix}3.5&amp;1\\1&amp;4.25\end{pmatrix}$</p></div>
+</section>
+
+<!-- 10 Demo pooling -->
+<section class="slide" id="s-pl">
+  <h2>Pooling y upsampling sobre un mapa de 8 × 8</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 420px;align-items:center;gap:8px"><canvas id="pl-a" width="400" height="400"></canvas><p class="mini soft">mapa de entrada (clic: cambia valores)</p></div>
+    <div class="col" style="flex:0 0 420px;align-items:center;gap:8px"><canvas id="pl-b" width="400" height="400"></canvas><p class="mini" id="pl-t"></p></div>
+    <div class="col card" style="gap:12px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn on" data-m="max">max pool 2</button><button class="btn" data-m="avg">average pool 2</button><button class="btn" data-m="nn">↑ vecino</button><button class="btn" data-m="bil">↑ bilineal</button></div>
+      <button class="btn" id="pl-new">nuevos valores</button>
+      <p class="mini">Upsampling se aplica al resultado del max pool (4 × 4 → 8 × 8): ¿recupera la entrada?</p>
+      <p class="mini">Error medio contra la entrada: <b id="pl-e" class="dep">—</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo resuelto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · CNN base de P13</div>
+  <h2>Tamaños y parámetros capa por capa (entrada 64 × 64 × 1)</h2>
+  <table class="mini">
+    <tr><th>Capa</th><th>Cuenta del tamaño</th><th>Salida</th><th>Cuenta de parámetros</th><th>Parámetros</th></tr>
+    <tr class="frag"><td>Conv2D(32, 3×3)</td><td>$64-3+1$</td><td>62 × 62 × 32</td><td>$(9\cdot1+1)\,32$</td><td class="dep">320</td></tr>
+    <tr class="frag"><td>MaxPool 2</td><td>$\lfloor62/2\rfloor$</td><td>31 × 31 × 32</td><td>—</td><td>0</td></tr>
+    <tr class="frag"><td>Conv2D(64, 3×3)</td><td>$31-3+1$</td><td>29 × 29 × 64</td><td>$(9\cdot32+1)\,64$</td><td class="dep">18 496</td></tr>
+    <tr class="frag"><td>MaxPool 2</td><td>$\lfloor29/2\rfloor$</td><td>14 × 14 × 64</td><td>—</td><td>0</td></tr>
+    <tr class="frag"><td>Flatten → Dense(64)</td><td>$14\cdot14\cdot64=12\,544$</td><td>64</td><td>$(12\,544+1)\,64$</td><td class="acc">802 880</td></tr>
+    <tr class="frag"><td>Dense(1, sigmoide)</td><td></td><td>1</td><td>$65$</td><td>65</td></tr>
+    <tr class="frag"><td colspan="4"><b>Total</b> · con <i>global average pooling</i> en vez de Flatten: 23 041</td><td class="dep"><b>821 761</b></td></tr>
+  </table>
+  <p class="frag mini">Las convoluciones tienen 2 % de los parámetros: el peso está en la Dense después de Flatten.</p>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–9 (Adam, tamaños con relleno y paso, conv y pooling a mano, parámetros, campo receptivo).</p></div>
+</section>
+
+<!-- tiempo: 27 min · 3.4.2 y 3.4.3 -->
+<!-- 12 Arquitecturas -->
+<section class="slide">
+  <div class="kicker">3.4.2 Arquitecturas · Szeliski §5.4.3</div>
+  <h2>De LeNet a ResNet: más profundas gracias a buenas ideas</h2>
+  <svg viewBox="0 0 1420 360" width="1420" height="360">
+    <g font-size="21" text-anchor="middle" fill="#e9ebf2">
+      <line x1="40" y1="180" x2="1380" y2="180" stroke="#2a2e3d" stroke-width="4"/>
+      <g><circle cx="120" cy="180" r="14" fill="#4CC9F0"/><text x="120" y="135" font-weight="700">LeNet-5 · 1998</text><text x="120" y="230">60 mil parámetros</text><text x="120" y="258" font-size="18" fill="#9aa0b4">dígitos, conv + pool</text></g>
+      <g><circle cx="380" cy="180" r="14" fill="#FFD166"/><text x="380" y="135" font-weight="700">AlexNet · 2012</text><text x="380" y="230">60 M</text><text x="380" y="258" font-size="18" fill="#9aa0b4">ReLU, dropout, GPU</text></g>
+      <g><circle cx="640" cy="180" r="14" fill="#B392F0"/><text x="640" y="135" font-weight="700">VGG-16 · 2014</text><text x="640" y="230">138 M</text><text x="640" y="258" font-size="18" fill="#9aa0b4">solo conv 3×3</text></g>
+      <g><circle cx="900" cy="180" r="14" fill="#06D6A0"/><text x="900" y="135" font-weight="700">ResNet-50 · 2015</text><text x="900" y="230">25.6 M</text><text x="900" y="258" font-size="18" fill="#9aa0b4">conexión residual x + F(x)</text></g>
+      <g><circle cx="1160" cy="180" r="14" fill="#EF476F"/><text x="1160" y="135" font-weight="700">MobileNetV2 · 2018</text><text x="1160" y="230">3.5 M</text><text x="1160" y="258" font-size="18" fill="#9aa0b4">conv separables, celular</text></g>
+      <text x="710" y="330" font-size="20" fill="#9aa0b4">La residual deja pasar el gradiente intacto (lo que la sigmoide de S11 no podía): redes de 150 capas.</text>
+    </g>
+  </svg>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.4.2 Derivación · bloque residual</div>
+  <h2>ResNet suma la entrada a la salida: el gradiente tiene una autopista</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\mathbf y=\mathbf x+F(\mathbf x)$$</p>
+      <p class="frag mini">Regla de la cadena: $$\frac{\partial L}{\partial\mathbf x}=\frac{\partial L}{\partial\mathbf y}\Big(1+\frac{\partial F}{\partial\mathbf x}\Big)$$</p>
+      <p class="frag mini">El «1» deja pasar el gradiente entero aunque $\partial F/\partial\mathbf x$ sea pequeño.</p>
+    </div>
+    <div class="col card"><h3>Comparado con S11</h3>
+      <ul class="mini"><li class="frag">Sin atajo, 20 capas con factor 0.5 cada una: $0.5^{20}\approx9.5\times10^{-7}$.</li>
+        <li class="frag">Con atajo, cada factor es $\approx1+F'$: el producto no colapsa.</li>
+        <li class="frag">Si una capa no ayuda, basta aprender $F=0$: la identidad es fácil.</li>
+        <li class="frag soft">Szeliski §5.4.3, fig. 5.43 (He et al. 2016).</li></ul></div>
+  </div>
+</section>
+
+<!-- 13 Transferencia -->
+<section class="slide">
+  <div class="kicker">3.4.2 Transferencia de aprendizaje</div>
+  <h2>Pocas imágenes médicas: reutiliza una red entrenada en ImageNet</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>ImageNet: 1.2 millones de fotos; sus primeras capas aprenden bordes y texturas <b>generales</b>.</li>
+        <li class="frag"><b>Extractor</b>: congela la base, entrena solo la última capa (P13).</li>
+        <li class="frag"><b>Ajuste fino</b>: descongela las últimas capas con η pequeño (P14: YOLO).</li>
+        <li class="frag acc">Radiografía en gris → repite el canal 3 veces y respeta el preprocesamiento de la red.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 520px">
+      <svg viewBox="0 0 480 300" width="480" height="300"><g font-size="19" text-anchor="middle" fill="#e9ebf2">
+        <rect x="10" y="40" width="300" height="120" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3" stroke-dasharray="8 6"/><text x="160" y="95">MobileNetV2 congelada</text><text x="160" y="125" font-size="16" fill="#9aa0b4">2.26 M parámetros fijos</text>
+        <rect x="340" y="40" width="130" height="120" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="405" y="95">Dense(1)</text><text x="405" y="125" font-size="16" fill="#9aa0b4">1 281 nuevos</text>
+        <line x1="310" y1="100" x2="340" y2="100" stroke="#9aa0b4" stroke-width="3"/>
+        <text x="240" y="210" font-size="18" fill="#9aa0b4">96 × 96 × 3 → vector de 1280 → probabilidad</text>
+        <text x="240" y="250" font-size="18" fill="#FFD166">se entrena en segundos, incluso con 200 imágenes</text></g></svg></div>
+  </div>
+</section>
+
+<!-- 14 Grad-CAM -->
+<section class="slide">
+  <div class="kicker">Puente · interpretabilidad</div>
+  <h2>Grad-CAM: ¿en qué se fijó la red?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$L=\mathrm{ReLU}\Big(\sum_k\alpha_k A^k\Big),\quad\alpha_k=\overline{\frac{\partial\hat y}{\partial A^k}}$$</p>
+      <ul><li class="frag">$A^k$: mapa del filtro $k$ en la última conv; $\alpha_k$: su importancia.</li>
+        <li class="frag">Mapa de calor sobre la radiografía: ¿pulmón o letrero del hospital?</li>
+        <li class="frag acc">Una red puede acertar por un <b>atajo</b> (equipo portátil = paciente grave). Grad-CAM ayuda a detectarlo.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 520px"><h3>Ética (syllabus)</h3>
+      <p class="mini">Un modelo clínico debe poder explicarse al médico que firma el diagnóstico.</p>
+      <p class="mini">Grad-CAM es una pista, no una prueba: la región marcada es gruesa (14 × 14 aquí).</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · nuevo</div>
+  <h2>Grad-CAM a mano con dos mapas de 2 × 2</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Última conv: $A^1=\begin{bmatrix}1&0\\2&1\end{bmatrix}$, $A^2=\begin{bmatrix}0&3\\1&0\end{bmatrix}$</p>
+      <p class="mini">Gradientes de $\hat y$: $\begin{bmatrix}0.2&0.1\\0.3&0.2\end{bmatrix}$ y $\begin{bmatrix}-0.1&0\\-0.1&-0.2\end{bmatrix}$</p>
+      <p class="mini frag">1. Promedio global: $\alpha_1=$ <span class="dep">0.2</span>, $\alpha_2=$ <span class="dep">−0.1</span></p>
+      <p class="mini frag">2. $\alpha_1A^1+\alpha_2A^2=\begin{bmatrix}0.2&-0.3\\0.3&0.2\end{bmatrix}$</p>
+      <p class="mini frag">3. ReLU: $\begin{bmatrix}0.2&0\\0.3&0.2\end{bmatrix}$ → la esquina inferior izquierda pesa más.</p>
+    </div>
+    <div class="col card"><h3>Lectura</h3>
+      <p class="mini frag">El filtro 2 «vota en contra» de neumonía ($\alpha_2&lt;0$): ReLU deja solo la evidencia a favor.</p>
+      <p class="mini frag">En P13 el mapa es de 14 × 14 y se interpola a 64 × 64 (bilineal, S5) para superponerlo.</p></div>
+  </div>
+</section>
+
+<!-- 15 CNN 3D -->
+<section class="slide">
+  <div class="kicker">3.4.3 CNN 3D</div>
+  <h2>En tomografía el kernel es un cubo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Volumen 28 × 28 × 28 (NoduleMNIST3D, nódulos de TC de tórax).</li>
+        <li class="frag">Conv3D 3×3×3: $(27\,C_{\text{ent}}+1)\,C_{\text{sal}}$ parámetros.</li>
+        <li class="frag">Conv3D(8) → 224; Conv3D(16) → 3 472; con GAP y salida: <span class="dep">3 713</span>. La de P13 agrega Conv3D(32): 17 585.</li>
+        <li class="frag">Costo: el número de operaciones crece con $n^3$; por eso volúmenes chicos o 2.5D (cortes vecinos como canales).</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 460px;align-items:center">
+      <svg viewBox="0 0 400 300" width="400" height="300"><g fill="none" stroke-width="3">
+        <path d="M60 110 L200 110 L200 250 L60 250 Z M60 110 L120 60 L260 60 L200 110 M260 60 L260 200 L200 250" stroke="#4CC9F0"/>
+        <path d="M110 160 L150 160 L150 200 L110 200 Z M110 160 L127 146 L167 146 L150 160 M167 146 L167 186 L150 200" stroke="#FFD166" fill="#FFD16633"/></g>
+        <text x="290" y="130" font-size="19" fill="#FFD166">kernel 3×3×3</text><text x="290" y="230" font-size="19" fill="#4CC9F0">volumen</text></svg></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 10–14 (bloque residual, transferencia, Grad-CAM y CNN 3D).</p></div>
+</section>
+
+<!-- tiempo: 10 min · caso clínico y actividad en parejas -->
+<section class="slide">
+  <div class="kicker">Caso clínico</div>
+  <h2>La CNN que aprendió a reconocer el hospital, no la neumonía</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini"><li>Zech et al. (PLoS Med., 2018): CNN de neumonía entrenada con radiografías de varios hospitales.</li>
+        <li class="frag">Funcionaba bien dentro de los mismos hospitales y <b>peor</b> en uno externo.</li>
+        <li class="frag">La red podía identificar <b>el hospital</b> por marcas del equipo y letreros, y en uno la prevalencia era mucho mayor: un atajo.</li>
+        <li class="frag">Mapas de activación mostraban peso en las esquinas, fuera del pulmón.</li></ul>
+    </div>
+    <div class="col card"><h3>Lecciones para la P13</h3>
+      <ul class="mini"><li class="frag">Revisa Grad-CAM en aciertos <b>y</b> en errores.</li>
+        <li class="frag">Valida con datos de otro origen: en PneumoniaMNIST, la prueba ya baja de 0.975 (val.) a 0.870.</li>
+        <li class="frag acc">Exactitud alta no garantiza que la razón sea clínica.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En parejas · 7 min</div>
+  <h2>¿Qué modelo instalarían? Resultados reales de la P13 en prueba</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 800px">
+      <table class="mini" style="font-size:20px"><tr><th>modelo</th><th>exact.</th><th>sens.</th><th>espec.</th><th>AUC</th><th>parámetros</th></tr>
+        <tr><td>Reg. logística</td><td>0.846</td><td>0.982</td><td>0.620</td><td>0.924</td><td>785</td></tr>
+        <tr><td>CNN base</td><td>0.870</td><td>0.982</td><td>0.684</td><td>0.939</td><td>821 761</td></tr>
+        <tr><td>CNN filtros ×2</td><td>0.883</td><td>0.974</td><td>0.731</td><td>0.944</td><td>1 680 257</td></tr>
+        <tr><td>MobileNetV2 + cabeza</td><td>0.822</td><td>0.997</td><td>0.530</td><td>0.969</td><td>1 281 entren.</td></tr></table>
+    </div>
+    <div class="col card dep"><span class="tag dep">Decidan</span>
+      <ol class="mini"><li>¿Cuál tiene mejor AUC y por qué no la mejor exactitud? <span class="reveal" data-a="MobileNetV2: ordena mejor, pero con umbral 0.5 casi todo es neumonía; hay que mover el umbral">ver</span></li>
+        <li>Para descartar neumonía en urgencias, ¿cuál? <span class="reveal" data-a="MobileNetV2, con umbral elegido en validación">ver</span></li>
+        <li>¿Qué revisarían con Grad-CAM antes de instalarla?</li></ol></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>Ver lo que ve la red, y cómo engañarla</h2>
+  <div class="row">
+    <div class="col card vio"><span class="tag vio">Lee</span>
+      <ul class="mini"><li><b>Szeliski §5.4.1–5.4.5</b> (pp. 234–248): pooling, arquitecturas, «model zoos» y visualización de pesos y activaciones.</li>
+        <li class="frag"><b>Szeliski §5.4.6</b> (p. 248): ejemplos adversarios; <b>§5.5.1</b> (p. 252): CNN 3D.</li>
+        <li class="frag"><b>Davies cap. 15</b>: redes de aprendizaje profundo.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reflexiona</span>
+      <p class="mini frag">Un cambio imperceptible de los píxeles puede voltear la decisión de una CNN (§5.4.6). ¿Qué implicaría eso para un sistema que lee radiografías enviadas por internet? ¿Qué controles pondrías?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · comprobación rápida -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.9;padding-left:40px">
+    <li>Entrada 64, kernel 3, relleno 1, paso 2: ¿tamaño de salida? <span class="reveal" data-a="⌊(64 + 2 − 3)/2⌋ + 1 = 32">ver</span></li>
+    <li>¿Por qué GAP tiene 23 041 parámetros y Flatten 821 761 en la CNN base? <span class="reveal" data-a="GAP deja 64 números (uno por mapa) en vez de 12 544: la Dense(64) pasa de 802 880 a 4 160 pesos">ver</span></li>
+  </ol>
+  <p class="mini soft" style="margin-top:20px">Los problemas para practicar están en el cuadernillo (1–14).</p>
+</section>
+
+<!-- tiempo: 12 min · briefing y quiz P13 -->
+<section class="slide">
+  <div class="kicker">Briefing P13</div>
+  <h2>Lo que harás en el taller y por qué</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Objetivo</span>
+      <p class="mini">Entrenar la CNN base del practicario en PneumoniaMNIST 64, cambiar una variable a la vez, probar MobileNetV2 congelada, mirar Grad-CAM y comparar en prueba con P9–P12.</p>
+      <span class="tag ok" style="margin-top:10px">Núcleo en el taller (2 h)</span>
+      <p class="mini">Tamaños a mano → CNN base → 2 variantes → MobileNetV2 y Grad-CAM → tabla → pipeline.</p></div>
+    <div class="col card dep"><span class="tag dep">Investigación previa e hipótesis</span>
+      <ul class="mini"><li>Mapa de características, pooling, clasificar vs detectar.</li><li>Hipótesis: ¿por qué las convoluciones tienen menos parámetros que una capa densa?</li></ul>
+      <span class="tag vio" style="margin-top:10px">Trabajo independiente</span>
+      <p class="mini">Variantes restantes, demo CNN 3D, reto, conclusión y reporte.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Quiz previo · P13</div>
+  <h2>Cinco preguntas antes de abrir Colab</h2>
+  <ol class="mini" style="line-height:1.55;padding-left:36px">
+    <li>Conv2D(32, 3×3) sobre 64 × 64 × 1 sin relleno da… a) 64 × 64 × 32 b) 62 × 62 × 32 c) 62 × 62 × 1 <span class="reveal" data-a="b)">ver</span></li>
+    <li>Parámetros de esa capa: a) 288 b) 320 c) 4096 <span class="reveal" data-a="b) (9·1 + 1)·32">ver</span></li>
+    <li>Max pooling 2×2… a) tiene 4 parámetros b) no tiene parámetros c) tiene 1 <span class="reveal" data-a="b)">ver</span></li>
+    <li>En transferencia como extractor se entrena… a) toda la red b) solo la cabeza nueva c) solo la primera capa <span class="reveal" data-a="b)">ver</span></li>
+    <li>Grad-CAM responde… a) cuánto tarda la red b) en qué región se apoyó la decisión c) cuántas capas tiene <span class="reveal" data-a="b)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min · para llevar -->
+<!-- 18 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Adam con η = 10⁻³ y paro temprano es el punto de partida.</li>
+    <li class="frag">Conv: local y con pesos compartidos; $n_{\text{sal}}=\lfloor(n+2p-k)/s\rfloor+1$, $(k^2C_{\text{ent}}+1)C_{\text{sal}}$ parámetros.</li>
+    <li class="frag">Pooling resume, upsampling recupera resolución; GAP elimina la Dense gigante.</li>
+    <li class="frag">Pocas imágenes: transferencia de aprendizaje. Para confiar: Grad-CAM.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Taller:</b> P13 (2 h). <b>Próxima semana:</b> repaso y Examen 2 (Unidad 3).</p></div>
+</section>
+
+<!-- Taller: 2 h -->
+<!-- P13-a Objetivo -->
+<!-- tiempo: 10 min · práctica: objetivo y arranque -->
+<section class="slide">
+  <div class="kicker">Taller · P13 · 2 h</div>
+  <h2>P13 · Redes neuronales convolucionales: clasificación de imágenes biomédicas</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Construir y entrenar una CNN para clasificar imágenes biomédicas, interpretando el papel de cada componente y comparando su desempeño con los modelos de la Unidad 3.</p>
+      <h3 style="margin-top:10px">Material</h3>
+      <p class="mini">Colab (GPU T4 si hay) · <code>P13_cnn_clasificacion.ipynb</code> · PneumoniaMNIST 64 · NoduleMNIST3D 28 · MobileNetV2 (ImageNet).</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:6px;font-size:21px"><li><code>layers.Conv2D</code>, <code>MaxPooling2D</code>, <code>Flatten</code></li>
+        <li><code>GlobalAveragePooling2D</code>, <code>Dropout</code></li>
+        <li><code>model.summary()</code>, <code>count_params()</code></li>
+        <li><code>MobileNetV2(include_top=False)</code></li>
+        <li><code>tf.GradientTape</code> para Grad-CAM</li></ul></div>
+  </div>
+</section>
+
+<!-- P13-b Código base -->
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>La CNN base del practicario con la API funcional de Keras</h2>
+<pre class="code">x = ent = keras.Input((64, 64, 1))
+x = layers.Conv2D(32, 3, activation='relu', name='conv1')(x); x = layers.MaxPooling2D(2)(x)
+x = layers.Conv2D(64, 3, activation='relu', name='conv2')(x); x = layers.MaxPooling2D(2)(x)
+x = layers.Flatten()(x)                          <span class="cm"># variante: layers.GlobalAveragePooling2D()</span>
+x = layers.Dense(64, activation='relu')(x)
+sal = layers.Dense(1, activation='sigmoid')(x)
+base = keras.Model(ent, sal); base.summary()     <span class="cm"># 821 761 parámetros</span>
+base.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])
+h = base.fit(X['train'], y['train'], validation_data=(X['val'], y['val']), epochs=8, batch_size=64)
+
+g = keras.Model(base.inputs, [base.get_layer('conv2').output, base.output])   <span class="cm"># para Grad-CAM</span></pre>
+</section>
+
+<!-- P13-c Diagrama -->
+<section class="slide">
+  <div class="kicker">Taller · concepto previo</div>
+  <h2>El experimento: una variable a la vez contra la base</h2>
+  <svg viewBox="0 0 1420 360" width="1420" height="360">
+    <g font-size="21" text-anchor="middle" fill="#e9ebf2">
+      <rect x="20" y="130" width="230" height="100" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="135" y="175">CNN base</text><text x="135" y="203" font-size="17" fill="#9aa0b4">32-64 · Flatten · 8 épocas</text>
+      <g stroke="#9aa0b4" stroke-width="3"><line x1="250" y1="180" x2="330" y2="50"/><line x1="250" y1="180" x2="330" y2="135"/><line x1="250" y1="180" x2="330" y2="225"/><line x1="250" y1="180" x2="330" y2="310"/></g>
+      <rect x="330" y="20" width="300" height="60" rx="12" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="480" y="58">filtros ×2 (64-128)</text>
+      <rect x="330" y="105" width="300" height="60" rx="12" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="480" y="143">tercera conv (128)</text>
+      <rect x="330" y="195" width="300" height="60" rx="12" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="480" y="233">dropout 0.5</text>
+      <rect x="330" y="280" width="300" height="60" rx="12" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="480" y="318">GAP en vez de Flatten</text>
+      <rect x="720" y="130" width="300" height="100" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="870" y="175">elegir con validación</text><text x="870" y="203" font-size="17" fill="#9aa0b4">val_acc, parámetros, tiempo</text>
+      <rect x="1100" y="40" width="300" height="100" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1250" y="85">MobileNetV2 + cabeza</text><text x="1250" y="113" font-size="17" fill="#9aa0b4">transferencia</text>
+      <rect x="1100" y="220" width="300" height="100" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1250" y="265">tabla en prueba</text><text x="1250" y="293" font-size="17" fill="#9aa0b4">P9–P13 + Grad-CAM</text>
+      <g stroke="#9aa0b4" stroke-width="3"><line x1="630" y1="180" x2="720" y2="180"/><line x1="1020" y1="180" x2="1100" y2="270"/><line x1="1250" y1="140" x2="1250" y2="220"/></g>
+    </g>
+  </svg>
+</section>
+
+<!-- P13-d Pasos -->
+<!-- tiempo: 110 min · práctica: pasos 1–5 -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento: núcleo de 2 h en el taller</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>0</td><td>Arranque: preparación, datos y predicción inicial</td><td>10 min</td></tr>
+    <tr><td>1</td><td>Tamaños y parámetros a mano y comparar con <code>summary()</code></td><td>10 min</td></tr>
+    <tr><td>2</td><td><b>Bloque 1:</b> completar <code>crear_cnn()</code>, entrenar la base 8 épocas, curvas, mapas de características</td><td>30 min</td></tr>
+    <tr><td>3</td><td><b>Bloque 2:</b> 2 variantes (GAP y una a elegir) con una sola variable cambiada</td><td>25 min</td></tr>
+    <tr><td>4</td><td><b>Bloque 3:</b> MobileNetV2 congelada + cabeza; Grad-CAM; tabla en prueba</td><td>30 min</td></tr>
+    <tr><td>5</td><td><code>cnn()</code> en <code>vpc_torax.py</code> y puesta en común</td><td>15 min</td></tr>
+    <tr class="soft"><td>E</td><td><b>Extensión (trabajo independiente):</b> variantes restantes, demo CNN 3D, conclusión, reto y cuestionario</td><td>—</td></tr>
+  </table>
+</section>
+
+<!-- P13-e Resultados 1 -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados (semilla 0; ±0.01 según la máquina)</div>
+  <h2>Bloques 1 y 2: base y variantes (8 épocas)</h2>
+  <table class="mini">
+    <tr><th>Modelo</th><th>parámetros</th><th>val_acc final</th><th>val_loss mín. (época)</th><th>brecha final</th></tr>
+    <tr><td>CNN base</td><td>821 761</td><td>0.975</td><td>0.076 (7)</td><td>+0.017</td></tr>
+    <tr><td>filtros ×2</td><td>1 680 257</td><td>0.971</td><td>0.080 (6)</td><td>+0.024</td></tr>
+    <tr><td>tercera conv</td><td>387 713</td><td>0.968</td><td>0.077 (7)</td><td>+0.011</td></tr>
+    <tr><td>dropout 0.5</td><td>821 761</td><td>0.966</td><td>0.090 (7)</td><td>+0.005</td></tr>
+    <tr><td>GAP en vez de Flatten</td><td>23 041</td><td class="acc">0.865</td><td>0.283 (8)</td><td>−0.009</td></tr>
+  </table>
+  <p class="frag mini">Ninguna variante supera a la base en validación. GAP tiene 36 veces menos parámetros, pero en 8 épocas sigue aprendiendo (desajuste). Dropout casi elimina la brecha. Filtros ×2 tarda 2.5 veces más.</p>
+</section>
+
+<!-- P13-f Resultados 2 -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados</div>
+  <h2>Bloque 3: comparativa en prueba (624 radiografías)</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini"><tr><th>Modelo</th><th>exact.</th><th>sens.</th><th>espec.</th><th>AUC</th><th>parámetros</th></tr>
+        <tr><td>Regresión logística (píxeles)</td><td>0.846</td><td>0.982</td><td>0.620</td><td>0.924</td><td>785</td></tr>
+        <tr><td>Red densa 128-64 (P12)</td><td>0.829</td><td>0.982</td><td>0.573</td><td>0.920</td><td>108 801</td></tr>
+        <tr><td>SVM RBF (P10, 176 caract.)</td><td>0.837</td><td>0.987</td><td>0.585</td><td>0.946</td><td>—</td></tr>
+        <tr><td><b>CNN base</b></td><td>0.870</td><td>0.982</td><td>0.684</td><td>0.939</td><td>821 761</td></tr>
+        <tr><td>CNN filtros ×2</td><td><span class="dep">0.883</span></td><td>0.974</td><td><span class="dep">0.731</span></td><td>0.944</td><td>1 680 257</td></tr>
+        <tr><td>MobileNetV2 + cabeza</td><td>0.822</td><td><span class="dep">0.997</span></td><td>0.530</td><td><span class="dep">0.969</span></td><td>1 281 entren.</td></tr></table>
+      <p class="mini">CNN base: VN 160 · FP 74 · FN 7 · VP 383 → 27 falsos positivos menos que la red densa. MobileNetV2 tiene el mejor AUC, pero con umbral 0.5 llama «neumonía» a casi todo: hay que mover el umbral.</p>
+    </div>
+    <div class="col card" style="flex:0 0 400px"><h3>CNN 3D (demo)</h3>
+      <p class="mini">NoduleMNIST3D: 1158 / 165 / 310 volúmenes, 25 % malignos. 3 Conv3D (8-16-32) + GAP: 17 585 parámetros, 15 épocas con <code>class_weight</code>, 9 s.<br><br>Prueba: exactitud 0.832 · sensibilidad 0.781 · especificidad 0.846 · <span class="dep">AUC 0.892</span>.<br><br><span class="soft">Sin <code>class_weight</code> respondía siempre «benigno»: sensibilidad 0.</span></p></div>
+  </div>
+</section>
+
+<!-- P13-g Figura -->
+<section class="slide">
+  <div class="kicker">Taller · figura de referencia</div>
+  <h2>Curvas de las variantes y Grad-CAM de la CNN base</h2>
+  <img class="fig" src="../../04_Manual_Practicas/img/p13_cnn_gradcam.png" alt="Curvas y Grad-CAM de P13" style="max-height:360px">
+  <p class="mini soft">Casos de prueba: VP (p = 1.00), VP (1.00), VN (0.00, mapa vacío: nada empuja a «neumonía»), FP (1.00) y FN (0.07). El calor cae sobre los campos pulmonares y los bordes costales; en el FP también sobre el mediastino.</p>
+</section>
+
+<!-- P13-h Cierre -->
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Olvidar el canal: la entrada es (N, 64, 64, <b>1</b>).</li>
+        <li>MobileNetV2 sin <code>preprocess_input</code> ni 3 canales.</li>
+        <li>Grad-CAM sobre una capa que no es convolucional.</li>
+        <li>Comparar variantes con distinto número de épocas.</li>
+        <li>Concluir con un solo número sin ver especificidad.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">Con solo 200 radiografías, ¿qué cae menos: la CNN base o MobileNetV2 + cabeza?</p>
+      <span class="tag ok" style="margin-top:10px">Entregable</span>
+      <p class="mini">Cálculo de tamaños · curvas base y variantes · tabla P9–P13 en prueba · Grad-CAM interpretado · conclusión · <code>cnn()</code>.</p>
+      <span class="tag ind" style="margin-top:10px">Cuestionario de cierre</span>
+      <p class="mini">CNN vs densa · qué sacrifica MaxPooling · estrategia con 200 imágenes · clasificar vs detectar.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function show(cv,arr,N,M,x0,y0,w,h){M=M||N;const t=document.createElement('canvas');t.width=M;t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(M,N);
+  for(let i=0;i<N*M;i++){const q=Math.max(0,Math.min(255,arr[i]));id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}
+  tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,x0||0,y0||0,w||cv.width,h||cv.height);}
+// Radiografía sintética 64×64
+const N=64,RX=new Float32Array(N*N);
+(function(){const E=(x,y,cx,cy,a,b)=>((x-cx)/a)**2+((y-cy)/b)**2;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=(c+.5)/N*2-1,y=(r+.5)/N*2-1;let v=170-40*(x*x);
+    if(E(x,y,-.38,0,.28,.62)<1||E(x,y,.38,0,.28,.62)<1)v=60;if(E(x,y,.38,.25,.14,.16)<1)v=140;if(Math.abs(x)<.08)v=190;
+    for(let k=-3;k<=3;k++)if(Math.abs(y-(k*.2+.05*x*x))<.025)v+=25;RX[r*N+c]=v+6*gauss();}})();
+
+// Gancho: permutación
+(function(){const cv=$('hk');show(cv,RX,N,N,0,0,200,200);seed=99;const perm=[...Array(N*N).keys()];for(let i=perm.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]];}
+  show(cv,perm.map(p=>RX[p]),N,N,220,0,200,200);})();
+
+// Demo optimizadores
+(function(){const cv=$('op-c'),g=cv.getContext('2d');let T=null,S;
+  const Lf=(a,b)=>.5*a*a+5*b*b,gr=(a,b)=>[a,10*b];const X=a=>340+a*68,Y=b=>230-b*100;
+  function reset(){S={sgd:[[-4.5,1.8]],mom:[[-4.5,1.8]],adam:[[-4.5,1.8]],v:[0,0],m:[0,0],s:[0,0],t:0};draw();}
+  function step(){const lr=+$('op-lr').value/40;let [a,b]=S.sgd.at(-1),q=gr(a,b);S.sgd.push([a-lr*q[0],b-lr*q[1]]);
+    [a,b]=S.mom.at(-1);q=gr(a,b);S.v=[.9*S.v[0]+q[0],.9*S.v[1]+q[1]];S.mom.push([a-lr*.3*S.v[0],b-lr*.3*S.v[1]]);
+    [a,b]=S.adam.at(-1);q=gr(a,b);S.t++;S.m=S.m.map((m,i)=>.9*m+.1*q[i]);S.s=S.s.map((s,i)=>.999*s+.001*q[i]*q[i]);
+    const mh=S.m.map(m=>m/(1-.9**S.t)),sh=S.s.map(s=>s/(1-.999**S.t));S.adam.push([a-lr*mh[0]/(Math.sqrt(sh[0])+1e-8),b-lr*mh[1]/(Math.sqrt(sh[1])+1e-8)]);draw();}
+  function draw(){$('op-lrv').textContent=(+$('op-lr').value/40).toFixed(3);g.fillStyle=C.panel;g.fillRect(0,0,680,460);
+    for(let l=1;l<=6;l++){const lv=l*l*.6;g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.ellipse(X(0),Y(0),Math.sqrt(2*lv)*68,Math.sqrt(lv/5)*100,0,0,7);g.stroke();}
+    g.fillStyle=C.dep;g.beginPath();g.arc(X(0),Y(0),6,0,7);g.fill();
+    [['sgd',C.ind],['mom',C.vio],['adam',C.ok]].forEach(([k,col])=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();S[k].forEach(([a,b],i)=>{const x=X(Math.max(-5,Math.min(5,a))),y=Y(Math.max(-2.3,Math.min(2.3,b)));i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();
+      const[a,b]=S[k].at(-1);g.fillStyle=col;g.beginPath();g.arc(X(Math.max(-5,Math.min(5,a))),Y(Math.max(-2.3,Math.min(2.3,b))),7,0,7);g.fill();});
+    const f=v=>{const L=Lf(...v);return L>1e4?L.toExponential(1):L.toFixed(3);};$('op-L').textContent='SGD '+f(S.sgd.at(-1))+' · momento '+f(S.mom.at(-1))+' · Adam '+f(S.adam.at(-1));}
+  $('op-run').onclick=()=>{if(T)clearInterval(T);let k=0;T=setInterval(()=>{step();if(++k>=40){clearInterval(T);T=null;}},30);};
+  $('op-rst').onclick=()=>{if(T){clearInterval(T);T=null;}reset();};$('op-lr').addEventListener('input',reset);reset();})();
+
+// Demo convolución
+(function(){const K={v:[-1,0,1,-2,0,2,-1,0,1],h:[-1,-2,-1,0,0,0,1,2,1],g:[1,2,1,2,4,2,1,2,1].map(v=>v/16),l:[0,-1,0,-1,5,-1,0,-1,0]};let k='v';
+  show($('cv-in'),RX,N);
+  function draw(){const kk=2*+$('cv-k').value-1,p=+$('cv-p').value*(kk>>1),s=+$('cv-s').value,relu=$('cv-r').checked;
+    $('cv-kv').textContent=kk+'×'+kk;$('cv-pv').textContent=p;$('cv-sv').textContent=s;
+    let w;if(kk===1)w=[k==='g'?1:k==='l'?1:1];else if(kk===3)w=K[k];else{w=[];for(let u=0;u<5;u++)for(let v=0;v<5;v++){const du=u-2,dv=v-2;w.push(k==='v'?dv*Math.exp(-(du*du)/4):k==='h'?du*Math.exp(-(dv*dv)/4):k==='g'?Math.exp(-(du*du+dv*dv)/4)/12.5:(du===0&&dv===0?9:-(Math.abs(du)+Math.abs(dv)<=2?1:0)/1.5));}}
+    const n=Math.floor((N+2*p-kk)/s)+1,out=new Float32Array(n*n),r=kk>>1;
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){let a=0;for(let u=0;u<kk;u++)for(let v=0;v<kk;v++){const y=i*s-p+u,x=j*s-p+v;if(y>=0&&y<N&&x>=0&&x<N)a+=w[u*kk+v]*RX[y*N+x];}out[i*n+j]=a;}
+    let o=out,m=n;if(relu){m=Math.floor(n/2);o=new Float32Array(m*m);for(let i=0;i<m;i++)for(let j=0;j<m;j++)o[i*m+j]=Math.max(0,out[2*i*n+2*j],out[2*i*n+2*j+1],out[(2*i+1)*n+2*j],out[(2*i+1)*n+2*j+1]);}
+    let mn=Infinity,mx=-Infinity;for(const v of o){mn=Math.min(mn,v);mx=Math.max(mx,v);}const sc=k==='g'||kk===1?o:o.map(v=>(v-mn)/(mx-mn+1e-9)*255);
+    const g=$('cv-out').getContext('2d');g.fillStyle=C.panel;g.fillRect(0,0,320,320);const px=320*m/N;show($('cv-out'),sc,m,m,(320-px)/2,(320-px)/2,px,px);
+    $('cv-sz').innerHTML='salida '+(relu?n+' → pool → '+m:m)+' × '+m+'  ·  ⌊('+N+' + 2·'+p+' − '+kk+')/'+s+'⌋ + 1 = '+n;$('cv-par').textContent='('+kk*kk+'·1 + 1)·32 = '+((kk*kk+1)*32);}
+  document.querySelectorAll('#s-cv .btn').forEach(b=>b.onclick=()=>{k=b.dataset.k;document.querySelectorAll('#s-cv .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  ['cv-k','cv-p','cv-s'].forEach(i=>$(i).addEventListener('input',draw));$('cv-r').addEventListener('change',draw);draw();})();
+
+// Demo pooling
+(function(){let A,m='max';const ga=$('pl-a').getContext('2d'),gb=$('pl-b').getContext('2d');
+  function nuevo(){A=[];for(let i=0;i<64;i++)A.push(Math.floor(rnd()*10));draw();}
+  function grid(g,M,n,hl){g.fillStyle=C.panel;g.fillRect(0,0,400,400);const c=400/n;g.font=(n>4?22:36)+'px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=M[i*n+j];g.fillStyle=`rgba(76,201,240,${v/9*0.85})`;g.fillRect(j*c+1,i*c+1,c-2,c-2);g.fillStyle=C.txt;g.fillText(Number.isInteger(v)?v:v.toFixed(1),j*c+c/2,i*c+c/2);}
+    if(hl){g.strokeStyle=C.dep;g.lineWidth=3;for(let i=0;i<n;i+=2)for(let j=0;j<n;j+=2)g.strokeRect(j*c+1,i*c+1,2*c-2,2*c-2);}}
+  function pool(f){const o=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++){const q=[A[2*i*8+2*j],A[2*i*8+2*j+1],A[(2*i+1)*8+2*j],A[(2*i+1)*8+2*j+1]];o.push(f==='max'?Math.max(...q):q.reduce((a,b)=>a+b)/4);}return o;}
+  function draw(){grid(ga,A,8,true);const P=pool('max');let B,n,t;
+    if(m==='max'||m==='avg'){B=pool(m);n=4;t=(m==='max'?'max':'average')+' pool → 4 × 4';$('pl-e').textContent='—';}
+    else{n=8;B=[];for(let i=0;i<8;i++)for(let j=0;j<8;j++){if(m==='nn')B.push(P[(i>>1)*4+(j>>1)]);else{const y=Math.min(3,Math.max(0,(i-.5)/2)),x=Math.min(3,Math.max(0,(j-.5)/2)),y0=Math.floor(y),x0=Math.floor(x),y1=Math.min(3,y0+1),x1=Math.min(3,x0+1),fy=y-y0,fx=x-x0;
+      B.push(P[y0*4+x0]*(1-fy)*(1-fx)+P[y0*4+x1]*(1-fy)*fx+P[y1*4+x0]*fy*(1-fx)+P[y1*4+x1]*fy*fx);}}
+      t='max pool → '+(m==='nn'?'vecino':'bilineal')+' → 8 × 8';$('pl-e').textContent=(B.reduce((s,v,i)=>s+Math.abs(v-A[i]),0)/64).toFixed(2);}
+    grid(gb,B,n,false);$('pl-t').textContent=t;}
+  document.querySelectorAll('#s-pl .btn[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m;document.querySelectorAll('#s-pl .btn[data-m]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('pl-new').onclick=nuevo;$('pl-a').addEventListener('click',e=>{const r=$('pl-a').getBoundingClientRect(),j=Math.floor((e.clientX-r.left)/r.width*8),i=Math.floor((e.clientY-r.top)/r.height*8);if(i>=0&&i<8&&j>=0&&j<8){A[i*8+j]=(A[i*8+j]+3)%10;draw();}});
+  seed=13;nuevo();})();
+// Campo receptivo
+(function(){const cv=$('rf-cv'),g=cv.getContext('2d'),W=540,N=36;
+  function draw(){const L=+$('rf-L').value,k=[1,3,5][+$('rf-k').value-1]||3,pool=$('rf-p').checked;$('rf-Lv').textContent=L;$('rf-kv').textContent=k+'×'+k;
+    let r=1,j=1;const steps=[];for(let l=1;l<=L;l++){r+=(k-1)*j;steps.push([r,'conv']);if(pool&&l%2===0&&l<L){r+=(2-1)*j;j*=2;steps.push([r,'pool']);}}
+    $('rf-r').textContent=r+' × '+r;const c=W/N;g.fillStyle=C.panel;g.fillRect(0,0,W,W);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){g.strokeStyle=C.line;g.strokeRect(x*c,y*c,c,c);}
+    const cols=[C.ind,C.ok,C.vio,C.dep,C.acc,C.ind,C.ok,C.vio,C.dep];
+    steps.slice().reverse().forEach(([rr,t],q)=>{const i=steps.length-1-q,o=(N-Math.min(rr,N))/2;g.fillStyle=cols[i%cols.length];g.globalAlpha=0.22;g.fillRect(o*c,o*c,Math.min(rr,N)*c,Math.min(rr,N)*c);g.globalAlpha=1;g.strokeStyle=cols[i%cols.length];g.lineWidth=2;g.strokeRect(o*c,o*c,Math.min(rr,N)*c,Math.min(rr,N)*c);g.lineWidth=1;});
+    g.fillStyle=C.dep;g.fillRect((N-1)/2*c,(N-1)/2*c,c,c);g.fillStyle=C.txt;g.font='16px Inter,sans-serif';g.fillText('1 neurona de la última capa ve '+r+'×'+r+(r>N?' (más que el lienzo)':''),10,W-10);}
+  ['rf-L','rf-k'].forEach(i=>$(i).addEventListener('input',draw));$('rf-p').addEventListener('change',draw);draw();})();
+</script>
+</body>
+</html>

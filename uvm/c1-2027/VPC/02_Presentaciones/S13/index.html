@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 13 · Repaso del segundo parcial</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+ol.ex{font-size:27px;line-height:1.6;padding-left:40px;margin:0}
+ol.ex li{margin-bottom:10px}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 13">
+<div id="stage">
+
+<!-- tiempo: 5 min · apertura y mapa -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 13 · Repaso · Unidad 3</div>
+  <h1>Aprender de los datos:<br>repaso del <span class="dep">segundo</span> parcial</h1>
+  <div class="line"></div>
+  <h3>3.1 Supervisado · 3.2 No supervisado · 3.3 Redes neuronales · 3.4 Redes convolucionales</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Mapa de la Unidad 3 (S8–S12)</li><li>Fórmulas que debes dominar</li><li>Dos demos de repaso</li><li>10 ejercicios tipo examen</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Examen 2 · 3 h</span>
+      <ul><li><b>Teórico</b> (1 h): cálculo a mano e interpretación</li><li><b>Desempeño en Colab</b> (2 h): entrenar, evaluar y justificar un modelo sobre MedMNIST</li><li>Notebooks P9–P13 abiertos</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Guía de repaso: 12 problemas</li><li>Matriz de confusión con prevalencia</li><li>KNN, Bayes, Gini, k-medias</li><li>Parámetros de redes y CNN</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Mapa -->
+<section class="slide">
+  <div class="kicker">Mapa del parcial</div>
+  <h2>Cinco semanas, un mismo conjunto de datos, una misma métrica</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">S8–S9 · 3.1 Supervisado</span>
+      <ul class="mini"><li>Partición entrenamiento / validación / prueba</li><li>Características: histograma, HOG, textura</li><li>KNN, Bayes ingenuo, regresión logística</li><li>SVM (margen, kernel RBF), árboles y bosques</li></ul></div>
+    <div class="col card vio"><span class="tag vio">S10 · 3.2 No supervisado</span>
+      <ul class="mini"><li>k-medias y mezcla gaussiana</li><li>PCA (varianza explicada), ICA</li><li>t-SNE / UMAP</li><li>Semisupervisado (10 % de etiquetas)</li></ul></div>
+    <div class="col card ok"><span class="tag ok">S11–S12 · 3.3–3.4 Redes</span>
+      <ul class="mini"><li>Neurona, activación, pérdida</li><li>Retropropagación, SGD y Adam</li><li>Dropout, batch-norm, paro temprano</li><li>Convolución, pooling, transferencia, Grad-CAM</li></ul></div>
+  </div>
+  <p class="frag mini">Hilo: PneumoniaMNIST (4708 / 524 / 624) · exactitud, sensibilidad, especificidad y AUC en <b>prueba</b>.</p>
+</section>
+
+<!-- tiempo: 10 min · fórmulas -->
+<!-- 4 Métricas -->
+<section class="slide">
+  <div class="kicker">3.1 Métricas clínicas</div>
+  <h2>La matriz de confusión manda; la exactitud engaña</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\text{Sens}=\frac{VP}{VP+FN}\qquad \text{Espec}=\frac{VN}{VN+FP}$$</p>
+      <p>$$\text{VPP}=\frac{VP}{VP+FP}\qquad F_1=\frac{2VP}{2VP+FP+FN}$$</p>
+      <p class="frag mini">El VPP depende de la <b>prevalencia</b>: $\text{VPP}=\dfrac{\text{Se}\,\pi}{\text{Se}\,\pi+(1-\text{Sp})(1-\pi)}$</p>
+    </div>
+    <div class="col card"><h3>Línea base tonta</h3>
+      <p class="mini">En prueba hay 390 neumonías de 624: decir siempre «neumonía» da exactitud <span class="acc">0.625</span> y sensibilidad 1.</p>
+      <p class="frag mini">Por eso reportamos <b>las cuatro</b> métricas y el AUC (no depende del umbral).</p>
+      <p class="frag mini ok">AUC = probabilidad de que un enfermo al azar reciba más puntaje que un sano al azar.</p></div>
+  </div>
+</section>
+
+<!-- 5 Fórmulas de modelos -->
+<section class="slide">
+  <div class="kicker">3.1–3.4 Fórmulas clave</div>
+  <h2>Lo que debes poder calcular a mano</h2>
+  <table class="mini">
+    <tr><th>Modelo</th><th>Fórmula</th><th>Qué se pregunta</th></tr>
+    <tr><td>KNN</td><td>$d=\sqrt{\sum(x_i-q_i)^2}$, voto de los $k$</td><td>clase de un punto; efecto de $k$</td></tr>
+    <tr><td>Bayes</td><td>$P(c\mid x)\propto P(x\mid c)\,P(c)$</td><td>posterior de dos clases</td></tr>
+    <tr><td>Logística</td><td>$p=\sigma(\mathbf w\cdot\mathbf x+b)$</td><td>probabilidad y decisión con umbral</td></tr>
+    <tr><td>SVM</td><td>margen $=2/\lVert\mathbf w\rVert$</td><td>ancho del margen; papel de $C$ y $\gamma$</td></tr>
+    <tr><td>Árbol</td><td>$G=1-\sum p_k^2$</td><td>Gini de un nodo y ganancia de una división</td></tr>
+    <tr><td>k-medias / PCA</td><td>centroide = media · $\lambda_k/\sum\lambda$</td><td>una iteración · varianza explicada</td></tr>
+    <tr><td>Red / CNN</td><td>$(n+1)m$ · $(k^2C_{\text{ent}}+1)C_{\text{sal}}$ · $\lfloor\frac{n+2p-k}{s}\rfloor+1$</td><td>parámetros, tamaño de salida, un paso de retropropagación</td></tr>
+  </table>
+</section>
+
+<!-- 6 Comparativa del curso -->
+<section class="slide">
+  <div class="kicker">Lo que medimos en P10–P13 (prueba, semilla 0)</div>
+  <h2>Ningún modelo es mejor en todo</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini"><tr><th>Modelo</th><th>exact.</th><th>sens.</th><th>espec.</th><th>AUC</th></tr>
+        <tr><td>KNN k = 19 (P9)</td><td>0.832</td><td>0.903</td><td>0.714</td><td>0.913</td></tr>
+        <tr><td>Regresión logística (P9)</td><td>0.840</td><td>0.977</td><td>0.611</td><td>0.939</td></tr>
+        <tr><td>SVM RBF (P10)</td><td>0.837</td><td>0.987</td><td>0.585</td><td>0.946</td></tr>
+        <tr><td>Bosque 300 árboles (P10)</td><td>0.825</td><td>0.974</td><td>0.577</td><td>0.943</td></tr>
+        <tr><td>Red densa 128-64 (P12)</td><td>0.829</td><td>0.985</td><td>0.568</td><td>0.921</td></tr>
+        <tr><td>CNN base (P13)</td><td class="dep">0.870</td><td class="dep">0.982</td><td class="dep">0.684</td><td class="dep">0.939</td></tr>
+        <tr><td>MobileNetV2 + cabeza (P13)</td><td>0.822</td><td>0.997</td><td>0.530</td><td>0.969</td></tr></table>
+    </div>
+    <div class="col card" style="flex:0 0 430px"><h3>Lectura</h3>
+      <p class="mini">Todos tienen sensibilidad alta y especificidad baja: el conjunto de prueba viene de otra distribución que el de entrenamiento.</p>
+      <p class="frag mini">El AUC ordena mejor que la exactitud.</p>
+      <p class="frag mini acc">En el examen: justifica tu modelo con <b>números y contexto clínico</b>, no solo con la exactitud.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · demos de repaso -->
+<!-- 7 Demo umbral y ROC -->
+<section class="slide" id="s-roc">
+  <h2>Repaso interactivo: umbral, prevalencia y curva ROC</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 640px;gap:10px"><canvas id="roc-h" width="620" height="300"></canvas><canvas id="roc-c" width="620" height="300"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">umbral <input id="roc-t" type="range" min="0" max="100" value="50"><b id="roc-tv"></b></div>
+      <div class="ctrl">separación <input id="roc-d" type="range" min="0" max="40" value="20"><b id="roc-dv"></b></div>
+      <div class="ctrl">prevalencia <input id="roc-p" type="range" min="1" max="90" value="50"><b id="roc-pv"></b></div>
+      <table class="mini"><tr><td>Sensibilidad</td><td id="roc-se" class="dep"></td></tr><tr><td>Especificidad</td><td id="roc-sp" class="dep"></td></tr>
+        <tr><td>VPP</td><td id="roc-vpp" class="ind"></td></tr><tr><td>AUC</td><td id="roc-auc" class="ok"></td></tr></table>
+      <p class="mini soft">Baja la prevalencia a 5 %: con la misma prueba el VPP se desploma.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Demo k-medias -->
+<section class="slide" id="s-km">
+  <h2>Repaso interactivo: k-medias paso a paso</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 560px"><canvas id="km-c" width="540" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">k <input id="km-k" type="range" min="2" max="5" value="3"><b id="km-kv"></b></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="km-a">1 · asignar</button><button class="btn" id="km-u">2 · actualizar</button><button class="btn" id="km-r">reiniciar</button></div>
+      <p class="mini">Iteración <b id="km-it" class="ind">0</b> · inercia (suma de distancias²) <b id="km-in" class="dep"></b></p>
+      <p class="mini">Asignar: cada punto al centroide más cercano. Actualizar: cada centroide a la media de sus puntos.</p>
+      <p class="mini soft">La inercia nunca sube; depende de dónde empiezan los centroides (por eso <code>n_init</code>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min · ejercicios tipo examen -->
+<!-- 9 Ejercicios 1-3 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · 3.1</div>
+  <h2>Métricas, KNN y Bayes</h2>
+  <ol class="ex">
+    <li>Red densa de P12: VP 384, FN 6, FP 101, VN 133. Sensibilidad, especificidad, VPP y exactitud. <span class="reveal" data-a="0.985, 0.568, 0.792, 0.829">ver</span></li>
+    <li>Con esa sensibilidad y especificidad, ¿VPP si la prevalencia fuera 5 %? <span class="reveal" data-a="0.107: 9 de cada 10 positivos serían falsos">ver</span></li>
+    <li>Consulta $q=(2,3)$. A(1,1) normal, B(2,4) neumonía, C(3,3) neumonía, D(5,2) normal, E(2,2) normal. Clase con $k=3$. <span class="reveal" data-a="d = 2.24, 1, 1, 3.16, 1 → B, C, E → neumonía (2 a 1)">ver</span></li>
+    <li>$P(\text{neum})=0.74$, $P(\text{opaco}\mid\text{neum})=0.8$, $P(\text{opaco}\mid\text{normal})=0.3$. $P(\text{neum}\mid\text{opaco})$. <span class="reveal" data-a="0.592 / (0.592 + 0.078) = 0.884">ver</span></li>
+  </ol>
+</section>
+
+<!-- 10 Ejercicios 5-7 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · 3.1 y 3.2</div>
+  <h2>Logística, SVM, árboles y k-medias</h2>
+  <ol class="ex" start="5">
+    <li>Regresión logística con $\mathbf w\cdot\mathbf x+b=0.8$: probabilidad y clase con umbral 0.5 y 0.7. <span class="reveal" data-a="0.690: neumonía con 0.5, normal con 0.7">ver</span></li>
+    <li>SVM lineal con $\mathbf w=(3,4)$: ancho del margen. <span class="reveal" data-a="2/‖w‖ = 2/5 = 0.4">ver</span></li>
+    <li>Nodo con 30 neumonías y 10 normales: Gini. Se divide en (20, 0) y (10, 10): ganancia. <span class="reveal" data-a="0.375; hijos 0 y 0.5 ponderados = 0.25; ganancia 0.125">ver</span></li>
+    <li>k-medias 1D: puntos 1, 2, 4, 7, 9, 10; centroides 1 y 4. Dos iteraciones. <span class="reveal" data-a="{1,2} y {4,7,9,10} → 1.5 y 7.5; luego {1,2,4} y {7,9,10} → 2.33 y 8.67">ver</span></li>
+  </ol>
+</section>
+
+<!-- 11 Ejercicios 9-12 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · 3.2–3.4</div>
+  <h2>PCA, redes y CNN</h2>
+  <ol class="ex" start="9">
+    <li>Valores propios de la covarianza: 4.5, 1.2, 0.3. Varianza explicada por PC1 y por PC1 + PC2. <span class="reveal" data-a="0.75 y 0.95">ver</span></li>
+    <li>Parámetros de una red 784 → 64 → 10 (softmax). <span class="reveal" data-a="785·64 + 65·10 = 50 890">ver</span></li>
+    <li>Entrada 64 × 64 × 1 → Conv2D(16, 5×5) sin relleno → MaxPool 2 → Conv2D(32, 3×3). Tamaños y parámetros. <span class="reveal" data-a="60×60×16 (416) → 30×30×16 → 28×28×32 (4 640)">ver</span></li>
+    <li>Curvas: entrenamiento 0.20 → 0.02; validación 0.22 → 0.20 → 0.35. Diagnóstico y dos remedios. <span class="reveal" data-a="Sobreajuste: paro temprano, dropout, L2, aumento de datos">ver</span></li>
+  </ol>
+</section>
+
+<!-- 12 Ejercicio de desempeño -->
+<section class="slide">
+  <div class="kicker">Simulacro de la parte de desempeño (Colab)</div>
+  <h2>Así será la parte práctica del examen</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Enunciado tipo</h3>
+      <ol class="mini" style="padding-left:28px"><li>Carga BloodMNIST 28 o PneumoniaMNIST 28 con <code>medmnist</code>.</li>
+        <li>Entrena una línea base clásica (logística o SVM) y una CNN pequeña.</li>
+        <li>Reporta exactitud, sensibilidad, especificidad y AUC en prueba.</li>
+        <li>Grafica las curvas de la CNN y diagnostica.</li>
+        <li>Recomienda un modelo en 5 líneas, con contexto clínico.</li></ol></div>
+    <div class="col card dep"><h3>Rúbrica resumida</h3>
+      <table class="mini"><tr><td>Código que corre de inicio a fin</td><td>20 %</td></tr><tr><td>Partición y métricas correctas</td><td>25 %</td></tr>
+        <tr><td>Curvas y diagnóstico</td><td>25 %</td></tr><tr><td>Recomendación justificada</td><td>30 %</td></tr></table>
+      <p class="mini acc" style="margin-top:12px">Evaluar en prueba para elegir el modelo es error grave.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · cierre -->
+<!-- 13 Cierre -->
+<section class="slide">
+  <h2>Para llevar al examen</h2>
+  <ul>
+    <li class="frag">Cuatro métricas + AUC; el VPP depende de la prevalencia.</li>
+    <li class="frag">Sabe calcular: distancia y voto KNN, posterior de Bayes, sigmoide, Gini, margen, k-medias, varianza explicada.</li>
+    <li class="frag">Redes: parámetros, tamaños, un paso de retropropagación, lectura de curvas.</li>
+    <li class="frag">La validación elige el modelo; la prueba se usa una vez.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> Examen 2. <b>Semana 14:</b> la CNN ya no solo dice <i>qué hay</i> sino <i>dónde</i>: detección con YOLO.</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const Phi=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=0.3989423*Math.exp(-x*x/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p;};
+
+// Demo ROC
+(function(){const h=$('roc-h'),gh=h.getContext('2d'),c=$('roc-c'),gc=c.getContext('2d');
+  function draw(){const t=+$('roc-t').value/100*8-4,d=+$('roc-d').value/10,pi=+$('roc-p').value/100;
+    $('roc-tv').textContent=t.toFixed(2);$('roc-dv').textContent=d.toFixed(1)+' σ';$('roc-pv').textContent=Math.round(pi*100)+' %';
+    const m0=-d/2,m1=d/2,se=1-Phi(t-m1),sp=Phi(t-m0),vpp=se*pi/(se*pi+(1-sp)*(1-pi)+1e-12),auc=Phi(d/Math.SQRT2);
+    $('roc-se').textContent=se.toFixed(3);$('roc-sp').textContent=sp.toFixed(3);$('roc-vpp').textContent=vpp.toFixed(3);$('roc-auc').textContent=auc.toFixed(3);
+    gh.fillStyle=C.panel;gh.fillRect(0,0,620,300);const X=x=>20+(x+4)/8*580,Y=v=>270-v*560;
+    [[m0,C.ind,1-pi,'sano'],[m1,C.acc,pi,'neumonía']].forEach(([m,col,w,lab])=>{gh.strokeStyle=col;gh.lineWidth=3;gh.beginPath();for(let x=-4;x<=4;x+=.04){const v=w*Math.exp(-((x-m)**2)/2)/Math.sqrt(2*Math.PI);x>-4?gh.lineTo(X(x),Y(v)):gh.moveTo(X(x),Y(v));}gh.stroke();gh.fillStyle=col;gh.font='16px Inter,sans-serif';gh.fillText(lab,X(m)-20,Y(w*0.4)-8);});
+    gh.strokeStyle=C.dep;gh.lineWidth=3;gh.beginPath();gh.moveTo(X(t),20);gh.lineTo(X(t),275);gh.stroke();gh.fillStyle=C.soft;gh.fillText('puntaje del modelo → (positivo a la derecha del umbral)',20,295);
+    gc.fillStyle=C.panel;gc.fillRect(0,0,620,300);const R=v=>40+v*250,U=v=>280-v*260;gc.strokeStyle=C.line;gc.strokeRect(40,20,250,260);
+    gc.setLineDash([5,5]);gc.beginPath();gc.moveTo(R(0),U(0));gc.lineTo(R(1),U(1));gc.stroke();gc.setLineDash([]);
+    gc.strokeStyle=C.ok;gc.lineWidth=3;gc.beginPath();for(let x=4.5;x>=-4.5;x-=.05){const a=1-Phi(x-m0),b=1-Phi(x-m1);x<4.5?gc.lineTo(R(a),U(b)):gc.moveTo(R(a),U(b));}gc.stroke();
+    gc.fillStyle=C.dep;gc.beginPath();gc.arc(R(1-sp),U(se),8,0,7);gc.fill();gc.fillStyle=C.soft;gc.font='16px Inter,sans-serif';
+    gc.fillText('1 − especificidad →',150,298);gc.fillText('sensibilidad',300,40);gc.fillText('ROC (AUC = '+auc.toFixed(3)+')',320,140);}
+  ['roc-t','roc-d','roc-p'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Demo k-medias
+(function(){const cv=$('km-c'),g=cv.getContext('2d'),col=[C.ind,C.acc,C.ok,C.dep,C.vio];let P=[],K,Cn,A,it;
+  seed=5;[[.25,.3],[.7,.25],[.5,.72],[.2,.75]].forEach(([x,y])=>{for(let i=0;i<30;i++)P.push([x+.07*gauss(),y+.07*gauss()]);});
+  function reset(){K=+$('km-k').value;$('km-kv').textContent=K;seed=11;Cn=[];for(let k=0;k<K;k++)Cn.push(P[Math.floor(rnd()*P.length)].slice());A=P.map(()=>-1);it=0;draw();}
+  const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
+  function asignar(){A=P.map(p=>{let b=0;Cn.forEach((c,k)=>{if(d2(p,c)<d2(p,Cn[b]))b=k;});return b;});draw();}
+  function actualizar(){if(A[0]<0)asignar();Cn=Cn.map((c,k)=>{const q=P.filter((p,i)=>A[i]===k);return q.length?[q.reduce((s,p)=>s+p[0],0)/q.length,q.reduce((s,p)=>s+p[1],0)/q.length]:c;});it++;draw();}
+  function draw(){g.fillStyle=C.panel;g.fillRect(0,0,540,540);let I=0;
+    P.forEach((p,i)=>{g.fillStyle=A[i]<0?C.soft:col[A[i]];g.beginPath();g.arc(20+p[0]*500,20+p[1]*500,6,0,7);g.fill();if(A[i]>=0){I+=d2(p,Cn[A[i]]);g.strokeStyle=col[A[i]]+'55';g.beginPath();g.moveTo(20+p[0]*500,20+p[1]*500);g.lineTo(20+Cn[A[i]][0]*500,20+Cn[A[i]][1]*500);g.stroke();}});
+    Cn.forEach((c,k)=>{g.fillStyle=col[k];g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.rect(20+c[0]*500-11,20+c[1]*500-11,22,22);g.fill();g.stroke();g.lineWidth=1;});
+    $('km-it').textContent=it;$('km-in').textContent=A[0]<0?'—':I.toFixed(3);}
+  $('km-a').onclick=asignar;$('km-u').onclick=actualizar;$('km-r').onclick=reset;$('km-k').addEventListener('input',reset);reset();})();
+</script>
+</body>
+</html>

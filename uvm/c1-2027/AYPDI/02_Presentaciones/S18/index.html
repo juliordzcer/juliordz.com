@@ -23,7 +23,7 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
 <body data-chip="Análisis y procesamiento de imágenes · Semana 18">
 <div id="stage">
 
-<!-- tiempo: 2 min -->
+<!-- tiempo: 3 min · apertura -->
 <!-- 1 Portada -->
 <section class="slide title-slide">
   <div class="kicker">Semana 18 · Unidad 8 e integración</div>
@@ -36,16 +36,16 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
-      <ul><li>MSE y PSNR</li><li>SSIM: lo que el PSNR no ve</li><li>Compresión con pérdida en DICOM</li><li>El pipeline completo y su validación</li><li>Briefing y quiz de P16</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>MSE y PSNR</li><li>SSIM: lo que el PSNR no ve</li><li>Compresión con pérdida en DICOM</li><li>El pipeline completo y su validación</li><li>Caso: parasitemia · quiz de P16</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
       <ul><li><b>P16</b> Aplicación biomédica integrada</li><li>Validar en 10 imágenes con referencia</li><li>Sensibilidad a ruido y compresión</li><li>Mini app Gradio y prueba cruzada</li><li>Infografía del syllabus</li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>MSE y PSNR a mano (4×4)</li><li>SSIM global de vectores cortos</li><li>Sensibilidad, precisión, F1</li><li>Parasitemia</li></ul></div>
   </div>
 </section>
 
-<!-- tiempo: 3 min -->
+<!-- tiempo: 4 min · gancho -->
 <!-- 3 Gancho -->
 <section class="slide">
   <div class="kicker">Para empezar</div>
@@ -63,7 +63,7 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
-<!-- tiempo: 15 min -->
+<!-- tiempo: 24 min · 8.3 MSE y PSNR -->
 <!-- 4 MSE PSNR -->
 <section class="slide">
   <div class="kicker">8.3 Pérdida de información · criterios de fidelidad</div>
@@ -100,7 +100,26 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
-<!-- tiempo: 12 min -->
+<!-- 5b PSNR y bits -->
+<section class="slide">
+  <div class="kicker">8.3 PSNR y bits: una regla para recordar</div>
+  <h2>Cada bit extra de precisión vale ≈ 6 dB</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag mini">1. Cuantizar con paso $\Delta$ deja $\text{MSE}=\Delta^2/12$ (S17).</p>
+      <p class="frag mini">2. Con $b$ bits: $\Delta=1$ nivel y $L_{\max}=2^b-1$.</p>
+      <p class="frag mini">3. $\text{PSNR}=10\log_{10}\dfrac{(2^b-1)^2}{1/12}\approx 6.02\,b+10.8$ dB.</p>
+      <p class="frag mini">4. 8 bits: <span class="dep">58.9 dB</span> es el «piso» de la imagen original.</p>
+      <p class="frag mini">5. Bajar a 7 bits (quitar el bit menos significativo) cuesta ≈ 6 dB.</p>
+    </div>
+    <div class="col card dep frag" style="flex:0 0 360px"><span class="tag dep">Para qué sirve</span>
+      <p class="mini">PSNR &gt; 50 dB: el error es menor que redondear a 8 bits.</p>
+      <p class="mini">JPEG 50 de la RM (41.2 dB): error ≈ 3 niveles RMS.</p>
+      <p class="mini soft">RMS $=L_{\max}\cdot10^{-\text{PSNR}/20}$.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 22 min · 8.3 SSIM -->
 <!-- 6 SSIM -->
 <section class="slide">
   <div class="kicker">8.3 Índice de similitud estructural</div>
@@ -119,6 +138,64 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
+<!-- 6b SSIM derivación -->
+<section class="slide">
+  <div class="kicker">8.3 De dónde sale la fórmula de SSIM</div>
+  <h2>Tres comparaciones que se multiplican</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag mini">1. Brillo: $l=\dfrac{2\mu_x\mu_y+C_1}{\mu_x^2+\mu_y^2+C_1}$ (vale 1 si $\mu_x=\mu_y$).</p>
+      <p class="frag mini">2. Contraste: $c=\dfrac{2\sigma_x\sigma_y+C_2}{\sigma_x^2+\sigma_y^2+C_2}$ (1 si $\sigma_x=\sigma_y$).</p>
+      <p class="frag mini">3. Estructura = correlación: $s=\dfrac{\sigma_{xy}+C_3}{\sigma_x\sigma_y+C_3}$.</p>
+      <p class="frag mini">4. Con $C_3=C_2/2$, el producto $c\cdot s$ se simplifica: $\dfrac{2\sigma_{xy}+C_2}{\sigma_x^2+\sigma_y^2+C_2}$.</p>
+      <p class="frag mini">5. Las $C$ evitan dividir entre 0 en zonas planas.</p>
+    </div>
+    <div class="col card ind frag" style="flex:0 0 340px"><span class="tag ind">Lectura de cada factor</span>
+      <p class="mini">$l$ bajo: cambió el brillo.</p>
+      <p class="mini">$c$ bajo: cambió el contraste (desenfoque).</p>
+      <p class="mini">$s$ bajo: se movió o se perdió la forma.</p>
+      <p class="mini soft">Con <code>full=True</code> sale el mapa por ventana.</p></div>
+  </div>
+</section>
+
+<!-- 6c Ejemplo SSIM -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · SSIM factor por factor</div>
+  <h2>Casi la misma MSE que el brillo +10, pero otra historia</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">$x=[100,110,120,130]$, $\;y=[110,105,135,125]$ (varianzas ÷ $n$).</p>
+      <table class="mini">
+        <tr class="frag"><td>medias</td><td>115 · 118.75</td></tr>
+        <tr class="frag"><td>varianzas</td><td>125 · 142.19</td></tr>
+        <tr class="frag"><td>covarianza</td><td>93.75</td></tr>
+        <tr class="frag"><td>$l$ · $c$ · $s$</td><td>0.9995 · 0.9983 · <span class="acc">0.757</span></td></tr>
+        <tr class="frag"><td>SSIM</td><td class="dep">0.755</td></tr></table></div>
+    <div class="col card frag" style="flex:0 0 360px"><h3>Comparación</h3>
+      <p class="mini">Brillo +10: MSE 100, SSIM 0.997.</p>
+      <p class="mini">Este $y$: MSE 93.75, SSIM 0.755.</p>
+      <p class="mini">El factor $s$ lo delata: el orden de los valores cambió.</p></div>
+  </div>
+</section>
+
+<!-- 6d MSE desglosado -->
+<section class="slide">
+  <div class="kicker">8.3 Por qué la MSE no distingue los daños</div>
+  <h2>La MSE es la suma de tres errores que SSIM separa</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag mini">1. $\text{MSE}=\overline{(x-y)^2}=(\mu_x-\mu_y)^2+\operatorname{var}(x-y)$.</p>
+      <p class="frag mini">2. $\operatorname{var}(x-y)=\sigma_x^2+\sigma_y^2-2\sigma_{xy}$ y $\sigma_{xy}=\rho\,\sigma_x\sigma_y$.</p>
+      <p class="frag mini">3. $\boxed{\text{MSE}=(\mu_x-\mu_y)^2+(\sigma_x-\sigma_y)^2+2\sigma_x\sigma_y(1-\rho)}$</p>
+      <p class="frag mini">4. Brillo, contraste y estructura: los mismos tres de SSIM, pero <b>sumados</b> sin peso.</p>
+    </div>
+    <div class="col card dep frag" style="flex:0 0 380px"><span class="tag dep">Los dos ejemplos</span>
+      <p class="mini">Brillo +10: $100+0+0=100$.</p>
+      <p class="mini">$y=[110,105,135,125]$: $14.1+0.6+79.1=93.75$.</p>
+      <p class="mini">Casi igual MSE; en el segundo, 84 % viene de la estructura ($\rho=0.70$).</p></div>
+  </div>
+</section>
+
 <!-- 7 Demo misma MSE -->
 <section class="slide" id="s-mse">
   <h2>Muévelo: la misma MSE con cuatro daños distintos</h2>
@@ -132,10 +209,10 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
     <div class="ctrl">MSE objetivo <input id="ms-t" type="range" min="10" max="300" value="100"><b id="ms-tv"></b></div>
     <p class="mini" id="ms-msg" style="margin:0"></p>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> MSE y PSNR entre matrices 4×4 y SSIM global de vectores de 4 valores.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–7 y 13–14 (MSE, PSNR, bits y SSIM).</p></div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 8 min · DICOM -->
 <!-- 8 DICOM -->
 <section class="slide">
   <div class="kicker">8.3 Compresión con pérdida en DICOM</div>
@@ -154,7 +231,7 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
-<!-- tiempo: 13 min -->
+<!-- tiempo: 27 min · pipeline y validación -->
 <!-- 9 Pipeline integrado -->
 <section class="slide">
   <div class="kicker">Cierre del hilo · Laboratorio clínico digital</div>
@@ -208,6 +285,21 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
+<!-- 10b Demo umbral de decisión -->
+<section class="slide" id="s-roc">
+  <h2>Muévelo: el umbral de decisión cambia VP, FP y FN</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto"><canvas id="rc-h" width="620" height="330" style="width:500px;height:266px"></canvas></div>
+    <div class="col" style="flex:0 0 auto"><canvas id="rc-p" width="330" height="330" style="width:270px;height:270px"></canvas></div>
+    <div class="col card" style="gap:10px;justify-content:center">
+      <div class="ctrl">Umbral del puntaje <input id="rc-t" type="range" min="0" max="100" value="50"><b id="rc-tv"></b></div>
+      <div class="ctrl">Separación <input id="rc-s" type="range" min="0" max="60" value="35"><b id="rc-sv"></b></div>
+      <p class="mini" id="rc-msg"></p>
+    </div>
+  </div>
+  <p class="mini soft">Izquierda: puntaje de 30 células reales (verde) y 20 objetos de basura (rojo). Derecha: precisión contra sensibilidad.</p>
+</section>
+
 <!-- 11 Demo sensibilidad -->
 <section class="slide" id="s-pipe">
   <h2>Muévelo: ruido, JPEG y el módulo de suavizado</h2>
@@ -223,19 +315,138 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
-<!-- tiempo: 6 min -->
+<!-- 11a Interfaz de la app -->
+<section class="slide">
+  <div class="kicker">Integración · del notebook a la app</div>
+  <h2>Una función con entradas y salidas claras es lo que se publica</h2>
+  <div class="row">
+    <div class="col">
+<pre class="code" style="font-size:20px">def pipeline(img, sigma=1.0, offset=10,
+             area_min=60, um_px=None):
+    g = restaurar(img, sigma)
+    m = limpiar(segmentar_color(g, offset), area_min)
+    lab = separar_pegadas(m)
+    t = medir(lab, um_px)
+    return overlay(img, lab), t, conteo(t)</pre></div>
+    <div class="col card ind" style="flex:0 0 380px"><span class="tag ind">Reglas de diseño</span>
+      <ul class="mini" style="gap:6px"><li class="frag">Sin variables globales: todo entra por parámetro.</li>
+        <li class="frag">Valores por defecto = los validados.</li>
+        <li class="frag">Devuelve imagen, tabla y número: Gradio los muestra directo.</li></ul></div>
+  </div>
+</section>
+
+<!-- 11b Validación honesta -->
+<section class="slide">
+  <div class="kicker">Integración · validar sin hacerse trampa</div>
+  <h2>Los parámetros se ajustan en unas imágenes y se miden en otras</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini"><li class="frag">Ajustar $\sigma$, offset y área mínima <b>es entrenar</b>, aunque no haya red neuronal.</li>
+        <li class="frag">Medir F1 en las mismas imágenes del ajuste lo infla (sobreajuste).</li>
+        <li class="frag">P16: ajusta con los frotis 0–4, reporta en 5–9.</li>
+        <li class="frag">La prueba cruzada con otro equipo es una tercera prueba: otra persona, otra imagen.</li>
+        <li class="frag acc">Reporta también los fallos: qué imagen y por qué.</li></ul>
+    </div>
+    <div class="col card ind frag" style="flex:0 0 360px"><span class="tag ind">Incertidumbre de una proporción</span>
+      <p class="mini">$p\pm1.96\sqrt{p(1-p)/n}$ (95 %)</p>
+      <p class="mini">Parasitemia 3 % en 400 eritrocitos: $\pm$ <span class="dep">1.7 %</span>.</p>
+      <p class="mini soft">Por eso el laboratorio cuenta al menos 1000 células cuando la parasitemia es baja.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min · caso clínico y parejas -->
+<!-- 11c Caso malaria -->
+<section class="slide">
+  <div class="kicker">Caso clínico · malaria</div>
+  <h2>La parasitemia decide si el paciente se interna</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini"><li class="frag">Gota delgada teñida: se cuentan eritrocitos parasitados por <i>Plasmodium</i>.</li>
+        <li class="frag">Parasitemia $=100\cdot$ parasitados / eritrocitos.</li>
+        <li class="frag">Más de 10 % en <i>P. falciparum</i>: criterio de malaria grave (OMS).</li>
+        <li class="frag">Se repite cada 12–24 h para ver si el tratamiento funciona.</li>
+        <li class="frag acc">Plaquetas encima de un eritrocito parecen parásitos: FP que suben la parasitemia.</li></ul>
+    </div>
+    <div class="col card ok frag" style="flex:0 0 360px"><span class="tag ok">Lo que aporta tu pipeline</span>
+      <p class="mini">Cuenta miles de células sin cansarse.</p>
+      <p class="mini">Mismo criterio en cada control.</p>
+      <p class="mini soft">Pero debe reportar sensibilidad y precisión, como cualquier prueba de laboratorio.</p></div>
+  </div>
+</section>
+
+<!-- 11d Parejas -->
+<section class="slide">
+  <div class="kicker">En parejas · 8 min</div>
+  <h2>¿Cuánto mueven los errores del pipeline la parasitemia?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Referencia: 12 parasitados en 400 eritrocitos.</p>
+      <p class="mini">El pipeline pierde 20 eritrocitos sanos (FN) y marca 3 plaquetas como parásitos (FP).</p>
+      <ol class="mini" style="padding-left:28px;display:flex;flex-direction:column;gap:6px">
+        <li>Parasitemia real y medida.</li>
+        <li>Intervalo de 95 % de la real.</li>
+        <li>¿El error del pipeline sale del intervalo?</li></ol></div>
+    <div class="col card ok frag"><span class="tag ok">Solución</span>
+      <p class="mini">1. Real $12/400=$ <span class="dep">3.0 %</span>; medida $15/380=$ <span class="dep">3.9 %</span>.</p>
+      <p class="mini">2. $3.0\pm1.7$ % → 1.3–4.7 %.</p>
+      <p class="mini">3. No: con 400 células el azar pesa más que el pipeline. Contar más células reduce ambos problemas.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · tu turno -->
 <!-- 12 Tu turno -->
 <section class="slide">
-  <h2>Tu turno</h2>
+  <h2>Tu turno · comprobación rápida</h2>
   <ol style="font-size:29px;line-height:1.75;padding-left:40px">
-    <li>Errores $[1, -1, 2, 0]$ en 4 píxeles de 8 bits: MSE y PSNR. <span class="reveal" data-a="MSE = 6/4 = 1.5; PSNR = 46.4 dB">ver</span></li>
-    <li>Brillo +10 a toda la imagen: ¿PSNR? ¿SSIM alto o bajo? <span class="reveal" data-a="MSE = 100 → 28.1 dB; SSIM alto (≈ 1): la estructura no cambió">ver</span></li>
-    <li>6 parasitadas en 120 eritrocitos. Parasitemia. <span class="reveal" data-a="5 %">ver</span></li>
-    <li>Un DICOM trae (0028,2110) = «01». ¿Qué te dice? <span class="reveal" data-a="Que en algún momento se comprimió con pérdida: valida antes de medir">ver</span></li>
+    <li>El MSE se divide entre 100. ¿Cuánto sube el PSNR? <span class="reveal" data-a="+20 dB">ver</span></li>
+    <li>Un pipeline sin FP ni FN: sensibilidad, precisión y F1. <span class="reveal" data-a="1, 1 y 1">ver</span></li>
   </ol>
 </section>
 
-<!-- tiempo: 4 min -->
+<!-- tiempo: 4 min · profundiza -->
+<!-- 12b Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>Dónde leer más y una pregunta para pensar</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Lecturas</span>
+      <ul class="mini" style="gap:8px"><li>Gonzalez y Woods, 4.ª ed., §8.1: criterios de fidelidad objetivos (RMS, SNR) y subjetivos.</li>
+        <li>Vetterli y Kovačević (abierto en 06_Referencias), §7.1.4 y §7.3: tasa contra distorsión en compresión de imágenes.</li>
+        <li>Solem, <i>Programming Computer Vision with Python</i>, §7.6: construir demos y aplicaciones web (la idea de tu app Gradio).</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Para reflexionar</span>
+      <p class="mini">Si tuvieras que elegir una sola métrica para aprobar que un hospital comprima sus frotis, ¿sería PSNR, SSIM o el error de la parasitemia? ¿Qué umbral pondrías y por qué?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min · briefing, quiz P16 y cierre -->
+<!-- 12c Briefing -->
+<section class="slide">
+  <div class="kicker">Briefing de P16</div>
+  <h2>En el taller: el pipeline completo, validado y con su app</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Qué harás (2 h)</span>
+      <ul class="mini" style="gap:6px"><li>Ensamblar <code>pipeline()</code> con tus módulos.</li>
+        <li>VP, FP, FN, F1 y parasitemia en 10 frotis.</li>
+        <li>Sensibilidad a ruido y JPEG.</li>
+        <li>App Gradio y prueba cruzada.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">En casa (extensión)</span>
+      <ul class="mini" style="gap:6px"><li>Malaria NLM o BCCD.</li><li>Reto de validación honesta.</li><li>Infografía y reporte.</li></ul></div>
+  </div>
+</section>
+
+<!-- 12d Quiz -->
+<section class="slide">
+  <div class="kicker">Quiz previo de P16</div>
+  <h2>Cinco preguntas antes de entrar al taller</h2>
+  <ol class="ex" style="font-size:24px;gap:8px;padding-left:40px;line-height:1.5">
+    <li>Una detección sin célula real cerca es: (a) VP (b) FP (c) FN <span class="reveal" data-a="(b)">ver</span></li>
+    <li>F1 combina: (a) sensibilidad y precisión (b) PSNR y SSIM (c) VP y VN <span class="reveal" data-a="(a)">ver</span></li>
+    <li>Con imágenes en [0, 1], <code>data_range</code> es: (a) 255 (b) 1 (c) el máximo de cada imagen <span class="reveal" data-a="(b)">ver</span></li>
+    <li>El conteo total coincide con la referencia. ¿Está validado? (a) sí (b) no: puede esconder FP y FN <span class="reveal" data-a="(b)">ver</span></li>
+    <li>Gradio convierte: (a) un notebook en PDF (b) una función de Python en una página web (c) Colab en Drive <span class="reveal" data-a="(b)">ver</span></li>
+  </ol>
+</section>
+
 <!-- 13 Cierre -->
 <section class="slide">
   <h2>Para llevar</h2>
@@ -248,10 +459,10 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P16 y prueba cruzada de apps. <b>Próxima semana:</b> examen 3 (U6–U8). Trae el cuadernillo de S14–S18 resuelto.</p></div>
 </section>
 
-<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- tiempo: 120 min · práctica P16 (núcleo en el taller) -->
 <!-- P16-a Objetivo -->
 <section class="slide">
-  <div class="kicker">Laboratorio · P16 · 3 h</div>
+  <div class="kicker">Laboratorio · P16 · 2 h</div>
   <h2>P16 · Aplicación biomédica integrada</h2>
   <div class="row">
     <div class="col card ind"><h3>Objetivo</h3>
@@ -348,16 +559,16 @@ for sigma_p in (1.5, 0):                                        <span class="cm"
 <!-- P16-e Pasos -->
 <section class="slide">
   <div class="kicker">Laboratorio · pasos</div>
-  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <h2>Procedimiento: núcleo de 120 min en el taller</h2>
   <table class="mini">
     <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
-    <tr><td>1</td><td>Importa <code>mi_pipeline.py</code>; arma <code>pipeline()</code> con tus módulos</td><td>20 min</td></tr>
+    <tr><td>1</td><td>Importa <code>mi_pipeline.py</code>; arma <code>pipeline()</code> con tus módulos</td><td>15 min</td></tr>
     <tr><td>2</td><td>Valida en los 10 frotis: VP, FP, FN, F1 y parasitemia</td><td>25 min</td></tr>
-    <tr><td>3</td><td>Sensibilidad: ruido × JPEG, con y sin <code>suavizar()</code></td><td>30 min</td></tr>
-    <tr><td>4</td><td>Malaria NLM o BCCD: corre el pipeline y compara con la anotación</td><td>25 min</td></tr>
-    <tr><td>5</td><td>App Gradio con 3–4 sliders</td><td>20 min</td></tr>
-    <tr><td>6</td><td>Prueba cruzada con otro equipo</td><td>20 min</td></tr>
-    <tr><td>7</td><td>Diagrama de flujo, infografía y conclusiones</td><td>40 min</td></tr>
+    <tr><td>3</td><td>Sensibilidad: ruido × JPEG, con y sin <code>suavizar()</code></td><td>25 min</td></tr>
+    <tr><td>4</td><td>App Gradio con 3–4 sliders</td><td>20 min</td></tr>
+    <tr><td>5</td><td>Prueba cruzada con otro equipo</td><td>20 min</td></tr>
+    <tr><td>6</td><td>Diagrama de flujo y conclusiones en el notebook</td><td>15 min</td></tr>
+    <tr class="soft"><td>E</td><td><b>Extensión (trabajo independiente):</b> malaria NLM o BCCD contra la anotación; reto; infografía y reporte</td><td>casa</td></tr>
   </table>
 </section>
 
@@ -394,7 +605,7 @@ for sigma_p in (1.5, 0):                                        <span class="cm"
         <li>La app recibe RGB 0–255 y el pipeline espera gris.</li>
         <li>Rutas a tu Drive dentro de <code>mi_pipeline.py</code>.</li>
         <li>Subir imágenes con datos de pacientes a la app pública.</li></ul></div>
-    <div class="col card dep"><span class="tag dep">Reto</span>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
       <p class="mini">Ajusta <code>sigma</code> y <code>offset</code> con las imágenes 0–4 y reporta F1 solo en las 5–9 (conjunto de prueba). ¿Cambió?</p>
       <span class="tag ok" style="margin-top:14px">Entregable</span>
       <p class="mini">Notebook · app · tabla de validación · tabla de sensibilidad · infografía del pipeline.</p></div>
@@ -429,6 +640,21 @@ function ssim(a,b,N){const C1=6.5025,C2=58.5225,ma=boxMean(a,N,3),mb=boxMean(b,N
     D.forEach((d,k)=>{blit($('ms-'+k),N,i=>{const q=cl(d[i]);return[q,q,q];});$('ms-s'+k).textContent=ssim(X,d,N).toFixed(3);});
     const ps=D.map(d=>10*Math.log10(65025/mse(d)));$('ms-msg').innerHTML='PSNR: '+ps.map(p=>p.toFixed(1)).join(' · ')+' dB'+(T>Math.min(mb,mk)?' <span class="acc">(desenfoque o bloques ya al máximo)</span>':'');}
   $('ms-t').addEventListener('input',draw);draw();})();
+
+// Demo umbral de decisión
+(function(){const r=mkRnd(17),A=[],B=[];for(let i=0;i<30;i++)A.push(r.g());for(let i=0;i<20;i++)B.push(r.g());
+  function draw(){const t=+$('rc-t').value/100,sep=+$('rc-s').value/100;$('rc-tv').textContent=t.toFixed(2);$('rc-sv').textContent=sep.toFixed(2);
+    const a=A.map(z=>0.5+sep/2+0.12*z),b=B.map(z=>0.5-sep/2+0.12*z);
+    const st=th=>{const VP=a.filter(v=>v>=th).length,FN=30-VP,FP=b.filter(v=>v>=th).length;return{VP,FN,FP,se:VP/30,pr:VP+FP?VP/(VP+FP):1,f1:2*VP/(2*VP+FP+FN)};};
+    const s=st(t),g=$('rc-h').getContext('2d'),W=620,H=330;g.fillStyle=C.panel;g.fillRect(0,0,W,H);const X=v=>20+Math.max(0,Math.min(1,v))*580;
+    const bins=(arr)=>{const h=new Array(25).fill(0);arr.forEach(v=>{const k=Math.max(0,Math.min(24,Math.floor(v*25)));h[k]++;});return h;};
+    const ha=bins(a),hb=bins(b);ha.forEach((v,k)=>{g.fillStyle='rgba(6,214,160,.75)';g.fillRect(X(k/25)+1,280-v*28,10,v*28);});hb.forEach((v,k)=>{g.fillStyle='rgba(239,71,111,.75)';g.fillRect(X(k/25)+12,280-v*28,10,v*28);});
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();g.moveTo(X(t),20);g.lineTo(X(t),290);g.stroke();g.fillStyle=C.soft;g.font='16px sans-serif';g.fillText('0',14,310);g.fillText('1',596,310);g.fillText('puntaje del objeto',250,310);g.fillStyle=C.dep;g.fillText('se cuenta →',Math.min(X(t)+6,520),40);
+    const p=$('rc-p').getContext('2d'),S=330;p.fillStyle=C.panel;p.fillRect(0,0,S,S);p.strokeStyle=C.line;p.strokeRect(30,10,290,290);p.strokeStyle=C.ind;p.lineWidth=2;p.beginPath();
+    for(let k=0;k<=100;k++){const q=st(k/100);const x=30+q.se*290,y=300-q.pr*290;k?p.lineTo(x,y):p.moveTo(x,y);}p.stroke();
+    p.fillStyle=C.dep;p.beginPath();p.arc(30+s.se*290,300-s.pr*290,8,0,7);p.fill();p.fillStyle=C.soft;p.font='15px sans-serif';p.fillText('sensibilidad →',190,322);p.save();p.translate(18,200);p.rotate(-Math.PI/2);p.fillText('precisión →',0,0);p.restore();
+    $('rc-msg').innerHTML='VP <b class="ok">'+s.VP+'</b> · FP <b class="acc">'+s.FP+'</b> · FN <b class="acc">'+s.FN+'</b><br>sens. '+s.se.toFixed(2)+' · prec. '+s.pr.toFixed(2)+' · F1 <b class="dep">'+s.f1.toFixed(2)+'</b><br>conteo '+(s.VP+s.FP)+' (real 30)';}
+  $('rc-t').addEventListener('input',draw);$('rc-s').addEventListener('input',draw);draw();})();
 
 // Demo pipeline
 (function(){const N=128,r0=mkRnd(41),cs=[],par=[];while(cs.length<18){const c=[9+r0()*(N-18),9+r0()*(N-18)];if(cs.every(d=>Math.hypot(c[0]-d[0],c[1]-d[1])>15)){cs.push(c);par.push(r0()<0.2);}}

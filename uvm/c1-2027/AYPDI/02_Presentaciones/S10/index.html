@@ -35,16 +35,16 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
-      <ul><li>Luz, conos y tres números</li><li>RGB, CMY, HSV, YCbCr, Lab</li><li>Distancia de color ΔE</li><li>Balance de blancos</li><li>Deconvolución H&amp;E</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Espectro → tres números; XYZ</li><li>RGB, CMY, HSV/HSI, YCbCr, Lab</li><li>ΔE y por qué Lab usa raíz cúbica</li><li>Pseudocolor, balance, H&amp;E</li><li>Caso: retina · quiz de P8</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
       <ul><li><b>P8</b> Imágenes a color</li><li>Nube de color 3D del frotis</li><li>Canal verde en retina</li><li><code>rgb2hed</code> y balance con tu celular</li><li>Pipeline: <code>a_espacio()</code></li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
-      <ul><li>RGB → HSV y YCbCr a mano</li><li>ΔE entre colores del frotis</li><li>Ganancias de balance de blancos</li><li>Densidad óptica de una tinción</li></ul></div>
+      <ul><li>RGB → HSV y YCbCr a mano</li><li>ΔE entre colores del frotis</li><li>Ganancias de balance de blancos</li><li>Densidad óptica de una tinción</li><li>Problemas 1–16</li></ul></div>
   </div>
 </section>
 
-<!-- tiempo: 4 min -->
+<!-- tiempo: 5 min · gancho -->
 <!-- 3 Gancho -->
 <section class="slide">
   <div class="kicker">Para empezar</div>
@@ -56,7 +56,7 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   <p class="frag">En RGB cambian <b>los tres</b> números. Hoy: espacios donde el color «de la tinción» se separa del brillo y de la luz.</p>
 </section>
 
-<!-- tiempo: 25 min -->
+<!-- tiempo: 42 min · 4.1 fundamentos y modelos de color -->
 <!-- 4 Luz y conos -->
 <section class="slide">
   <div class="kicker">4.1 Fundamentos del color</div>
@@ -70,6 +70,43 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
     </div>
     <div class="col card"><canvas id="cv-cones" width="600" height="330"></canvas>
       <p class="mini soft">Sensibilidad relativa (aproximación gaussiana)</p></div>
+  </div>
+</section>
+
+<!-- 4b Espectro a tres números -->
+<section class="slide">
+  <div class="kicker">4.1 Del espectro a tres números</div>
+  <h2>Cada canal es una integral: luz × sensibilidad</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$R=\int S(\lambda)\,\bar r(\lambda)\,d\lambda$$</p><p class="mini soft">Igual para $G$ (con $\bar g$) y $B$ (con $\bar b$).</p>
+      <ul><li class="frag">$S(\lambda)$ = iluminante × reflectancia de la muestra.</li>
+        <li class="frag">Un espectro de cientos de valores → <b>tres</b> números: se pierde información.</li>
+        <li class="frag acc">Metámeros: espectros distintos con el mismo RGB.</li>
+        <li class="frag">Cambiar el foco cambia $S$ → cambian los tres números (el gancho).</li></ul>
+    </div>
+    <div class="col card"><h3>Consecuencias en el laboratorio</h3>
+      <p class="mini frag">Dos tinciones distintas pueden verse iguales con una luz y distintas con otra.</p>
+      <p class="mini frag">Por eso se fija el iluminante del microscopio y se fotografía una referencia blanca.</p>
+      <p class="mini frag soft">Las cámaras multiespectrales miden más de 3 bandas para evitarlo.</p></div>
+  </div>
+</section>
+
+<!-- 4c XYZ -->
+<section class="slide">
+  <div class="kicker">4.1 Espacio CIE XYZ y cromaticidad</div>
+  <h2>XYZ: el espacio de referencia del que salen todos los demás</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">sRGB lineal → XYZ (iluminante D65):</p>
+      <p>$$\begin{bmatrix}X\\Y\\Z\end{bmatrix}=\begin{bmatrix}0.412&amp;0.358&amp;0.180\\0.213&amp;0.715&amp;0.072\\0.019&amp;0.119&amp;0.951\end{bmatrix}\begin{bmatrix}R\\G\\B\end{bmatrix}$$</p>
+      <ul><li class="frag">$Y$ es la <b>luminancia</b>: la fila del medio pesa al verde.</li>
+        <li class="frag">Cromaticidad: $x=\frac{X}{X+Y+Z}$, $y=\frac{Y}{X+Y+Z}$ (quita el brillo).</li></ul>
+    </div>
+    <div class="col card"><h3>Blanco D65</h3>
+      <p class="mini frag">$(X,Y,Z)=(0.9505,\,1,\,1.089)$</p>
+      <p class="mini frag">$x=0.9505/3.0394=$ <span class="dep">0.3127</span>, $y=$ <span class="dep">0.3290</span></p>
+      <p class="mini frag">Todo lo que la pantalla muestra cae en un triángulo (gamut) del diagrama $xy$.</p></div>
   </div>
 </section>
 
@@ -106,6 +143,25 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
       <p class="mini frag">$V=150/255=$ <span class="dep">0.588</span> · $S=92/150=$ <span class="dep">0.613</span></p>
       <p class="mini frag">$H=60(4+\tfrac{104-58}{92})=60(4.5)=$ <span class="dep">270°</span>: violeta.</p>
       <p class="mini frag">Con foco amarillo (104, 52, 98): $H=$ <span class="dep">307°</span>, $S=0.5$: se movió, pero sigue siendo violeta-magenta.</p></div>
+  </div>
+</section>
+
+<!-- 6b Geometría de HSV y HSI -->
+<section class="slide">
+  <div class="kicker">4.1 De dónde salen las fórmulas de HSV</div>
+  <h2>Mira el cubo desde la diagonal gris: aparece la rueda</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Eje gris: $R=G=B$. Proyecta el cubo sobre el plano perpendicular a ese eje → <b>hexágono</b>.</li>
+        <li class="frag">$H$ = ángulo del color en el hexágono (cada sector de 60° tiene un canal máximo).</li>
+        <li class="frag">$S=\Delta/\max$: qué tan lejos del eje gris, relativo al brillo.</li>
+        <li class="frag">HSI (G&amp;W) usa el ángulo exacto: $\theta=\arccos\dfrac{\frac12[(R-G)+(R-B)]}{\sqrt{(R-G)^2+(R-B)(G-B)}}$.</li></ul>
+    </div>
+    <div class="col card"><h3>HSI del núcleo (104, 58, 150)</h3>
+      <p class="mini frag">Numerador $\frac12(46-46)=0$ → $\theta=$ <span class="dep">90°</span>; como $B&gt;G$: $H=360-90=$ <span class="dep">270°</span></p>
+      <p class="mini frag">$S=1-\frac{3\min}{R+G+B}=1-\frac{174}{312}=$ <span class="dep">0.442</span></p>
+      <p class="mini frag">$I=312/3=$ <span class="dep">104</span></p>
+      <p class="mini frag soft">Mismo tono que HSV; $S$ e $I$ se definen distinto.</p></div>
   </div>
 </section>
 
@@ -147,6 +203,44 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
+<!-- 8b Lab paso a paso -->
+<section class="slide">
+  <div class="kicker">4.1 Lab paso a paso</div>
+  <h2>Lab: quitar la gamma, pasar a XYZ y sacar raíz cúbica</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="padding-left:34px;display:flex;flex-direction:column;gap:10px" class="mini">
+        <li class="frag">Linealizar sRGB: $c=\left(\frac{c'/255+0.055}{1.055}\right)^{2.4}$.</li>
+        <li class="frag">Matriz a XYZ y dividir entre el blanco $(X_n,Y_n,Z_n)$.</li>
+        <li class="frag">$f(t)=t^{1/3}$: el ojo responde casi a la raíz cúbica de la luz.</li>
+        <li class="frag">$L^*=116f(Y/Y_n)-16$, $a^*=500[f(X)-f(Y)]$, $b^*=200[f(Y)-f(Z)]$.</li></ol>
+    </div>
+    <div class="col card"><h3>¿Por qué tanto trabajo?</h3>
+      <p class="mini frag">En RGB, una diferencia de 10 niveles se nota mucho en lo oscuro y poco en lo claro.</p>
+      <p class="mini frag">En Lab, ΔE = 2.3 se nota <b>igual</b> en todo el espacio (casi).</p>
+      <p class="mini frag ok">Por eso los umbrales de color (S11) se ponen en ΔE.</p></div>
+  </div>
+</section>
+
+<!-- 8c Ejemplo resuelto 2 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.1</div>
+  <h2>El gris 128 no está «a la mitad» para el ojo</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Gris sRGB $(128,128,128)$:</p>
+      <ul><li class="frag">$c'/255=0.502$ → $\left(\frac{0.557}{1.055}\right)^{2.4}=$ <span class="dep">0.216</span> (luz lineal).</li>
+        <li class="frag">Gris: $Y/Y_n=0.216$ → $f=0.216^{1/3}=$ <span class="dep">0.600</span></li>
+        <li class="frag">$L^*=116(0.600)-16=$ <span class="dep">53.6</span>; $a^*=b^*=0$.</li>
+        <li class="frag">El gris con $L^*=50$ es el <b>119</b>: lo «medio» para el ojo es más oscuro.</li></ul>
+    </div>
+    <div class="col card"><h3>Lectura</h3>
+      <p class="mini frag">Solo 21.6 % de la luz del blanco se ve como gris medio.</p>
+      <p class="mini frag">La gamma de sRGB ya hace casi el trabajo de la raíz cúbica.</p>
+      <p class="mini frag soft">Comprueba con <code>color.rgb2lab</code> en P8.</p></div>
+  </div>
+</section>
+
 <!-- 9 Ejemplo resuelto YCbCr y ΔE -->
 <section class="slide">
   <div class="kicker">Ejemplo resuelto · 4.1</div>
@@ -180,10 +274,10 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
     <div class="bts"><button class="btn on" data-e="rgb">RGB</button><button class="btn" data-e="hsv">HSV</button><button class="btn" data-e="ycc">YCbCr</button><button class="btn" data-e="lab">Lab</button><button class="btn" data-e="cmy">CMY</button></div>
     <p class="mini soft" style="margin:0">Busca un canal donde el núcleo sea lo único brillante.</p>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> convertir 3 colores del frotis a HSV y YCbCr; ΔE entre pares en Lab.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–8 (HSV, HSI, YCbCr, XYZ y Lab de colores del frotis; ΔE).</p></div>
 </section>
 
-<!-- tiempo: 20 min -->
+<!-- tiempo: 35 min · 4.2 transformación del color -->
 <!-- 11 Transformaciones de color -->
 <section class="slide">
   <div class="kicker">4.2 Transformación del color</div>
@@ -200,6 +294,56 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
       <p class="mini">Brillo y contraste: en $V$ o $L^*$.</p>
       <p class="mini">Tono de la tinción: en $H$ o en $a^*,b^*$.</p>
       <p class="mini">Cantidad de colorante: deconvolución de color.</p></div>
+  </div>
+</section>
+
+<!-- 11b Pseudocolor -->
+<section class="slide">
+  <div class="kicker">4.2 Pseudocolor</div>
+  <h2>Pseudocolor: pintar un gris para que el ojo distinga más niveles</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">El ojo distingue ~30 grises pero miles de colores.</li>
+        <li class="frag"><b>Rebanado de intensidad</b>: un color por intervalo $[l_k,l_{k+1})$.</li>
+        <li class="frag"><b>Tabla (LUT)</b>: tres funciones $R(z),G(z),B(z)$ del gris $z$.</li>
+        <li class="frag acc">El color no agrega información: solo la hace visible.</li></ul>
+    </div>
+    <div class="col card"><h3>En la clínica</h3>
+      <p class="mini frag">PET y SPECT: captación en escala «caliente».</p>
+      <p class="mini frag">Termografía, mapas de perfusión y de Doppler color.</p>
+      <p class="mini frag acc">«Jet» inventa bordes donde cambia de tono: preferir mapas perceptualmente uniformes (viridis).</p></div>
+  </div>
+</section>
+
+<!-- 11c Demo pseudocolor (nueva) -->
+<section class="slide" id="s-pseudo">
+  <h2>Muévelo: el mismo PET con cuatro tablas de color</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="ps-img" width="380" height="380"></canvas><p class="mini soft">captación simulada (dos lesiones: una tenue)</p></div>
+    <div class="col card" style="gap:14px;justify-content:center">
+      <div class="bts" id="ps-m"><button class="btn on" data-v="gris">gris</button><button class="btn" data-v="cal">caliente</button><button class="btn" data-v="jet">jet</button><button class="btn" data-v="vir">viridis</button><button class="btn" data-v="reb">rebanado</button></div>
+      <div class="ctrl">Umbral del rebanado <input id="ps-t" type="range" min="40" max="240" value="150"><b id="ps-tv"></b></div>
+      <canvas id="ps-bar" width="440" height="40"></canvas>
+      <p class="mini soft">¿Con qué tabla ves primero la lesión tenue? ¿Qué «borde» falso aparece con jet?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11d Color slicing -->
+<section class="slide">
+  <div class="kicker">4.2 Rebanado de color</div>
+  <h2>Quedarse con los colores cercanos a un prototipo: el puente a S11</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$s=\begin{cases}\text{color original}&amp;\|\mathbf z-\mathbf a\|\le R_0\\ \text{gris neutro}&amp;\text{si no}\end{cases}$$</p>
+      <ul><li class="frag">$\mathbf a$: color prototipo (p. ej. el núcleo); $R_0$: radio de la esfera.</li>
+        <li class="frag">En RGB la esfera no es «perceptual»; en Lab, $\|\cdot\|=\Delta E$.</li>
+        <li class="frag">Caja alternativa: $|z_c-a_c|\le W/2$ en cada canal.</li></ul>
+    </div>
+    <div class="col card"><h3>Con números</h3>
+      <p class="mini frag">Prototipo núcleo $(104,58,150)$, $R_0=60$.</p>
+      <p class="mini frag">Citoplasma $(214,196,226)$: distancia RGB $=$ <span class="dep">192.1</span> → fuera.</p>
+      <p class="mini frag">Núcleo pálido $(130,90,170)$: <span class="dep">45.9</span> → dentro.</p></div>
   </div>
 </section>
 
@@ -239,6 +383,26 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
+<!-- 13b Canal verde -->
+<section class="slide">
+  <div class="kicker">4.2 Elegir el canal con física</div>
+  <h2>En la retina, los vasos se ven mejor en el canal verde</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">La hemoglobina absorbe mucho en 540–575 nm (verde).</li>
+        <li class="frag">En rojo, el fondo de ojo es casi saturado: poco contraste.</li>
+        <li class="frag">En azul, la señal es tan baja que domina el ruido.</li>
+        <li class="frag ok">El verde combina absorción alta y señal suficiente.</li></ul>
+    </div>
+    <div class="col card"><h3>Contraste de Weber $(f-v)/f$</h3>
+      <p class="mini">Fondo $(200,90,40)$, vaso $(120,40,20)$</p>
+      <table class="mini"><tr><th>canal</th><th>contraste</th><th>señal del fondo</th></tr>
+        <tr class="frag"><td>R</td><td>0.40</td><td>200</td></tr>
+        <tr class="frag"><td class="ok">G</td><td class="ok">0.56</td><td>90</td></tr>
+        <tr class="frag"><td>B</td><td>0.50</td><td class="acc">40 (ruidoso)</td></tr></table></div>
+  </div>
+</section>
+
 <!-- 14 Deconvolución de color -->
 <section class="slide">
   <div class="kicker">4.2 Deconvolución de color (H&amp;E, DAB)</div>
@@ -257,22 +421,95 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
       <p class="mini frag">Píxel (120, 100, 170): $OD=$ <span class="dep">(0.327, 0.407, 0.176)</span></p>
       <p class="mini frag soft"><code>rgb2hed</code> devuelve $OD/6$: el (57, 51, 131) da H = 0.167.</p></div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> ganancias de mundo gris y parche blanco; OD de 2 píxeles y color de una tinción pura.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 9–16 (rebanado de color, ganancias de mundo gris y parche blanco, contraste por canal, OD y color de una tinción pura).</p></div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 13 min · caso clínico y actividad en parejas -->
+<!-- 14b Caso clínico -->
+<section class="slide">
+  <div class="kicker">Caso clínico · tamizaje de retinopatía diabética</div>
+  <h2>Un celular con adaptador fotografía la retina: ¿qué espacio usa el algoritmo?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Lesiones rojas (microaneurismas, hemorragias): oscuras en <b>G</b>.</li>
+        <li class="frag">Exudados duros (lípidos): amarillos y brillantes → altos en $b^*$ y en $V$.</li>
+        <li class="frag">La iluminación del celular varía de foto a foto: normalizar por el <b>fondo</b> antes de umbralar.</li>
+        <li class="frag">Sin normalizar, el mismo umbral sobrecuenta en fotos claras.</li></ul>
+    </div>
+    <div class="col card"><h3>Cadena típica</h3>
+      <p class="mini frag">1. Canal G → 2. CLAHE (S4) → 3. resta del fondo (mediana grande) → 4. umbral.</p>
+      <p class="mini frag">Exudados: Lab, umbral en $L^*$ alto y $b^*&gt;0$.</p>
+      <p class="mini frag soft">Es lo que hacen los sistemas autorizados de tamizaje, con aprendizaje profundo al final.</p></div>
+  </div>
+</section>
+
+<!-- 14c Actividad en parejas -->
+<section class="slide">
+  <div class="kicker">En parejas · 7 min</div>
+  <h2>¿Qué espacio y qué canal eligen para cada tarea?</h2>
+  <table class="mini">
+    <tr><th>Tarea clínica</th><th>Respuesta</th></tr>
+    <tr><td>Contar núcleos en H&amp;E</td><td><span class="reveal" data-a="canal H de rgb2hed (o S de HSV)">ver</span></td></tr>
+    <tr><td>Medir ictericia en la esclera (amarillo)</td><td><span class="reveal" data-a="b* de Lab (amarillo +), tras balance de blancos">ver</span></td></tr>
+    <tr><td>Vasos de la retina</td><td><span class="reveal" data-a="canal G de RGB">ver</span></td></tr>
+    <tr><td>Mejorar contraste de una foto de piel sin cambiar el tono</td><td><span class="reveal" data-a="ecualizar solo V (o L*)">ver</span></td></tr>
+    <tr><td>Cuantificar marcador DAB en inmunohistoquímica</td><td><span class="reveal" data-a="canal DAB de rgb2hed (densidad óptica)">ver</span></td></tr>
+  </table>
+  <p class="mini frag" style="margin-top:14px">Justifiquen con una frase: ¿qué variación (luz, tono, brillo) quieren ignorar?</p>
+</section>
+
+<!-- tiempo: 4 min · profundiza -->
+<!-- 14d Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>Para leer en casa: color con rigor</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Gonzalez y Woods, 4.ª ed.</span>
+      <ul class="mini" style="gap:10px"><li><b>§6.1–6.2</b> Fundamentos y modelos (RGB, CMY, HSI con la deducción geométrica).</li>
+        <li><b>§6.3</b> Pseudocolor: rebanado de intensidad y transformaciones a color.</li>
+        <li><b>§6.5</b> Transformaciones: complementos, rebanado de color, corrección de tono.</li></ul></div>
+    <div class="col card vio"><span class="tag vio">Burger y Burge, 3.ª ed.</span>
+      <ul class="mini" style="gap:10px"><li>Capítulos de imágenes a color y colorimetría: sRGB lineal, XYZ, Lab con código.</li></ul></div>
+  </div>
+  <div class="card dep frag"><p><b>Reflexiona:</b> si dos tinciones son metámeros bajo la luz del microscopio, ¿qué espacio de color las separa? ¿Alguno?</p></div>
+</section>
+
+<!-- tiempo: 3 min · tu turno -->
 <!-- 15 Tu turno -->
 <section class="slide">
-  <h2>Tu turno</h2>
+  <h2>Tu turno · comprobación rápida</h2>
   <ol style="font-size:29px;line-height:1.75;padding-left:40px">
-    <li>HSV de (214, 118, 132). <span class="reveal" data-a="H = 351.3°, S = 0.449, V = 0.839">ver</span></li>
-    <li>$Y$ de (236, 214, 222) y de su complemento. <span class="reveal" data-a="221.5 y 33.5 (suman 255)">ver</span></li>
-    <li>ΔE entre (34.34, 38.82, −43.00) y (81.44, 11.76, −12.58). <span class="reveal" data-a="62.3">ver</span></li>
-    <li>Píxel solo de DAB con $c_D=1$: su RGB. <span class="reveal" data-a="(137, 69, 42): café">ver</span></li>
+    <li>Ecualizas R, G y B por separado en una foto de piel. ¿Qué arriesgas? <span class="reveal" data-a="Cambiar el tono (la piel puede verse verdosa o azulada)">ver</span></li>
+    <li>¿Por qué $H$ no sirve para segmentar el fondo blanco del frotis? <span class="reveal" data-a="S ≈ 0: el tono de un gris no está definido">ver</span></li>
   </ol>
 </section>
 
-<!-- tiempo: 3 min -->
+<!-- tiempo: 12 min · briefing y quiz de P8 -->
+<section class="slide">
+  <div class="kicker">Briefing · P8</div>
+  <h2>En el taller: lo que harás y lo que va a casa</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Núcleo en el taller · 2 h</span>
+      <ol class="mini" style="padding-left:30px;display:flex;flex-direction:column;gap:8px"><li>Cuadrícula de 12 canales del frotis.</li><li>Nube de color 3D en RGB y HSV.</li><li>Retina: el mejor canal para los vasos.</li><li>IHC: <code>rgb2hed</code> y solo DAB.</li><li>ΔE entre 4 regiones y <code>a_espacio()</code> al Drive.</li></ol></div>
+    <div class="col card dep"><span class="tag dep">Extensión · trabajo independiente</span>
+      <ul class="mini" style="gap:8px"><li>Foto propia con hoja blanca: balance de blancos.</li><li>Reto.</li><li>Reporte.</li></ul>
+      <p class="mini soft" style="margin-top:10px">60 pts = previa 5 · quiz 5 · desarrollo 20 · reporte 30.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Quiz previo · P8</div>
+  <h2>Cinco preguntas antes de abrir Colab</h2>
+  <ol style="font-size:25px;line-height:1.55;padding-left:40px">
+    <li><code>color.rgb2hsv</code> devuelve H en: a) grados 0–360 b) 0–1 c) 0–255 <span class="reveal" data-a="b) 0–1 (multiplica por 360)">ver</span></li>
+    <li><code>color.rgb2lab</code> devuelve $L^*$ en: a) 0–1 b) 0–100 c) 0–255 <span class="reveal" data-a="b) 0–100">ver</span></li>
+    <li>Para los vasos de la retina esperas el mejor contraste en: a) R b) G c) B <span class="reveal" data-a="b) G">ver</span></li>
+    <li>En densidad óptica, dos tinciones superpuestas: a) se multiplican b) se suman c) se restan <span class="reveal" data-a="b) se suman (Beer-Lambert)">ver</span></li>
+    <li>El balance de mundo gris falla cuando: a) hay un color dominante b) la imagen es grande c) hay ruido <span class="reveal" data-a="a) un color dominante, como el rosa del frotis">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 3 min · cierre -->
 <!-- 16 Cierre -->
 <section class="slide">
   <h2>Para llevar</h2>
@@ -282,13 +519,14 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
     <li class="frag">Balance: parche blanco si lo tienes; mundo gris si la escena es variada.</li>
     <li class="frag">Tinciones: trabaja en densidad óptica, donde se suman.</li>
   </ul>
-  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P8. <b>Próxima semana:</b> segmentar por color, filtrar en color y Otsu: atrapa al leucocito.</p></div>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P8 (2 h). <b>En casa:</b> extensión, reto y reporte; problemas 1–16. <b>Próxima semana:</b> segmentar por color, filtrar en color y Otsu: atrapa al leucocito.</p></div>
 </section>
 
-<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- Taller: 2 h (bloque de práctica) -->
+<!-- tiempo: 10 min · práctica · arranque: objetivo y concepto previo -->
 <!-- P8-a Objetivo -->
 <section class="slide">
-  <div class="kicker">Laboratorio · P8 · 3 h</div>
+  <div class="kicker">Taller · P8 · 2 h</div>
   <h2>P8 · Procesamiento y análisis de imágenes a color</h2>
   <div class="row">
     <div class="col card ind"><h3>Objetivo</h3>
@@ -305,7 +543,7 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
 
 <!-- P8-b Concepto previo -->
 <section class="slide">
-  <div class="kicker">Laboratorio · concepto previo</div>
+  <div class="kicker">Taller · concepto previo</div>
   <h2>Cada función devuelve rangos distintos: revísalos antes de umbralar</h2>
   <table class="mini">
     <tr><th>función</th><th>canales</th><th>rango en skimage</th><th>ojo</th></tr>
@@ -317,9 +555,10 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   <p class="mini frag">Nube de color: con 512×512 píxeles hay 262 144 puntos. Toma una <b>muestra</b> de 5000 para que plotly no se congele.</p>
 </section>
 
+<!-- tiempo: 40 min · práctica · pasos 1–2 -->
 <!-- P8-c Código base 1 -->
 <section class="slide">
-  <div class="kicker">Laboratorio · código base</div>
+  <div class="kicker">Taller · código base</div>
   <h2>Canales en cuatro espacios y nube de color</h2>
 <pre class="code">import numpy as np, matplotlib.pyplot as plt, plotly.express as px
 from skimage import data, color, img_as_float, io
@@ -339,9 +578,10 @@ px.scatter_3d(x=p[:, 0], y=p[:, 1], z=p[:, 2],
               color_discrete_map='identity').show()</pre>
 </section>
 
+<!-- tiempo: 55 min · práctica · pasos 3–5 -->
 <!-- P8-d Código base 2 -->
 <section class="slide">
-  <div class="kicker">Laboratorio · código base</div>
+  <div class="kicker">Taller · código base</div>
   <h2>Retina, deconvolución H&amp;E y balance de blancos</h2>
 <pre class="code">ret = img_as_float(data.retina())
 print([round(ret[..., k][ret.mean(2) &gt; 0.1].mean(), 3) for k in range(3)])  <span class="cm"># R, G, B</span>
@@ -363,25 +603,27 @@ dE = lambda a, b: color.deltaE_cie76(color.rgb2lab(a), color.rgb2lab(b)).mean()
 print(dE(ref, foco), dE(ref, balance(foco, 'gris')), dE(ref, balance(foco)))</pre>
 </section>
 
+<!-- tiempo: 15 min · práctica · paso 6 y cierre -->
 <!-- P8-e Pasos -->
 <section class="slide">
-  <div class="kicker">Laboratorio · pasos</div>
-  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento: núcleo de 2 h en el taller + extensión</h2>
   <table class="mini">
-    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><th>#</th><th>Paso (núcleo en el taller)</th><th>Tiempo</th></tr>
+    <tr><td>0</td><td>Arranque: objetivo, concepto previo, abrir el notebook</td><td>10 min</td></tr>
     <tr><td>1</td><td>Cuadrícula de 12 canales del frotis; marca el mejor para núcleo, eritrocito y fondo</td><td>25 min</td></tr>
-    <tr><td>2</td><td>Nube 3D en RGB y en HSV: ¿cuántos grupos de color ves?</td><td>20 min</td></tr>
+    <tr><td>2</td><td>Nube 3D en RGB y en HSV: ¿cuántos grupos de color ves?</td><td>15 min</td></tr>
     <tr><td>3</td><td>Retina: medias por canal y figura R, G, B; ¿dónde se ven mejor los vasos?</td><td>15 min</td></tr>
     <tr><td>4</td><td>IHC: <code>rgb2hed</code>, figura H y DAB; reconstruye solo DAB con <code>hed2rgb</code></td><td>25 min</td></tr>
-    <tr><td>5</td><td>Foto propia con hoja blanca bajo foco cálido; balance con parche y mundo gris</td><td>30 min</td></tr>
-    <tr><td>6</td><td>ΔE entre núcleo, citoplasma, eritrocito y fondo (4 muestras de 5×5)</td><td>25 min</td></tr>
-    <tr><td>7</td><td>Conclusiones + <code>a_espacio(img, 'hsv' | 'lab' | 'hed')</code> en el Drive</td><td>40 min</td></tr>
+    <tr><td>5</td><td>ΔE entre núcleo, citoplasma, eritrocito y fondo (4 muestras de 5×5)</td><td>15 min</td></tr>
+    <tr><td>6</td><td>Conclusiones + <code>a_espacio(img, 'hsv' | 'lab' | 'hed')</code> en el Drive</td><td>15 min</td></tr>
+    <tr><td class="dep">E</td><td class="dep">Extensión (trabajo independiente): foto propia con hoja blanca bajo foco cálido y balance con parche y mundo gris · reto · reporte</td><td class="dep">en casa</td></tr>
   </table>
 </section>
 
 <!-- P8-f Resultados esperados -->
 <section class="slide">
-  <div class="kicker">Laboratorio · resultados esperados</div>
+  <div class="kicker">Taller · resultados esperados</div>
   <h2>Con estos números compruebas tus conversiones</h2>
   <div class="row">
     <div class="col card"><h3>Colores del frotis</h3>
@@ -401,7 +643,7 @@ print(dE(ref, foco), dE(ref, balance(foco, 'gris')), dE(ref, balance(foco)))</pr
 
 <!-- P8-g Errores, reto, entregable -->
 <section class="slide">
-  <div class="kicker">Laboratorio · cierre</div>
+  <div class="kicker">Taller · cierre</div>
   <h2>Errores comunes, reto y entregable</h2>
   <div class="row">
     <div class="col card acc"><span class="tag acc">Errores comunes</span>
@@ -410,7 +652,7 @@ print(dE(ref, foco), dE(ref, balance(foco, 'gris')), dE(ref, balance(foco)))</pr
         <li>Comparar H en grados con H en [0, 1].</li>
         <li>Promediar H cerca de 0°/360°: el rojo «da» cian.</li>
         <li>Balancear sobre una imagen ya saturada en un canal.</li></ul></div>
-    <div class="col card dep"><span class="tag dep">Reto</span>
+    <div class="col card dep"><span class="tag dep">Reto · extensión (trabajo independiente)</span>
       <p class="mini">Gira el tono del frotis 180° en HSV y regresa a RGB. ¿Qué tinción parece ahora? Después aumenta solo $S$ ×1.5 y explica qué estructura gana contraste.</p>
       <span class="tag ok" style="margin-top:14px">Entregable</span>
       <p class="mini">Tabla «tarea → mejor espacio de color» con evidencia · figura de deconvolución · foto antes/después del balance · <code>a_espacio()</code>.</p></div>
@@ -486,6 +728,22 @@ drawRGB($('hk-a'),SM);drawRGB($('hk-b'),applyCast(SM,[1,.9,.65]));
     let e=0;for(let i=0;i<W*W;i++){const L=lab(out[3*i],out[3*i+1],out[3*i+2]),L0=LAB0[i];e+=Math.hypot(L[0]-L0[0],L[1]-L0[1],L[2]-L0[2]);}$('wb-e').textContent=(e/(W*W)).toFixed(1);}
   document.querySelectorAll('#s-wb .btn').forEach(b=>b.onclick=()=>{m=b.dataset.m;document.querySelectorAll('#s-wb .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
   $('wb-t').addEventListener('input',draw);draw();})();
+
+// Demo: pseudocolor (nueva)
+(function(){const M=128,A=new Float64Array(M*M);let mode='gris';
+  for(let y=0;y<M;y++)for(let x=0;x<M;x++){const dx=(x-64)/50,dy=(y-64)/58;let v=(dx*dx+dy*dy<1)?70+20*Math.sin(x/7)*Math.cos(y/9):10;
+    v+=150*Math.exp(-((x-44)**2+(y-50)**2)/60)+38*Math.exp(-((x-86)**2+(y-82)**2)/40);A[y*M+x]=Math.min(255,v);}
+  const lerp=(st,t)=>{t=Math.max(0,Math.min(1,t));const n=st.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i;return st[i].map((c,k)=>c+(st[i+1][k]-c)*f);};
+  const LUT={gris:t=>[255*t,255*t,255*t],cal:t=>lerp([[0,0,0],[180,0,0],[255,120,0],[255,230,60],[255,255,255]],t),
+    jet:t=>lerp([[0,0,140],[0,0,255],[0,255,255],[255,255,0],[255,0,0],[130,0,0]],t),
+    vir:t=>lerp([[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]],t),
+    reb:t=>t*255>=+$('ps-t').value?[239,71,111]:[255*t,255*t,255*t]};
+  function draw(){$('ps-tv').textContent=$('ps-t').value;const cv=$('ps-img'),t=document.createElement('canvas');t.width=t.height=M;const tg=t.getContext('2d'),id=tg.createImageData(M,M);
+    for(let i=0;i<M*M;i++){const c=LUT[mode](A[i]/255);id.data[4*i]=c[0];id.data[4*i+1]=c[1];id.data[4*i+2]=c[2];id.data[4*i+3]=255;}
+    tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,cv.width,cv.height);
+    const b=$('ps-bar').getContext('2d');for(let x=0;x<440;x++){const c=LUT[mode](x/439);b.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;b.fillRect(x,0,1,40);}}
+  document.querySelectorAll('#ps-m .btn').forEach(b=>b.onclick=()=>{mode=b.dataset.v;document.querySelectorAll('#ps-m .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('ps-t').addEventListener('input',()=>{if(mode!=='reb'){mode='reb';document.querySelectorAll('#ps-m .btn').forEach(x=>x.classList.toggle('on',x.dataset.v==='reb'));}draw();});draw();})();
 </script>
 </body>
 </html>

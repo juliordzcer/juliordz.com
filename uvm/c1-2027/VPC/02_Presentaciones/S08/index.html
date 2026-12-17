@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 8 · KNN y Bayes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:16px 22px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:6px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.eq td,.eq th{text-align:center;padding:8px 10px}
+canvas.fix{flex:none}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 8">
+<div id="stage">
+
+<!-- tiempo: 2 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 8 · Unidad 3</div>
+  <h1>Aprender de <span class="dep">ejemplos</span> con etiqueta</h1>
+  <div class="line"></div>
+  <h3>3.1 Aprendizaje supervisado · 3.1.1 KNN · 3.1.2 Bayes ingenuo</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Retro del examen 1</li><li>Datos, etiquetas, partición</li><li>Métricas clínicas</li><li>Características: HOG y textura</li><li>KNN y Bayes ingenuo, con su derivación</li><li>Caso clínico y quiz de P9</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P9</b> KNN, Naive Bayes y regresión logística</li><li>PneumoniaMNIST 64 px</li><li>176 características</li><li>Tabla y matrices de confusión</li><li>Pipeline: extraer características</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Distancia euclidiana y voto KNN</li><li>Escalar antes de medir</li><li>Bayes con dos clases</li><li>Métricas desde la matriz</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<section class="slide">
+  <div class="kicker">Retro del examen 1</div>
+  <h2>Los cuatro errores que más cuestan puntos</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Cálculo</span>
+      <ul class="mini"><li>Bytes: olvidar los 3 canales o los 2 bytes de 12–16 bits.</li><li>Ventana/nivel: no recortar a [0, 255].</li><li>Convolución: voltear o no el kernel (correlación en OpenCV).</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Concepto</span>
+      <ul class="mini"><li>VPP depende de la prevalencia; sensibilidad no.</li><li>Ecualizar no da histograma plano en discreto.</li><li>Sobreajuste se ve en validación, no en entrenamiento.</li></ul></div>
+    <div class="col card ind"><span class="tag ind">Colab</span>
+      <ul class="mini"><li><code>uint8</code> que da la vuelta.</li><li><code>imshow</code> sin <code>vmin/vmax</code>.</li><li>Rutas de Drive sin montar.</li></ul></div>
+  </div>
+  <p class="frag mini">Revisa tu examen con la clave: corrige un ejercicio de cada columna en tu cuadernillo (7 min).</p>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>Un residente decide comparando con casos que ya vio</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>«Esta placa se parece a las de neumonía que vi la semana pasada».</li>
+        <li class="frag">Eso es <b>KNN</b>: buscar los casos más parecidos y votar.</li>
+        <li class="frag">«Con esta opacidad, la neumonía es 9 veces más probable».</li>
+        <li class="frag">Eso es <b>Bayes</b>: combinar probabilidades.</li></ul>
+    </div>
+    <div class="col card"><h3>La pregunta de hoy</h3>
+      <p>¿Qué significa «parecerse» para una computadora, si solo tiene números?</p>
+      <p class="frag mini dep">Respuesta: una distancia entre vectores de características.</p>
+      <p class="frag mini soft">Szeliski §5.1; Davies cap. 13.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 22 min · 3.1 supervisado, métricas y ROC -->
+<section class="slide">
+  <div class="kicker">3.1 Aprendizaje supervisado</div>
+  <h2>Aprender una función a partir de pares (imagen, etiqueta)</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\{(x_i,y_i)\}_{i=1}^{n}\;\longrightarrow\;\hat y=f(x)$$</p>
+      <ul><li>$x_i$: vector de características de la imagen $i$.</li>
+        <li class="frag">$y_i$: etiqueta que puso un experto (0 normal, 1 neumonía).</li>
+        <li class="frag">Clasificación: $y$ discreta. Regresión: $y$ continua (P8).</li>
+        <li class="frag">La etiqueta es cara: horas de radiólogo por imagen.</li></ul>
+    </div>
+    <div class="col card"><h3>PneumoniaMNIST 64</h3>
+      <table class="mini"><tr><th>conjunto</th><th>n</th><th>neumonía</th></tr>
+        <tr><td>entrenamiento</td><td>4708</td><td>74.2 %</td></tr><tr><td>validación</td><td>524</td><td>74.2 %</td></tr><tr><td>prueba</td><td>624</td><td class="acc">62.5 %</td></tr></table>
+      <p class="frag mini">La prueba viene de otros pacientes: es la que dice cómo te irá en el hospital.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.1 Partición</div>
+  <h2>Tres conjuntos, tres trabajos distintos</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini"><li><b class="ind">Entrenamiento</b>: ajusta los parámetros ($\mu,\sigma$ del escalador, pesos).</li>
+        <li class="frag"><b class="dep">Validación</b>: elige hiperparámetros ($k$, umbral, modelo).</li>
+        <li class="frag"><b class="acc">Prueba</b>: se abre <b>una vez</b>, al final, para reportar.</li>
+        <li class="frag">Si eliges con la prueba, el número reportado ya es optimista: <b>fuga</b>.</li></ul>
+    </div>
+    <div class="col card"><h3>Validación cruzada de $K$ pliegues</h3>
+      <p class="mini frag">Divide entrenamiento en $K$ partes; entrena con $K-1$, valida con la restante; rota.</p>
+      <p class="frag">$$\text{CV}=\frac1K\sum_{j=1}^{K}\text{exactitud}_j$$</p>
+      <p class="mini frag">Cada imagen valida exactamente una vez. Con $K=5$ y 4708 imágenes: 5 modelos con ~3766 cada uno.</p>
+      <p class="mini frag acc">En imágenes médicas: parte por <b>paciente</b>, no por imagen (dos placas del mismo paciente filtran información).</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.1 Métricas</div>
+  <h2>La matriz de confusión: todo sale de cuatro números</h2>
+  <div class="row">
+    <div class="col">
+      <table class="eq mini" style="font-size:26px"><tr><th></th><th>pred. neumonía</th><th>pred. normal</th></tr>
+        <tr><th>real neumonía</th><td class="ok">VP 381</td><td class="acc">FN 9</td></tr>
+        <tr><th>real normal</th><td class="acc">FP 91</td><td class="ok">VN 143</td></tr></table>
+      <p class="mini soft">Regresión logística de la P9 en prueba (624 imágenes).</p>
+    </div>
+    <div class="col card">
+      <ul class="mini"><li class="frag">Exactitud $=\frac{VP+VN}{n}=$ <span class="dep">0.840</span></li>
+        <li class="frag">Sensibilidad $=\frac{VP}{VP+FN}=$ <span class="dep">0.977</span></li>
+        <li class="frag">Especificidad $=\frac{VN}{VN+FP}=$ <span class="dep">0.611</span></li>
+        <li class="frag">VPP $=\frac{VP}{VP+FP}=$ <span class="dep">0.807</span></li>
+        <li class="frag">AUC: área bajo la curva ROC al mover el umbral (0.5 = azar).</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.1 Curva ROC</div>
+  <h2>Un clasificador da un puntaje; el umbral lo convierte en decisión</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini"><li>El modelo entrega $s(x)\in[0,1]$; decide neumonía si $s(x)\ge t$.</li>
+        <li class="frag">Bajar $t$: más positivos → <span class="ok">sube sensibilidad</span>, <span class="acc">baja especificidad</span>.</li>
+        <li class="frag">Cada $t$ da un punto $(1-\text{espec.},\ \text{sens.})$; al barrer $t$ de 1 a 0 se traza la ROC.</li>
+        <li class="frag">De $(0,0)$ (nadie positivo) a $(1,1)$ (todos positivos).</li></ul>
+    </div>
+    <div class="col card"><h3>¿Qué mide el AUC?</h3>
+      <p class="frag">$$\text{AUC}=P\big(s(x^{+})>s(x^{-})\big)$$</p>
+      <p class="mini frag">Toma un enfermo y un sano al azar: el AUC es la probabilidad de que el modelo le dé más puntaje al enfermo.</p>
+      <p class="mini frag">No depende del umbral ni de la prevalencia: sirve para comparar modelos. El umbral se elige después, según el costo clínico.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-roc">
+  <h2>Mueve el umbral y recorre la curva ROC</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 640px;gap:10px"><canvas id="rc-h" class="fix" width="620" height="300"></canvas><canvas id="rc-r" class="fix" width="620" height="260"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">umbral $t$ <input id="rc-t" type="range" min="0" max="1" step="0.01" value="0.5"><b id="rc-tv"></b></div>
+      <div class="ctrl">separación <input id="rc-d" type="range" min="0" max="3" step="0.1" value="1.6"><b id="rc-dv"></b></div>
+      <table class="eq mini"><tr><td class="ok" id="rc-vp"></td><td class="acc" id="rc-fn"></td></tr><tr><td class="acc" id="rc-fp"></td><td class="ok" id="rc-vn"></td></tr></table>
+      <p class="mini">sens. <b id="rc-se" class="dep"></b> · espec. <b id="rc-sp" class="dep"></b> · AUC <b id="rc-auc" class="ok"></b></p>
+      <p class="mini soft">200 sanos <span class="ind">■</span> y 200 enfermos <span class="acc">■</span>. Separación 0: el modelo no distingue (AUC ≈ 0.5).</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · nuevo</div>
+  <h2>ROC y AUC a mano con 10 radiografías</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Puntajes: neumonía <span class="acc">0.95, 0.85, 0.70, 0.60, 0.40</span>; normal <span class="ind">0.80, 0.55, 0.30, 0.20, 0.10</span>.</p>
+      <table class="mini"><tr><th>$t$</th><th>VP</th><th>FN</th><th>FP</th><th>VN</th><th>sens.</th><th>espec.</th></tr>
+        <tr class="frag"><td>0.75</td><td>2</td><td>3</td><td>1</td><td>4</td><td>0.40</td><td>0.80</td></tr>
+        <tr class="frag"><td>0.50</td><td>4</td><td>1</td><td>2</td><td>3</td><td>0.80</td><td>0.60</td></tr>
+        <tr class="frag"><td>0.25</td><td>5</td><td>0</td><td>3</td><td>2</td><td>1.00</td><td>0.40</td></tr></table>
+    </div>
+    <div class="col card"><h3>AUC por pares</h3>
+      <p class="mini frag">Hay $5\times5=25$ pares (enfermo, sano). Cuenta cuántos tiene el enfermo arriba:</p>
+      <p class="mini frag">0.95 → 5 · 0.85 → 5 · 0.70 → 4 · 0.60 → 4 · 0.40 → 3</p>
+      <p class="frag">$$\text{AUC}=\tfrac{21}{25}=\textcolor{#FFD166}{0.84}$$</p>
+      <p class="mini frag soft">Igual a <code>roc_auc_score</code> de scikit-learn.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–3 (métricas, prevalencia, ROC).</p></div>
+</section>
+
+<!-- tiempo: 12 min · características -->
+<section class="slide">
+  <div class="kicker">3.1 Características</div>
+  <h2>De 4096 píxeles a 176 números que describen la placa</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Histograma · 18</span><p class="mini">16 bins de gris + media y desviación. Opacidad = más claros.</p></div>
+    <div class="col card vio"><span class="tag vio">HOG · 144</span><p class="mini">16 celdas de 16×16 px × 9 orientaciones de gradiente. Bordes y su dirección por zona.</p></div>
+    <div class="col card ok"><span class="tag ok">Textura · 14</span><p class="mini">GLCM (contraste, homogeneidad, energía, correlación) y LBP (10 patrones).</p></div>
+  </div>
+  <p class="frag">Una característica hecha a mano es <b>conocimiento del experto</b> convertido en número. En S12 la CNN las aprenderá sola.</p>
+  <p class="frag mini soft">Szeliski §7.1.2 (descriptores); Davies cap. 7 (textura).</p>
+</section>
+
+<section class="slide" id="s-hog">
+  <h2>HOG de una celda: ¿hacia dónde apuntan los bordes?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 440px"><canvas id="hg-cv" class="fix" width="420" height="420"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">ángulo del borde <input id="hg-a" type="range" min="0" max="179" value="30"><b id="hg-av"></b></div>
+      <div class="ctrl">ruido <input id="hg-n" type="range" min="0" max="60" value="10"><b id="hg-nv"></b></div>
+      <canvas id="hg-h" class="fix" width="560" height="260"></canvas>
+      <p class="mini soft">9 bins de 0° a 180°, cada voto pesa la magnitud del gradiente (Sobel). La orientación del gradiente es perpendicular al borde.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · nuevo</div>
+  <h2>El voto HOG de un píxel, con Sobel paso a paso</h2>
+  <div class="row">
+    <div class="col">
+      <table class="eq mini" style="font-size:28px"><tr><td>20</td><td>40</td><td>80</td></tr><tr><td>20</td><td class="dep">50</td><td>90</td></tr><tr><td>30</td><td>60</td><td>100</td></tr></table>
+      <p class="mini soft">Vecindad 3×3 del píxel central.</p>
+      <p class="mini frag">$g_x$ = (derecha) − (izquierda) con pesos 1-2-1:</p>
+      <p class="mini frag">$(80+2\cdot90+100)-(20+2\cdot20+30)=360-90=\textcolor{#FFD166}{270}$</p>
+      <p class="mini frag">$g_y$ = (abajo) − (arriba): $(30+120+100)-(20+80+80)=\textcolor{#FFD166}{70}$</p>
+    </div>
+    <div class="col card">
+      <p class="frag">$$m=\sqrt{270^2+70^2}=278.9$$</p>
+      <p class="frag">$$\theta=\operatorname{atan2}(70,270)=14.5^\circ$$</p>
+      <p class="mini frag">Bin de 20° → vota <b>278.9</b> en el bin 0°–20°.</p>
+      <p class="mini frag">El borde va casi vertical (la intensidad crece hacia la derecha): el gradiente es perpendicular a él.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 4–6 (longitud del HOG, gradiente y voto).</p></div>
+</section>
+
+<!-- tiempo: 18 min · 3.1.1 KNN -->
+<section class="slide">
+  <div class="kicker">3.1.1 K vecinos más cercanos</div>
+  <h2>KNN: no aprende nada, solo recuerda y vota</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="mini" style="line-height:1.8"><li>Guarda todos los $(x_i,y_i)$ de entrenamiento.</li>
+        <li class="frag">Para un $x$ nuevo: $d_i=\lVert x-x_i\rVert=\sqrt{\sum_j (x_j-x_{ij})^2}$.</li>
+        <li class="frag">Toma los $k$ de menor distancia.</li>
+        <li class="frag">Vota por mayoría (o pondera por $1/d$).</li></ol>
+    </div>
+    <div class="col card"><h3>Cuidado</h3>
+      <p class="mini"><b class="acc">Escala:</b> una característica en cientos aplasta a otra en décimas. Estandariza: $z=(x-\mu)/\sigma$ con $\mu,\sigma$ de entrenamiento.</p>
+      <p class="frag mini"><b>$k=1$</b>: memoriza (sobreajuste, 100 % en entrenamiento). <b>$k$ grande</b>: suaviza.</p>
+      <p class="frag mini"><b>Dimensión alta</b>: todas las distancias se parecen; predecir es lento (compara con todo).</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.1.1 Estandarizar · ejemplo resuelto nuevo</div>
+  <h2>Sin escalar, la característica con números grandes decide sola</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini"><tr><th></th><th>brillo</th><th>área opaca (px)</th></tr>
+        <tr><td>P1</td><td>0.42</td><td>1200</td></tr><tr><td>P2</td><td>0.58</td><td>1500</td></tr><tr><td>P3</td><td>0.47</td><td>3100</td></tr><tr><td class="dep">nuevo</td><td>0.56</td><td>1300</td></tr></table>
+      <p class="mini frag">Sin escalar: $d=$ 100.0, 200.0, 1800.0 → vecino P1. El brillo (0.14 vs 0.02) no pesa nada.</p>
+    </div>
+    <div class="col card"><h3>Con $z=(x-\mu)/\sigma$</h3>
+      <p class="mini frag">$\mu=(0.50,\ 2000)$, $\sigma=(0.06,\ 800)$ de entrenamiento.</p>
+      <p class="mini frag">nuevo → $(1.00,\ -0.875)$; P1 → $(-1.33,\ -1.00)$; P2 → $(1.33,\ -0.625)$</p>
+      <p class="mini frag">$d_z=$ <b>2.337</b>, <b class="dep">0.417</b>, <b>2.704</b> → vecino <b class="dep">P2</b></p>
+      <p class="mini frag">Ahora las dos características votan con el mismo peso: la decisión cambió.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.1.1 Maldición de la dimensionalidad</div>
+  <h2>En 176 dimensiones, «cerca» deja de significar algo</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Datos uniformes en un hipercubo de lado 1. ¿Qué lado $e$ debe tener un cubo vecino para contener el 1 % de los datos?</p>
+      <p class="frag">$$e^{d}=0.01\;\Rightarrow\;e=0.01^{1/d}$$</p>
+      <table class="mini frag"><tr><th>$d$</th><td>1</td><td>2</td><td>10</td><td>176</td></tr><tr><th>$e$</th><td>0.01</td><td>0.10</td><td>0.63</td><td class="acc">0.97</td></tr></table>
+    </div>
+    <div class="col card"><h3>Consecuencias</h3>
+      <ul class="mini"><li class="frag">Para hallar el 1 % «cercano» hay que cubrir 97 % de cada eje: el vecino ya no es local.</li>
+        <li class="frag">Las distancias al más cercano y al más lejano se parecen.</li>
+        <li class="frag">Remedio: menos dimensiones (PCA en S10) o características que importen.</li></ul>
+      <p class="mini frag soft">Szeliski §5.1.1; Davies §13.5.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-knn">
+  <h2>Pon un paciente nuevo y mira a quién se parece</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 620px"><canvas id="kn-cv" class="fix" width="600" height="540" style="cursor:crosshair"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$k$ <input id="kn-k" type="range" min="1" max="25" step="2" value="5"><b id="kn-kv"></b></div>
+      <div style="display:flex;gap:10px"><button class="btn" id="kn-reg">ver regiones</button><button class="btn" id="kn-new">otros datos</button></div>
+      <p>Votos: <b id="kn-vote" class="dep"></b></p>
+      <p>Predicción: <b id="kn-pred"></b></p>
+      <p class="mini soft">Clic: mueve el punto nuevo (estrella). <span class="ind">●</span> normal, <span class="acc">●</span> neumonía. Ejes: dos características estandarizadas.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>KNN a mano: ¿cambia la decisión con $k$?</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini"><tr><th>punto</th><th>$(x_1,x_2)$</th><th>clase</th><th class="frag">$d$ a $(2.6,2.2)$</th></tr>
+        <tr><td>A</td><td>(1, 1)</td><td>normal</td><td class="frag">2.000</td></tr><tr><td>B</td><td>(2, 4)</td><td>normal</td><td class="frag">1.897</td></tr>
+        <tr><td>C</td><td>(4, 3)</td><td>neum.</td><td class="frag dep">1.612</td></tr><tr><td>D</td><td>(5, 1)</td><td>neum.</td><td class="frag">2.683</td></tr>
+        <tr><td>E</td><td>(3, 4)</td><td>neum.</td><td class="frag dep">1.844</td></tr><tr><td>F</td><td>(1, 3)</td><td>normal</td><td class="frag dep">1.789</td></tr></table>
+    </div>
+    <div class="col card">
+      <p class="frag">Orden: C, F, E, B, A, D</p>
+      <p class="frag">$k=1$: C → <span class="acc">neumonía</span></p>
+      <p class="frag">$k=3$: C, F, E → 2 a 1 → <span class="acc">neumonía</span></p>
+      <p class="frag">$k=5$: + B, A → 3 normal a 2 → <span class="ind">normal</span></p>
+      <p class="frag mini acc">Con $k$ par puede haber empate: usa $k$ impar en dos clases.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 7–11 (distancias, votos con varios $k$, estandarizar).</p></div>
+</section>
+
+<!-- tiempo: 20 min · 3.1.2 Bayes -->
+<section class="slide">
+  <div class="kicker">3.1.2 Derivación</div>
+  <h2>La regla de Bayes sale de contar la misma intersección dos veces</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">La probabilidad conjunta de «clase $c$» y «característica $x$» se puede escribir de dos formas:</p>
+      <p class="frag">$$P(c,x)=P(x\mid c)\,P(c)$$</p>
+      <p class="frag">$$P(c,x)=P(c\mid x)\,P(x)$$</p>
+      <p class="frag">Iguala y despeja: $$P(c\mid x)=\frac{P(x\mid c)\,P(c)}{P(x)}$$</p>
+    </div>
+    <div class="col card"><h3>¿Y el denominador?</h3>
+      <p class="mini frag">Probabilidad total: $P(x)=\sum_{c}P(x\mid c)P(c)$.</p>
+      <p class="mini frag">Es el mismo para todas las clases: para <b>decidir</b> basta comparar numeradores.</p>
+      <p class="mini frag">Con 2 clases conviene la razón de momios: $$\frac{P(1\mid x)}{P(0\mid x)}=\underbrace{\frac{p(x\mid1)}{p(x\mid0)}}_{\text{verosimilitud}}\cdot\underbrace{\frac{P(1)}{P(0)}}_{\text{a priori}}$$</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.1.2 Clasificador bayesiano</div>
+  <h2>Bayes: lo que ya sabías × lo que dice la imagen</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$P(c\mid x)=\frac{P(x\mid c)\,P(c)}{P(x)}$$</p>
+      <ul class="mini"><li>$P(c)$: <b>a priori</b> (prevalencia, 74 % en entrenamiento).</li>
+        <li class="frag">$P(x\mid c)$: <b>verosimilitud</b>; gaussiana con $\mu_c,\sigma_c$ de entrenamiento.</li>
+        <li class="frag">Decide la clase con mayor $P(x\mid c)P(c)$; $P(x)$ solo normaliza.</li></ul>
+    </div>
+    <div class="col card"><h3>¿Por qué «ingenuo»?</h3>
+      <p>$$P(x\mid c)\approx\prod_{j=1}^{d}P(x_j\mid c)$$</p>
+      <p class="mini">Supone que las 176 características son independientes dada la clase. Es falso (los 9 bins de una celda HOG se correlacionan), pero funciona sorprendentemente bien y entrena en milisegundos.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.1.2 Frontera de decisión</div>
+  <h2>Con gaussianas de igual $\sigma$, la frontera es un umbral que la prevalencia empuja</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Frontera: $p(x\mid1)P_1=p(x\mid0)P_0$. Toma logaritmo:</p>
+      <p class="frag mini">$$-\frac{(x-\mu_1)^2}{2\sigma^2}+\ln P_1=-\frac{(x-\mu_0)^2}{2\sigma^2}+\ln P_0$$</p>
+      <p class="frag mini">Los $x^2$ se cancelan; queda lineal en $x$:</p>
+      <p class="frag">$$x^{*}=\frac{\mu_0+\mu_1}{2}+\frac{\sigma^2}{\mu_1-\mu_0}\ln\frac{P_0}{P_1}$$</p>
+    </div>
+    <div class="col card"><h3>Con números</h3>
+      <p class="mini frag">$\mu_0=0.40$, $\mu_1=0.55$, $\sigma=0.06$.</p>
+      <p class="mini frag">$P_1=0.5$: $x^{*}=0.475$ (punto medio).</p>
+      <p class="mini frag">$P_1=0.74$: $x^{*}=0.475+\frac{0.0036}{0.15}\ln\frac{0.26}{0.74}=\textcolor{#FFD166}{0.450}$</p>
+      <p class="mini frag">Más prevalencia → frontera hacia los sanos: se declara neumonía con menos evidencia.</p>
+      <p class="mini frag soft">Si las $\sigma$ difieren, el $x^2$ no se cancela: frontera cuadrática (la demo).</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-bay">
+  <h2>Mueve la prevalencia y mira cómo se corre la frontera</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 760px"><canvas id="by-cv" class="fix" width="740" height="480"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$P(\text{neum.})$ <input id="by-p" type="range" min="0.05" max="0.95" step="0.01" value="0.74"><b id="by-pv"></b></div>
+      <div class="ctrl">$x$ <input id="by-x" type="range" min="0.25" max="0.8" step="0.005" value="0.45"><b id="by-xv"></b></div>
+      <p>$P(\text{neum.}\mid x)$ = <b id="by-post" class="dep"></b></p>
+      <p>Frontera: <b id="by-th" class="ok"></b></p>
+      <p class="mini soft">Característica: brillo medio pulmonar. Normal $\mathcal N(0.40, 0.05)$, neumonía $\mathcal N(0.55, 0.08)$.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Bayes con dos clases, paso a paso</h2>
+  <div class="row">
+    <div class="col">
+      <p>Gaussianas del ejemplo, $x=0.45$, $P(\text{neum.})=0.74$:</p>
+      <ul class="mini"><li class="frag">$p(x\mid\text{normal})=\mathcal N(0.45;0.40,0.05)=$ <span class="dep">4.839</span></li>
+        <li class="frag">$p(x\mid\text{neum.})=\mathcal N(0.45;0.55,0.08)=$ <span class="dep">2.283</span></li>
+        <li class="frag">Numeradores: $4.839(0.26)=1.258$; $2.283(0.74)=1.690$</li>
+        <li class="frag">$P(\text{neum.}\mid x)=\frac{1.690}{1.258+1.690}=$ <span class="dep">0.573</span></li>
+        <li class="frag">Con $P(\text{neum.})=0.5$: <span class="dep">0.321</span> → normal. ¡La prevalencia cambió la decisión!</li></ul>
+    </div>
+    <div class="col card"><h3>Ingenuo con dos signos</h3>
+      <p class="mini">$P(\text{neum.})=0.7$; opacidad: 0.8 vs 0.2; asimetría: 0.6 vs 0.3.</p>
+      <p class="frag mini">neum.: $0.7\cdot0.8\cdot0.6=0.336$; normal: $0.3\cdot0.2\cdot0.3=0.018$</p>
+      <p class="frag mini">$P(\text{neum.}\mid\text{ambos})=$ <span class="dep">0.949</span></p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 12–15 (Bayes gaussiano, discreto y frontera).</p></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.1.2 En la computadora</div>
+  <h2>Naive Bayes multiplica 176 probabilidades: súmalas en logaritmos</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Si cada $p(x_j\mid c)\approx0.01$:</p>
+      <p class="frag">$$\prod_{j=1}^{176}0.01=10^{-352}$$</p>
+      <p class="mini frag acc">El <code>float64</code> más pequeño es ~$10^{-308}$: el producto da <b>0.0</b> para las dos clases (subdesbordamiento).</p>
+    </div>
+    <div class="col card"><h3>Solución: log-verosimilitud</h3>
+      <p class="frag">$$\ln P(c)+\sum_{j=1}^{d}\ln p(x_j\mid c)$$</p>
+      <p class="mini frag">$176\ln0.01=-810.5$: un número normal.</p>
+      <p class="mini frag">El logaritmo es creciente: la clase con mayor suma es la misma que la de mayor producto.</p>
+      <p class="mini frag soft"><code>GaussianNB</code> lo hace internamente (<code>predict_joint_log_proba</code>).</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · caso clínico y actividad en parejas -->
+<section class="slide">
+  <div class="kicker">Caso clínico</div>
+  <h2>El mismo modelo en urgencias y en tamizaje: el VPP se desploma</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Regresión logística de la P9: sensibilidad 0.977, especificidad 0.611. Se instala en tres lugares:</p>
+      <table class="mini"><tr><th>lugar</th><th>prevalencia</th><th>VPP</th><th>VPN</th></tr>
+        <tr class="frag"><td>tamizaje en comunidad</td><td>5 %</td><td class="acc">0.117</td><td>0.998</td></tr>
+        <tr class="frag"><td>urgencias, tos y fiebre</td><td>30 %</td><td>0.518</td><td>0.984</td></tr>
+        <tr class="frag"><td>conjunto de prueba</td><td>62.5 %</td><td class="ok">0.807</td><td>0.941</td></tr></table>
+    </div>
+    <div class="col card"><h3>Lectura clínica</h3>
+      <p class="mini frag">$$\text{VPP}=\frac{\text{sens}\cdot p}{\text{sens}\cdot p+(1-\text{espec})(1-p)}$$</p>
+      <p class="mini frag">En comunidad, 9 de cada 10 «positivos» son sanos: radiografías y antibióticos de más.</p>
+      <p class="mini frag">Pero un negativo casi descarta neumonía (VPN 0.998): sirve para <b>descartar</b>, no para confirmar.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En parejas · 7 min</div>
+  <h2>Ustedes eligen el umbral para un centro de salud rural</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Situación</span>
+      <ul class="mini"><li>Prevalencia 10 %; no hay radiólogo, sí antibiótico.</li>
+        <li>Un falso negativo puede terminar en hospitalización.</li>
+        <li>Un falso positivo: antibiótico innecesario y resistencia.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Decidan y escriban</span>
+      <ol class="mini"><li>¿Priorizan sensibilidad o especificidad? ¿Por qué?</li>
+        <li>Con la demo ROC, ¿qué umbral proponen?</li>
+        <li>Calculen el VPP con sens. 0.977 y espec. 0.611 a 10 %. <span class="reveal" data-a="0.0977/(0.0977+0.3501) = 0.218">ver</span></li></ol>
+      <p class="mini soft">Dos parejas comparten en 1 min.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>KNN y Bayes están más cerca de lo que parece</h2>
+  <div class="row">
+    <div class="col card vio"><span class="tag vio">Lee</span>
+      <ul class="mini"><li><b>Szeliski §5.1.1–5.1.2</b> (pp. 192–198): figuras 5.4–5.5, $k$ pequeño sobreajusta y $k$ grande suaviza.</li>
+        <li class="frag"><b>Davies §13.4</b>: relación entre el vecino más cercano y la teoría de Bayes.</li>
+        <li class="frag">Cover y Hart (1967): con infinitos datos, el error de 1-NN es a lo más el <b>doble</b> del error de Bayes.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reflexiona</span>
+      <p class="mini frag">KNN nunca usa $P(c)$ explícitamente. Si en entrenamiento hay 74 % de neumonía y en el hospital 10 %, ¿KNN se equivoca hacia qué lado? ¿Cómo lo corregirías?</p>
+      <p class="mini frag soft">Pista: la densidad de vecinos de cada clase ya «trae» la prevalencia de entrenamiento.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · comprobación rápida -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.9;padding-left:40px">
+    <li>¿Por qué KNN con $k=1$ da 100 % de exactitud en entrenamiento? <span class="reveal" data-a="cada punto es su propio vecino más cercano (d = 0): memoriza">ver</span></li>
+    <li>Si la prevalencia sube, ¿la frontera bayesiana $x^{*}$ sube o baja? <span class="reveal" data-a="baja (hacia los sanos): ln(P0/P1) se hace más negativo">ver</span></li>
+  </ol>
+  <p class="mini soft" style="margin-top:20px">Los problemas para practicar están en el cuadernillo (1–15).</p>
+</section>
+
+<!-- tiempo: 12 min · briefing y quiz P9 -->
+<section class="slide">
+  <div class="kicker">Briefing P9</div>
+  <h2>Lo que harás en el taller y por qué</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Objetivo</span>
+      <p class="mini">Comparar KNN, Naive Bayes y regresión logística sobre <b>las mismas</b> 176 características de PneumoniaMNIST 64, con la misma partición y las mismas métricas.</p>
+      <span class="tag ok" style="margin-top:10px">Núcleo en el taller (2 h)</span>
+      <p class="mini">Características → KNN a mano y con varios $k$ → NB y logística → tabla y matrices → pipeline.</p></div>
+    <div class="col card dep"><span class="tag dep">Hipótesis (escríbela ahora)</span>
+      <p class="mini">¿Qué modelo tendrá mejor AUC en prueba? ¿Cuál perderá más especificidad al pasar de validación a prueba?</p>
+      <span class="tag vio" style="margin-top:10px">Trabajo independiente</span>
+      <p class="mini">Reto del umbral, cuestionario y reporte.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Quiz previo · P9</div>
+  <h2>Cinco preguntas antes de abrir Colab</h2>
+  <ol class="mini" style="line-height:1.55;padding-left:36px">
+    <li>¿Con qué conjunto eliges $k$? a) entrenamiento b) validación c) prueba <span class="reveal" data-a="b) validación">ver</span></li>
+    <li>Ajustar <code>StandardScaler</code> con los tres conjuntos juntos es… a) más preciso b) fuga de información c) indiferente <span class="reveal" data-a="b) fuga: la media y σ ya «vieron» la prueba">ver</span></li>
+    <li>VP 90, FN 10, VN 80, FP 20: a) sens. 0.90, espec. 0.80 b) 0.80 y 0.90 c) 0.82 y 0.89 <span class="reveal" data-a="a) 90/100 y 80/100">ver</span></li>
+    <li>Naive Bayes supone que… a) las clases son equiprobables b) las características son independientes dada la clase c) los datos no tienen ruido <span class="reveal" data-a="b)">ver</span></li>
+    <li>Un AUC de 0.5 significa… a) clasificador perfecto b) azar c) 50 % de exactitud siempre <span class="reveal" data-a="b) azar: no ordena enfermos sobre sanos">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Supervisado: pares (características, etiqueta); elige con validación, reporta con prueba.</li>
+    <li class="frag">En medicina importan sensibilidad, especificidad y VPP, no solo exactitud.</li>
+    <li class="frag">KNN: distancia + voto; estandariza y elige $k$ impar con validación.</li>
+    <li class="frag">Bayes ingenuo: prior × verosimilitudes independientes; la prevalencia mueve la frontera.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Taller:</b> P9 (2 h). <b>Próxima semana:</b> regresión logística a fondo, SVM y árboles con las mismas características.</p></div>
+</section>
+
+<!-- Taller: 2 h -->
+<!-- tiempo: 10 min · práctica: objetivo y arranque -->
+<section class="slide">
+  <div class="kicker">Taller · P9 · 2 h</div>
+  <h2>P9 · Aprendizaje supervisado: KNN, Naive Bayes y regresión logística</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Implementar y comparar algoritmos de aprendizaje supervisado aplicados a la clasificación de imágenes biomédicas, interpretando sus resultados con criterio clínico.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · <code>P09_knn_bayes_logistica.ipynb</code> · PneumoniaMNIST 64 px (MedMNIST, CC BY 4.0) · Drive del equipo.</p></div>
+    <div class="col card"><h3>Antes de empezar</h3>
+      <ul class="mini"><li>Briefing y quiz ya hechos en clase.</li><li>Abre el notebook, monta Drive y ejecuta la preparación.</li><li>Ten a la mano tu hipótesis escrita.</li><li>Las secciones marcadas «Extensión» son trabajo independiente.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · concepto previo</div>
+  <h2>Una comparación justa: mismas características, partición y métricas</h2>
+  <svg viewBox="0 0 1440 300" width="1440" height="300"><g font-size="22" text-anchor="middle" fill="#e9ebf2">
+    <rect x="10" y="90" width="200" height="90" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="110" y="130">imagen 64×64</text><text x="110" y="160" font-size="18" fill="#9aa0b4">uint8</text>
+    <rect x="270" y="90" width="260" height="90" rx="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="400" y="130">extraer_caracteristicas</text><text x="400" y="160" font-size="18" fill="#9aa0b4">176 números</text>
+    <rect x="590" y="90" width="230" height="90" rx="14" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="705" y="130">StandardScaler</text><text x="705" y="160" font-size="18" fill="#9aa0b4">fit solo en train</text>
+    <rect x="880" y="90" width="230" height="90" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="995" y="130">modelo.fit</text><text x="995" y="160" font-size="18" fill="#9aa0b4">train</text>
+    <rect x="1170" y="90" width="260" height="90" rx="14" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="1300" y="130">evaluar()</text><text x="1300" y="160" font-size="18" fill="#9aa0b4">exact, sens, espec, AUC</text>
+    <g stroke="#9aa0b4" stroke-width="3"><line x1="212" y1="135" x2="266" y2="135"/><line x1="532" y1="135" x2="586" y2="135"/><line x1="822" y1="135" x2="876" y2="135"/><line x1="1112" y1="135" x2="1166" y2="135"/></g>
+    <text x="400" y="225" font-size="19" fill="#FFD166">se guardan en caracteristicas_pneumonia64.npz</text><text x="400" y="252" font-size="19" fill="#FFD166">la P10 usa el mismo archivo</text>
+    <text x="1040" y="240" font-size="19" fill="#EF476F">fuga: escalar o elegir k con prueba = trampa</text></g></svg>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>Características y evaluación</h2>
+<pre class="code" style="font-size:17.5px">def extraer_caracteristicas(img):                       <span class="cm"># uint8 64×64 → 176</span>
+    h, _ = np.histogram(img, bins=16, range=(0, 256)); f = list(h / img.size)
+    f += [img.mean() / 255, img.std() / 255]
+    f += list(hog(img, orientations=9, pixels_per_cell=(16, 16), cells_per_block=(1, 1)))
+    G = graycomatrix(img // 32, [1, 2], [0, np.pi/4, np.pi/2, 3*np.pi/4], levels=8, symmetric=True, normed=True)
+    f += [graycoprops(G, p).mean() for p in ['contrast', 'homogeneity', 'energy', 'correlation']]
+    l = local_binary_pattern(img, 8, 1, 'uniform'); f += list(np.histogram(l, 10, (0, 10))[0] / l.size)
+    return np.array(f, np.float32)
+
+esc = StandardScaler().fit(F['train']); Z = {s: esc.transform(F[s]) for s in F}
+for k in (1, 5, 11): evaluar(KNeighborsClassifier(k), f'KNN k={k}')
+evaluar(GaussianNB(), 'Naive Bayes'); evaluar(LogisticRegression(max_iter=3000), 'Reg. logística')</pre>
+</section>
+
+<!-- tiempo: 110 min · práctica: pasos 1–6 -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento: núcleo de 2 h en el taller</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>0</td><td>Arranque: preparación, datos y predicción inicial</td><td>10 min</td></tr>
+    <tr><td>1</td><td>Ver 5 imágenes y su HOG; calcular y guardar las 176 características</td><td>15 min</td></tr>
+    <tr><td>2</td><td>KNN a mano para una imagen; comparar con <code>KNeighborsClassifier</code></td><td>15 min</td></tr>
+    <tr><td>3</td><td>KNN con k = 1, 5, 11: matrices y curva de k (elige con validación)</td><td>25 min</td></tr>
+    <tr><td>4</td><td>Naive Bayes y regresión logística; pesos más grandes</td><td>25 min</td></tr>
+    <tr><td>5</td><td>Tabla comparativa y 3 matrices de prueba</td><td>20 min</td></tr>
+    <tr><td>6</td><td><code>extraer_caracteristicas()</code> al pipeline y puesta en común</td><td>10 min</td></tr>
+    <tr class="soft"><td>E</td><td><b>Extensión (trabajo independiente):</b> píxeles crudos contra características, reto del umbral, cuestionario y reporte</td><td>—</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <table class="mini">
+    <tr><th>modelo</th><th>exact. entr.</th><th>exact. val.</th><th>sens. val.</th><th>exact. prueba</th><th>sens. prueba</th><th>espec. prueba</th><th>AUC prueba</th></tr>
+    <tr><td>KNN k = 1</td><td class="acc">1.000</td><td>0.859</td><td>0.853</td><td>0.812</td><td>0.897</td><td>0.671</td><td>0.784</td></tr>
+    <tr><td>KNN k = 5</td><td>0.938</td><td>0.895</td><td>0.874</td><td>0.822</td><td>0.908</td><td>0.679</td><td>0.876</td></tr>
+    <tr><td>KNN k = 11</td><td>0.921</td><td>0.901</td><td>0.879</td><td>0.835</td><td>0.910</td><td>0.709</td><td>0.903</td></tr>
+    <tr><td>KNN k = 19 (mejor val.)</td><td>0.915</td><td>0.908</td><td>0.889</td><td>0.832</td><td>0.903</td><td>0.714</td><td>0.913</td></tr>
+    <tr><td>Naive Bayes</td><td>0.897</td><td>0.905</td><td>0.902</td><td>0.829</td><td>0.905</td><td>0.701</td><td>0.844</td></tr>
+    <tr><td>Regresión logística</td><td>0.967</td><td class="ok">0.948</td><td class="ok">0.959</td><td class="ok">0.840</td><td class="ok">0.977</td><td class="acc">0.611</td><td class="ok">0.939</td></tr>
+  </table>
+  <p class="mini">KNN k = 19 con 4096 píxeles crudos: val. 0.943 pero prueba <span class="acc">0.800</span>. Raíz: el conjunto de prueba tiene más normales y otro origen; todos pierden especificidad.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Ajustar el escalador con todo el conjunto (fuga).</li>
+        <li>Elegir $k$ mirando la prueba.</li><li>Positivo al revés: la sensibilidad es de neumonía (1).</li>
+        <li><code>labels</code> de forma (n, 1): usa <code>.ravel()</code>.</li><li>Cambiar la celda de características: la P10 ya no es comparable.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">Mueve el umbral de la regresión logística (0.5, 0.7, 0.9) hasta tener especificidad ≥ 0.80 en validación. ¿Cuánta sensibilidad pierdes en prueba?</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Notebook ejecutado · tabla de exactitud, sensibilidad y AUC · 3 matrices de confusión lado a lado · conclusión (10 líneas) · cuestionario.</p></div>
+  </div>
+</section>
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function axes(g,W,H,m){g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);}
+function pos(cv,e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];}
+
+// HOG de una celda
+(function(){const cv=$('hg-cv'),g=cv.getContext('2d'),hc=$('hg-h'),gh=hc.getContext('2d'),N=16;
+  function draw(){const a=+$('hg-a').value,nz=+$('hg-n').value;$('hg-av').textContent=a+'°';$('hg-nv').textContent=nz;seed=3;
+    const I=new Float32Array(N*N),t=a*Math.PI/180,nx=Math.cos(t),ny=Math.sin(t);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const s=(x-7.5)*ny-(y-7.5)*nx;I[y*N+x]=(s>0?180:70)+nz*gauss();}
+    const H=new Array(9).fill(0);const G=[];
+    for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const gx=(I[(y-1)*N+x+1]+2*I[y*N+x+1]+I[(y+1)*N+x+1])-(I[(y-1)*N+x-1]+2*I[y*N+x-1]+I[(y+1)*N+x-1]);
+      const gy=(I[(y+1)*N+x-1]+2*I[(y+1)*N+x]+I[(y+1)*N+x+1])-(I[(y-1)*N+x-1]+2*I[(y-1)*N+x]+I[(y-1)*N+x+1]);
+      const m=Math.hypot(gx,gy);let o=Math.atan2(-gy,gx)*180/Math.PI;o=((o%180)+180)%180;H[Math.min(8,Math.floor(o/20))]+=m;G.push([x,y,gx,gy,m]);}
+    const s=420/N;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=Math.max(0,Math.min(255,I[y*N+x]));g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x*s,y*s,s+1,s+1);}
+    const mx=Math.max(...G.map(q=>q[4]))||1;g.strokeStyle=C.dep;g.lineWidth=2;G.forEach(([x,y,gx,gy,m])=>{if(m<mx*0.25)return;const L=m/mx*s*0.9;g.beginPath();g.moveTo((x+.5)*s,(y+.5)*s);g.lineTo((x+.5)*s+gx/m*L,(y+.5)*s+gy/m*L);g.stroke();});
+    gh.fillStyle=C.panel;gh.fillRect(0,0,560,260);const hm=Math.max(...H)||1;gh.font='15px Inter,sans-serif';
+    H.forEach((v,k)=>{const h=v/hm*190;gh.fillStyle=C.vio;gh.fillRect(20+k*60,215-h,46,h);gh.fillStyle=C.soft;gh.fillText(k*20+'°',26+k*60,240);});}
+  ['hg-a','hg-n'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+// KNN 2D
+(function(){const cv=$('kn-cv'),g=cv.getContext('2d'),W=600,H=540;let P=[],q=[0.3,0.2],reg=false;
+  function gen(){P=[];for(let i=0;i<40;i++)P.push([-0.7+0.7*gauss(),-0.5+0.7*gauss(),0]);for(let i=0;i<60;i++)P.push([0.6+0.8*gauss(),0.5+0.8*gauss(),1]);}
+  const X=v=>(v+3)/6*W,Y=v=>H-(v+2.7)/5.4*H,iX=p=>p/W*6-3,iY=p=>(H-p)/H*5.4-2.7;
+  function knn(x,y,k){return P.map(p=>[Math.hypot(p[0]-x,p[1]-y),p]).sort((a,b)=>a[0]-b[0]).slice(0,k);}
+  function draw(){const k=+$('kn-k').value;$('kn-kv').textContent=k;g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    if(reg){for(let px=0;px<W;px+=12)for(let py=0;py<H;py+=12){const v=knn(iX(px+6),iY(py+6),k).reduce((s,n)=>s+n[1][2],0)/k;g.fillStyle=v>0.5?'rgba(239,71,111,0.18)':'rgba(76,201,240,0.18)';g.fillRect(px,py,12,12);}}
+    const nb=knn(q[0],q[1],k);g.strokeStyle=C.soft;g.lineWidth=1.5;nb.forEach(([d,p])=>{g.beginPath();g.moveTo(X(q[0]),Y(q[1]));g.lineTo(X(p[0]),Y(p[1]));g.stroke();});
+    g.strokeStyle=C.dep;g.setLineDash([6,5]);g.beginPath();g.arc(X(q[0]),Y(q[1]),nb[nb.length-1][0]/6*W,0,7);g.stroke();g.setLineDash([]);
+    P.forEach(p=>{g.fillStyle=p[2]?C.acc:C.ind;g.beginPath();g.arc(X(p[0]),Y(p[1]),6,0,7);g.fill();});
+    g.fillStyle=C.dep;g.font='34px sans-serif';g.fillText('★',X(q[0])-14,Y(q[1])+12);
+    const v=nb.reduce((s,n)=>s+n[1][2],0);$('kn-vote').textContent=v+' neumonía · '+(k-v)+' normal';
+    $('kn-pred').innerHTML=v>k/2?'<span class="acc">neumonía</span>':'<span class="ind">normal</span>';}
+  cv.addEventListener('click',e=>{const[x,y]=pos(cv,e);q=[iX(x),iY(y)];draw();});
+  $('kn-reg').onclick=()=>{reg=!reg;$('kn-reg').classList.toggle('on',reg);draw();};
+  $('kn-new').onclick=()=>{gen();draw();};
+  $('kn-k').addEventListener('input',draw);seed=5;gen();draw();})();
+// Bayes 1D
+(function(){const cv=$('by-cv'),g=cv.getContext('2d'),W=740,H=480,m={l:50,r:20,t:20,b:40};
+  const N=(x,mu,s)=>Math.exp(-0.5*((x-mu)/s)**2)/(s*Math.sqrt(2*Math.PI));
+  const X=x=>m.l+(x-0.25)/0.55*(W-m.l-m.r),Y1=y=>H-m.b-y/9*(H-m.t-m.b)*0.6-0,Y2=p=>m.t+(1-p)*(H-m.t-m.b)*0.32;
+  function draw(){const pr=+$('by-p').value,x0=+$('by-x').value;$('by-pv').textContent=pr.toFixed(2);$('by-xv').textContent=x0.toFixed(3);
+    axes(g,W,H,m);const post=x=>{const a=N(x,.55,.08)*pr,b=N(x,.40,.05)*(1-pr);return a/(a+b);};
+    let th=null;for(let x=0.3;x<0.7;x+=0.0005){if(post(x)>=0.5){th=x;break;}}
+    [[x=>N(x,.40,.05)*(1-pr),C.ind],[x=>N(x,.55,.08)*pr,C.acc]].forEach(([f,c])=>{g.strokeStyle=c;g.lineWidth=3;g.beginPath();for(let k=0;k<=400;k++){const x=0.25+k/400*0.55,y=H-m.b-f(x)/4*(H-m.t-m.b)*0.6;k?g.lineTo(X(x),y):g.moveTo(X(x),y);}g.stroke();});
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();for(let k=0;k<=400;k++){const x=0.25+k/400*0.55;k?g.lineTo(X(x),Y2(post(x))):g.moveTo(X(x),Y2(post(x)));}g.stroke();
+    if(th){g.strokeStyle=C.ok;g.setLineDash([6,6]);g.beginPath();g.moveTo(X(th),m.t);g.lineTo(X(th),H-m.b);g.stroke();g.setLineDash([]);}
+    g.strokeStyle=C.txt;g.lineWidth=2;g.beginPath();g.moveTo(X(x0),m.t);g.lineTo(X(x0),H-m.b);g.stroke();
+    g.fillStyle=C.soft;g.font='15px Inter,sans-serif';[0.3,0.4,0.5,0.6,0.7].forEach(v=>g.fillText(v,X(v)-10,H-16));
+    g.fillStyle=C.dep;g.fillText('P(neum. | x)',m.l+8,m.t+18);g.fillStyle=C.ind;g.fillText("p(x|normal)·P(normal)",m.l+8,H-m.b-230);g.fillStyle=C.acc;g.fillText("p(x|neum.)·P(neum.)",W-200,H-m.b-250);
+    $('by-post').textContent=post(x0).toFixed(3);$('by-th').textContent=th?'x = '+th.toFixed(3):'—';}
+  ['by-p','by-x'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+// ROC con umbral
+(function(){const ch=$('rc-h'),gh=ch.getContext('2d'),cr=$('rc-r'),gr=cr.getContext('2d');let A=[],B=[];
+  const sg=z=>1/(1+Math.exp(-z));
+  function gen(d){seed=11;A=[];B=[];for(let i=0;i<200;i++){A.push(sg(-d/2+gauss()));B.push(sg(d/2+gauss()));}}
+  function draw(){const t=+$('rc-t').value,d=+$('rc-d').value;$('rc-tv').textContent=t.toFixed(2);$('rc-dv').textContent=d.toFixed(1);gen(d);
+    const W=620,H=300,nb=25,hA=new Array(nb).fill(0),hB=new Array(nb).fill(0);A.forEach(v=>hA[Math.min(nb-1,Math.floor(v*nb))]++);B.forEach(v=>hB[Math.min(nb-1,Math.floor(v*nb))]++);
+    gh.fillStyle=C.panel;gh.fillRect(0,0,W,H);const mx=Math.max(...hA,...hB,1),bw=(W-40)/nb;
+    for(let k=0;k<nb;k++){const a=hA[k]/mx*(H-60),b=hB[k]/mx*(H-60);gh.fillStyle='rgba(76,201,240,0.55)';gh.fillRect(20+k*bw,H-30-a,bw-2,a);gh.fillStyle='rgba(239,71,111,0.55)';gh.fillRect(20+k*bw,H-30-b,bw-2,b);}
+    gh.strokeStyle=C.dep;gh.lineWidth=3;gh.beginPath();gh.moveTo(20+t*(W-40),10);gh.lineTo(20+t*(W-40),H-30);gh.stroke();
+    gh.fillStyle=C.soft;gh.font='15px Inter,sans-serif';[0,0.25,0.5,0.75,1].forEach(v=>gh.fillText(v,14+v*(W-40),H-8));gh.fillText('puntaje s(x)',W-110,22);
+    const VP=B.filter(v=>v>=t).length,FN=200-VP,FP=A.filter(v=>v>=t).length,VN=200-FP;
+    $('rc-vp').textContent='VP '+VP;$('rc-fn').textContent='FN '+FN;$('rc-fp').textContent='FP '+FP;$('rc-vn').textContent='VN '+VN;
+    $('rc-se').textContent=(VP/200).toFixed(3);$('rc-sp').textContent=(VN/200).toFixed(3);
+    let c=0;B.forEach(b=>A.forEach(a=>{c+=b>a?1:(b===a?0.5:0);}));$('rc-auc').textContent=(c/40000).toFixed(3);
+    gr.fillStyle=C.panel;gr.fillRect(0,0,620,260);const x0=190,y0=245,L=230;gr.strokeStyle=C.line;gr.strokeRect(x0,y0-L,L,L);
+    gr.setLineDash([5,5]);gr.beginPath();gr.moveTo(x0,y0);gr.lineTo(x0+L,y0-L);gr.stroke();gr.setLineDash([]);
+    gr.strokeStyle=C.ok;gr.lineWidth=3;gr.beginPath();for(let k=0;k<=100;k++){const u=1-k/100,se=B.filter(v=>v>=u).length/200,fp=A.filter(v=>v>=u).length/200;k?gr.lineTo(x0+fp*L,y0-se*L):gr.moveTo(x0+fp*L,y0-se*L);}gr.stroke();
+    gr.fillStyle=C.dep;gr.beginPath();gr.arc(x0+FP/200*L,y0-VP/200*L,8,0,7);gr.fill();
+    gr.fillStyle=C.soft;gr.font='15px Inter,sans-serif';gr.fillText('1 − espec.',x0+L+10,y0);gr.fillText('sens.',x0-50,y0-L+12);gr.fillText('ROC',20,30);}
+  ['rc-t','rc-d'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+</script>
+</body>
+</html>

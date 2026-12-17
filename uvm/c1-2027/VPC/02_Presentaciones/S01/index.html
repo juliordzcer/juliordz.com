@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 1 · Qué es ver</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:22px;line-height:1.45;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.eq td,.eq th{text-align:center;padding:8px 10px}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 1">
+<div id="stage">
+
+<!-- tiempo: 15 min · apertura, encuadre y diagnóstico -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 1 · Unidad 1</div>
+  <h1>Ver no es <span class="dep">mirar</span>:<br>de la imagen a la decisión</h1>
+  <div class="line"></div>
+  <h3>1.1 ¿Qué es la visión por computadora? · 1.2 Historia de la visión por computadora</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Qué es ver: problema inverso y pipeline</li><li>60 años en 14 hitos</li><li>Muestreo, cuantización y matriz</li><li>Caso IDx-DR</li><li>Briefing y quiz de P1 y P4</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P1</b> Línea del tiempo (60 min)</li><li><b>P4</b> Plataformas + Colab (60 min)</li><li>«Hola, imagen» con OpenCV</li><li>Pipeline: <code>cargar()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Tamaño de una imagen en bytes</li><li>Niveles de gris: $2^b$</li><li>Recortar y voltear con índices</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Encuadre -->
+<section class="slide">
+  <h2>Cada parcial se califica en el taller</h2>
+  <div class="row">
+    <div class="col card"><h3>Portafolio de cada práctica</h3>
+      <table class="mini"><tr><td>Investigación previa</td><td class="ok">5 %</td></tr><tr><td>Quiz previo</td><td class="ok">5 %</td></tr><tr><td>Desarrollo en el taller</td><td class="ok">20 %</td></tr><tr><td>Reporte</td><td class="ok">30 %</td></tr></table></div>
+    <div class="col card"><h3>Prueba de desempeño</h3>
+      <table class="mini"><tr><td>Examen teórico + Colab</td><td class="dep">40 %</td></tr></table>
+      <p class="mini soft">Exámenes: semanas 7, 13 y 19. Final: semana 20.</p>
+      <p class="mini">Todo en <b>Google Colab</b>: no instalas nada (salvo 3D Slicer en S17).</p></div>
+  </div>
+</section>
+
+<!-- 4 Hilo conductor -->
+<section class="slide">
+  <div class="kicker">El proyecto del semestre</div>
+  <h2>Del píxel al diagnóstico: <code>vpc_torax.py</code></h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <g class="frag"><rect x="10" y="90" width="230" height="130" rx="18" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="125" y="150">Cargar</text><text x="125" y="186" font-size="19" fill="#9aa0b4">S1 · radiografía</text></g>
+      <g class="frag"><line x1="245" y1="155" x2="300" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="305" y="90" width="260" height="130" rx="18" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="435" y="150">Preparar</text><text x="435" y="186" font-size="19" fill="#9aa0b4">S3–S6 · normalizar, filtrar</text></g>
+      <g class="frag"><line x1="570" y1="155" x2="625" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="630" y="90" width="230" height="130" rx="18" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="745" y="150">Aprender</text><text x="745" y="186" font-size="19" fill="#9aa0b4">S8–S12 · KNN → CNN</text></g>
+      <g class="frag"><line x1="865" y1="155" x2="920" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="925" y="90" width="230" height="130" rx="18" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1040" y="150">Localizar</text><text x="1040" y="186" font-size="19" fill="#9aa0b4">S14–S18 · YOLO, 3D</text></g>
+      <g class="frag"><line x1="1160" y1="155" x2="1215" y2="155" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar)"/><rect x="1220" y="90" width="190" height="130" rx="18" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="1315" y="150">Reportar</text><text x="1315" y="186" font-size="19" fill="#9aa0b4">clase + confianza</text></g>
+    </g>
+  </svg>
+  <p class="frag">Datos: <b>PneumoniaMNIST</b> (5856 radiografías pediátricas, normal o neumonía, CC BY 4.0). Cada práctica agrega <b>una función</b>.</p>
+</section>
+
+<!-- 5 Diagnóstico -->
+<section class="slide">
+  <h2>Diagnóstico rápido <span class="soft" style="font-size:30px">· 5 min, sin calificación</span></h2>
+  <ol style="font-size:30px;line-height:1.7;padding-left:40px">
+    <li>¿Cuántos tonos de gris caben en 8 bits? <span class="reveal" data-a="2⁸ = 256 (de 0 a 255)">ver respuesta</span></li>
+    <li>Una imagen de 100 × 100 en grises de 8 bits, ¿cuántos bytes ocupa? <span class="reveal" data-a="10 000 B">ver respuesta</span></li>
+    <li>En Python, <code>a = [3, 5, 7]</code>. ¿Cuánto vale <code>a[-1]</code>? <span class="reveal" data-a="7 (el último)">ver respuesta</span></li>
+    <li>¿Qué es más grave en una prueba de tamizaje: un falso positivo o un falso negativo? <span class="reveal" data-a="Casi siempre el falso negativo: el enfermo se va sin tratamiento">ver respuesta</span></li>
+    <li>Menciona un sistema que «reconozca» algo en una foto. <span class="reveal" data-a="Desbloqueo facial, Google Lens, lectura de placas, detección de retinopatía…">ver respuesta</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min · gancho -->
+<!-- 6 Gancho -->
+<section class="slide" id="s-px">
+  <div class="kicker">Para empezar</div>
+  <h2>Tú ves un tórax; la computadora ve 784 números</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 430px"><canvas id="px-img" width="420" height="420" style="cursor:crosshair"></canvas></div>
+    <div class="col card" style="gap:14px">
+            <canvas id="px-tab" width="540" height="280"></canvas>
+      <p class="mini">Cursor sobre la imagen: píxel <b id="px-rc" class="ind">(14, 14)</b> = <b id="px-v" class="dep">214</b></p>
+      <div class="ctrl">bits <input id="px-b" type="range" min="1" max="8" value="8"><b id="px-bv"></b></div>
+      <p class="mini ok" id="px-lv"></p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · 1.1 -->
+<!-- 7 Definición -->
+<section class="slide">
+  <div class="kicker">1.1 ¿Qué es la visión por computadora?</div>
+  <h2>Ver es pasar de píxeles a una descripción útil del mundo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Entrada: una o más imágenes (matrices de números).</li>
+        <li class="frag">Salida: <b>qué</b> hay, <b>dónde</b> está, <b>cómo</b> se mueve, qué <b>forma</b> tiene.</li>
+        <li class="frag">Es un <span class="dep">problema inverso</span>: de la imagen hay que deducir el mundo que la produjo.</li>
+        <li class="frag">Mirar = captar la luz. Ver = interpretar y decidir.</li></ul>
+      <p class="mini soft frag">Szeliski (2022) §1.1: la visión intenta «describir el mundo que vemos en una o más imágenes».</p>
+    </div>
+    <div class="col card">
+      <h3>Procesamiento vs visión</h3>
+      <table class="mini"><tr><th></th><th>Entra</th><th>Sale</th></tr>
+        <tr><td class="ind">Procesamiento</td><td>imagen</td><td>imagen mejorada</td></tr>
+        <tr><td class="dep">Visión</td><td>imagen</td><td>decisión o descripción</td></tr></table>
+      <p class="mini frag">AYPDI te enseñó a <b>mejorar</b> la radiografía; aquí la computadora debe <b>decir</b> si hay neumonía.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Pipeline demo -->
+<section class="slide" id="s-pl">
+  <div class="kicker">1.1 El pipeline de la visión</div>
+  <h2>Cuatro etapas, de la luz a la decisión</h2>
+  <svg id="pl-svg" viewBox="0 0 1420 200" width="1420" height="200" style="cursor:pointer">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="26" text-anchor="middle" fill="#e9ebf2" id="pl-boxes"></g>
+  </svg>
+  <div style="display:flex;gap:10px;justify-content:center"><button class="btn on" data-k="0">adquisición</button><button class="btn" data-k="1">preprocesamiento</button><button class="btn" data-k="2">características</button><button class="btn" data-k="3">decisión</button></div>
+  <div class="card" style="min-height:200px"><h3 id="pl-t"></h3><p id="pl-d" class="mini"></p><p id="pl-w" class="mini soft"></p></div>
+</section>
+
+<!-- 8b Problema inverso: derivación -->
+<section class="slide">
+  <div class="kicker">1.1 Ver es un problema inverso</div>
+  <h2>La cámara aplana el mundo: $x=f\,X/Z$</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Cámara estenopeica: el rayo pasa por un solo punto (el centro óptico).</li>
+        <li class="frag">Triángulos semejantes: $\dfrac{x}{f}=\dfrac{X}{Z}$ &nbsp;→&nbsp; $x=f\,\dfrac{X}{Z}$</li>
+        <li class="frag">Problema <b>directo</b> (graficación): conozco $X,Z$ → calculo $x$. Una sola respuesta.</li>
+        <li class="frag">Problema <span class="dep">inverso</span> (visión): conozco $x$ → busco $X,Z$. Infinitas parejas con el mismo cociente.</li>
+        <li class="frag">Se resuelve con <b>suposiciones</b>: tamaño típico, dos vistas, o lo aprendido de muchos ejemplos.</li></ul>
+    </div>
+    <div class="col card">
+      <svg viewBox="0 0 600 330" width="600" height="330">
+        <g stroke-width="3" font-size="22" fill="#e9ebf2">
+          <line x1="20" y1="230" x2="580" y2="230" stroke="#2a2e3d"/>
+          <line x1="80" y1="230" x2="80" y2="80" stroke="#4CC9F0"/><text x="40" y="70" fill="#4CC9F0">X</text>
+          <line x1="80" y1="80" x2="470" y2="230" stroke="#9aa0b4" stroke-dasharray="7 5"/>
+          <circle cx="420" cy="230" r="7" fill="#FFD166"/><text x="395" y="270" fill="#FFD166" font-size="19">centro</text>
+          <line x1="520" y1="230" x2="520" y2="268" stroke="#06D6A0"/><text x="532" y="262" fill="#06D6A0">x</text>
+          <line x1="420" y1="230" x2="520" y2="268" stroke="#9aa0b4" stroke-dasharray="7 5"/>
+          <text x="230" y="215" fill="#9aa0b4">Z</text><text x="455" y="215" fill="#9aa0b4">f</text>
+          <text x="20" y="315" font-size="19" fill="#9aa0b4">la imagen sale invertida en el sensor</text>
+        </g>
+      </svg>
+      <p class="mini soft">Szeliski §2.1.4: proyección en perspectiva.</p></div>
+  </div>
+</section>
+
+<!-- 8c Demo problema inverso (nueva) -->
+<section class="slide" id="s-inv">
+  <div class="kicker">Demo · el mismo píxel, muchos mundos</div>
+  <h2>Mueve la altura y la distancia: ¿cuándo da la misma imagen?</h2>
+  <canvas id="inv-cv" width="1420" height="380"></canvas>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col"><div class="ctrl">altura $X$ <input id="inv-h" type="range" min="20" max="200" value="170"><b id="inv-hv"></b></div>
+      <div class="ctrl">distancia $Z$ <input id="inv-z" type="range" min="50" max="500" value="300"><b id="inv-zv"></b></div></div>
+    <div class="col card" style="padding:16px 22px"><p class="mini">$f=4$ mm, píxel de 1.4 µm: imagen <b id="inv-x" class="dep"></b></p><p class="mini soft" id="inv-m"></p></div>
+  </div>
+</section>
+
+<!-- 8d Tareas -->
+<section class="slide">
+  <div class="kicker">1.1 Qué le pedimos a la visión</div>
+  <h2>Cinco preguntas, cinco tipos de salida</h2>
+  <table class="mini">
+    <tr><th>Tarea</th><th>Pregunta</th><th>Salida</th><th>Ejemplo biomédico</th><th>Semana</th></tr>
+    <tr class="frag"><td class="ind">Clasificación</td><td>¿Qué es?</td><td>una etiqueta</td><td>normal / neumonía</td><td>S8–S12</td></tr>
+    <tr class="frag"><td class="dep">Detección</td><td>¿Dónde está?</td><td>cajas</td><td>glóbulos en un frotis</td><td>S14</td></tr>
+    <tr class="frag"><td class="ok">Segmentación</td><td>¿Qué píxeles son?</td><td>máscara</td><td>pólipo en endoscopía</td><td>S15</td></tr>
+    <tr class="frag"><td class="vio">Seguimiento</td><td>¿Cómo se mueve?</td><td>trayectoria</td><td>ángulo de la rodilla</td><td>S16</td></tr>
+    <tr class="frag"><td class="acc">Reconstrucción</td><td>¿Qué forma tiene?</td><td>modelo 3D</td><td>pulmón desde una TC</td><td>S17–S18</td></tr>
+  </table>
+  <p class="frag mini">La salida define la <b>etiqueta</b> que hay que reunir y la <b>métrica</b>: exactitud, IoU, Dice, error en grados, volumen.</p>
+</section>
+
+<!-- 8e Ojo vs cámara -->
+<section class="slide">
+  <div class="kicker">1.1 Ojo y cámara</div>
+  <h2>El ojo no envía la imagen: envía un resumen ya procesado</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Retina</span>
+      <ul class="mini"><li>~120 millones de bastones y ~6 millones de conos</li>
+        <li class="frag">Solo ~1.2 millones de fibras en el nervio óptico</li>
+        <li class="frag">≈ 100 receptores por fibra: la retina ya <b>comprime</b> y realza bordes</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Sensor</span>
+      <ul class="mini"><li>12 MP de celular: 12 millones de números por canal</li>
+        <li class="frag">No interpreta nada: solo cuenta fotones por píxel</li>
+        <li class="frag">Toda la «retina» y la «corteza» las escribimos en software</li></ul></div>
+  </div>
+  <p class="frag mini">Marr (1982): estudiar la visión en tres niveles: <b>qué</b> se calcula, con <b>qué algoritmo</b>, en <b>qué hardware</b>.</p>
+</section>
+
+<!-- 9 Por qué es difícil -->
+<section class="slide">
+  <div class="kicker">1.1 ¿Por qué es difícil?</div>
+  <h2>Lo que para ti es obvio, para la máquina es ambiguo</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Variación</span><p class="mini">Mismo diagnóstico, distinta imagen: equipo, dosis, postura, edad del paciente.</p></div>
+    <div class="col card vio"><span class="tag vio">Información perdida</span><p class="mini">Una radiografía proyecta un volumen 3D en 2D: los órganos se enciman.</p></div>
+    <div class="col card acc"><span class="tag acc">Atajos</span><p class="mini">Un modelo puede aprender la marca del hospital en lugar de la lesión.</p></div>
+  </div>
+  <p class="frag">Por eso la VC combina <b>física de la imagen</b> (U2), <b>aprendizaje</b> (U3) y <b>geometría</b> (U4).</p>
+</section>
+
+<!-- 9b Profundiza 1 -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §1.1</div>
+  <h2>«Ver es difícil porque es un problema inverso»</h2>
+  <div class="row">
+    <div class="col card ind">
+      <p class="mini">Szeliski: buscamos recuperar incógnitas con <b>información insuficiente</b> para fijar la solución; por eso recurrimos a <b>modelos físicos y probabilísticos</b> o al <b>aprendizaje</b> con muchos ejemplos.</p>
+      <p class="mini soft">Lee §1.1 y Davies §1.2.5 «Vision as inverse graphics».</p></div>
+    <div class="col card dep"><span class="tag dep">Reflexión</span>
+      <p class="mini">En una radiografía de tórax, ¿qué información del cuerpo 3D se perdió al proyectar? ¿Qué suposición usa el radiólogo para recuperarla?</p>
+      <p class="mini frag soft">Pista: profundidad y encimamiento; usa la anatomía «típica» y la vista lateral.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · 1.2 historia -->
+<!-- 10 Historia demo -->
+<section class="slide" id="s-tl">
+  <div class="kicker">1.2 Historia de la visión por computadora</div>
+  <h2>Sesenta años en una línea: haz clic en cada hito</h2>
+  <svg id="tl-svg" viewBox="0 0 1420 190" width="1420" height="190" style="cursor:pointer"></svg>
+  <div style="display:flex;gap:10px;justify-content:center"><button class="btn" id="tl-prev">◀ anterior</button><button class="btn on" id="tl-all">todos</button><button class="btn" id="tl-bio">solo biomédicos</button><button class="btn" id="tl-next">siguiente ▶</button></div>
+  <div class="card" style="min-height:220px"><h3><span id="tl-y" class="dep"></span> · <span id="tl-n"></span></h3><p id="tl-d" class="mini"></p><p id="tl-l" class="mini soft"></p></div>
+</section>
+
+<!-- 11 Tres eras -->
+<section class="slide">
+  <div class="kicker">1.2 Historia</div>
+  <h2>Tres eras: reglas, características y aprendizaje profundo</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">1963–1998 · Reglas</span><p class="mini">Bordes, líneas y modelos geométricos escritos a mano (Roberts, Marr).</p><p class="mini soft">Funciona en mundos controlados.</p></div>
+    <div class="col card vio"><span class="tag vio">1998–2012 · Características</span><p class="mini">Descriptores a mano (Haar, SIFT, HOG) + clasificador aprendido.</p><p class="mini soft">Viola-Jones detecta rostros en tiempo real.</p></div>
+    <div class="col card ok"><span class="tag ok">2012– · Profundo</span><p class="mini">La red aprende las características: AlexNet, U-Net, ResNet, ViT, SAM.</p><p class="mini soft">Necesita muchos datos etiquetados.</p></div>
+  </div>
+  <p class="frag mini">Este curso recorre las tres: U2 = operaciones clásicas, U3 = clasificadores clásicos → CNN, U4 = detección y 3D.</p>
+</section>
+
+<!-- 11b Viola-Jones -->
+<section class="slide">
+  <div class="kicker">1.2 La era de las características · Viola-Jones (2001)</div>
+  <h2>La imagen integral suma cualquier rectángulo con 4 lecturas</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Característica de Haar: suma de la zona clara − suma de la zona oscura.</li>
+        <li class="frag">Imagen integral: $I(r,c)=\sum_{i\le r}\sum_{j\le c}A(i,j)$ (se calcula una sola vez).</li>
+        <li class="frag">Suma del rectángulo $[r_1..r_2]\times[c_1..c_2]$:</li>
+        <li class="frag">$S=I(r_2,c_2)-I(r_1{-}1,c_2)-I(r_2,c_1{-}1)+I(r_1{-}1,c_1{-}1)$</li>
+        <li class="frag">La última suma corrige la esquina que se restó <b>dos veces</b>.</li></ul>
+    </div>
+    <div class="col card">
+      <svg viewBox="0 0 520 330" width="520" height="330">
+        <g font-size="22" text-anchor="middle">
+          <rect x="40" y="20" width="440" height="290" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+          <rect x="40" y="20" width="160" height="110" fill="#EF476F33" stroke="#EF476F" stroke-width="2"/>
+          <rect x="200" y="20" width="200" height="110" fill="#B392F033" stroke="#B392F0" stroke-width="2"/>
+          <rect x="40" y="130" width="160" height="140" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="2"/>
+          <rect x="200" y="130" width="200" height="140" fill="#FFD16655" stroke="#FFD166" stroke-width="4"/>
+          <text x="300" y="208" fill="#FFD166">S</text>
+          <text x="120" y="82" fill="#EF476F">+ esquina</text><text x="300" y="82" fill="#B392F0">− arriba</text><text x="120" y="208" fill="#4CC9F0">− izquierda</text>
+        </g>
+      </svg>
+      <p class="mini soft">Miles de características por ventana, en tiempo real (15 fps en 2001).</p></div>
+  </div>
+</section>
+
+<!-- 11c Ejemplo resuelto integral (nuevo) -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · imagen integral</div>
+  <h2>Suma del centro 2×2 de $A$ con 4 lecturas en vez de 4 sumas</h2>
+  <div class="row">
+    <div class="col card"><p class="mini">$A$ (esquina de la radiografía) e integral $I$ (sumas acumuladas en filas y columnas):</p>
+      <div style="display:flex;gap:16px;font-size:24px"><div>$$A=\begin{bmatrix}169&209&178&116\\179&208&166&117\\193&176&133&120\\202&157&120&116\end{bmatrix}$$</div><div>$$I=\begin{bmatrix}169&378&556&672\\348&765&1109&1342\\541&1134&1611&1964\\743&1493&2090&2559\end{bmatrix}$$</div></div></div>
+    <div class="col">
+      <ul><li class="frag">Rectángulo filas 1–2, columnas 1–2.</li>
+        <li class="frag">$I(2,2)=1611$, $I(0,2)=556$, $I(2,0)=541$, $I(0,0)=169$</li>
+        <li class="frag">$S=1611-556-541+169=$ <span class="dep">683</span></li>
+        <li class="frag">Comprobación: $208+166+176+133=683$ ✓</li>
+        <li class="frag">El costo no depende del tamaño del rectángulo: siempre 4 lecturas.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 AlexNet -->
+<section class="slide">
+  <div class="kicker">1.2 El parteaguas de 2012</div>
+  <h2>AlexNet bajó el error de ImageNet de 26 % a 15 %</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>ImageNet: 1.2 millones de fotos, 1000 clases.</li>
+        <li class="frag">Error top-5 (las 5 respuestas fallan): 2.º lugar <b>26.2 %</b>, AlexNet <span class="dep">15.3 %</span>.</li>
+        <li class="frag">Tres ingredientes: <b>datos</b> masivos, <b>GPU</b> y <b>redes convolucionales</b>.</li>
+        <li class="frag">Cuatro años después llegan los primeros resultados médicos al nivel de especialistas.</li></ul>
+    </div>
+    <div class="col card"><canvas id="ax-bar" width="560" height="360"></canvas></div>
+  </div>
+</section>
+
+<!-- 12b Modelos fundacionales -->
+<section class="slide">
+  <div class="kicker">1.2 Después de AlexNet</div>
+  <h2>Más profundo, más datos, modelos que sirven para todo</h2>
+  <table class="mini">
+    <tr><th>Año</th><th>Modelo</th><th>Idea clave</th></tr>
+    <tr class="frag"><td>2015</td><td>ResNet</td><td>Conexiones residuales: 152 capas; error top-5 de 3.57 % (menor que el humano estimado, ~5 %)</td></tr>
+    <tr class="frag"><td>2015</td><td>U-Net</td><td>Codificador-decodificador para segmentar células con pocas imágenes</td></tr>
+    <tr class="frag"><td>2020</td><td>ViT</td><td>Imagen = secuencia de parches de 16×16; atención en vez de convolución</td></tr>
+    <tr class="frag"><td>2023</td><td>SAM</td><td>Entrenado con 11 millones de imágenes y 1.1 mil millones de máscaras</td></tr>
+  </table>
+  <p class="frag mini"><b>Error top-5:</b> el acierto cuenta si la clase correcta está entre las 5 de mayor probabilidad. En medicina se usa top-1 y, sobre todo, sensibilidad y especificidad (S2).</p>
+</section>
+
+<!-- 13 Biomédica -->
+<section class="slide">
+  <div class="kicker">1.2 Hitos biomédicos</div>
+  <h2>De la ayuda al radiólogo al diagnóstico autónomo</h2>
+  <table class="mini">
+    <tr><th>Año</th><th>Sistema</th><th>Qué hizo</th></tr>
+    <tr><td>1998</td><td>ImageChecker (R2)</td><td>Primer CAD de mamografía aprobado por la FDA: marca zonas sospechosas</td></tr>
+    <tr class="frag"><td>2016</td><td>Gulshan et al., <i>JAMA</i></td><td>Red profunda detecta retinopatía diabética en fondo de ojo</td></tr>
+    <tr class="frag"><td>2017</td><td>Esteva et al., <i>Nature</i></td><td>Clasifica lesiones de piel al nivel de dermatólogos</td></tr>
+    <tr class="frag"><td>2018</td><td>IDx-DR</td><td>Primer sistema autónomo aprobado por la FDA: decide sin especialista</td></tr>
+    <tr class="frag"><td>2023–24</td><td>SAM / MedSAM</td><td>Segmentar «cualquier cosa» con un clic, adaptado a imágenes médicas</td></tr>
+  </table>
+  <p class="frag mini soft">En la P1 agregas uno de México o Latinoamérica: búscalo en Google Scholar.</p>
+</section>
+
+<!-- tiempo: 25 min · la imagen como matriz -->
+<!-- 14 Ejemplo resuelto bytes -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · la imagen como matriz</div>
+  <h2>¿Cuánto pesa una imagen? filas × columnas × bytes por píxel</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">PneumoniaMNIST 28 px: $28\cdot28\cdot1=$ <span class="dep">784 B</span></li>
+        <li class="frag">128 px: $128^2=$ <span class="dep">16 384 B = 16 KiB</span></li>
+        <li class="frag">Las 624 de prueba a 128 px: <span class="dep">9.75 MiB</span></li>
+        <li class="frag">Radiografía real 3000 × 3000 a 16 bits (2 B): <span class="dep">17.2 MiB</span></li>
+        <li class="frag">TC de 300 cortes de 512 × 512 a 2 B: <span class="dep">150 MiB</span></li></ul>
+    </div>
+    <div class="col card"><h3>Niveles de gris</h3>
+      <p class="big">$$L=2^{b}$$</p>
+      <p class="mini">8 bits → 256 niveles (0–255) · 12 bits → 4096 · 1 bit → blanco o negro.</p>
+      <p class="mini frag dep">Por eso el modelo trabaja a 28–128 px: 1000 radiografías de 3000 px no caben en la RAM de Colab.</p></div>
+  </div>
+</section>
+
+<!-- 14b Cuantización: derivación -->
+<section class="slide">
+  <div class="kicker">La imagen como matriz · cuantización</div>
+  <h2>Cada bit extra gana 6 dB de calidad</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">El rango $R$ se reparte en $2^b$ escalones: $\Delta=R/2^{b}$.</li>
+        <li class="frag">Se reconstruye al centro del escalón → error $e\in[-\Delta/2,\,\Delta/2]$.</li>
+        <li class="frag">Si $e$ es uniforme: $\sigma_e^2=\dfrac{1}{\Delta}\displaystyle\int_{-\Delta/2}^{\Delta/2}e^2\,de=\dfrac{\Delta^2}{12}$</li>
+        <li class="frag">Señal que llena el rango: $\text{SNR}\approx 6.02\,b+1.76$ dB.</li>
+        <li class="frag">8 bits → <span class="dep">49.9 dB</span> · 12 bits → <span class="dep">74.0 dB</span> · 16 bits → <span class="dep">98.1 dB</span></li></ul>
+    </div>
+    <div class="col card"><h3>Muestrear vs cuantizar</h3>
+      <table class="mini"><tr><th></th><th>Decide</th><th>Si es poco…</th></tr>
+        <tr><td class="ind">Muestreo</td><td>cuántos píxeles</td><td>se pierden detalles finos (aliasing)</td></tr>
+        <tr><td class="dep">Cuantización</td><td>cuántos niveles</td><td>aparecen escalones (bandas falsas)</td></tr></table>
+      <p class="mini soft frag">El ojo distingue ~100 grises; el detector de rayos X entrega 4096 o más.</p></div>
+  </div>
+</section>
+
+<!-- 14c Ejemplo resuelto TC en 8 bits (nuevo) -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · cuantizar una TC</div>
+  <h2>Guardar una TC en 8 bits borra diferencias de tejido</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">TC de 12 bits: de −1024 a 3071 HU → 4096 valores, $\Delta=1$ HU.</li>
+        <li class="frag">Si se guarda en 8 bits sobre todo el rango: $\Delta=4096/256=$ <span class="dep">16 HU</span>.</li>
+        <li class="frag">Error máximo $\Delta/2=$ <span class="dep">8 HU</span>; error RMS $16/\sqrt{12}=$ <span class="dep">4.6 HU</span>.</li>
+        <li class="frag">Una lesión de 40 HU y su entorno de 50 HU pueden caer en el mismo escalón: <span class="acc">desaparece</span>.</li>
+        <li class="frag">Por eso DICOM guarda 16 bits y la pantalla usa <b>ventana/nivel</b> (S3).</li></ul>
+    </div>
+    <div class="col card dep"><h3>Regla rápida</h3>
+      <p class="big">$$\Delta=\frac{R}{2^{b}}\qquad e_{\max}=\frac{\Delta}{2}$$</p>
+      <p class="mini">Antes de reducir bits, pregunta: ¿qué diferencia mínima importa clínicamente?</p></div>
+  </div>
+</section>
+
+<!-- 14d Color -->
+<section class="slide">
+  <div class="kicker">La imagen como matriz · color</div>
+  <h2>Una imagen a color son tres matrices apiladas</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li><code>shape = (filas, columnas, 3)</code>: rojo, verde, azul.</li>
+        <li class="frag">Bytes $= M\cdot N\cdot 3$ a 8 bits por canal.</li>
+        <li class="frag">Fondo de ojo de 2048 × 1536: $2048\cdot1536\cdot3=$ <span class="dep">9.0 MiB</span>.</li>
+        <li class="frag">En retina, el canal <b>verde</b> da el mejor contraste de vasos y hemorragias.</li>
+        <li class="frag"><span class="acc">Ojo:</span> OpenCV lee en orden <b>BGR</b>; matplotlib espera RGB.</li></ul>
+    </div>
+    <div class="col card">
+      <svg viewBox="0 0 480 320" width="480" height="320">
+        <g stroke-width="3">
+          <rect x="140" y="20" width="260" height="200" fill="#4CC9F022" stroke="#4CC9F0"/>
+          <rect x="105" y="55" width="260" height="200" fill="#06D6A022" stroke="#06D6A0"/>
+          <rect x="70" y="90" width="260" height="200" fill="#EF476F22" stroke="#EF476F"/>
+          <g font-size="24"><text x="410" y="45" fill="#4CC9F0">B</text><text x="375" y="80" fill="#06D6A0">G</text><text x="90" y="130" fill="#EF476F">R [fila, col]</text></g>
+        </g>
+      </svg></div>
+  </div>
+</section>
+
+<!-- 14e Demo muestreo (nueva) -->
+<section class="slide" id="s-mu">
+  <div class="kicker">Demo · muestreo</div>
+  <h2>¿Cuántos píxeles necesita el modelo para ver la neumonía?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 420px"><canvas id="mu-a" width="400" height="400"></canvas><p class="mini soft" style="text-align:center">original 28 × 28</p></div>
+    <div class="col" style="flex:0 0 420px"><canvas id="mu-b" width="400" height="400"></canvas><p class="mini soft" style="text-align:center" id="mu-l"></p></div>
+    <div class="col card">
+      <div class="ctrl">lado <input id="mu-n" type="range" min="0" max="3" value="1"><b id="mu-nv"></b></div>
+      <p class="mini">Cada píxel nuevo = promedio de un bloque de la original.</p>
+      <p class="mini dep" id="mu-by"></p>
+      <p class="mini acc" id="mu-er"></p></div>
+  </div>
+</section>
+
+<!-- 15 Ejemplo índices -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · índices en NumPy</div>
+  <h2>Recortar y voltear es elegir filas y columnas</h2>
+  <div class="row">
+    <div class="col card"><p class="mini">Esquina de la radiografía 28 px (filas 10–13, columnas 2–5):</p>
+      <p>$$A=\begin{bmatrix}169&209&178&116\\179&208&166&117\\193&176&133&120\\202&157&120&116\end{bmatrix}$$</p>
+      <p class="mini soft">Índices desde 0: <code>A[fila, columna]</code>; <code>a:b</code> no incluye <code>b</code>.</p></div>
+    <div class="col">
+      <ul><li class="frag"><code>A[0, 1]</code> = <span class="dep">209</span></li>
+        <li class="frag"><code>A[1:3, 1:3]</code> = <span class="dep">[[208, 166], [176, 133]]</span></li>
+        <li class="frag"><code>A[::-1][0]</code> (voltear arriba-abajo) = <span class="dep">[202, 157, 120, 116]</span></li>
+        <li class="frag"><code>A[:, ::-1][0]</code> (espejo) = <span class="dep">[116, 178, 209, 169]</span></li>
+        <li class="frag"><code>A.T[0]</code> (transpuesta) = <span class="dep">[169, 179, 193, 202]</span></li></ul>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–12 (bytes, niveles, índices) y 15–16 (cuantización y color). Problemas 13–14: proyección e imagen integral.</p></div>
+</section>
+
+<!-- 15b Profundiza 2 -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §2.3 La cámara digital</div>
+  <h2>Muestrear bien: al menos dos muestras por ciclo del detalle</h2>
+  <div class="row">
+    <div class="col card ind">
+      <p class="mini">§2.3.1: la frecuencia de muestreo debe ser al menos el doble de la frecuencia más alta de la señal (límite de Nyquist). Si no, el detalle fino se disfraza de un patrón grueso falso: <b>aliasing</b>.</p>
+      <p class="mini soft">Lee §2.3 (sensor, ruido) y §2.3.1 (muestreo y aliasing).</p></div>
+    <div class="col card dep"><span class="tag dep">Reflexión</span>
+      <p class="mini">PneumoniaMNIST reduce radiografías de ~2000 px a 28 px. ¿Qué hallazgos clínicos sobreviven a 28 px y cuáles se pierden? ¿Una opacidad difusa o un nódulo de 5 mm?</p>
+      <p class="mini frag soft">Pista: a 28 px cada píxel cubre ~1 cm del tórax.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · caso clínico y actividad en parejas -->
+<!-- 15c Caso clínico IDx-DR -->
+<section class="slide">
+  <div class="kicker">Caso clínico · IDx-DR (Abràmoff et al., 2018)</div>
+  <h2>Retinopatía diabética en atención primaria, sin oftalmólogo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag"><b class="ind">Adquisición:</b> 4 fotos de fondo de ojo (2 por ojo), cámara sin dilatar.</li>
+        <li class="frag"><b class="dep">Preprocesamiento:</b> revisa la calidad; si la foto es mala, pide repetirla.</li>
+        <li class="frag"><b class="vio">Características:</b> detectores de microaneurismas, hemorragias y exudados.</li>
+        <li class="frag"><b class="ok">Decisión:</b> «más que leve: referir» o «repetir en 12 meses».</li></ul>
+    </div>
+    <div class="col card"><h3>Estudio pivote</h3>
+      <table class="mini"><tr><td>Pacientes</td><td class="dep">900</td></tr><tr><td>Centros de atención primaria</td><td class="dep">10</td></tr>
+        <tr><td>Sensibilidad</td><td class="dep">87.2 %</td></tr><tr><td>Especificidad</td><td class="dep">90.7 %</td></tr><tr><td>Fotos útiles</td><td class="dep">96.1 %</td></tr></table>
+      <p class="mini soft">La próxima semana calculas qué significan estos números.</p></div>
+  </div>
+</section>
+
+<!-- 15d Actividad en parejas -->
+<section class="slide">
+  <div class="kicker">Actividad en parejas · 7 min</div>
+  <h2>Disecciona un sistema: tarea, salida y cuatro etapas</h2>
+  <div class="row">
+    <div class="col card">
+      <p class="mini">Elijan uno:</p>
+      <ol class="mini" style="padding-left:30px;line-height:1.6"><li>Contador de glóbulos rojos en un frotis</li><li>Detector de nódulos pulmonares en TC</li><li>Ángulo de rodilla en un video de rehabilitación</li></ol>
+      <p class="mini">Anoten: tarea (de las cinco), salida, las 4 etapas y <b>una suposición</b> que resuelve el problema inverso.</p></div>
+    <div class="col card ok"><span class="tag ok">Ejemplo del 3</span>
+      <p class="mini">Seguimiento → ángulo vs tiempo. Adquisición: video del celular; preprocesamiento: estabilizar; características: marcadores en cadera, rodilla, tobillo; decisión: rango de movimiento.</p>
+      <p class="mini soft">Suposición: la pierna se mueve en un plano paralelo a la cámara.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · tu turno -->
+<!-- 16 Tu turno -->
+<section class="slide">
+  <h2>Tu turno <span class="soft" style="font-size:30px">· comprobación rápida</span></h2>
+  <ol style="font-size:32px;line-height:1.9;padding-left:40px">
+    <li>Mejorar el contraste de una TC para que el médico la vea mejor, ¿es procesamiento o visión? <span class="reveal" data-a="Procesamiento: entra imagen y sale imagen; no hay decisión">ver</span></li>
+    <li>«Marcar el contorno del hígado en cada corte», ¿qué tarea es? <span class="reveal" data-a="Segmentación (salida: máscara de píxeles)">ver</span></li>
+  </ol>
+  <div class="card dep"><p class="mini"><b>En el cuadernillo:</b> problemas 1–16 de la semana 1, de menor a mayor dificultad.</p></div>
+</section>
+
+<!-- tiempo: 13 min · briefing y quiz de P1 y P4 -->
+<!-- 16b Briefing -->
+<section class="slide">
+  <div class="kicker">Briefing del taller · 2 h</div>
+  <h2>En el taller: una línea del tiempo y tu primer cuaderno</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">P1 · 60 min</span>
+      <ul class="mini"><li>Línea del tiempo con 8 hitos (Genially, Sutori, Canva o Prezi)</li><li>Teachable Machine o Quick Draw: ¿dónde falla?</li><li>Tabla: un sistema LATAM y uno internacional</li></ul></div>
+    <div class="col card ok"><span class="tag ok">P4 · 60 min</span>
+      <ul class="mini"><li>Colab: cargar, medir y recortar la radiografía</li><li>Contar el conjunto por clase</li><li>Probar un modelo biomédico en Hugging Face</li><li><code>cargar()</code> en <code>vpc_torax.py</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Trae listo</span>
+      <ul class="mini"><li>Cuenta de Google y Drive del equipo</li><li>Investigación previa de P1 y P4</li><li>Extensión (en casa): interactivos, tabla de 5 plataformas, reto y reporte</li></ul></div>
+  </div>
+</section>
+
+<!-- 16c Quiz previo -->
+<section class="slide">
+  <h2>Quiz previo <span class="soft" style="font-size:30px">· 5 % de cada práctica</span></h2>
+  <ol style="font-size:26px;line-height:1.55;padding-left:40px">
+    <li>En Colab, ¿dónde se pierde tu archivo al desconectarte? a) Drive · b) <code>/content</code> · c) GitHub <span class="reveal" data-a="b) /content se borra con el entorno">ver</span></li>
+    <li><code>img.shape</code> de una radiografía de PneumoniaMNIST a 128 px: a) (128, 128) · b) (128, 128, 3) · c) (3, 128, 128) <span class="reveal" data-a="a) un solo canal de grises">ver</span></li>
+    <li>Primer diagnóstico autónomo aprobado por la FDA: a) ImageChecker 1998 · b) IDx-DR 2018 · c) AlexNet 2012 <span class="reveal" data-a="b) IDx-DR (2018)">ver</span></li>
+    <li>Fuente confiable para un hito: a) blog anónimo · b) artículo indexado · c) video sin autor <span class="reveal" data-a="b) artículo indexado (Google Scholar), citado en APA">ver</span></li>
+    <li><code>img[:, ::-1]</code> hace: a) voltear arriba-abajo · b) espejo izquierda-derecha · c) transponer <span class="reveal" data-a="b) invierte el orden de las columnas">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min · cierre -->
+<!-- 17 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Visión = de la imagen a una <span class="dep">decisión</span>; procesamiento = de imagen a imagen.</li>
+    <li class="frag">Pipeline: adquisición → preprocesamiento → características → decisión.</li>
+    <li class="frag">2012 (AlexNet): datos + GPU + CNN cambiaron el campo.</li>
+    <li class="frag">Una imagen en grises es una matriz <code>uint8</code>: bytes = filas × columnas.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P1 y P4 en el taller. <b>Próxima semana:</b> IA y visión, aplicaciones clínicas y cómo se mide si un sistema «acierta».</p></div>
+</section>
+
+<!-- Taller: 2 h · P1 60 min + P4 60 min -->
+<!-- tiempo: 60 min · práctica P1 -->
+<!-- P1-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Taller · P1 · 60 min</div>
+  <h2>P1 · ¿Qué es la visión por computadora? Historia y conceptos clave</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Identificar los fundamentos históricos y conceptuales de la VC y su impacto en el área biomédica, mediante una <b>línea del tiempo interactiva</b>.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Genially, Sutori, Canva o Prezi (elige una) · Google Scholar · Teachable Machine o Quick Draw.</p></div>
+    <div class="col">
+      <table class="mini">
+        <tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:05</td><td>Elegir herramienta y repartir hitos en el equipo</td></tr>
+        <tr><td>0:05–0:35</td><td>Línea del tiempo: 8 hitos con año, texto e imagen</td></tr>
+        <tr><td>0:35–0:50</td><td>IA en acción: Teachable Machine (Plan A) o Quick Draw (Plan B)</td></tr>
+        <tr><td>0:50–1:00</td><td>Tabla comparativa: un sistema LATAM y uno internacional</td></tr>
+      </table>
+      <p class="mini soft"><b>Extensión (trabajo independiente):</b> elemento interactivo en cada hito, citas APA y reporte.</p>
+    </div>
+  </div>
+</section>
+
+<!-- P1-b Hitos -->
+<section class="slide">
+  <div class="kicker">Taller · P1 · línea del tiempo</div>
+  <h2>Ocho hitos obligatorios, cada uno con año, texto, imagen y algo interactivo</h2>
+  <div class="row">
+    <div class="col card"><ol class="mini" style="line-height:1.55;padding-left:30px">
+      <li>Roberts, sólidos 3D (1963)</li><li>Summer Vision Project, MIT (1966)</li><li>Neocognitron de Fukushima (1980)</li><li>MNIST (1998)</li>
+      <li>ImageNet (2009)</li><li>AlexNet (2012)</li><li>Una aplicación biomédica de 2015 en adelante</li><li>Una aplicación biomédica de México o Latinoamérica</li></ol></div>
+    <div class="col card dep"><h3>Elemento interactivo</h3>
+      <p class="mini">Enlace al artículo, video corto, ventana emergente o cuestionario de una pregunta.</p>
+      <h3 style="margin-top:10px">Fuentes confiables</h3>
+      <p class="mini">Google Scholar, sitios de la FDA/COFEPRIS, artículos indexados. Cita en APA.</p>
+      <p class="mini soft">Sugeridos extra: CAD de mamografía (1998), IDx-DR (2018).</p></div>
+  </div>
+</section>
+
+<!-- P1-c IA en acción y tabla -->
+<section class="slide">
+  <div class="kicker">Taller · P1 · IA en acción y comparativa</div>
+  <h2>Entrena un clasificador en el navegador y anota dónde falla</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Plan A · Teachable Machine</span>
+      <p class="mini">2 clases con imágenes descargadas (sin cámara si no hay). Prueba con imágenes nuevas.</p>
+      <span class="tag vio" style="margin-top:8px">Plan B · Quick Draw</span>
+      <p class="mini">6 rondas de dibujo; ¿cuándo acierta y cuándo no?</p>
+      <p class="mini soft">Pregunta clave: ¿qué le falta para usarse en un hospital?</p></div>
+    <div class="col card"><h3>Tabla comparativa</h3>
+      <table class="mini"><tr><th>Criterio</th><th>LATAM</th><th>Internacional</th></tr>
+        <tr><td>Nombre</td><td></td><td></td></tr><tr><td>Problema clínico</td><td></td><td></td></tr>
+        <tr><td>¿Disponible clínicamente?</td><td></td><td></td></tr><tr><td>Una limitación</td><td></td><td></td></tr><tr><td>Fuente APA</td><td></td><td></td></tr></table></div>
+  </div>
+</section>
+
+<!-- tiempo: 60 min · práctica P4 -->
+<!-- P4-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Taller · P4 · 60 min</div>
+  <h2>P4 · Exploración de herramientas y plataformas de visión por computadora</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Explorar y evaluar plataformas de VC, identificando características, alcances y limitaciones en el contexto biomédico.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Cuaderno <code>P04_hola_imagen.ipynb</code> · cuenta de Google · Drive del equipo.</p></div>
+    <div class="col">
+      <table class="mini">
+        <tr><th>Plataforma</th><th>Para qué</th></tr>
+        <tr><td>Google Colab</td><td>Python en la nube, GPU gratis</td></tr>
+        <tr><td>OpenCV</td><td>Biblioteca clásica de visión</td></tr>
+        <tr><td>Hugging Face</td><td>Modelos y artículos preentrenados</td></tr>
+        <tr><td>Roboflow Universe</td><td>Conjuntos y modelos de detección</td></tr>
+        <tr><td>Papers With Code</td><td>Hoy redirige a Hugging Face Papers</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- P4-b Notebook -->
+<section class="slide">
+  <div class="kicker">Taller · concepto previo · Colab</div>
+  <h2>Un cuaderno mezcla texto, código y resultados</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <g font-size="23" fill="#e9ebf2">
+      <rect x="20" y="20" width="860" height="80" rx="14" fill="#1c1f2b" stroke="#9aa0b4" stroke-width="2"/><text x="44" y="70">Texto (Markdown): instrucciones y preguntas</text>
+      <rect x="20" y="120" width="860" height="80" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="44" y="170" font-family="monospace">▶  img = prueba128.imgs[3]</text>
+      <rect x="20" y="220" width="860" height="80" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="2"/><text x="44" y="270" font-family="monospace" fill="#06D6A0">(128, 128) uint8</text>
+      <text x="930" y="70" fill="#9aa0b4">Shift + Enter ejecuta una celda</text>
+      <text x="930" y="170" fill="#9aa0b4">El estado vive en el «entorno»</text>
+      <text x="930" y="210" fill="#9aa0b4">(se borra al desconectarse)</text>
+      <text x="930" y="270" fill="#9aa0b4">Guarda en Drive, no en /content</text>
+    </g>
+  </svg>
+  <p class="mini">Entorno de ejecución → <b>Ejecutar todas</b>. Celdas ⚙️: ejecútalas sin abrir. Celdas ✏️: completa los <code># TODO</code>.</p>
+</section>
+
+<!-- P4-c Código base -->
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>Las tres celdas del practicario</h2>
+<pre class="code">import matplotlib.pyplot as plt                  <span class="cm"># Celda 1 · bibliotecas</span>
+from medmnist import PneumoniaMNIST
+
+prueba128 = PneumoniaMNIST(split='test', download=True, size=128)   <span class="cm"># Celda 2</span>
+img = prueba128.imgs[3]
+plt.imshow(img, cmap='gray', vmin=0, vmax=255); plt.show()
+
+print(img.shape, img.dtype, img.min(), img.max(), img.mean())    <span class="cm"># Celda 3</span>
+print('bytes:', img.nbytes)
+
+recorte = img[20:110, 10:64]          <span class="cm"># filas 20–109, columnas 10–63</span>
+espejo  = img[:, ::-1]                <span class="cm"># izquierda ↔ derecha</span></pre>
+</section>
+
+<!-- P4-d Pasos -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento del núcleo (60 min)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Colab: las 3 celdas del practicario (secciones 0–1 del cuaderno)</td><td>15 min</td></tr>
+    <tr><td>2</td><td>Bytes, niveles, recortes y volteos (Tu turno 1 y 2 del cuaderno)</td><td>15 min</td></tr>
+    <tr><td>3</td><td>Cuenta el conjunto por clase y guarda la figura de 8 radiografías</td><td>10 min</td></tr>
+    <tr><td>4</td><td>Prueba un modelo biomédico en Hugging Face o Roboflow (2 imágenes)</td><td>10 min</td></tr>
+    <tr><td>5</td><td>Drive del equipo y <code>cargar()</code> en <code>vpc_torax.py</code></td><td>10 min</td></tr>
+  </table>
+  <div class="card dep"><p class="mini"><b>Extensión (trabajo independiente):</b> tabla comparativa de 5 plataformas (sección 5), reto 28/64/128 px, cuestionario de expectativas y preguntas del reporte (sección 7).</p></div>
+</section>
+
+<!-- P4-e Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>Radiografía test #3 (128 px)</h3>
+      <table class="mini"><tr><td><code>shape</code>, <code>dtype</code></td><td class="dep">(128, 128) uint8</td></tr><tr><td>mín · máx · media</td><td class="dep">0 · 254 · 140.4</td></tr>
+        <tr><td>bytes (128 px / 28 px)</td><td class="dep">16 384 / 784</td></tr><tr><td>píxel (14, 14) a 28 px</td><td class="dep">214</td></tr>
+        <tr><td>recorte <code>[20:110, 10:64]</code></td><td class="dep">(90, 54), media 140.6</td></tr></table></div>
+    <div class="col card"><h3>PneumoniaMNIST</h3>
+      <table class="mini"><tr><th></th><th>total</th><th>normal</th><th>neumonía</th></tr>
+        <tr><td>train</td><td>4708</td><td>1214</td><td>3494</td></tr><tr><td>val</td><td>524</td><td>135</td><td>389</td></tr><tr><td>test</td><td>624</td><td>234</td><td>390</td></tr></table>
+      <p class="mini acc">74 % neumonía en entrenamiento: el conjunto está desbalanceado.</p></div>
+  </div>
+</section>
+
+<!-- P4-f Cierre -->
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregables</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li><code>imshow</code> sin <code>cmap='gray'</code>: la radiografía sale verde.</li>
+        <li>Olvidar que los índices empiezan en 0.</li>
+        <li>Confundir <code>(filas, columnas)</code> con <code>(x, y)</code>.</li>
+        <li>Guardar en <code>/content</code> y perderlo al cerrar.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">Muestra lado a lado las versiones de 28, 64 y 128 px de la misma radiografía. ¿Desde qué tamaño distingues las costillas?</p>
+      <span class="tag ok" style="margin-top:14px">Entregables</span>
+      <p class="mini"><b>P1:</b> enlace a la línea del tiempo + tabla + cuestionario. <b>P4:</b> cuaderno ejecutado + tabla de plataformas + <code>cargar()</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+// Radiografías PneumoniaMNIST (MedMNIST v2, CC BY 4.0): test #3 normal, #5 neumonía
+const IMG={"N28": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACiUlEQVR42gXBW28TRxgA0G/uM7s7u1nHjhs7wiBUogopLzz3oT+cP4DES6uKqtBCCODE8a6z98vcOAcBALUQXf1x82Y3hOju9O7tnyVk+XWiKX02TCNAvguPH8oB9P3HbrUBvtts84zQXdMMU/zq+jm0uHXZKdFRNmpN5Hni6O/tRJP8lyVrbEx6kVxP3Qsfxm6hUU21dCxOEzxZqoHEvqCJLg5omYTqQK+wG62f4BM6X8REjn+jsyWOok1ZfnukiiINttr/J8M2lfgwFz9e/LoNHjePJ9y3c/ZyF/4vyqrzDAbTHfajQse+eChwMWbDw+moM9eWMwrrdbWWtx+AmzsItJH1Wfu5LF1gkUTWGRiC8XlWQtfif09uhb/3zWw8wYB5ms6DaQ4oSaYG79sotEguORcEAZXrC+95+LFfbNmIEUu/fCY2AZUoglFQSxXqen9PL2NDTaI+NfY7qXIMiKPOX/T3x4iYItMB27N2EMY0XEduJpzAYpM5QU53KldU5/enYNawWF2y2WHAXEUiffrKfss0BVz3RT+yEE+LPNRE1/p5/5e5UJXgdLYuEGIGivE0Z2T+SGKQlKS3i4sEC18dqiDVCDDUo5lUGF2kui+PDynGDM3d4AmfRi8kQgLm3qo8BlQ4Q+3sSGhaWykmYAJ5stB9+/ok0LHjlDSH0vqBxKZqBhdgGs0U1ERqfIwpfXow5xnLYiUiliCCsVztXrf+vTtKOnSwvbmUZzWp5yGnNl2lqkFKxrcHTkl582oTIr7gXR9zRNZeEb407bNY/0PRYnd1bgTC3FkKPiiDnAUWUSYEdekqJkg6wriUzIV48MYiwQwTEQWGei+x9w6YYA45Y7wjFBlM+U8aPWDsc+mZuQAAAABJRU5ErkJggg=="};
+function loadGray(src,cb){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,c.width,c.height).data,a=new Float32Array(c.width*c.height);for(let i=0;i<a.length;i++)a[i]=d[4*i];cb(a,c.width);};im.src=src;}
+function show(cv,arr,N,smooth){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const q=Math.max(0,Math.min(255,arr[i]));id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}
+  tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=!!smooth;g.drawImage(t,0,0,cv.width,cv.height);}
+function hist(a){const h=new Array(256).fill(0);for(const v of a)h[Math.max(0,Math.min(255,Math.round(v)))]++;return h;}
+function drawHist(cv,h,col,x0,y0,w,hh,cdf){const g=cv.getContext('2d');const mx=Math.max(...h);g.fillStyle=col;
+  h.forEach((n,k)=>{const b=n/mx*hh;g.fillRect(x0+k*w/256,y0+hh-b,Math.max(1.5,w/256),b);});
+  if(cdf){let s=0,T=h.reduce((a,b)=>a+b,0);g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();h.forEach((n,k)=>{s+=n;const y=y0+hh-s/T*hh;k?g.lineTo(x0+k*w/256,y):g.moveTo(x0,y);});g.stroke();g.lineWidth=1;}}
+function psnr(a,b){let m=0;for(let i=0;i<a.length;i++){const d=Math.max(0,Math.min(255,a[i]))-Math.max(0,Math.min(255,b[i]));m+=d*d;}m/=a.length;return 10*Math.log10(255*255/Math.max(m,1e-9));}
+// Demo píxeles
+(function(){const cv=$('px-img'),tb=$('px-tab'),g=tb.getContext('2d');let A=null,r0=14,c0=14;
+  function draw(){if(!A)return;const b=+$('px-b').value,st=2**(8-b),Q=A.map(v=>Math.floor(v/st)*st+(b<8?st/2:0));
+    $('px-bv').textContent=b;$('px-lv').textContent=`${2**b} niveles · ${784*b/8} bytes la imagen`;
+    show(cv,Q,28);const s=cv.width/28,gc=cv.getContext('2d');gc.strokeStyle=C.dep;gc.lineWidth=3;gc.strokeRect((c0-2)*s,(r0-2)*s,5*s,5*s);
+    g.fillStyle=C.panel;g.fillRect(0,0,540,280);g.font='22px monospace';g.textAlign='center';
+    for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const r=r0+i,c=c0+j,x=10+(j+2)*104,y=20+(i+2)*52;
+      if(r<0||c<0||r>27||c>27){g.fillStyle=C.soft;g.fillText('·',x+50,y+30);continue;}const v=Math.round(Q[r*28+c]);
+      g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x,y,100,46);g.fillStyle=v>128?'#111':'#eee';g.fillText(v,x+50,y+31);}
+    g.strokeStyle=C.dep;g.lineWidth=3;g.strokeRect(10+2*104,20+2*52,100,46);
+    $('px-rc').textContent=`(${r0}, ${c0})`;$('px-v').textContent=Math.round(Q[r0*28+c0]);}
+  function pick(e){const b=cv.getBoundingClientRect();c0=Math.max(0,Math.min(27,Math.floor((e.clientX-b.left)/b.width*28)));r0=Math.max(0,Math.min(27,Math.floor((e.clientY-b.top)/b.height*28)));draw();}
+  cv.addEventListener('mousemove',pick);cv.addEventListener('click',pick);$('px-b').addEventListener('input',draw);
+  loadGray(IMG.N28,(a)=>{A=a;draw();});})();
+
+// Demo pipeline
+(function(){const S=[['Adquisición','Rayos X atraviesan el tórax; el detector convierte la dosis en una matriz de 12–16 bits.','Aquí: PneumoniaMNIST ya adquirida · S1 cargar()',C.ind],
+  ['Preprocesamiento','Normalizar intensidad, quitar ruido, redimensionar y alinear para que todas lleguen iguales al modelo.','U2 · S3–S6 · normalizar(), suavizar(), redimensionar(), alinear()',C.dep],
+  ['Características','Números que resumen la imagen: histograma, textura, bordes… o las que aprende una CNN.','U3 · S8 a mano · S12 aprendidas por la red',C.vio],
+  ['Decisión','Clasificar (normal/neumonía), localizar la opacidad y reportar la confianza.','U3–U4 · S8–S18 · KNN → CNN → YOLO',C.ok]];
+  const gb=$('pl-boxes');let k=0;
+  function draw(){gb.innerHTML=S.map((s,i)=>{const x=20+i*350;return `<g><rect x="${x}" y="40" width="300" height="120" rx="18" fill="${i===k?s[3]+'33':'#1c1f2b'}" stroke="${s[3]}" stroke-width="${i===k?5:2}"/><text x="${x+150}" y="110">${s[0]}</text>${i<3?`<line x1="${x+305}" y1="100" x2="${x+345}" y2="100" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar2)"/>`:''}</g>`;}).join('');
+    $('pl-t').textContent=S[k][0];$('pl-t').style.color=S[k][3];$('pl-d').textContent=S[k][1];$('pl-w').textContent=S[k][2];
+    document.querySelectorAll('#s-pl .btn').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));}
+  $('pl-svg').addEventListener('click',e=>{const b=$('pl-svg').getBoundingClientRect();k=Math.max(0,Math.min(3,Math.floor((e.clientX-b.left)/b.width*4)));draw();});
+  document.querySelectorAll('#s-pl .btn').forEach(b=>b.onclick=()=>{k=+b.dataset.k;draw();});draw();})();
+
+// Demo línea del tiempo
+(function(){const H=[[1963,'Roberts: sólidos 3D','Tesis en el MIT: reconstruir bloques 3D a partir de bordes en una foto. Nace la VC.',0],
+  [1966,'Summer Vision Project','Papert (MIT) propone «resolver la visión» en un verano con estudiantes. No se logró.',0],
+  [1980,'Neocognitron','Fukushima: red jerárquica inspirada en la corteza visual; antecesora de la CNN.',0],
+  [1982,'Marr, «Vision»','La visión como niveles: de bordes (esbozo primario) a modelos 3D.',0],
+  [1998,'CAD de mamografía','ImageChecker (R2): primer sistema de detección asistida aprobado por la FDA.',1],
+  [1998,'LeNet y MNIST','LeCun: CNN entrenada con 70 000 dígitos escritos a mano.',0],
+  [2001,'Viola-Jones','Detector de rostros en tiempo real con características de Haar.',0],
+  [2009,'ImageNet','Deng et al.: millones de imágenes etiquetadas en miles de categorías.',0],
+  [2012,'AlexNet','CNN en GPU gana ImageNet: error top-5 15.3 % contra 26.2 %.',0],
+  [2015,'U-Net','Ronneberger et al.: segmentación de células con pocas imágenes. Base de la segmentación médica.',1],
+  [2016,'Retinopatía diabética','Gulshan et al. (JAMA): red profunda en fondo de ojo al nivel de oftalmólogos.',1],
+  [2018,'IDx-DR','Primer sistema de diagnóstico autónomo aprobado por la FDA (retinopatía diabética).',1],
+  [2020,'Vision Transformer','Dosovitskiy et al.: la imagen como secuencia de parches; atención en vez de convolución.',0],
+  [2023,'SAM','Segment Anything: segmenta cualquier objeto con un clic. MedSAM (2024) lo adapta a medicina.',1]];
+  const sv=$('tl-svg');let bio=false,k=0;const vis=()=>H.map((h,i)=>i).filter(i=>!bio||H[i][3]);
+  const X=y=>40+(y-1960)/(2025-1960)*1340;
+  function draw(){const V=vis();if(!V.includes(k))k=V[0];
+    let s=`<line x1="30" y1="95" x2="1390" y2="95" stroke="#2a2e3d" stroke-width="6"/>`;
+    [1960,1970,1980,1990,2000,2010,2020].forEach(y=>s+=`<text x="${X(y)}" y="180" font-size="20" fill="#9aa0b4" text-anchor="middle">${y}</text>`);
+    V.forEach((i,j)=>{const h=H[i],x=X(h[0])+(i>0&&H[i-1][0]===h[0]?14:0),col=h[3]?C.ok:C.ind;
+      s+=`<circle cx="${x}" cy="95" r="${i===k?17:11}" fill="${i===k?C.dep:col}" stroke="#14161f" stroke-width="3"/>`;
+      s+=`<text x="${x}" y="${j%2?140:60}" font-size="18" fill="${i===k?C.dep:'#e9ebf2'}" text-anchor="middle">${h[0]}</text>`;});
+    sv.innerHTML=s;const h=H[k];$('tl-y').textContent=h[0];$('tl-n').textContent=h[1];$('tl-d').textContent=h[2];$('tl-l').textContent=h[3]?'Hito biomédico':'Hito general';
+    $('tl-all').classList.toggle('on',!bio);$('tl-bio').classList.toggle('on',bio);}
+  sv.addEventListener('click',e=>{const b=sv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*1420;let best=k,d=1e9;vis().forEach(i=>{const dd=Math.abs(X(H[i][0])-x);if(dd<d){d=dd;best=i;}});k=best;draw();});
+  $('tl-all').onclick=()=>{bio=false;draw();};$('tl-bio').onclick=()=>{bio=true;draw();};
+  $('tl-next').onclick=()=>{const V=vis();k=V[(V.indexOf(k)+1)%V.length];draw();};$('tl-prev').onclick=()=>{const V=vis();k=V[(V.indexOf(k)-1+V.length)%V.length];draw();};
+  draw();})();
+
+// Barras AlexNet
+(function(){const g=$('ax-bar').getContext('2d');g.fillStyle=C.panel;g.fillRect(0,0,560,360);
+  const D=[['2010',28.2,C.soft],['2011',25.8,C.soft],['2012 2.º',26.2,C.soft],['2012 AlexNet',15.3,C.dep]];g.font='18px Inter,sans-serif';g.textAlign='center';
+  D.forEach(([t,v,c],i)=>{const x=50+i*125,h=v/30*260;g.fillStyle=c;g.fillRect(x,300-h,80,h);g.fillStyle='#e9ebf2';g.fillText(v+' %',x+40,290-h);g.fillStyle=C.soft;g.fillText(t,x+40,330);});
+  g.textAlign='left';g.fillText('error top-5 en ImageNet',20,26);})();
+
+// Demo problema inverso (nueva)
+(function(){const cv=$('inv-cv'),g=cv.getContext('2d');
+  function arrow(x,y0,h,col,dash){g.strokeStyle=col;g.lineWidth=4;g.setLineDash(dash?[8,6]:[]);g.beginPath();g.moveTo(x,y0);g.lineTo(x,y0-h);g.stroke();
+    g.beginPath();const d=h>0?1:-1;g.moveTo(x-9,y0-h+9*d);g.lineTo(x,y0-h);g.lineTo(x+9,y0-h+9*d);g.stroke();g.setLineDash([]);}
+  function draw(){const H=+$('inv-h').value/100,Z=+$('inv-z').value/100,f=4,x=f*H/Z;
+    $('inv-hv').textContent=H.toFixed(2)+' m';$('inv-zv').textContent=Z.toFixed(2)+' m';
+    $('inv-x').textContent=`x = ${x.toFixed(2)} mm ≈ ${Math.round(x/0.0014)} px`;
+    g.fillStyle=C.panel;g.fillRect(0,0,1420,380);const y0=300,cx=1150,sc=200;
+    g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.moveTo(20,y0);g.lineTo(1400,y0);g.stroke();
+    [0.5,0.75,1.5].forEach(k=>{const Z2=Z*k;if(Z2>5.2||Z2<0.4)return;const ox=cx-Z2*sc;arrow(ox,y0,H*k*110,C.soft,true);});
+    const ox=cx-Z*sc;arrow(ox,y0,H*110,C.ind,false);
+    g.strokeStyle=C.soft;g.lineWidth=1.5;g.setLineDash([5,5]);g.beginPath();g.moveTo(ox,y0-H*110);g.lineTo(cx+120,y0+x*25);g.stroke();g.setLineDash([]);
+    g.fillStyle=C.dep;g.beginPath();g.arc(cx,y0,8,0,7);g.fill();arrow(cx+120,y0,-x*25,C.ok,false);
+    g.fillStyle=C.txt;g.font='20px Inter,sans-serif';g.fillText('objeto',ox-30,y0+30);g.fillText('sensor',cx+90,y0-20);g.fillStyle=C.soft;
+    g.fillText('punteadas: objetos distintos con la MISMA imagen',30,30);
+    $('inv-m').textContent=`Mismo x con ${(H*2).toFixed(2)} m a ${(Z*2).toFixed(2)} m, o ${(H/2).toFixed(2)} m a ${(Z/2).toFixed(2)} m: solo se mide X/Z.`;}
+  ['inv-h','inv-z'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Demo muestreo (nueva)
+(function(){const Ns=[28,14,7,4];let A=null;
+  function draw(){if(!A)return;const n=Ns[+$('mu-n').value],b=28/n,B=new Float32Array(28*28),S=new Float32Array(n*n),cnt=new Float32Array(n*n);
+    for(let r=0;r<28;r++)for(let c=0;c<28;c++){const k=Math.min(n-1,Math.floor(r/b))*n+Math.min(n-1,Math.floor(c/b));S[k]+=A[r*28+c];cnt[k]++;}
+    for(let k=0;k<n*n;k++)S[k]/=cnt[k];let e=0;
+    for(let r=0;r<28;r++)for(let c=0;c<28;c++){const v=S[Math.min(n-1,Math.floor(r/b))*n+Math.min(n-1,Math.floor(c/b))];B[r*28+c]=v;e+=(v-A[r*28+c])**2;}
+    show($('mu-b'),S,n);$('mu-nv').textContent=n+' px';$('mu-l').textContent=`muestreada ${n} × ${n}`;
+    $('mu-by').textContent=`${n*n} bytes (${(100*n*n/784).toFixed(0)} % de la original)`;
+    $('mu-er').textContent=n===28?'sin pérdida':`error RMS al reconstruir: ${Math.sqrt(e/784).toFixed(1)} niveles · PSNR ${psnr(A,B).toFixed(1)} dB`;}
+  $('mu-n').addEventListener('input',draw);loadGray(IMG.N28,a=>{A=a;show($('mu-a'),a,28);draw();});})();
+</script>
+</body>
+</html>

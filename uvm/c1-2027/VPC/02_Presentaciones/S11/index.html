@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 11 · Redes neuronales</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+select{font:inherit;font-size:21px;background:#1c1f2b;color:#e9ebf2;border:2px solid #2a2e3d;border-radius:10px;padding:4px 8px}
+.eq td,.eq th{text-align:center;padding:8px 12px}
+.fig{max-width:100%;max-height:430px;border-radius:12px;background:#fff}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 11">
+<div id="stage">
+
+<!-- tiempo: 6 min · apertura y gancho -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 11 · Unidad 3</div>
+  <h1>Apilar neuronas:<br>la red que <span class="dep">aprende</span> sus características</h1>
+  <div class="line"></div>
+  <h3>3.3 Redes neuronales · 3.3.1 Pesos y capas · 3.3.2 Activación · 3.3.3 Regularización y normalización · 3.3.4 Pérdida · 3.3.5 Retropropagación</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Neurona, pesos y capas</li><li>ReLU, sigmoide, tanh</li><li>Entropía cruzada y retropropagación</li><li>Softmax, dropout, L2, batch-norm</li><li>Caso clínico; quiz de P12</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P12</b> Redes neuronales: arquitectura, entrenamiento y optimización</li><li>Red densa en Keras sobre PneumoniaMNIST 28</li><li>Activación, dropout, optimizador, η</li><li>Pipeline: <code>red_densa()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Propagación hacia adelante de una red 2-2-1</li><li>Un paso de retropropagación</li><li>Contar parámetros</li><li>Pérdida y descenso de gradiente</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>La regresión logística ya es una neurona. ¿Por qué no basta?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>En P9–P10 usaste 176 características <b>hechas a mano</b> (HOG, textura).</li>
+        <li class="frag">La regresión logística traza <b>una sola recta</b> (hiperplano) entre clases.</li>
+        <li class="frag">Si las clases están como en un XOR, ninguna recta las separa.</li>
+        <li class="frag">Una red con capa oculta <span class="dep">dobla</span> el espacio y aprende las características de los datos.</li>
+        <li class="frag acc">Pero: ¿le ganará en <b>tus</b> radiografías? Lo mides hoy en P12.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 470px;align-items:center">
+      <svg viewBox="0 0 420 420" width="420" height="420">
+        <rect x="10" y="10" width="400" height="400" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+        <g fill="#4CC9F0"><circle cx="100" cy="100" r="14"/><circle cx="320" cy="320" r="14"/><circle cx="130" cy="80" r="10"/><circle cx="300" cy="340" r="10"/></g>
+        <g fill="#EF476F"><circle cx="320" cy="100" r="14"/><circle cx="100" cy="320" r="14"/><circle cx="290" cy="80" r="10"/><circle cx="120" cy="340" r="10"/></g>
+        <line x1="40" y1="380" x2="380" y2="40" stroke="#FFD166" stroke-width="4" stroke-dasharray="10 8"/>
+        <text x="210" y="400" text-anchor="middle" font-size="20" fill="#9aa0b4">XOR: una recta siempre deja un error</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · 3.3 y 3.3.1 -->
+<!-- 4 Neurona -->
+<section class="slide">
+  <div class="kicker">3.3 Redes neuronales · Szeliski §5.3</div>
+  <h2>Una neurona suma con pesos y aplica una función</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$z=\mathbf w\cdot\mathbf x+b,\qquad a=f(z)$$</p>
+      <ul><li>$\mathbf x$: entradas (píxeles o salidas de otra capa).</li>
+        <li class="frag">$\mathbf w$: <b>pesos</b>, cuánto importa cada entrada; $b$: <b>sesgo</b>.</li>
+        <li class="frag">$f$: <b>activación</b> no lineal (ReLU, sigmoide…).</li>
+        <li class="frag">Sin $f$ no lineal, apilar capas sigue siendo una recta.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 620px">
+      <svg viewBox="0 0 580 380" width="580" height="380">
+        <g font-size="22" fill="#e9ebf2" text-anchor="middle">
+          <circle cx="60" cy="80" r="30" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="60" y="88">x₁</text>
+          <circle cx="60" cy="190" r="30" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="60" y="198">x₂</text>
+          <circle cx="60" cy="300" r="30" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="60" y="308">x₃</text>
+          <line x1="90" y1="85" x2="250" y2="180" stroke="#9aa0b4" stroke-width="3"/><line x1="90" y1="190" x2="250" y2="190" stroke="#9aa0b4" stroke-width="3"/><line x1="90" y1="295" x2="250" y2="200" stroke="#9aa0b4" stroke-width="3"/>
+          <text x="165" y="115" fill="#FFD166">w₁</text><text x="165" y="180" fill="#FFD166">w₂</text><text x="165" y="270" fill="#FFD166">w₃</text>
+          <circle cx="300" cy="190" r="50" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="300" y="185">Σ + b</text><text x="300" y="212" font-size="18" fill="#9aa0b4">z</text>
+          <rect x="390" y="150" width="90" height="80" rx="12" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="435" y="198">f(z)</text>
+          <line x1="350" y1="190" x2="390" y2="190" stroke="#9aa0b4" stroke-width="3"/><line x1="480" y1="190" x2="540" y2="190" stroke="#06D6A0" stroke-width="4"/>
+          <text x="555" y="198" fill="#06D6A0">a</text>
+          <text x="290" y="350" font-size="19" fill="#9aa0b4">neurona biológica: dendritas → soma → axón</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Capas y parámetros -->
+<section class="slide">
+  <div class="kicker">3.3.1 Pesos y capas</div>
+  <h2>Una capa densa es una matriz: $\mathbf h=f(W\mathbf x+\mathbf b)$</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Capa con $n_{\text{ent}}$ entradas y $n_{\text{sal}}$ neuronas: $W$ es $n_{\text{sal}}\times n_{\text{ent}}$.</li>
+        <li class="frag">Parámetros: $\;(n_{\text{ent}}+1)\,n_{\text{sal}}$ (pesos + sesgos).</li>
+        <li class="frag">«Densa» = cada neurona ve <b>todas</b> las entradas.</li>
+        <li class="frag">Imagen 28 × 28 → vector de 784: se <span class="acc">pierde</span> quién es vecino de quién.</li></ul>
+    </div>
+    <div class="col card"><h3>Red de P12: 784 → 128 → 64 → 1</h3>
+      <table class="mini"><tr><th>Capa</th><th>Cuenta</th><th>Parámetros</th></tr>
+        <tr class="frag"><td>Dense 128</td><td>$785\cdot128$</td><td>100 480</td></tr>
+        <tr class="frag"><td>Dense 64</td><td>$129\cdot64$</td><td>8 256</td></tr>
+        <tr class="frag"><td>Dense 1</td><td>$65\cdot1$</td><td>65</td></tr>
+        <tr class="frag"><td><b>Total</b></td><td></td><td class="dep"><b>108 801</b></td></tr></table>
+      <p class="frag mini soft">La regresión logística sobre los mismos píxeles: 785.</p></div>
+  </div>
+</section>
+
+<!-- 6 Demo playground -->
+<section class="slide" id="s-pg">
+  <h2>Entrénala tú: una capa oculta dobla la frontera</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 470px;gap:10px"><canvas id="pg-c" width="460" height="460"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-d="lin">lineal</button><button class="btn on" data-d="xor">XOR</button><button class="btn" data-d="cir">círculo</button>
+        <select id="pg-act"><option value="tanh">tanh</option><option value="relu">ReLU</option><option value="sig">sigmoide</option></select></div>
+      <div class="ctrl">neuronas ocultas <input id="pg-h" type="range" min="0" max="8" value="4"><b id="pg-hv"></b></div>
+      <div class="ctrl">η <input id="pg-lr" type="range" min="-3" max="0" step="0.25" value="-1"><b id="pg-lrv"></b></div>
+      <div style="display:flex;gap:10px"><button class="btn" id="pg-run">▶ Entrenar</button><button class="btn" id="pg-rst">reiniciar</button></div>
+      <canvas id="pg-l" width="640" height="190"></canvas>
+      <p class="mini">época <b id="pg-ep" class="ind">0</b> · pérdida <b id="pg-loss" class="dep"></b> · exactitud <b id="pg-acc" class="ok"></b></p>
+      <p class="mini soft">0 neuronas ocultas = regresión logística. Prueba XOR con 0 y con 4.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.3.1 En forma matricial</div>
+  <h2>Un lote entero pasa por la capa con una sola multiplicación</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$H=f\big(X\,W^\top+\mathbf b\big)$$</p>
+      <table class="mini frag"><tr><th>objeto</th><th>forma</th></tr>
+        <tr><td>lote $X$</td><td>64 × 784</td></tr><tr><td>$W$ de Dense 128</td><td>128 × 784</td></tr>
+        <tr><td>$XW^\top$</td><td>64 × 128</td></tr><tr><td>$\mathbf b$ (se suma a cada fila)</td><td>128</td></tr></table>
+    </div>
+    <div class="col card"><h3>Por qué importa</h3>
+      <ul class="mini"><li class="frag">Las GPU multiplican matrices muy rápido: entrenar es casi solo esto.</li>
+        <li class="frag">La primera capa cuesta $64\cdot784\cdot128\approx6.4$ millones de multiplicaciones por lote.</li>
+        <li class="frag">Error típico en Keras: <code>Input((28, 28))</code> sin <code>Flatten</code> → formas que no cuadran.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · nuevo</div>
+  <h2>Dos neuronas ReLU resuelven el XOR que ninguna recta puede</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">$h_1=\text{ReLU}(x_1+x_2)$, $\;h_2=\text{ReLU}(x_1+x_2-1)$, $\;\hat y=h_1-2h_2$</p>
+      <table class="mini"><tr><th>$(x_1,x_2)$</th><th>$h_1$</th><th>$h_2$</th><th>$\hat y$</th><th>XOR</th></tr>
+        <tr class="frag"><td>(0, 0)</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr class="frag"><td>(1, 0)</td><td>1</td><td>0</td><td class="ok">1</td><td>1</td></tr>
+        <tr class="frag"><td>(0, 1)</td><td>1</td><td>0</td><td class="ok">1</td><td>1</td></tr>
+        <tr class="frag"><td>(1, 1)</td><td>2</td><td>1</td><td class="ok">0</td><td>0</td></tr></table>
+    </div>
+    <div class="col card"><h3>Qué pasó</h3>
+      <p class="mini frag">La capa oculta <b>dobló</b> el espacio: $(1,0)$ y $(0,1)$ caen en el mismo punto $(1,0)$ de $(h_1,h_2)$.</p>
+      <p class="mini frag">En el espacio $(h_1,h_2)$ una recta ya separa: la última capa solo traza esa recta.</p>
+      <p class="mini frag">Eso son las «características aprendidas»: la red las inventa en vez de recibirlas (HOG de S8).</p>
+      <p class="mini frag soft">Aproximación universal: con suficientes neuronas ocultas, cualquier frontera continua.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 16 min · 3.3.2 -->
+<!-- 7 Activaciones -->
+<section class="slide">
+  <div class="kicker">3.3.2 Funciones de activación</div>
+  <h2>Tres activaciones y sus derivadas</h2>
+  <div class="row">
+    <div class="col card vio"><span class="tag vio">Sigmoide</span><p>$$\sigma(z)=\frac{1}{1+e^{-z}}$$</p><p class="mini">$\sigma'=\sigma(1-\sigma)\le 0.25$</p><p class="soft mini">Salida de clasificación binaria: da una probabilidad.</p></div>
+    <div class="col card ind"><span class="tag ind">tanh</span><p>$$\tanh(z)\in(-1,1)$$</p><p class="mini">$\tanh'=1-\tanh^2\le 1$</p><p class="soft mini">Centrada en 0; también se satura en los extremos.</p></div>
+    <div class="col card ok"><span class="tag ok">ReLU</span><p>$$\max(0,z)$$</p><p class="mini">derivada 1 si $z&gt;0$, 0 si no</p><p class="soft mini">Estándar en capas ocultas: barata y no se satura para $z&gt;0$.</p></div>
+  </div>
+  <p class="frag">Capa de salida: <b>sigmoide</b> (2 clases), <b>softmax</b> (varias clases), <b>lineal</b> (regresión).</p>
+</section>
+
+<!-- 8 Demo gradiente que se desvanece -->
+<section class="slide" id="s-vg">
+  <h2>Muévelo: el gradiente que se desvanece</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 560px;gap:10px"><canvas id="vg-f" width="540" height="380"></canvas>
+      <div style="display:flex;gap:10px"><button class="btn on" data-a="sig">sigmoide</button><button class="btn" data-a="tanh">tanh</button><button class="btn" data-a="relu">ReLU</button></div></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">$z$ <input id="vg-z" type="range" min="-60" max="60" value="10"><b id="vg-zv"></b></div>
+      <div class="ctrl">capas $L$ <input id="vg-L" type="range" min="1" max="10" value="5"><b id="vg-Lv"></b></div>
+      <canvas id="vg-b" width="640" height="230"></canvas>
+      <p class="mini">Gradiente que llega a la capa 1: $\prod f'(z)$ = <b id="vg-g" class="dep"></b></p>
+      <p class="mini soft">Con sigmoide, cada capa multiplica por 0.25 o menos: con 10 capas queda ≈ 10⁻⁶.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.3.2 Softmax</div>
+  <h2>Con 8 tipos de célula la salida es softmax: probabilidades que suman 1</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\hat y_k=\frac{e^{z_k}}{\sum_{j}e^{z_j}}$$</p>
+      <ul class="mini"><li class="frag">Logits $z=(2,\;1,\;0.1)$ → $e^z=(7.39,\;2.72,\;1.11)$, suma 11.21.</li>
+        <li class="frag">$\hat y=$ <span class="dep">(0.659, 0.242, 0.099)</span></li>
+        <li class="frag">Si la clase real es la 1: $L=-\ln0.659=$ <span class="dep">0.417</span></li></ul>
+    </div>
+    <div class="col card"><h3>Propiedades</h3>
+      <ul class="mini"><li class="frag">Sumar una constante a todos los $z$ no cambia nada: Keras resta $\max z$ para no desbordar $e^{z}$.</li>
+        <li class="frag">Duplicar los $z$ la vuelve más «segura»: (0.864, 0.117, 0.019).</li>
+        <li class="frag">Gradiente: $\partial L/\partial z_k=\hat y_k-[k=\text{real}]$, igual que con sigmoide.</li>
+        <li class="frag soft">Con 2 clases, softmax = sigmoide de $z_1-z_2$.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-sm">
+  <h2>Mueve los logits: probabilidades y pérdida de una célula</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 700px"><canvas id="sm-cv" class="fix" width="680" height="440"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">$z_1$ linfocito <input id="sm-z1" type="range" min="-4" max="6" step="0.1" value="2"><b id="sm-z1v"></b></div>
+      <div class="ctrl">$z_2$ neutrófilo <input id="sm-z2" type="range" min="-4" max="6" step="0.1" value="1"><b id="sm-z2v"></b></div>
+      <div class="ctrl">$z_3$ plaqueta <input id="sm-z3" type="range" min="-4" max="6" step="0.1" value="0.1"><b id="sm-z3v"></b></div>
+      <div class="ctrl">clase real <select id="sm-y"><option value="0">linfocito</option><option value="1">neutrófilo</option><option value="2">plaqueta</option></select></div>
+      <p>pérdida $-\ln\hat y_{\text{real}}$ = <b id="sm-L" class="dep"></b></p>
+      <p class="mini">gradiente $\hat y-\text{one-hot}$ = <b id="sm-g" class="vio"></b></p>
+      <p class="mini soft">Barras: $\hat y_k$. El gradiente empuja hacia arriba el logit real y hacia abajo los demás.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min · 3.3.4 y 3.3.5 -->
+<!-- 9 Pérdida -->
+<section class="slide">
+  <div class="kicker">3.3.4 Función de pérdida</div>
+  <h2>La pérdida mide qué tan mal predijo: la red la minimiza</h2>
+  <div class="row">
+    <div class="col">
+      <p>Entropía cruzada binaria (salida sigmoide):</p>
+      <p class="big">$$L=-\big[y\ln\hat y+(1-y)\ln(1-\hat y)\big]$$</p>
+      <ul><li class="frag">$y=1$, $\hat y=0.9$: $L=-\ln 0.9=$ <span class="dep">0.105</span></li>
+        <li class="frag">$y=1$, $\hat y=0.1$: $L=-\ln 0.1=$ <span class="dep">2.303</span> · castiga fuerte al que se equivoca seguro</li>
+        <li class="frag">$\hat y=0.5$ (no sabe): $L=\ln 2=$ <span class="dep">0.693</span></li></ul>
+    </div>
+    <div class="col card"><h3>Otras pérdidas</h3>
+      <p class="mini"><b class="ind">Varias clases</b> (softmax): $L=-\ln\hat y_{\text{clase real}}$</p>
+      <p class="mini"><b class="vio">Regresión</b> (edad ósea, volumen): error cuadrático medio</p>
+      <p class="mini"><b class="ok">Segmentación</b> (S15): $1-\text{Dice}$</p>
+      <p class="frag mini acc">La exactitud no sirve para entrenar: no tiene derivada útil.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.3.4 Derivación</div>
+  <h2>¿Por qué entropía cruzada? Es la máxima verosimilitud de una moneda</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">La red dice $\hat y=P(y=1\mid x)$. La probabilidad del valor observado $y\in\{0,1\}$ es</p>
+      <p class="frag">$$P(y\mid x)=\hat y^{\,y}\,(1-\hat y)^{1-y}$$</p>
+      <p class="frag mini">Para $n$ imágenes independientes se multiplica; tomar $-\ln$ convierte el producto en suma:</p>
+      <p class="frag">$$-\ln\prod_i P(y_i\mid x_i)=-\sum_i\big[y_i\ln\hat y_i+(1-y_i)\ln(1-\hat y_i)\big]$$</p>
+    </div>
+    <div class="col card"><h3>Lectura</h3>
+      <ul class="mini"><li class="frag">Minimizar la entropía cruzada = hacer <b>lo más probable</b> lo que se observó.</li>
+        <li class="frag">Con salida gaussiana sale el error cuadrático: cada pérdida corresponde a un modelo de ruido.</li>
+        <li class="frag">Es la misma log-loss de la regresión logística (S9): una neurona sigmoide.</li></ul></div>
+  </div>
+</section>
+
+<!-- 10 Retropropagación -->
+<section class="slide">
+  <div class="kicker">3.3.5 Retropropagación</div>
+  <h2>Retropropagar = regla de la cadena de la salida hacia atrás</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Hacia adelante: $\mathbf x\to\mathbf z_1\to\mathbf h\to z_2\to\hat y\to L$</li>
+        <li class="frag">Con sigmoide + entropía cruzada: $\;\dfrac{\partial L}{\partial z_2}=\hat y-y$</li>
+        <li class="frag">Salida: $\;\dfrac{\partial L}{\partial \mathbf w_2}=(\hat y-y)\,\mathbf h$</li>
+        <li class="frag">Oculta: $\;\dfrac{\partial L}{\partial \mathbf z_1}=(\hat y-y)\,\mathbf w_2\odot f'(\mathbf z_1)$</li>
+        <li class="frag">Actualiza: $\;w\leftarrow w-\eta\,\dfrac{\partial L}{\partial w}$</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 520px"><h3>Por qué se desvanece</h3>
+      <p class="mini">Cada capa hacia atrás multiplica por $f'(z)$ y por los pesos.</p>
+      <p class="mini">Sigmoide: $f'\le0.25$ → 4 capas: $0.25^4=$ <span class="dep">0.0039</span>.</p>
+      <p class="mini">ReLU: $f'=1$ en la parte activa → el gradiente pasa entero.</p>
+      <p class="frag mini ok">En P12 (3 capas, SGD) la sigmoide queda con val_loss mínima 0.218 contra 0.118 de ReLU.</p></div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo resuelto: hacia adelante -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · red 2-2-1</div>
+  <h2>Hacia adelante con dos píxeles y una etiqueta $y=1$</h2>
+  <div class="row">
+    <div class="col card" style="flex:0 0 560px">
+      <svg viewBox="0 0 520 330" width="520" height="330">
+        <g font-size="20" fill="#e9ebf2" text-anchor="middle">
+          <line x1="80" y1="80" x2="260" y2="80" stroke="#9aa0b4" stroke-width="2"/><line x1="80" y1="80" x2="260" y2="250" stroke="#9aa0b4" stroke-width="2"/>
+          <line x1="80" y1="250" x2="260" y2="80" stroke="#9aa0b4" stroke-width="2"/><line x1="80" y1="250" x2="260" y2="250" stroke="#9aa0b4" stroke-width="2"/>
+          <line x1="260" y1="80" x2="440" y2="165" stroke="#9aa0b4" stroke-width="2"/><line x1="260" y1="250" x2="440" y2="165" stroke="#9aa0b4" stroke-width="2"/>
+          <text x="170" y="68" fill="#FFD166">0.5</text><text x="125" y="130" fill="#FFD166">0.2</text><text x="125" y="215" fill="#FFD166">−0.3</text><text x="170" y="272" fill="#FFD166">0.8</text>
+          <text x="360" y="105" fill="#FFD166">1.0</text><text x="360" y="232" fill="#FFD166">−1.5</text>
+          <circle cx="60" cy="80" r="30" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="60" y="87">0.8</text>
+          <circle cx="60" cy="250" r="30" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="60" y="257">0.2</text>
+          <circle cx="260" cy="80" r="32" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="260" y="87">h₁</text>
+          <circle cx="260" cy="250" r="32" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="260" y="257">h₂</text>
+          <circle cx="460" cy="165" r="32" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="460" y="172">ŷ</text>
+          <text x="260" y="320" font-size="17" fill="#9aa0b4">b₁ = (0.1, −0.1) · b₂ = 0.2 · ReLU oculta, sigmoide salida</text>
+        </g>
+      </svg>
+    </div>
+    <div class="col">
+      <ul><li class="frag">$z_{1}=0.5(0.8)-0.3(0.2)+0.1=$ <span class="dep">0.44</span></li>
+        <li class="frag">$z_{2}^{(1)}=0.2(0.8)+0.8(0.2)-0.1=$ <span class="dep">0.22</span> · ReLU: $\mathbf h=(0.44,\,0.22)$</li>
+        <li class="frag">$z_2=1.0(0.44)-1.5(0.22)+0.2=$ <span class="dep">0.31</span></li>
+        <li class="frag">$\hat y=\sigma(0.31)=$ <span class="dep">0.5769</span></li>
+        <li class="frag">$L=-\ln 0.5769=$ <span class="dep">0.5501</span></li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Ejemplo resuelto: un paso hacia atrás -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · un paso de retropropagación ($\eta=0.5$)</div>
+  <h2>Hacia atrás: el error de la salida reparte la culpa</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">$\partial L/\partial z_2=\hat y-y=0.5769-1=$ <span class="dep">−0.4231</span></li>
+        <li class="frag">$\partial L/\partial\mathbf w_2=-0.4231\,(0.44,\,0.22)=$ <span class="dep">(−0.1862, −0.0931)</span></li>
+        <li class="frag">$\mathbf w_2\leftarrow(1.0,\,-1.5)-0.5(-0.1862,\,-0.0931)=$ <span class="dep">(1.0931, −1.4535)</span></li>
+        <li class="frag">$\partial L/\partial\mathbf z_1=-0.4231\,(1.0,\,-1.5)=(-0.4231,\,0.6346)$ (ambas ReLU activas)</li>
+        <li class="frag">$\partial L/\partial W_1=\begin{pmatrix}-0.3385&amp;-0.0846\\0.5077&amp;0.1269\end{pmatrix}$</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 420px"><h3>Después del paso</h3>
+      <p class="frag">Con todos los pesos y sesgos actualizados: $\hat y$ pasa de 0.5769 a <span class="ok">0.7396</span>.</p>
+      <p class="frag mini">Eso hace <code>model.fit()</code> miles de veces, con lotes de 64 imágenes.</p>
+      <p class="frag mini soft">En P12 lo compruebas con <code>tf.GradientTape</code>: da lo mismo.</p></div>
+  </div>
+  </section>
+
+<section class="slide">
+  <div class="kicker">3.3.5 Verificar · ejemplo resuelto nuevo</div>
+  <h2>¿Cómo sabes que tu retropropagación está bien? Compárala con diferencias finitas</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\frac{\partial L}{\partial w}\approx\frac{L(w+h)-L(w-h)}{2h}$$</p>
+      <p class="mini frag">Red 2-2-1 del ejemplo, peso $w_{2,1}=1.0$, con $h=0.01$:</p>
+      <p class="mini frag">$L(1.01)$ y $L(0.99)$ hacia adelante → cociente $=$ <span class="dep">−0.18617</span></p>
+      <p class="mini frag">Retropropagación: $(\hat y-y)\,h_1=-0.4231\cdot0.44=$ <span class="dep">−0.1862</span> ✓</p>
+    </div>
+    <div class="col card"><h3>En la práctica</h3>
+      <ul class="mini"><li class="frag">Cuesta 2 pasos hacia adelante <b>por peso</b>: con 108 801 pesos, impráctico para entrenar.</li>
+        <li class="frag">Retropropagación: todos los gradientes con ~1 paso hacia atrás. Por eso existe.</li>
+        <li class="frag">Sirve para probar código nuevo; en P12 se compara con <code>tf.GradientTape</code>.</li></ul></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–8 (parámetros, neurona, softmax, entropía cruzada, red 2-2-1, retropropagación, descenso de gradiente).</p></div>
+</section>
+
+<!-- 13 Demo descenso de gradiente -->
+<section class="slide" id="s-gd">
+  <h2>Descenso de gradiente: la tasa de aprendizaje $\eta$ decide</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 640px"><canvas id="gd-c" width="620" height="440"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <p class="mini">$L(w)=(w-3)^2$, empieza en $w_0=0$: $\;w_{k+1}=w_k-2\eta\,(w_k-3)$</p>
+      <div class="ctrl">η <input id="gd-lr" type="range" min="1" max="110" value="10"><b id="gd-lrv"></b></div>
+      <div style="display:flex;gap:10px"><button class="btn" id="gd-step">un paso</button><button class="btn" id="gd-run">▶ Correr 10</button><button class="btn" id="gd-rst">reiniciar</button></div>
+      <p class="mini">$w$: <b id="gd-w" class="dep"></b></p>
+      <p class="mini">$L$: <b id="gd-L" class="ind"></b></p>
+      <p class="mini soft">η = 0.1: 0 → 0.6 → 1.08 → 1.464… · η &gt; 1 diverge. En P12, Adam con η = 0.1 se queda en 74 % (todo «neumonía»).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 18 min · 3.3.3 -->
+<!-- 14 Regularización -->
+<section class="slide">
+  <div class="kicker">3.3.3 Regularización</div>
+  <h2>Tres frenos al sobreajuste</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Dropout</span>
+      <svg viewBox="0 0 300 170" width="300" height="170"><g stroke="#2a2e3d" stroke-width="2">
+        <line x1="40" y1="40" x2="150" y2="30"/><line x1="40" y1="40" x2="150" y2="130"/><line x1="40" y1="130" x2="150" y2="30"/><line x1="40" y1="130" x2="150" y2="130"/><line x1="150" y1="30" x2="260" y2="85"/><line x1="150" y1="130" x2="260" y2="85"/></g>
+        <g stroke="#4CC9F0" stroke-width="3" fill="#1c1f2b"><circle cx="40" cy="40" r="16"/><circle cx="40" cy="130" r="16"/><circle cx="150" cy="30" r="16"/><circle cx="260" cy="85" r="16"/></g>
+        <circle cx="150" cy="80" r="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3" stroke-dasharray="4 4"/><circle cx="150" cy="130" r="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/>
+        <text x="150" y="86" text-anchor="middle" fill="#EF476F" font-size="20">✕</text></svg>
+      <p class="mini">Apaga al azar una fracción $p$ de neuronas en cada lote; ninguna puede «memorizar» sola.</p></div>
+    <div class="col card vio"><span class="tag vio">Penalización L2</span>
+      <p>$$L_{\text{total}}=L+\lambda\sum w^2$$</p>
+      <p class="mini">Pesos chicos → frontera suave. En Keras: <code>kernel_regularizer</code>.</p></div>
+    <div class="col card ok"><span class="tag ok">Paro temprano</span>
+      <p class="mini">Detén el entrenamiento cuando la pérdida de <b>validación</b> deja de bajar (<code>patience</code>) y regresa a los mejores pesos.</p>
+      <p class="mini soft">En P12 se detiene en la época 14 (mejor: 9).</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.3.3 Derivación · dropout invertido y L2</div>
+  <h2>Dos cuentas que explican cómo frenan el sobreajuste</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Dropout invertido</span>
+      <p class="mini">Máscara $m\sim\text{Bernoulli}(1-p)$; se usa $\tilde h=\dfrac{m\,h}{1-p}$.</p>
+      <p class="frag mini">$$E[\tilde h]=\frac{(1-p)\,h}{1-p}=h$$</p>
+      <p class="frag mini">Así en prueba (sin apagar nada) la escala es la misma.</p>
+      <p class="frag mini">$p=0.5$, $h=(0.44,\,0.22)$, $m=(1,0)$ → $\tilde h=$ <span class="dep">(0.88, 0)</span></p></div>
+    <div class="col card vio"><span class="tag vio">L2 = decaimiento de pesos</span>
+      <p class="mini">$\nabla(L+\lambda\sum w^2)=\nabla L+2\lambda w$, así que</p>
+      <p class="frag mini">$$w\leftarrow(1-2\eta\lambda)\,w-\eta\,\nabla L$$</p>
+      <p class="frag mini">Cada paso encoge el peso: $\eta=0.1$, $\lambda=0.01$ → factor <span class="dep">0.998</span>.</p>
+      <p class="frag mini">Solo sobreviven los pesos que el gradiente necesita de verdad.</p></div>
+  </div>
+</section>
+
+<!-- 15 Normalización -->
+<section class="slide">
+  <div class="kicker">3.3.3 Normalización</div>
+  <h2>Normalizar: que cada capa reciba números en la misma escala</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Entrada</b>: píxeles a 0–1 (÷255) o z-score (S3, <code>normalizar()</code>).</li>
+        <li class="frag"><b>Batch-norm</b>: en cada lote, centra y escala la salida de la capa:</li></ul>
+      <p class="frag big">$$\hat x=\frac{x-\mu_B}{\sqrt{\sigma_B^2+\epsilon}},\qquad y=\gamma\hat x+\beta$$</p>
+      <p class="frag mini">$\gamma$ y $\beta$ se aprenden. Permite η más grande y entrena más rápido.</p>
+    </div>
+    <div class="col card"><h3>Ejemplo</h3>
+      <p class="mini">Lote de 4 salidas: $(2,\,4,\,6,\,8)$</p>
+      <p class="frag mini">$\mu_B=5$, $\sigma_B^2=5$</p>
+      <p class="frag mini">$\hat x=(-1.342,\,-0.447,\,0.447,\,1.342)$</p>
+      <p class="frag mini ok">En P12 batch-norm da la menor val_loss (0.091) pero la mayor brecha: también puede sobreajustar.</p></div>
+  </div>
+</section>
+
+<!-- 16 Curvas de aprendizaje -->
+<section class="slide">
+  <div class="kicker">Leer curvas de aprendizaje</div>
+  <h2>Tres formas de curva, tres diagnósticos</h2>
+  <svg viewBox="0 0 1420 400" width="1420" height="400">
+    <g font-size="22" fill="#e9ebf2" text-anchor="middle">
+      <rect x="10" y="10" width="440" height="330" rx="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/>
+      <path d="M40 80 Q140 200 420 220" stroke="#9aa0b4" stroke-width="4" fill="none" stroke-dasharray="8 6"/><path d="M40 90 Q140 210 420 232" stroke="#FFD166" stroke-width="4" fill="none"/>
+      <text x="230" y="300">Desajuste: ambas altas</text><text x="230" y="328" font-size="18" fill="#9aa0b4">más capacidad, más épocas, η</text>
+      <rect x="490" y="10" width="440" height="330" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/>
+      <path d="M520 60 Q600 220 900 250" stroke="#9aa0b4" stroke-width="4" fill="none" stroke-dasharray="8 6"/><path d="M520 70 Q600 225 900 240" stroke="#FFD166" stroke-width="4" fill="none"/>
+      <text x="710" y="300">Bien: bajan juntas</text><text x="710" y="328" font-size="18" fill="#9aa0b4">brecha pequeña</text>
+      <rect x="970" y="10" width="440" height="330" rx="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/>
+      <path d="M1000 60 Q1080 230 1380 265" stroke="#9aa0b4" stroke-width="4" fill="none" stroke-dasharray="8 6"/><path d="M1000 70 Q1100 210 1180 200 T1380 140" stroke="#FFD166" stroke-width="4" fill="none"/>
+      <text x="1190" y="300">Sobreajuste: validación sube</text><text x="1190" y="328" font-size="18" fill="#9aa0b4">dropout, L2, paro temprano, más datos</text>
+      <text x="710" y="385" font-size="20" fill="#9aa0b4">-- entrenamiento   — validación   (eje x: época · eje y: pérdida)</text>
+    </g>
+  </svg>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 9–13 (dropout, L2, batch-norm y diagnóstico de curvas).</p></div>
+</section>
+
+<!-- tiempo: 10 min · caso clínico y actividad en parejas -->
+<section class="slide">
+  <div class="kicker">Caso clínico</div>
+  <h2>Un hospital con 500 radiografías etiquetadas quiere su propia red</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini"><li>Con 500 imágenes y 108 801 pesos hay ~200 pesos por imagen: terreno de sobreajuste.</li>
+        <li class="frag">P12 lo reproduce: misma red, 500 imágenes de entrenamiento, 60 épocas.</li>
+        <li class="frag">La «brecha» = val_loss − loss al final: cuánto memorizó.</li>
+        <li class="frag acc">Una red que memoriza aprende también los marcadores, la letra «L» o el equipo de rayos X de ese hospital.</li></ul>
+    </div>
+    <div class="col card"><h3>Resultados reales (P12)</h3>
+      <table class="mini"><tr><th>dropout</th><th>val_loss mín.</th><th>brecha final</th><th>val_acc</th></tr>
+        <tr><td>0</td><td>0.154</td><td class="acc">+0.141</td><td>0.939</td></tr>
+        <tr><td>0.2</td><td class="ok">0.151</td><td>+0.087</td><td>0.941</td></tr>
+        <tr><td>0.5</td><td>0.163</td><td class="ok">+0.055</td><td>0.943</td></tr></table></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En parejas · 7 min</div>
+  <h2>¿Qué red le entregan al hospital?</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Con la tabla anterior</span>
+      <ol class="mini"><li>¿Qué red tiene la menor pérdida de validación? ¿Y la menor brecha? <span class="reveal" data-a="dropout 0.2 (0.151); dropout 0.5 (+0.055)">ver</span></li>
+        <li>¿Por qué no basta mirar val_acc? <span class="reveal" data-a="las tres están en 0.94: la exactitud no ve cuán seguras y calibradas son; la pérdida y la brecha sí">ver</span></li>
+        <li>Propongan dos cambios más, sin más datos. <span class="reveal" data-a="paro temprano, L2, red más chica, aumento de datos (S18)">ver</span></li></ol></div>
+    <div class="col card dep"><span class="tag dep">Decidan</span>
+      <p class="mini">Escriban en 3 líneas cuál entregan y qué validación externa pedirían (otro hospital, otro equipo de rayos X) antes de usarla con pacientes.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>La retropropagación es la regla de la cadena hecha eficiente</h2>
+  <div class="row">
+    <div class="col card vio"><span class="tag vio">Lee</span>
+      <ul class="mini"><li><b>Szeliski §5.3.1–5.3.5</b> (pp. 215–228): capas, activaciones, regularización (dropout, batch-norm), pérdidas y retropropagación.</li>
+        <li class="frag"><b>Davies §13.10–13.13</b>: perceptrón multicapa, retropropagación y sobreajuste.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reflexiona</span>
+      <p class="mini frag">En el ejemplo 2-2-1, si $h_2$ hubiera sido negativa antes de ReLU, ¿qué gradiente recibirían sus pesos de entrada? Si eso pasa en todas las imágenes, ¿qué le ocurre a esa neurona?</p>
+      <p class="mini frag soft">Pista: busca «dying ReLU» en Szeliski §5.3.2.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · comprobación rápida -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.9;padding-left:40px">
+    <li>¿Por qué apilar capas sin activación no sirve? <span class="reveal" data-a="W2(W1x + b1) + b2 = Wx + b: sigue siendo una sola capa lineal">ver</span></li>
+    <li>Logits (3, 3, 3): ¿salida softmax? <span class="reveal" data-a="(1/3, 1/3, 1/3): softmax solo ve diferencias">ver</span></li>
+  </ol>
+  <p class="mini soft" style="margin-top:20px">Los problemas para practicar están en el cuadernillo (1–13).</p>
+</section>
+
+<!-- tiempo: 10 min · briefing y quiz P12 -->
+<section class="slide">
+  <div class="kicker">Briefing P12</div>
+  <h2>Lo que harás en el taller y por qué</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Objetivo</span>
+      <p class="mini">Construir una red densa en Keras para PneumoniaMNIST 28, variar una cosa a la vez (activación, dropout, optimizador) y comparar en prueba contra la regresión logística.</p>
+      <span class="tag ok" style="margin-top:10px">Núcleo en el taller (2 h)</span>
+      <p class="mini">Red 2-2-1 y referencia → bloque 1 → bloque 2 → mejor red en prueba → pipeline.</p></div>
+    <div class="col card dep"><span class="tag dep">Investigación previa e hipótesis</span>
+      <ul class="mini"><li>Neurona artificial vs biológica; para qué sirven la activación y la pérdida.</li><li>Hipótesis: ¿qué pasará con la exactitud si agregas más capas ocultas?</li></ul>
+      <span class="tag vio" style="margin-top:10px">Trabajo independiente</span>
+      <p class="mini">Barrido de η, batch-norm, paro temprano, umbral, reto y reporte.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Quiz previo · P12</div>
+  <h2>Cinco preguntas antes de abrir Colab</h2>
+  <ol class="mini" style="line-height:1.55;padding-left:36px">
+    <li>Parámetros de <code>Dense(64)</code> con 128 entradas: a) 8192 b) 8256 c) 192 <span class="reveal" data-a="b) (128 + 1)·64">ver</span></li>
+    <li>Sin función de activación, una red de 3 capas equivale a… a) una capa lineal b) un árbol c) una CNN <span class="reveal" data-a="a)">ver</span></li>
+    <li>Con salida sigmoide y entropía cruzada, $\partial L/\partial z$ vale… a) $\hat y(1-\hat y)$ b) $\hat y-y$ c) $y\ln\hat y$ <span class="reveal" data-a="b)">ver</span></li>
+    <li>La pérdida de validación sube mientras la de entrenamiento baja: a) desajuste b) sobreajuste c) η muy chica <span class="reveal" data-a="b)">ver</span></li>
+    <li>Dropout se aplica… a) solo en entrenamiento b) solo en prueba c) en ambos <span class="reveal" data-a="a) en prueba se usan todas las neuronas">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min · para llevar -->
+<!-- 19 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Neurona: $f(\mathbf w\cdot\mathbf x+b)$; capa densa: $(n_{\text{ent}}+1)\,n_{\text{sal}}$ parámetros.</li>
+    <li class="frag">ReLU en capas ocultas; sigmoide o softmax en la salida.</li>
+    <li class="frag">Entropía cruzada + retropropagación: $\partial L/\partial z_2=\hat y-y$ y regla de la cadena.</li>
+    <li class="frag">Dropout, L2, batch-norm y paro temprano contra el sobreajuste; vigila la curva de validación.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Taller:</b> P12 (2 h). <b>Próxima semana:</b> la red que respeta la vecindad de los píxeles: convolución (CNN), transferencia de aprendizaje y Grad-CAM.</p></div>
+</section>
+
+<!-- Taller: 2 h -->
+<!-- P12-a Objetivo -->
+<!-- tiempo: 10 min · práctica: objetivo y arranque -->
+<section class="slide">
+  <div class="kicker">Taller · P12 · 2 h</div>
+  <h2>P12 · Redes neuronales: arquitectura, entrenamiento y optimización</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Construir y entrenar una red neuronal densa para clasificar imágenes biomédicas, interpretando el efecto de sus componentes sobre el desempeño, con criterio técnico y orientación clínica.</p>
+      <h3 style="margin-top:10px">Material</h3>
+      <p class="mini">Colab · <code>P12_redes_neuronales.ipynb</code> · PneumoniaMNIST 28 × 28 (4708 / 524 / 624) · Drive con <code>vpc_torax.py</code>.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:6px;font-size:21px"><li><code>Sequential</code>, <code>Dense</code>, <code>Dropout</code>, <code>BatchNormalization</code></li>
+        <li><code>compile(optimizer, loss='binary_crossentropy')</code></li>
+        <li><code>fit(..., validation_data, epochs)</code></li>
+        <li><code>EarlyStopping(patience=5)</code></li>
+        <li><code>roc_auc_score</code>, <code>confusion_matrix</code></li></ul></div>
+  </div>
+</section>
+
+<!-- P12-b Código base -->
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>Una red densa en Keras en menos de 10 líneas</h2>
+<pre class="code">from keras import layers; import keras
+X, y = cargar(28)                                    <span class="cm"># vectores de 784, 0–1; y = 1 neumonía</span>
+m = keras.Sequential([keras.Input((784,)),
+    layers.Dense(128, activation='relu'), layers.Dropout(0.2),
+    layers.Dense(64,  activation='relu'), layers.Dropout(0.2),
+    layers.Dense(1,   activation='sigmoid')])        <span class="cm"># probabilidad de neumonía</span>
+m.compile(optimizer=keras.optimizers.Adam(1e-3), loss='binary_crossentropy', metrics=['accuracy'])
+h = m.fit(X['train'], y['train'], validation_data=(X['val'], y['val']), epochs=60, batch_size=64,
+          callbacks=[keras.callbacks.EarlyStopping(patience=5, restore_best_weights=True)])
+p = m.predict(X['test']).ravel()                     <span class="cm"># prueba: solo una vez, al final</span>
+print(metricas(y['test'], p))                        <span class="cm"># exactitud, sensibilidad, especificidad, AUC</span></pre>
+</section>
+
+<!-- P12-c Flujo -->
+<section class="slide">
+  <div class="kicker">Taller · concepto previo</div>
+  <h2>Cambia una cosa a la vez y compara con las mismas curvas</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <g font-size="22" text-anchor="middle" fill="#e9ebf2">
+      <rect x="10" y="100" width="200" height="110" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="110" y="150">cargar(28)</text><text x="110" y="180" font-size="17" fill="#9aa0b4">train/val/test</text>
+      <rect x="260" y="100" width="230" height="110" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="375" y="150">crear_mlp(…)</text><text x="375" y="180" font-size="17" fill="#9aa0b4">act, drop, bn, opt, η</text>
+      <rect x="540" y="100" width="200" height="110" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="640" y="150">entrenar()</text><text x="640" y="180" font-size="17" fill="#9aa0b4">historia + tiempo</text>
+      <rect x="790" y="100" width="200" height="110" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="890" y="150">curvas()</text><text x="890" y="180" font-size="17" fill="#9aa0b4">pérdida y exactitud</text>
+      <rect x="1040" y="100" width="170" height="110" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1125" y="150">métricas</text><text x="1125" y="180" font-size="17" fill="#9aa0b4">en prueba</text>
+      <rect x="1250" y="100" width="160" height="110" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1330" y="150">red_densa()</text><text x="1330" y="180" font-size="17" fill="#9aa0b4">→ vpc_torax.py</text>
+      <g stroke="#9aa0b4" stroke-width="3"><line x1="210" y1="155" x2="260" y2="155"/><line x1="490" y1="155" x2="540" y2="155"/><line x1="740" y1="155" x2="790" y2="155"/><line x1="990" y1="155" x2="1040" y2="155"/><line x1="1210" y1="155" x2="1250" y2="155"/></g>
+      <path d="M890 210 Q890 290 640 290 Q375 290 375 215" stroke="#EF476F" stroke-width="3" fill="none" stroke-dasharray="8 6"/>
+      <text x="640" y="320" font-size="19" fill="#EF476F">bloques 1–2: repite variando una sola cosa · validación decide, prueba solo al final</text>
+      <text x="710" y="60" font-size="20" fill="#9aa0b4">semilla fija: keras.utils.set_random_seed(0) para que todos obtengan números parecidos</text>
+    </g>
+  </svg>
+</section>
+
+<!-- P12-d Pasos -->
+<!-- tiempo: 110 min · práctica: pasos 1–5 -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento: núcleo de 2 h en el taller</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>0</td><td>Arranque: preparación, datos y predicción inicial</td><td>10 min</td></tr>
+    <tr><td>1</td><td>Red 2-2-1 a mano y comprobación con <code>GradientTape</code>; regresión logística de referencia</td><td>15 min</td></tr>
+    <tr><td>2</td><td><b>Bloque 1:</b> completar <code>crear_mlp()</code>; ReLU vs sigmoide vs tanh</td><td>25 min</td></tr>
+    <tr><td>3</td><td><b>Bloque 2:</b> dropout 0 / 0.2 / 0.5 con 500 imágenes; SGD vs Adam</td><td>25 min</td></tr>
+    <tr><td>4</td><td><b>Bloque 3:</b> mejor red en prueba, matriz de confusión, tabla con P10</td><td>25 min</td></tr>
+    <tr><td>5</td><td><code>red_densa()</code> en <code>vpc_torax.py</code>; 2 equipos muestran sus curvas</td><td>20 min</td></tr>
+    <tr class="soft"><td>E</td><td><b>Extensión (trabajo independiente):</b> barrido de η, batch-norm y paro temprano, umbral, conclusión, reto y cuestionario</td><td>—</td></tr>
+  </table>
+</section>
+
+<!-- P12-e Resultados esperados 1 -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados (semilla 0; ±0.01 según la máquina)</div>
+  <h2>Bloques 1 y 2: qué deben mostrar tus curvas</h2>
+  <div class="row">
+    <div class="col card"><h3>Activación (3 capas, SGD η = 0.05)</h3>
+      <table class="mini"><tr><th></th><th>val_loss mín.</th><th>val_acc</th></tr>
+        <tr><td>ReLU</td><td class="dep">0.118</td><td>0.958</td></tr><tr><td>sigmoide</td><td class="acc">0.218</td><td>0.926</td></tr><tr><td>tanh</td><td class="dep">0.115</td><td>0.956</td></tr></table>
+      <h3 style="margin-top:10px">Tasa de aprendizaje (Adam)</h3>
+      <table class="mini"><tr><td>η = 10⁻⁴</td><td>0.126</td><td>0.954</td></tr><tr><td>η = 10⁻³</td><td>0.115</td><td>0.954</td></tr><tr><td>η = 10⁻¹</td><td class="acc">0.571</td><td class="acc">0.742</td></tr></table></div>
+    <div class="col card"><h3>Dropout con 500 imágenes (60 épocas)</h3>
+      <table class="mini"><tr><th></th><th>brecha final</th><th>val_acc</th></tr>
+        <tr><td>0</td><td class="acc">+0.141</td><td>0.939</td></tr><tr><td>0.2</td><td>+0.087</td><td>0.941</td></tr><tr><td>0.5</td><td class="ok">+0.055</td><td>0.943</td></tr></table>
+      <p class="mini">brecha = val_loss − loss en la última época</p>
+      <h3 style="margin-top:6px">Optimizador (25 épocas)</h3>
+      <table class="mini"><tr><td>SGD η = 0.01</td><td>val_loss 0.130</td></tr><tr><td>Adam η = 0.001</td><td>val_loss 0.115</td></tr></table></div>
+  </div>
+</section>
+
+<!-- P12-f Resultados esperados 2 -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados</div>
+  <h2>Bloque 3: la red densa <span class="acc">no</span> le gana a la regresión logística</h2>
+  <div class="row">
+    <div class="col card"><h3>Prueba (624 radiografías)</h3>
+      <table class="mini"><tr><th>Modelo</th><th>exact.</th><th>sens.</th><th>espec.</th><th>AUC</th></tr>
+        <tr><td>Logística (píxeles)</td><td>0.845</td><td>0.982</td><td>0.615</td><td>0.924</td></tr>
+        <tr><td>Red densa 128-64</td><td class="dep">0.829</td><td class="dep">0.985</td><td class="dep">0.568</td><td class="dep">0.921</td></tr>
+        <tr><td>Mejor de P10: SVM RBF</td><td>0.837</td><td>0.987</td><td>0.585</td><td>0.946</td></tr></table>
+      <p class="mini">Matriz de la red: VN 133 · FP 101 · FN 6 · VP 384. Con umbral 0.7: sensibilidad 0.972, especificidad 0.645.</p></div>
+    <div class="col card" style="flex:0 0 520px"><h3>Lectura clínica</h3>
+      <p class="mini">Detecta casi toda neumonía, pero 101 de 234 sanos salen positivos.</p>
+      <p class="mini">108 801 parámetros para no ganarle a 785: <b>más grande no es mejor</b>.</p>
+      <p class="mini ok">Al aplanar se perdió la vecindad: lo arregla la CNN (S12).</p></div>
+  </div>
+</section>
+
+<!-- P12-g Figura -->
+<section class="slide">
+  <div class="kicker">Taller · figura de referencia</div>
+  <h2>Así deben verse tus curvas</h2>
+  <img class="fig" src="../../04_Manual_Practicas/img/p12_curvas.png" alt="Curvas de pérdida de P12">
+  <p class="mini soft">Izquierda: la sigmoide baja más lento. Centro: sin dropout la validación se separa del entrenamiento. Derecha: η = 0.1 no aprende.</p>
+</section>
+
+<!-- P12-h Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Elegir el modelo mirando la prueba (fuga de información).</li>
+        <li>Cambiar dos cosas a la vez y no saber cuál ayudó.</li>
+        <li>No fijar la semilla: curvas imposibles de comparar.</li>
+        <li>Píxeles 0–255 sin normalizar: la red no converge.</li>
+        <li>Reportar solo exactitud con clases desbalanceadas (74 % neumonía).</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">Una red con AUC de validación mayor que la base sin pasar de 200 000 parámetros.</p>
+      <span class="tag ok" style="margin-top:10px">Entregable</span>
+      <p class="mini">Curvas de los bloques 1–2 · tabla de hiperparámetros · tabla comparativa en prueba con P10 · conclusión · <code>red_densa()</code>.</p>
+      <span class="tag ind" style="margin-top:10px">Cuestionario de cierre</span>
+      <p class="mini">ReLU vs sigmoide · cómo se ve el sobreajuste · por qué funciona dropout · cuándo un árbol en vez de una red.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const sigm=z=>1/(1+Math.exp(-z));
+const ACT={tanh:[z=>Math.tanh(z),a=>1-a*a],relu:[z=>Math.max(0,z),a=>a>0?1:0],sig:[sigm,a=>a*(1-a)]};
+
+// Demo 1: playground 2-H-1
+(function(){const cv=$('pg-c'),g=cv.getContext('2d'),lc=$('pg-l'),gl=lc.getContext('2d');
+  let ds='xor',P=[],net,ep=0,hist=[],timer=null;
+  function datos(){seed=7;P=[];for(let i=0;i<200;i++){let x=rnd()*2-1,y=rnd()*2-1,c;
+    if(ds==='lin')c=x+0.6*y>0.1?1:0;else if(ds==='xor')c=x*y>0?1:0;else c=x*x+y*y<0.45?1:0;
+    P.push([x+0.05*gauss(),y+0.05*gauss(),c]);}}
+  function init(){seed=3;const H=+$('pg-h').value;net={H,W1:[],b1:[],w2:[],b2:0};
+    for(let j=0;j<H;j++){net.W1.push([gauss()*0.8,gauss()*0.8]);net.b1.push(gauss()*0.1);net.w2.push(gauss()*0.8);}
+    if(!H)net.w0=[gauss()*0.3,gauss()*0.3];ep=0;hist=[];}
+  function fwd(x,y){const a=ACT[$('pg-act').value][0];
+    if(!net.H){return{h:[],p:sigm(net.w0[0]*x+net.w0[1]*y+net.b2)};}
+    const h=net.W1.map((w,j)=>a(w[0]*x+w[1]*y+net.b1[j]));let z=net.b2;h.forEach((v,j)=>z+=net.w2[j]*v);return{h,p:sigm(z)};}
+  function paso(){const lr=10**+$('pg-lr').value,da=ACT[$('pg-act').value][1],H=net.H;
+    const gW=net.W1.map(()=>[0,0]),gb=new Array(H).fill(0),gw=new Array(H).fill(0),g0=[0,0];let gb2=0,L=0,ok=0;
+    for(const[x,y,c]of P){const{h,p}=fwd(x,y);const d=p-c;L-=c?Math.log(p+1e-9):Math.log(1-p+1e-9);ok+=(p>.5)===(c===1);gb2+=d;
+      if(!H){g0[0]+=d*x;g0[1]+=d*y;continue;}
+      for(let j=0;j<H;j++){gw[j]+=d*h[j];const dz=d*net.w2[j]*da(h[j]);gW[j][0]+=dz*x;gW[j][1]+=dz*y;gb[j]+=dz;}}
+    const n=P.length;net.b2-=lr*gb2/n;
+    if(!H){net.w0[0]-=lr*g0[0]/n;net.w0[1]-=lr*g0[1]/n;}
+    for(let j=0;j<H;j++){net.w2[j]-=lr*gw[j]/n;net.W1[j][0]-=lr*gW[j][0]/n;net.W1[j][1]-=lr*gW[j][1]/n;net.b1[j]-=lr*gb[j]/n;}
+    ep++;hist.push(L/n);return[L/n,ok/n];}
+  function draw(st){const S=460,R=46,cs=S/R;
+    for(let i=0;i<R;i++)for(let j=0;j<R;j++){const x=(j+.5)/R*2-1,y=1-(i+.5)/R*2,p=fwd(x,y).p;
+      g.fillStyle=`rgb(${Math.round(28+p*200)},${Math.round(31+(1-p)*80)},${Math.round(43+(1-p)*170)})`;g.fillRect(j*cs,i*cs,cs+1,cs+1);}
+    for(const[x,y,c]of P){g.fillStyle=c?C.acc:C.ind;g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc((x+1)/2*S,(1-y)/2*S,5,0,7);g.fill();g.stroke();}
+    gl.fillStyle=C.panel;gl.fillRect(0,0,640,190);gl.strokeStyle=C.line;gl.strokeRect(40,10,590,160);
+    if(hist.length){const mx=Math.max(...hist,0.8);gl.strokeStyle=C.dep;gl.lineWidth=3;gl.beginPath();hist.forEach((v,k)=>{const x=40+k/Math.max(1,hist.length-1)*590,y=170-v/mx*160;k?gl.lineTo(x,y):gl.moveTo(x,y);});gl.stroke();}
+    gl.fillStyle=C.soft;gl.font='16px Inter,sans-serif';gl.fillText('pérdida',44,28);gl.fillText('época →',560,186);
+    const r=st||(()=>{let L=0,ok=0;for(const[x,y,c]of P){const p=fwd(x,y).p;L-=c?Math.log(p+1e-9):Math.log(1-p+1e-9);ok+=(p>.5)===(c===1);}return[L/P.length,ok/P.length];})();
+    $('pg-ep').textContent=ep;$('pg-loss').textContent=r[0].toFixed(3);$('pg-acc').textContent=(100*r[1]).toFixed(0)+' %';}
+  function lbl(){$('pg-hv').textContent=$('pg-h').value;$('pg-lrv').textContent=(10**+$('pg-lr').value).toPrecision(2);}
+  function reset(){if(timer){clearInterval(timer);timer=null;}datos();init();lbl();draw();}
+  $('pg-run').onclick=()=>{if(timer){clearInterval(timer);timer=null;return;}let k=0;timer=setInterval(()=>{let r;for(let s=0;s<20;s++)r=paso();draw(r);if(++k>=40){clearInterval(timer);timer=null;}},40);};
+  $('pg-rst').onclick=reset;
+  document.querySelectorAll('#s-pg .btn[data-d]').forEach(b=>b.onclick=()=>{ds=b.dataset.d;document.querySelectorAll('#s-pg .btn[data-d]').forEach(x=>x.classList.toggle('on',x===b));reset();});
+  $('pg-h').addEventListener('input',reset);$('pg-act').addEventListener('change',reset);$('pg-lr').addEventListener('input',()=>{lbl();draw();});
+  reset();})();
+
+// Demo 2: activaciones y gradiente
+(function(){let A='sig';const cv=$('vg-f'),g=cv.getContext('2d'),bc=$('vg-b'),gb=bc.getContext('2d');
+  const F={sig:[sigm,z=>sigm(z)*(1-sigm(z))],tanh:[Math.tanh,z=>1-Math.tanh(z)**2],relu:[z=>Math.max(0,z),z=>z>0?1:0]};
+  function draw(){const z0=+$('vg-z').value/10,L=+$('vg-L').value;$('vg-zv').textContent=z0.toFixed(1);$('vg-Lv').textContent=L;
+    g.fillStyle=C.panel;g.fillRect(0,0,540,380);const X=z=>270+z*40,Y=v=>200-v*120;
+    g.strokeStyle=C.line;g.beginPath();g.moveTo(10,Y(0));g.lineTo(530,Y(0));g.moveTo(X(0),10);g.lineTo(X(0),370);g.stroke();
+    [[F[A][0],C.ind,4],[F[A][1],C.dep,3]].forEach(([f,col,w],k)=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(k?[8,6]:[]);g.beginPath();for(let z=-6.5;z<=6.5;z+=.05){const y=Math.max(-1.4,Math.min(1.45,f(z)));z>-6.5?g.lineTo(X(z),Y(y)):g.moveTo(X(z),Y(y));}g.stroke();});
+    g.setLineDash([]);g.lineWidth=1;g.fillStyle=C.acc;g.beginPath();g.arc(X(z0),Y(Math.min(1.45,F[A][0](z0))),8,0,7);g.fill();g.fillStyle=C.dep;g.beginPath();g.arc(X(z0),Y(F[A][1](z0)),7,0,7);g.fill();
+    g.font='18px Inter,sans-serif';g.fillStyle=C.ind;g.fillText('f(z)',20,30);g.fillStyle=C.dep;g.fillText("f'(z) = "+F[A][1](z0).toFixed(3),20,56);
+    const d=F[A][1](z0);gb.fillStyle=C.panel;gb.fillRect(0,0,640,230);gb.font='15px Inter,sans-serif';
+    for(let l=1;l<=10;l++){const v=l<=L?Math.pow(d,L-l+1):0,hgt=l<=L?Math.max(2,(Math.log10(Math.max(v,1e-8))+8)/8*170):0,x=20+(l-1)*61;
+      gb.fillStyle=l<=L?(v>0.1?C.ok:v>1e-3?C.dep:C.acc):C.line;gb.fillRect(x,200-hgt,44,hgt);gb.fillStyle=C.soft;gb.fillText('c'+l,x+12,220);}
+    gb.fillStyle=C.soft;gb.fillText('|gradiente| en cada capa (escala log, 1 arriba, 10⁻⁸ abajo)',20,20);
+    const P=Math.pow(d,L);$('vg-g').textContent=P<1e-3?P.toExponential(2):P.toFixed(4);}
+  document.querySelectorAll('#s-vg .btn').forEach(b=>b.onclick=()=>{A=b.dataset.a;document.querySelectorAll('#s-vg .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  ['vg-z','vg-L'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Demo 3: descenso de gradiente
+(function(){const cv=$('gd-c'),g=cv.getContext('2d');let W=[0],timer=null;
+  const X=w=>40+(w+3)/12*560,Y=L=>410-L/40*380;
+  function draw(){const lr=+$('gd-lr').value/100;$('gd-lrv').textContent=lr.toFixed(2);
+    g.fillStyle=C.panel;g.fillRect(0,0,620,440);g.strokeStyle=C.line;g.beginPath();g.moveTo(30,410);g.lineTo(610,410);g.stroke();
+    g.strokeStyle=C.ind;g.lineWidth=4;g.beginPath();for(let w=-3;w<=9;w+=.05){const y=Y((w-3)**2);w>-3?g.lineTo(X(w),y):g.moveTo(X(w),y);}g.stroke();
+    g.lineWidth=2;g.strokeStyle=C.dep;g.beginPath();W.forEach((w,k)=>{const c=Math.max(-3,Math.min(9,w)),y=Y(Math.min(40,(w-3)**2));k?g.lineTo(X(c),y):g.moveTo(X(c),y);});g.stroke();
+    W.forEach((w,k)=>{const c=Math.max(-3,Math.min(9,w));g.fillStyle=k===W.length-1?C.acc:C.dep;g.beginPath();g.arc(X(c),Y(Math.min(40,(w-3)**2)),k===W.length-1?9:6,0,7);g.fill();});
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';[-2,0,2,3,4,6,8].forEach(w=>g.fillText(w,X(w)-5,430));g.fillText('L(w)',40,30);
+    $('gd-w').textContent=W.slice(-6).map(w=>Math.abs(w)>1e4?w.toExponential(1):(+w.toFixed(3))).join(' → ');$('gd-L').textContent=((W.at(-1)-3)**2).toPrecision(4);}
+  function paso(){const lr=+$('gd-lr').value/100,w=W.at(-1);W.push(w-2*lr*(w-3));draw();}
+  $('gd-step').onclick=paso;$('gd-rst').onclick=()=>{if(timer){clearInterval(timer);timer=null;}W=[0];draw();};
+  $('gd-run').onclick=()=>{let k=0;if(timer)clearInterval(timer);timer=setInterval(()=>{paso();if(++k>=10){clearInterval(timer);timer=null;}},120);};
+  $('gd-lr').addEventListener('input',()=>{W=[0];draw();});draw();})();
+// Softmax
+(function(){const cv=$('sm-cv'),g=cv.getContext('2d'),W=680,H=440,N=['linfocito','neutrófilo','plaqueta'],K=[C.ind,C.ok,C.vio];
+  function draw(){const z=[1,2,3].map(k=>+$('sm-z'+k).value);z.forEach((v,k)=>$('sm-z'+(k+1)+'v').textContent=v.toFixed(1));const y=+$('sm-y').value;
+    const m=Math.max(...z),e=z.map(v=>Math.exp(v-m)),S=e.reduce((a,b)=>a+b,0),p=e.map(v=>v/S);
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.strokeStyle=C.line;g.strokeRect(40,20,W-60,H-90);
+    p.forEach((v,k)=>{const x=90+k*190,h=v*(H-120);g.fillStyle=K[k];g.globalAlpha=k===y?1:0.55;g.fillRect(x,H-70-h,130,h);g.globalAlpha=1;
+      g.fillStyle=C.txt;g.font='22px Inter,sans-serif';g.fillText(v.toFixed(3),x+30,H-80-h);g.fillStyle=k===y?C.dep:C.soft;g.font='19px Inter,sans-serif';g.fillText(N[k]+(k===y?' (real)':''),x,H-40);});
+    g.fillStyle=C.soft;g.font='15px Inter,sans-serif';g.fillText('ŷ (suman 1)',48,40);
+    $('sm-L').textContent=(-Math.log(p[y])).toFixed(3);$('sm-g').textContent='('+p.map((v,k)=>(v-(k===y?1:0)).toFixed(3)).join(', ')+')';}
+  ['sm-z1','sm-z2','sm-z3'].forEach(i=>$(i).addEventListener('input',draw));$('sm-y').addEventListener('change',draw);draw();})();
+</script>
+</body>
+</html>

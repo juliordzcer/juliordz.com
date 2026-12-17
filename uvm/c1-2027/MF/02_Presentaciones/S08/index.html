@@ -20,7 +20,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <body data-chip="Modelado fisiológico · Semana 8">
 <div id="stage">
 
-<!-- ===================== CLASE (60 min) ===================== -->
+<!-- ===================== CLASE (120 min) ===================== -->
 <!-- tiempo: 1 min -->
 <section class="slide title-slide">
   <div class="kicker">Semana 8 · Unidad 3</div>
@@ -33,9 +33,9 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
       <ul><li>Modelo de datos contra modelo del sistema</li><li>Cuatro enfoques de la Unidad 3</li><li>Cosinor: media, amplitud, acrofase</li><li>Autocorrelación y ARIMA</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
       <ul><li><b>P7</b> Termorregulación multiescala</li><li>Fiebre, ejercicio y ritmo circadiano</li><li>Mapa conceptual: datos contra sistema</li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>Cosinor a mano con 6 puntos</li><li>Autocorrelación de una serie corta</li><li>Predicción con ARIMA</li></ul></div>
@@ -142,6 +142,61 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.2.1 Temperatura · derivación (1/2)</div>
+  <h2>De amplitud y fase a seno y coseno</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:25px">Partimos de la forma «clínica» y abrimos el coseno de una resta:</p>
+      <p class="frag">$$A\cos\big(\omega(t-\phi)\big)=A\cos\omega t\cos\omega\phi+A\sin\omega t\sin\omega\phi$$</p>
+      <p class="frag" style="font-size:26px">Nombramos $a=A\cos\omega\phi$ y $b=A\sin\omega\phi$:</p>
+      <p class="frag">$$y=M+a\cos\omega t+b\sin\omega t$$</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Qué ganamos</h3>
+      <ul style="font-size:24px"><li>$A$ y $\phi$ entraban <b>multiplicándose</b>: no lineales</li><li>$a$ y $b$ entran como pesos de dos columnas conocidas</li><li>Volver atrás es Pitágoras más un ángulo</li></ul>
+      <p class="frag" style="font-size:24px">$a^2+b^2=A^2(\cos^2+\sin^2)=A^2$; $\;b/a=\tan\omega\phi$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.2.1 Temperatura · derivación (2/2)</div>
+  <h2>Las ecuaciones normales se desacoplan solas</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">Mínimos cuadrados con $x_i=[1,\cos\omega t_i,\sin\omega t_i]$ (S5):</p>
+      <p class="frag" style="font-size:24px">$$\begin{bmatrix}N&amp;\sum c&amp;\sum s\\ \sum c&amp;\sum c^2&amp;\sum cs\\ \sum s&amp;\sum cs&amp;\sum s^2\end{bmatrix}\!\begin{bmatrix}M\\a\\b\end{bmatrix}=\begin{bmatrix}\sum y\\ \sum yc\\ \sum ys\end{bmatrix}$$</p>
+      <p class="frag" style="font-size:25px">Con $N$ datos equiespaciados en un ciclo: $\sum c=\sum s=\sum cs=0$ y $\sum c^2=\sum s^2=N/2$.</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>La matriz queda diagonal</h3>
+      <p>$$M=\bar y,\quad a=\frac2N\sum y_i\cos\omega t_i,\quad b=\frac2N\sum y_i\sin\omega t_i$$</p>
+      <p style="font-size:24px">Por eso el cosinor se hace <b>a mano</b>: tres sumas y nada de iterar.</p>
+      <p class="src">Si el muestreo no es equiespaciado hay que resolver el sistema 3×3 completo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">3.2.1 Temperatura · el periodo</div>
+  <h2>Con $P$ fija todo es lineal; con $P$ libre, no</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:25px"><li class="frag">$\partial y/\partial a$ no depende de $a$: <b>lineal</b></li><li class="frag">$\partial y/\partial P$ sí depende de $P$: <b>no lineal</b></li><li class="frag">Receta: barrer $P$ en una rejilla, ajustar el cosinor en cada $P$ y quedarse con la RSS menor</li></ul>
+      <p class="frag src">Eso es, en esencia, un periodograma (S9).</p>
+    </div>
+    <div class="col card acc frag">
+      <h3>Cuidado</h3>
+      <p style="font-size:25px">Con pocos ciclos medidos, $P$ queda muy mal determinado: McIntosh necesitó casi un año para dar $27.07\pm0.07$ días.</p>
+      <p style="font-size:24px">En clínica se fija $P=24$ h y se reporta solo $M$, $A$ y la acrofase.</p>
+    </div>
+  </div>
+</section>
+
 <!-- tiempo: 6 min -->
 <section class="slide">
   <div class="kicker">Ejemplo resuelto · cosinor con 6 datos</div>
@@ -157,6 +212,28 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
     <div class="col"><p class="frag"><b>4.</b> $A=\sqrt{0.205^2+0.349^2}=$ <b class="dep">0.405 °C</b></p><p class="frag"><b>5.</b> $\operatorname{atan2}(-0.349,-0.205)=-120.4°\to239.6°$</p><p class="frag"><b>6.</b> $239.6°/15\,°/\text{h}=$ <b class="ok">16.0 h</b> (máximo a las 4 p. m.)</p></div>
   </div>
   <p class="src">Datos didácticos <span class="ilus">valores ilustrativos</span></p>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2 · cosinor con 4 datos</div>
+  <h2>Don Ramón, temperatura cada 6 h: ¿cuándo es su máximo?</h2>
+  <table style="font-size:24px">
+    <tr><th>$t$ (h)</th><td>0</td><td>6</td><td>12</td><td>18</td></tr>
+    <tr><th>$y$ (°C)</th><td>36.70</td><td>36.50</td><td>36.90</td><td>37.10</td></tr>
+    <tr><th>$\cos\omega t$</th><td>1</td><td>0</td><td>−1</td><td>0</td></tr>
+    <tr><th>$\sin\omega t$</th><td>0</td><td>1</td><td>0</td><td>−1</td></tr>
+  </table>
+  <div class="row">
+    <div class="col"><p class="frag"><b>1.</b> $M=\bar y=$ <b class="dep">36.80 °C</b></p>
+      <p class="frag"><b>2.</b> $a=\tfrac24\big(36.70-36.90\big)=$ <b class="dep">−0.100</b></p>
+      <p class="frag"><b>3.</b> $b=\tfrac24\big(36.50-37.10\big)=$ <b class="dep">−0.300</b></p></div>
+    <div class="col"><p class="frag"><b>4.</b> $A=\sqrt{0.1^2+0.3^2}=$ <b class="dep">0.316 °C</b></p>
+      <p class="frag"><b>5.</b> $\operatorname{atan2}(-0.3,-0.1)=251.6°$</p>
+      <p class="frag"><b>6.</b> Acrofase $=251.6/15=$ <b class="ok">16.8 h</b></p>
+      <p class="frag" style="font-size:24px">Con 4 puntos basta: cada columna cae en $0$ o $\pm1$.</p></div>
+  </div>
+  <p class="src">Datos <span class="ilus">ilustrativos</span>; a las 17 h su máximo normal sería 36.80 + 0.32 = 37.12 °C.</p>
 </section>
 
 <!-- tiempo: 7 min -->
@@ -188,6 +265,25 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
     <div class="col card dep"><span class="tag dep">Espectro</span>
       <p style="font-size:25px">Reparte la varianza entre frecuencias. En la temperatura basal, casi toda cae en periodos de <b>26–28 días</b>.</p>
       <p style="font-size:25px">Lo calcularemos con la FFT en la semana 9.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">3.2.1 · por qué el correlograma tiene picos</div>
+  <h2>En un ritmo puro, $r_k$ es otra vez un coseno</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">Sea $y_t=M+A\cos\omega t+\varepsilon_t$ con ruido de varianza $\sigma^2$. En el numerador usamos</p>
+      <p class="frag" style="font-size:24px">$$\cos\alpha\cos\beta=\tfrac12\big[\cos(\alpha-\beta)+\cos(\alpha+\beta)\big]$$</p>
+      <p class="frag" style="font-size:24px">El segundo término oscila y se cancela al sumar sobre muchos $t$; queda $\tfrac{A^2}{2}N\cos\omega k$.</p>
+      <p class="frag">$$r_k\approx\frac{A^2/2}{A^2/2+\sigma^2}\,\cos\omega k$$</p>
+    </div>
+    <div class="col card ok frag">
+      <h3>Tres lecturas</h3>
+      <ul style="font-size:24px"><li>Máximos en $k=P,2P,3P\dots$: el periodo y sus múltiplos</li><li>Mínimos en $k=P/2$: antifase</li><li>El ruido <b>no mueve</b> los picos: solo los achata</li></ul>
+      <p style="font-size:23px">Con $A=0.19$ y $\sigma=0.08$: $r_P\approx0.74$ en teoría; en los datos reales de McIntosh salió 0.33 (también hay deriva).</p>
+    </div>
   </div>
 </section>
 
@@ -226,31 +322,149 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.2.2 Potasio · derivación (1/2)</div>
+  <h2>Diferenciar borra la deriva, no el ritmo</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:25px">Si la serie trae una tendencia, $y_t=\alpha+\beta t+z_t$, al restar dos días seguidos:</p>
+      <p class="frag">$$x_t=y_t-y_{t-1}=\beta+(z_t-z_{t-1})$$</p>
+      <ul style="font-size:24px"><li class="frag">La tendencia se vuelve una <b>constante</b></li><li class="frag">La media deja de moverse: ya es estacionaria</li><li class="frag">La «I» de ARIMA($p,d,q$) es ese número $d$ de diferencias</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Cómo se decide $d$</h3>
+      <ul style="font-size:24px"><li>Correlograma que <b>decae muy lento</b> → falta diferenciar</li><li>Tras diferenciar, $r_k$ cae rápido a cero</li><li>Diferenciar de más mete ruido: $d$ = 1 casi siempre basta</li></ul>
+      <p class="src">Box y Jenkins; aplicado al potasio urinario en Cobelli y Carson, 2019, §4.5.2.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">3.2.2 Potasio · derivación (2/2)</div>
+  <h2>Las raíces del AR(2) dicen si oscila y cada cuánto</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">$x_t=\varphi_1x_{t-1}+\varphi_2x_{t-2}$ se comporta como $\lambda^t$ con</p>
+      <p class="frag" style="font-size:25px">$$\lambda^2-\varphi_1\lambda-\varphi_2=0$$</p>
+      <p class="frag" style="font-size:24px">Si $\varphi_1^2+4\varphi_2&lt;0$ las raíces son complejas: $\lambda=\rho e^{\pm i\theta}$ con</p>
+      <p class="frag" style="font-size:25px">$$\rho=\sqrt{-\varphi_2},\qquad \theta=\arccos\frac{\varphi_1}{2\rho},\qquad P=\frac{2\pi}{\theta}$$</p>
+    </div>
+    <div class="col card ok frag">
+      <h3>El potasio de la UCI</h3>
+      <p style="font-size:24px">$\varphi_1=-0.6476$, $\varphi_2=-0.6817$:</p>
+      <ul style="font-size:24px"><li>$\rho=\sqrt{0.6817}=0.826&lt;1$ → <b>estable</b>, los ecos se apagan</li><li>$\theta=\arccos(-0.392)=1.974$ rad</li><li>$P=2\pi/1.974=$ <b class="dep">3.2 días</b></li></ul>
+      <p style="font-size:23px">Por eso los cambios diarios alternan de signo cada día y medio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide" id="s-ar2">
+  <h2>Muévelo: las dos caras del AR(2)</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.2;align-items:center"><canvas id="cv-ar2" width="1000" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="btns" id="a2-b"><span class="btn on" data-p="-0.6476,-0.6817">potasio</span><span class="btn" data-p="0.9,-0.2">memoria</span><span class="btn" data-p="1.6,-0.9">casi ritmo</span></div>
+      <div class="ctrl">$\varphi_1$ <input id="a2-1" type="range" min="-1.9" max="1.9" step="0.05" value="-0.65"><b id="a2-1v"></b></div>
+      <div class="ctrl">$\varphi_2$ <input id="a2-2" type="range" min="-0.98" max="0.95" step="0.02" value="-0.68"><b id="a2-2v"></b></div>
+      <p style="font-size:22px">Raíces <b class="ind" id="a2-r"></b><br>Periodo <b class="dep" id="a2-p"></b><br>Estado <b id="a2-st"></b></p>
+      <p class="src">Arriba: serie simulada con el mismo ruido. Abajo: $r_k$ teórica.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">Caso clínico · en parejas (6 min)</div>
+  <h2>¿Es fiebre o es su propio ritmo?</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:25px">Ritmo normal supuesto: $T=36.8+0.4\cos\!\big(2\pi(t-17)/24\big)$ °C. Fiebre en UCI: ≥ 38.3 °C.</p>
+      <table style="font-size:24px"><tr><th>Paciente</th><th>Hora</th><th>Medición</th><th>Normal</th><th>Exceso</th></tr>
+        <tr><td>A</td><td>17:00</td><td>38.4 °C</td><td class="frag">37.20</td><td class="frag acc">+1.20</td></tr>
+        <tr><td>B</td><td>05:00</td><td>37.5 °C</td><td class="frag">36.40</td><td class="frag dep">+1.10</td></tr>
+        <tr><td>C</td><td>17:00</td><td>37.3 °C</td><td class="frag">37.20</td><td class="frag ok">+0.10</td></tr></table>
+    </div>
+    <div class="col card ind">
+      <h3>Cada pareja decide</h3>
+      <ol style="font-size:24px;padding-left:28px;margin:0"><li>¿A quién le avisarían al médico?</li><li>¿Por qué 37.5 °C a las 5 a. m. preocupa más que 37.3 °C a las 5 p. m.?</li></ol>
+      <p class="frag" style="font-size:24px">A: cumple el criterio absoluto. <b>B</b>: no llega a 38.3, pero está 1.1 °C sobre su ritmo: fiebre incipiente. C: dentro de su ritmo.</p>
+      <p class="src">Restar el modelo de datos es, en la práctica, el «control» de cada paciente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>Qué leer esta semana</h2>
+  <div class="row">
+    <div class="col card dep">
+      <h3>Cobelli y Carson (2019), cap. 4</h3>
+      <ul style="font-size:24px"><li><b>§4.4</b> Enfoques para el modelado de datos (4 situaciones)</li><li><b>§4.5.1</b> Temperatura: el ajuste de McIntosh y sus EE</li><li><b>§4.5.2</b> Potasio urinario: correlograma, diferencias y ARIMA</li></ul>
+      <p class="src">Ejercicios 1 y 3 del §4.11 se parecen a los del cuadernillo.</p>
+    </div>
+    <div class="col card ok">
+      <h3>Pregunta de reflexión</h3>
+      <p style="font-size:25px">El texto reporta $A_3=27.07\pm0.07$ días con casi un año de datos.</p>
+      <p style="font-size:25px">Si solo midieras <b>un</b> ciclo, ¿qué tan confiable sería el periodo? ¿Y la acrofase?</p>
+      <p class="src">Pista: la EE de un parámetro baja aproximadamente con $1/\sqrt{n}$ de ciclos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
 <section class="slide">
   <h2>Tu turno</h2>
-  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
-    <li>Cosinor de 24 h con $a=0.3$, $b=0.4$ °C. ¿Amplitud y hora del máximo? <span class="reveal" data-a="A = 0.5 °C; 53.1° → 3.5 h (3:32)">ver</span></li>
-    <li>Periodo de 27.07 días. ¿Frecuencia en ciclos por día? <span class="reveal" data-a="1/27.07 = 0.037 ciclos/día">ver</span></li>
-    <li>Potasio: $K_t=70$, $x_t=5$, $x_{t-1}=-10$. Predice $K_{t+1}$ con el ARIMA. <span class="reveal" data-a="x = −3.24 + 6.82 = 3.58 → 73.6 mmol/L">ver</span></li>
+  <ol style="font-size:30px;line-height:1.9;padding-left:40px;margin:0">
+    <li>Cosinor de 24 h con $a=0.3$, $b=0.4$ °C. ¿Amplitud y hora del máximo? <span class="reveal" data-a="A = 0.5 °C; 53.1° → 3.5 h">ver</span></li>
     <li>Un correlograma tiene picos en $k=7$ y $k=14$ días. ¿Qué ritmo hay? <span class="reveal" data-a="Semanal (7 d); el de 14 d es su múltiplo">ver</span></li>
   </ol>
+  <p class="src" style="margin-top:24px">Dos de comprobación; el resto se trabaja en el cuadernillo.</p>
 </section>
 
 <!-- tiempo: 2 min -->
 <section class="slide">
-  <h2>En el cuadernillo</h2>
+  <h2>En el cuadernillo: problemas 1–14</h2>
   <div class="row">
     <div class="col card dep"><ul>
-      <li>Cosinor a mano: $M$, $A$ y acrofase con 6 puntos</li><li>De $(a,b)$ a amplitud y hora del máximo</li><li>Autocorrelación de una serie corta</li><li>Diferencias y predicción con ARIMA(2,1,0)</li><li>Balance de calor: sudor necesario</li></ul></div>
-    <div class="col card ind"><p style="font-size:26px"><b>Antes del taller:</b> repasa <code>curve_fit</code> (S5) y <code>solve_ivp</code> (S6). Hoy el modelo tiene dos estados.</p></div>
+      <li>1–4 Cosinor: de $(a,b)$ a $A$ y acrofase</li><li>5–7 Cosinor a mano con 4 y 6 puntos</li><li>8–9 Autocorrelación de una serie corta</li><li>10–12 Diferencias, ARIMA y raíces del AR(2)</li><li>13–14 Balance de calor y el caso de don Ramón</li></ul></div>
+    <div class="col card ind"><p style="font-size:26px"><b>Antes del taller:</b> repasa <code>curve_fit</code> (S5) y <code>solve_ivp</code> (S6). Hoy el modelo tiene dos estados.</p>
+      <p style="font-size:25px">Actividad: cosinor a mano de 6 puntos (tabla para llenar).</p></div>
   </div>
 </section>
 
-<!-- ===================== TALLER: P7 ===================== -->
-<!-- tiempo: 5 min -->
+<!-- tiempo: 4 min -->
 <section class="slide">
-  <div class="kicker">Taller · Práctica 7 · 2 h 30</div>
+  <div class="kicker">Briefing de la práctica · P7</div>
+  <h2>Qué vas a hacer en el taller y con qué</h2>
+  <div class="row">
+    <div class="col card ind"><h3>El encargo</h3>
+      <ul style="font-size:24px"><li>Programar el cuerpo como <b>dos tanques de calor</b></li><li>Reproducir una fiebre de +2 °C y explicar el escalofrío</li><li>Simular 72 h y ajustarle un cosinor</li></ul></div>
+    <div class="col card dep"><h3>Lo que debes traer listo</h3>
+      <ul style="font-size:24px"><li>Colab abierto con <code>solve_ivp</code> (S6)</li><li>Unidades: $t$ en segundos, $C$ en J/(K·m²)</li><li>Tu predicción escrita del POE</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide">
+  <div class="kicker">Quiz previo del taller · respuestas ocultas</div>
+  <h2>Cinco preguntas antes de entrar</h2>
+  <ol style="font-size:25px;line-height:1.6;padding-left:40px;margin:0">
+    <li>Si $T_{set}$ sube 2 °C, al inicio la piel: (a) se calienta, (b) se enfría, (c) no cambia. <span class="reveal" data-a="(b): vasoconstricción; la sangre caliente se queda en el núcleo">ver</span></li>
+    <li>El escalofrío aparece cuando: (a) el núcleo está frío respecto a $T_{set}$, (b) la piel está caliente, (c) sudas. <span class="reveal" data-a="(a): la ley 19.4·C_s·C_c necesita núcleo Y piel por debajo del ajuste">ver</span></li>
+    <li>Con $C_c$ en J/(K·m²), el tiempo en la EDO va en: (a) minutos, (b) horas, (c) segundos. <span class="reveal" data-a="(c) segundos; mezclar minutos es el error más común">ver</span></li>
+    <li>Si la humedad sube al 90 %, el sudor: (a) evapora igual, (b) evapora menos, (c) evapora más. <span class="reveal" data-a="(b): E_max cae porque psat(Ts) − pa se achica">ver</span></li>
+    <li>El cosinor ajustado a $T_c$ simulada, respecto al de $T_{set}$: (a) misma amplitud, (b) menor amplitud y retrasado, (c) mayor amplitud. <span class="reveal" data-a="(b): el cuerpo es un filtro de 1er orden (A = 0.38 contra 0.4; +0.2 h)">ver</span></li>
+  </ol>
+</section>
+
+<!-- ===================== TALLER: P7 · 120 min ===================== -->
+<!-- tiempo: 5 min (práctica) -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 7 · 2 h</div>
   <h2>P7 · Integración y simulación de modelos fisiológicos multiescala</h2>
   <h3 style="margin-top:-12px">Modelo de esta versión: termorregulación con fiebre, ejercicio y ritmo circadiano</h3>
   <div class="row">
@@ -261,7 +475,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 8 min -->
+<!-- tiempo: 8 min (práctica) -->
 <section class="slide">
   <div class="kicker">P7 · Concepto: el cuerpo en dos nodos</div>
   <h2>Núcleo y piel: dos tanques de calor</h2>
@@ -289,7 +503,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 7 min (práctica) -->
 <section class="slide">
   <div class="kicker">P7 · Concepto: los tres controladores</div>
   <h2>El hipotálamo compara contra un punto de ajuste</h2>
@@ -310,7 +524,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 12 min -->
+<!-- tiempo: 15 min (práctica) -->
 <section class="slide" id="s-term">
   <h2>Muévelo: fiebre, ejercicio y calor</h2>
   <div class="row">
@@ -325,7 +539,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min (práctica) -->
 <section class="slide">
   <div class="kicker">P7 · Concepto: el ritmo circadiano en los dos modelos</div>
   <h2>El modelo del sistema explica el retraso del cosinor</h2>
@@ -343,7 +557,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 10 min -->
+<!-- tiempo: 10 min (práctica) -->
 <section class="slide">
   <div class="kicker">P7 · Código base en Colab</div>
   <h2>Dos nodos con <code>solve_ivp</code></h2>
@@ -373,20 +587,31 @@ s = solve_ivp(f, (0, 7200), [36.855, 32.015], max_step=10,
   </div>
 </section>
 
-<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<!-- tiempo: 45 min (práctica) -->
 <section class="slide">
-  <div class="kicker">P7 · Pasos</div>
+  <div class="kicker">P7 · Pasos · núcleo de 2 h</div>
   <h2>Qué hacer y cuánto tiempo</h2>
-  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
-    <li><b>Quiz + caso (15 min)</b>: cosinor, autocorrelación, balance de calor.</li>
-    <li><b>POE (20 min)</b>: fiebre de +2 °C en el simulador; anota la piel.</li>
-    <li><b>Modelo (40 min)</b>: programa los 2 nodos; reproduce la fiebre.</li>
-    <li><b>Circadiano (30 min)</b>: 72 h, cosinor y comparación.</li>
-    <li><b>Reto (45 min)</b>: mapa de riesgo $T_a$ × MET a 60 min.</li>
-  </ol>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.35;padding-left:34px;margin:0">
+        <li><b>Conceptos (20 min)</b>: los 2 nodos y los 3 efectores.</li>
+        <li><b>POE (15 min)</b>: fiebre +2 °C; anota la piel.</li>
+        <li><b>Código y equilibrio (10 min)</b>: 36.855 / 32.015 °C.</li>
+        <li><b>Núcleo A (25 min)</b>: 2 nodos; reproduce la fiebre.</li>
+        <li><b>Núcleo B (20 min)</b>: 72 h circadianas y cosinor.</li>
+        <li><b>Verificación (15 min)</b>: contra la tabla esperada.</li>
+        <li><b>Relámpago (15 min)</b>: una figura por equipo.</li>
+      </ol>
+    </div>
+    <div class="col card acc">
+      <h3>Extensión (trabajo independiente)</h3>
+      <ul style="font-size:24px"><li>Mapa de riesgo $T_a$ × MET a 60 min (doble <code>for</code>)</li><li>Reto de don Ramón caminando a 30 °C</li><li>Mapa conceptual «datos contra sistema»</li><li>Reporte con las 3 figuras</li></ul>
+      <p style="font-size:23px">≈ 1 h fuera de clase; se entrega la próxima semana.</p>
+    </div>
+  </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 15 min (práctica) -->
 <section class="slide">
   <div class="kicker">P7 · Resultados esperados <span class="ilus">modelo con valores ilustrativos</span></div>
   <h2>Así deben salir tus números</h2>
@@ -410,7 +635,7 @@ s = solve_ivp(f, (0, 7200), [36.855, 32.015], max_step=10,
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min (práctica) -->
 <section class="slide">
   <div class="kicker">P7 · Errores comunes, reto y entregable</div>
   <h2>Antes de entregar, revisa esto</h2>
@@ -424,15 +649,16 @@ s = solve_ivp(f, (0, 7200), [36.855, 32.015], max_step=10,
   </div>
 </section>
 
-<!-- tiempo: 30 min (cierre del taller) -->
+<!-- tiempo: 5 min (práctica) -->
 <section class="slide">
-  <div class="kicker">Cierre del taller · 30 min</div>
-  <h2>Exposición y mapa conceptual</h2>
+  <div class="kicker">Cierre del taller · 5 min</div>
+  <h2>Relámpago y qué queda de tarea</h2>
   <div class="row">
-    <div class="col card dep"><h3>Exposición (15 min)</h3>
-      <p style="font-size:25px">Cada equipo, 3 min: su mapa de riesgo y una recomendación para don Ramón (¿cuándo puede caminar en el pasillo caluroso?).</p></div>
-    <div class="col card ind"><h3>Mapa conceptual (15 min)</h3>
-      <ul style="font-size:24px"><li>Centro: «modelar los datos»</li><li>Ramas: enfoques (4), herramientas, ejemplos</li><li>Un conector a «modelo del sistema» con P7</li><li>Se evalúa con lista de cotejo</li></ul></div>
+    <div class="col card dep"><h3>En clase (5 min)</h3>
+      <p style="font-size:25px">Un equipo muestra su curva de fiebre y dice en una frase por qué la piel se enfría primero.</p></div>
+    <div class="col card acc"><h3>Extensión (trabajo independiente)</h3>
+      <ul style="font-size:24px"><li>Mapa de riesgo coloreado (alerta ≥ 39.5, golpe ≥ 40 °C)</li><li>Mapa conceptual «datos contra sistema» con un conector a P7</li><li>Reporte: POE, mapa y tabla cosinor contra sistema</li></ul>
+      <p style="font-size:23px">Se evalúa con lista de cotejo.</p></div>
   </div>
 </section>
 
@@ -514,6 +740,45 @@ function gauss(r){return (r()+r()+r()+r()+r()+r()-3)/Math.sqrt(0.5);}
     R.forEach((v,j)=>{g.fillStyle=j===k?C.dep:(j===pk?C.ok:C.vio);const y1=YB(Math.max(v,0)),y2=YB(Math.min(v,0));g.fillRect(XB(j)-5,y1,10,Math.max(1,y2-y1));});
   }
   ['ac-k','ac-n'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- AR(2): raíces, oscilación y correlograma
+(function(){
+  const cv=$('cv-ar2'),g=cv.getContext('2d'),W=cv.width,H=cv.height,N=120;
+  const r0=rng(23),E=[];for(let i=0;i<N;i++)E.push(gauss(r0));
+  function draw(){
+    const p1=+$('a2-1').value,p2=+$('a2-2').value;
+    $('a2-1v').textContent=p1.toFixed(2);$('a2-2v').textContent=p2.toFixed(2);
+    const est=(p2>-1&&p2<1&&p1+p2<1&&p2-p1<1),disc=p1*p1+4*p2;
+    let per=null,txt='';
+    if(disc<0){const rho=Math.sqrt(-p2),th=Math.acos(p1/(2*rho));per=2*Math.PI/th;
+      txt='ρ = '+rho.toFixed(2)+' ∠ '+(th*180/Math.PI).toFixed(0)+'°';}
+    else{const s=Math.sqrt(disc),l1=(p1+s)/2,l2=(p1-s)/2;txt=l1.toFixed(2)+' y '+l2.toFixed(2);}
+    $('a2-r').textContent=txt;$('a2-p').textContent=per?per.toFixed(2)+' pasos':'sin oscilación';
+    const st=$('a2-st');st.textContent=est?'estacionario':'explota';st.className=est?'ok':'acc';
+    // serie
+    const x=[0,0];for(let t=2;t<N;t++){let v=p1*x[t-1]+p2*x[t-2]+E[t];x.push(Math.max(-40,Math.min(40,v)));}
+    // ACF teórica (Yule-Walker)
+    const K=30,R=[1];R.push(est?p1/(1-p2):p1);for(let k=2;k<=K;k++)R.push(p1*R[k-1]+p2*R[k-2]);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    const x0=80,w=860,h1=200,y0=26,mx=Math.max(3,...x.map(Math.abs));
+    const X=t=>x0+t/(N-1)*w,Y=v=>y0+h1/2-v/mx*h1/2;
+    frame(g,x0,y0,w,h1,'t (pasos)','x_t');
+    g.strokeStyle=C.line;g.lineWidth=1.5;g.beginPath();g.moveTo(x0,Y(0));g.lineTo(x0+w,Y(0));g.stroke();
+    line(g,x.map((v,t)=>[X(t),Y(v)]),est?C.ind:C.acc,2.5);
+    g.fillStyle=C.soft;g.font='21px Inter,sans-serif';g.fillText('serie simulada (mismo ruido)',x0+w-280,y0+16);
+    const yb=470,hb=150,XB=k=>x0+k/K*w,YB=v=>yb-Math.max(-1.2,Math.min(1.2,v))*hb;
+    g.strokeStyle=C.soft;g.lineWidth=2;g.beginPath();g.moveTo(x0,yb-hb-10);g.lineTo(x0,yb+hb*0.75);g.moveTo(x0,YB(0));g.lineTo(x0+w,YB(0));g.stroke();
+    g.fillStyle=C.soft;g.fillText('r_k',x0+8,yb-hb-18);g.fillText('k',x0+w-20,YB(0)+34);
+    [0,10,20,30].forEach(k=>g.fillText(k,XB(k)-8,YB(0)+30));
+    R.forEach((v,k)=>{g.fillStyle=v>=0?C.vio:C.dep;const a=YB(Math.max(v,0)),b=YB(Math.min(v,0));g.fillRect(XB(k)-5,a,10,Math.max(1,b-a));});
+    if(per&&per<=K){g.strokeStyle=C.ok;g.setLineDash([6,6]);g.lineWidth=2;g.beginPath();g.moveTo(XB(per),yb-hb-10);g.lineTo(XB(per),yb+hb*0.6);g.stroke();g.setLineDash([]);
+      g.fillStyle=C.ok;g.fillText('P = '+per.toFixed(1),XB(per)+10,yb-hb+6);}
+  }
+  $('a2-b').querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>{
+    $('a2-b').querySelectorAll('.btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    const p=b.dataset.p.split(',');$('a2-1').value=p[0];$('a2-2').value=p[1];draw();}));
+  ['a2-1','a2-2'].forEach(i=>$(i).addEventListener('input',draw));draw();
 })();
 
 // --- Termorregulación de 2 nodos (Gagge et al. 1971, simplificado)

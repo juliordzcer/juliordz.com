@@ -36,16 +36,16 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
-      <ul><li>Conjuntos, traslación, reflexión</li><li>Erosión y dilatación</li><li>Apertura y cierre</li><li>Frontera, relleno, top-hat, esqueleto</li><li>Briefing y quiz de P10</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Conjuntos; erosión como intersección de traslaciones</li><li>Apertura, cierre, dualidad</li><li>Reconstrucción, hit-or-miss, esqueleto</li><li>Gris: top-hat, gradiente, granulometría</li><li>Caso: tortuosidad en ROP · quiz de P10</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
       <ul><li><b>P10</b> Operaciones morfológicas</li><li>Limpiar la máscara de P9</li><li>Top-hat contra fondo desigual</li><li>Esqueleto de vasos de retina</li><li>Pipeline: <code>limpiar()</code></li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
-      <ul><li>Erosión y dilatación en cuadrícula</li><li>Apertura y cierre con EE 3×3</li><li>Top-hat en 1D</li><li>Longitud por esqueleto</li></ul></div>
+      <ul><li>Erosión y dilatación en cuadrícula</li><li>Apertura y cierre con EE 3×3</li><li>Top-hat en 1D</li><li>Longitud por esqueleto</li><li>Problemas 1–16</li></ul></div>
   </div>
 </section>
 
-<!-- tiempo: 4 min -->
+<!-- tiempo: 5 min · gancho -->
 <!-- 3 Gancho -->
 <section class="slide">
   <div class="kicker">Para empezar</div>
@@ -62,7 +62,7 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
-<!-- tiempo: 8 min -->
+<!-- tiempo: 10 min · 5.1 teoría de conjuntos -->
 <!-- 4 Conjuntos -->
 <section class="slide">
   <div class="kicker">5.1 Teoría de conjuntos en el procesamiento de imágenes</div>
@@ -84,7 +84,26 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
-<!-- tiempo: 20 min -->
+<!-- 4b Conjuntos con números -->
+<section class="slide">
+  <div class="kicker">5.1 Conjuntos con coordenadas</div>
+  <h2>Trasladar y reflejar son sumas y cambios de signo</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">$A=\{(0,0),(0,1),(1,1)\}$ · EE $B=\{(0,0),(0,1)\}$ (origen en (0,0))</p>
+      <ul><li class="frag">$(A)_z$ con $z=(2,1)$: $\{(2,1),(2,2),(3,2)\}$</li>
+        <li class="frag">$\hat B=\{(0,0),(0,-1)\}$: el EE «al revés».</li>
+        <li class="frag">$|A|=3$; en una máscara, $|A|$ = <code>A.sum()</code> = área.</li>
+        <li class="frag">Un EE asimétrico hace que $B\neq\hat B$: importa en la dilatación.</li></ul>
+    </div>
+    <div class="col card"><h3>Por qué importa</h3>
+      <p class="mini frag">Erosión y dilatación se definen con traslaciones del EE.</p>
+      <p class="mini frag">En NumPy, trasladar = <code>np.roll</code> (o un corte) de la máscara.</p>
+      <p class="mini frag ok">El TODO de P10 programa la erosión justo así.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · 5.2 erosión, dilatación, apertura y cierre -->
 <!-- 5 Erosión y dilatación -->
 <section class="slide">
   <div class="kicker">5.2 Dilatación y erosión</div>
@@ -98,6 +117,27 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
       <ul class="mini"><li>Engorda; rellena huecos chicos.</li><li>Une objetos cercanos.</li><li>Gris: máximo en la ventana.</li></ul></div>
   </div>
   <p class="frag mini">Dualidad: $(A\ominus B)^c=A^c\oplus\hat B$ → erosionar el objeto = dilatar el fondo.</p>
+</section>
+
+<!-- 5b Erosión como intersección -->
+<section class="slide">
+  <div class="kicker">5.2 Cómo se calcula de verdad</div>
+  <h2>Erosión = intersección de copias desplazadas; dilatación = unión</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$A\ominus B=\bigcap_{b\in B}(A)_{-b},\qquad A\oplus B=\bigcup_{b\in B}(A)_{b}$$</p>
+      <ul><li class="frag">$z$ está en la erosión si, para <b>cada</b> $b$, $z+b\in A$: es decir $z\in(A)_{-b}$ para todo $b$.</li>
+        <li class="frag">Un EE de 9 píxeles = 9 copias desplazadas de la máscara y un AND.</li>
+        <li class="frag">Dilatación: las mismas copias con OR.</li>
+        <li class="frag soft">Así lo hace <code>ndi.binary_erosion</code> por dentro (con más cuidado en los bordes).</li></ul>
+    </div>
+    <div class="col card"><h3>En código (idea del TODO)</h3>
+<pre class="code" style="font-size:19px">out = np.ones_like(A)
+for dy, dx in offsets(B):
+    out &amp;= np.roll(A, (-dy, -dx),
+                   axis=(0, 1))</pre>
+      <p class="mini soft" style="margin-top:8px">Ojo: <code>np.roll</code> da la vuelta en el borde; rellena con 0 si el objeto toca el borde.</p></div>
+  </div>
 </section>
 
 <!-- 6 Demo EE animado -->
@@ -134,6 +174,21 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </ul>
 </section>
 
+<!-- 7b Ejemplo resuelto 2 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 5.2 en 1D</div>
+  <h2>Una fila de la máscara con EE de 3: las cuatro operaciones</h2>
+  <table class="mini" style="font-family:monospace">
+    <tr><td>$A$</td><td>0 0 1 1 1 1 1 0 0 1 1 0 1 0 1 1 1 0</td><td class="soft">tres objetos y un punto suelto</td></tr>
+    <tr class="frag"><td>erosión</td><td>0 0 0 1 1 1 0 0 0 0 0 0 0 0 0 1 0 0</td><td class="soft">el «11» y el punto desaparecen</td></tr>
+    <tr class="frag"><td>dilatación</td><td>0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1</td><td class="soft">todo se une</td></tr>
+    <tr class="frag"><td>apertura</td><td>0 0 1 1 1 1 1 0 0 0 0 0 0 0 1 1 1 0</td><td class="ok">quedan los de ≥ 3 px intactos</td></tr>
+    <tr class="frag"><td>cierre</td><td>0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0</td><td class="dep">tapa huecos de ≤ 2 px</td></tr>
+  </table>
+  <ul><li class="frag">Apertura: lo que mide menos que el EE se va; lo grande vuelve a su tamaño exacto.</li>
+    <li class="frag acc">Cierre: los huecos de 2 px entre objetos también se tapan → se unen. Elige el EE con la distancia entre células.</li></ul>
+</section>
+
 <!-- 8 Apertura y cierre -->
 <section class="slide">
   <div class="kicker">5.2 Apertura y cierre</div>
@@ -147,6 +202,24 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
       <ul class="mini"><li>Rellena huecos y grietas más chicos que $B$.</li><li>Une objetos muy cercanos.</li><li>Tampoco cambia mucho el tamaño.</li></ul></div>
   </div>
   <p class="frag mini">Ambas son <b>idempotentes</b>: repetirlas con el mismo $B$ no cambia nada. Para limpiar: apertura y luego cierre.</p>
+</section>
+
+<!-- 8b Dualidad e idempotencia -->
+<section class="slide">
+  <div class="kicker">5.2 Propiedades, con su porqué</div>
+  <h2>Dualidad e idempotencia: dos propiedades que usarás sin pensar</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Dualidad</span>
+      <ul class="mini"><li class="frag">$z\notin A\ominus B$ ⇔ algún punto de $(B)_z$ cae fuera de $A$.</li>
+        <li class="frag">⇔ $(B)_z$ toca $A^c$ ⇔ $z\in A^c\oplus\hat B$.</li>
+        <li class="frag">→ $(A\ominus B)^c=A^c\oplus\hat B$ y $(A\circ B)^c=A^c\bullet\hat B$.</li>
+        <li class="frag ok">Abrir el objeto = cerrar el fondo.</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Idempotencia</span>
+      <ul class="mini"><li class="frag">$A\circ B$ = unión de todas las copias de $B$ que caben en $A$.</li>
+        <li class="frag">Abrir otra vez: todas esas copias siguen cabiendo → nada cambia.</li>
+        <li class="frag">$(A\circ B)\circ B=A\circ B$; igual con el cierre.</li>
+        <li class="frag soft">Si repetir cambia algo, revisa que el EE sea el mismo.</li></ul></div>
+  </div>
 </section>
 
 <!-- 9 Demo cuatro operaciones -->
@@ -164,10 +237,10 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
     <div class="ctrl">Radio <input id="op-r" type="range" min="1" max="5" value="2"><b id="op-rv"></b></div>
     <p class="mini soft" style="margin:0">objetos = componentes 8-conexas. Hay 12 células.</p>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> erosión, dilatación, apertura y cierre a mano en cuadrículas con EE 3×3 y cruz.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–8 (conjuntos, erosión, dilatación, apertura y cierre a mano con EE 3×3, cruz y en 1D).</p></div>
 </section>
 
-<!-- tiempo: 17 min -->
+<!-- tiempo: 33 min · 5.3 algoritmos morfológicos -->
 <!-- 10 Algoritmos binarios -->
 <section class="slide">
   <div class="kicker">5.3 Algoritmos morfológicos</div>
@@ -184,6 +257,41 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
       <p class="mini soft">Longitud de vasos, ramificaciones, neuritas.</p></div>
   </div>
   <p class="frag mini">Hit-or-miss, cascos convexos, poda: G&amp;W cap. 9; mismas piezas.</p>
+</section>
+
+<!-- 10b Reconstrucción y hit-or-miss -->
+<section class="slide">
+  <div class="kicker">5.3 Reconstrucción morfológica y hit-or-miss</div>
+  <h2>Reconstruir conserva la forma; hit-or-miss busca un patrón</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Reconstrucción</span>
+      <p class="mini">Dilata un <b>marcador</b> $F$ dentro de la máscara $G$ hasta que no cambie: $D_k=(D_{k-1}\oplus B)\cap G$.</p>
+      <ul class="mini"><li class="frag">Apertura por reconstrucción: erosiona para borrar lo chico y reconstruye lo que sobrevivió <b>con su forma exacta</b>.</li>
+        <li class="frag">Quitar células cortadas por el borde: marcador = borde de la imagen; resta lo reconstruido (<code>clear_border</code>).</li></ul></div>
+    <div class="col card vio"><span class="tag vio">Hit-or-miss</span>
+      <p class="mini">$A\circledast B=(A\ominus B_1)\cap(A^c\ominus B_2)$: $B_1$ debe caer en el objeto y $B_2$ en el fondo.</p>
+      <ul class="mini"><li class="frag">Detecta configuraciones exactas: puntos finales de un esqueleto (1 vecino) o bifurcaciones (3 vecinos).</li>
+        <li class="frag">Contar bifurcaciones del árbol vascular = contar patrones.</li></ul></div>
+  </div>
+</section>
+
+<!-- 10c Esqueleto formal -->
+<section class="slide">
+  <div class="kicker">5.3 Esqueleto, definición de G&amp;W</div>
+  <h2>El esqueleto son los centros de los discos más grandes que caben</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$S(A)=\bigcup_{k=0}^{K}S_k(A)$$</p><p>$$S_k=(A\ominus kB)-\big[(A\ominus kB)\circ B\big]$$</p>
+      <ul><li class="frag">$A\ominus kB$: erosionar $k$ veces.</li>
+        <li class="frag">Lo que la apertura <b>no</b> recupera son crestas: puntos centrales.</li>
+        <li class="frag">Guardando $k$ de cada punto se puede reconstruir $A$ (eje medial).</li></ul>
+    </div>
+    <div class="col card"><h3>Con un rectángulo de 3×7</h3>
+      <p class="mini frag">$k=0$: la apertura con 3×3 lo recupera entero → $S_0=\varnothing$.</p>
+      <p class="mini frag">$k=1$: erosión = fila central de 5 px; su apertura es vacía → $S_1$ = esa fila.</p>
+      <p class="mini frag">Esqueleto: segmento de <span class="dep">5 px</span> en el centro.</p>
+      <p class="mini frag soft"><code>skeletonize</code> usa adelgazamiento, más fino que esta fórmula.</p></div>
+  </div>
 </section>
 
 <!-- 11 Top-hat -->
@@ -207,6 +315,25 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
+<!-- 11b Gris y gradiente -->
+<section class="slide">
+  <div class="kicker">5.3 Morfología en escala de grises</div>
+  <h2>En gris: mínimo, máximo y su resta, el gradiente morfológico</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$[f\ominus b](x)=\min_{s\in b}f(x+s)$$</p><p>$$[f\oplus b](x)=\max_{s\in b}f(x-s)$$</p>
+      <ul><li class="frag">Gradiente morfológico: $g=(f\oplus b)-(f\ominus b)$.</li>
+        <li class="frag">Es grande donde hay borde, sin derivadas ni kernels.</li>
+        <li class="frag">Menos sensible al ruido gaussiano que Sobel en bordes suaves.</li></ul>
+    </div>
+    <div class="col card"><h3>Con el $f$ del top-hat, ventana 3</h3>
+      <p class="mini">$f=[20, 22, 80, 24, 26, 28, 90, 92, 94, 30]$</p>
+      <p class="mini frag">Interior: máx − mín = $[60, 58, 56, 4, 64, 64, 4, 64]$</p>
+      <p class="mini frag">Altos en los saltos (22→80, 28→90, 94→30); bajos en lo plano.</p>
+      <p class="mini frag soft"><code>ndi.morphological_gradient(f, size=3)</code></p></div>
+  </div>
+</section>
+
 <!-- 12 Demo top-hat -->
 <section class="slide" id="s-th">
   <h2>Muévelo: top-hat negro y luego Otsu</h2>
@@ -218,6 +345,38 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
       <div class="ctrl">Radio <input id="th-r" type="range" min="1" max="12" value="9"><b id="th-rv"></b></div>
       <p class="mini">Objetos: <b id="th-n" class="dep"></b> de 20</p>
       <p class="mini soft">Radio menor que el de las células (6.5 px): ¿qué pasa?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12b Granulometría -->
+<section class="slide">
+  <div class="kicker">5.3 Granulometría</div>
+  <h2>Abrir con discos cada vez más grandes mide los tamaños sin segmentar</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">$\psi(r)=|A\circ D_r|$: área que sobrevive a la apertura con un disco de radio $r$.</li>
+        <li class="frag">Cuando $r$ supera el radio de un grupo de objetos, $\psi$ <b>cae</b> de golpe.</li>
+        <li class="frag">Espectro de patrón: $\psi(r-1)-\psi(r)$ → picos en los tamaños presentes.</li>
+        <li class="frag ok">Sirve con células pegadas: no hace falta separarlas.</li></ul>
+    </div>
+    <div class="col card"><h3>En el laboratorio clínico</h3>
+      <p class="mini frag">Distribución de tamaños de eritrocitos (microcitosis, macrocitosis).</p>
+      <p class="mini frag">Tamaño de grano en hueso trabecular o de gránulos en citoplasma.</p>
+      <p class="mini frag soft">Compárala con el histograma de áreas de S14.</p></div>
+  </div>
+</section>
+
+<!-- 12c Demo granulometría (nueva) -->
+<section class="slide" id="s-gran">
+  <h2>Muévelo: sube el radio y mira en qué radios cae el área</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="gr-img" width="300" height="300"></canvas><p class="mini soft">sobrevive (amarillo) · se fue (rojo)</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="gr-plot" width="500" height="300"></canvas><p class="mini soft"><span class="ind">—</span> área $\psi(r)$ · <span class="dep">barras</span> espectro de patrón</p></div>
+    <div class="col card" style="gap:14px;justify-content:center">
+      <div class="ctrl">Radio $r$ <input id="gr-r" type="range" min="0" max="10" value="0"><b id="gr-rv"></b></div>
+      <p class="mini">Área: <b id="gr-a" class="dep"></b></p>
+      <p class="mini soft">Hay tres tamaños de célula. ¿Qué radios tienen?</p>
     </div>
   </div>
 </section>
@@ -244,22 +403,100 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
       <p class="mini frag">Con 10 µm/px: <span class="dep">1.77 mm</span></p>
       <p class="mini frag acc">Contar solo píxeles (160) subestima un 9 %.</p></div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> frontera de una región, top-hat en 1D y longitud de un esqueleto.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 9–16 (frontera, relleno, gradiente y top-hat en 1D, granulometría, esqueleto y tortuosidad).</p></div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 12 min · caso clínico y actividad en parejas -->
+<!-- 13b Caso clínico -->
+<section class="slide">
+  <div class="kicker">Caso clínico · retinopatía del prematuro (ROP)</div>
+  <h2>Vasos tortuosos en un prematuro: el esqueleto da un número</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">En la ROP, la dilatación y la tortuosidad de los vasos del polo posterior («enfermedad plus») cambian el manejo.</p>
+      <ul><li class="frag">Tortuosidad $=\dfrac{\text{longitud del vaso}}{\text{distancia entre extremos}}$</li>
+        <li class="frag">Esqueleto: $L=120+40\sqrt2=176.6$ px; cuerda 150 px.</li>
+        <li class="frag">$\tau=176.6/150=$ <span class="dep">1.18</span> (recto = 1).</li>
+        <li class="frag">Ancho del vaso: área de la máscara ÷ longitud del esqueleto.</li></ul>
+    </div>
+    <div class="col card"><h3>Cadena morfológica</h3>
+      <p class="mini frag">Canal G → top-hat negro (vasos oscuros y delgados) → Otsu.</p>
+      <p class="mini frag">Apertura de área para quitar ruido → esqueleto → poda de ramitas.</p>
+      <p class="mini frag">Hit-or-miss: puntos finales y bifurcaciones → segmentos.</p>
+      <p class="mini frag acc">El número apoya al oftalmólogo; no reemplaza su revisión.</p></div>
+  </div>
+</section>
+
+<!-- 13c Actividad en parejas -->
+<section class="slide">
+  <div class="kicker">En parejas · 7 min</div>
+  <h2>Diseñen la receta de limpieza con las medidas de su imagen</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Máscara de P9: polvo de 1–2 px · células de 13 px de diámetro · huecos internos de 4 px · puentes de 2 px de ancho · células separadas al menos 5 px.</p>
+      <ol class="mini" style="padding-left:30px;display:flex;flex-direction:column;gap:10px">
+        <li>¿Qué operación y radio para el polvo? <span class="reveal" data-a="apertura con disco r = 2 (diámetro 5 > polvo, < célula)">ver</span></li>
+        <li>¿Y para los puentes? <span class="reveal" data-a="la misma apertura r = 2 rompe puentes de 2 px">ver</span></li>
+        <li>¿Huecos de 4 px? <span class="reveal" data-a="relleno de huecos (binary_fill_holes) o cierre r = 2–3">ver</span></li>
+        <li>¿Qué radio de cierre ya uniría células? <span class="reveal" data-a="r ≥ 3 (diámetro 7 > separación de 5 px)">ver</span></li>
+      </ol>
+    </div>
+    <div class="col card dep"><span class="tag dep">Orden</span><p class="mini">Escriban el orden de las operaciones y qué conteo esperan después de cada una.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · profundiza -->
+<!-- 13d Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>Para leer en casa: la morfología completa</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Gonzalez y Woods, 4.ª ed.</span>
+      <ul class="mini" style="gap:10px"><li><b>§9.2–9.3</b> Erosión, dilatación, apertura y cierre con sus propiedades.</li>
+        <li><b>§9.4–9.5</b> Hit-or-miss y algoritmos: frontera, relleno, componentes, casco convexo, adelgazamiento, esqueleto, poda.</li>
+        <li><b>§9.6 y §9.8</b> Reconstrucción y morfología en grises (top-hat, granulometría).</li></ul></div>
+    <div class="col card vio"><span class="tag vio">Solem (abierto, CC)</span>
+      <ul class="mini" style="gap:10px"><li><b>§1.4</b>, apartado «Morphology – counting objects»: <code>binary_opening</code> y <code>label</code> para contar objetos.</li></ul></div>
+  </div>
+  <div class="card dep frag"><p><b>Reflexiona:</b> la apertura cambia un poco la forma de las células grandes; la apertura por reconstrucción no. ¿Cuándo te importa esa diferencia al medir?</p></div>
+</section>
+
+<!-- tiempo: 3 min · tu turno -->
 <!-- 14 Tu turno -->
 <section class="slide">
-  <h2>Tu turno</h2>
+  <h2>Tu turno · comprobación rápida</h2>
   <ol style="font-size:29px;line-height:1.75;padding-left:40px">
-    <li>Un cuadrado de 5×5 erosionado con EE 3×3. ¿Cuántos píxeles quedan? <span class="reveal" data-a="9 (cuadrado de 3×3)">ver</span></li>
-    <li>El mismo 5×5 dilatado con EE 3×3 (sin bordes de imagen cerca). <span class="reveal" data-a="49 (cuadrado de 7×7)">ver</span></li>
-    <li>Apertura 1D, ventana 3, de $[5, 5, 40, 5, 5]$. <span class="reveal" data-a="[5, 5, 5, 5, 5]: el pico se va">ver</span></li>
-    <li>Polvo, luego huecos: ¿qué operación primero? <span class="reveal" data-a="Apertura (quita polvo) y después cierre o relleno de huecos">ver</span></li>
+    <li>Un cuadrado de 5×5 erosionado con EE 3×3: ¿cuántos píxeles quedan? <span class="reveal" data-a="9 (cuadrado de 3×3)">ver</span></li>
+    <li>Polvo y huecos en la misma máscara: ¿qué operación primero? <span class="reveal" data-a="Apertura (quita polvo) y después relleno o cierre">ver</span></li>
   </ol>
 </section>
 
-<!-- tiempo: 3 min -->
+<!-- tiempo: 12 min · briefing y quiz de P10 -->
+<section class="slide">
+  <div class="kicker">Briefing · P10</div>
+  <h2>En el taller: lo que harás y lo que va a casa</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Núcleo en el taller · 2 h</span>
+      <ol class="mini" style="padding-left:30px;display:flex;flex-direction:column;gap:8px"><li>Completar <code>erosion()</code> (TODO) y compararla con <code>ndi</code>.</li><li>Disco, cuadrado y línea: las 4 operaciones.</li><li>Limpiar la máscara de P9 contando en cada paso.</li><li>Top-hat negro: ¿desde qué radio cuentas 20?</li><li>Retina: vasos y esqueleto; <code>limpiar()</code> al Drive.</li></ol></div>
+    <div class="col card dep"><span class="tag dep">Extensión · trabajo independiente</span>
+      <ul class="mini" style="gap:8px"><li>BBBC039: comparar con la referencia.</li><li>Reto.</li><li>Reporte.</li></ul>
+      <p class="mini soft" style="margin-top:10px">60 pts = previa 5 · quiz 5 · desarrollo 20 · reporte 30.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Quiz previo · P10</div>
+  <h2>Cinco preguntas antes de abrir Colab</h2>
+  <ol style="font-size:25px;line-height:1.55;padding-left:40px">
+    <li><code>ndi.binary_erosion(A, structure=B)</code> necesita que A sea: a) float b) booleana c) RGB <span class="reveal" data-a="b) booleana (o 0/1)">ver</span></li>
+    <li>Para quitar polvo de 2 px sin borrar células de 13 px usas: a) apertura r = 2 b) cierre r = 2 c) erosión r = 7 <span class="reveal" data-a="a) apertura con disco de radio 2">ver</span></li>
+    <li>Top-hat negro sirve para objetos: a) claros y grandes b) oscuros y pequeños c) de cualquier tamaño <span class="reveal" data-a="b) oscuros y más chicos que el EE">ver</span></li>
+    <li>La longitud de un esqueleto con 30 pasos rectos y 10 diagonales es: a) 40 b) 44.1 c) 30 <span class="reveal" data-a="b) 30 + 10√2 = 44.1 px">ver</span></li>
+    <li><code>binary_fill_holes</code> rellena: a) huecos que tocan el borde b) huecos rodeados por el objeto c) el fondo <span class="reveal" data-a="b) huecos completamente rodeados">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 3 min · cierre -->
 <!-- 15 Cierre -->
 <section class="slide">
   <h2>Para llevar</h2>
@@ -269,13 +506,14 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
     <li class="frag">Frontera, relleno, top-hat y esqueleto salen de esas piezas.</li>
     <li class="frag">Gris: erosión = mínimo, dilatación = máximo.</li>
   </ul>
-  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P10. <b>Próxima semana:</b> examen 2 (U3–U5). Trae el cuadernillo de S8–S12 resuelto.</p></div>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P10 (2 h). <b>En casa:</b> extensión, reto y reporte; problemas 1–16. <b>Próxima semana:</b> examen 2 (U3–U5). Trae el cuadernillo de S8–S12 resuelto.</p></div>
 </section>
 
-<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- Taller: 2 h (bloque de práctica) -->
+<!-- tiempo: 10 min · práctica · arranque: objetivo y concepto previo -->
 <!-- P10-a Objetivo -->
 <section class="slide">
-  <div class="kicker">Laboratorio · P10 · 3 h</div>
+  <div class="kicker">Taller · P10 · 2 h</div>
   <h2>P10 · Operaciones morfológicas básicas</h2>
   <div class="row">
     <div class="col card ind"><h3>Objetivo</h3>
@@ -292,7 +530,7 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
 
 <!-- P10-b Concepto previo -->
 <section class="slide">
-  <div class="kicker">Laboratorio · concepto previo</div>
+  <div class="kicker">Taller · concepto previo</div>
   <h2>Elige el tamaño del EE con las medidas de tu imagen</h2>
   <div class="row">
     <div class="col">
@@ -310,9 +548,10 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
+<!-- tiempo: 60 min · práctica · pasos 1–3 -->
 <!-- P10-c Código base 1 -->
 <section class="slide">
-  <div class="kicker">Laboratorio · código base</div>
+  <div class="kicker">Taller · código base</div>
   <h2>Erosión a mano (TODO) y limpieza de la máscara de P9</h2>
 <pre class="code">import numpy as np, matplotlib.pyplot as plt
 from scipy import ndimage as ndi
@@ -334,9 +573,10 @@ for r in (1, 2, 3):
     print(r, n(m), n(o), n(ndi.binary_fill_holes(o)))</pre>
 </section>
 
+<!-- tiempo: 40 min · práctica · pasos 4–5 -->
 <!-- P10-d Código base 2 -->
 <section class="slide">
-  <div class="kicker">Laboratorio · código base</div>
+  <div class="kicker">Taller · código base</div>
   <h2>Top-hat contra el fondo y esqueleto de vasos</h2>
 <pre class="code">for r in (8, 12, 15):
     bt = morphology.black_tophat(im, morphology.disk(r))
@@ -354,25 +594,27 @@ sk = morphology.skeletonize(v)
 print(v[fov].mean(), sk.sum())                                  <span class="cm"># fracción de vasos y px de esqueleto</span></pre>
 </section>
 
+<!-- tiempo: 10 min · práctica · paso 6 y cierre -->
 <!-- P10-e Pasos -->
 <section class="slide">
-  <div class="kicker">Laboratorio · pasos</div>
-  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento: núcleo de 2 h en el taller + extensión</h2>
   <table class="mini">
-    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><th>#</th><th>Paso (núcleo en el taller)</th><th>Tiempo</th></tr>
+    <tr><td>0</td><td>Arranque: objetivo, concepto previo, abrir el notebook</td><td>10 min</td></tr>
     <tr><td>1</td><td>Completa <code>erosion()</code>; compárala con <code>ndi</code> en el 7×7 y en una máscara real</td><td>20 min</td></tr>
-    <tr><td>2</td><td>Disco, cuadrado y línea con 3 tamaños: figura de las 4 operaciones</td><td>20 min</td></tr>
+    <tr><td>2</td><td>Disco, cuadrado y línea con 3 tamaños: figura de las 4 operaciones</td><td>15 min</td></tr>
     <tr><td>3</td><td>Limpia la máscara de P9: apertura, relleno, cierre; conteo en cada paso</td><td>25 min</td></tr>
     <tr><td>4</td><td>Top-hat negro con radio 8, 12, 15 y Otsu: ¿desde qué radio cuentas 20?</td><td>20 min</td></tr>
-    <tr><td>5</td><td>Retina: top-hat en verde, máscara de vasos y esqueleto; longitud en px</td><td>30 min</td></tr>
-    <tr><td>6</td><td>BBBC039: limpia y compara tu máscara con la de referencia (píxeles iguales)</td><td>25 min</td></tr>
-    <tr><td>7</td><td>Conclusiones + <code>limpiar(mascara, r_polvo, r_hueco)</code> en el Drive</td><td>40 min</td></tr>
+    <tr><td>5</td><td>Retina: top-hat en verde, máscara de vasos y esqueleto; longitud en px</td><td>20 min</td></tr>
+    <tr><td>6</td><td>Conclusiones + <code>limpiar(mascara, r_polvo, r_hueco)</code> en el Drive</td><td>10 min</td></tr>
+    <tr><td class="dep">E</td><td class="dep">Extensión (trabajo independiente): BBBC039: limpia y compara tu máscara con la de referencia · reto · reporte</td><td class="dep">en casa</td></tr>
   </table>
 </section>
 
 <!-- P10-f Resultados esperados -->
 <section class="slide">
-  <div class="kicker">Laboratorio · resultados esperados</div>
+  <div class="kicker">Taller · resultados esperados</div>
   <h2>Con estos números sabes que vas bien</h2>
   <div class="row">
     <div class="col card"><h3>Sintética de P9 (20 células)</h3>
@@ -393,7 +635,7 @@ print(v[fov].mean(), sk.sum())                                  <span class="cm"
 
 <!-- P10-g Errores, reto, entregable -->
 <section class="slide">
-  <div class="kicker">Laboratorio · cierre</div>
+  <div class="kicker">Taller · cierre</div>
   <h2>Errores comunes, reto y entregable</h2>
   <div class="row">
     <div class="col card acc"><span class="tag acc">Errores comunes</span>
@@ -402,7 +644,7 @@ print(v[fov].mean(), sk.sum())                                  <span class="cm"
         <li>Cierre antes de apertura: el polvo se une a las células.</li>
         <li>Top-hat blanco cuando los objetos son oscuros.</li>
         <li>Esqueleto sin limpiar: mil ramitas falsas.</li></ul></div>
-    <div class="col card dep"><span class="tag dep">Reto</span>
+    <div class="col card dep"><span class="tag dep">Reto · extensión (trabajo independiente)</span>
       <p class="mini">Cuenta las bifurcaciones del esqueleto de la retina: píxeles con 3 o más vecinos en el esqueleto (convolución 3×3 con unos).</p>
       <span class="tag ok" style="margin-top:14px">Entregable</span>
       <p class="mini">Secuencia de limpieza justificada (qué operación, qué EE y por qué) · longitud de vasos · <code>limpiar()</code>.</p></div>
@@ -488,6 +730,28 @@ const NS=160,SY=(function(){let seed=5;const rnd=()=>(seed=(seed*16807)%21474836
     for(let k=0;k<255;k++){w0+=h[k];s0+=k*h[k];if(!w0||w0===N*N)continue;const m0=s0/w0,m1=(sAll-s0)/(N*N-w0),sb=w0*(N*N-w0)*(m0-m1)**2;if(sb>best){best=sb;T=k;}}
     const m=bt.map(v=>v>T?1:0);showBin($('th-c'),m,N,[255,209,102]);$('th-n').textContent=components(m,N,10);}
   $('th-r').addEventListener('input',draw);draw();})();
+
+// Demo: granulometría (nueva)
+(function(){const M=96,A=new Uint8Array(M*M);let sd=12;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;const DK=[];
+  const put=(cx,cy,r)=>{for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r+r*.8){const X=cx+x,Y=cy+y;if(X>=0&&Y>=0&&X<M&&Y<M)A[Y*M+X]=1;}};
+  [[2,14],[4,7],[7,3]].forEach(([r,n])=>{let k=0,t=0;while(k<n&&t<4000){t++;const cx=r+2+Math.floor(rr()*(M-2*r-4)),cy=r+2+Math.floor(rr()*(M-2*r-4));
+    if(DK.every(([x,y,q])=>Math.hypot(x-cx,y-cy)>q+r+3)){DK.push([cx,cy,r]);put(cx,cy,r);k++;}}});
+  const disk=r=>{const o=[];for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r+r*.8)o.push([x,y]);return o;};
+  function opening(r){if(r===0)return A.slice();const B=disk(r),E=new Uint8Array(M*M),O=new Uint8Array(M*M);
+    for(let y=0;y<M;y++)for(let x=0;x<M;x++){let ok=1;for(const[dx,dy]of B){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=M||Y>=M||!A[Y*M+X]){ok=0;break;}}E[y*M+x]=ok;}
+    for(let y=0;y<M;y++)for(let x=0;x<M;x++)if(E[y*M+x])for(const[dx,dy]of B){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<M&&Y<M)O[Y*M+X]=1;}return O;}
+  const OP=[],PSI=[];for(let r=0;r<=10;r++){const o=opening(r);OP.push(o);PSI.push(o.reduce((p,q)=>p+q,0));}
+  function draw(){const r=+$('gr-r').value;$('gr-rv').textContent=r;$('gr-a').textContent=PSI[r]+' px ('+(100*PSI[r]/PSI[0]).toFixed(0)+' %)';
+    const t=document.createElement('canvas');t.width=t.height=M;const tg=t.getContext('2d'),id=tg.createImageData(M,M),o=OP[r];
+    for(let i=0;i<M*M;i++){const c=o[i]?[255,209,102]:A[i]?[239,71,111]:[28,31,43];id.data[4*i]=c[0];id.data[4*i+1]=c[1];id.data[4*i+2]=c[2];id.data[4*i+3]=255;}
+    tg.putImageData(id,0,0);const g=$('gr-img').getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,300,300);
+    const p=$('gr-plot').getContext('2d'),Wd=500,H=300;p.fillStyle=C.panel;p.fillRect(0,0,Wd,H);const X=k=>50+k*43,Y=v=>H-40-v/PSI[0]*(H-70);
+    p.strokeStyle=C.line;p.beginPath();p.moveTo(50,H-40);p.lineTo(Wd-10,H-40);p.moveTo(50,20);p.lineTo(50,H-40);p.stroke();
+    p.fillStyle=C.soft;p.font='15px Inter,sans-serif';for(let k=0;k<=10;k++)p.fillText(k,X(k)-4,H-18);p.fillText('r',Wd-24,H-18);
+    for(let k=1;k<=10;k++){const d=PSI[k-1]-PSI[k];p.fillStyle=C.dep;p.globalAlpha=.7;p.fillRect(X(k)-10,Y(d),20,H-40-Y(d));}p.globalAlpha=1;
+    p.strokeStyle=C.ind;p.lineWidth=3;p.beginPath();PSI.forEach((v,k)=>k?p.lineTo(X(k),Y(v)):p.moveTo(X(k),Y(v)));p.stroke();
+    p.fillStyle=C.acc;p.beginPath();p.arc(X(r),Y(PSI[r]),7,0,7);p.fill();}
+  $('gr-r').addEventListener('input',draw);draw();})();
 </script>
 </body>
 </html>

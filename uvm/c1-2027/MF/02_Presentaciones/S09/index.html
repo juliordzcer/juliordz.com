@@ -20,7 +20,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <body data-chip="Modelado fisiológico · Semana 9">
 <div id="stage">
 
-<!-- ===================== CLASE (60 min) ===================== -->
+<!-- ===================== CLASE (120 min) ===================== -->
 <!-- tiempo: 1 min -->
 <section class="slide title-slide">
   <div class="kicker">Semana 9 · Unidad 3</div>
@@ -33,9 +33,9 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
       <ul><li>Fourier: toda señal es suma de senos</li><li>FFT: resolución y Nyquist</li><li>Espectrograma: frecuencia que cambia</li><li>Pulsos hormonales y AR(p)</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
       <ul><li><b>P8</b> Series temporales y modelado predictivo</li><li>EGG: 4 registros por diagnosticar</li><li>Lluvia de ideas: ritmos GI y clínica</li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>Leer frecuencia, periodo y potencia de 3 espectros</li><li>$\Delta f$ y Nyquist</li><li>Pulsos y pronóstico AR</li></ul></div>
@@ -78,6 +78,26 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Puente · Fourier · derivación</div>
+  <h2>Los coeficientes salen de una ortogonalidad</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">Sobre un periodo completo, dos armónicos distintos «no se ven»:</p>
+      <p class="frag" style="font-size:24px">$$\int_0^{P}\cos(2\pi kf_0t)\cos(2\pi mf_0t)\,dt=\begin{cases}P/2&amp;k=m\\0&amp;k\neq m\end{cases}$$</p>
+      <p class="frag" style="font-size:24px">Multiplicamos la señal por $\cos(2\pi kf_0t)$ e integramos: sobrevive un solo término.</p>
+      <p class="frag">$$a_k=\frac{2}{P}\int_0^{P}x(t)\cos(2\pi kf_0t)\,dt$$</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Es el cosinor otra vez</h3>
+      <p style="font-size:24px">En la S8 obtuvimos $a=\frac2N\sum y\cos\omega t$: la misma fórmula, con suma en vez de integral.</p>
+      <p style="font-size:24px">Fourier = <b>un cosinor por cada armónico</b>, todos a la vez.</p>
+      <p class="src">Ortogonalidad: por eso la matriz de mínimos cuadrados queda diagonal.</p>
+    </div>
+  </div>
+</section>
+
 <!-- tiempo: 6 min -->
 <section class="slide" id="s-four">
   <h2>Muévelo: arma la onda gástrica con senos</h2>
@@ -89,6 +109,25 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
       <div class="ctrl">ruido <input id="fo-r" type="range" min="0" max="1" step="0.05" value="0"><b id="fo-rv"></b></div>
       <p style="font-size:23px">Pico mayor en <b class="dep" id="fo-pk"></b><br>Periodo <b class="ok" id="fo-p"></b></p>
       <p class="src">Ventana de 2 min, 4 muestras/s.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Puente · de la integral a la suma</div>
+  <h2>La DFT es la misma idea con $N$ muestras</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">Muestreamos $x(t)$ en $t_n=n/f_s$ y cambiamos la integral por una suma:</p>
+      <p class="frag">$$X_k=\sum_{n=0}^{N-1}x_n\,e^{-i2\pi kn/N}$$</p>
+      <ul style="font-size:24px"><li class="frag">Cada $k$ es un «cosinor» de frecuencia $f_k=k\,f_s/N$</li><li class="frag">$|X_k|^2$: potencia en esa frecuencia</li><li class="frag">La FFT solo lo calcula <b>rápido</b> ($N\log N$ en vez de $N^2$)</li></ul>
+    </div>
+    <div class="col card dep frag">
+      <h3>Por qué $f_k=k\,\Delta f$</h3>
+      <p style="font-size:24px">El índice $k$ cabe exactamente $k$ veces en la ventana de $T=N/f_s$ segundos:</p>
+      <p>$$f_k=\frac{k}{T}=k\,\frac{f_s}{N}=k\,\Delta f$$</p>
+      <p style="font-size:23px">Una frecuencia que no sea múltiplo de $\Delta f$ cae entre dos índices: eso es la <b>fuga</b>.</p>
     </div>
   </div>
 </section>
@@ -106,6 +145,59 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
       <h3>Dos trampas</h3>
       <p style="font-size:25px"><b>Registro corto</b> → $\Delta f$ grande: no distingues 2.9 de 3.1 cpm.</p>
       <p style="font-size:25px"><b>$f_s$ baja</b> → <i>aliasing</i>: un ritmo rápido aparece como lento.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2 · aliasing</div>
+  <h2>Un EGG normal que parece bradigastria</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">Si $f&gt;f_s/2$, la FFT devuelve la frecuencia «doblada»:</p>
+      <p class="frag">$$f_{\text{alias}}=\big|f-m\,f_s\big|,\quad m=\text{entero más cercano a } f/f_s$$</p>
+      <p class="frag"><b>1.</b> Ritmo real 3 cpm; muestreo cada 15 s → $f_s=$ <b class="dep">4 cpm</b></p>
+      <p class="frag"><b>2.</b> Nyquist $=f_s/2=$ <b class="dep">2 cpm</b> &lt; 3 cpm: hay aliasing</p>
+      <p class="frag"><b>3.</b> $m=1$: $f_{\text{alias}}=|3-4|=$ <b class="acc">1 cpm</b> → se diagnosticaría bradigastria</p>
+    </div>
+    <div class="col card acc frag">
+      <h3>El caso peor</h3>
+      <p style="font-size:24px">Pulsos hormonales cada 10 min ($f=6$/h) muestreados cada 20 min ($f_s=3$/h):</p>
+      <p style="font-size:24px">$m=2$: $f_{\text{alias}}=|6-6|=$ <b class="acc">0</b></p>
+      <p style="font-size:24px">La serie se ve <b>plana</b>: los pulsos desaparecen.</p>
+      <p class="src">Regla práctica: muestrea al menos 4 veces la frecuencia que te interesa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 9 min -->
+<section class="slide" id="s-ali">
+  <h2>Muévelo: ¿cada cuánto hay que muestrear?</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.2;align-items:center"><canvas id="cv-ali" width="1000" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$f$ real <input id="al-f" type="range" min="1" max="9" step="0.5" value="3"><b id="al-fv"></b></div>
+      <div class="ctrl">$f_s$ <input id="al-s" type="range" min="2" max="24" step="1" value="4"><b id="al-sv"></b></div>
+      <p style="font-size:22px">Nyquist <b class="ind" id="al-ny"></b><br>Lo que verá la FFT <b class="dep" id="al-al"></b><br>Diagnóstico <b id="al-dx"></b></p>
+      <p class="src">Azul: onda real. Amarillo: la que reconstruyes con las muestras.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">Puente · ventanas</div>
+  <h2>Cortar la señal de golpe inventa frecuencias</h2>
+  <div class="row">
+    <div class="col">
+      <ul style="font-size:24px"><li class="frag">La DFT supone que la ventana se <b>repite</b> periódicamente</li><li class="frag">Si no cabe un número entero de ciclos, hay un salto en el empalme</li><li class="frag">Ese salto reparte potencia a todas las frecuencias: <b>fuga</b></li></ul>
+      <p class="frag" style="font-size:24px">Hann: $w_n=\tfrac12\left(1-\cos\frac{2\pi n}{N-1}\right)$ lleva la señal a cero en los bordes.</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Lo que cuesta</h3>
+      <ul style="font-size:24px"><li>El pico se <b>ensancha</b> al doble</li><li>La potencia total baja (factor 8/3 para corregirla)</li><li>A cambio, los lóbulos laterales caen mucho</li></ul>
+      <p class="src">En el EGG conviene: la deriva de la línea base es el peor enemigo del pico de 3 cpm.</p>
     </div>
   </div>
 </section>
@@ -231,31 +323,114 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">3.2.4 · derivación · Yule-Walker</div>
+  <h2>Del correlograma salen los $\varphi$ sin iterar</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">Multiplica $y_t=\varphi_1y_{t-1}+\varphi_2y_{t-2}+e_t$ por $y_{t-k}$ y toma esperanza ($e_t$ no se correlaciona con el pasado):</p>
+      <p class="frag" style="font-size:25px">$$r_1=\varphi_1+\varphi_2r_1,\qquad r_2=\varphi_1r_1+\varphi_2$$</p>
+      <p class="frag" style="font-size:25px">$$\varphi_1=\frac{r_1(1-r_2)}{1-r_1^2},\qquad \varphi_2=\frac{r_2-r_1^2}{1-r_1^2}$$</p>
+    </div>
+    <div class="col card ok frag">
+      <h3>Ejemplo: cortisol</h3>
+      <p style="font-size:24px">Del correlograma: $r_1=0.8$, $r_2=0.5$.</p>
+      <p style="font-size:24px">$\varphi_1=\dfrac{0.8(0.5)}{0.36}=$ <b class="dep">1.111</b>, $\varphi_2=\dfrac{0.5-0.64}{0.36}=$ <b class="dep">−0.389</b></p>
+      <p style="font-size:24px">Complejas ($\varphi_1^2+4\varphi_2&lt;0$): $\rho=0.624$, $\theta=0.472$ rad</p>
+      <p style="font-size:24px">$P=2\pi/0.472=$ <b class="ok">13.3 muestras</b> = 133 min con muestreo de 10 min</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide">
+  <div class="kicker">Caso clínico · en parejas (7 min)</div>
+  <h2>Tres espectros, tres pacientes</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:23px"><tr><th>Paciente</th><th>Pico</th><th>Potencia 2–4 cpm</th><th>Potencia total</th><th>Lectura</th></tr>
+        <tr><td>1</td><td>3.1 cpm</td><td>36</td><td>45</td><td class="frag ok">80 % → normal</td></tr>
+        <tr><td>2</td><td>1.6 cpm</td><td>12</td><td>40</td><td class="frag acc">30 % → bradigastria</td></tr>
+        <tr><td>3</td><td>3.0 cpm</td><td>120</td><td>140</td><td class="frag dep">86 %, potencia ×3 → posprandial</td></tr></table>
+      <p class="src">Criterio: ≥ 70 % en 2–4 cpm. Valores <span class="ilus">ilustrativos</span></p>
+    </div>
+    <div class="col card ind">
+      <h3>Cada pareja responde</h3>
+      <ol style="font-size:24px;padding-left:28px;margin:0"><li>¿Cuál de los tres comió antes del registro?</li><li>El paciente 2 se registró cada 30 s. ¿Pudo haber aliasing de un ritmo de 3 cpm?</li></ol>
+      <p class="frag" style="font-size:24px">El 3. Con $f_s=2$ cpm, Nyquist = 1 cpm: un ritmo de 3 cpm aparecería en $|3-2\cdot2|=1$ cpm. <b>Sí</b>: habría que remuestrear antes de diagnosticar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>Qué leer esta semana</h2>
+  <div class="row">
+    <div class="col card dep">
+      <h3>Lecturas</h3>
+      <ul style="font-size:24px"><li><b>Cobelli y Carson §4.5.3</b>: ritmos GI y osciladores de van der Pol acoplados</li><li><b>§4.5.4</b>: series hormonales, detección de pulsos y ApEn</li><li><b>Devasahayam §5.3 y §5.5</b>: STFT y modelos AR del espectro</li></ul>
+    </div>
+    <div class="col card ok">
+      <h3>Pregunta de reflexión</h3>
+      <p style="font-size:25px">El espectro falla cuando los pulsos son <b>irregulares</b>, y ahí se usa ApEn.</p>
+      <p style="font-size:25px">¿Por qué una serie «más irregular» puede ser señal de enfermedad y no de mejor control?</p>
+      <p class="src">Pista: compara péptido C de un sano y de una persona con DM2 (§4.5.4).</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
 <section class="slide">
   <h2>Tu turno</h2>
-  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+  <ol style="font-size:30px;line-height:1.9;padding-left:40px;margin:0">
     <li>EGG de 5 min a 4 muestras/s. ¿$N$, $\Delta f$ en cpm y Nyquist? <span class="reveal" data-a="N = 1200; 0.2 cpm; 2 Hz = 120 cpm">ver</span></li>
-    <li>Pico del espectro en 0.083 Hz. ¿Cuántos cpm? ¿Diagnóstico? <span class="reveal" data-a="5 cpm: taquigastria (> 4)">ver</span></li>
-    <li>AR(1) con $\mu=0$, $\varphi=0.5$, $y_t=4$. Pronóstico a 1 y 2 pasos. <span class="reveal" data-a="2 y 1">ver</span></li>
-    <li>SD del error 0.5 y $\rho=3$: ¿una subida de 1.2 es pulso? <span class="reveal" data-a="No: hace falta más de 1.5">ver</span></li>
+    <li>Ritmo real de 5 cpm muestreado a 4 cpm. ¿Qué frecuencia ves? <span class="reveal" data-a="|5 − 4| = 1 cpm: parece bradigastria">ver</span></li>
   </ol>
+  <p class="src" style="margin-top:24px">Dos de comprobación; el resto se trabaja en el cuadernillo.</p>
 </section>
 
 <!-- tiempo: 2 min -->
 <section class="slide">
-  <h2>En el cuadernillo</h2>
+  <h2>En el cuadernillo: problemas 1–14</h2>
   <div class="row">
     <div class="col card dep"><ul>
-      <li>Leer frecuencia, periodo y potencia de 3 espectros</li><li>$\Delta f$, Nyquist y aliasing</li><li>% de potencia normogástrica</li><li>Contar pulsos con umbral</li><li>Pronóstico AR(1) y periodo de un AR(2)</li></ul></div>
-    <div class="col card ind"><p style="font-size:26px"><b>Antes del taller:</b> trae una idea de un ritmo del tubo digestivo y su enfermedad para la lluvia de ideas.</p></div>
+      <li>1–4 $\Delta f$, Nyquist, aliasing y periodo</li><li>5–7 Leer tres espectros y el % normogástrico</li><li>8–10 Contar pulsos con umbral</li><li>11–12 Pronóstico AR(1) y AIC</li><li>13–14 Yule-Walker y periodo de un AR(2)</li></ul></div>
+    <div class="col card ind"><p style="font-size:26px"><b>Antes del taller:</b> trae una idea de un ritmo del tubo digestivo y su enfermedad.</p>
+      <p style="font-size:25px">Actividad: tabla registro → frecuencia dominante y diagnóstico.</p></div>
   </div>
 </section>
 
-<!-- ===================== TALLER: P8 ===================== -->
-<!-- tiempo: 5 min -->
+<!-- tiempo: 4 min -->
 <section class="slide">
-  <div class="kicker">Taller · Práctica 8 · 2 h 30</div>
+  <div class="kicker">Briefing de la práctica · P8</div>
+  <h2>Qué vas a hacer en el taller y con qué</h2>
+  <div class="row">
+    <div class="col card ind"><h3>El encargo</h3>
+      <ul style="font-size:24px"><li>Clasificar <b>4 registros de EGG</b> con FFT y espectrograma</li><li>Elegir el orden de un AR por AIC</li><li>Pronosticar 4 h de cortisol con su error</li></ul></div>
+    <div class="col card dep"><h3>Lo que debes traer listo</h3>
+      <ul style="font-size:24px"><li>Colab con <code>numpy</code> y <code>scipy.signal</code></li><li>Claro el paso Hz ↔ cpm (×60)</li><li>Tu predicción escrita del POE</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide">
+  <div class="kicker">Quiz previo del taller · respuestas ocultas</div>
+  <h2>Cinco preguntas antes de entrar</h2>
+  <ol style="font-size:25px;line-height:1.6;padding-left:40px;margin:0">
+    <li>Registro de 20 min a 2 muestras/s: $\Delta f$ en cpm es (a) 0.05, (b) 0.5, (c) 3. <span class="reveal" data-a="(a): Δf = 1/T = 1/20 min = 0.05 cpm">ver</span></li>
+    <li>Antes de la FFT hay que: (a) quitar la media, (b) elevar al cuadrado, (c) nada. <span class="reveal" data-a="(a): si no, un pico enorme en f = 0 tapa todo">ver</span></li>
+    <li>La ventana de Hann sirve para: (a) subir la potencia, (b) reducir la fuga, (c) acelerar la FFT. <span class="reveal" data-a="(b): lleva los bordes a cero y baja los lóbulos laterales">ver</span></li>
+    <li>El orden $p$ del AR se elige con: (a) la RSS menor, (b) el AIC menor, (c) el $p$ mayor. <span class="reveal" data-a="(b): la RSS siempre baja al subir p; el AIC penaliza parámetros">ver</span></li>
+    <li>Ventana más larga en el espectrograma: (a) mejor frecuencia, peor tiempo; (b) mejor ambas; (c) peor frecuencia. <span class="reveal" data-a="(a): Δf = 1/T_w; es el compromiso de la STFT">ver</span></li>
+  </ol>
+</section>
+
+<!-- ===================== TALLER: P8 · 120 min ===================== -->
+<!-- tiempo: 5 min (práctica) -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 8 · 2 h</div>
   <h2>P8 · Análisis de series temporales fisiológicas y modelado predictivo</h2>
   <h3 style="margin-top:-12px">Modelo de esta versión: el «estetoscopio espectral», EGG y pulsos de cortisol</h3>
   <div class="row">
@@ -266,7 +441,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 8 min (práctica) -->
 <section class="slide">
   <div class="kicker">P8 · Concepto: los cuatro registros</div>
   <h2>Senos con fase aleatoria y ruido</h2>
@@ -284,7 +459,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 12 min -->
+<!-- tiempo: 15 min (práctica) -->
 <section class="slide" id="s-ar">
   <h2>Muévelo: pronostica el cortisol con AR($p$)</h2>
   <div class="row">
@@ -298,7 +473,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 10 min -->
+<!-- tiempo: 12 min (práctica) -->
 <section class="slide">
   <div class="kicker">P8 · Código base en Colab</div>
   <h2>Espectro y AR con <code>numpy</code></h2>
@@ -326,20 +501,31 @@ regs = {<span class="c">'R1'</span>: egg(5.0, 1.0, 0.002, 1), <span class="c">'R
   </div>
 </section>
 
-<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<!-- tiempo: 45 min (práctica) -->
 <section class="slide">
-  <div class="kicker">P8 · Pasos</div>
+  <div class="kicker">P8 · Pasos · núcleo de 2 h</div>
   <h2>Qué hacer y cuánto tiempo</h2>
-  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
-    <li><b>Quiz + caso (15 min)</b>: $\Delta f$, Nyquist, pulsos.</li>
-    <li><b>POE (20 min)</b>: «arritmia» en el monitor; dibuja tu predicción antes.</li>
-    <li><b>Espectros (40 min)</b>: FFT y espectrograma de R1–R4.</li>
-    <li><b>AR del cortisol (35 min)</b>: AIC para $p$ = 1…6 y pronóstico de 4 h.</li>
-    <li><b>Reto (40 min)</b>: diagnóstico de los 4 registros y pulsos.</li>
-  </ol>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.35;padding-left:34px;margin:0">
+        <li><b>Conceptos (15 min)</b>: los 4 registros y sus 3 números.</li>
+        <li><b>POE (15 min)</b>: «arritmia» en el monitor; predice primero.</li>
+        <li><b>Código base (10 min)</b>: genera R1–R4 y revisa el eje en cpm.</li>
+        <li><b>Núcleo A (25 min)</b>: FFT de R1–R4; dominante y % 2–4 cpm.</li>
+        <li><b>Núcleo B (25 min)</b>: espectrograma de R3 y AR del cortisol.</li>
+        <li><b>Verificación (20 min)</b>: contra la tabla esperada.</li>
+        <li><b>Relámpago (10 min)</b>: un diagnóstico por equipo.</li>
+      </ol>
+    </div>
+    <div class="col card acc">
+      <h3>Extensión (trabajo independiente)</h3>
+      <ul style="font-size:24px"><li>AIC de $p$ = 1…6 completo y banda del pronóstico</li><li>Conteo de pulsos de cortisol con umbral $\rho\cdot$SD</li><li>Tabla final registro → diagnóstico y el reporte</li></ul>
+      <p style="font-size:23px">≈ 1 h fuera de clase.</p>
+    </div>
+  </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 15 min (práctica) -->
 <section class="slide">
   <div class="kicker">P8 · Resultados esperados <span class="ilus">datos ilustrativos</span></div>
   <h2>Así deben salir tus números</h2>
@@ -359,7 +545,7 @@ regs = {<span class="c">'R1'</span>: egg(5.0, 1.0, 0.002, 1), <span class="c">'R
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 10 min (práctica) -->
 <section class="slide">
   <div class="kicker">P8 · Errores comunes, reto y entregable</div>
   <h2>Antes de entregar, revisa esto</h2>
@@ -373,15 +559,15 @@ regs = {<span class="c">'R1'</span>: egg(5.0, 1.0, 0.002, 1), <span class="c">'R
   </div>
 </section>
 
-<!-- tiempo: 30 min (cierre del taller) -->
+<!-- tiempo: 10 min (práctica) -->
 <section class="slide">
-  <div class="kicker">Cierre del taller · 30 min</div>
-  <h2>Lluvia de ideas: ritmos digestivos y su clínica</h2>
+  <div class="kicker">Cierre del taller · 10 min</div>
+  <h2>Relámpago y qué queda de tarea</h2>
   <div class="row">
-    <div class="col card dep"><h3>Lluvia de ideas (20 min)</h3>
-      <ul style="font-size:24px"><li>¿Qué enfermedades cambian el ritmo gástrico?</li><li>¿Qué medirías y con qué $f_s$?</li><li>¿Qué fármacos lo aceleran o frenan?</li></ul></div>
-    <div class="col card ind"><h3>Boleto de salida (10 min)</h3>
-      <ul style="font-size:24px"><li>Una frase: ¿por qué el espectrograma y no solo la FFT?</li><li>El diagnóstico de don Ramón con su EGG</li></ul></div>
+    <div class="col card dep"><h3>En clase (10 min)</h3>
+      <ul style="font-size:24px"><li>Cada equipo: el diagnóstico de don Ramón en una frase</li><li>¿Por qué el espectrograma y no solo la FFT?</li></ul></div>
+    <div class="col card acc"><h3>Extensión (trabajo independiente)</h3>
+      <ul style="font-size:24px"><li>Lluvia de ideas por escrito: 3 enfermedades que cambian el ritmo gástrico, qué medirías y con qué $f_s$</li><li>Reporte con la tabla, el espectrograma de R3 y el pronóstico</li></ul></div>
   </div>
 </section>
 
@@ -409,6 +595,35 @@ function line(g,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.
 function rng(s){return ()=>{s=(s*16807)%2147483647;return s/2147483647;};}
 function gauss(r){return (r()+r()+r()+r()+r()+r()-3)/Math.sqrt(0.5);}
 function powAt(x,fs,f){let re=0,im=0;const n=x.length;for(let i=0;i<n;i++){const w=0.5-0.5*Math.cos(2*Math.PI*i/(n-1)),a=2*Math.PI*f*i/fs;re+=w*x[i]*Math.cos(a);im-=w*x[i]*Math.sin(a);}return re*re+im*im;}
+
+// --- Muestreo y aliasing
+(function(){
+  const cv=$('cv-ali'),g=cv.getContext('2d'),W=cv.width,H=cv.height,T=2; // 2 min de ventana
+  function draw(){
+    const f=+$('al-f').value,fs=+$('al-s').value;
+    $('al-fv').textContent=f.toFixed(1)+' cpm';$('al-sv').textContent=fs+' /min';
+    const ny=fs/2,m=Math.round(f/fs),fa=Math.abs(f-m*fs);
+    $('al-ny').textContent=ny.toFixed(1)+' cpm';
+    $('al-al').textContent=fa.toFixed(2)+' cpm'+(f>ny?' (alias)':' (correcta)');
+    const dx=$('al-dx');
+    const d=fa<2?'bradigastria aparente':(fa>4?'taquigastria aparente':'normal (2–4 cpm)');
+    dx.textContent=(f>ny?d+' ✗':d);dx.className=(f>ny)?'acc':'ok';
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    const x0=70,y0=40,w=880,h=400,X=t=>x0+t/T*w,Y=v=>y0+h/2-v*h/2.4;
+    frame(g,x0,y0,w,h,'t (min)','x');
+    g.strokeStyle=C.line;g.lineWidth=1.5;g.beginPath();g.moveTo(x0,Y(0));g.lineTo(x0+w,Y(0));g.stroke();
+    g.fillStyle=C.soft;g.font='21px Inter,sans-serif';[0,0.5,1,1.5,2].forEach(t=>g.fillText(t,X(t)-10,y0+h+26));
+    const P=[];for(let t=0;t<=T;t+=T/800)P.push([X(t),Y(Math.sin(2*Math.PI*f*t))]);line(g,P,C.ind,3);
+    const S=[];for(let n=0;n*1/fs<=T;n++){const t=n/fs;S.push([t,Math.sin(2*Math.PI*f*t)]);}
+    const A=[];for(let t=0;t<=T;t+=T/800){A.push([X(t),Y(Math.sin(2*Math.PI*fa*t+(f>ny?Math.PI*0:0)))]);}
+    if(f>ny){line(g,A,C.dep,3);}
+    g.fillStyle=C.acc;S.forEach(([t,v])=>{g.beginPath();g.arc(X(t),Y(v),6,0,7);g.fill();});
+    g.fillStyle=C.ind;g.fillText('onda real',x0+w-430,y0+10);
+    g.fillStyle=C.acc;g.fillText('muestras ('+S.length+')',x0+w-280,y0+10);
+    if(f>ny){g.fillStyle=C.dep;g.fillText('alias '+fa.toFixed(2)+' cpm',x0+w-120,y0+10);}
+  }
+  ['al-f','al-s'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
 
 // --- Fourier: onda cuadrada
 (function(){

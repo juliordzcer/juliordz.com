@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 3 · Píxeles e histogramas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:22px;line-height:1.45;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.eq td,.eq th{text-align:center;padding:8px 10px}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 3">
+<div id="stage">
+
+<!-- tiempo: 7 min · apertura y gancho -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 3 · Unidad 2</div>
+  <h1>El modelo solo ve números:<br><span class="dep">prepara</span> cada píxel</h1>
+  <div class="line"></div>
+  <h3>2.1 Transformaciones de píxeles · 2.2 Ecualización de histogramas</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Brillo, contraste y saturación</li><li>Negativo, log, gamma, ventana</li><li>Normalizar y umbral de Otsu</li><li>Ecualización, CLAHE y especificación</li><li>Briefing y quiz de P5</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P5</b> Píxeles, histogramas y brillo/contraste</li><li>OpenCV en PneumoniaMNIST 128</li><li>Global contra CLAHE</li><li>Pipeline: <code>normalizar()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Ecualizar a mano 8 niveles</li><li>Gamma y brillo de un píxel</li><li>Min-max y z-score</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar · repaso de AYPDI con otra meta</div>
+  <h2>Dos radiografías, dos escalas: ¿las compararía igual un modelo?</h2>
+  <div class="row">
+    <div class="col card" style="align-items:center"><canvas id="hk-a" width="300" height="300"></canvas><canvas id="hk-ha" width="300" height="110"></canvas><p class="mini ind">test #3 · normal · 0–254, media 140.4</p></div>
+    <div class="col card" style="align-items:center"><canvas id="hk-b" width="300" height="300"></canvas><canvas id="hk-hb" width="300" height="110"></canvas><p class="mini acc">test #5 · neumonía · 73–196, media 153.3</p></div>
+    <div class="col"><p class="frag">En AYPDI preparabas la imagen para un <b>ojo</b>.</p><p class="frag">Aquí la preparas para un <span class="dep">modelo</span>: todas deben llegar en la <b>misma escala</b>, sin perder lo que distingue a la neumonía.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 45 min · 2.1 -->
+<!-- 4 Operación de punto -->
+<section class="slide">
+  <div class="kicker">2.1 Transformaciones de píxeles</div>
+  <h2>Una transformación de píxel solo mira al propio píxel</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$s=T(r)\qquad s=\alpha\,r+\beta$$</p>
+      <ul><li>$\alpha$: <b>ganancia</b> (contraste) · $\beta$: <b>sesgo</b> (brillo).</li>
+        <li class="frag">Se guarda como tabla de 256 valores (LUT): rapidísima.</li>
+        <li class="frag">La pendiente de $T$ dice si estira ($&gt;1$) o comprime ($&lt;1$) el contraste.</li>
+        <li class="frag acc">Lo que sale de [0, 255] se <b>satura</b>: información perdida.</li></ul>
+    </div>
+    <div class="col card"><h3>Szeliski §3.1.1</h3><p class="mini">«Gain and bias»: $g(x)=a\,f(x)+b$. Toda la U2 cabe en tres familias:</p>
+      <p class="mini"><b class="ind">Píxel</b> (hoy) · <b class="vio">vecindad</b> (S4, filtros) · <b class="ok">global</b> (S4–S5, Fourier y wavelet)</p></div>
+  </div>
+</section>
+
+<!-- 5 Saturación -->
+<section class="slide">
+  <div class="kicker">2.1 Brillo y contraste</div>
+  <h2>Sumar 80 a un píxel de 196: NumPy da 20, OpenCV da 255</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li><code>uint8</code> guarda 0–255; $196+80=276$.</li>
+        <li class="frag">NumPy da la vuelta: $276-256=$ <span class="acc">20</span> (el blanco se vuelve negro).</li>
+        <li class="frag"><code>cv2.add</code> satura: <span class="ok">255</span>.</li>
+        <li class="frag"><code>cv2.convertScaleAbs(img, alpha=α, beta=β)</code> hace $\alpha r+\beta$ y satura.</li>
+        <li class="frag">Para un modelo: pasa a <code>float32</code> <b>antes</b> de operar.</li></ul>
+    </div>
+    <div class="col card"><h3>Test #5 con α = 1.5 (β = 0)</h3>
+      <p class="mini">Media 153.3 → 225.1; <span class="acc">35.1 %</span> de píxeles saturados en 255.</p>
+      <p class="mini frag">Con α = 1.5, β = −60: rango 50–234, std 26.1 → 39.1, <span class="ok">0 % saturados</span>.</p>
+      <p class="mini frag soft">Brillo cambia la media; contraste cambia la desviación estándar.</p></div>
+  </div>
+</section>
+
+<!-- 6 Curvas -->
+<section class="slide">
+  <div class="kicker">2.1 Transformaciones de píxeles</div>
+  <h2>Cuatro curvas clásicas</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Negativo</span><p>$$s=255-r$$</p><p class="soft mini">Lesiones claras sobre fondo oscuro.</p></div>
+    <div class="col card vio"><span class="tag vio">Logaritmo</span><p>$$s=c\ln(1+r)$$</p><p class="soft mini">$c=255/\ln256=45.99$. Abre los oscuros.</p></div>
+    <div class="col card dep"><span class="tag dep">Gamma</span><p>$$s=255\left(\tfrac{r}{255}\right)^{\gamma}$$</p><p class="soft mini">$\gamma&lt;1$ aclara; $\gamma&gt;1$ oscurece.</p></div>
+    <div class="col card ok"><span class="tag ok">Ventana</span><p>$$[r_1,r_2]\to[0,255]$$</p><p class="soft mini">$r_{1,2}=L\mp W/2$: estira solo el rango que importa.</p></div>
+  </div>
+  <p class="frag mini">Umbral binario: el caso extremo de ventana ($W\to0$): $s=255$ si $r&gt;t$. Otsu elige $t=146$ en la test #5.</p>
+</section>
+
+<!-- 6b Pendiente = ganancia local -->
+<section class="slide">
+  <div class="kicker">2.1 Por qué gamma aclara los oscuros</div>
+  <h2>La pendiente de la curva es la ganancia de contraste local</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Dos píxeles vecinos con diferencia $\Delta r$ salen con $\Delta s\approx T'(r)\,\Delta r$.</li>
+        <li class="frag">Gamma: $T(r)=255\,(r/255)^{\gamma}$ → $T'(r)=\gamma\,(r/255)^{\gamma-1}$</li>
+        <li class="frag">$\gamma=0.5$, $r=20$: $T'=0.5\sqrt{255/20}=$ <span class="dep">1.79</span> (estira los oscuros)</li>
+        <li class="frag">$\gamma=0.5$, $r=200$: $T'=0.5\sqrt{255/200}=$ <span class="dep">0.56</span> (comprime los claros)</li>
+        <li class="frag">Contraste se «presta»: lo que se gana en un rango se pierde en otro.</li></ul>
+    </div>
+    <div class="col card dep"><h3>Regla de diseño</h3>
+      <p class="mini">Busca dónde está la información diagnóstica en el histograma y elige una curva con <b>pendiente &gt; 1 ahí</b>.</p>
+      <p class="mini frag">Log: $T'(r)=c/(1+r)$, enorme cerca de 0 → ideal para espectros de Fourier (S4).</p></div>
+  </div>
+</section>
+
+<!-- 7 Demo curvas -->
+<section class="slide" id="s-tf">
+  <h2>Muévelo: curva, imagen e histograma juntos</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 400px;gap:10px"><canvas id="tf-img" width="384" height="384"></canvas>
+      <p class="mini" id="tf-st"></p></div>
+    <div class="col" style="gap:10px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn on" data-t="ab">α, β</button><button class="btn" data-t="neg">negativo</button><button class="btn" data-t="log">log</button><button class="btn" data-t="gam">gamma</button><button class="btn" data-t="win">ventana</button><button class="btn" data-t="thr">umbral</button></div>
+      <div style="display:flex;gap:16px"><canvas id="tf-cur" width="300" height="270"></canvas><canvas id="tf-his" width="440" height="270"></canvas></div>
+      <div class="ctrl">α · γ <input id="tf-a" type="range" min="2" max="30" value="10"><b id="tf-av"></b></div>
+      <div class="ctrl">β · L · t <input id="tf-b" type="range" min="-150" max="255" value="0"><b id="tf-bv"></b></div>
+      <div class="ctrl">W <input id="tf-w" type="range" min="10" max="255" value="120"><b id="tf-wv"></b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Ejemplo resuelto -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Siete transformaciones sobre el mismo píxel r = 100</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Brillo $+60$: <span class="dep">160</span> · Contraste $\times1.8$: <span class="dep">180</span></li>
+        <li class="frag">$\alpha=1.5,\ \beta=-60$: $150-60=$ <span class="dep">90</span></li>
+        <li class="frag">Negativo: $255-100=$ <span class="dep">155</span></li>
+        <li class="frag">Gamma 0.5: $255(100/255)^{0.5}=$ <span class="dep">159.7</span> · Gamma 2: <span class="dep">39.2</span></li>
+        <li class="frag">Log: $45.99\ln101=$ <span class="dep">212.2</span></li></ul>
+    </div>
+    <div class="col card"><h3>Saturación</h3>
+      <p class="frag mini">$r=200$, $\times1.5$: $300\to$ <span class="acc">255</span> con OpenCV.</p>
+      <p class="frag mini">$r=200$, $+80$ en NumPy <code>uint8</code>: $280-256=$ <span class="acc">24</span>.</p>
+      <p class="frag mini ok">Ventana $[60,180]$: $r=80\to42.5$, $r=150\to191.25$.</p></div>
+  </div>
+</section>
+
+<!-- 8b Ventana TC -->
+<section class="slide">
+  <div class="kicker">2.1 Ventana y nivel en TC · repaso con meta</div>
+  <h2>La ventana pulmonar decide qué HU llegan al modelo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">$s=255\,\dfrac{HU-(L-W/2)}{W}$, recortado a $[0,255]$.</li>
+        <li class="frag">Ventana pulmonar $W=1500$, $L=-600$ → rango $[-1350,\,150]$ HU.</li>
+        <li class="frag">Aire −1000 → <span class="dep">59.5</span> · pulmón −800 → <span class="dep">93.5</span> · vidrio esmerilado −500 → <span class="dep">144.5</span></li>
+        <li class="frag">Agua 0 → 229.5 · hueso 400 → 255 (saturado: no importa aquí).</li></ul>
+    </div>
+    <div class="col card ind"><h3>Para un modelo</h3>
+      <p class="mini">Elige la ventana según la tarea <b>antes</b> de normalizar: un modelo de pulmón con ventana de hueso nunca ve la opacidad.</p>
+      <p class="mini soft frag">Truco común: dar a la red 3 ventanas como 3 canales (pulmón, mediastino, hueso).</p></div>
+  </div>
+</section>
+
+<!-- 9 Normalizar -->
+<section class="slide">
+  <div class="kicker">2.1 Para el modelo · tu función de la semana</div>
+  <h2>Normalizar: todas las imágenes en la misma escala</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Min-max</span><p>$$x'=\frac{x-x_{\min}}{x_{\max}-x_{\min}}\in[0,1]$$</p>
+      <p class="mini">$[73,120,153,196]\to$ <span class="dep">[0, 0.382, 0.650, 1]</span></p></div>
+    <div class="col card vio"><span class="tag vio">z-score</span><p>$$x'=\frac{x-\mu}{\sigma}$$</p>
+      <p class="mini">$\mu=135.5$, $\sigma=45.04$ → <span class="dep">[−1.388, −0.344, 0.389, 1.343]</span></p></div>
+  </div>
+  <ul class="mini"><li class="frag">Redes y KNN comparan números: sin escala común, la imagen más brillante «pesa» más.</li>
+    <li class="frag">Gradiente más estable con entradas cerca de 0 (lo verás en S11).</li></ul>
+</section>
+
+<!-- 9b Estadísticas del conjunto -->
+<section class="slide">
+  <div class="kicker">2.1 Normalizar sin hacer trampa</div>
+  <h2>$\mu$ y $\sigma$ se calculan solo con entrenamiento</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">PneumoniaMNIST 128, entrenamiento: $\mu=$ <span class="dep">145.8</span>, $\sigma=$ <span class="dep">44.9</span>.</li>
+        <li class="frag">Test #5 (media 153.3) → $z=(153.3-145.8)/44.9=$ <span class="dep">0.17</span>.</li>
+        <li class="frag">Usar $\mu,\sigma$ de prueba es <b>fuga de información</b>: el modelo «ve» el examen.</li>
+        <li class="frag">Por imagen (cada una con su min-max) borra el brillo absoluto; por conjunto lo conserva.</li></ul>
+    </div>
+    <div class="col card"><table class="mini"><tr><th></th><th>por imagen</th><th>por conjunto</th></tr>
+      <tr><td>Quita diferencias de equipo</td><td class="ok">sí</td><td class="acc">no</td></tr>
+      <tr><td>Conserva «más blanco = más denso»</td><td class="acc">no</td><td class="ok">sí</td></tr>
+      <tr><td>Típico en</td><td>CLAHE + min-max</td><td>CNN preentrenadas</td></tr></table></div>
+  </div>
+</section>
+
+<!-- 9c Otsu derivación -->
+<section class="slide">
+  <div class="kicker">2.1 Umbral automático · Otsu (1979)</div>
+  <h2>Otsu elige el umbral que más separa las dos clases</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Umbral $t$ parte el histograma: clase 0 ($r&lt;t$) y clase 1 ($r\ge t$).</li>
+        <li class="frag">Pesos $\omega_0=\sum_{k&lt;t}p_k$, $\omega_1=1-\omega_0$; medias $\mu_0$, $\mu_1$.</li>
+        <li class="frag">Varianza total = dentro de clases + <b>entre clases</b> (fija).</li>
+        <li class="frag">Minimizar la de dentro ⇔ maximizar $\sigma_B^2(t)=\omega_0\,\omega_1\,(\mu_0-\mu_1)^2$</li>
+        <li class="frag">Se prueba cada $t$ (256 valores) y se queda el mayor.</li></ul>
+    </div>
+    <div class="col card"><h3>Intuición</h3>
+      <p class="mini">$(\mu_0-\mu_1)^2$: que las medias queden lejos. $\omega_0\omega_1$: que ninguna clase quede vacía.</p>
+      <p class="mini soft">Funciona si el histograma es <b>bimodal</b>; falla con iluminación desigual (usa umbral local).</p></div>
+  </div>
+</section>
+
+<!-- 9d Ejemplo Otsu (nuevo) -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · Otsu a mano</div>
+  <h2>64 píxeles en 8 niveles: ¿dónde corta Otsu?</h2>
+  <table class="eq mini">
+    <tr><th>$r_k$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+    <tr><th>$n_k$</th><td>4</td><td>10</td><td>14</td><td>6</td><td>4</td><td>10</td><td>12</td><td>4</td></tr>
+  </table>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">$t=4$ (0–3 contra 4–7): $\omega_0=34/64=0.531$, $\omega_1=0.469$.</li>
+        <li class="frag">$\mu_0=(0\cdot4+1\cdot10+2\cdot14+3\cdot6)/34=1.647$; $\mu_1=5.533$.</li>
+        <li class="frag">$\sigma_B^2=0.531\cdot0.469\cdot(3.886)^2=$ <span class="dep">3.761</span></li></ul>
+    </div>
+    <div class="col card"><table class="mini"><tr><th>$t$</th><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+      <tr><th>$\sigma_B^2$</th><td>2.124</td><td>3.468</td><td class="dep">3.761</td><td>3.621</td><td>2.579</td></tr></table>
+      <p class="mini frag ok">Otsu = 4: cae en el valle entre los dos picos.</p></div>
+  </div>
+</section>
+
+<!-- 9e Demo Otsu (nueva) -->
+<section class="slide" id="s-ot">
+  <div class="kicker">Demo · Otsu en la radiografía test #5</div>
+  <h2>Mueve el umbral y mira la varianza entre clases</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 400px"><canvas id="ot-img" width="384" height="384"></canvas></div>
+    <div class="col card" style="gap:10px"><canvas id="ot-g" width="740" height="320"></canvas>
+      <div class="ctrl">umbral t <input id="ot-t" type="range" min="60" max="210" value="120"><b id="ot-tv"></b></div>
+      <p class="mini">$\sigma_B^2$ = <b id="ot-s" class="dep"></b> · blanco <b id="ot-w"></b> · Otsu: <b class="ok">146</b></p></div>
+  </div>
+</section>
+
+<!-- 9f Profundiza 1 -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §3.1.1 Transformaciones de píxel</div>
+  <h2>Ganancia y sesgo pueden variar en el espacio</h2>
+  <div class="row">
+    <div class="col card ind">
+      <p class="mini">Szeliski escribe $g(\mathbf x)=a(\mathbf x)\,f(\mathbf x)+b(\mathbf x)$: la ganancia y el sesgo pueden depender de la posición, como un viñeteo o un degradado. También muestra la mezcla lineal $g=(1-\alpha)f_0+\alpha f_1$ y la corrección gamma.</p>
+      <p class="mini soft">Lee §3.1.1 y §3.1.2 (color).</p></div>
+    <div class="col card dep"><span class="tag dep">Reflexión</span>
+      <p class="mini">En una radiografía portátil, el borde de la placa sale más oscuro que el centro. ¿Una transformación de píxel global lo corrige? ¿Qué harías?</p>
+      <p class="mini frag soft">Pista: no; estima $a(\mathbf x)$ con un desenfoque fuerte y divide (S4), o usa CLAHE.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 39 min · 2.2 -->
+<!-- 10 Histograma -->
+<section class="slide">
+  <div class="kicker">2.2 Ecualización de histogramas</div>
+  <h2>Ecualizar es usar la acumulada como curva</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$s_k=\operatorname{round}\Big((L-1)\sum_{j\le k}\frac{n_j}{N}\Big)$$</p>
+      <ul><li class="frag">Donde se amontonan píxeles, la CDF sube rápido: <b>estira</b> ese rango.</li>
+        <li class="frag">Sin parámetros, global, monótona.</li>
+        <li class="frag acc">Discreta: no queda plana; niveles vacíos no se pueden llenar.</li></ul>
+    </div>
+    <div class="col card"><h3>Szeliski §3.1.4</h3><p class="mini">La CDF hace que la intensidad de salida tenga distribución aproximadamente uniforme.</p>
+      <p class="mini">Test #5: std 26.1 → <span class="dep">74.2</span>; rango 73–196 → 0–255.</p></div>
+  </div>
+</section>
+
+<!-- 10b Por qué aplana -->
+<section class="slide">
+  <div class="kicker">2.2 Por qué la CDF aplana el histograma</div>
+  <h2>Si $s=F(r)$, la salida es uniforme</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">$F(r)=P(R\le r)$: la acumulada (crece de 0 a 1).</li>
+        <li class="frag">Salida $S=F(R)$. Para $0\le s\le1$:</li>
+        <li class="frag">$P(S\le s)=P\big(F(R)\le s\big)=P\big(R\le F^{-1}(s)\big)=F\big(F^{-1}(s)\big)=s$</li>
+        <li class="frag">Una variable con $P(S\le s)=s$ es <b>uniforme</b> en $[0,1]$. Multiplica por $L-1$.</li>
+        <li class="frag acc">En discreto los niveles no se parten: queda «casi» plano.</li></ul>
+    </div>
+    <div class="col card"><h3>Lectura</h3>
+      <p class="mini">Donde $p_k$ es alto, la CDF sube rápido: pendiente alta = <b>más contraste</b> justo donde hay más píxeles.</p>
+      <p class="mini soft">Es la regla de diseño de la pendiente, aplicada automáticamente.</p></div>
+  </div>
+</section>
+
+<!-- 11 Ejemplo ecualización -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Ecualizar a mano 64 píxeles en 8 niveles</h2>
+  <table class="eq">
+    <tr><th>$r_k$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+    <tr><th>$n_k$</th><td>6</td><td>12</td><td>20</td><td>10</td><td>8</td><td>4</td><td>2</td><td>2</td></tr>
+    <tr class="frag"><th>CDF</th><td>0.094</td><td>0.281</td><td>0.594</td><td>0.750</td><td>0.875</td><td>0.938</td><td>0.969</td><td>1</td></tr>
+    <tr class="frag"><th>$7\cdot$CDF</th><td>0.66</td><td>1.97</td><td>4.16</td><td>5.25</td><td>6.12</td><td>6.56</td><td>6.78</td><td>7</td></tr>
+    <tr class="frag"><th>$s_k$</th><td class="dep">1</td><td class="dep">2</td><td class="dep">4</td><td class="dep">5</td><td class="dep">6</td><td class="dep">7</td><td class="dep">7</td><td class="dep">7</td></tr>
+  </table>
+  <p class="frag">Nuevo histograma: 1 → 6, 2 → 12, 4 → 20, 5 → 10, 6 → 8, 7 → 8. Los niveles 0 y 3 quedan vacíos.</p>
+</section>
+
+<!-- 12 CLAHE -->
+<section class="slide">
+  <div class="kicker">2.2 Ecualización adaptativa · CLAHE</div>
+  <h2>CLAHE ecualiza por mosaicos y limita cuánto estira</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Divide la imagen en mosaicos (8 × 8 por omisión).</li>
+        <li class="frag">En cada uno, <b>recorta</b> las barras arriba del <i>clip limit</i> y reparte el exceso.</li>
+        <li class="frag">Ecualiza cada mosaico e <b>interpola</b> entre vecinos para no ver costuras.</li>
+        <li class="frag">Contraste local sin disparar el ruido del fondo.</li></ul>
+    </div>
+    <div class="col card ok"><h3>En OpenCV</h3>
+      <pre class="code" style="font-size:20px">clahe = cv2.createCLAHE(clipLimit=2.0,
+                        tileGridSize=(8, 8))
+salida = clahe.apply(img)</pre>
+      <p class="mini">Test #5: std 26.1 → 31.5, entropía 6.54 → <span class="dep">6.85</span> bits.</p></div>
+  </div>
+</section>
+
+<!-- 13 Demo ecualización -->
+<section class="slide" id="s-eq">
+  <h2>Compáralo: original, global y CLAHE</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 420px;gap:10px"><canvas id="eq-img" width="400" height="400"></canvas>
+      <div style="display:flex;gap:10px"><button class="btn on" data-m="o">original</button><button class="btn" data-m="e">global</button><button class="btn" data-m="c">CLAHE</button></div></div>
+    <div class="col card" style="gap:10px"><canvas id="eq-his" width="740" height="330"></canvas>
+      <p class="mini"><span class="vio">■</span> histograma · <span class="dep">—</span> CDF · <b id="eq-st"></b></p>
+      <div class="ctrl">clip <input id="eq-c" type="range" min="1" max="40" value="4"><b id="eq-cv"></b></div>
+      <div class="ctrl">mosaicos <input id="eq-t" type="range" min="1" max="8" value="4"><b id="eq-tv"></b></div></div>
+  </div>
+</section>
+
+<!-- 13b Entropía -->
+<section class="slide">
+  <div class="kicker">2.2 Cuánta información queda</div>
+  <h2>Ecualizar no crea información: la entropía no sube</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">$H=-\sum_k p_k\log_2 p_k$ bits: cuántos niveles se usan y qué tan parejo.</li>
+        <li class="frag">4 niveles iguales (16 c/u): $H=$ <span class="dep">2</span> bits. $[32,16,8,8]$: <span class="dep">1.75</span>. Un solo nivel: 0.</li>
+        <li class="frag">Una LUT monótona solo <b>reetiqueta</b> niveles; si junta dos, $H$ baja.</li>
+        <li class="frag">Test #5: original 6.54 → global 6.47 bits. CLAHE 6.85 (local, no es una sola LUT).</li></ul>
+    </div>
+    <div class="col card dep"><h3>Consecuencia para el modelo</h3>
+      <p class="mini">La ecualización no agrega datos: solo cambia <b>cómo</b> están repartidos. Ayuda si el modelo es sensible a la escala; no si ya normalizas bien.</p></div>
+  </div>
+</section>
+
+<!-- 13c Especificación de histograma -->
+<section class="slide">
+  <div class="kicker">2.2 Especificación de histograma</div>
+  <h2>Haz que la radiografía de otro equipo «se parezca» a la tuya</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Fuente con CDF $F$, referencia con CDF $G$.</li>
+        <li class="frag">Ecualiza las dos: $u=F(r)$ y $u=G(z)$ → $z=G^{-1}\big(F(r)\big)$.</li>
+        <li class="frag">Discreto: para cada $r$, el menor $z$ con $G(z)\ge F(r)$.</li>
+        <li class="frag">Fuente $[32,16,8,8]$ → $F=[0.5,0.75,0.875,1]$; ref. $[8,8,16,32]$ → $G=[0.125,0.25,0.5,1]$.</li>
+        <li class="frag">Mapa: $r=0\to2$, $1\to3$, $2\to3$, $3\to3$ → <span class="dep">s = [2, 3, 3, 3]</span></li></ul>
+    </div>
+    <div class="col card ind"><h3>En Python</h3>
+      <pre class="code" style="font-size:20px">from skimage.exposure import match_histograms
+igual = match_histograms(img_b, img_ref)</pre>
+      <p class="mini soft">Armoniza intensidades entre hospitales; no quita atajos de forma (marcas, texto).</p></div>
+  </div>
+</section>
+
+<!-- 13d Profundiza 2 -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §3.1.4 Ecualización de histograma</div>
+  <h2>Ecualizar del todo puede ser demasiado</h2>
+  <div class="row">
+    <div class="col card ind">
+      <p class="mini">Szeliski propone mezclar la CDF con la identidad, $f(I)=\alpha\,c(I)+(1-\alpha)\,I$, para no exagerar, y explica la ecualización adaptativa por bloques con interpolación entre bloques (la idea de CLAHE).</p>
+      <p class="mini soft">Lee §3.1.4 y §3.1.5 (ajuste tonal).</p></div>
+    <div class="col card dep"><span class="tag dep">Reflexión</span>
+      <p class="mini">¿Qué $\alpha$ usarías para mostrar la imagen a un radiólogo y cuál para alimentar un modelo? ¿Por qué podrían ser distintos?</p>
+      <p class="mini frag soft">Pista: el ojo agradece contraste moderado; al modelo le importa la consistencia entre imágenes.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · caso clínico y actividad en parejas -->
+<!-- 13e Caso clínico -->
+<section class="slide">
+  <div class="kicker">Caso clínico · Zech et al. (2018), <i>PLOS Medicine</i></div>
+  <h2>La red reconocía el hospital antes que la neumonía</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Radiografías de tórax de 3 sistemas hospitalarios (NIH, Mount Sinai, Indiana).</li>
+        <li class="frag">Una CNN identificaba <b>de qué hospital</b> venía la imagen con más de 99 % de acierto.</li>
+        <li class="frag">La prevalencia de neumonía era distinta en cada hospital → el hospital «predecía» la neumonía.</li>
+        <li class="frag">Al probar en un hospital no visto, el desempeño bajó.</li></ul>
+    </div>
+    <div class="col card acc"><h3>¿Qué hace el preprocesamiento?</h3>
+      <p class="mini">Normalizar y armonizar histogramas quita diferencias de <b>intensidad</b> entre equipos.</p>
+      <p class="mini">No quita marcas, texto ni postura: hay que recortar y validar externamente.</p></div>
+  </div>
+</section>
+
+<!-- 13f Actividad en parejas -->
+<section class="slide">
+  <div class="kicker">Actividad en parejas · 7 min</div>
+  <h2>Dos radiografías, una cadena: propongan y calculen</h2>
+  <div class="row">
+    <div class="col card"><p class="mini">Test #3: rango 0–254, media 140.4. Test #5: rango 73–196, media 153.3.</p>
+      <ol class="mini" style="padding-left:30px;line-height:1.6"><li>Min-max por imagen del píxel 150 en cada una.</li><li>z-score con el conjunto ($\mu=145.8$, $\sigma=44.9$) del mismo píxel.</li><li>¿Qué opción conserva que 150 es «el mismo gris» en las dos?</li></ol></div>
+    <div class="col card ok"><span class="tag ok">Respuesta</span>
+      <p class="mini"><span class="reveal" data-a="1) 150/254 = 0.591 y 77/123 = 0.626. 2) 0.094 en ambas. 3) La de conjunto: por imagen el mismo gris cambia de valor.">ver</span></p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · tu turno -->
+<!-- 14 Tu turno -->
+<section class="slide">
+  <h2>Tu turno <span class="soft" style="font-size:30px">· comprobación rápida</span></h2>
+  <ol style="font-size:32px;line-height:1.9;padding-left:40px">
+    <li>¿La ecualización global puede cambiar el <b>orden</b> de dos píxeles (el más claro pasa a ser el más oscuro)? <span class="reveal" data-a="No: la CDF es monótona; a lo más los junta en un nivel">ver</span></li>
+    <li>¿El negativo cambia la entropía de la imagen? <span class="reveal" data-a="No: solo reetiqueta los niveles, uno a uno">ver</span></li>
+  </ol>
+  <div class="card dep"><p class="mini"><b>En el cuadernillo:</b> problemas 1–9 (transformaciones, ventana y normalización) y 10–16 (ecualización, Otsu, especificación y entropía).</p></div>
+</section>
+
+<!-- tiempo: 12 min · briefing y quiz de P5 -->
+<!-- 14b Briefing -->
+<section class="slide">
+  <div class="kicker">Briefing del taller · 2 h</div>
+  <h2>En el taller: transforma, mide y elige tu cadena</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Bloques 1 y 2 · 85 min</span>
+      <ul class="mini"><li>Brillo NumPy vs OpenCV, contraste, negativo, Otsu</li><li>Ecualización: <code>equalizeHist</code> y tu LUT</li><li>CLAHE con 3 clips</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Bloque 3 + pipeline · 35 min</span>
+      <ul class="mini"><li>Tu cadena para la test #5, justificada</li><li><code>normalizar()</code> en <code>vpc_torax.py</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Extensión (en casa)</span>
+      <ul class="mini"><li>Cadena para test #3 o tu imagen</li><li>Tríptico, reto y cuestionario</li><li>Reporte</li></ul></div>
+  </div>
+</section>
+
+<!-- 14c Quiz previo -->
+<section class="slide">
+  <h2>Quiz previo <span class="soft" style="font-size:30px">· 5 % de la práctica</span></h2>
+  <ol style="font-size:26px;line-height:1.55;padding-left:40px">
+    <li><code>np.uint8(250) + np.uint8(10)</code> da: a) 255 · b) 4 · c) 260 <span class="reveal" data-a="b) 4: da la vuelta (260 − 256)">ver</span></li>
+    <li>Gamma con $\gamma=0.5$: a) aclara · b) oscurece · c) no cambia <span class="reveal" data-a="a) aclara (pendiente &gt; 1 en los oscuros)">ver</span></li>
+    <li><code>cv2.equalizeHist</code> necesita una imagen: a) <code>float32</code> · b) <code>uint8</code> de un canal · c) RGB <span class="reveal" data-a="b) uint8 de un canal">ver</span></li>
+    <li>CLAHE limita: a) el número de mosaicos · b) la altura del histograma de cada mosaico · c) el rango de salida <span class="reveal" data-a="b) recorta las barras arriba del clip limit">ver</span></li>
+    <li>Otsu maximiza: a) la entropía · b) la varianza entre clases · c) el contraste <span class="reveal" data-a="b) σ²_B = ω₀ω₁(μ₀ − μ₁)²">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min · cierre -->
+<!-- 15 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">$s=\alpha r+\beta$: brillo mueve la media, contraste la dispersión; cuidado con <code>uint8</code>.</li>
+    <li class="frag">Gamma, log, ventana y umbral: curvas que deciden qué rango se estira.</li>
+    <li class="frag">Ecualizar = CDF como curva; CLAHE = por mosaicos con límite.</li>
+    <li class="frag">Para el modelo: <span class="dep">normalizar</span> a una escala común (min-max o z-score).</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P5. <b>Próxima semana:</b> el píxel mira a sus vecinos: filtros, bilateral y Fourier.</p></div>
+</section>
+
+<!-- Taller: 2 h -->
+<!-- tiempo: 120 min · práctica P5 -->
+<!-- P5-a -->
+<section class="slide">
+  <div class="kicker">Taller · P5 · 2 h</div>
+  <h2>P5 · Transformaciones de píxeles, histogramas y ajuste de brillo/contraste</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Aplicar transformaciones de píxeles e histogramas sobre imágenes biomédicas en Python, interpretando el efecto visual y numérico de cada operación.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Cuaderno <code>P05_pixeles_histogramas.ipynb</code> · PneumoniaMNIST 128 (test #5 y #3) · tu propia imagen (opcional).</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>cv2.add</code>, <code>cv2.convertScaleAbs(img, alpha, beta)</code></li>
+        <li><code>cv2.threshold(img, t, 255, cv2.THRESH_BINARY)</code></li>
+        <li><code>cv2.equalizeHist</code>, <code>cv2.createCLAHE(...).apply</code></li>
+        <li><code>np.bincount</code>, <code>np.cumsum</code>, <code>plt.hist</code></li></ul></div>
+  </div>
+</section>
+
+<!-- P5-b concepto -->
+<section class="slide">
+  <div class="kicker">Taller · concepto previo</div>
+  <h2>Cada transformación se reporta con imagen, histograma y cinco números</h2>
+  <svg viewBox="0 0 1420 300" width="1420" height="300">
+    <g font-size="23" text-anchor="middle" fill="#e9ebf2">
+      <rect x="20" y="20" width="400" height="240" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="220" y="130">imagen transformada</text><text x="220" y="166" font-size="18" fill="#9aa0b4">imshow(s, vmin=0, vmax=255)</text>
+      <rect x="500" y="20" width="400" height="240" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/>
+      <g fill="#B392F0"><rect x="540" y="190" width="30" height="50"/><rect x="580" y="140" width="30" height="100"/><rect x="620" y="100" width="30" height="140"/><rect x="660" y="150" width="30" height="90"/><rect x="700" y="200" width="30" height="40"/><rect x="740" y="215" width="30" height="25"/></g>
+      <text x="780" y="60" font-size="20" fill="#9aa0b4">histograma</text>
+      <rect x="980" y="20" width="420" height="240" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/>
+      <text x="1190" y="70" font-size="21">media · std · rango</text><text x="1190" y="120" font-size="21">entropía (bits)</text><text x="1190" y="170" font-size="21">% saturados (0 o 255)</text><text x="1190" y="225" font-size="18" fill="#9aa0b4">función resumen() del cuaderno</text>
+    </g>
+  </svg>
+  <p class="mini">Entropía $H=-\sum p_k\log_2 p_k$: cuántos niveles «se usan». El negativo no la cambia; saturar la baja.</p>
+</section>
+
+<!-- P5-c código -->
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>Bloques 1 y 2 en diez líneas</h2>
+<pre class="code">img = PneumoniaMNIST(split='test', download=True, size=128).imgs[5]
+
+mal  = img + np.uint8(80)                          <span class="cm"># NumPy: da la vuelta</span>
+bien = cv2.add(img, 80)                            <span class="cm"># OpenCV: satura</span>
+contraste = cv2.convertScaleAbs(img, alpha=1.5, beta=-60)
+negativo  = 255 - img
+_, binaria = cv2.threshold(img, 146, 255, cv2.THRESH_BINARY)
+
+ecualizada = cv2.equalizeHist(img)
+clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(img)
+lut = np.round(255 * np.cumsum(np.bincount(img.ravel(), minlength=256)) / img.size)</pre>
+</section>
+
+<!-- P5-d pasos -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento del núcleo (120 min)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Bloque 1: brillo (NumPy vs OpenCV), contraste, negativo, umbral; tabla de métricas</td><td>40 min</td></tr>
+    <tr><td>2</td><td>Bloque 2: histograma, <code>equalizeHist</code>, tu propia LUT con la CDF, CLAHE con 3 clips</td><td>45 min</td></tr>
+    <tr><td>3</td><td>Bloque 3: tu cadena para la test #5 con justificación</td><td>20 min</td></tr>
+    <tr><td>4</td><td><code>normalizar()</code> en <code>vpc_torax.py</code></td><td>15 min</td></tr>
+  </table>
+  <div class="card dep"><p class="mini"><b>Extensión (trabajo independiente):</b> cadena para la test #3 o tu imagen, tríptico, reto, cuestionario (sección 5) y reporte.</p></div>
+</section>
+
+<!-- P5-e resultados -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados</div>
+  <h2>Test #5 (neumonía, 128 px): con estos números vas bien</h2>
+  <table class="mini">
+    <tr><th>Imagen</th><th>media</th><th>std</th><th>rango</th><th>entropía</th><th>saturados</th></tr>
+    <tr><td>original</td><td>153.3</td><td>26.1</td><td>73–196</td><td>6.54</td><td>0 %</td></tr>
+    <tr><td>α = 1.5, β = −60</td><td>170.0</td><td>39.1</td><td>50–234</td><td>6.54</td><td>0 %</td></tr>
+    <tr><td>negativo</td><td>101.7</td><td>26.1</td><td>59–182</td><td>6.54</td><td>0 %</td></tr>
+    <tr><td>ecualizada</td><td>129.0</td><td>74.2</td><td>0–255</td><td>6.47</td><td>0.78 %</td></tr>
+    <tr><td>CLAHE 2, 8 × 8</td><td>186.3</td><td>31.5</td><td>46–255</td><td>6.85</td><td>0.03 %</td></tr>
+  </table>
+  <p class="mini">NumPy 196 + 80 → <span class="acc">20</span>; <code>cv2.add</code> → 255 · Otsu = 146 (64.6 % blanco) · tu LUT difiere de OpenCV ≤ 1 nivel · z-score: rango −3.08 a 1.64.</p>
+</section>
+
+<!-- P5-f cierre -->
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li><code>imshow</code> sin <code>vmin/vmax</code>: todo «se ve igual».</li>
+        <li>Sumar en <code>uint8</code> y que dé la vuelta.</li>
+        <li>Ecualizar una imagen <code>float</code>: <code>equalizeHist</code> pide <code>uint8</code>.</li>
+        <li>Normalizar cada imagen con su min-max y perder la escala absoluta.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">Calcula la media de la ventana pulmonar (28 px, como en P3) antes y después de CLAHE en las 624 de prueba. ¿La regla t = 0.50 mejora o empeora? ¿Por qué?</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Figura antes/después con histogramas · tabla de métricas · cadena justificada · <code>normalizar()</code> · cuestionario.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+// Radiografías PneumoniaMNIST (MedMNIST v2, CC BY 4.0): test #3 normal, #5 neumonía
+const IMG={"P128": "data:image/png;base64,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", "N128": "data:image/png;base64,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"};
+function loadGray(src,cb){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,c.width,c.height).data,a=new Float32Array(c.width*c.height);for(let i=0;i<a.length;i++)a[i]=d[4*i];cb(a,c.width);};im.src=src;}
+function show(cv,arr,N,smooth){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const q=Math.max(0,Math.min(255,arr[i]));id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}
+  tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=!!smooth;g.drawImage(t,0,0,cv.width,cv.height);}
+function hist(a){const h=new Array(256).fill(0);for(const v of a)h[Math.max(0,Math.min(255,Math.round(v)))]++;return h;}
+function drawHist(cv,h,col,x0,y0,w,hh,cdf){const g=cv.getContext('2d');const mx=Math.max(...h);g.fillStyle=col;
+  h.forEach((n,k)=>{const b=n/mx*hh;g.fillRect(x0+k*w/256,y0+hh-b,Math.max(1.5,w/256),b);});
+  if(cdf){let s=0,T=h.reduce((a,b)=>a+b,0);g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();h.forEach((n,k)=>{s+=n;const y=y0+hh-s/T*hh;k?g.lineTo(x0+k*w/256,y):g.moveTo(x0,y);});g.stroke();g.lineWidth=1;}}
+function psnr(a,b){let m=0;for(let i=0;i<a.length;i++){const d=Math.max(0,Math.min(255,a[i]))-Math.max(0,Math.min(255,b[i]));m+=d*d;}m/=a.length;return 10*Math.log10(255*255/Math.max(m,1e-9));}
+function stats(a){let m=0,q=0,mn=255,mx=0,sat=0;for(const v of a){m+=v;q+=v*v;if(v<mn)mn=v;if(v>mx)mx=v;if(v<=0||v>=255)sat++;}m/=a.length;
+  const h=hist(a);let H=0;h.forEach(n=>{if(n){const p=n/a.length;H-=p*Math.log2(p);}});
+  return {m,s:Math.sqrt(q/a.length-m*m),mn,mx,H,sat:100*sat/a.length};}
+function clahe(a,N,nt,clip){const T=N/nt,area=T*T,L=[];
+  for(let ty=0;ty<nt;ty++)for(let tx=0;tx<nt;tx++){const h=new Array(256).fill(0);
+    for(let r=ty*T;r<(ty+1)*T;r++)for(let c=tx*T;c<(tx+1)*T;c++)h[Math.round(a[r*N+c])]++;
+    const lim=Math.max(1,clip*area/256);let ex=0;for(let k=0;k<256;k++)if(h[k]>lim){ex+=h[k]-lim;h[k]=lim;}
+    const add=ex/256;let s=0;const lut=new Float32Array(256);for(let k=0;k<256;k++){s+=h[k]+add;lut[k]=Math.min(255,s*255/area);}L.push(lut);}
+  const out=new Float32Array(N*N);
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const fy=Math.max(0,Math.min(nt-1,(r+.5)/T-.5)),fx=Math.max(0,Math.min(nt-1,(c+.5)/T-.5));
+    const y0=Math.floor(fy),x0=Math.floor(fx),y1=Math.min(nt-1,y0+1),x1=Math.min(nt-1,x0+1),wy=fy-y0,wx=fx-x0,v=Math.round(a[r*N+c]);
+    out[r*N+c]=(1-wy)*((1-wx)*L[y0*nt+x0][v]+wx*L[y0*nt+x1][v])+wy*((1-wx)*L[y1*nt+x0][v]+wx*L[y1*nt+x1][v]);}
+  return out;}
+loadGray(IMG.N128,(A)=>{show($('hk-a'),A,128,true);const c=$('hk-ha');c.getContext('2d').fillStyle=C.panel;c.getContext('2d').fillRect(0,0,300,110);drawHist(c,hist(A),C.ind,5,5,290,100);});
+loadGray(IMG.P128,(P)=>{show($('hk-b'),P,128,true);const c=$('hk-hb');c.getContext('2d').fillStyle=C.panel;c.getContext('2d').fillRect(0,0,300,110);drawHist(c,hist(P),C.acc,5,5,290,100);
+
+// Demo curvas
+(function(){let T='ab';const gc=$('tf-cur').getContext('2d'),hi=$('tf-his'),gh=hi.getContext('2d');
+  function lut(){const a=+$('tf-a').value/10,b=+$('tf-b').value,W=+$('tf-w').value,L=[];
+    const lab={ab:['α = '+a.toFixed(1),'β = '+b],gam:['γ = '+a.toFixed(1),'—'],win:['—','L = '+b],thr:['—','t = '+b],neg:['—','—'],log:['—','—']}[T];
+    $('tf-av').textContent=lab[0];$('tf-bv').textContent=lab[1];$('tf-wv').textContent=T==='win'?W:'—';
+    for(let r=0;r<256;r++){let s=r;if(T==='ab')s=a*r+b;else if(T==='neg')s=255-r;else if(T==='log')s=45.99*Math.log(1+r);else if(T==='gam')s=255*(r/255)**a;
+      else if(T==='win')s=(r-(b-W/2))/W*255;else if(T==='thr')s=r>b?255:0;L.push(Math.max(0,Math.min(255,Math.round(s))));}return L;}
+  function draw(){const L=lut(),out=P.map(v=>L[v]);show($('tf-img'),out,128,true);const st=stats(out);
+    $('tf-st').innerHTML=`media <b class="dep">${st.m.toFixed(1)}</b> · std <b class="dep">${st.s.toFixed(1)}</b> · saturados <b class="acc">${st.sat.toFixed(1)} %</b>`;
+    gc.fillStyle=C.panel;gc.fillRect(0,0,300,270);gc.strokeStyle=C.line;gc.strokeRect(30,10,255,240);gc.strokeStyle=C.soft;gc.setLineDash([5,5]);gc.beginPath();gc.moveTo(30,250);gc.lineTo(285,10);gc.stroke();gc.setLineDash([]);
+    gc.strokeStyle=C.dep;gc.lineWidth=4;gc.beginPath();L.forEach((s,r)=>{const x=30+r,y=250-s/255*240;r?gc.lineTo(x,y):gc.moveTo(x,y);});gc.stroke();gc.lineWidth=1;
+    gc.fillStyle=C.soft;gc.font='15px Inter,sans-serif';gc.fillText('r →',255,266);gc.fillText('s',10,24);
+    gh.fillStyle=C.panel;gh.fillRect(0,0,440,270);drawHist(hi,hist(P),C.soft+'88',20,22,400,100);drawHist(hi,hist(out),C.vio,20,152,400,100);
+    gh.fillStyle=C.soft;gh.font='15px Inter,sans-serif';gh.fillText('entrada',24,16);gh.fillStyle=C.vio;gh.fillText('salida',24,146);}
+  document.querySelectorAll('#s-tf .btn').forEach(b=>b.onclick=()=>{T=b.dataset.t;document.querySelectorAll('#s-tf .btn').forEach(x=>x.classList.toggle('on',x===b));
+    if(T==='gam')$('tf-a').value=5;if(T==='ab'){$('tf-a').value=10;$('tf-b').value=0;}if(T==='win')$('tf-b').value=140;if(T==='thr')$('tf-b').value=146;draw();});
+  ['tf-a','tf-b','tf-w'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Demo ecualización
+(function(){const h=hist(P),cdf=[];let s=0;h.forEach(n=>{s+=n;cdf.push(Math.round(255*s/P.length));});const EQ=P.map(v=>cdf[v]);
+  const cv=$('eq-his'),g=cv.getContext('2d');let m='o';
+  function draw(){const clip=$('eq-c').value/2,ntt=[1,2,4,8][Math.min(3,Math.floor((+$('eq-t').value-1)/2))];
+    $('eq-cv').textContent=clip.toFixed(1);$('eq-tv').textContent=ntt+' × '+ntt;
+    const X=m==='o'?P:m==='e'?EQ:clahe(P,128,ntt,clip);show($('eq-img'),X,128,true);
+    g.fillStyle=C.panel;g.fillRect(0,0,740,330);drawHist(cv,hist(X),C.vio,20,20,700,280,true);
+    g.fillStyle=C.soft;g.font='15px Inter,sans-serif';g.fillText('0',20,322);g.fillText('255',690,322);
+    const st=stats(X);$('eq-st').textContent=`std ${st.s.toFixed(1)} · entropía ${st.H.toFixed(2)} bits`;
+    document.querySelectorAll('#s-eq .btn').forEach(b=>b.classList.toggle('on',b.dataset.m===m));}
+  document.querySelectorAll('#s-eq .btn').forEach(b=>b.onclick=()=>{m=b.dataset.m;draw();});
+  ['eq-c','eq-t'].forEach(i=>$(i).addEventListener('input',()=>{m='c';draw();}));draw();})();
+});
+
+// Demo Otsu (nueva)
+loadGray(IMG.P128,(P)=>{const h=hist(P),N=P.length,cv=$('ot-g'),g=cv.getContext('2d');const sb=[];let mx=0;
+  for(let t=0;t<256;t++){let w0=0,s0=0,s1=0;for(let k=0;k<256;k++){if(k<t){w0+=h[k];s0+=k*h[k];}else s1+=k*h[k];}
+    const w1=N-w0;const v=(w0&&w1)?(w0/N)*(w1/N)*Math.pow(s0/w0-s1/w1,2):0;sb.push(v);if(v>mx)mx=v;}
+  function draw(){const t=+$('ot-t').value;$('ot-tv').textContent=t;
+    g.fillStyle=C.panel;g.fillRect(0,0,740,320);drawHist(cv,h,C.vio+'aa',20,20,700,260);
+    g.strokeStyle=C.ok;g.lineWidth=3;g.beginPath();sb.forEach((v,k)=>{const x=20+k*700/256,y=280-v/mx*250;k?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();g.moveTo(20+t*700/256,15);g.lineTo(20+t*700/256,285);g.stroke();
+    g.fillStyle=C.soft;g.font='17px Inter,sans-serif';g.fillText('histograma (violeta) · σ²_B(t) (verde)',30,310);
+    const B=P.map(v=>v>=t?255:0);show($('ot-img'),B,128);let w=0;for(const v of P)if(v>=t)w++;
+    $('ot-s').textContent=sb[t].toFixed(1);$('ot-w').textContent=(100*w/N).toFixed(1)+' %';}
+  $('ot-t').addEventListener('input',draw);draw();});
+</script>
+</body>
+</html>

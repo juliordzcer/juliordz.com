@@ -34,12 +34,12 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
-      <ul><li>Retro del examen 1 (15 min)</li><li>Modelo de degradación</li><li>Gauss, sal y pimienta, speckle, Poisson</li><li>Filtros de media, de orden y adaptativos</li><li>Briefing y quiz de P6</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Retro del examen 1 (12 min)</li><li>Modelo de degradación y PDF del ruido</li><li>Gauss, sal y pimienta, speckle, Poisson</li><li>Medias, orden y filtros adaptativos</li><li>Caso: dosis en pediatría · quiz de P6</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
       <ul><li><b>P6</b> Ruido y restauración espacial</li><li>Histograma de una ROI plana</li><li>Torneo de filtros (PSNR/SSIM)</li><li>Programar la mediana adaptativa</li><li>Pipeline: <code>estimar_ruido()</code>, <code>restaurar()</code></li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
-      <ul><li>Identificar el ruido por su ROI</li><li>SNR y dosis (Poisson)</li><li>Media, contraarmónica, mediana a mano</li><li>Mediana adaptativa paso a paso</li></ul></div>
+      <ul><li>Identificar el ruido por su ROI</li><li>SNR y dosis (Poisson)</li><li>Media, contraarmónica, mediana a mano</li><li>Mediana adaptativa paso a paso</li><li>Problemas 1–15</li></ul></div>
   </div>
 </section>
 
@@ -79,7 +79,7 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
-<!-- tiempo: 4 min -->
+<!-- tiempo: 5 min · gancho -->
 <!-- 5 Gancho dosis -->
 <section class="slide" id="s-dosis">
   <div class="kicker">Para empezar</div>
@@ -95,7 +95,7 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
-<!-- tiempo: 16 min -->
+<!-- tiempo: 25 min · 3.1 modelos de ruido -->
 <!-- 6 Modelo de degradación -->
 <section class="slide">
   <div class="kicker">3.1 Restauración de imágenes</div>
@@ -123,6 +123,31 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
     <li class="frag">Hoy $h$ = identidad: solo ruido. En S9, el desenfoque.</li></ul>
 </section>
 
+<!-- 6b Histograma = PDF -->
+<section class="slide">
+  <div class="kicker">3.1 Modelos de ruido</div>
+  <h2>En una zona plana, el histograma es la PDF del ruido</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Zona plana: $f(x,y)=c$ constante, así que $g=c+\eta$.</li>
+        <li class="frag">Restar una constante solo <b>desplaza</b>: $p_g(z)=p_\eta(z-c)$.</li>
+        <li class="frag">Entonces $\mu_g=c+\mu_\eta$ y $\sigma_g=\sigma_\eta$.</li>
+        <li class="frag ok">La forma del histograma de la ROI <b>es</b> la forma del ruido.</li>
+        <li class="frag acc">Con un borde dentro, la ROI mezcla dos valores de $c$: falla.</li></ul>
+    </div>
+    <div class="col card" style="align-items:center"><h3>ROI plana → histograma</h3>
+      <svg viewBox="0 0 460 250" width="460" height="250">
+        <rect x="10" y="20" width="150" height="150" fill="#2a2e3d"/><rect x="45" y="55" width="80" height="80" fill="none" stroke="#FFD166" stroke-width="4"/>
+        <text x="85" y="200" font-size="19" fill="#9aa0b4" text-anchor="middle">ROI con f = c</text>
+        <line x1="200" y1="190" x2="450" y2="190" stroke="#9aa0b4" stroke-width="2"/>
+        <path d="M210,188 C280,186 290,40 325,40 C360,40 370,186 440,188" fill="none" stroke="#4CC9F0" stroke-width="4"/>
+        <line x1="325" y1="40" x2="325" y2="195" stroke="#FFD166" stroke-dasharray="6 5" stroke-width="2"/>
+        <text x="325" y="222" font-size="19" fill="#FFD166" text-anchor="middle">c + μη</text>
+        <text x="400" y="90" font-size="19" fill="#4CC9F0">ση</text>
+      </svg></div>
+  </div>
+</section>
+
 <!-- 7 Cuatro modelos -->
 <section class="slide">
   <div class="kicker">3.1 Modelos de ruido</div>
@@ -135,6 +160,62 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
   <p class="frag mini">G&amp;W agregan uniforme, Rayleigh, Erlang y exponencial: mismas ideas, otra forma de histograma.</p>
   <p class="frag mini acc">Pista para identificarlos: mide $\sigma$ en una zona oscura y en una clara.</p>
+</section>
+
+<!-- 7b PDFs de G&W -->
+<section class="slide">
+  <div class="kicker">3.1 Modelos de ruido</div>
+  <h2>Cada PDF tiene su media y su varianza: dos números bastan</h2>
+  <table class="mini">
+    <tr><th>Ruido</th><th>PDF $p(z)$</th><th>$\mu$</th><th>$\sigma^2$</th><th>Dónde aparece</th></tr>
+    <tr><td class="ind">Gauss</td><td>$\frac{1}{\sqrt{2\pi}\sigma}e^{-(z-\mu)^2/2\sigma^2}$</td><td>$\mu$</td><td>$\sigma^2$</td><td class="soft">electrónica, calor</td></tr>
+    <tr class="frag"><td class="vio">Rayleigh</td><td>$\frac{2}{b}(z-a)e^{-(z-a)^2/b},\ z\ge a$</td><td>$a+\sqrt{\pi b/4}$</td><td>$\frac{b(4-\pi)}{4}$</td><td class="soft">magnitud en RM, ecografía</td></tr>
+    <tr class="frag"><td class="dep">Exponencial</td><td>$a\,e^{-az},\ z\ge0$</td><td>$1/a$</td><td>$1/a^2$</td><td class="soft">imágenes láser</td></tr>
+    <tr class="frag"><td class="ok">Uniforme</td><td>$\frac{1}{b-a},\ a\le z\le b$</td><td>$\frac{a+b}{2}$</td><td>$\frac{(b-a)^2}{12}$</td><td class="soft">cuantización</td></tr>
+    <tr class="frag"><td class="acc">Impulso</td><td>$P_p$ en 0, $P_s$ en 255</td><td colspan="2">picos aislados</td><td class="soft">píxeles muertos</td></tr>
+  </table>
+  <p class="frag mini" style="margin-top:14px">Método de G&amp;W: mide $\mu$ y $\sigma^2$ en la ROI y despeja $a$ y $b$ de la tabla.</p>
+  <p class="frag mini soft">Ej.: cuantizar con paso $\Delta=1$ deja ruido uniforme de $\sigma=\Delta/\sqrt{12}=0.29$ niveles.</p>
+</section>
+
+<!-- 7c Speckle -->
+<section class="slide">
+  <div class="kicker">3.1 Ruido multiplicativo</div>
+  <h2>Speckle: el logaritmo lo vuelve aditivo</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$g=f\,(1+n),\qquad E[n]=0,\ \ \text{var}(n)=\sigma_n^2$$</p>
+      <ul><li class="frag">Media: $E[g]=f\,(1+0)=f$: el brillo no cambia.</li>
+        <li class="frag">Desviación: $\sigma_g=f\,\sigma_n$ → <b class="vio">$\sigma_g/\mu_g=\sigma_n$</b> constante.</li>
+        <li class="frag">$\log g=\log f+\log(1+n)\approx\log f+n$: ¡aditivo!</li>
+        <li class="frag ok">Receta: $\log$ → filtro para gauss → $\exp$.</li></ul>
+    </div>
+    <div class="col card"><h3>Con $\sigma_n=0.1$</h3>
+      <p class="mini frag">Hígado oscuro $f=50$ → $\sigma=$ <span class="dep">5</span></p>
+      <p class="mini frag">Quiste claro… o tejido brillante $f=200$ → $\sigma=$ <span class="dep">20</span></p>
+      <p class="mini frag">Un filtro con $\sigma$ fijo suaviza de más lo oscuro y de menos lo claro.</p>
+      <p class="mini frag soft">Por eso los ecógrafos filtran en escala logarítmica (compresión log del equipo).</p></div>
+  </div>
+</section>
+
+<!-- 7d Poisson -->
+<section class="slide">
+  <div class="kicker">3.1 Ruido de conteo</div>
+  <h2>Poisson: la varianza es la media, y eso se puede «enderezar»</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$P(k)=\frac{\lambda^k e^{-\lambda}}{k!},\qquad \mu=\lambda,\ \ \sigma^2=\lambda$$</p>
+      <ul><li class="frag">Si el gris es $c\cdot k$: $\mu_g=c\lambda$, $\sigma_g=c\sqrt\lambda=\sqrt{c\,\mu_g}$.</li>
+        <li class="frag">→ $\sigma\propto\sqrt{\mu}$: cuadruplica el brillo, duplica σ.</li>
+        <li class="frag">$\text{SNR}=\frac{\lambda}{\sqrt\lambda}=\sqrt\lambda$: crece con la dosis, pero lento.</li>
+        <li class="frag ok">Anscombe: $A(x)=2\sqrt{x+3/8}$ deja $\sigma\approx1$ en todo el rango.</li></ul>
+    </div>
+    <div class="col card"><h3>Anscombe con números</h3>
+      <p class="mini frag">$x=25$: $A=2\sqrt{25.375}=$ <span class="dep">10.07</span></p>
+      <p class="mini frag">$x=100$: $A=2\sqrt{100.375}=$ <span class="dep">20.04</span></p>
+      <p class="mini frag">Pendiente $A'(x)=1/\sqrt{x}$: multiplica $\sigma=\sqrt x$ por $1/\sqrt x$ → <b>1</b>.</p>
+      <p class="mini frag soft">Después: filtro para gauss y transformada inversa.</p></div>
+  </div>
 </section>
 
 <!-- 8 Demo ROI -->
@@ -173,10 +254,48 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
       <p class="mini frag">Para duplicar el SNR hay que <b>cuadruplicar</b> la dosis.</p>
       <p class="mini frag acc">Por eso la TC de baja dosis necesita buenos filtros.</p></div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> μ y σ de una ROI, identificar el ruido con dos ROI y SNR contra dosis.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–6 (μ y σ de una ROI, identificar el ruido con dos ROI, SNR contra dosis, speckle).</p></div>
 </section>
 
-<!-- tiempo: 18 min -->
+<!-- tiempo: 35 min · 3.2 filtrado espacial -->
+<!-- 9b Por qué promediar -->
+<section class="slide">
+  <div class="kicker">3.2 Restauración con filtrado espacial</div>
+  <h2>Promediar $n$ píxeles divide σ entre $\sqrt n$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Zona plana: $g_i=c+\eta_i$, ruidos independientes con varianza $\sigma^2$.</p>
+      <ul><li class="frag">$\bar g=\frac1n\sum g_i=c+\frac1n\sum\eta_i$</li>
+        <li class="frag">$\text{var}(\bar g)=\frac{1}{n^2}\sum\text{var}(\eta_i)=\frac{n\sigma^2}{n^2}=\frac{\sigma^2}{n}$</li>
+        <li class="frag">$\sigma_{\bar g}=\sigma/\sqrt n$: caja 3×3 → $\sigma/3$; 5×5 → $\sigma/5$.</li>
+        <li class="frag">Ganancia de PSNR en lo plano: $20\log_{10}\sqrt n$ dB.</li></ul>
+    </div>
+    <div class="col card acc"><span class="tag acc">El precio</span>
+      <p class="mini frag">La caja promedia también <b>a través de los bordes</b>.</p>
+      <p class="mini frag">Supone ruido independiente: con speckle correlacionado gana menos.</p>
+      <p class="mini frag">Un impulso de 255 «vale» 255/9 ≈ 28 niveles en el promedio.</p></div>
+  </div>
+</section>
+
+<!-- 9c Ejemplo resuelto 2 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 3.2</div>
+  <h2>La caja 3×3 gana 9.5 dB en lo plano… y ensancha el borde</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">ROI con ruido gaussiano $\sigma=12$; perfil de un borde 60 → 160.</p>
+      <ul><li class="frag">3×3 ($n=9$): $\sigma=12/3=$ <span class="dep">4</span>; ganancia $20\log_{10}3=$ <span class="dep">9.54 dB</span></li>
+        <li class="frag">5×5 ($n=25$): $\sigma=12/5=$ <span class="dep">2.4</span>; ganancia <span class="dep">13.98 dB</span></li>
+        <li class="frag">Perfil 60 60 60 | 160 160 160 con caja de 3: 60, <span class="dep">93.3</span>, <span class="dep">126.7</span>, 160</li>
+        <li class="frag">Con caja de 5: 60, 80, 100, 120, 140, 160 → rampa de 5 px.</li></ul>
+    </div>
+    <div class="col card"><h3>Lectura</h3>
+      <p class="mini frag">Ventana más grande = menos ruido <b>y</b> borde más ancho.</p>
+      <p class="mini frag">La mediana del mismo perfil: 60, 60, 160, 160 → el borde queda intacto.</p>
+      <p class="mini frag ok">De aquí nacen los filtros adaptativos: promediar solo donde es plano.</p></div>
+  </div>
+</section>
+
 <!-- 10 Filtros de media -->
 <section class="slide">
   <div class="kicker">3.2 Restauración con filtrado espacial</div>
@@ -195,6 +314,26 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
       <p class="mini frag">$Q&gt;0$ da más peso a lo alto: borra los 0 (pimienta).</p>
       <p class="mini frag acc">Con el signo equivocado, el filtro empeora la imagen.</p>
       <p class="mini frag soft">Un solo 0 vuelve 0 a la geométrica: solo sirve sin pimienta.</p></div>
+  </div>
+</section>
+
+<!-- 10b Contraarmónica como promedio ponderado -->
+<section class="slide">
+  <div class="kicker">3.2 Contraarmónica, paso a paso</div>
+  <h2>La contraarmónica es un promedio con pesos $g^Q$</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">$\hat f=\dfrac{\sum g_i^{Q+1}}{\sum g_j^{Q}}=\sum_i\underbrace{\dfrac{g_i^{Q}}{\sum_j g_j^{Q}}}_{w_i}\,g_i$</li>
+        <li class="frag">Los pesos $w_i$ suman 1: es un promedio ponderado.</li>
+        <li class="frag">$Q&gt;0$: los valores altos pesan más; un 0 pesa <b>cero</b>.</li>
+        <li class="frag">$Q&lt;0$: los bajos pesan más; un 255 pesa casi nada.</li>
+        <li class="frag acc">Pero con $Q&lt;0$ un 0 tiene peso $0^{Q}=\infty$ → todo vale 0.</li></ul>
+    </div>
+    <div class="col card"><h3>Pesos con $Q=1.5$</h3>
+      <p class="mini">Vecindad 100, 0, 101</p>
+      <p class="mini frag">$g^{1.5}$: 1000, 0, 1015 → $w=$ <span class="dep">0.496, 0, 0.504</span></p>
+      <p class="mini frag">$\hat f=0.496(100)+0.504(101)=$ <span class="dep">100.5</span></p>
+      <p class="mini frag soft">La pimienta desaparece sin que el filtro «sepa» dónde está.</p></div>
   </div>
 </section>
 
@@ -234,6 +373,43 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
+<!-- 12b Cuándo falla la mediana -->
+<section class="slide">
+  <div class="kicker">3.2 ¿Hasta qué densidad aguanta la mediana?</div>
+  <h2>La mediana falla cuando la mitad de la ventana es del mismo impulso</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Sal y pimienta con densidad $p$: cada tipo con prob. $p/2$.</li>
+        <li class="frag">En 3×3 la mediana es el 5.º: es pimienta si hay $\ge5$ ceros.</li>
+        <li class="frag">$X\sim\text{Bin}(9,\,p/2)$ → $P_{falla}=2\,P(X\ge5)$</li>
+        <li class="frag">Ventana $k\times k$: $\text{Bin}(k^2,\,p/2)$ y umbral $\frac{k^2+1}{2}$.</li></ul>
+    </div>
+    <div class="col card"><h3>Píxeles que siguen siendo impulso</h3>
+      <table class="mini"><tr><th>$p$</th><th>3×3</th><th>5×5</th><th>7×7</th></tr>
+        <tr class="frag"><td>0.1</td><td>0.01 %</td><td>≈ 0</td><td>≈ 0</td></tr>
+        <tr class="frag"><td>0.3</td><td>1.1 %</td><td>≈ 0</td><td>≈ 0</td></tr>
+        <tr class="frag"><td>0.5</td><td class="acc">9.8 %</td><td>0.67 %</td><td class="ok">0.02 %</td></tr></table>
+      <p class="mini frag">Con $p=0.5$, un 10 % de impulsos deja la 3×3 en 14.6 dB (P6).</p>
+      <p class="mini frag soft">Ventana grande = más robusta pero más borrosa → adaptativa.</p></div>
+  </div>
+</section>
+
+<!-- 12c Demo mediana vs densidad -->
+<section class="slide" id="s-med">
+  <h2>Muévelo: sube la densidad y busca la ventana mínima</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="md-in" width="330" height="330"></canvas><p class="mini soft">sal y pimienta</p></div>
+    <div class="col" style="flex:0 0 auto;align-items:center"><canvas id="md-out" width="330" height="330"></canvas><p class="mini soft">mediana · <b id="md-ps" class="dep"></b></p></div>
+    <div class="col card" style="gap:14px;justify-content:center">
+      <div class="ctrl">Densidad $p$ <input id="md-p" type="range" min="0" max="70" value="30"><b id="md-pv"></b></div>
+      <div class="bts" id="md-k"><button class="btn on" data-v="1">3×3</button><button class="btn" data-v="2">5×5</button><button class="btn" data-v="3">7×7</button></div>
+      <p class="mini">Impulsos que sobreviven: <b id="md-me" class="dep"></b></p>
+      <p class="mini">Teoría $2P(X\ge\frac{k^2+1}{2})$: <b id="md-te" class="ind"></b></p>
+      <p class="mini soft">¿A qué $p$ la 3×3 ya no alcanza? ¿Qué le pasa a las letras con 7×7?</p>
+    </div>
+  </div>
+</section>
+
 <!-- 13 Mediana adaptativa -->
 <section class="slide">
   <div class="kicker">3.2 Restauración con filtrado espacial</div>
@@ -252,7 +428,27 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
       <p class="mini frag">B: $z_{xy}=255=z_{max}$ → salida <span class="dep">100</span>.</p>
       <p class="mini frag">Píxel bueno 103 con $z_{med}=101$: B lo <b>conserva</b> (103).</p></div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> cinco filtros sobre la misma vecindad y una mediana adaptativa paso a paso.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 9–14 (cinco filtros sobre una vecindad, mediana adaptativa paso a paso).</p></div>
+</section>
+
+<!-- 13b Filtro local adaptativo -->
+<section class="slide">
+  <div class="kicker">3.2 Filtro local adaptativo</div>
+  <h2>Promedia mucho donde es plano y nada donde hay borde</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\hat f=g-\frac{\sigma_\eta^2}{\sigma_L^2}\,(g-m_L)$$</p>
+      <ul><li class="frag">$m_L$, $\sigma_L^2$: media y varianza en la ventana; $\sigma_\eta^2$: del ruido (ROI).</li>
+        <li class="frag">Plano: $\sigma_L^2\approx\sigma_\eta^2$ → $\hat f\approx m_L$ (promedio).</li>
+        <li class="frag">Borde: $\sigma_L^2\gg\sigma_\eta^2$ → $\hat f\approx g$ (no toca).</li>
+        <li class="frag acc">Si $\sigma_\eta^2&gt;\sigma_L^2$, recorta el cociente a 1.</li></ul>
+    </div>
+    <div class="col card"><h3>$g=180$, $m_L=140$, $\sigma_\eta^2=100$</h3>
+      <p class="mini frag">$\sigma_L^2=100$: $180-1(40)=$ <span class="dep">140</span></p>
+      <p class="mini frag">$\sigma_L^2=400$: $180-0.25(40)=$ <span class="dep">170</span></p>
+      <p class="mini frag">$\sigma_L^2=2500$: $180-0.04(40)=$ <span class="dep">178.4</span></p>
+      <p class="mini frag ok"><code>signal.wiener(x, 5)</code> de P6 es este filtro.</p></div>
+  </div>
 </section>
 
 <!-- 14 Demo torneo -->
@@ -271,19 +467,129 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
-<!-- tiempo: 4 min -->
+<!-- 14b Mapa de decisión -->
+<section class="slide">
+  <div class="kicker">3.2 Resumen operativo</div>
+  <h2>Del histograma de la ROI al filtro, en tres preguntas</h2>
+  <svg viewBox="0 0 1500 470" width="1500" height="470">
+    <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="24" fill="#e9ebf2" text-anchor="middle">
+      <rect x="20" y="40" width="330" height="90" rx="14" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="185" y="80">¿Picos en 0 y 255?</text><text x="185" y="112" font-size="19" fill="#9aa0b4">histograma de la ROI</text>
+      <line x1="350" y1="85" x2="430" y2="85" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar3)"/><text x="390" y="70" font-size="19" fill="#06D6A0">sí</text>
+      <rect x="435" y="40" width="420" height="90" rx="14" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="645" y="80">Sal y pimienta</text><text x="645" y="112" font-size="19" fill="#9aa0b4">p &lt; 0.2: mediana 3×3 · p ≥ 0.2: adaptativa</text>
+      <line x1="185" y1="130" x2="185" y2="200" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar3)"/><text x="210" y="172" font-size="19" fill="#EF476F">no</text>
+      <rect x="20" y="205" width="330" height="90" rx="14" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="185" y="245">¿σ cambia con μ?</text><text x="185" y="277" font-size="19" fill="#9aa0b4">ROI oscura contra clara</text>
+      <line x1="350" y1="250" x2="430" y2="250" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar3)"/><text x="390" y="235" font-size="19" fill="#EF476F">no</text>
+      <rect x="435" y="205" width="420" height="90" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="645" y="245">Gaussiano</text><text x="645" y="277" font-size="19" fill="#9aa0b4">gauss σ≈1 o Wiener local</text>
+      <line x1="185" y1="295" x2="185" y2="365" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar3)"/><text x="210" y="337" font-size="19" fill="#06D6A0">sí</text>
+      <rect x="20" y="370" width="330" height="90" rx="14" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="185" y="410">¿σ ∝ μ o σ ∝ √μ?</text><text x="185" y="442" font-size="19" fill="#9aa0b4">σ/μ o σ²/μ constante</text>
+      <line x1="350" y1="395" x2="430" y2="370" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar3)"/>
+      <line x1="350" y1="435" x2="430" y2="440" stroke="#9aa0b4" stroke-width="3" marker-end="url(#ar3)"/>
+      <rect x="435" y="320" width="420" height="70" rx="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="645" y="365">Speckle: log → filtro → exp</text>
+      <rect x="435" y="400" width="420" height="70" rx="14" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="645" y="445">Poisson: Anscombe → filtro</text>
+      <rect x="930" y="40" width="550" height="430" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+      <text x="1205" y="90" fill="#06D6A0">Después, siempre</text>
+      <text x="1205" y="150" font-size="21" fill="#e9ebf2">1. PSNR y SSIM contra la limpia</text>
+      <text x="1205" y="200" font-size="21" fill="#e9ebf2">2. Mira el borde con un perfil</text>
+      <text x="1205" y="250" font-size="21" fill="#e9ebf2">3. Resta: g − f̂ debe verse</text>
+      <text x="1205" y="285" font-size="21" fill="#e9ebf2">como ruido, sin estructura</text>
+      <text x="1205" y="345" font-size="21" fill="#9aa0b4">Si en la resta ves contornos,</text>
+      <text x="1205" y="380" font-size="21" fill="#9aa0b4">el filtro se comió anatomía.</text>
+    </g>
+  </svg>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 7–15 (medias, contraarmónica, alfa-recortada, filtro local adaptativo, falla de la mediana, mediana adaptativa, PSNR).</p></div>
+</section>
+
+<!-- tiempo: 16 min · caso clínico y actividad en parejas -->
+<!-- 14c Caso clínico -->
+<section class="slide">
+  <div class="kicker">Caso clínico · radiología pediátrica</div>
+  <h2>Bajar la dosis a ¼ en un niño: ¿cómo recupero el SNR?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Tórax pediátrico (ALARA). Protocolo adulto: 400 fotones/píxel en pulmón.</p>
+      <ul><li class="frag">Adulto: SNR $=\sqrt{400}=$ <span class="dep">20</span>.</li>
+        <li class="frag">Niño a ¼ de dosis: 100 fotones → SNR <span class="dep">10</span> (la mitad).</li>
+        <li class="frag">Sumar 2×2 píxeles (<i>binning</i>): 400 fotones → SNR 20 otra vez…</li>
+        <li class="frag acc">…pero el píxel mide el doble: se pierde resolución.</li>
+        <li class="frag ok">Alternativa: filtro adaptativo que promedia solo el parénquima.</li></ul>
+    </div>
+    <div class="col card"><h3>Lo que decide el radiólogo</h3>
+      <p class="mini frag">¿Qué estructura debo ver? Una costilla (grande) tolera binning; un nódulo de 2 px, no.</p>
+      <p class="mini frag">Regla: duplicar SNR = ×4 dosis = ×4 área promediada.</p>
+      <p class="mini frag soft">Los equipos de TC de baja dosis usan reconstrucción iterativa: la misma idea con un modelo de Poisson.</p></div>
+  </div>
+</section>
+
+<!-- 14d Actividad en parejas -->
+<section class="slide">
+  <div class="kicker">En parejas · 8 min</div>
+  <h2>Ustedes son el físico médico: modelo, filtro y qué se pierde</h2>
+  <table class="mini">
+    <tr><th>Imagen</th><th>ROI oscura μ / σ</th><th>ROI clara μ / σ</th><th>Histograma</th><th>Respuesta</th></tr>
+    <tr><td>Ecografía de tiroides</td><td>30 / 7.5</td><td>120 / 30</td><td>campana asimétrica</td><td><span class="reveal" data-a="speckle (σ/μ = 0.25): log → gauss → exp">ver</span></td></tr>
+    <tr><td>TC de baja dosis</td><td>40 / 6.3</td><td>160 / 12.6</td><td>campana</td><td><span class="reveal" data-a="Poisson (μ ×4, σ ×2): Anscombe + gauss o Wiener">ver</span></td></tr>
+    <tr><td>Detector con píxeles muertos</td><td>50 / 2</td><td>200 / 2</td><td>picos en 0 y 255 (0.5 %)</td><td><span class="reveal" data-a="sal y pimienta poco denso: mediana 3×3">ver</span></td></tr>
+    <tr><td>Fluoroscopía con sensor caliente</td><td>60 / 9</td><td>180 / 9</td><td>campana</td><td><span class="reveal" data-a="gaussiano: gauss σ≈1 o Wiener local">ver</span></td></tr>
+  </table>
+  <p class="mini frag" style="margin-top:14px">Para cada una: escriban <b>qué estructura clínica</b> podría perder el filtro elegido.</p>
+</section>
+
+<!-- tiempo: 5 min · profundiza -->
+<!-- 14e Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>Para leer en casa: la teoría completa del ruido</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Gonzalez y Woods, 4.ª ed.</span>
+      <ul class="mini" style="gap:10px"><li><b>§5.2 Modelos de ruido</b>: PDFs y estimación de parámetros con una franja plana.</li>
+        <li><b>§5.3 Restauración solo con ruido</b>: medias, orden, filtro local adaptativo y mediana adaptativa.</li>
+        <li>Ejemplos con la imagen de prueba ruidosa y su histograma de ROI.</li></ul></div>
+    <div class="col card vio"><span class="tag vio">Solem (abierto, CC)</span>
+      <ul class="mini" style="gap:10px"><li><b>§1.5 Image de-noising</b> (pág. 39): modelo ROF de variación total.</li>
+        <li>Quita ruido y conserva bordes minimizando $\sum|\nabla \hat f|$; código NumPy de 20 líneas.</li></ul></div>
+  </div>
+  <div class="card dep frag"><p><b>Reflexiona:</b> la mediana adaptativa y ROF conservan bordes. ¿Qué supone cada una sobre cómo es la imagen limpia?</p></div>
+</section>
+
+<!-- tiempo: 4 min · tu turno -->
 <!-- 15 Tu turno -->
 <section class="slide">
-  <h2>Tu turno</h2>
+  <h2>Tu turno · comprobación rápida</h2>
   <ol style="font-size:29px;line-height:1.75;padding-left:40px">
-    <li>Media y mediana de 10, 12, 11, 255, 13, 9, 12, 10, 11. <span class="reveal" data-a="media 38.11; mediana 11">ver</span></li>
-    <li>Contraarmónica $Q=1.5$ de 50, 52, 0, 49, 51, 0, 50, 53, 48. <span class="reveal" data-a="50.5 (la media daría 39.2)">ver</span></li>
-    <li>Con 100 fotones el SNR es 10. ¿Cuántas veces más dosis para SNR 30? <span class="reveal" data-a="9 veces (900 fotones)">ver</span></li>
-    <li>ROI oscura μ 40, σ 4; clara μ 160, σ 16. ¿Qué ruido? <span class="reveal" data-a="Speckle: σ/μ = 0.1 constante">ver</span></li>
+    <li>ROI oscura μ 40, σ 4; clara μ 160, σ 16. ¿Qué ruido y qué haces antes de filtrar? <span class="reveal" data-a="Speckle (σ/μ = 0.1): tomar logaritmo">ver</span></li>
+    <li>¿Por qué la contraarmónica con $Q=+1.5$ empeora la sal? <span class="reveal" data-a="Q > 0 da más peso a los valores altos: el 255 domina el promedio">ver</span></li>
   </ol>
 </section>
 
-<!-- tiempo: 3 min -->
+<!-- tiempo: 12 min · briefing y quiz de P6 -->
+<!-- 15b Briefing P6 -->
+<section class="slide">
+  <div class="kicker">Briefing · P6</div>
+  <h2>En el taller: identificar, competir y programar</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Núcleo en el taller · 2 h</span>
+      <ol class="mini" style="padding-left:30px;display:flex;flex-direction:column;gap:8px"><li>Cuatro ruidos y su histograma de ROI.</li><li>Tabla σ contra brillo: ¿qué modelo es?</li><li>Torneo 4 ruidos × 5 filtros (PSNR/SSIM).</li><li>Completar la mediana adaptativa (TODO).</li><li><code>estimar_ruido()</code> y <code>restaurar()</code> al Drive.</li></ol></div>
+    <div class="col card dep"><span class="tag dep">Extensión · trabajo independiente</span>
+      <ul class="mini" style="gap:8px"><li>Ruido real: ecografía BUSI y radiografía.</li><li>Dosis: 10, 100 y 1000 fotones.</li><li>Reto: ruido mixto.</li><li>Reporte.</li></ul>
+      <p class="mini soft" style="margin-top:10px">60 pts = previa 5 · quiz 5 · desarrollo 20 · reporte 30.</p></div>
+  </div>
+</section>
+
+<!-- 15c Quiz P6 -->
+<section class="slide">
+  <div class="kicker">Quiz previo · P6</div>
+  <h2>Cinco preguntas antes de abrir Colab</h2>
+  <ol style="font-size:25px;line-height:1.55;padding-left:40px">
+    <li>Para σ = 0.05 en <code>random_noise(mode='gaussian')</code> pasas: a) <code>var=0.05</code> b) <code>var=0.0025</code> c) <code>var=0.22</code> <span class="reveal" data-a="b) var = σ² = 0.0025">ver</span></li>
+    <li>Si la ROI incluye un borde, la σ medida es: a) menor b) igual c) mayor que la del ruido <span class="reveal" data-a="c) mayor: mezcla dos niveles">ver</span></li>
+    <li>El PSNR de un filtro se calcula contra: a) la ruidosa b) la limpia c) la otra filtrada <span class="reveal" data-a="b) la imagen limpia">ver</span></li>
+    <li>Con sal y pimienta al 10 % esperas que gane: a) Wiener 5 b) media 3 c) mediana adaptativa <span class="reveal" data-a="c) 33.18 dB contra 20.96 y 22.45">ver</span></li>
+    <li>En el nivel B, si $z_{min}&lt;z_{xy}&lt;z_{max}$ la salida es: a) $z_{med}$ b) $z_{xy}$ c) $z_{max}$ <span class="reveal" data-a="b) se conserva el píxel">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 3 min · cierre -->
 <!-- 16 Cierre -->
 <section class="slide">
   <h2>Para llevar</h2>
@@ -293,13 +599,14 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
     <li class="frag">Impulsos: mediana; si son densos, mediana adaptativa.</li>
     <li class="frag">Contraarmónica: el signo de $Q$ decide qué impulso borra.</li>
   </ul>
-  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P6. <b>Próxima semana:</b> ruido periódico, desenfoque, filtro inverso y Wiener.</p></div>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P6 (2 h). <b>En casa:</b> extensión, reto y reporte; problemas 1–15. <b>Próxima semana:</b> ruido periódico, desenfoque, filtro inverso y Wiener.</p></div>
 </section>
 
-<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- Taller: 2 h (bloque de práctica) -->
+<!-- tiempo: 10 min · práctica · arranque: objetivo y concepto previo -->
 <!-- P6-a Objetivo -->
 <section class="slide">
-  <div class="kicker">Laboratorio · P6 · 3 h</div>
+  <div class="kicker">Taller · P6 · 2 h</div>
   <h2>P6 · Modelos de ruido y restauración mediante filtrado espacial</h2>
   <div class="row">
     <div class="col card ind"><h3>Objetivo</h3>
@@ -316,7 +623,7 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
 
 <!-- P6-b Concepto previo -->
 <section class="slide">
-  <div class="kicker">Laboratorio · concepto previo</div>
+  <div class="kicker">Taller · concepto previo</div>
   <h2>Cómo pide cada ruido <code>random_noise</code> y cómo se mide</h2>
   <div class="row">
     <div class="col">
@@ -342,9 +649,10 @@ table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
   </div>
 </section>
 
+<!-- tiempo: 35 min · práctica · pasos 1–2 -->
 <!-- P6-c Código base 1 -->
 <section class="slide">
-  <div class="kicker">Laboratorio · código base</div>
+  <div class="kicker">Taller · código base</div>
   <h2>Generar los cuatro ruidos y estimarlos en una ROI</h2>
 <pre class="code">import numpy as np, matplotlib.pyplot as plt
 from scipy import ndimage as ndi, signal
@@ -366,9 +674,10 @@ plana = np.full((200, 200), 0.5)        <span class="cm"># prueba: repite con 0.
 print(estimar_ruido(util.random_noise(plana, mode='speckle', var=0.04, rng=0)))</pre>
 </section>
 
+<!-- tiempo: 55 min · práctica · pasos 3–4 -->
 <!-- P6-d Código base 2 -->
 <section class="slide">
-  <div class="kicker">Laboratorio · código base</div>
+  <div class="kicker">Taller · código base</div>
   <h2>Torneo de filtros y la mediana adaptativa (TODO)</h2>
 <pre class="code">F = {'media3':   lambda x: ndi.uniform_filter(x, 3),
      'mediana3': lambda x: ndi.median_filter(x, 3),
@@ -392,25 +701,26 @@ def mediana_adaptativa(img, smax=7):
     return out</pre>
 </section>
 
+<!-- tiempo: 20 min · práctica · paso 5 y cierre -->
 <!-- P6-e Pasos -->
 <section class="slide">
-  <div class="kicker">Laboratorio · pasos</div>
-  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento: núcleo de 2 h en el taller + extensión</h2>
   <table class="mini">
-    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><th>#</th><th>Paso (núcleo en el taller)</th><th>Tiempo</th></tr>
+    <tr><td>0</td><td>Arranque: objetivo, concepto previo, abrir el notebook</td><td>10 min</td></tr>
     <tr><td>1</td><td>Los 4 ruidos en <code>camera()</code>; histograma de una ROI plana de cada uno</td><td>20 min</td></tr>
-    <tr><td>2</td><td>Imagen plana a 0.2, 0.5 y 0.8: tabla σ contra brillo para cada ruido</td><td>20 min</td></tr>
-    <tr><td>3</td><td>Ruido real: ROI de una ecografía BUSI y de una radiografía; ¿qué modelo?</td><td>25 min</td></tr>
-    <tr><td>4</td><td>Torneo: 4 ruidos × 5 filtros, tabla PSNR/SSIM automática</td><td>30 min</td></tr>
-    <tr><td>5</td><td>Completa <code>mediana_adaptativa</code>; compárala con la mediana a densidad 0.1, 0.3, 0.5</td><td>25 min</td></tr>
-    <tr><td>6</td><td>Dosis: 10, 100 y 1000 fotones; ¿cuándo filtrar empeora?</td><td>20 min</td></tr>
-    <tr><td>7</td><td>Conclusiones + <code>estimar_ruido()</code> y <code>restaurar()</code> en el Drive</td><td>40 min</td></tr>
+    <tr><td>2</td><td>Imagen plana a 0.2, 0.5 y 0.8: tabla σ contra brillo para cada ruido</td><td>15 min</td></tr>
+    <tr><td>3</td><td>Torneo: 4 ruidos × 5 filtros, tabla PSNR/SSIM automática</td><td>30 min</td></tr>
+    <tr><td>4</td><td>Completa <code>mediana_adaptativa</code>; compárala con la mediana a densidad 0.1, 0.3, 0.5</td><td>25 min</td></tr>
+    <tr><td>5</td><td><code>estimar_ruido()</code> y <code>restaurar()</code> en el Drive; conclusiones</td><td>20 min</td></tr>
+    <tr><td class="dep">E</td><td class="dep">Extensión (trabajo independiente): ruido real en ecografía BUSI y radiografía · dosis 10, 100 y 1000 fotones · reto · reporte</td><td class="dep">en casa</td></tr>
   </table>
 </section>
 
 <!-- P6-f Resultados esperados -->
 <section class="slide">
-  <div class="kicker">Laboratorio · resultados esperados</div>
+  <div class="kicker">Taller · resultados esperados</div>
   <h2>PSNR (dB) en <code>camera()</code>: el ganador depende del ruido</h2>
   <table class="mini">
     <tr><th>Ruido</th><th>ruidosa</th><th>media 3</th><th>mediana 3</th><th>gauss σ=1</th><th>Wiener 5</th><th>med. adapt.</th></tr>
@@ -427,7 +737,7 @@ def mediana_adaptativa(img, smax=7):
 
 <!-- P6-g Errores, reto, entregable -->
 <section class="slide">
-  <div class="kicker">Laboratorio · cierre</div>
+  <div class="kicker">Taller · cierre</div>
   <h2>Errores comunes, reto y entregable</h2>
   <div class="row">
     <div class="col card acc"><span class="tag acc">Errores comunes</span>
@@ -436,7 +746,7 @@ def mediana_adaptativa(img, smax=7):
         <li>PSNR contra la ruidosa en vez de la limpia.</li>
         <li>Olvidar <code>np.clip</code> tras Wiener o Poisson.</li>
         <li>Contraarmónica con el signo de $Q$ al revés.</li></ul></div>
-    <div class="col card dep"><span class="tag dep">Reto</span>
+    <div class="col card dep"><span class="tag dep">Reto · extensión (trabajo independiente)</span>
       <p class="mini">Ruido mixto: gauss var 0.005 + s&amp;p 0.05. Encuentra la mejor combinación (alfa-recortada, mediana y luego gauss…) y justifica con PSNR.</p>
       <span class="tag ok" style="margin-top:14px">Entregable</span>
       <p class="mini">Modelo de ruido de 2 imágenes reales con histograma de ROI · tabla del torneo con ganador por ruido · <code>estimar_ruido()</code> y <code>restaurar()</code>.</p></div>
@@ -510,6 +820,24 @@ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=(c+.5)/N*2-1,y=1-(r+.5)/N*2;let
     $('tr-p0').textContent=psnr(IMG,a).toFixed(1)+' dB';$('tr-p1').textContent='PSNR '+psnr(IMG,o).toFixed(1)+' dB';}
   [['tr-n',v=>nz=v],['tr-f',v=>fl=v]].forEach(([id,set])=>document.querySelectorAll('#'+id+' .btn').forEach(b=>b.onclick=()=>{set(b.dataset.v);document.querySelectorAll('#'+id+' .btn').forEach(x=>x.classList.toggle('on',x===b));draw();}));
   $('tr-k').addEventListener('input',draw);draw();})();
+
+// Demo: mediana contra densidad (nueva)
+(function(){let h=1;const M=96,base=new Float64Array(M*M);
+  for(let r=0;r<M;r++)for(let c=0;c<M;c++){let v=70+90*(c/M)+30*Math.sin(r/9);
+    const dx=c-62,dy=r-34;if(dx*dx+dy*dy<180)v=210;if(r>60&&r<84&&((c>12&&c<16)||(c>22&&c<26)||(c>32&&c<36)||(r>70&&r<74&&c>12&&c<36)))v=35;base[r*M+c]=v;}
+  const bc=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;};
+  function teo(p,k){const n=k*k,t=(n+1)/2,q=p/2;let s=0;for(let j=t;j<=n;j++)s+=bc(n,j)*q**j*(1-q)**(n-j);return 2*s;}
+  function draw(){const p=$('md-p').value/100;$('md-pv').textContent=p.toFixed(2);seed=31;
+    const a=base.map(v=>{const u=rnd();return u<p/2?0:u<p?255:v;});
+    const o=new Float64Array(M*M);let imp=0;
+    for(let y=0;y<M;y++)for(let x=0;x<M;x++){const w=[];for(let i=-h;i<=h;i++)for(let j=-h;j<=h;j++)w.push(a[Math.min(M-1,Math.max(0,y+i))*M+Math.min(M-1,Math.max(0,x+j))]);
+      w.sort((s,t)=>s-t);const m=w[(w.length-1)/2];o[y*M+x]=m;if(m===0||m===255)imp++;}
+    show($('md-in'),a,M);show($('md-out'),o,M);
+    let mse=0;for(let i=0;i<M*M;i++)mse+=(o[i]-base[i])**2;mse/=M*M;
+    $('md-ps').textContent='PSNR '+(10*Math.log10(65025/Math.max(mse,1e-6))).toFixed(1)+' dB';
+    $('md-me').textContent=(100*imp/(M*M)).toFixed(2)+' %';$('md-te').textContent=(100*teo(p,2*h+1)).toFixed(2)+' %';}
+  document.querySelectorAll('#md-k .btn').forEach(b=>b.onclick=()=>{h=+b.dataset.v;document.querySelectorAll('#md-k .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('md-p').addEventListener('input',draw);draw();})();
 </script>
 </body>
 </html>

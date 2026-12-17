@@ -21,7 +21,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <body data-chip="Modelado fisiológico · Semana 18">
 <div id="stage">
 
-<!-- ===================== CLASE (60 min) ===================== -->
+<!-- ===================== CLASE · teoría (120 min) ===================== -->
 <!-- tiempo: 1 min -->
 <section class="slide title-slide">
   <div class="kicker">Semana 18 · Unidad 5</div>
@@ -34,9 +34,9 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
       <ul><li>Repaso: regresión lineal y no lineal</li><li>Máxima verosimilitud y modelo del error</li><li>Bayes: lo previo + los datos</li><li>Metropolis en 15 líneas</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
       <ul><li><b>P16</b> Estimación integrada glucosa–insulina–cortisol</li><li>Alta del paciente virtual: plan de insulina</li><li>Exposición + repaso para el examen 3</li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>Verosimilitud gaussiana de 3 datos</li><li>Regla de Bayes con una tabla</li><li>Tiempo en rango de un registro</li></ul></div>
@@ -61,7 +61,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 4 min -->
+<!-- tiempo: 3 min -->
 <section class="slide">
   <div class="kicker">5.2 Problema de la estimación · repaso de la S10</div>
   <h2>Hasta ahora: minimizar la suma de cuadrados</h2>
@@ -77,7 +77,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 6 min -->
+<!-- tiempo: 5 min -->
 <section class="slide">
   <div class="kicker">5.2.3 Estimación por máxima verosimilitud</div>
   <h2>Elige los parámetros que hacen más probables los datos</h2>
@@ -94,7 +94,27 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 6 min -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Derivación · ¿por qué cuadrados? Sale de la gaussiana</div>
+  <h2>Maximizar $L$ es minimizar la suma de residuos al cuadrado</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:23px"><b>1.</b> Error gaussiano independiente: $\;y_i=f_i+e_i$, $e_i\sim N(0,\sigma^2)$</p>
+      <p class="frag" style="font-size:23px"><b>2.</b> $L=\prod_i\dfrac{1}{\sigma\sqrt{2\pi}}e^{-(y_i-f_i)^2/2\sigma^2}$</p>
+      <p class="frag" style="font-size:23px"><b>3.</b> $-\ln L=n\ln(\sigma\sqrt{2\pi})+\dfrac{1}{2\sigma^2}\underbrace{\sum(y_i-f_i)^2}_{\text{RSS}}$</p>
+      <p class="frag" style="font-size:23px"><b>4.</b> Con $\sigma$ constante, el único término con $\mathbf p$ es la RSS: <b class="ok">MV = mínimos cuadrados</b></p>
+    </div>
+    <div class="col card acc frag">
+      <h3>Si el error no es constante</h3>
+      <p style="font-size:23px">$\sigma_i=c\,f_i$ (10 % del valor): queda $\sum\dfrac{(y_i-f_i)^2}{c^2f_i^2}$</p>
+      <p style="font-size:23px">Cada dato pesa $1/\sigma_i^2$: los valores pequeños pesan <b>más</b>.</p>
+      <p style="font-size:22px">Usar cuadrados sin ponderar entonces sesga el ajuste hacia los valores grandes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
 <section class="slide">
   <div class="kicker">Ejemplo resuelto · verosimilitud de 3 lecturas</div>
   <h2>Glucómetro: 98, 104 y 101 mg/dL con $\sigma$ = 3</h2>
@@ -113,7 +133,46 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 8 min -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Derivación · el estimador sale de derivar $\ln L$</div>
+  <h2>Igualar la derivada a cero da la media (y también $\hat\sigma$)</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:23px"><b>1.</b> $\ln L=-n\ln(\sigma\sqrt{2\pi})-\dfrac{1}{2\sigma^2}\sum(y_i-\mu)^2$</p>
+      <p class="frag" style="font-size:23px"><b>2.</b> $\dfrac{\partial\ln L}{\partial\mu}=\dfrac{1}{\sigma^2}\sum(y_i-\mu)=0\;\Rightarrow\;\hat\mu=\bar y$</p>
+      <p class="frag" style="font-size:23px"><b>3.</b> $\dfrac{\partial\ln L}{\partial\sigma}=0\;\Rightarrow\;\hat\sigma^2=\dfrac1n\sum(y_i-\hat\mu)^2$</p>
+      <p class="frag" style="font-size:22px">Ojo: ese $\hat\sigma^2$ de MV divide entre $n$ (sesgado); el insesgado divide entre $n-1$.</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>IC por perfil de verosimilitud</h3>
+      <p style="font-size:23px">Baja 1.92 desde el máximo de $\ln L$ (es $\chi^2_{1,0.95}/2$).</p>
+      <p style="font-size:23px">Con 98, 104, 101 y $\sigma$ = 3: $\;101\pm1.96\cdot3/\sqrt3=101\pm$ <b class="dep">3.4 mg/dL</b></p>
+      <p style="font-size:22px">En modelos no lineales el perfil no es simétrico: por eso se prefiere al EE.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2 · ponderar cambia la respuesta</div>
+  <h2>Mismos datos, dos modelos del error, dos vidas medias</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:23px"><b>1.</b> $C=20e^{-kt}$; datos a 1, 4, 8 y 12 h: 16.0, 9.5, 4.2 y 1.5 mg/L</p>
+      <p class="frag" style="font-size:23px"><b>2.</b> Sin ponderar, pesa el dato grande (1 h): $\;\hat k\approx$ <b class="dep">0.20 h⁻¹</b></p>
+      <p class="frag" style="font-size:23px"><b>3.</b> Con error de 10 % ($\sigma_i=0.1\,f_i$), el dato de 12 h pesa igual: $\;\hat k\approx$ <b class="ok">0.21 h⁻¹</b></p>
+      <p class="frag" style="font-size:23px"><b>4.</b> Vida media: $0.693/\hat k$ → 3.5 h contra 3.3 h</p>
+    </div>
+    <div class="col card acc frag">
+      <h3>Lo que debes reportar</h3>
+      <ul style="font-size:23px"><li>Qué modelo del error usaste</li><li>El estimado <b>con</b> su IC</li><li>Los residuos ponderados (deben verse sin patrón)</li></ul>
+      <p style="font-size:22px">Un ajuste sin modelo del error declarado no es reproducible.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 9 min -->
 <section class="slide" id="s-mv">
   <h2>Muévelo: la verosimilitud depende del modelo del error</h2>
   <div class="row">
@@ -144,7 +203,28 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 6 min -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Derivación · Bayes con gaussianas: un promedio ponderado</div>
+  <h2>La posterior pesa previa y datos por su precisión</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:23px"><b>1.</b> Previa $N(\mu_0,\sigma_0^2)$; dato $\hat p$ con error $N(0,\sigma_d^2)$</p>
+      <p class="frag" style="font-size:23px"><b>2.</b> Multiplica exponenciales y completa el cuadrado</p>
+      <p class="frag" style="font-size:23px"><b>3.</b> Precisión $w=1/\sigma^2$: $\;\mu_{post}=\dfrac{w_0\mu_0+w_d\hat p}{w_0+w_d}$, $\;\sigma_{post}^2=\dfrac{1}{w_0+w_d}$</p>
+      <p class="frag" style="font-size:22px">Las precisiones se <b>suman</b>: la posterior siempre es más angosta que la previa.</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Ejemplo · $k$ de Ramón</h3>
+      <p style="font-size:23px">Previa de población: $0.25\pm0.03$; su ajuste: $0.30\pm0.04$ h⁻¹</p>
+      <p style="font-size:23px">$w_0=1111$, $w_d=625$ → $\mu_{post}=$ <b class="dep">0.268</b>, $\sigma_{post}=$ <b class="ok">0.024</b></p>
+      <p style="font-size:23px">IC 95 %: <b>0.221 – 0.315</b> h⁻¹</p>
+      <p style="font-size:22px">Con más datos, $w_d$ crece y la previa deja de mandar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
 <section class="slide">
   <div class="kicker">5.2.4 · Metropolis (superficial)</div>
   <h2>Una caminata al azar que visita más donde la posterior es alta</h2>
@@ -168,7 +248,26 @@ post = np.array(cadena[2000:])           <span class="c"># sin calentamiento</sp
   </div>
 </section>
 
-<!-- tiempo: 8 min -->
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Derivación · por qué Metropolis visita la posterior</div>
+  <h2>Aceptar con razón $\min(1,\,r)$ equilibra las visitas</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:23px"><b>1.</b> Propuesta simétrica: $q(k\to k')=q(k'\to k)$</p>
+      <p class="frag" style="font-size:23px"><b>2.</b> Acepta con $r=\dfrac{p(k'\mid y)}{p(k\mid y)}$: la constante $p(y)$ se cancela</p>
+      <p class="frag" style="font-size:23px"><b>3.</b> Balance detallado: $\;p(k)\,q\,\min(1,r)=p(k')\,q\,\min(1,1/r)$</p>
+      <p class="frag" style="font-size:23px"><b>4.</b> Por eso la cadena pasa el tiempo en proporción a la posterior</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Ajustar el paso</h3>
+      <table style="font-size:23px"><tr><th>Aceptación</th><th>Qué pasa</th></tr><tr><td class="acc">&gt; 80 %</td><td>paso chico: no explora</td></tr><tr><td class="ok">20–50 %</td><td>bien</td></tr><tr><td class="acc">&lt; 10 %</td><td>paso grande: se atora</td></tr></table>
+      <p style="font-size:22px">Y siempre: tirar el calentamiento y revisar la traza.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
 <section class="slide" id="s-mh">
   <h2>Muévelo: la posterior se dibuja muestra a muestra</h2>
   <div class="row">
@@ -195,20 +294,115 @@ post = np.array(cadena[2000:])           <span class="c"># sin calentamiento</sp
   <p class="frag" style="font-size:25px">En la UCI casi siempre hay pocos datos: por eso los «gemelos digitales» clínicos usan previas de población.</p>
 </section>
 
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">Aplicación · de la posterior a la decisión clínica</div>
+  <h2>El plan no se juzga con un número, sino con la distribución</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag" style="font-size:23px"><b>1.</b> Toma 500 muestras de la posterior de los parámetros</p>
+      <p class="frag" style="font-size:23px"><b>2.</b> Simula el día con el plan de insulina para cada muestra</p>
+      <p class="frag" style="font-size:23px"><b>3.</b> Cuenta: % de tiempo en 70–180 mg/dL y $P(\text{glucosa}<70)$</p>
+      <p class="frag" style="font-size:23px"><b>4.</b> Elige el plan con mejor tiempo en rango <b>y</b> riesgo de hipoglucemia bajo</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Dos planes, misma media <span class="ilus">ilustrativo</span></h3>
+      <table style="font-size:22px"><tr><th>Plan</th><th>TIR medio</th><th>$P$(hipo)</th></tr>
+        <tr><td>Basal fija</td><td>78 %</td><td class="ok">3 %</td></tr>
+        <tr><td>Basal + bolos agresivos</td><td class="dep">86 %</td><td class="acc">22 %</td></tr></table>
+      <p style="font-size:22px">El segundo luce mejor en promedio y es peor para el paciente: la incertidumbre cambia la decisión.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Caso clínico · dosis de gentamicina con previa <span class="ilus">ilustrativo</span></div>
+  <h2>Dos niveles y una previa de población bastan para dosificar</h2>
+  <div class="row">
+    <div class="col card dep">
+      <ul style="font-size:24px"><li class="frag">Paciente de 78 años, creatinina alta, infección grave</li><li class="frag">Solo se pueden tomar <b>dos</b> niveles</li><li class="frag">La farmacia usa estimación bayesiana (previa poblacional por peso y función renal)</li><li class="frag">Resultado: $CL$ y $V$ individuales con su IC → intervalo de dosis</li></ul>
+    </div>
+    <div class="col card ind frag">
+      <h3>Léelo con el modelo</h3>
+      <p style="font-size:23px">Con 2 datos, mínimos cuadrados daría estimados muy inciertos (o absurdos).</p>
+      <p style="font-size:23px">La previa aporta la precisión que faltaba: $w_0+w_d$.</p>
+      <p style="font-size:23px">Es exactamente lo que harás con Ramón en la P16.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 9 min -->
+<section class="slide">
+  <div class="kicker">Actividad en parejas · 8 min</div>
+  <h2>Decidan el método y el modelo del error de cada caso</h2>
+  <div class="row">
+    <div class="col" style="flex:1.35">
+      <table style="font-size:22px"><tr><th>Situación</th><th>Propuesta</th></tr>
+        <tr><td>60 puntos de CGM, error ≈ constante</td><td><span class="reveal" data-a="Mínimos cuadrados (= MV gaussiana)">ver</span></td></tr>
+        <tr><td>Concentraciones de 0.5 a 50 mg/L, error 10 %</td><td><span class="reveal" data-a="MV ponderada: σ_i = 0.1 f_i">ver</span></td></tr>
+        <tr><td>2 niveles y una previa de población</td><td><span class="reveal" data-a="Bayesiana (la previa aporta precisión)">ver</span></td></tr>
+        <tr><td>Se quiere la probabilidad de hipoglucemia del plan</td><td><span class="reveal" data-a="Bayesiana: se propaga la posterior por el simulador">ver</span></td></tr></table>
+    </div>
+    <div class="col card dep">
+      <h3>Discutan</h3>
+      <ul style="font-size:23px"><li>¿Qué reportarían al médico en cada caso?</li><li>¿Cuándo la previa puede <b>estorbar</b>?</li></ul>
+      <p style="font-size:22px">Pista: si el paciente no se parece a la población de la previa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <h2>Tu turno · comprobación rápida</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+    <li>Con error gaussiano de $\sigma$ constante, ¿MV y mínimos cuadrados coinciden? <span class="reveal" data-a="Sí: el único término con p es la RSS">ver</span></li>
+    <li>Metropolis aceptó 95 % de las propuestas. ¿Qué cambias? <span class="reveal" data-a="El paso es muy chico: auméntalo">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>Para leer después de clase</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Lecturas</h3>
+      <ul style="font-size:23px"><li>Cobelli y Carson, 2019, cap. 8: §8.6 (máxima verosimilitud) y §8.8 (estimación bayesiana)</li><li>Cobelli y Carson, 2019, caps. 10–11: validación y casos clínicos</li><li>Battelino et al. (2019), <i>Diabetes Care</i> 42:1593 (tiempo en rango)</li></ul></div>
+    <div class="col card dep"><h3>Pregunta de reflexión</h3>
+      <p style="font-size:24px">La previa viene de una población sin falla renal y tu paciente sí la tiene. ¿Qué harías: ampliar la previa, cambiarla o pedir más datos? ¿Cómo lo justificas?</p></div>
+  </div>
+</section>
+
 <!-- tiempo: 4 min -->
 <section class="slide">
-  <h2>Tu turno</h2>
-  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
-    <li>Datos 4, 6, 5 con $\sigma$ = 1. ¿$\hat\mu$ y $\ln L(\hat\mu)$? <span class="reveal" data-a="5; −3·0.919 − 2/2 = −3.757">ver</span></li>
-    <li>Con error proporcional de 10 %, ¿qué pesa más: un residuo de 2 en $y$ = 10 o en $y$ = 100? <span class="reveal" data-a="En y = 10: (2/1)² = 4 contra (2/10)² = 0.04">ver</span></li>
-    <li>Previa 0.5/0.5; $P(E\mid A)$ = 0.8, $P(E\mid B)$ = 0.2. ¿Posterior de A? <span class="reveal" data-a="0.4/0.5 = 0.8">ver</span></li>
-    <li>Metropolis aceptó 95 % de las propuestas. ¿Qué cambias? <span class="reveal" data-a="Paso muy chico: auméntalo (la cadena casi no se mueve)">ver</span></li>
+  <div class="kicker">Briefing · Práctica 16</div>
+  <h2>Qué harás en el taller (2 h) y qué queda para casa</h2>
+  <div class="row">
+    <div class="col card ok"><h3>Núcleo en el taller</h3>
+      <ul style="font-size:23px"><li>POE: monitor de 3 días</li><li>Estimación secuencial de los módulos</li><li>Estimación simultánea con previas</li><li>Validación con el día que no usaste</li></ul></div>
+    <div class="col card ind"><h3>Extensión (trabajo independiente)</h3>
+      <ul style="font-size:23px"><li>Comparar planes de alta</li><li>Reto: plan con &gt; 80 % en rango</li><li>Reporte y lámina para la exposición</li></ul></div>
+    <div class="col card dep"><h3>Trae</h3>
+      <ul style="font-size:23px"><li>Cuaderno P16 abierto en Colab</li><li>La investigación previa</li><li>Tu predicción POE escrita</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide">
+  <div class="kicker">Quiz previo · P16 · 5 preguntas</div>
+  <h2>Antes del taller: ¿listo para dar de alta a Ramón?</h2>
+  <ol style="font-size:23px;line-height:1.45;padding-left:36px;margin:0">
+    <li>Con $\sigma$ constante, maximizar $L$ equivale a: a) minimizar la RSS b) maximizar la RSS c) nada. <span class="reveal" data-a="a) minimizar la RSS">ver</span></li>
+    <li>Con error proporcional, el peso de cada dato es: a) $1$ b) $1/\sigma_i^2$ c) $f_i^2$. <span class="reveal" data-a="b) 1/σ_i², es decir 1/(c·f_i)²">ver</span></li>
+    <li>La posterior con previa y datos gaussianos tiene precisión: a) $w_0$ b) $w_d$ c) $w_0+w_d$. <span class="reveal" data-a="c) las precisiones se suman">ver</span></li>
+    <li>Una cadena con 3 % de aceptación indica: a) paso muy grande b) paso muy chico c) convergencia. <span class="reveal" data-a="a) paso muy grande">ver</span></li>
+    <li>Validar el modelo significa: a) ajustar otra vez los mismos datos b) predecir datos que no se usaron c) bajar la RSS. <span class="reveal" data-a="b) predecir datos no usados">ver</span></li>
   </ol>
 </section>
 
 <!-- tiempo: 2 min -->
 <section class="slide">
-  <h2>En el cuadernillo</h2>
+  <h2>En el cuadernillo: problemas 1–14</h2>
   <div class="row">
     <div class="col card dep"><ul>
       <li>$\ln L$ gaussiana de 3 datos</li><li>MV con error proporcional</li><li>Regla de Bayes con tabla</li><li>Leer una cadena de Metropolis</li><li>Tiempo en rango de un registro</li></ul></div>
@@ -216,10 +410,23 @@ post = np.array(cadena[2000:])           <span class="c"># sin calentamiento</sp
   </div>
 </section>
 
-<!-- ===================== TALLER: P16 ===================== -->
-<!-- tiempo: 5 min -->
+<!-- tiempo: 2 min -->
 <section class="slide">
-  <div class="kicker">Taller · Práctica 16 · 2 h 30</div>
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">MV: datos más probables; con error gaussiano constante = MC.</li>
+    <li class="frag">El modelo del error decide los pesos.</li>
+    <li class="frag">Bayes: previa × verosimilitud; da una distribución.</li>
+    <li class="frag">Metropolis: caminata al azar que dibuja la posterior.</li>
+    <li class="frag">Estimar → validar → decidir: el ciclo completo del modelado.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> examen 3 (Unidades 4 y 5) y presentación del monitor del paciente virtual.</p></div>
+</section>
+
+<!-- ===================== TALLER · práctica P16 (120 min) ===================== -->
+<!-- tiempo: 5 min · práctica -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 16 · 2 h</div>
   <h2>P16 · Estimación integrada de parámetros en un modelo complejo de glucosa–insulina–cortisol</h2>
   <h3 style="margin-top:-12px">Modelo de esta versión: alta del paciente virtual con plan de insulina personalizado</h3>
   <div class="row">
@@ -230,7 +437,7 @@ post = np.array(cadena[2000:])           <span class="c"># sin calentamiento</sp
   </div>
 </section>
 
-<!-- tiempo: 6 min -->
+<!-- tiempo: 6 min · práctica -->
 <section class="slide">
   <div class="kicker">P16 · Concepto: el paciente virtual completo <span class="ilus">valores ilustrativos</span></div>
   <h2>Cuatro módulos del semestre en un solo modelo</h2>
@@ -246,7 +453,7 @@ post = np.array(cadena[2000:])           <span class="c"># sin calentamiento</sp
   </div>
 </section>
 
-<!-- tiempo: 6 min -->
+<!-- tiempo: 6 min · práctica -->
 <section class="slide">
   <div class="kicker">P16 · Concepto: datos y estrategia</div>
   <h2>Primero el cortisol, luego la glucosa (o todo junto)</h2>
@@ -258,7 +465,7 @@ post = np.array(cadena[2000:])           <span class="c"># sin calentamiento</sp
   </div>
 </section>
 
-<!-- tiempo: 14 min -->
+<!-- tiempo: 13 min · práctica -->
 <section class="slide" id="s-pv">
   <h2>Muévelo: monitor de 3 días y plan de insulina</h2>
   <div class="row">
@@ -272,7 +479,7 @@ post = np.array(cadena[2000:])           <span class="c"># sin calentamiento</sp
   </div>
 </section>
 
-<!-- tiempo: 10 min -->
+<!-- tiempo: 10 min · práctica -->
 <section class="slide">
   <div class="kicker">P16 · Código base en Colab</div>
   <h2>Estimación secuencial con tu <code>paciente_virtual.py</code></h2>
@@ -297,20 +504,25 @@ tir = <span class="k">lambda</span> G: 100*np.mean((G &gt;= 70) &amp; (G &lt;= 1
   </div>
 </section>
 
-<!-- tiempo: 97 min (lectura 5; el resto es trabajo en equipo) -->
+<!-- tiempo: 60 min · práctica (lectura 3; el resto es trabajo en equipo) -->
 <section class="slide">
   <div class="kicker">P16 · Pasos</div>
   <h2>Qué hacer y cuánto tiempo</h2>
-  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
-    <li><b>Quiz + caso (15 min)</b>: MV, Bayes, tiempo en rango.</li>
-    <li><b>POE (15 min)</b>: estrés del día 2 en el monitor.</li>
-    <li><b>Estimar (40 min)</b>: secuencial contra simultánea; EE y CV.</li>
-    <li><b>Validar (20 min)</b>: RMSE en el día 2.</li>
-    <li><b>Plan de alta (60 min)</b>: basal y bolo con estrés; video o exposición.</li>
-  </ol>
+  <div class="row">
+    <div class="col" style="flex:1.6"><h3>Núcleo en el taller (60 min)</h3>
+      <ol style="font-size:25px;line-height:1.5;padding-left:36px;margin:0">
+        <li><b>POE (8 min)</b>: monitor de 3 días del paciente virtual.</li>
+        <li><b>Secuencial (17 min)</b>: estimar módulo por módulo.</li>
+        <li><b>Simultánea (20 min)</b>: todos los parámetros con previas.</li>
+        <li><b>Validación (15 min)</b>: predecir el día que no se usó.</li>
+      </ol></div>
+    <div class="col card ind"><h3>Extensión (trabajo independiente)</h3>
+      <ul style="font-size:23px"><li>Planes de alta (4.4)</li><li>Reto: &gt; 80 % en rango sin hipoglucemia (sección 5)</li><li>Preguntas del reporte (sección 6)</li></ul>
+      <p class="src">El quiz previo y el caso ya se hicieron en clase.</p></div>
+  </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min · práctica -->
 <section class="slide">
   <div class="kicker">P16 · Resultados esperados <span class="ilus">modelo ilustrativo</span></div>
   <h2>Así deben salir tus números</h2>
@@ -331,7 +543,7 @@ tir = <span class="k">lambda</span> G: 100*np.mean((G &gt;= 70) &amp; (G &lt;= 1
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min · práctica -->
 <section class="slide">
   <div class="kicker">P16 · Errores comunes, reto y entregable</div>
   <h2>Antes de entregar, revisa esto</h2>
@@ -345,30 +557,16 @@ tir = <span class="k">lambda</span> G: 100*np.mean((G &gt;= 70) &amp; (G &lt;= 1
   </div>
 </section>
 
-<!-- tiempo: 30 min (cierre del taller) -->
+<!-- tiempo: 10 min · práctica (cierre del taller) -->
 <section class="slide">
-  <div class="kicker">Cierre del taller · 30 min</div>
-  <h2>Exposición y repaso para el examen 3</h2>
+  <div class="kicker">Cierre del taller · 10 min</div>
+  <h2>El alta de Ramón y el repaso del parcial</h2>
   <div class="row">
-    <div class="col card dep"><h3>Exposición (15 min)</h3>
-      <p style="font-size:25px">Cada equipo, 3 min: plan de alta de Ramón y qué tan seguro está de sus parámetros.</p>
-      <p style="font-size:23px">La semana 19 cada equipo presenta su <b>monitor completo</b>.</p></div>
-    <div class="col card ind"><h3>Repaso (15 min)</h3>
-      <ul style="font-size:24px"><li>S14: Fick, EDP, nodos, Krogh</li><li>S15: Nernst, HH, FHN, MM, $E(t)$</li><li>S16: Markov y Poisson</li><li>S17–S18: TF, MV, Bayes</li></ul></div>
+    <div class="col card dep"><h3>Ronda (6 min)</h3>
+      <ul style="font-size:24px"><li>Dos equipos al azar, 3 min: su plan de alta y por qué</li><li>Reporten siempre el IC, no solo el número</li></ul></div>
+    <div class="col card ind"><h3>Antes del examen 3 (4 min)</h3>
+      <p style="font-size:25px">Repasen U4 (lineal, distribuido, no lineal, estocástico) y U5 (identificabilidad y estimación); la presentación del monitor es en la S19.</p></div>
   </div>
-</section>
-
-<!-- tiempo: 2 min -->
-<section class="slide">
-  <h2>Para llevar</h2>
-  <ul>
-    <li class="frag">MV: datos más probables; con error gaussiano constante = MC.</li>
-    <li class="frag">El modelo del error decide los pesos.</li>
-    <li class="frag">Bayes: previa × verosimilitud; da una distribución.</li>
-    <li class="frag">Metropolis: caminata al azar que dibuja la posterior.</li>
-    <li class="frag">Estimar → validar → decidir: el ciclo completo del modelado.</li>
-  </ul>
-  <div class="card dep frag"><p><b>Próxima semana:</b> examen 3 (Unidades 4 y 5) y presentación del monitor del paciente virtual.</p></div>
 </section>
 
 </div>

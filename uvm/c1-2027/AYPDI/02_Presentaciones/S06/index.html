@@ -33,9 +33,9 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
-      <ul><li>Senoides 2D y frecuencia espacial</li><li>DFT 2D y espectro</li><li>Filtros pasa bajas y pasa altas</li><li>Gradiente, Sobel y Canny</li><li>Briefing y quiz de P5</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Senoides 2D y frecuencia espacial</li><li>DFT 2D y espectro</li><li>Filtros pasa bajas y pasa altas</li><li>Laplaciano, realce, Sobel y Canny</li><li>Caso mamografía · quiz de P5</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
       <ul><li><b>P5</b> Realce y detección de bordes</li><li>Espectro de imagen y kernels</li><li>High-boost y Sobel</li><li>Canny con ruido</li><li>Pipeline: <code>bordes()</code></li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>DFT de 4 puntos</li><li>Respuesta de [1 1 1]/3 y [−1 2 −1]</li><li>Filtros ideal, Butterworth, gauss</li><li>Sobel a mano</li></ul></div>
@@ -57,7 +57,7 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
   <p class="frag">El promedio de S5 se quedó con la parte del centro y tiró la de la derecha. Hoy: <b>por qué</b> y cómo controlarlo.</p>
 </section>
 
-<!-- tiempo: 9 min -->
+<!-- tiempo: 10 min -->
 <!-- 4 Senoide 2D -->
 <section class="slide">
   <div class="kicker">Puente · de la DFT 1D (Señales) a 2D</div>
@@ -92,7 +92,7 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
   </div>
 </section>
 
-<!-- tiempo: 10 min -->
+<!-- tiempo: 26 min -->
 <!-- 6 DFT 2D -->
 <section class="slide">
   <div class="kicker">2.8 Transformada discreta de Fourier</div>
@@ -108,6 +108,26 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
     <div class="col card"><h3>Cómo leer el espectro</h3>
       <p class="mini">Centro: bajas frecuencias (forma general).</p><p class="mini">Orillas: altas (bordes, ruido).</p>
       <p class="mini">Una línea brillante ⟂ a un borde recto de la imagen.</p><p class="mini">Picos aislados: ruido periódico (S9).</p></div>
+  </div>
+</section>
+
+<!-- 6b DFT como correlación -->
+<section class="slide">
+  <div class="kicker">2.8 · Intuición</div>
+  <h2>Cada $F(u)$ es un «qué tanto te pareces» a una senoide</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:27px;line-height:1.7;padding-left:36px">
+        <li class="frag">Euler: $e^{-j\theta}=\cos\theta-j\sin\theta$.</li>
+        <li class="frag">$\text{Re}\,F(u)=\sum f(x)\cos(2\pi ux/M)$: correlación con un coseno.</li>
+        <li class="frag">$\text{Im}\,F(u)=-\sum f(x)\sin(2\pi ux/M)$: correlación con un seno.</li>
+        <li class="frag">Senoides de distinta $u$ son <b>ortogonales</b>: cada $F(u)$ mide solo «su» onda.</li>
+        <li class="frag">Reconstruir: $f(x)=\frac1M\sum_u F(u)\,e^{+j2\pi ux/M}$ (IDFT).</li></ol>
+    </div>
+    <div class="col card"><h3>Ejemplo</h3>
+      <p class="mini frag">$f=[1,0,-1,0]$ es exactamente $\cos(2\pi x/4)$.</p>
+      <p class="mini frag">$F=[0,\ 2,\ 0,\ 2]$: solo $u=1$ y su espejo $u=3$.</p>
+      <p class="mini frag">Magnitud $2=M/2$: la mitad en cada lado del espectro.</p></div>
   </div>
 </section>
 
@@ -144,7 +164,7 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
         <li class="frag">En P5: intercambia la fase de dos imágenes; la <b>fase</b> lleva la estructura.</li></ul>
     </div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> DFT de 4 puntos de tres señales y lectura de un espectro.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–4 (DFT de 4 puntos, frecuencia espacial).</p></div>
 </section>
 
 <!-- tiempo: 9 min -->
@@ -170,6 +190,26 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
     <li class="frag acc">Para evitar que la convolución «dé la vuelta», se rellena con ceros a $2M\times2N$.</li></ul>
 </section>
 
+<!-- 9b Derivación H -->
+<section class="slide">
+  <div class="kicker">2.7 · Derivación</div>
+  <h2>De dónde sale $H(\omega)=\frac{1+2\cos\omega}{3}$</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:27px;line-height:1.7;padding-left:36px">
+        <li class="frag">Entra una onda pura: $f(x)=e^{j\omega x}$.</li>
+        <li class="frag">Promedio de 3: $g(x)=\tfrac13\big(e^{j\omega(x-1)}+e^{j\omega x}+e^{j\omega(x+1)}\big)$.</li>
+        <li class="frag">Factoriza: $g(x)=e^{j\omega x}\cdot\tfrac13\big(e^{-j\omega}+1+e^{j\omega}\big)$.</li>
+        <li class="frag">$e^{j\omega}+e^{-j\omega}=2\cos\omega$ ⟹ $H=\frac{1+2\cos\omega}{3}$.</li>
+        <li class="frag">Sale <b>la misma onda</b> multiplicada por $H$: por eso filtrar = multiplicar.</li></ol>
+    </div>
+    <div class="col card"><h3>Hazlo tú con $[-1\ 2\ -1]$</h3>
+      <p class="mini frag">$-e^{-j\omega}+2-e^{j\omega}=2-2\cos\omega$.</p>
+      <p class="mini frag">Con $\omega=\pi$ (alternar +/−): $H=4$, máximo.</p>
+      <p class="mini frag soft">$\omega=2\pi u/N$: con $N=8$ y $u=2$, $\omega=\pi/2$.</p></div>
+  </div>
+</section>
+
 <!-- 10 Respuesta de kernels -->
 <section class="slide">
   <div class="kicker">Ejemplo resuelto · respuesta en frecuencia</div>
@@ -187,7 +227,7 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
   </div>
 </section>
 
-<!-- tiempo: 10 min -->
+<!-- tiempo: 18 min -->
 <!-- 11 Suavizado en frecuencia -->
 <section class="slide">
   <div class="kicker">2.9 Suavizado con filtros en frecuencia</div>
@@ -232,10 +272,41 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
       <p class="frag mini">Píxel de borde $f=100$, suavizado $80$: $k=1$ → <span class="dep">120</span>; $k=2$ → <span class="dep">140</span>.</p>
       <p class="frag mini soft">Es sumar el pasa altas: la máscara de enfoque (<i>unsharp mask</i>) de los editores de fotos.</p></div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> valores de $H$ de los tres filtros para varios $D$; respuesta de dos kernels.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 5–10 (respuesta de kernels, $H$ de los tres filtros, high-boost).</p></div>
 </section>
 
-<!-- tiempo: 10 min -->
+<!-- tiempo: 30 min -->
+<!-- 13b Laplaciano -->
+<section class="slide">
+  <div class="kicker">Realce · segunda derivada</div>
+  <h2>Restar el laplaciano exagera los bordes</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Segunda derivada discreta: $f(x-1)-2f(x)+f(x+1)$ → kernel $[1\ -2\ 1]$.</li>
+        <li class="frag">En 2D: $\nabla^2 f$ con $\begin{bmatrix}0&1&0\\1&-4&1\\0&1&0\end{bmatrix}$; vale 0 en zonas planas.</li>
+        <li class="frag">Realce: $g=f-\nabla^2 f$ (= kernel $[0\,-1\,0;-1\,5\,-1;0\,-1\,0]$).</li>
+        <li class="frag">Es pasa altas: también <span class="acc">amplifica el ruido</span>.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo: 50 50 50 200 200 200</h3>
+      <p class="mini frag">$\nabla^2$ (válida): $0,\ 150,\ -150,\ 0$</p>
+      <p class="mini frag">$g=f-\nabla^2f$: $50,\ -100,\ 350,\ 200$</p>
+      <p class="mini frag">En 8 bits: $50,\ $<span class="dep">0</span>$,\ $<span class="dep">255</span>$,\ 200$.</p>
+      <p class="mini frag">El borde gana un «halo» oscuro y uno claro: se ve más nítido.</p></div>
+  </div>
+</section>
+
+<!-- 13c Demo high-boost -->
+<section class="slide" id="s-hb">
+  <h2>Muévelo: realce con high-boost sobre un perfil</h2>
+  <canvas id="cv-hb" width="1420" height="440"></canvas>
+  <div class="row" style="flex:0 0 auto">
+    <div class="ctrl">$k$ <input id="hb-k" type="range" min="0" max="40" value="10"><b id="hb-kv"></b></div>
+    <div class="ctrl">$\sigma$ suave <input id="hb-s" type="range" min="1" max="8" value="3"><b id="hb-sv"></b></div>
+    <button class="btn" id="hb-n">con ruido</button>
+    <p class="mini">Sobrepaso: <b id="hb-o" class="dep"></b> · ruido: <b id="hb-r" class="acc"></b></p>
+  </div>
+</section>
+
 <!-- 14 Gradiente y Sobel -->
 <section class="slide">
   <div class="kicker">Adelanto de 6.1 · Detección de bordes</div>
@@ -281,18 +352,109 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
       <p class="mini">Píxeles de borde: <b id="cn-k" class="dep"></b></p>
     </div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> Sobel a mano en dos vecindades: magnitud y dirección.</p></div>
 </section>
 
-<!-- tiempo: 3 min -->
+<!-- 16b Ejemplo 2 histéresis -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2</div>
+  <h2>Histéresis de Canny a mano</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Magnitudes (ya sin no máximos) a lo largo de un contorno: $T_{bajo}=20$, $T_{alto}=50$.</p>
+      <table class="mat"><tr><td>5</td><td>30</td><td class="dep">60</td><td>35</td><td>25</td><td>8</td><td>45</td></tr></table>
+      <ul class="mini"><li class="frag">Fuerte (&gt; 50): solo <b>60</b>.</li>
+        <li class="frag">Débiles (20–50): 30, 35, 25 y 45.</li>
+        <li class="frag">30, 35 y 25 tocan la cadena del 60 → <span class="ok">se quedan</span>.</li>
+        <li class="frag">El 45 está aislado por el 8 → <span class="acc">se descarta</span>.</li>
+        <li class="frag">Borde final: posiciones 2–5 (4 píxeles).</li></ul>
+    </div>
+    <div class="col card"><h3>¿Por qué dos umbrales?</h3>
+      <p class="mini frag">Un solo umbral alto: borde cortado en pedazos.</p>
+      <p class="mini frag">Un solo umbral bajo: aparecen bordes de ruido sueltos.</p>
+      <p class="mini frag">Histéresis: <b>continuidad</b> de los fuertes + rechazo del ruido aislado.</p></div>
+  </div>
+</section>
+
+<!-- 16c Caso mamografía -->
+<section class="slide">
+  <div class="kicker">Caso clínico</div>
+  <h2>Mamografía: realzar microcalcificaciones sin inventarlas</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Microcalcificaciones agrupadas (0.1–0.5 mm): signo temprano de cáncer.</li>
+        <li class="frag">Son <b>alta frecuencia</b>: puntos pequeños y brillantes.</li>
+        <li class="frag">Los equipos aplican realce tipo <i>unsharp mask</i> antes de mostrar.</li>
+        <li class="frag acc">Demasiado realce: el ruido cuántico parece calcificación (falso positivo).</li></ul>
+    </div>
+    <div class="col card"><h3>Lo que hace el ingeniero</h3>
+      <p class="mini frag">Elige $k$ y $\sigma$ midiendo contraste y ruido en un fantoma.</p>
+      <p class="mini frag">Suaviza primero (como Canny) y después realza.</p>
+      <p class="mini frag soft">Fantomas de control de calidad: ACR (puntos de 0.16–0.54 mm).</p></div>
+  </div>
+</section>
+
+<!-- 16d Parejas -->
+<section class="slide">
+  <div class="kicker">En parejas · 6 min</div>
+  <h2>¿Cuánto realce aguanta la imagen?</h2>
+  <p class="mini">Calcificación: $f=120$, suavizado $f_s=100$. Ruido del fondo σ = 5 grises; tras el realce crece ≈ $(1+k)\,\sigma$.</p>
+  <table class="mini">
+    <tr><th>$k$</th><th>$g=f+k(f-f_s)$</th><th>Ruido ≈</th><th>Contraste / ruido</th></tr>
+    <tr><td>1</td><td colspan="3"><span class="reveal" data-a="140 · 10 · (140−100)/10 = 4.0">ver</span></td></tr>
+    <tr><td>2</td><td colspan="3"><span class="reveal" data-a="160 · 15 · 60/15 = 4.0">ver</span></td></tr>
+    <tr><td>4</td><td colspan="3"><span class="reveal" data-a="200 · 25 · 100/25 = 4.0">ver</span></td></tr>
+  </table>
+  <p class="mini">¿Qué descubren? ¿Entonces para qué sirve el realce? <span class="reveal" data-a="La razón contraste/ruido no mejora: el realce ayuda al ojo (bordes nítidos) pero no crea información; para ganar hay que suavizar antes">ver</span></p>
+  <div class="card dep"><p class="mini"><b>En el cuadernillo:</b> problemas 11–16 (laplaciano, Sobel, dirección, histéresis, realce).</p></div>
+</section>
+
+<!-- tiempo: 6 min -->
+<!-- 17a Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza · Gonzalez y Woods, 4a ed.</div>
+  <h2>Cap. 4 (frecuencia) y §10.2 (bordes)</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">§4.7–4.8 · pp. 261–283</span>
+      <p class="mini"><b>Filtering in the frequency domain</b> y <b>lowpass filters</b>: relleno con ceros, por qué el ideal da anillos (su kernel espacial es una sinc) y tablas de Butterworth y gauss.</p>
+      <p class="mini dep frag">Si el ideal es «perfecto» en frecuencia, ¿por qué es el peor en la imagen?</p></div>
+    <div class="col card vio"><span class="tag vio">§10.2 · pp. 729–735</span>
+      <p class="mini"><b>The Canny edge detector</b>: los tres criterios de Canny (detección, localización, respuesta única) y el algoritmo paso a paso.</p>
+      <p class="mini dep frag">¿Qué criterio de Canny resuelve la supresión de no máximos? ¿Y la histéresis?</p></div>
+  </div>
+</section>
+
 <!-- 17 Tu turno -->
 <section class="slide">
-  <h2>Tu turno</h2>
-  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+  <h2>Comprueba en 2 minutos</h2>
+  <ol style="font-size:32px;line-height:1.9;padding-left:40px">
     <li>DFT de $[2,0,2,0]$. <span class="reveal" data-a="[4, 0, 4, 0]">ver</span></li>
-    <li>$[1\ 1\ 1]/3$ con $N=8$: $H$ en $u=1$ ($\omega=\pi/4$). <span class="reveal" data-a="0.805">ver</span></li>
     <li>Gauss pasa bajas con $D_0=20$: $H$ en $D=20$. <span class="reveal" data-a="0.607">ver</span></li>
-    <li>Sobel $G_x$ de $\begin{bmatrix}10&10&80\\10&10&80\\10&10&80\end{bmatrix}$. <span class="reveal" data-a="280 (G_y = 0, borde vertical)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 12 min -->
+<!-- 17b Briefing P5 -->
+<section class="slide">
+  <div class="kicker">Briefing · P5 en el taller</div>
+  <h2>Hoy en el taller: de la DFT al borde</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Núcleo · 2 h</span>
+      <ul class="mini" style="gap:8px"><li>Espectro de imágenes y de kernels</li><li>Pasa bajas ideal, Butterworth y gauss: anillos</li><li>Canny: σ, umbrales y ruido</li><li><code>bordes(img, sigma)</code> en el Drive</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Extensión · independiente</span>
+      <ul class="mini" style="gap:8px"><li>High-boost en la radiografía de mano</li><li>Sobel con dirección (<i>quiver</i>)</li><li>Reto, reporte y mapa mental del syllabus</li></ul></div>
+  </div>
+</section>
+
+<!-- 17c Quiz P5 -->
+<section class="slide">
+  <div class="kicker">Quiz previo · P5</div>
+  <h2>Cinco preguntas antes del taller</h2>
+  <ol style="font-size:26px;line-height:1.6;padding-left:36px">
+    <li><code>np.fft.fftshift(F)</code>: (a) calcula la DFT (b) lleva $F(0,0)$ al centro (c) quita la fase <span class="reveal" data-a="(b) centra el espectro">ver</span></li>
+    <li>Para ver el espectro se grafica: (a) $|F|$ (b) $\log(1+|F|)$ (c) $\angle F$ <span class="reveal" data-a="(b) log(1+|F|)">ver</span></li>
+    <li>En <code>feature.canny(img, sigma)</code>, subir sigma da: (a) más bordes de ruido (b) menos bordes de ruido (c) bordes más gruesos <span class="reveal" data-a="(b) menos bordes de ruido (y menos detalle)">ver</span></li>
+    <li>Sobel $G_x$ responde sobre todo a bordes: (a) verticales (b) horizontales (c) diagonales <span class="reveal" data-a="(a) verticales (cambio a lo largo de x)">ver</span></li>
+    <li>Un pasa bajas ideal con $D_0$ chico produce: (a) anillos (b) bordes más nítidos (c) nada <span class="reveal" data-a="(a) anillos (ringing)">ver</span></li>
   </ol>
 </section>
 
@@ -305,14 +467,15 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
     <li class="frag">Convolución en el espacio = producto en frecuencia.</li>
     <li class="frag">Ideal → anillos; Butterworth y gauss → corte suave.</li>
     <li class="frag">Canny: suavizar, gradiente, no máximos, histéresis.</li>
+    <li class="frag">Realce $f-\nabla^2f$ o $f+k(f-f_s)$: nitidez, no información nueva.</li>
   </ul>
   <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P5. <b>Próxima semana:</b> examen 1 (U1–U2). Trae el cuadernillo resuelto.</p></div>
 </section>
 
-<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- tiempo: 120 min (práctica) -->
 <!-- P5-a Objetivo -->
 <section class="slide">
-  <div class="kicker">Laboratorio · P5 · 3 h</div>
+  <div class="kicker">Laboratorio · P5 · 2 h</div>
   <h2>P5 · Filtrado de realce y detección de bordes</h2>
   <div class="row">
     <div class="col card ind"><h3>Objetivo</h3>
@@ -384,16 +547,15 @@ A, B = np.fft.fft2(img), np.fft.fft2(img_as_float(data.coins())[:512, :512])</pr
 <!-- P5-e Pasos -->
 <section class="slide">
   <div class="kicker">Laboratorio · pasos</div>
-  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <h2>Procedimiento: núcleo de 120 min en el taller</h2>
   <table class="mini">
     <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
     <tr><td>1</td><td>Espectro de 3 imágenes (TC, radiografía, retina) y de una senoide sintética</td><td>20 min</td></tr>
-    <tr><td>2</td><td>Espectro de kernels: caja, gauss, laplaciano, Sobel: ¿pasa bajas o altas?</td><td>25 min</td></tr>
+    <tr><td>2</td><td>Espectro de kernels: caja, gauss, laplaciano, Sobel: ¿pasa bajas o altas?</td><td>20 min</td></tr>
     <tr><td>3</td><td>Pasa bajas ideal, Butterworth y gauss con 3 valores de $D_0$: busca anillos</td><td>25 min</td></tr>
-    <tr><td>4</td><td>High-boost con <code>amount</code> = 0.5, 1, 2 en la radiografía de mano</td><td>20 min</td></tr>
-    <tr><td>5</td><td>Sobel: magnitud y dirección (<i>quiver</i>) en un recorte</td><td>20 min</td></tr>
-    <tr><td>6</td><td>Canny: σ, umbrales y ruido; tabla de lo que funciona y lo que no</td><td>30 min</td></tr>
-    <tr><td>7</td><td>Conclusiones + <code>bordes(img, sigma)</code> en el Drive</td><td>40 min</td></tr>
+    <tr><td>4</td><td>Canny: σ, umbrales y ruido; tabla de lo que funciona y lo que no</td><td>35 min</td></tr>
+    <tr><td>5</td><td><code>bordes(img, sigma)</code> en el Drive y revisión con el docente</td><td>20 min</td></tr>
+    <tr><td colspan="2" class="dep"><b>Extensión (trabajo independiente):</b> high-boost en la mano, Sobel con <i>quiver</i>, reto y reporte</td><td>—</td></tr>
   </table>
 </section>
 
@@ -423,7 +585,7 @@ A, B = np.fft.fft2(img), np.fft.fft2(img_as_float(data.coins())[:512, :512])</pr
         <li>Mostrar $|F|$ sin logaritmo: imagen negra.</li>
         <li>Canny sobre <code>uint8</code> con umbrales pensados para float.</li>
         <li>Confundir <code>sobel_h</code> (bordes horizontales) con $G_x$.</li></ul></div>
-    <div class="col card dep"><span class="tag dep">Reto</span>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
       <p class="mini">Intercambia magnitud y fase entre dos imágenes y explica cuál «manda». Luego encuentra σ y umbrales que den el contorno de los pulmones con ruido.</p>
       <span class="tag ok" style="margin-top:14px">Entregable</span>
       <p class="mini">Figura imagen–espectro–kernel · tabla de Canny (funciona / no funciona) · <code>bordes(img, sigma)</code>.</p></div>
@@ -516,6 +678,27 @@ function specImg(R,I){const o=new Float64Array(N*N);for(let y=0;y<N;y++)for(let 
   $('cn-c').onclick=()=>{mode='c';$('cn-c').classList.add('on');$('cn-g').classList.remove('on');draw();};
   $('cn-g').onclick=()=>{mode='g';$('cn-g').classList.add('on');$('cn-c').classList.remove('on');draw();};
   ['cn-n','cn-s','cn-h'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+// High-boost sobre un perfil
+(function(){
+  const cv=$('cv-hb'),g=cv.getContext('2d'),W=1420,H=440,N=300;let nz=false;
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const gs=()=>{let u=0;for(let i=0;i<6;i++)u+=rnd();return u-3;};
+  const base=[],noise=[];for(let i=0;i<N;i++){base.push(i<150?60:180);if(i>=70&&i<74)base[i]+=60;noise.push(gs()*6);}
+  function draw(){const k=$('hb-k').value/10,sg=+$('hb-s').value;$('hb-kv').textContent=k.toFixed(1);$('hb-sv').textContent=sg;
+    const f=base.map((v,i)=>v+(nz?noise[i]:0)),h=Math.ceil(3*sg),w=[];let S=0;for(let t=-h;t<=h;t++){const v=Math.exp(-t*t/(2*sg*sg));w.push(v);S+=v;}
+    const fs=f.map((_,i)=>{let a=0;for(let t=-h;t<=h;t++){const j=Math.max(0,Math.min(N-1,i+t));a+=w[t+h]*f[j];}return a/S;});
+    const gg=f.map((v,i)=>v+k*(v-fs[i]));
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);const X=i=>30+i/(N-1)*(W-60),Y=v=>H-30-(v+40)/340*(H-60);
+    g.strokeStyle=C.line;g.lineWidth=1;[0,255].forEach(v=>{g.beginPath();g.moveTo(30,Y(v));g.lineTo(W-30,Y(v));g.stroke();});
+    const line=(a,c,lw)=>{g.strokeStyle=c;g.lineWidth=lw;g.beginPath();a.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.stroke();};
+    line(f,C.soft,2);line(fs,C.ind,2);line(gg,C.dep,3);
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText('f',40,30);g.fillStyle=C.ind;g.fillText('f suave',70,30);g.fillStyle=C.dep;g.fillText('g = f + k(f − f suave)',170,30);
+    g.fillStyle=C.soft;g.fillText('0',4,Y(0)+6);g.fillText('255',0,Y(255)+6);
+    const ov=Math.max(...gg.slice(150,200))-180;let r=0;if(nz){const seg=gg.slice(200,290),m=seg.reduce((a,b)=>a+b)/seg.length;r=Math.sqrt(seg.reduce((a,b)=>a+(b-m)**2,0)/seg.length);}
+    $('hb-o').textContent=ov.toFixed(1)+' grises';$('hb-r').textContent=nz?'σ ≈ '+r.toFixed(1)+' (antes 6)':'sin ruido';}
+  ['hb-k','hb-s'].forEach(i=>$(i).addEventListener('input',draw));
+  $('hb-n').onclick=()=>{nz=!nz;$('hb-n').classList.toggle('on',nz);draw();};draw();
+})();
 </script>
 </body>
 </html>

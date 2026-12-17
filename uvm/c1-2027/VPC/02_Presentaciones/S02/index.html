@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 2 · IA y visión</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:22px;line-height:1.45;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.eq td,.eq th{text-align:center;padding:8px 10px}
+</style>
+<style>
+table.cm td{width:150px;height:60px;text-align:center;font-size:26px} table.cm th{font-size:20px;padding:4px 8px}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 2">
+<div id="stage">
+
+<!-- tiempo: 8 min · apertura y gancho -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 2 · Unidad 1</div>
+  <h1>¿Reglas o <span class="dep">datos</span>?<br>IA y visión en la clínica</h1>
+  <div class="line"></div>
+  <h3>1.3 IA y visión por computadora · 1.3.1 Relación · 1.3.2 Aplicaciones</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>IA, aprendizaje y visión: quién contiene a quién</li><li>Regla escrita contra modelo aprendido</li><li>Matriz de confusión y prevalencia</li><li>Aplicaciones clínicas reales</li><li>Bayes, ROC y caso GI Genius</li><li>Briefing y quiz de P2 y P3</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P2</b> Un caso clínico real (60 min)</li><li><b>P3</b> Pipeline IA + VC (60 min)</li><li>Colab: regla contra IA</li><li>Exposición breve</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Sensibilidad y especificidad</li><li>VPP y VPN con prevalencia</li><li>Tabla de 1000 pacientes</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>El sistema detecta 87 de cada 100 enfermos. Te dio positivo. ¿Lo tienes?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>IDx-DR (retinopatía diabética, aprobado por la FDA en 2018).</li>
+        <li>Sensibilidad 87.2 %, especificidad 90.7 % (Abràmoff et al., 2018).</li>
+        <li class="frag">En una población donde 1 de cada 10 tiene retinopatía…</li>
+        <li class="frag">…un positivo acierta solo <span class="dep">51 %</span> de las veces.</li></ul>
+    </div>
+    <div class="col card dep"><h3>Hoy</h3><p>De dónde sale ese 51 %, y por qué un buen modelo no basta: importa <b>dónde</b> y <b>en quién</b> se usa.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 33 min · 1.3 y 1.3.1 -->
+<!-- 4 Conjuntos -->
+<section class="slide">
+  <div class="kicker">1.3 Inteligencia artificial y visión por computadora</div>
+  <h2>La IA contiene al aprendizaje; la visión toma de los dos</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 700px">
+      <svg viewBox="0 0 700 440" width="700" height="440">
+        <g font-size="22" fill="#e9ebf2" text-anchor="middle">
+          <ellipse cx="300" cy="220" rx="290" ry="205" fill="#4CC9F018" stroke="#4CC9F0" stroke-width="3"/><text x="140" y="80">Inteligencia artificial</text>
+          <ellipse cx="320" cy="260" rx="200" ry="145" fill="#B392F018" stroke="#B392F0" stroke-width="3"/><text x="230" y="160">Aprendizaje automático</text>
+          <ellipse cx="350" cy="300" rx="110" ry="80" fill="#06D6A018" stroke="#06D6A0" stroke-width="3"/><text x="345" y="290">Aprendizaje</text><text x="345" y="318">profundo</text>
+          <ellipse cx="545" cy="290" rx="145" ry="110" fill="#FFD16618" stroke="#FFD166" stroke-width="3"/><text x="585" y="250">Visión por</text><text x="585" y="278">computadora</text>
+        </g>
+      </svg>
+    </div>
+    <div class="col">
+      <ul class="mini"><li><b class="ind">IA</b>: máquinas que realizan tareas que piden inteligencia.</li>
+        <li class="frag"><b class="vio">Aprendizaje automático</b>: la regla se ajusta con datos.</li>
+        <li class="frag"><b class="ok">Profundo</b>: redes de muchas capas que aprenden sus propias características.</li>
+        <li class="frag"><b class="dep">Visión</b>: usa procesamiento de imágenes, geometría y aprendizaje.</li>
+        <li class="frag">Reconocimiento de patrones: clasificar vectores de características (el puente).</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Reglas vs datos -->
+<section class="slide">
+  <div class="kicker">1.3.1 Relación entre IA y visión</div>
+  <h2>Visión clásica escribe la regla; la aprendida la saca de ejemplos</h2>
+  <table class="mini">
+    <tr><th></th><th class="ind">Clásica (reglas)</th><th class="ok">Aprendida (datos)</th></tr>
+    <tr><td>¿Quién define las características?</td><td>El experto (bordes, textura, intensidad)</td><td>El algoritmo, con ejemplos etiquetados</td></tr>
+    <tr class="frag"><td>¿Cuántos datos?</td><td>Pocos: para calibrar umbrales</td><td>Miles: para ajustar millones de pesos</td></tr>
+    <tr class="frag"><td>¿Se puede explicar?</td><td>Sí, cada paso tiene sentido físico</td><td>Difícil (Grad-CAM en S12)</td></tr>
+    <tr class="frag"><td>¿Cómo falla?</td><td>Casos que el experto no previó</td><td>Datos sesgados, atajos, otra población</td></tr>
+  </table>
+  <p class="frag mini soft">Szeliski (2022) §1.1 y cap. 5: hoy casi todo sistema combina las dos.</p>
+</section>
+
+<!-- 6 Demo regla -->
+<section class="slide" id="s-rg">
+  <div class="kicker">1.3.1 Una regla sobre 624 radiografías reales</div>
+  <h2>Muévelo: «si el pulmón está más blanco que t, es neumonía»</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 760px;gap:10px"><canvas id="rg-h" width="740" height="380"></canvas>
+      <div class="ctrl">umbral t <input id="rg-t" type="range" min="35" max="70" value="50"><b id="rg-tv"></b></div></div>
+    <div class="col card" style="gap:10px">
+      <table class="cm"><tr><th></th><th>predice neumonía</th><th>predice normal</th></tr>
+        <tr><th>neumonía</th><td class="ok" id="rg-vp"></td><td class="acc" id="rg-fn"></td></tr>
+        <tr><th>normal</th><td class="acc" id="rg-fp"></td><td class="ok" id="rg-vn"></td></tr></table>
+      <p class="mini">Sens <b id="rg-s" class="dep"></b> · Esp <b id="rg-e" class="dep"></b> · Exactitud <b id="rg-a" class="dep"></b></p>
+      <button class="btn" id="rg-ia">comparar con IA (regresión logística)</button>
+      <p class="mini soft" id="rg-iat">Característica: media de gris de los dos campos pulmonares (28 px).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Cómo aprende -->
+<section class="slide">
+  <div class="kicker">1.3.1 Aprender de datos</div>
+  <h2>Un modelo se ajusta con unos datos y se juzga con otros</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li><b class="ind">Entrenamiento</b> (4708): ajusta los pesos.</li>
+        <li class="frag"><b class="vio">Validación</b> (524): elige umbral e hiperparámetros.</li>
+        <li class="frag"><b class="ok">Prueba</b> (624): se mira <b>una vez</b>, al final.</li>
+        <li class="frag acc">Desbalance: 74 % neumonía. Decir siempre «neumonía» da 62.5 % de exactitud en prueba.</li></ul>
+    </div>
+    <div class="col card"><h3>Regla contra IA en prueba</h3>
+      <table class="mini"><tr><th></th><th>regla t = 0.50</th><th>logística</th></tr>
+        <tr><td>Sensibilidad</td><td>0.751</td><td class="dep">0.982</td></tr><tr><td>Especificidad</td><td class="dep">0.675</td><td>0.620</td></tr>
+        <tr><td>Exactitud</td><td>0.723</td><td class="dep">0.846</td></tr></table>
+      <p class="mini soft">La IA gana en exactitud, pero manda a 38 % de los sanos a otro estudio.</p></div>
+  </div>
+</section>
+
+<!-- 7b Qué es aprender -->
+<section class="slide">
+  <div class="kicker">1.3.1 Qué significa «aprender»</div>
+  <h2>Aprender = elegir los parámetros que menos se equivocan</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag"><b class="ind">Modelo:</b> una familia de reglas $\hat y=f(\mathbf{x};\theta)$. La regla de umbral tiene un solo $\theta=t$.</li>
+        <li class="frag"><b class="dep">Pérdida:</b> cuánto se equivoca en promedio: $J(\theta)=\frac1N\sum_i \ell\big(f(\mathbf{x}_i;\theta),y_i\big)$.</li>
+        <li class="frag"><b class="ok">Optimización:</b> $\theta^*=\arg\min_\theta J(\theta)$, con los datos de entrenamiento.</li>
+        <li class="frag">Con un parámetro basta probar valores; con 785 se usa el <b>gradiente</b> (S6).</li>
+        <li class="frag acc">La pérdida en entrenamiento es optimista: por eso se juzga en prueba.</li></ul>
+    </div>
+    <div class="col card"><h3>Las tres decisiones del diseñador</h3>
+      <table class="mini"><tr><td class="ind">¿Qué entra?</td><td>características $\mathbf{x}$</td></tr><tr><td class="vio">¿Qué forma?</td><td>familia $f(\cdot;\theta)$</td></tr><tr><td class="dep">¿Qué es error?</td><td>pérdida $\ell$</td></tr></table>
+      <p class="mini soft">Szeliski §5.1: el algoritmo ajusta los parámetros para maximizar el acuerdo entre predicción y etiqueta.</p></div>
+  </div>
+</section>
+
+<!-- 7c Del píxel al vector -->
+<section class="slide">
+  <div class="kicker">1.3.1 Características</div>
+  <h2>Regla y modelo miran la misma radiografía con distinto detalle</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Regla (VC clásica)</span>
+      <p class="mini">El experto resume la imagen en <b>1 número</b>: la media de gris de los dos campos pulmonares.</p>
+      <p class="mini">$x=\text{media}\big(A[8{:}22,\,4{:}11]\cup A[8{:}22,\,17{:}24]\big)$</p>
+      <p class="mini soft">2 rectángulos de 14 × 7 = 196 píxeles.</p></div>
+    <div class="col card ok"><span class="tag ok">Regresión logística (IA)</span>
+      <p class="mini">Aplana la imagen en un vector de <b>784</b> números y aprende un peso por píxel + un sesgo.</p>
+      <p class="mini">$z=\mathbf{w}^\top\mathbf{x}+b$ → <span class="dep">785 parámetros</span></p>
+      <p class="mini soft">Puede descubrir zonas que el experto no eligió… o atajos.</p></div>
+  </div>
+  <p class="frag mini">En U3 aprenderás características intermedias: histogramas, HOG, textura (S8) y las que aprende una CNN (S12).</p>
+</section>
+
+<!-- 7d Ejemplo resuelto logística (nuevo) -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · la regla «suave»</div>
+  <h2>La logística convierte la regla en una probabilidad</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Sigmoide: $\sigma(z)=\dfrac{1}{1+e^{-z}}$ lleva cualquier $z$ a $(0,1)$.</li>
+        <li class="frag">Con una característica: $z=w\,x+b$, $w=20$, $b=-10$.</li>
+        <li class="frag">$x=0.45$: $z=-1$ → $p=\dfrac{1}{1+e^{1}}=$ <span class="dep">0.269</span> (normal)</li>
+        <li class="frag">$x=0.60$: $z=2$ → $p=\dfrac{1}{1+e^{-2}}=$ <span class="dep">0.881</span> (neumonía)</li>
+        <li class="frag">$p=0.5$ ⇔ $z=0$ ⇔ $x=-b/w=$ <span class="ok">0.50</span>: ¡el mismo umbral de la regla!</li></ul>
+    </div>
+    <div class="col card"><canvas id="sg-c" width="520" height="330"></canvas>
+      <p class="mini soft">Más $w$ = transición más brusca; la regla dura es el límite $w\to\infty$.</p></div>
+  </div>
+</section>
+
+<!-- 7e Profundiza 1 -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §5.1 Aprendizaje supervisado</div>
+  <h2>«La fase de prueba engaña si solo miras ese conjunto»</h2>
+  <div class="row">
+    <div class="col card ind">
+      <p class="mini">Szeliski: el aprendizaje supervisado recibe pares (entrada, etiqueta) y ajusta los parámetros; luego predice entradas nuevas. Advierte que llamar «prueba» a esa fase lleva a obsesionarse con un conjunto dado en vez de construir algo <b>robusto</b> a cualquier entrada plausible.</p>
+      <p class="mini soft">Lee §5.1: clasificación contra regresión.</p></div>
+    <div class="col card dep"><span class="tag dep">Reflexión</span>
+      <p class="mini">PneumoniaMNIST viene de un solo hospital de Guangzhou. ¿Qué «entradas plausibles» de un hospital de México podrían no estar en la prueba?</p>
+      <p class="mini frag soft">Pista: otro equipo, adultos, radiografías portátiles, otra prevalencia.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · métricas clínicas -->
+<!-- 8 Matriz -->
+<section class="slide">
+  <div class="kicker">1.3.1 ¿Cómo sabemos si acierta? · puente</div>
+  <h2>La matriz de confusión separa los dos tipos de error</h2>
+  <div class="row">
+    <div class="col card">
+      <table class="cm"><tr><th></th><th>prueba +</th><th>prueba −</th></tr><tr><th>enfermo</th><td class="ok">VP</td><td class="acc">FN</td></tr><tr><th>sano</th><td class="acc">FP</td><td class="ok">VN</td></tr></table>
+    </div>
+    <div class="col">
+      <p class="mini">$\text{Sensibilidad}=\dfrac{VP}{VP+FN}$ · de los enfermos, ¿a cuántos detecta?</p>
+      <p class="mini frag">$\text{Especificidad}=\dfrac{VN}{VN+FP}$ · de los sanos, ¿a cuántos descarta?</p>
+      <p class="mini frag">$\text{VPP}=\dfrac{VP}{VP+FP}$ · si sale +, ¿qué tan probable es que esté enfermo?</p>
+      <p class="mini frag">$\text{VPN}=\dfrac{VN}{VN+FN}$ · si sale −, ¿qué tan probable es que esté sano?</p>
+    </div>
+  </div>
+  <p class="frag mini soft">Sensibilidad y especificidad son del sistema; VPP y VPN dependen además de la <b>prevalencia</b>.</p>
+</section>
+
+<!-- 9 Ejemplo resuelto 1 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>La regla t = 0.50 sobre las 624 radiografías de prueba</h2>
+  <div class="row">
+    <div class="col card"><table class="cm"><tr><th></th><th>+</th><th>−</th></tr><tr><th>neumonía (390)</th><td>293</td><td>97</td></tr><tr><th>normal (234)</th><td>76</td><td>158</td></tr></table></div>
+    <div class="col">
+      <ul><li class="frag">Sensibilidad $=293/390=$ <span class="dep">0.751</span></li>
+        <li class="frag">Especificidad $=158/234=$ <span class="dep">0.675</span></li>
+        <li class="frag">VPP $=293/(293+76)=$ <span class="dep">0.794</span></li>
+        <li class="frag">VPN $=158/(158+97)=$ <span class="dep">0.620</span></li>
+        <li class="frag">Exactitud $=(293+158)/624=$ <span class="dep">0.723</span></li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo resuelto 2 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · prevalencia</div>
+  <h2>IDx-DR en 1000 pacientes con 10 % de retinopatía</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Enfermos: 100 → VP $=0.872\cdot100=$ 87.2, FN = 12.8</li>
+        <li class="frag">Sanos: 900 → FP $=(1-0.907)\cdot900=$ 83.7, VN = 816.3</li>
+        <li class="frag">VPP $=87.2/(87.2+83.7)=$ <span class="dep">0.510</span></li>
+        <li class="frag">VPN $=816.3/(816.3+12.8)=$ <span class="dep">0.985</span></li></ul>
+    </div>
+    <div class="col card"><h3>Fórmula directa</h3>
+      <p>$$\text{VPP}=\frac{S\,p}{S\,p+(1-E)(1-p)}$$</p>
+      <p class="mini frag">Con $p=2\,\%$ el VPP cae a <span class="dep">16.1 %</span>; con $p=23.8\,\%$ (el ensayo) sube a <span class="dep">74.5 %</span>.</p>
+      <p class="mini frag ok">Un negativo es muy confiable: sirve para <b>descartar</b> y referir solo a los positivos.</p></div>
+  </div>
+</section>
+
+<!-- 10b Bayes derivación -->
+<section class="slide">
+  <div class="kicker">Métricas clínicas · de dónde sale la fórmula</div>
+  <h2>El VPP es el teorema de Bayes con otros nombres</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Queremos $P(\text{enf}\mid +)$; el fabricante da $S=P(+\mid\text{enf})$ y $E=P(-\mid\text{sano})$.</li>
+        <li class="frag">Bayes: $P(\text{enf}\mid +)=\dfrac{P(+\mid\text{enf})\,P(\text{enf})}{P(+)}$</li>
+        <li class="frag">Probabilidad total: $P(+)=S\,p+(1-E)(1-p)$</li>
+        <li class="frag">Sustituye: $\text{VPP}=\dfrac{S\,p}{S\,p+(1-E)(1-p)}$ ✓</li>
+        <li class="frag">Igual: $\text{VPN}=\dfrac{E(1-p)}{E(1-p)+(1-S)\,p}$</li></ul>
+    </div>
+    <div class="col card dep"><h3>Lectura clínica</h3>
+      <p class="mini">El numerador son los <b>verdaderos</b> positivos; el denominador, <b>todos</b> los positivos.</p>
+      <p class="mini frag">Si $p$ es pequeño, el término $(1-E)(1-p)$ (falsos positivos) domina aunque $E$ sea alta.</p></div>
+  </div>
+</section>
+
+<!-- 11 Demo prevalencia -->
+<section class="slide" id="s-pv">
+  <h2>Muévelo: mismos S y E, distinta población</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 640px"><canvas id="pv-c" width="620" height="420"></canvas></div>
+    <div class="col card" style="gap:14px;justify-content:center">
+      <div class="ctrl">prevalencia <input id="pv-p" type="range" min="1" max="60" value="10"><b id="pv-pv"></b></div>
+      <div class="ctrl">sensibilidad <input id="pv-s" type="range" min="50" max="100" value="87"><b id="pv-sv"></b></div>
+      <div class="ctrl">especificidad <input id="pv-e" type="range" min="50" max="100" value="91"><b id="pv-ev"></b></div>
+      <p class="mini"><span class="ok">■</span> VP <span class="acc">■</span> FN <span class="dep">■</span> FP <span class="soft">■</span> VN · de 1000</p>
+      <p>VPP <b id="pv-vpp" class="dep"></b> · VPN <b id="pv-vpn" class="ok"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 11b Razón de verosimilitud (ejemplo nuevo) -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · razón de verosimilitud</div>
+  <h2>Un positivo multiplica las momios por $LR^+=S/(1-E)$</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Momios: $o=\dfrac{p}{1-p}$ · de regreso: $p=\dfrac{o}{1+o}$</li>
+        <li class="frag">IDx-DR: $LR^+=0.872/0.093=$ <span class="dep">9.38</span>; $LR^-=0.128/0.907=$ <span class="dep">0.141</span></li>
+        <li class="frag">Antes: $p=0.10$ → $o=0.111$</li>
+        <li class="frag">Después de un +: $o=0.111\times9.38=1.042$ → $p=$ <span class="dep">0.510</span> ✓</li>
+        <li class="frag">Mismo VPP que con la tabla de 1000: dos caminos, un resultado.</li></ul>
+    </div>
+    <div class="col card"><h3>Regla del médico</h3>
+      <table class="mini"><tr><th>$LR^+$</th><th>Efecto</th></tr><tr><td>&gt; 10</td><td class="ok">confirma con fuerza</td></tr><tr><td>2–10</td><td class="dep">ayuda moderada</td></tr><tr><td>≈ 1</td><td class="acc">no informa</td></tr></table>
+      <p class="mini soft">$LR^-$ &lt; 0.1 descarta con fuerza.</p></div>
+  </div>
+</section>
+
+<!-- 11c Demo ROC (nueva) -->
+<section class="slide" id="s-roc">
+  <div class="kicker">Demo · curva ROC de la regla</div>
+  <h2>Cada umbral es un punto; la curva entera es el sistema</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 560px"><canvas id="roc-c" width="540" height="460"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">umbral t <input id="roc-t" type="range" min="30" max="72" value="50"><b id="roc-tv"></b></div>
+      <p class="mini">Sens <b id="roc-s" class="dep"></b> · 1 − Esp <b id="roc-f" class="dep"></b></p>
+      <p class="mini">Youden $J=S+E-1$: <b id="roc-j" class="ok"></b></p>
+      <p class="mini">Área bajo la curva (AUC) de la regla: <b class="dep">0.767</b></p>
+      <button class="btn" id="roc-lg">marcar la logística</button>
+      <p class="mini soft">AUC = probabilidad de que un enfermo al azar tenga $x$ mayor que un sano al azar.</p></div>
+  </div>
+</section>
+
+<!-- 11d Desbalance -->
+<section class="slide">
+  <div class="kicker">Métricas clínicas · clases desbalanceadas</div>
+  <h2>Con 62.5 % de neumonías, la exactitud miente</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Exactitud balanceada $=\dfrac{S+E}{2}$: cada clase pesa igual.</li>
+        <li class="frag">$F_1=\dfrac{2\cdot\text{VPP}\cdot S}{\text{VPP}+S}$: media armónica, castiga si una es baja.</li>
+        <li class="frag">«Siempre neumonía»: exactitud 0.625 pero balanceada <span class="acc">0.500</span>.</li>
+        <li class="frag">Reporta siempre <b>S, E, VPP</b> y la prevalencia donde se midió.</li></ul>
+    </div>
+    <div class="col card"><table class="mini"><tr><th></th><th>exactitud</th><th>balanceada</th><th>$F_1$</th></tr>
+      <tr><td>siempre +</td><td>0.625</td><td class="acc">0.500</td><td>0.769</td></tr>
+      <tr><td>regla 0.50</td><td>0.723</td><td>0.713</td><td>0.772</td></tr>
+      <tr><td>logística</td><td>0.846</td><td class="dep">0.801</td><td class="dep">0.889</td></tr></table>
+      <p class="mini soft frag">Ojo: $F_1$ ignora a los VN, así que también premia a «siempre +».</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 25 min · 1.3.2 aplicaciones -->
+<!-- 12 Aplicaciones -->
+<section class="slide">
+  <div class="kicker">1.3.2 Aplicaciones de visión por computadora</div>
+  <h2>Cinco especialidades donde la visión ya trabaja</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Radiología</span><p class="mini">Nódulos, neumonía, fracturas, mamografía.</p></div>
+    <div class="col card vio"><span class="tag vio">Patología</span><p class="mini">Laminillas digitales: contar mitosis, graduar tumores.</p></div>
+    <div class="col card ok"><span class="tag ok">Oftalmología</span><p class="mini">Fondo de ojo: retinopatía, glaucoma.</p></div>
+    <div class="col card dep"><span class="tag dep">Endoscopía</span><p class="mini">Pólipos en colonoscopía en tiempo real.</p></div>
+    <div class="col card acc"><span class="tag acc">Cirugía</span><p class="mini">Seguir instrumentos, realidad aumentada.</p></div>
+  </div>
+  <p class="frag mini">Ejemplos aprobados: IDx-DR (2018, retina), Paige Prostate (2021, patología), GI Genius (2021, pólipos).</p>
+</section>
+
+<!-- 13 Tareas -->
+<section class="slide">
+  <div class="kicker">1.3.2 Tres tareas</div>
+  <h2>Clasificar, detectar y segmentar responden preguntas distintas</h2>
+  <svg viewBox="0 0 1420 330" width="1420" height="330">
+    <g font-size="23" text-anchor="middle" fill="#e9ebf2">
+      <rect x="40" y="20" width="400" height="250" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/>
+      <circle cx="240" cy="140" r="70" fill="#9aa0b455"/><circle cx="210" cy="125" r="22" fill="#e9ebf2aa"/>
+      <text x="240" y="250" fill="#4CC9F0">«neumonía: 0.93»</text><text x="240" y="310">Clasificar: ¿qué hay?</text>
+      <rect x="510" y="20" width="400" height="250" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/>
+      <circle cx="710" cy="140" r="70" fill="#9aa0b455"/><circle cx="680" cy="125" r="22" fill="#e9ebf2aa"/>
+      <rect x="650" y="95" width="60" height="60" fill="none" stroke="#FFD166" stroke-width="4"/><text x="710" y="250" fill="#FFD166">caja + clase</text><text x="710" y="310">Detectar: ¿dónde?</text>
+      <rect x="980" y="20" width="400" height="250" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/>
+      <circle cx="1180" cy="140" r="70" fill="#9aa0b455"/><circle cx="1150" cy="125" r="22" fill="#06D6A0cc"/>
+      <text x="1180" y="250" fill="#06D6A0">máscara píxel a píxel</text><text x="1180" y="310">Segmentar: ¿qué píxeles?</text>
+    </g>
+  </svg>
+  <p class="mini frag">U3 clasifica (S8–S12); U4 detecta y segmenta (S14–S15). En la P4 anotas qué tarea hace cada modelo.</p>
+</section>
+
+<!-- 14 Ética -->
+<section class="slide">
+  <div class="kicker">1.3.2 Del laboratorio al hospital</div>
+  <h2>Experimental no es lo mismo que clínicamente validado</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Validado: ensayo prospectivo, en la población real, con registro sanitario (FDA, COFEPRIS).</li>
+        <li class="frag">Atajos: un modelo de neumonía aprendió a reconocer el <b>hospital</b> (Zech et al., 2018).</li>
+        <li class="frag">Despliegue: en Tailandia, fotos de baja calidad dejaron sin resultado a muchos pacientes (Beede et al., 2020).</li>
+        <li class="frag">Sesgo: menos datos de un grupo = peor desempeño en ese grupo.</li></ul>
+    </div>
+    <div class="col card acc"><h3>Preguntas de ingeniero</h3><p class="mini">¿Con qué datos se entrenó? ¿Quién lo validó y dónde? ¿Qué pasa si falla? ¿Quién decide al final?</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–16: matrices de confusión, VPP/VPN con prevalencia, razones de verosimilitud y ROC.</p></div>
+</section>
+
+<!-- 14b Regulación -->
+<section class="slide">
+  <div class="kicker">1.3.2 Software como dispositivo médico</div>
+  <h2>Un modelo que diagnostica es un dispositivo médico</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">FDA: más de 1000 dispositivos con IA autorizados; ~3 de cada 4 son de radiología.</li>
+        <li class="frag">Vías: 510(k) (equivalente a uno existente) o De Novo (nuevo, como IDx-DR).</li>
+        <li class="frag">México: COFEPRIS clasifica el software médico por riesgo (clases I–III).</li>
+        <li class="frag">Un cambio de datos o de versión puede exigir una nueva autorización.</li></ul>
+    </div>
+    <div class="col card ind"><h3>Niveles de autonomía</h3>
+      <table class="mini"><tr><td>Triaje</td><td>reordena la lista del radiólogo</td></tr><tr><td>Asistencia</td><td>marca zonas; decide el médico</td></tr><tr><td>Autónomo</td><td>decide solo (IDx-DR)</td></tr></table>
+      <p class="mini soft">Más autonomía = más evidencia exigida.</p></div>
+  </div>
+</section>
+
+<!-- 14c Caso clínico GI Genius -->
+<section class="slide">
+  <div class="kicker">Caso clínico · GI Genius (Repici et al., 2020)</div>
+  <h2>Un detector de pólipos en tiempo real sube la detección de adenomas</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag"><b class="ind">Entrada:</b> el video de la colonoscopía, cuadro por cuadro.</li>
+        <li class="frag"><b class="dep">Tarea:</b> detección: una caja verde y un sonido sobre el posible pólipo.</li>
+        <li class="frag"><b class="ok">Decisión:</b> la toma el endoscopista; el sistema solo <b>señala</b>.</li>
+        <li class="frag"><b class="acc">Costo:</b> falsas alarmas (burbujas, pliegues) que distraen.</li></ul>
+    </div>
+    <div class="col card"><h3>Ensayo aleatorizado (685 pacientes)</h3>
+      <table class="mini"><tr><th></th><th>con IA</th><th>sin IA</th></tr><tr><td>Tasa de detección de adenomas</td><td class="dep">54.8 %</td><td>40.4 %</td></tr></table>
+      <p class="mini">Cada 1 % más de detección baja ~3 % el riesgo de cáncer de intervalo.</p>
+      <p class="mini soft">Autorizado por la FDA en 2021 (vía De Novo).</p></div>
+  </div>
+</section>
+
+<!-- 14d Actividad en parejas -->
+<section class="slide">
+  <div class="kicker">Actividad en parejas · 7 min</div>
+  <h2>¿Dónde pondrían el umbral? Depende del costo de cada error</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Escenario A</span>
+      <p class="mini">Tamizaje de tuberculosis con radiografía en una comunidad rural. Los positivos van a cultivo (barato).</p></div>
+    <div class="col card vio"><span class="tag vio">Escenario B</span>
+      <p class="mini">Confirmar cáncer antes de una cirugía mayor. Un positivo falso implica operar a un sano.</p></div>
+    <div class="col card ok"><span class="tag ok">Discutan</span>
+      <p class="mini">¿Priorizan S o E? ¿Umbral alto o bajo? ¿Qué error toleran?</p>
+      <p class="mini"><span class="reveal" data-a="A: umbral bajo, S alta (no dejar ir enfermos). B: umbral alto, E alta (no operar sanos).">ver propuesta</span></p></div>
+  </div>
+</section>
+
+<!-- 14e Profundiza 2 -->
+<section class="slide">
+  <div class="kicker">Profundiza · Davies (2018) §1.5 El papel del aprendizaje automático</div>
+  <h2>No basta con equivocarse poco: hay que saber cuánto confiar</h2>
+  <div class="row">
+    <div class="col card ind">
+      <p class="mini">Davies: el reconocimiento de patrones nació con Bayes y el vecino más cercano; el aprendizaje automático agrega a la <b>minimización del error</b> la inclusión sistemática de la <b>probabilidad</b> y la <b>optimización</b>.</p>
+      <p class="mini soft">Lee §1.5 y el cap. 13 (conceptos básicos de clasificación).</p></div>
+    <div class="col card dep"><span class="tag dep">Reflexión</span>
+      <p class="mini">Un sistema reporta «neumonía, 0.93». ¿Ese 0.93 es el VPP? ¿Qué tendría que pasar para que lo fuera en tu hospital?</p>
+      <p class="mini frag soft">Pista: solo si el modelo está calibrado y la prevalencia es la misma que en entrenamiento.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · tu turno -->
+<!-- 15 Tu turno -->
+<section class="slide">
+  <h2>Tu turno <span class="soft" style="font-size:30px">· comprobación rápida</span></h2>
+  <ol style="font-size:32px;line-height:1.9;padding-left:40px">
+    <li>Si una prueba tiene $LR^+=1$, ¿qué le pasa a la probabilidad después de un positivo? <span class="reveal" data-a="Nada: queda igual que antes; la prueba no informa">ver</span></li>
+    <li>Subes el umbral de la regla. ¿Qué pasa con S y con E? <span class="reveal" data-a="S baja (menos positivos) y E sube">ver</span></li>
+  </ol>
+  <div class="card dep"><p class="mini"><b>En el cuadernillo:</b> problemas 1–16 de la semana 2.</p></div>
+</section>
+
+<!-- tiempo: 12 min · briefing y quiz de P2 y P3 -->
+<!-- 15b Briefing -->
+<section class="slide">
+  <div class="kicker">Briefing del taller · 2 h</div>
+  <h2>En el taller: un caso real y su pipeline, con números</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">P2 · 60 min</span>
+      <ul class="mini"><li>Guía de 10 puntos de un sistema real</li><li>Su VPP con la prevalencia de su población</li><li>Probar un modelo afín en Roboflow</li></ul></div>
+    <div class="col card ok"><span class="tag ok">P3 · 60 min</span>
+      <ul class="mini"><li>Diagrama IA ⊃ AA ⊃ profundo + VC</li><li>Colab: regla contra logística</li><li><code>metricas_clinicas()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Trae listo</span>
+      <ul class="mini"><li>Un caso elegido (lista en P2)</li><li>Su artículo en PDF</li><li>Extensión (en casa): presentación, fallo real, reto y reporte</li></ul></div>
+  </div>
+</section>
+
+<!-- 15c Quiz previo -->
+<section class="slide">
+  <h2>Quiz previo <span class="soft" style="font-size:30px">· 5 % de cada práctica</span></h2>
+  <ol style="font-size:26px;line-height:1.55;padding-left:40px">
+    <li>De los enfermos, ¿a cuántos detecta? a) especificidad · b) sensibilidad · c) VPP <span class="reveal" data-a="b) sensibilidad">ver</span></li>
+    <li>¿Qué métrica cambia con la prevalencia? a) sensibilidad · b) especificidad · c) VPP <span class="reveal" data-a="c) VPP (y VPN)">ver</span></li>
+    <li>¿Con qué conjunto se elige el umbral? a) entrenamiento · b) validación · c) prueba <span class="reveal" data-a="b) validación; la prueba se mira una vez">ver</span></li>
+    <li>Un modelo de neumonía aprendió la marca del hospital. Es un caso de: a) sobreajuste al ruido · b) atajo · c) aliasing <span class="reveal" data-a="b) atajo (Zech et al., 2018)">ver</span></li>
+    <li>GI Genius dibuja cajas sobre pólipos. Su tarea es: a) clasificar · b) detectar · c) segmentar <span class="reveal" data-a="b) detectar">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min · cierre -->
+<!-- 16 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">IA ⊃ aprendizaje automático ⊃ profundo; la visión usa los tres.</li>
+    <li class="frag">Clásica = regla escrita; aprendida = regla ajustada con datos.</li>
+    <li class="frag">Sensibilidad y especificidad son del sistema; <span class="dep">VPP depende de la prevalencia</span>.</li>
+    <li class="frag">Validado clínicamente = probado en la población donde se usará.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P2 y P3. <b>Próxima semana:</b> Unidad 2: preparar la radiografía para el modelo (píxeles e histogramas).</p></div>
+</section>
+
+<!-- Taller: 2 h · P2 60 min + P3 60 min -->
+<!-- tiempo: 60 min · práctica P2 -->
+<!-- P2-a -->
+<section class="slide">
+  <div class="kicker">Taller · P2 · 60 min</div>
+  <h2>P2 · Aplicaciones de visión por computadora en el área biomédica</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Analizar aplicaciones actuales de la VC en biomédica, evaluando su impacto clínico y tecnológico mediante el estudio de casos reales, con conciencia ética.</p>
+      <h3 style="margin-top:12px">Material</h3><p class="mini">Google Scholar, PubMed, bases de la FDA · Roboflow Universe · Canva o PowerPoint.</p></div>
+    <div class="col">
+      <table class="mini"><tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:35</td><td>Guía de análisis del caso (10 puntos) + VPP con su prevalencia</td></tr>
+        <tr><td>0:35–0:50</td><td>Roboflow Universe: probar un modelo afín</td></tr>
+        <tr><td>0:50–1:00</td><td>Exposición relámpago: 2 min por equipo</td></tr></table>
+      <p class="mini soft"><b>Extensión (trabajo independiente):</b> presentación de 3–5 diapositivas y reporte.</p>
+      <p class="mini soft">Casos sugeridos: IDx-DR, Gulshan 2016, Esteva 2017, CheXNet 2017, Paige Prostate, GI Genius.</p>
+    </div>
+  </div>
+</section>
+
+<!-- P2-b -->
+<section class="slide">
+  <div class="kicker">Taller · P2 · guía de análisis</div>
+  <h2>Diez puntos para analizar un sistema real</h2>
+  <div class="row">
+    <div class="col card"><ol class="mini" style="line-height:1.5;padding-left:30px">
+      <li>Nombre del sistema y año</li><li>Problema clínico que resuelve</li><li>Tipo de imagen (RX, RM, US, fondo de ojo…)</li><li>Técnica de visión que emplea</li><li>Conjunto de datos de entrenamiento</li></ol></div>
+    <div class="col card"><ol class="mini" start="6" style="line-height:1.5;padding-left:30px">
+      <li>Resultados: sensibilidad, especificidad, AUC</li><li>País o institución</li><li>¿Disponible clínicamente? ¿En México?</li><li>Limitaciones éticas o técnicas</li><li>Fuente en APA</li></ol></div>
+  </div>
+  <p class="mini dep">Calcula el VPP del sistema con la prevalencia de su población: lo viste hoy.</p>
+</section>
+
+<!-- P2-c -->
+<section class="slide">
+  <div class="kicker">Taller · P2 · Roboflow Universe</div>
+  <h2>Prueba un modelo desde el navegador, sin código</h2>
+  <div class="row">
+    <div class="col card"><h3>Pasos</h3><ol class="mini" style="padding-left:30px;line-height:1.6">
+      <li>universe.roboflow.com → busca <code>chest x-ray</code>, <code>blood cell</code>, <code>polyp</code>…</li>
+      <li>Abre un modelo con pestaña <b>Model</b> o <b>Deploy</b>.</li>
+      <li>Sube o elige 2 imágenes de muestra.</li>
+      <li>Anota tarea, clases y confianza.</li></ol></div>
+    <div class="col card dep"><h3>Para el reporte</h3><ul class="mini" style="gap:6px"><li>Nombre del modelo</li><li>¿Qué detectó o clasificó?</li><li>¿Coincide con tu caso?</li><li>Diferencias con el sistema clínico</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 60 min · práctica P3 -->
+<!-- P3-a -->
+<section class="slide">
+  <div class="kicker">Taller · P3 · 60 min</div>
+  <h2>P3 · Relación entre inteligencia artificial y visión por computadora</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Distinguir la relación entre IA y VC, identificando el papel de cada componente dentro de un pipeline de imágenes biomédicas.</p>
+      <h3 style="margin-top:12px">Material</h3><p class="mini">Cuaderno <code>P03_regla_vs_ia.ipynb</code> · draw.io, Canva o papel.</p></div>
+    <div class="col">
+      <table class="mini"><tr><th>Tiempo</th><th>Actividad</th></tr>
+        <tr><td>0:00–0:10</td><td>Diagrama de relaciones: 6 conceptos con flechas etiquetadas</td></tr>
+        <tr><td>0:10–0:40</td><td>Colab: regla contra regresión logística (secciones 0–5)</td></tr>
+        <tr><td>0:40–0:50</td><td>Pipeline de tu caso de P2 (4 etapas)</td></tr>
+        <tr><td>0:50–1:00</td><td><code>metricas_clinicas()</code> en <code>vpc_torax.py</code></td></tr></table>
+      <p class="mini soft"><b>Extensión (trabajo independiente):</b> VPP en otra población (sección 6), análisis de un fallo real, reto y reporte.</p>
+    </div>
+  </div>
+</section>
+
+<!-- P3-b código -->
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>Regla y modelo, juzgados con la misma función</h2>
+<pre class="code">def media_pulmones(X):                        <span class="cm"># característica hecha a mano</span>
+    izq, der = X[:, 8:22, 4:11], X[:, 8:22, 17:24]
+    return np.concatenate([izq, der], axis=1).reshape(len(X), -1).mean(axis=1)
+
+regla = (media_pulmones(Xte) &gt; 0.5).astype(int)       <span class="cm"># VC clásica</span>
+
+from sklearn.linear_model import LogisticRegression    <span class="cm"># IA: aprende 784 pesos</span>
+modelo = LogisticRegression(max_iter=2000).fit(Xtr.reshape(len(Xtr), -1), ytr)
+pred = modelo.predict(Xte.reshape(len(Xte), -1))
+
+def metricas_clinicas(y, yhat):
+    VP = ((yhat == 1) &amp; (y == 1)).sum(); FN = ((yhat == 0) &amp; (y == 1)).sum()
+    FP = ((yhat == 1) &amp; (y == 0)).sum(); VN = ((yhat == 0) &amp; (y == 0)).sum()
+    return dict(sens=VP/(VP+FN), esp=VN/(VN+FP), VPP=VP/(VP+FP), VPN=VN/(VN+FN))</pre>
+</section>
+
+<!-- P3-c Resultados -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>Prueba (624 radiografías, 28 px)</h3>
+      <table class="mini"><tr><th></th><th>VP</th><th>FN</th><th>FP</th><th>VN</th><th>Sens</th><th>Esp</th><th>VPP</th></tr>
+        <tr><td>regla 0.50</td><td>293</td><td>97</td><td>76</td><td>158</td><td>0.751</td><td>0.675</td><td>0.794</td></tr>
+        <tr><td>logística</td><td>383</td><td>7</td><td>89</td><td>145</td><td>0.982</td><td>0.620</td><td>0.811</td></tr></table>
+      <p class="mini soft">Media pulmonar en entrenamiento: normal 0.464, neumonía 0.558.</p></div>
+    <div class="col card"><h3>VPP de la logística</h3>
+      <table class="mini"><tr><td>prevalencia 62.5 % (prueba)</td><td class="dep">0.811</td></tr><tr><td>10 %</td><td class="dep">0.223</td></tr><tr><td>5 %</td><td class="dep">0.120</td></tr></table>
+      <p class="mini">Regla con t = 0.45 / 0.55 / 0.60: sens 0.867 / 0.562 / 0.228.</p></div>
+  </div>
+</section>
+
+<!-- P3-d fallo -->
+<section class="slide">
+  <div class="kicker">Taller · P3 · extensión (trabajo independiente) · fallo real</div>
+  <h2>Cuando la IA médica falla, ¿en qué etapa del pipeline fue?</h2>
+  <div class="row">
+    <div class="col card"><h3>Casos para empezar</h3><ul class="mini" style="gap:8px">
+      <li>Zech et al. (2018), <i>PLOS Medicine</i>: neumonía en otro hospital.</li>
+      <li>DeGrave et al. (2021), <i>Nat. Mach. Intell.</i>: atajos en COVID-19.</li>
+      <li>Beede et al. (2020), CHI: retinopatía en clínicas de Tailandia.</li>
+      <li>Wong et al. (2021), <i>JAMA Intern. Med.</i>: modelo de sepsis de Epic.</li></ul></div>
+    <div class="col card dep"><h3>Documenta</h3><ul class="mini" style="gap:6px"><li>Sistema y qué pasó</li><li>Etapa del pipeline que falló</li><li>Consecuencia para el paciente</li><li>Fuente APA</li><li>Tu propuesta para evitarlo</li></ul></div>
+  </div>
+</section>
+
+<!-- P3-e cierre -->
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregables</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Elegir el umbral mirando el conjunto de prueba.</li>
+        <li>Reportar solo exactitud con clases desbalanceadas.</li>
+        <li>Diagrama que es lista, no jerarquía.</li>
+        <li>Pipeline genérico: «entra una imagen».</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">Elige el umbral de la regla con el conjunto de <b>validación</b> maximizando sens + esp − 1 y repórtalo en prueba.</p>
+      <span class="tag ok" style="margin-top:14px">Entregables</span>
+      <p class="mini"><b>P2:</b> guía de 10 puntos + Roboflow + presentación. <b>P3:</b> diagrama + pipeline + fallo + cuaderno. Exposición grupal: en la clase siguiente.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+// Radiografías PneumoniaMNIST (MedMNIST v2, CC BY 4.0): test #3 normal, #5 neumonía
+const IMG={};
+function loadGray(src,cb){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,c.width,c.height).data,a=new Float32Array(c.width*c.height);for(let i=0;i<a.length;i++)a[i]=d[4*i];cb(a,c.width);};im.src=src;}
+function show(cv,arr,N,smooth){const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const q=Math.max(0,Math.min(255,arr[i]));id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=q;id.data[4*i+3]=255;}
+  tg.putImageData(id,0,0);const g=cv.getContext('2d');g.imageSmoothingEnabled=!!smooth;g.drawImage(t,0,0,cv.width,cv.height);}
+function hist(a){const h=new Array(256).fill(0);for(const v of a)h[Math.max(0,Math.min(255,Math.round(v)))]++;return h;}
+function drawHist(cv,h,col,x0,y0,w,hh,cdf){const g=cv.getContext('2d');const mx=Math.max(...h);g.fillStyle=col;
+  h.forEach((n,k)=>{const b=n/mx*hh;g.fillRect(x0+k*w/256,y0+hh-b,Math.max(1.5,w/256),b);});
+  if(cdf){let s=0,T=h.reduce((a,b)=>a+b,0);g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();h.forEach((n,k)=>{s+=n;const y=y0+hh-s/T*hh;k?g.lineTo(x0+k*w/256,y):g.moveTo(x0,y);});g.stroke();g.lineWidth=1;}}
+function psnr(a,b){let m=0;for(let i=0;i<a.length;i++){const d=Math.max(0,Math.min(255,a[i]))-Math.max(0,Math.min(255,b[i]));m+=d*d;}m/=a.length;return 10*Math.log10(255*255/Math.max(m,1e-9));}
+const FEAT=[0.54496, 0.5519, 0.48561, 0.442, 0.62571, 0.60168, 0.60704, 0.66591, 0.53165, 0.47701, 0.58583, 0.55162, 0.61713, 0.65266, 0.37071, 0.57217, 0.6115, 0.50068, 0.62833, 0.40772, 0.42899, 0.55694, 0.42323, 0.55628, 0.50828, 0.50782, 0.61533, 0.41695, 0.47305, 0.64226, 0.45952, 0.50206, 0.55492, 0.49618, 0.62035, 0.55674, 0.39164, 0.51154, 0.50898, 0.37151, 0.59062, 0.55622, 0.37381, 0.45792, 0.5091, 0.55628, 0.46605, 0.66259, 0.53836, 0.31665, 0.47527, 0.53892, 0.46549, 0.62921, 0.38243, 0.49872, 0.57721, 0.5003, 0.49844, 0.55172, 0.38303, 0.4007, 0.55058, 0.4404, 0.56889, 0.61539, 0.51192, 0.62113, 0.5044, 0.40148, 0.60644, 0.48972, 0.47087, 0.48916, 0.59426, 0.56062, 0.46273, 0.36671, 0.46104, 0.58091, 0.56255, 0.60214, 0.63379, 0.50008, 0.35622, 0.38495, 0.47611, 0.41317, 0.44634, 0.4068, 0.57695, 0.4523, 0.53974, 0.30756, 0.59546, 0.53754, 0.37171, 0.4076, 0.42151, 0.57909, 0.55616, 0.61505, 0.5401, 0.64656, 0.58223, 0.58834, 0.48557, 0.46417, 0.48243, 0.53972, 0.53427, 0.61178, 0.57629, 0.54262, 0.6027, 0.4576, 0.54392, 0.51985, 0.43415, 0.41939, 0.61004, 0.5407, 0.56267, 0.55202, 0.55802, 0.45982, 0.45418, 0.52851, 0.50712, 0.48978, 0.57317, 0.50418, 0.44698, 0.558, 0.55434, 0.51889, 0.56655, 0.57795, 0.6113, 0.54074, 0.57585, 0.5022, 0.5068, 0.46369, 0.49972, 0.59248, 0.42403, 0.44872, 0.45762, 0.56587, 0.38778, 0.19346, 0.49054, 0.48535, 0.589, 0.55552, 0.58411, 0.48435, 0.51789, 0.53335, 0.31923, 0.51044, 0.60026, 0.61232, 0.51114, 0.61032, 0.50948, 0.56863, 0.49026, 0.55276, 0.41114, 0.4055, 0.60686, 0.65718, 0.49278, 0.41567, 0.39734, 0.47061, 0.42741, 0.44074, 0.52361, 0.60524, 0.58934, 0.3446, 0.55962, 0.48215, 0.47481, 0.45282, 0.57053, 0.45742, 0.40732, 0.4983, 0.42189, 0.64162, 0.48573, 0.45496, 0.44312, 0.65338, 0.57283, 0.44814, 0.42875, 0.49614, 0.5593, 0.58834, 0.53347, 0.4045, 0.44364, 0.59332, 0.41152, 0.57271, 0.43639, 0.59034, 0.61747, 0.50652, 0.56319, 0.61126, 0.63754, 0.55272, 0.54142, 0.51275, 0.44304, 0.45952, 0.45814, 0.49144, 0.44818, 0.53878, 0.41339, 0.59188, 0.56527, 0.44916, 0.57943, 0.59892, 0.5467, 0.49024, 0.40572, 0.42561, 0.41875, 0.4614, 0.50872, 0.42551, 0.47033, 0.49586, 0.54894, 0.32043, 0.59308, 0.57915, 0.50594, 0.44138, 0.40042, 0.52683, 0.5427, 0.50472, 0.32551, 0.57013, 0.556, 0.45508, 0.53419, 0.51627, 0.36275, 0.49194, 0.63421, 0.57947, 0.57527, 0.60648, 0.44076, 0.48177, 0.43908, 0.46425, 0.61853, 0.57071, 0.46839, 0.52107, 0.53483, 0.53467, 0.66527, 0.5514, 0.6116, 0.53059, 0.44148, 0.50012, 0.47719, 0.4617, 0.501, 0.51407, 0.57005, 0.48165, 0.57049, 0.61779, 0.33097, 0.57279, 0.48171, 0.44174, 0.46505, 0.46375, 0.55972, 0.47007, 0.60812, 0.51345, 0.54074, 0.512, 0.54868, 0.59384, 0.53435, 0.36112, 0.53133, 0.6111, 0.63433, 0.5012, 0.61915, 0.44836, 0.43962, 0.41114, 0.56861, 0.54582, 0.48065, 0.49554, 0.57191, 0.5876, 0.57103, 0.562, 0.50292, 0.66497, 0.59664, 0.27707, 0.46813, 0.48247, 0.56156, 0.5539, 0.37611, 0.63537, 0.5451, 0.55742, 0.51733, 0.60984, 0.50586, 0.58279, 0.65728, 0.46609, 0.42561, 0.57951, 0.58093, 0.58153, 0.60886, 0.59934, 0.56657, 0.40832, 0.61981, 0.57225, 0.64072, 0.56683, 0.37899, 0.52761, 0.70128, 0.48357, 0.37041, 0.49214, 0.62597, 0.51475, 0.51333, 0.56307, 0.53289, 0.56757, 0.35302, 0.49364, 0.47073, 0.45024, 0.48657, 0.47813, 0.37053, 0.52675, 0.68303, 0.30778, 0.58816, 0.38173, 0.49928, 0.42873, 0.4045, 0.46291, 0.4912, 0.58223, 0.51491, 0.57791, 0.454, 0.60884, 0.43461, 0.43163, 0.42321, 0.58493, 0.62297, 0.49906, 0.58247, 0.40612, 0.53437, 0.4612, 0.63621, 0.44888, 0.48383, 0.48571, 0.5086, 0.53029, 0.56359, 0.53435, 0.57521, 0.54636, 0.57087, 0.57619, 0.44588, 0.65554, 0.4903, 0.58557, 0.41579, 0.53733, 0.4068, 0.59668, 0.37155, 0.41459, 0.49184, 0.61483, 0.55282, 0.39488, 0.4986, 0.51176, 0.49736, 0.46573, 0.60944, 0.61086, 0.47913, 0.5501, 0.4009, 0.42021, 0.40856, 0.59654, 0.60374, 0.5117, 0.34742, 0.52301, 0.41144, 0.2619, 0.58697, 0.61467, 0.56769, 0.39644, 0.69294, 0.67337, 0.41018, 0.40778, 0.56759, 0.61257, 0.4409, 0.62209, 0.41188, 0.62071, 0.55284, 0.54722, 0.46723, 0.58465, 0.60704, 0.34642, 0.53745, 0.58223, 0.42079, 0.58623, 0.58297, 0.5529, 0.54456, 0.55022, 0.56615, 0.58511, 0.56357, 0.41843, 0.54362, 0.4562, 0.50802, 0.5083, 0.55358, 0.40524, 0.53615, 0.56739, 0.66515, 0.60668, 0.58563, 0.57569, 0.44108, 0.45716, 0.46901, 0.43838, 0.5523, 0.4608, 0.594, 0.59666, 0.46803, 0.52923, 0.48341, 0.43009, 0.68798, 0.52241, 0.38227, 0.4475, 0.51094, 0.62769, 0.60208, 0.47843, 0.4986, 0.52951, 0.54388, 0.47435, 0.49856, 0.51603, 0.48411, 0.6085, 0.6551, 0.40218, 0.36529, 0.60874, 0.59256, 0.48737, 0.65226, 0.41313, 0.65396, 0.4095, 0.60642, 0.42977, 0.56665, 0.39238, 0.68573, 0.64688, 0.49458, 0.50144, 0.61309, 0.46583, 0.59836, 0.40766, 0.58163, 0.41885, 0.52819, 0.46006, 0.67241, 0.50342, 0.56769, 0.53752, 0.38293, 0.60428, 0.47177, 0.59878, 0.6406, 0.35288, 0.53445, 0.58535, 0.45932, 0.63794, 0.60766, 0.54244, 0.52651, 0.48713, 0.62521, 0.63387, 0.47207, 0.58655, 0.40198, 0.59342, 0.48199, 0.56689, 0.47801, 0.47043, 0.56028, 0.52995, 0.50238, 0.55638, 0.50986, 0.67123, 0.50308, 0.47763, 0.46028, 0.60574, 0.56687, 0.5403, 0.4482, 0.52881, 0.46365, 0.56821, 0.59774, 0.56771, 0.52149, 0.55546, 0.47945, 0.58399, 0.59388, 0.44808, 0.37801, 0.52977, 0.47257, 0.62679, 0.58673, 0.43095, 0.62863, 0.4524, 0.66479, 0.55604, 0.43093, 0.56585, 0.55528, 0.45736, 0.4111, 0.61411, 0.58027, 0.40952, 0.39596, 0.59218, 0.45168, 0.53181, 0.59472, 0.57431, 0.5924, 0.6051, 0.36102, 0.56224, 0.63081, 0.55364, 0.44182, 0.52477, 0.57743, 0.54928, 0.46693, 0.46757];
+const LAB=[1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0];
+// Demo regla
+(function(){const cv=$('rg-h'),g=cv.getContext('2d');let ia=false;
+  function draw(){const t=$('rg-t').value/100;$('rg-tv').textContent=t.toFixed(2);
+    const b0=new Array(40).fill(0),b1=new Array(40).fill(0);let VP=0,FN=0,FP=0,VN=0;
+    FEAT.forEach((f,i)=>{const k=Math.max(0,Math.min(39,Math.floor((f-0.25)/0.5*40)));(LAB[i]?b1:b0)[k]++;const p=f>t;
+      if(LAB[i]){p?VP++:FN++;}else{p?FP++:VN++;}});
+    g.fillStyle=C.panel;g.fillRect(0,0,740,380);const mx=Math.max(...b0,...b1),X=f=>30+(f-0.25)/0.5*680;
+    for(let k=0;k<40;k++){const x=30+k*17;g.fillStyle=C.ind+'aa';g.fillRect(x,320-b0[k]/mx*270,8,b0[k]/mx*270);g.fillStyle=C.acc+'aa';g.fillRect(x+8,320-b1[k]/mx*270,8,b1[k]/mx*270);}
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();g.moveTo(X(t),20);g.lineTo(X(t),325);g.stroke();
+    g.fillStyle=C.soft;g.font='17px Inter,sans-serif';[0.3,0.4,0.5,0.6,0.7].forEach(v=>g.fillText(v.toFixed(1),X(v)-12,348));
+    g.fillStyle=C.ind;g.fillText('■ normal',40,372);g.fillStyle=C.acc;g.fillText('■ neumonía',160,372);g.fillStyle=C.soft;g.fillText('media de gris en los pulmones →',430,372);
+    $('rg-vp').textContent=VP;$('rg-fn').textContent=FN;$('rg-fp').textContent=FP;$('rg-vn').textContent=VN;
+    $('rg-s').textContent=(VP/(VP+FN)).toFixed(3);$('rg-e').textContent=(VN/(VN+FP)).toFixed(3);$('rg-a').textContent=((VP+VN)/624).toFixed(3);
+    $('rg-iat').textContent=ia?'IA (784 píxeles): sens 0.982 · esp 0.620 · exactitud 0.846':'Característica: media de gris de los dos campos pulmonares (28 px).';$('rg-ia').classList.toggle('on',ia);}
+  $('rg-t').addEventListener('input',draw);$('rg-ia').onclick=()=>{ia=!ia;draw();};draw();})();
+
+// Demo prevalencia
+(function(){const cv=$('pv-c'),g=cv.getContext('2d');
+  function draw(){const p=$('pv-p').value/100,S=$('pv-s').value/100,E=$('pv-e').value/100;
+    $('pv-pv').textContent=Math.round(p*100)+' %';$('pv-sv').textContent=S.toFixed(2);$('pv-ev').textContent=E.toFixed(2);
+    const nE=Math.round(1000*p),VP=Math.round(S*nE),FN=nE-VP,nS=1000-nE,VN=Math.round(E*nS),FP=nS-VN;
+    g.fillStyle=C.panel;g.fillRect(0,0,620,420);const cols=[[VP,C.ok],[FN,C.acc],[FP,C.dep],[VN,'#3a3f52']];let i=0;
+    cols.forEach(([n,c])=>{for(let k=0;k<n;k++,i++){const x=10+(i%40)*15,y=10+Math.floor(i/40)*16;g.fillStyle=c;g.fillRect(x,y,12,13);}});
+    $('pv-vpp').textContent=(VP+FP?VP/(VP+FP):0).toFixed(3)+` (${VP}/${VP+FP})`;$('pv-vpn').textContent=(VN+FN?VN/(VN+FN):0).toFixed(3);}
+  ['pv-p','pv-s','pv-e'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Sigmoide (ejemplo)
+(function(){const g=$('sg-c').getContext('2d');g.fillStyle=C.panel;g.fillRect(0,0,520,330);const X=x=>40+(x-0.3)/0.4*460,Y=p=>290-p*250;
+  g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.moveTo(40,Y(0.5));g.lineTo(500,Y(0.5));g.stroke();
+  [[20,C.ok],[60,C.soft]].forEach(([w,c])=>{g.strokeStyle=c;g.lineWidth=w===20?4:2;g.beginPath();for(let i=0;i<=200;i++){const x=0.3+i/200*0.4,p=1/(1+Math.exp(-(w*(x-0.5))));i?g.lineTo(X(x),Y(p)):g.moveTo(X(x),Y(p));}g.stroke();});
+  [[0.45,0.269],[0.6,0.881]].forEach(([x,p])=>{g.fillStyle=C.dep;g.beginPath();g.arc(X(x),Y(p),8,0,7);g.fill();g.fillText('',0,0);});
+  g.fillStyle=C.soft;g.font='17px Inter,sans-serif';[0.3,0.4,0.5,0.6,0.7].forEach(v=>g.fillText(v.toFixed(1),X(v)-12,315));g.fillText('p',12,40);
+  g.fillStyle=C.ok;g.fillText('w = 20',60,60);g.fillStyle=C.soft;g.fillText('w = 60',60,85);})();
+
+// Demo ROC (nueva)
+(function(){const cv=$('roc-c'),g=cv.getContext('2d');let lg=false;const P=390,N=234;
+  const pts=[];for(let t=0.2;t<=0.8;t+=0.005){let vp=0,fp=0;FEAT.forEach((f,i)=>{if(f>t){LAB[i]?vp++:fp++;}});pts.push([fp/N,vp/P]);}
+  const X=f=>50+f*460,Y=s=>420-s*380;
+  function draw(){const t=$('roc-t').value/100;let vp=0,fp=0;FEAT.forEach((f,i)=>{if(f>t){LAB[i]?vp++:fp++;}});const S=vp/P,F=fp/N;
+    $('roc-tv').textContent=t.toFixed(2);$('roc-s').textContent=S.toFixed(3);$('roc-f').textContent=F.toFixed(3);$('roc-j').textContent=(S-F).toFixed(3);
+    g.fillStyle=C.panel;g.fillRect(0,0,540,460);g.strokeStyle=C.line;g.lineWidth=2;g.strokeRect(50,40,460,380);
+    g.setLineDash([6,6]);g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(1),Y(1));g.stroke();g.setLineDash([]);
+    g.fillStyle=C.ind+'33';g.beginPath();g.moveTo(X(1),Y(0));pts.forEach(([f,s])=>g.lineTo(X(f),Y(s)));g.lineTo(X(0),Y(0));g.closePath();g.fill();
+    g.strokeStyle=C.ind;g.lineWidth=3;g.beginPath();pts.forEach(([f,s],i)=>i?g.lineTo(X(f),Y(s)):g.moveTo(X(f),Y(s)));g.stroke();
+    g.fillStyle=C.dep;g.beginPath();g.arc(X(F),Y(S),10,0,7);g.fill();
+    if(lg){g.fillStyle=C.ok;g.beginPath();g.arc(X(0.38),Y(0.982),10,0,7);g.fill();g.fillText('logística',X(0.38)+14,Y(0.982)+22);}
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText('1 − especificidad',220,450);g.save();g.translate(22,300);g.rotate(-Math.PI/2);g.fillText('sensibilidad',0,0);g.restore();
+    g.fillText('azar',X(0.62),Y(0.55));$('roc-lg').classList.toggle('on',lg);}
+  $('roc-t').addEventListener('input',draw);$('roc-lg').onclick=()=>{lg=!lg;draw();};draw();})();
+</script>
+</body>
+</html>

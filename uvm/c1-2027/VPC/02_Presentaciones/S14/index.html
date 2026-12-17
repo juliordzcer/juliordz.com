@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 14 · Detección de objetos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.eq td,.eq th{text-align:center;padding:7px 12px}
+.fig{max-width:100%;max-height:440px;border-radius:12px;background:#fff}
+ol.mc{font-size:24px;line-height:1.45;padding-left:36px;display:flex;flex-direction:column;gap:10px}
+ol.mc .op{color:#9aa0b4;font-size:21px}
+.prof{border-left:6px solid #B392F0}
+.cuad{font-size:21px;color:#9aa0b4;margin-top:8px}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 14">
+<div id="stage">
+
+<!-- tiempo: 15 min · retro del examen -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 14 · Unidad 4</div>
+  <h1>¿Qué hay y <span class="dep">dónde</span>?<br>Detección de objetos</h1>
+  <div class="line"></div>
+  <h3>4.1 Reconocimiento · 4.1.1 Localización y detección · 4.1.2 Clasificación de imágenes</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Retro del Examen 2 (15 min)</li><li>Clasificar, localizar, detectar</li><li>Caja, IoU, NMS</li><li>Precisión–recall, AP y mAP</li><li>YOLO, caso clínico · briefing y quiz de P14</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P14</b> Detección, localización y segmentación · <b>parte 1</b></li><li>BCCD: glóbulos rojos, blancos y plaquetas</li><li>YOLOv8n con ajuste fino corto</li><li>Pipeline: <code>localizar()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>IoU de dos cajas</li><li>NMS a mano con 4 cajas</li><li>Precisión, recall y AP de una lista</li><li>Formato YOLO y decodificar una celda</li><li>15 problemas (Básico → Reto)</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Retro -->
+<section class="slide">
+  <div class="kicker">Retro del Examen 2</div>
+  <h2>Los tres errores que más cuestan puntos</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">1 · Elegir con la prueba</span>
+      <p class="mini">La validación elige hiperparámetros; la prueba se mira <b>una vez</b>. Si no, el número reportado es optimista.</p></div>
+    <div class="col card dep"><span class="tag dep">2 · VPP sin prevalencia</span>
+      <p class="mini">Se 0.985 y Sp 0.568 dan VPP 0.792 con 62 % de enfermos, pero 0.107 con 5 %.</p></div>
+    <div class="col card vio"><span class="tag vio">3 · Parámetros de una conv</span>
+      <p class="mini">$(k^2C_{\text{ent}}+1)\,C_{\text{sal}}$: el tamaño de la imagen <b>no</b> aparece. Solo la Dense después de Flatten depende de él.</p></div>
+  </div>
+  <div class="card frag"><p class="mini"><b>Ejercicio de corrección:</b> Conv2D(32, 3×3) sobre una imagen RGB de 128 × 128: ¿parámetros? <span class="reveal" data-a="(9·3 + 1)·32 = 896, igual que con 28 × 28">ver</span></p></div>
+</section>
+
+<!-- tiempo: 12 min · 4.1 y 4.1.2 -->
+<!-- 4 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>Un clasificador no puede contar leucocitos</h2>
+  <svg viewBox="0 0 1420 400" width="1420" height="400">
+    <g font-size="22" text-anchor="middle" fill="#e9ebf2">
+      
+      <rect x="20" y="20" width="440" height="300" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+      <rect x="490" y="20" width="440" height="300" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+      <rect x="960" y="20" width="440" height="300" rx="14" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+      <g fill="#c9737e" opacity=".9"><circle cx="110" cy="100" r="34"/><circle cx="330" cy="90" r="32"/><circle cx="380" cy="250" r="34"/><circle cx="120" cy="250" r="30"/>
+        <circle cx="580" cy="100" r="34"/><circle cx="800" cy="90" r="32"/><circle cx="850" cy="250" r="34"/><circle cx="590" cy="250" r="30"/>
+        <circle cx="1050" cy="100" r="34"/><circle cx="1270" cy="90" r="32"/><circle cx="1320" cy="250" r="34"/><circle cx="1060" cy="250" r="30"/></g>
+      <g fill="#7b5cc4"><circle cx="235" cy="175" r="44"/><circle cx="705" cy="175" r="44"/><circle cx="1175" cy="175" r="44"/></g>
+      <rect x="185" y="125" width="100" height="100" fill="none" stroke="#4CC9F0" stroke-width="4" transform="translate(470 0)"/>
+      <g fill="none" stroke="#EF476F" stroke-width="3" transform="translate(470 0)"><rect x="74" y="64" width="72" height="72"/><rect x="296" y="56" width="68" height="68"/><rect x="344" y="214" width="72" height="72"/><rect x="88" y="218" width="64" height="64"/></g>
+      <circle cx="1175" cy="175" r="46" fill="#4CC9F055" stroke="#4CC9F0" stroke-width="4"/>
+      <text x="240" y="360">Clasificación: «hay un leucocito»</text>
+      <text x="710" y="360">Detección: qué y dónde (cajas)</text>
+      <text x="1180" y="360">Segmentación: forma exacta (S15)</text>
+    </g>
+  </svg>
+  <p class="frag mini">Biometría hemática automatizada: <b>contar</b> y <b>localizar</b> cada célula. Eso es detección.</p>
+</section>
+
+<!-- 5 Tareas de reconocimiento -->
+<section class="slide">
+  <div class="kicker">4.1 Reconocimiento · Szeliski cap. 6</div>
+  <h2>Cuatro preguntas, cuatro tareas</h2>
+  <table class="mini">
+    <tr><th>Tarea</th><th>Pregunta</th><th>Salida</th><th>Métrica</th><th>Ejemplo clínico</th></tr>
+    <tr><td><b>4.1.2 Clasificación</b></td><td>¿qué hay?</td><td>una etiqueta (o varias)</td><td>exactitud, AUC</td><td>neumonía sí/no (P13)</td></tr>
+    <tr class="frag"><td><b>Localización</b></td><td>¿dónde está el objeto?</td><td>1 caja + clase</td><td>IoU</td><td>ubicar el disco óptico</td></tr>
+    <tr class="frag"><td><b>4.1.1 Detección</b></td><td>¿qué hay y dónde, cuántos?</td><td>$n$ cajas + clase + confianza</td><td>mAP</td><td>contar células (P14)</td></tr>
+    <tr class="frag"><td><b>4.2 Segmentación</b></td><td>¿qué forma tiene?</td><td>clase por píxel</td><td>Dice, IoU</td><td>delimitar un pólipo (S15)</td></tr>
+  </table>
+  <p class="frag mini">4.1.2: la clasificación multietiqueta usa una <b>sigmoide por clase</b> (14 hallazgos en ChestX-ray14); la de una sola clase usa <b>softmax</b> y se reporta top-1 / top-5.</p>
+</section>
+
+
+<!-- 5b Clasificación: softmax vs sigmoide -->
+<section class="slide">
+  <div class="kicker">4.1.2 Clasificación de imágenes · de dónde salen las probabilidades</div>
+  <h2>Softmax reparte 1 entre clases; la sigmoide decide cada clase sola</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$$p_k=\frac{e^{z_k}}{\sum_j e^{z_j}}\;\Rightarrow\;\sum_k p_k=1$$</p>
+      <p class="frag mini">Con dos clases, softmax es una sigmoide: $p_1=\dfrac{1}{1+e^{-(z_1-z_0)}}=\sigma(z_1-z_0)$.</p>
+      <p class="frag">$$p_k=\sigma(z_k)=\frac{1}{1+e^{-z_k}}\quad\text{(independientes)}$$</p>
+      <p class="frag mini">Multietiqueta: una radiografía puede tener derrame <b>y</b> cardiomegalia; con softmax subir una baja la otra.</p>
+    </div>
+    <div class="col card" style="flex:0 0 560px"><h3>Ejemplo: logits $z=(2,\,1,\,0)$</h3>
+      <p class="frag mini">$e^z=(7.389,\;2.718,\;1)$, suma $11.107$</p>
+      <p class="frag mini">softmax $=$ <span class="dep">(0.665, 0.245, 0.090)</span></p>
+      <p class="frag mini">sigmoides $=$ <span class="ind">(0.881, 0.731, 0.500)</span>: suman 2.11, y está bien</p>
+      <p class="frag mini soft">Top-5: acierto si la clase real está entre las 5 más probables (ImageNet, 1000 clases).</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · caja e IoU -->
+<!-- 6 La caja -->
+<section class="slide">
+  <div class="kicker">4.1.1 Localización: la caja delimitadora</div>
+  <h2>Una caja son cuatro números (y hay dos convenciones)</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Esquinas</b> (Pascal VOC, BCCD): $(x_0,y_0,x_1,y_1)$ en píxeles.</li>
+        <li class="frag"><b>Centro</b> (YOLO): $(x_c,y_c,w,h)$ divididos entre el ancho $W$ y alto $H$: valores 0–1.</li>
+        <li class="frag">Origen arriba a la izquierda; $y$ crece hacia abajo.</li>
+        <li class="frag">Cada detección agrega <b>clase</b> y <b>confianza</b> 0–1.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo: leucocito de BloodImage_00000</h3>
+      <p class="mini">Imagen 640 × 480 · caja VOC $(260,177,491,376)$</p>
+      <ul class="mini"><li class="frag">$x_c=(260+491)/2/640=$ <span class="dep">0.5867</span></li>
+        <li class="frag">$y_c=(177+376)/2/480=$ <span class="dep">0.5760</span></li>
+        <li class="frag">$w=231/640=$ <span class="dep">0.3609</span> · $h=199/480=$ <span class="dep">0.4146</span></li></ul>
+      <p class="frag mini soft">Línea del archivo YOLO: <code>1 0.5867 0.5760 0.3609 0.4146</code></p></div>
+  </div>
+</section>
+
+<!-- 6b Derivación de la intersección -->
+<section class="slide">
+  <div class="kicker">4.1.1 De dónde sale la fórmula de la intersección</div>
+  <h2>Primero en una dimensión, luego se multiplica</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Dos intervalos $[a_0,a_1]$ y $[b_0,b_1]$ sobre el eje $x$.</li>
+        <li class="frag">El traslape empieza en el <b>mayor</b> de los inicios: $\max(a_0,b_0)$.</li>
+        <li class="frag">Termina en el <b>menor</b> de los finales: $\min(a_1,b_1)$.</li>
+        <li class="frag">Si no se tocan, la resta es negativa → se corta en 0.</li>
+        <li class="frag">La caja es producto de dos intervalos, así que su intersección también.</li></ul>
+      <p class="frag">$$|A\cap B|=\underbrace{\max(0,\min x_1-\max x_0)}_{\text{ancho}}\cdot\underbrace{\max(0,\min y_1-\max y_0)}_{\text{alto}}$$</p>
+    </div>
+    <div class="col card" style="flex:0 0 520px;align-items:center">
+      <svg viewBox="0 0 480 300" width="480" height="300"><g font-size="19" fill="#e9ebf2">
+        <line x1="20" y1="250" x2="460" y2="250" stroke="#9aa0b4" stroke-width="2"/>
+        <rect x="60" y="60" width="220" height="40" fill="#06D6A033" stroke="#06D6A0" stroke-width="3"/><text x="66" y="50" fill="#06D6A0">A: [a₀, a₁]</text>
+        <rect x="180" y="140" width="240" height="40" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="3"/><text x="300" y="205" fill="#4CC9F0">B: [b₀, b₁]</text>
+        <rect x="180" y="225" width="100" height="22" fill="#FFD16688" stroke="#FFD166" stroke-width="2"/>
+        <line x1="180" y1="60" x2="180" y2="250" stroke="#FFD166" stroke-dasharray="6 5"/><line x1="280" y1="60" x2="280" y2="250" stroke="#FFD166" stroke-dasharray="6 5"/>
+        <text x="130" y="290" fill="#FFD166">max(a₀,b₀)</text><text x="270" y="290" fill="#FFD166">min(a₁,b₁)</text></g></svg>
+      <p class="frag mini">Unión por inclusión–exclusión: $|A\cup B|=|A|+|B|-|A\cap B|$ (si no restas, la intersección se cuenta dos veces).</p></div>
+  </div>
+</section>
+
+<!-- 7 IoU -->
+<section class="slide">
+  <div class="kicker">4.1.1 Intersección sobre unión</div>
+  <h2>IoU: cuánto se traslapan la caja predicha y la real</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\text{IoU}=\frac{|A\cap B|}{|A\cup B|}=\frac{|A\cap B|}{|A|+|B|-|A\cap B|}$$</p>
+      <ul><li class="frag">Intersección: $\max(0,\min x_1-\max x_0)\cdot\max(0,\min y_1-\max y_0)$</li>
+        <li class="frag">IoU ≥ 0.5 con una caja real de la misma clase → <span class="ok">verdadero positivo</span>.</li>
+        <li class="frag">Si no → <span class="acc">falso positivo</span>; caja real sin pareja → <span class="acc">falso negativo</span>.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 470px"><h3>Ejemplo resuelto</h3>
+      <p class="mini">$A=(50,50,150,150)$, $B=(100,100,200,200)$</p>
+      <p class="frag mini">$|A\cap B|=50\cdot50=2500$</p>
+      <p class="frag mini">$|A\cup B|=10\,000+10\,000-2500=17\,500$</p>
+      <p class="frag mini">IoU $=$ <span class="dep">0.143</span>: se ven «cerca», pero es falso positivo.</p></div>
+  </div>
+</section>
+
+<!-- 8 Demo IoU -->
+<section class="slide" id="s-iou">
+  <h2>Muévela: ¿cuándo cuenta como acierto?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 620px"><canvas id="iou-c" width="600" height="460"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">Δx <input id="iou-x" type="range" min="-150" max="150" value="40"><b id="iou-xv"></b></div>
+      <div class="ctrl">Δy <input id="iou-y" type="range" min="-150" max="150" value="20"><b id="iou-yv"></b></div>
+      <div class="ctrl">escala <input id="iou-s" type="range" min="40" max="200" value="100"><b id="iou-sv"></b></div>
+      <div class="ctrl">umbral <input id="iou-t" type="range" min="10" max="95" step="5" value="50"><b id="iou-tv"></b></div>
+      <p>IoU = <b id="iou-v" class="dep"></b></p>
+      <p id="iou-r" class="mini"></p>
+      <p class="mini soft">Pregunta: ¿qué escala, centrada, da justo IoU 0.5?</p>
+      <p class="cuad">En el cuadernillo: problemas 1–5.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · NMS -->
+<!-- 9 NMS teoría y ejemplo -->
+<section class="slide">
+  <div class="kicker">4.1.1 Supresión de no máximos (NMS)</div>
+  <h2>El detector propone muchas cajas por objeto: NMS deja una</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="mini" style="padding-left:28px"><li>Ordena las cajas por confianza.</li><li>Toma la mejor y guárdala.</li><li>Borra las que la traslapan con IoU &gt; umbral.</li><li>Repite con las que quedan.</li></ol>
+      <p class="frag mini acc">Umbral muy bajo: borra células encimadas reales. Muy alto: deja duplicados.</p>
+    </div>
+    <div class="col card" style="flex:0 0 640px"><h3>Ejemplo: A 0.9 · B 0.8 · C 0.75 · D 0.6</h3>
+      <table class="eq mini"><tr><th>IoU</th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+        <tr><th>A</th><td>1</td><td>0.747</td><td>0</td><td>0.634</td></tr><tr><th>B</th><td>0.747</td><td>1</td><td>0</td><td>0.638</td></tr><tr><th>C</th><td>0</td><td>0</td><td>1</td><td>0</td></tr></table>
+      <p class="frag mini">Umbral 0.5: guarda A, borra B (0.747) y D (0.634), guarda C → <span class="dep">{A, C}</span></p>
+      <p class="frag mini">Umbral 0.7: borra solo B → <span class="dep">{A, C, D}</span></p></div>
+  </div>
+</section>
+
+<!-- 10 Demo NMS -->
+<section class="slide" id="s-nms">
+  <h2>Muévelo: confianza mínima y umbral de NMS</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 640px"><canvas id="nms-c" width="620" height="460"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">confianza ≥ <input id="nms-c1" type="range" min="5" max="95" step="5" value="30"><b id="nms-c1v"></b></div>
+      <div class="ctrl">IoU de NMS <input id="nms-t" type="range" min="10" max="95" step="5" value="50"><b id="nms-tv"></b></div>
+      <label class="ctrl"><input id="nms-on" type="checkbox" checked> aplicar NMS</label>
+      <p>Cajas: <b id="nms-n" class="dep"></b> · células reales: <b class="ok">6</b></p>
+      <p class="mini">Hay dos células encimadas abajo a la derecha: con umbral 0.2, ¿qué pasa?</p>
+      <p class="cuad">En el cuadernillo: problemas 8–9.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 20 min · precisión-recall y mAP -->
+<!-- 11 PR y AP -->
+<section class="slide">
+  <div class="kicker">4.1.1 Evaluar un detector</div>
+  <h2>Precisión, recall y AP: barrer el umbral de confianza</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$P=\frac{VP}{VP+FP}\qquad R=\frac{VP}{VP+FN}$$</p>
+      <ul><li class="frag">Ordena las detecciones por confianza y acumula VP y FP.</li>
+        <li class="frag"><b>AP</b> = área bajo la curva precisión–recall (precisión «envolvente»).</li>
+        <li class="frag"><b>mAP</b> = promedio del AP de las clases. mAP@0.5 usa IoU ≥ 0.5; mAP@0.5:0.95 promedia 10 umbrales (premia localizar fino).</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 600px"><h3>Ejemplo resuelto: 5 células reales</h3>
+      <table class="eq mini"><tr><th>rango</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+        <tr><th>¿VP?</th><td class="ok">✔</td><td class="ok">✔</td><td class="acc">✘</td><td class="ok">✔</td><td class="acc">✘</td><td class="ok">✔</td></tr>
+        <tr class="frag"><th>P</th><td>1</td><td>1</td><td>0.67</td><td>0.75</td><td>0.6</td><td>0.67</td></tr>
+        <tr class="frag"><th>R</th><td>0.2</td><td>0.4</td><td>0.4</td><td>0.6</td><td>0.6</td><td>0.8</td></tr></table>
+      <p class="frag mini">AP $=0.4(1)+0.2(0.75)+0.2(0.667)=$ <span class="dep">0.683</span> (una célula nunca se detectó: R máx. 0.8)</p></div>
+  </div>
+</section>
+
+<!-- 11b Derivación AP -->
+<section class="slide">
+  <div class="kicker">4.1.1 Por qué AP usa la precisión «envolvente»</div>
+  <h2>La curva P–R tiene dientes; la envolvente los rellena</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="mini" style="padding-left:28px;display:flex;flex-direction:column;gap:10px">
+        <li class="frag">Cada FP baja la precisión sin mover el recall: aparece un «diente».</li>
+        <li class="frag">Envolvente: $P_{\text{int}}(r)=\max_{r'\ge r}P(r')$, la mejor precisión que aún puedes lograr si exiges recall $\ge r$.</li>
+        <li class="frag">AP (todos los puntos, COCO/Ultralytics): $\sum_k (r_k-r_{k-1})\,P_{\text{int}}(r_k)$.</li>
+        <li class="frag">AP de 11 puntos (Pascal VOC 2007): $\tfrac{1}{11}\sum_{r\in\{0,0.1,\dots,1\}}P_{\text{int}}(r)$.</li>
+        <li class="frag">mAP@0.5:0.95: repite con IoU $=0.50, 0.55,\dots,0.95$ y promedia.</li></ol>
+    </div>
+    <div class="col card" style="flex:0 0 560px"><h3>Mismo ejemplo, dos convenciones</h3>
+      <p class="mini">P = 1, 1, 0.667, 0.75, 0.6, 0.667 · R = 0.2 … 0.8</p>
+      <p class="frag mini">Envolvente: 1 hasta R 0.4; 0.75 hasta 0.6; 0.667 hasta 0.8; 0 después.</p>
+      <p class="frag mini">Todos los puntos: <span class="dep">0.683</span></p>
+      <p class="frag mini">11 puntos: $(5\cdot1+2\cdot0.75+2\cdot0.667)/11=$ <span class="dep">0.712</span></p>
+      <p class="frag mini acc">Compara artículos solo con la misma convención y el mismo IoU.</p>
+      <p class="frag mini">P14 (3 clases): mAP@0.5 $=(0.803+0.986+0.829)/3=$ <span class="ok">0.873</span></p></div>
+  </div>
+</section>
+
+<!-- 11c Ejemplo resuelto 2 -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2 · un frotis de 3 leucocitos</div>
+  <h2>Emparejar, contar VP/FP/FN y decidir el umbral</h2>
+  <div class="row">
+    <div class="col card" style="flex:0 0 640px">
+      <table class="eq mini"><tr><th>det.</th><th>conf</th><th>caja</th><th>mejor IoU</th></tr>
+        <tr><td>D1</td><td>0.92</td><td>(12,12,52,52)</td><td class="frag">G1: 1444/1756 = 0.822</td></tr>
+        <tr><td>D2</td><td>0.85</td><td>(58,14,98,54)</td><td class="frag">G2: 0.747</td></tr>
+        <tr><td>D3</td><td>0.70</td><td>(30,10,70,50)</td><td class="frag">G1: 0.333 → <span class="acc">FP</span></td></tr>
+        <tr><td>D4</td><td>0.40</td><td>(24,64,60,100)</td><td class="frag">G3: 0.810</td></tr></table>
+      <p class="mini soft">Reales: G1 (10,10,50,50) · G2 (60,10,100,50) · G3 (20,60,60,100)</p></div>
+    <div class="col">
+      <ol class="mini" style="padding-left:28px;display:flex;flex-direction:column;gap:10px">
+        <li class="frag">Recorre por confianza; cada real se usa <b>una</b> vez.</li>
+        <li class="frag">conf ≥ 0.5: VP 2 (D1, D2), FP 1 (D3), FN 1 (G3) → P = R = F1 = <span class="dep">0.667</span></li>
+        <li class="frag">conf ≥ 0.3: entra D4 → VP 3, FP 1, FN 0 → P <span class="dep">0.75</span>, R <span class="dep">1.0</span>, F1 <span class="dep">0.857</span></li>
+        <li class="frag">D3 está entre dos células: NMS (0.5) no la quita (IoU con D1 = 0.354).</li></ol>
+      <p class="cuad">En el cuadernillo: problemas 6–7, 10 y 13.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Demo PR -->
+<section class="slide" id="s-pr">
+  <h2>Muévelo: el umbral recorre la curva precisión–recall</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 560px;gap:8px"><canvas id="pr-c" width="540" height="440"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">umbral <input id="pr-t" type="range" min="0" max="100" value="50"><b id="pr-tv"></b></div>
+      <canvas id="pr-l" width="640" height="120"></canvas>
+      <table class="mini"><tr><td>VP · FP · FN</td><td id="pr-cnt" class="ind"></td></tr><tr><td>Precisión</td><td id="pr-p" class="dep"></td></tr><tr><td>Recall</td><td id="pr-r" class="dep"></td></tr><tr><td>AP (área)</td><td id="pr-ap" class="ok"></td></tr></table>
+      <p class="mini soft">20 detecciones ordenadas (verde = VP) sobre 15 objetos reales.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · YOLO y Profundiza -->
+<!-- 13a Ventana deslizante -->
+<section class="slide">
+  <div class="kicker">4.1.1 Antes de YOLO: la ventana deslizante</div>
+  <h2>Clasificar cada ventana posible cuesta demasiado</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Idea clásica: pasar un clasificador por todas las posiciones y tamaños.</li>
+        <li class="frag">Posiciones de una ventana $w\times w$ con paso $p$: $\left(\frac{W-w}{p}+1\right)\left(\frac{H-w}{p}+1\right)$.</li>
+        <li class="frag">640 × 480, ventana 24, paso 4: $155\cdot115=$ <span class="dep">17 825</span> ventanas.</li>
+        <li class="frag">14 escalas (×1.25 hasta 480 px): <span class="dep">157 684</span> ventanas por imagen.</li>
+        <li class="frag">Viola-Jones lo hizo viable con imagen integral + cascada; las CNN, compartiendo cálculo en una sola pasada.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 460px;align-items:center">
+      <svg viewBox="0 0 420 320" width="420" height="320"><rect x="10" y="10" width="400" height="300" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+        <g fill="none" stroke-width="2"><rect x="20" y="20" width="60" height="60" stroke="#4CC9F0"/><rect x="40" y="20" width="60" height="60" stroke="#4CC9F088"/><rect x="60" y="20" width="60" height="60" stroke="#4CC9F055"/>
+        <rect x="200" y="120" width="120" height="120" stroke="#FFD166"/><rect x="230" y="120" width="120" height="120" stroke="#FFD16666"/></g>
+        <text x="210" y="300" text-anchor="middle" font-size="18" fill="#9aa0b4">cada posición × cada escala = un clasificador</text></svg></div>
+  </div>
+</section>
+
+<!-- 13 Detectores -->
+<section class="slide">
+  <div class="kicker">4.1.1 Arquitecturas de detección · Szeliski §6.3</div>
+  <h2>Dos etapas o una sola mirada</h2>
+  <div class="row">
+    <div class="col card vio"><span class="tag vio">Dos etapas</span>
+      <p class="mini"><b>R-CNN → Faster R-CNN</b> (2014–2015): primero propone regiones, luego clasifica cada una.</p>
+      <p class="soft mini">Precisa, más lenta. Mask R-CNN agrega una máscara por objeto.</p></div>
+    <div class="col card ok"><span class="tag ok">Una etapa</span>
+      <p class="mini"><b>YOLO</b> (Redmon, 2016) y SSD: una sola red predice cajas y clases en una malla.</p>
+      <p class="soft mini">Tiempo real (video, endoscopía). YOLOv8n: 3.2 M parámetros.</p></div>
+    <div class="col card ind"><span class="tag ind">Viola-Jones (2001)</span>
+      <p class="mini">Antes de las CNN: rasgos Haar + cascada de clasificadores para rostros.</p>
+      <p class="soft mini">Lo verás en S15 (4.1.3).</p></div>
+  </div>
+</section>
+
+<!-- 14 YOLO -->
+<section class="slide">
+  <div class="kicker">4.1.1 YOLO por dentro</div>
+  <h2>YOLO divide la imagen en mallas y cada celda predice</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Imagen 416 × 416 → mallas de 13 × 13, 26 × 26 y 52 × 52 (pasos 32, 16 y 8).</li>
+        <li class="frag">Cada celda: caja $(x,y,w,h)$ + probabilidad de cada clase: 3549 posiciones.</li>
+        <li class="frag">Malla fina para objetos chicos (plaquetas); gruesa para grandes (leucocitos).</li>
+        <li class="frag">Pérdida: <code>box_loss</code> (IoU de cajas) + <code>cls_loss</code> (clase) + <code>dfl_loss</code> (bordes finos).</li>
+        <li class="frag">Al final: umbral de confianza + NMS.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 470px;align-items:center">
+      <svg viewBox="0 0 420 420" width="420" height="420"><rect x="10" y="10" width="400" height="400" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+        <g stroke="#2a2e3d" stroke-width="1.5" id="yolo-grid"></g>
+        <circle cx="215" cy="200" r="70" fill="#7b5cc4" opacity=".8"/><rect x="194.6" y="194.6" width="30.8" height="30.8" fill="#FFD16655" stroke="#FFD166" stroke-width="3"/>
+        <rect x="145" y="130" width="140" height="140" fill="none" stroke="#4CC9F0" stroke-width="4"/>
+        <text x="210" y="400" text-anchor="middle" font-size="18" fill="#9aa0b4">la celda del centro (amarilla) predice la caja</text></svg></div>
+  </div>
+</section>
+
+<!-- 14b Decodificar YOLO -->
+<section class="slide">
+  <div class="kicker">4.1.1 Cómo una celda se convierte en caja (YOLOv8, sin anclas)</div>
+  <h2>La celda predice distancias a los cuatro bordes</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Celda $(c_x,c_y)$ de una malla con paso $s$ px: centro en $((c_x+0.5)s,\,(c_y+0.5)s)$.</li>
+        <li class="frag">La red predice $(\ell,t,r,b)$ en unidades de paso (con DFL: una distribución por borde).</li>
+        <li class="frag">$$x_0=(c_x+0.5-\ell)\,s\quad x_1=(c_x+0.5+r)\,s$$</li>
+        <li class="frag">$$y_0=(c_y+0.5-t)\,s\quad y_1=(c_y+0.5+b)\,s$$</li>
+        <li class="frag">A 640 px: $80^2+40^2+20^2=$ <span class="dep">8400</span> cajas candidatas antes del umbral y NMS.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 520px"><h3>Ejemplo</h3>
+      <p class="mini">Paso 16, celda $(12,10)$, $(\ell,t,r,b)=(2,\,1.5,\,2.5,\,1.5)$</p>
+      <p class="frag mini">Centro: $(12.5\cdot16,\;10.5\cdot16)=(200,\,168)$</p>
+      <p class="frag mini">$x_0=(12.5-2)16=168$, $x_1=(12.5+2.5)16=240$</p>
+      <p class="frag mini">$y_0=(10.5-1.5)16=144$, $y_1=(10.5+1.5)16=192$</p>
+      <p class="frag mini">Caja <span class="dep">(168, 144, 240, 192)</span>: 72 × 48 px</p>
+      <p class="cuad">En el cuadernillo: problemas 11 y 14.</p></div>
+  </div>
+</section>
+
+<!-- 14c Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §6.3.3 «General object detection»</div>
+  <h2>De ventanas deslizantes a una sola pasada</h2>
+  <div class="row">
+    <div class="col card prof">
+      <ul class="mini" style="gap:10px"><li>Fig. 6.26: IoU (también «índice de Jaccard»).</li>
+        <li>Pascal VOC (20 clases), ILSVRC, COCO (80): cada reto cambió la métrica.</li>
+        <li>Dos etapas (R-CNN, Fast/Faster R-CNN) vs una etapa (SSD, YOLO, RetinaNet).</li>
+        <li>Lee las 3 páginas de la sección y la Fig. 6.29 (YOLOv4).</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Para reflexionar</span>
+      <p class="mini">Szeliski dice que COCO promedia el AP sobre umbrales de IoU de 0.5 a 0.95. Para <b>contar</b> células, ¿te importa más mAP@0.5 o mAP@0.5:0.95? ¿Y para <b>medir</b> el tamaño de un leucocito?</p>
+      <p class="frag mini soft">Contar: basta acertar la presencia (0.5). Medir: la caja debe ajustar fino (0.5:0.95).</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · caso clínico y actividad -->
+<!-- 14d Caso clínico -->
+<section class="slide">
+  <div class="kicker">Caso clínico · biometría hemática con frotis digital</div>
+  <h2>Un contador de plaquetas que sobrecuenta 65 % es un riesgo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Los analizadores de frotis digital (p. ej. CellaVision) localizan leucocitos y los preclasifican; el químico confirma.</li>
+        <li class="frag">Plaquetas: la estimación clásica multiplica el promedio por campo (100×) por ~15 000–20 000 /µL.</li>
+        <li class="frag">Si el detector cuenta <b>de más</b>, oculta una trombocitopenia; si cuenta <b>de menos</b>, alarma sin razón.</li>
+        <li class="frag">Sesgo del conteo: $\dfrac{\text{detectadas}}{\text{reales}}=\dfrac{VP+FP}{VP+FN}$</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 560px"><h3>Plaquetas de P14 (prueba, 69 reales)</h3>
+      <table class="mini"><tr><th>conf</th><th>VP</th><th>FP</th><th>FN</th><th>det./reales</th></tr>
+        <tr><td>0.25</td><td>66</td><td>48</td><td>3</td><td class="frag acc">1.652</td></tr>
+        <tr><td>0.50</td><td>57</td><td>20</td><td>12</td><td class="frag dep">1.116</td></tr>
+        <tr><td>0.75</td><td>44</td><td>7</td><td>25</td><td class="frag ind">0.739</td></tr></table>
+      <p class="frag mini">Un conteo puede salir «bien» con errores que se cancelan (FP ≈ FN): revisa también la precisión.</p></div>
+  </div>
+</section>
+
+<!-- 14e Demo umbral clínico -->
+<section class="slide" id="s-cost">
+  <h2>Muévelo: el umbral que conviene depende del costo de un FN</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 640px;gap:8px"><canvas id="cs-c" width="620" height="420"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl" style="gap:8px"><button class="btn on" data-k="RBC">RBC</button><button class="btn" data-k="WBC">WBC</button><button class="btn" data-k="Platelets">Plaquetas</button></div>
+      <div class="ctrl">umbral <input id="cs-t" type="range" min="0" max="4" value="2"><b id="cs-tv"></b></div>
+      <div class="ctrl">costo FN : FP <input id="cs-r" type="range" min="1" max="20" value="5"><b id="cs-rv"></b></div>
+      <table class="mini"><tr><td>P · R</td><td id="cs-pr" class="dep"></td></tr><tr><td>det. / reales</td><td id="cs-b" class="ind"></td></tr><tr><td>costo</td><td id="cs-k" class="acc"></td></tr></table>
+      <p id="cs-best" class="mini ok"></p>
+      <p class="mini soft">Datos reales de P14 (prueba, IoU ≥ 0.5).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14f Actividad en parejas -->
+<section class="slide">
+  <div class="kicker">Mini-actividad en parejas · 8 min</div>
+  <h2>Ustedes firman el reporte: ¿qué umbral para leucocitos?</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Datos (WBC, 71 reales)</span>
+      <table class="mini"><tr><th>conf</th><th>P</th><th>R</th><th>FN</th></tr>
+        <tr><td>0.10</td><td>0.934</td><td>1.000</td><td>0</td></tr><tr><td>0.50</td><td>0.946</td><td>0.986</td><td>1</td></tr>
+        <tr><td>0.75</td><td>0.944</td><td>0.944</td><td>4</td></tr><tr><td>0.90</td><td>0.934</td><td>0.803</td><td>14</td></tr></table></div>
+    <div class="col card dep"><span class="tag dep">Consigna</span>
+      <ol class="mini" style="padding-left:26px;display:flex;flex-direction:column;gap:8px"><li>Elijan umbral (2 min).</li><li>Escriban una frase de justificación con FN y FP (3 min).</li><li>Comparen con la pareja de al lado y con la demo anterior (3 min).</li></ol>
+      <p class="frag mini">Pista: entre 0.1 y 0.5 la precisión casi no cambia; arriba de 0.75 se pierden leucocitos.</p>
+      <p class="cuad">En el cuadernillo: problemas 12 y 15.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · tu turno -->
+<!-- 15 Tu turno -->
+<section class="slide">
+  <h2>Tu turno · comprobación rápida</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Dos cajas idénticas desplazadas la mitad de su ancho en $x$. ¿IoU? <span class="reveal" data-a="intersección 1/2, unión 3/2 → 1/3 = 0.333">ver</span></li>
+    <li>Si bajas el umbral de confianza, ¿qué le pasa al recall? ¿y a la precisión? <span class="reveal" data-a="El recall sube o se queda; la precisión casi siempre baja">ver</span></li>
+  </ol>
+  <p class="cuad">El resto de los ejercicios está en el cuadernillo (15 problemas, de Básico a Reto).</p>
+</section>
+
+<!-- tiempo: 13 min · briefing, quiz P14 y cierre -->
+<!-- 16a Briefing -->
+<section class="slide">
+  <div class="kicker">Briefing P14 parte 1 · lo que harán en el taller</div>
+  <h2>Del frotis a un número de células en 2 h</h2>
+  <svg viewBox="0 0 1420 190" width="1420" height="190"><g font-size="21" text-anchor="middle" fill="#e9ebf2">
+    <rect x="10" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="135" y="88">BCCD (VOC)</text><text x="135" y="118" font-size="17" fill="#9aa0b4">364 frotis → YOLO .txt</text>
+    <rect x="300" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="425" y="88">YOLO de COCO</text><text x="425" y="118" font-size="17" fill="#9aa0b4">¿ve células? (0 cajas)</text>
+    <rect x="590" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="715" y="88">Ajuste fino</text><text x="715" y="118" font-size="17" fill="#9aa0b4">5 épocas, 416 px</text>
+    <rect x="880" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="1005" y="88">mAP y P–R</text><text x="1005" y="118" font-size="17" fill="#9aa0b4">tu iou() vs Ultralytics</text>
+    <rect x="1170" y="40" width="240" height="110" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1290" y="88">localizar()</text><text x="1290" y="118" font-size="17" fill="#9aa0b4">umbral justificado</text>
+    <g stroke="#9aa0b4" stroke-width="3"><line x1="260" y1="95" x2="300" y2="95"/><line x1="550" y1="95" x2="590" y2="95"/><line x1="840" y1="95" x2="880" y2="95"/><line x1="1130" y1="95" x2="1170" y2="95"/></g></g></svg>
+  <ul class="mini"><li>Lleven resuelto: <code>iou()</code> y <code>nms()</code> (problemas 3 y 8 del cuadernillo).</li>
+    <li>El reto y el reporte son trabajo independiente.</li></ul>
+</section>
+
+<!-- 16 Quiz -->
+<section class="slide">
+  <div class="kicker">Quiz previo P14 · opción múltiple</div>
+  <h2>Cinco preguntas antes del taller</h2>
+  <ol class="mc">
+    <li>En formato YOLO, una caja se guarda como… <span class="op">(a) $x_0,y_0,x_1,y_1$ en px · (b) $x_c,y_c,w,h$ entre 0 y 1 · (c) centro y radio</span> <span class="reveal" data-a="(b)">ver</span></li>
+    <li>Una detección con IoU 0.45 contra la única caja real (umbral 0.5) es… <span class="op">(a) VP · (b) FP y la real queda FN · (c) se ignora</span> <span class="reveal" data-a="(b)">ver</span></li>
+    <li>NMS sirve para… <span class="op">(a) quitar cajas duplicadas del mismo objeto · (b) subir la confianza · (c) entrenar más rápido</span> <span class="reveal" data-a="(a)">ver</span></li>
+    <li>¿Por qué ajustamos YOLO preentrenado en lugar de entrenar desde cero? <span class="op">(a) BCCD tiene solo 205 imágenes de entrenamiento · (b) COCO tiene células · (c) es obligatorio</span> <span class="reveal" data-a="(a): transferencia de aprendizaje">ver</span></li>
+    <li>mAP@0.5:0.95 es menor que mAP@0.5 porque… <span class="op">(a) usa menos imágenes · (b) exige cajas más ajustadas · (c) ignora clases</span> <span class="reveal" data-a="(b)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 17 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Clasificar = qué; detectar = qué, dónde y cuántos; segmentar = forma.</li>
+    <li class="frag">IoU ≥ 0.5 decide si una caja es acierto; NMS quita duplicados.</li>
+    <li class="frag">Precisión–recall al barrer la confianza; AP es su área y mAP su promedio por clase.</li>
+    <li class="frag">YOLO: una pasada, mallas de varias escalas; se ajusta con pocos datos.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P14 parte 1. <b>Próxima semana:</b> parte 2: segmentación con U-Net, rostros y ética.</p></div>
+</section>
+
+<!-- Taller: 2 h (práctica) -->
+<!-- tiempo: 20 min · práctica · paso 1 (datos, iou y nms) -->
+<!-- P14a-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Taller · P14 parte 1 · 2 h</div>
+  <h2>P14 · Detección, localización y segmentación · parte 1: detección</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Aplicar detección y localización sobre imágenes biomédicas con modelos preentrenados, interpretando los resultados en términos de precisión y utilidad clínica, con responsabilidad ética.</p>
+      <h3 style="margin-top:10px">Material</h3>
+      <p class="mini">Colab (GPU T4 si hay) · <code>P14a_deteccion_yolo.ipynb</code> · BCCD (MIT, GitHub): 364 frotis, 205 / 87 / 72 · <code>ultralytics</code>.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:6px;font-size:21px"><li><code>YOLO('yolov8n.pt')</code> (preentrenado en COCO)</li>
+        <li><code>modelo.train(data='bccd.yaml', epochs=5, imgsz=416)</code></li>
+        <li><code>modelo.val(split='test')</code> → <code>box.map50</code>, <code>box.ap50</code></li>
+        <li><code>modelo.predict(img, conf, iou)</code> → <code>boxes.xyxy</code></li>
+        <li>tus funciones <code>iou()</code> y <code>nms()</code></li></ul></div>
+  </div>
+</section>
+
+<!-- P14a-b Formato de datos -->
+<section class="slide">
+  <div class="kicker">Taller · concepto previo</div>
+  <h2>De Pascal VOC (XML) a YOLO (texto) y el archivo <code>data.yaml</code></h2>
+  <div class="row">
+    <div class="col">
+<pre class="code">bccd_yolo/
+  images/train/BloodImage_00001.jpg
+  labels/train/BloodImage_00001.txt
+  images/val/…   labels/val/…
+  images/test/…  labels/test/…
+
+<span class="cm"># bccd.yaml</span>
+path: /content/bccd_yolo
+train: images/train
+val: images/val
+test: images/test
+names: {0: RBC, 1: WBC, 2: Platelets}</pre>
+    </div>
+    <div class="col card" style="flex:0 0 520px"><h3>Una línea por objeto</h3>
+      <p class="mini"><code>clase xc yc w h</code>, normalizados 0–1</p>
+      <p class="mini"><code>1 0.5867 0.5760 0.3609 0.4146</code></p>
+      <p class="mini">El notebook lee cada XML con <code>ElementTree</code>, recorta las cajas al borde y escribe el .txt.</p>
+      <p class="mini acc">Mismo nombre de archivo en <code>images/</code> y <code>labels/</code>, o YOLO entrena «sin etiquetas».</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · práctica · paso 2 (YOLO de COCO) -->
+<!-- P14a-c Código base -->
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>Preentrenado, ajuste fino y evaluación en 10 líneas</h2>
+<pre class="code">from ultralytics import YOLO
+coco = YOLO('yolov8n.pt')                                  <span class="cm"># 80 clases de COCO, ninguna célula</span>
+print(coco.predict(img0, conf=0.25)[0].boxes.cls)          <span class="cm"># ¿qué ve en un frotis?</span>
+
+modelo = YOLO('yolov8n.pt')                                <span class="cm"># mismos pesos, cabeza nueva de 3 clases</span>
+modelo.train(data='bccd.yaml', epochs=5, imgsz=416, batch=16, seed=0)
+r = modelo.val(data='bccd.yaml', split='test', imgsz=416)
+print(r.box.map50, r.box.map, r.box.ap50)                  <span class="cm"># mAP@0.5, mAP@0.5:0.95, AP por clase</span>
+
+p = modelo.predict(f'{SRC}/JPEGImages/{nm}.jpg', conf=0.05)[0]
+cajas = [(int(c), float(s), *xy) for c, s, xy in zip(p.boxes.cls, p.boxes.conf, p.boxes.xyxy)]
+<span class="cm"># después: emparejar con las cajas reales usando tu iou() → precisión y recall por umbral</span></pre>
+</section>
+
+<!-- tiempo: 40 min · práctica · paso 3 (ajuste fino) -->
+<!-- P14a-d Pasos -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento: núcleo de 120 min en el taller</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Descargar BCCD, convertir a YOLO; probar tus <code>iou()</code> y <code>nms()</code></td><td>20 min</td></tr>
+    <tr><td>2</td><td>YOLOv8n de COCO sobre un frotis: ¿qué detecta y por qué?</td><td>10 min</td></tr>
+    <tr><td>3</td><td>Ajuste fino 5 épocas; mAP@0.5 y AP por clase en prueba</td><td>40 min</td></tr>
+    <tr><td>4</td><td>Precisión–recall a mano por umbral; conteo de glóbulos rojos</td><td>25 min</td></tr>
+    <tr><td>5</td><td>Umbral clínico justificado; <code>localizar()</code></td><td>15 min</td></tr>
+    <tr><td>6</td><td>Cierre: casos de falla de 2–3 equipos</td><td>10 min</td></tr>
+    <tr><td colspan="2"><b class="vio">Extensión (trabajo independiente):</b> tabla de 5 casos con deslizadores, Roboflow opcional, reto (15 épocas / 640 px), organizador gráfico y reporte</td><td>—</td></tr>
+  </table>
+</section>
+
+<!-- tiempo: 25 min · práctica · paso 4 (P–R y conteo) -->
+<!-- P14a-e Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados (semilla 0; ±0.02 según la máquina)</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>Prueba: 72 imágenes, 945 cajas</h3>
+      <table class="mini"><tr><th></th><th>cajas</th><th>AP@0.5</th></tr>
+        <tr><td>RBC</td><td>805</td><td class="dep">0.803</td></tr><tr><td>WBC</td><td>71</td><td class="dep">0.986</td></tr><tr><td>Plaquetas</td><td>69</td><td class="dep">0.829</td></tr>
+        <tr><td><b>mAP@0.5</b></td><td></td><td class="ok"><b>0.873</b></td></tr><tr><td>mAP@0.5:0.95</td><td></td><td>0.584</td></tr></table>
+      <p class="mini">IoU ejemplo 0.1429 · NMS → {A, C} · YOLO de COCO: <b>0 detecciones</b>.</p></div>
+    <div class="col card"><h3>A mano, conf ≥ 0.5 (IoU ≥ 0.5)</h3>
+      <table class="mini"><tr><th></th><th>precisión</th><th>recall</th><th>VP / FP / FN</th></tr>
+        <tr><td>RBC</td><td class="acc">0.587</td><td>0.907</td><td>730 / 514 / 75</td></tr>
+        <tr><td>WBC</td><td>0.946</td><td>0.986</td><td>70 / 4 / 1</td></tr>
+        <tr><td>Plaquetas</td><td>0.740</td><td>0.826</td><td>57 / 20 / 12</td></tr></table>
+      <p class="mini">RBC por imagen: 11.2 anotados, 17.3 detectados. WBC encontrado en 98.6 % de las imágenes.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · práctica · paso 5 (umbral y localizar) -->
+<!-- P14a-f Figura e interpretación -->
+<section class="slide">
+  <div class="kicker">Taller · figura de referencia</div>
+  <h2>¿«Falsos positivos» o anotaciones incompletas?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 900px"><img class="fig" src="../../04_Manual_Practicas/img/p14a_deteccion.png" alt="Detecciones y curva PR de P14a" style="max-height:400px"></div>
+    <div class="col card"><p class="mini">Verde punteado = caja real; rojo = RBC detectado.</p>
+      <p class="mini">Muchos glóbulos rojos de las orillas y encimados <b>no están anotados</b> en BCCD: el detector acierta y la métrica lo cuenta como FP.</p>
+      <p class="mini acc">Una métrica solo es tan buena como sus etiquetas: revisa las imágenes antes de culpar al modelo.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · práctica · paso 6 (cierre) -->
+<!-- P14a-g Cierre -->
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Cajas en píxeles en el .txt de YOLO (deben ir 0–1).</li>
+        <li>Confundir $(x_0,y_0,x_1,y_1)$ con $(x_c,y_c,w,h)$.</li>
+        <li>Comparar cajas de clases distintas al calcular VP.</li>
+        <li>Emparejar una caja real con dos detecciones.</li>
+        <li>Fijar el umbral sin pensar en el costo de un FN.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">15 épocas o <code>imgsz=640</code>: ¿cuánto sube el AP de plaquetas y cuánto tiempo cuesta?</p>
+      <span class="tag ok" style="margin-top:10px">Entregable (parte 1)</span>
+      <p class="mini">IoU y NMS a mano · tabla mAP@0.5 por clase · curva precisión–recall · 5 casos documentados · umbral justificado · <code>localizar()</code>.</p>
+      <span class="tag ind" style="margin-top:10px">Discusión</span>
+      <p class="mini">¿Qué responsabilidad tiene el ingeniero si el detector omite un leucocito anormal?</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=21;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function iou(a,b){const ix=Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0])),iy=Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])),i=ix*iy;return i/((a[2]-a[0])*(a[3]-a[1])+(b[2]-b[0])*(b[3]-b[1])-i);}
+// malla YOLO
+(function(){const g=$('yolo-grid');let s='';for(let k=1;k<13;k++){const v=10+k*400/13;s+=`<line x1="${v}" y1="10" x2="${v}" y2="410"/><line x1="10" y1="${v}" x2="410" y2="${v}"/>`;}g.innerHTML=s;})();
+function frotis(g,W,H,cells){g.fillStyle='#d9c6c4';g.fillRect(0,0,W,H);cells.forEach(([x,y,r,w])=>{g.fillStyle=w?'#7b5cc4':'#c9737e';g.beginPath();g.arc(x,y,r,0,7);g.fill();if(!w){g.fillStyle='#d79aa2';g.beginPath();g.arc(x,y,r*.4,0,7);g.fill();}});}
+
+// Demo IoU
+(function(){const cv=$('iou-c'),g=cv.getContext('2d');const GT=[200,140,380,320];
+  function draw(){const dx=+$('iou-x').value,dy=+$('iou-y').value,s=+$('iou-s').value/100,t=+$('iou-t').value/100;
+    $('iou-xv').textContent=dx;$('iou-yv').textContent=dy;$('iou-sv').textContent=s.toFixed(2)+'×';$('iou-tv').textContent=t.toFixed(2);
+    const cx=290+dx,cy=230+dy,w=180*s,h=180*s,P=[cx-w/2,cy-h/2,cx+w/2,cy+h/2],v=iou(GT,P);
+    frotis(g,600,460,[[290,230,85,1],[90,90,50,0],[520,380,50,0],[500,90,45,0]]);
+    const ix0=Math.max(GT[0],P[0]),iy0=Math.max(GT[1],P[1]),ix1=Math.min(GT[2],P[2]),iy1=Math.min(GT[3],P[3]);
+    if(ix1>ix0&&iy1>iy0){g.fillStyle='rgba(255,209,102,.45)';g.fillRect(ix0,iy0,ix1-ix0,iy1-iy0);}
+    g.lineWidth=4;g.setLineDash([10,6]);g.strokeStyle='#06D6A0';g.strokeRect(GT[0],GT[1],180,180);g.setLineDash([]);g.strokeStyle=v>=t?'#4CC9F0':'#EF476F';g.strokeRect(P[0],P[1],w,h);
+    g.font='18px Inter,sans-serif';g.fillStyle='#14161f';g.fillText('real',GT[0]+4,GT[1]-6);
+    $('iou-v').textContent=v.toFixed(3);$('iou-r').innerHTML=v>=t?'<span class="ok">verdadero positivo</span> (IoU ≥ '+t.toFixed(2)+')':'<span class="acc">falso positivo</span> + la célula queda como falso negativo';}
+  ['iou-x','iou-y','iou-s','iou-t'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Demo NMS
+(function(){const cv=$('nms-c'),g=cv.getContext('2d');seed=21;
+  const cells=[[110,110,48,0],[300,90,44,0],[480,130,52,1],[150,330,46,0],[400,330,46,0],[470,350,44,0]];
+  const B=[];cells.forEach(([x,y,r],k)=>{const n=4+Math.floor(rnd()*3);for(let i=0;i<n;i++){const j=r*.25,s=1+.15*gauss();B.push({b:[x-r*s+j*gauss(),y-r*s+j*gauss(),x+r*s+j*gauss(),y+r*s+j*gauss()],c:Math.min(.97,.55+.4*rnd()-(i?0.15*rnd():0)),k});}});
+  for(let i=0;i<6;i++){const x=60+rnd()*500,y=60+rnd()*340,r=25+rnd()*25;B.push({b:[x-r,y-r,x+r,y+r],c:.08+.3*rnd(),k:-1});}
+  function draw(){const ct=+$('nms-c1').value/100,t=+$('nms-t').value/100,on=$('nms-on').checked;$('nms-c1v').textContent=ct.toFixed(2);$('nms-tv').textContent=t.toFixed(2);
+    frotis(g,620,460,cells);let L=B.filter(o=>o.c>=ct).sort((a,b)=>b.c-a.c);
+    if(on){const K=[];while(L.length){const a=L.shift();K.push(a);L=L.filter(o=>iou(a.b,o.b)<=t);}L=K;}
+    g.lineWidth=2.5;g.font='14px Inter,sans-serif';L.forEach(o=>{g.strokeStyle=o.k<0?'#EF476F':'#1b3a8a';g.strokeRect(o.b[0],o.b[1],o.b[2]-o.b[0],o.b[3]-o.b[1]);g.fillStyle='#14161f';g.fillText(o.c.toFixed(2),o.b[0]+2,o.b[1]+14);});
+    $('nms-n').textContent=L.length;}
+  ['nms-c1','nms-t'].forEach(i=>$(i).addEventListener('input',draw));$('nms-on').addEventListener('change',draw);draw();})();
+
+// Demo PR
+(function(){const D=[[.97,1],[.95,1],[.93,1],[.9,0],[.88,1],[.85,1],[.82,1],[.8,0],[.76,1],[.72,1],[.69,0],[.65,1],[.6,1],[.55,0],[.5,1],[.44,0],[.38,1],[.3,0],[.22,0],[.15,1]],G=15;
+  let tp=0,fp=0;const PR=D.map(([s,v])=>{v?tp++:fp++;return[tp/(tp+fp),tp/G];});
+  const env=PR.map((p,i)=>Math.max(...PR.slice(i).map(q=>q[0])));let AP=0,r0=0;PR.forEach((p,i)=>{AP+=(p[1]-r0)*env[i];r0=p[1];});
+  const cv=$('pr-c'),g=cv.getContext('2d'),lc=$('pr-l'),gl=lc.getContext('2d');
+  function draw(){const t=+$('pr-t').value/100;$('pr-tv').textContent=t.toFixed(2);const X=r=>50+r*460,Y=p=>400-p*360;
+    g.fillStyle=C.panel;g.fillRect(0,0,540,440);g.strokeStyle=C.line;g.strokeRect(50,40,460,360);
+    g.fillStyle='rgba(6,214,160,.18)';g.beginPath();g.moveTo(X(0),Y(0));let rr=0;PR.forEach((p,i)=>{g.lineTo(X(rr),Y(env[i]));g.lineTo(X(p[1]),Y(env[i]));rr=p[1];});g.lineTo(X(rr),Y(0));g.fill();
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();PR.forEach((p,i)=>i?g.lineTo(X(p[1]),Y(p[0])):g.moveTo(X(p[1]),Y(p[0])));g.stroke();
+    const k=D.filter(d=>d[0]>=t).length;let P=1,R=0,v=0,f=0;if(k){[P,R]=PR[k-1];D.slice(0,k).forEach(d=>d[1]?v++:f++);}
+    g.fillStyle=C.acc;g.beginPath();g.arc(X(R),Y(P),9,0,7);g.fill();g.fillStyle=C.soft;g.font='16px Inter,sans-serif';g.fillText('recall →',440,430);g.fillText('precisión',56,32);
+    gl.fillStyle=C.panel;gl.fillRect(0,0,640,120);D.forEach(([s,ok],i)=>{const x=10+i*31;gl.fillStyle=s>=t?(ok?C.ok:C.acc):C.line;gl.fillRect(x,30,26,50);gl.fillStyle=C.soft;gl.font='12px Inter,sans-serif';gl.fillText(s.toFixed(2),x,100);});
+    gl.fillStyle=C.soft;gl.font='14px Inter,sans-serif';gl.fillText('confianza de cada detección (gris = descartada por el umbral)',10,18);
+    $('pr-cnt').textContent=v+' · '+f+' · '+(G-v);$('pr-p').textContent=P.toFixed(3);$('pr-r').textContent=R.toFixed(3);$('pr-ap').textContent=AP.toFixed(3);}
+  $('pr-t').addEventListener('input',draw);draw();})();
+
+// Demo umbral clínico (datos de verificacion_P14a.json)
+(function(){const D={RBC:{n:805,v:[[766,761,39],[756,630,49],[730,514,75],[668,363,137],[558,208,247]]},WBC:{n:71,v:[[71,5,0],[71,5,0],[70,4,1],[67,4,4],[57,4,14]]},Platelets:{n:69,v:[[67,88,2],[66,48,3],[57,20,12],[44,7,25],[16,2,53]]}};
+  const T=[.1,.25,.5,.75,.9];let k='RBC';const cv=$('cs-c'),g=cv.getContext('2d');
+  function draw(){const ti=+$('cs-t').value,r=+$('cs-r').value,d=D[k];$('cs-tv').textContent=T[ti].toFixed(2);$('cs-rv').textContent=r+' : 1';
+    const cost=d.v.map(([vp,fp,fn])=>r*fn+fp),mx=Math.max(...cost),bi=cost.indexOf(Math.min(...cost));
+    g.fillStyle=C.panel;g.fillRect(0,0,620,420);g.font='16px Inter,sans-serif';
+    cost.forEach((c,i)=>{const x=60+i*110,h=c/mx*300;g.fillStyle=i===ti?C.acc:(i===bi?C.ok:C.line);g.fillRect(x,360-h,80,h);g.fillStyle=C.txt;g.fillText(T[i].toFixed(2),x+22,385);g.fillText(c,x+18,350-h);});
+    g.fillStyle=C.soft;g.fillText('costo = '+r+'·FN + FP  (verde: mínimo; rojo: tu umbral)',60,30);g.fillText('umbral de confianza',240,410);
+    const [vp,fp,fn]=d.v[ti];$('cs-pr').textContent=(vp/(vp+fp)).toFixed(3)+' · '+(vp/(vp+fn)).toFixed(3);$('cs-b').textContent=((vp+fp)/d.n).toFixed(3);$('cs-k').textContent=cost[ti];
+    $('cs-best').textContent='Umbral de menor costo: '+T[bi].toFixed(2);}
+  document.querySelectorAll('#s-cost .btn').forEach(b=>b.addEventListener('click',()=>{k=b.dataset.k;document.querySelectorAll('#s-cost .btn').forEach(o=>o.classList.toggle('on',o===b));draw();}));
+  ['cs-t','cs-r'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+</script>
+</body>
+</html>

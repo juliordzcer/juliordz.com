@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 7 · Repaso U1–U2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:16px 22px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:6px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.eq td,.eq th{text-align:center;padding:8px 10px}
+canvas.fix{flex:none}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 7">
+<div id="stage">
+
+<!-- tiempo: 2 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 7 · Repaso U1–U2</div>
+  <h1>Del píxel al modelo: <span class="dep">repaso</span> para el examen 1</h1>
+  <div class="line"></div>
+  <h3>Unidad 1 · Qué es ver · Unidad 2 · Preparar la imagen para el modelo</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Mapa de temas U1–U2</li><li>10 ejercicios tipo examen</li><li>Dos demos de repaso</li><li>Dudas</li></ul></div>
+    <div class="col card acc"><span class="tag acc">Examen 1 · 3 h</span>
+      <ul><li>Teórico: 1 h, papel y calculadora</li><li>Desempeño en Colab: 2 h</li><li>Notebook base y PneumoniaMNIST</li><li>Se entrega el notebook ejecutado</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Guía de repaso (12 problemas)</li><li>Rehaz los «Tu turno» de S1–S6</li><li>Revisa tus 4 notebooks</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide">
+  <div class="kicker">Mapa de temas</div>
+  <h2>Lo que entra: un pipeline de cinco cajas</h2>
+  <svg viewBox="0 0 1480 520" width="1480" height="520"><g font-size="21" fill="#e9ebf2" text-anchor="middle">
+    <g stroke-width="3" fill="#1c1f2b">
+      <rect x="10" y="40" width="270" height="420" rx="16" stroke="#4CC9F0"/><rect x="305" y="40" width="270" height="420" rx="16" stroke="#B392F0"/>
+      <rect x="600" y="40" width="270" height="420" rx="16" stroke="#06D6A0"/><rect x="895" y="40" width="270" height="420" rx="16" stroke="#FFD166"/><rect x="1190" y="40" width="280" height="420" rx="16" stroke="#EF476F"/></g>
+    <text x="145" y="80" fill="#4CC9F0" font-weight="700">U1 · Qué es ver</text><text x="440" y="80" fill="#B392F0" font-weight="700">Píxel (S3)</text>
+    <text x="735" y="80" fill="#06D6A0" font-weight="700">Vecindad (S4)</text><text x="1030" y="80" fill="#FFD166" font-weight="700">Frec. y geometría (S5)</text><text x="1330" y="80" fill="#EF476F" font-weight="700">Ajuste (S6)</text>
+    <g font-size="19"><text x="145" y="130">1.1 ver ≠ mirar; pipeline</text><text x="145" y="165">1.2 Roberts, Marr, Viola-Jones,</text><text x="145" y="190">AlexNet, ViT/SAM</text><text x="145" y="230">1.3 reglas vs datos</text><text x="145" y="265">aplicaciones clínicas</text><text x="145" y="305">imagen = matriz, bytes, 2ᵇ</text><text x="145" y="345">sens., espec., VPP</text><text x="145" y="370">y prevalencia</text>
+    <text x="440" y="130">2.1 negativo, log, gamma</text><text x="440" y="165">ventana/nivel (HU)</text><text x="440" y="205">2.2 histograma,</text><text x="440" y="230">ecualización, CLAHE</text><text x="440" y="270">normalizar()</text>
+    <text x="735" y="130">2.3 convolución 3×3</text><text x="735" y="165">caja, gauss, Sobel</text><text x="735" y="205">2.4 bilateral</text><text x="735" y="240">(peso espacial × rango)</text><text x="735" y="280">PSNR, SSIM</text><text x="735" y="315">suavizar()</text>
+    <text x="1030" y="130">2.5 Fourier 2D,</text><text x="1030" y="155">convolución ↔ producto</text><text x="1030" y="195">2.6 vecino, bilineal, bicúbica</text><text x="1030" y="235">2.7 Haar, multirresolución</text><text x="1030" y="275">2.8 afín, homografía</text><text x="1030" y="310">redimensionar()</text>
+    <text x="1330" y="130">2.9 mínimos cuadrados,</text><text x="1330" y="155">descenso de gradiente</text><text x="1330" y="195">2.10–2.11 sobreajuste,</text><text x="1330" y="220">desajuste, validación</text><text x="1330" y="260">registro ECC</text><text x="1330" y="295">alinear()</text></g>
+    <text x="740" y="500" fill="#9aa0b4" font-size="20">Cada caja agregó una función a vpc_torax.py: cargar → normalizar → suavizar → redimensionar → alinear</text></g></svg>
+</section>
+
+<section class="slide">
+  <div class="kicker">El examen</div>
+  <h2>Qué se pide en cada parte</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Teórico · 1 h</span>
+      <ul class="mini"><li>Cálculo a mano: bytes, VPP, gamma, ventana, ecualización, convolución, bilineal, Haar, afín, recta.</li>
+        <li>Conceptos: historia, reglas vs datos, por qué falla un modelo (sobreajuste).</li>
+        <li>Lleva calculadora; fórmulas no se dan.</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Desempeño en Colab · 2 h</span>
+      <ul class="mini"><li>Cargar PneumoniaMNIST 128 y mostrar con <code>vmin/vmax</code>.</li>
+        <li>Ecualizar/CLAHE y justificar con histogramas.</li><li>Comparar dos filtros con PSNR y SSIM.</li>
+        <li>Redimensionar 28 → 128 y medir el error.</li><li>Elegir el grado de un polinomio con validación.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · U1</div>
+  <h2>Imagen como matriz y métricas clínicas</h2>
+  <ol style="font-size:28px;line-height:1.75;padding-left:40px">
+    <li>¿Bytes de una imagen RGB de 512×512 a 8 bits? <span class="reveal" data-a="512·512·3 = 786 432 B (768 KiB)">ver</span></li>
+    <li>Radiografía 2048×2048 a 12 bits guardada en 16 bits: ¿MiB? <span class="reveal" data-a="2048²·2 B = 8 MiB">ver</span></li>
+    <li>Sens. 0.90, espec. 0.95, prevalencia 2 %: ¿VPP? <span class="reveal" data-a="0.018/(0.018+0.049) = 0.269">ver</span></li>
+    <li>Misma prueba con prevalencia 30 %: ¿VPP? ¿Qué aprendes? <span class="reveal" data-a="0.885: el VPP sube con la prevalencia; la sensibilidad no cambia">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide" id="s-vpp">
+  <h2>Demo de repaso: la misma prueba en dos poblaciones</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 700px"><canvas id="vp-cv" class="fix" width="680" height="500"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">sensibilidad <input id="vp-se" type="range" min="0.5" max="0.99" step="0.01" value="0.9"><b id="vp-sev"></b></div>
+      <div class="ctrl">especificidad <input id="vp-sp" type="range" min="0.5" max="0.99" step="0.01" value="0.95"><b id="vp-spv"></b></div>
+      <div class="ctrl">prevalencia <input id="vp-p" type="range" min="0.01" max="0.5" step="0.01" value="0.02"><b id="vp-pv"></b></div>
+      <p>VPP: <b id="vp-ppv" class="dep"></b> · VPN: <b id="vp-npv" class="ok"></b></p>
+      <p class="mini soft">1000 pacientes. <span class="acc">■</span> VP, <span class="dep">■</span> FP, <span class="vio">■</span> FN, <span class="ind">■</span> VN.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · píxel</div>
+  <h2>Transformaciones de punto e histograma</h2>
+  <ol start="5" style="font-size:28px;line-height:1.75;padding-left:40px">
+    <li>Gamma 2.2 de $r=128$ (8 bits). <span class="reveal" data-a="255(128/255)^2.2 = 56.0">ver</span></li>
+    <li>Ventana $W=80$, $L=40$: ¿gris de 55 HU? ¿Y de 90 HU? <span class="reveal" data-a="255·(55−0)/80 = 175.3; 90 > 80 → 255">ver</span></li>
+    <li>Ecualiza $n=[5,10,20,15,6,4,3,1]$ (64 px, 8 niveles). <span class="reveal" data-a="7·CDF = [0.55, 1.64, 3.83, 5.47, 6.12, 6.56, 6.89, 7] → s = [1, 2, 4, 5, 6, 7, 7, 7]">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · vecindad y geometría</div>
+  <h2>Convolución, bilateral, interpolación, Haar y afín</h2>
+  <ol start="8" style="font-size:26px;line-height:1.65;padding-left:40px">
+    <li>Vecindad $[[10,10,10],[10,50,90],[90,90,90]]$: respuesta de Sobel $G_x$, $G_y$ y magnitud; promedio 3×3. <span class="reveal" data-a="Gx = 160, Gy = 320, |G| = 357.8; caja = 50">ver</span></li>
+    <li>Bilateral: vecino en diagonal ($d^2=2$), $\sigma_s=1$, diferencia de 20 grises, $\sigma_r=20$: ¿peso? <span class="reveal" data-a="e^(−1)·e^(−0.5) = 0.223">ver</span></li>
+    <li>Bilineal en $(x,y)=(0.25,0.5)$ de $[[10,20],[30,40]]$. <span class="reveal" data-a="22.5">ver</span></li>
+    <li>Un nivel de Haar (promedio y detalle) de $[4,6,10,12]$. <span class="reveal" data-a="promedios [5, 11]; detalles [−1, −1]">ver</span></li>
+    <li><code>getRotationMatrix2D((64, 64), 90, 1)</code>. <span class="reveal" data-a="[[0, 1, 0], [−1, 0, 128]]">ver</span></li>
+    <li>Recta por mínimos cuadrados: $(0,1),(1,2.9),(2,5.1),(3,7)$. <span class="reveal" data-a="w = 2.02, b = 0.97">ver</span></li>
+  </ol>
+</section>
+
+<section class="slide" id="s-conv">
+  <h2>Demo de repaso: convolución 3×3 paso a paso</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 720px"><canvas id="cv-cv" class="fix" width="700" height="440"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn on" data-k="caja">caja</button><button class="btn" data-k="gauss">gauss</button><button class="btn" data-k="sx">Sobel x</button><button class="btn" data-k="sy">Sobel y</button><button class="btn" data-k="lap">realce</button></div>
+      <div class="ctrl">pixel central <input id="cv-c" type="range" min="0" max="255" value="50"><b id="cv-cv2"></b></div>
+      <p>Suma ponderada: <b id="cv-s" class="dep"></b></p>
+      <p class="mini soft">Producto elemento a elemento de la vecindad (izq.) por el kernel (centro), sumado (correlación, como OpenCV). Vecindad del ejercicio 8.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · conceptos</div>
+  <h2>Preguntas de concepto (respuesta corta)</h2>
+  <ol start="14" style="font-size:27px;line-height:1.7;padding-left:40px">
+    <li>¿Por qué AlexNet (2012) marca un cambio frente a Viola-Jones (2001)? <span class="reveal" data-a="características aprendidas de datos con GPU vs características hechas a mano (Haar) + reglas">ver</span></li>
+    <li>¿Por qué la ecualización discreta no da un histograma plano? <span class="reveal" data-a="la transformación solo junta niveles, no divide un nivel en varios">ver</span></li>
+    <li>¿Qué filtro conserva mejor los bordes con ruido gaussiano: caja o bilateral? ¿Por qué? <span class="reveal" data-a="bilateral: el peso de rango baja para vecinos de intensidad muy distinta">ver</span></li>
+    <li>Entrenamiento 0.2×10⁻³, validación 900×10⁻³. ¿Qué pasa y qué haces? <span class="reveal" data-a="sobreajuste: bajar el grado/regularizar, más datos o aumento">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <h2>Para llevar al examen</h2>
+  <ul>
+    <li class="frag">Practica cada cálculo a mano una vez más con la guía del cuadernillo.</li>
+    <li class="frag">En Colab: <code>float</code> antes de operar, <code>vmin/vmax</code> al mostrar, semilla fija.</li>
+    <li class="frag">Toda elección (filtro, grado, interpolación) se justifica con una métrica.</li>
+    <li class="frag">Ten tu <code>vpc_torax.py</code> funcionando: te ahorra tiempo en el desempeño.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> examen 1. <b>S8:</b> retro del examen y el primer clasificador (KNN y Bayes).</p></div>
+</section>
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function axes(g,W,H,m){g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);}
+function pos(cv,e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];}
+
+// VPP
+(function(){const cv=$('vp-cv'),g=cv.getContext('2d'),W=680,H=500;
+  function draw(){const se=+$('vp-se').value,sp=+$('vp-sp').value,p=+$('vp-p').value;$('vp-sev').textContent=se.toFixed(2);$('vp-spv').textContent=sp.toFixed(2);$('vp-pv').textContent=(p*100).toFixed(0)+' %';
+    const E=Math.round(1000*p),TP=Math.round(E*se),FN=E-TP,Nn=1000-E,TN=Math.round(Nn*sp),FP=Nn-TN;
+    g.fillStyle=C.panel;g.fillRect(0,0,W,H);const cols=[[TP,C.acc],[FN,C.vio],[FP,C.dep],[TN,C.ind]];let k=0;
+    cols.forEach(([n,c])=>{g.fillStyle=c;for(let i=0;i<n;i++,k++){const x=10+(k%50)*13.3,y=10+Math.floor(k/50)*20;g.fillRect(x,y,10,15);}});
+    g.fillStyle=C.txt;g.font='18px Inter,sans-serif';g.fillText(`VP ${TP} · FN ${FN} · FP ${FP} · VN ${TN}`,12,H-10);
+    $('vp-ppv').textContent=TP+FP?(TP/(TP+FP)).toFixed(3):'—';$('vp-npv').textContent=(TN/(TN+FN)).toFixed(3);}
+  ['vp-se','vp-sp','vp-p'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+// Convolución
+(function(){const cv=$('cv-cv'),g=cv.getContext('2d');let K='caja';
+  const KS={caja:[[1,1,1],[1,1,1],[1,1,1]].map(r=>r.map(v=>v/9)),gauss:[[1,2,1],[2,4,2],[1,2,1]].map(r=>r.map(v=>v/16)),sx:[[-1,0,1],[-2,0,2],[-1,0,1]],sy:[[-1,-2,-1],[0,0,0],[1,2,1]],lap:[[0,-1,0],[-1,5,-1],[0,-1,0]]};
+  const f=v=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):v.toFixed(3);
+  function grid(x0,M,lab,dig){g.fillStyle=C.soft;g.font='18px Inter,sans-serif';g.fillText(lab,x0,30);
+    M.forEach((r,i)=>r.forEach((v,j)=>{const x=x0+j*70,y=45+i*70;g.fillStyle=C.panel;g.fillRect(x,y,66,66);g.strokeStyle=C.line;g.strokeRect(x,y,66,66);g.fillStyle=C.txt;g.font='18px Inter,sans-serif';g.fillText(dig(v),x+8,y+40);}));}
+  function draw(){const c=+$('cv-c').value;$('cv-cv2').textContent=c;const P=[[10,10,10],[10,c,90],[90,90,90]],k=KS[K];
+    g.fillStyle=C.bg;g.fillRect(0,0,700,440);grid(10,P,'vecindad',v=>v);grid(240,k,'kernel',f);
+    const pr=P.map((r,i)=>r.map((v,j)=>v*k[i][j]));grid(470,pr,'producto',v=>v.toFixed(1));
+    const s=pr.flat().reduce((a,b)=>a+b,0);g.fillStyle=C.dep;g.font='26px Inter,sans-serif';g.fillText('Σ = '+s.toFixed(2),470,320);
+    g.fillStyle=C.soft;g.font='17px Inter,sans-serif';g.fillText('Sobel x usa columnas: −1 0 +1; Sobel y usa filas: −1 −2 −1 arriba.',10,400);
+    $('cv-s').textContent=s.toFixed(2);}
+  document.querySelectorAll('#s-conv .btn').forEach(b=>b.onclick=()=>{K=b.dataset.k;document.querySelectorAll('#s-conv .btn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('cv-c').addEventListener('input',draw);draw();})();
+</script>
+</body>
+</html>

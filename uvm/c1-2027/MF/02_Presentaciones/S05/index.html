@@ -18,7 +18,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <body data-chip="Modelado fisiológico · Semana 5">
 <div id="stage">
 
-<!-- ===================== CLASE (60 min) ===================== -->
+<!-- ===================== CLASE (120 min) ===================== -->
 <!-- tiempo: 1 min -->
 <section class="slide title-slide">
   <div class="kicker">Semana 5 · Unidad 2</div>
@@ -31,16 +31,16 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
-      <ul><li>¿Qué es un modelo y para qué sirve?</li><li>Plantear: hipótesis y diagrama</li><li>El ciclo del modelado</li><li><b>Puente</b>: mínimos cuadrados y <code>curve_fit</code></li></ul></div>
-    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
-      <ul><li><b>P5</b> Teofilina oral con <b>datos reales</b></li><li>Ajuste a mano contra el algoritmo</li><li>Mesa redonda: ¿qué es un buen modelo?</li></ul></div>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Modelo, hipótesis y Bateman (derivación)</li><li>El ciclo del modelado</li><li><b>Puente</b>: mínimos cuadrados, ecuaciones normales</li><li>Peeling, RMSE, residuos y dosis</li><li>Quiz de la P5</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Práctica · 2 h</span>
+      <ul><li><b>P5</b> Teofilina oral con <b>datos reales</b></li><li>Ajuste a mano contra el algoritmo</li><li>Extensión: reto del fumador e infografía</li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>Diagrama compartimental + hipótesis</li><li>RSS a mano con 4 puntos</li><li>Pendiente de $\ln C$</li></ul></div>
   </div>
 </section>
 
-<!-- tiempo: 3 min -->
+<!-- tiempo: 4 min -->
 <section class="slide">
   <div class="kicker">Caso de la semana</div>
   <h2>Broncoespasmo: ¿cuánta teofilina le damos?</h2>
@@ -57,7 +57,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 4 min -->
+<!-- tiempo: 5 min -->
 <section class="slide">
   <div class="kicker">2. Modelo fisiológico · 2.1 Definición</div>
   <h2>Un modelo representa un sistema para un propósito</h2>
@@ -100,7 +100,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 4 min -->
 <section class="slide">
   <div class="kicker">2.2 Planteamiento · del diagrama a las ecuaciones</div>
   <h2>Dos tanques en serie: la ecuación de Bateman</h2>
@@ -117,6 +117,44 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
     </div>
   </div>
 </section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">2.2 · Derivación de Bateman</div>
+  <h2>El factor integrante de la S2 da la curva oral</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> Intestino: $A(t)=D\,e^{-k_at}$ (bolo que se vacía)</p>
+      <p class="frag"><b>2.</b> Sangre: $\dot C+k_eC=\dfrac{k_aD}{V}e^{-k_at}$</p>
+      <p class="frag"><b>3.</b> Forzada: $C=\displaystyle\int_0^t e^{-k_e(t-s)}\frac{k_aD}{V}e^{-k_as}ds$</p>
+      <p class="frag"><b>4.</b> $=\dfrac{k_aD}{V}e^{-k_et}\dfrac{1-e^{-(k_a-k_e)t}}{k_a-k_e}$ → Bateman ✔</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Pico</h3>
+      <p>$\dot C=0\Rightarrow k_ee^{-k_et}=k_ae^{-k_at}$</p>
+      <p class="big">$$t_{max}=\frac{\ln(k_a/k_e)}{k_a-k_e}$$</p>
+      <p class="soft" style="font-size:22px">Igual que el pico de la comida (S2). Si $k_a=k_e$: $C=\tfrac{k D}{V}t\,e^{-kt}$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 1 · Bateman</div>
+  <h2>Pico de la teofilina oral, a mano</h2>
+  <p class="soft">$D=4.02$ mg/kg, $k_a=1.5$ h⁻¹, $k_e=0.08$ h⁻¹, $V=0.5$ L/kg.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> $B=\dfrac{Dk_a}{V(k_a-k_e)}=\dfrac{6.03}{0.71}=$ <b class="dep">8.49 mg/L</b></p>
+      <p class="frag"><b>2.</b> $t_{max}=\dfrac{\ln(18.75)}{1.42}=$ <b class="dep">2.06 h</b></p>
+    </div>
+    <div class="col">
+      <p class="frag"><b>3.</b> $C_{max}=8.49\,(e^{-0.165}-e^{-3.10})=$ <b class="dep">6.82 mg/L</b></p>
+      <p class="frag acc">Debajo de 10 mg/L: una sola dosis no alcanza la ventana.</p>
+    </div>
+  </div>
+</section>
+
 
 <!-- tiempo: 4 min -->
 <section class="slide">
@@ -153,7 +191,47 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 8 min -->
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">Puente · Derivación · ecuaciones normales</div>
+  <h2>Para una recta, el mínimo sale derivando e igualando a cero</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$\text{RSS}(a,b)=\sum(y_i-a-bx_i)^2$</p>
+      <p class="frag">$\dfrac{\partial}{\partial a}=0\Rightarrow\sum(y_i-a-bx_i)=0\Rightarrow a=\bar y-b\bar x$</p>
+      <p class="frag">$\dfrac{\partial}{\partial b}=0\Rightarrow\sum x_i(y_i-a-bx_i)=0$</p>
+      <p class="frag big">$$b=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}$$</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Consecuencias</h3>
+      <ul style="font-size:24px"><li>La recta pasa por $(\bar x,\bar y)$</li><li>Los residuos suman cero</li><li>Si el modelo es lineal en $\theta$: solución exacta</li><li>Bateman no lo es → búsqueda iterativa</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2 · recta a mano</div>
+  <h2>Puntos (0, 1), (1, 3), (2, 4), (3, 6)</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> $\bar x=1.5$, $\bar y=3.5$</p>
+      <p class="frag"><b>2.</b> $\sum\Delta x\Delta y=3.75+0.25+0.25+3.75=8$</p>
+      <p class="frag"><b>3.</b> $\sum\Delta x^2=2.25+0.25+0.25+2.25=5$</p>
+      <p class="frag"><b>4.</b> $b=8/5=$ <b class="dep">1.6</b>, $a=3.5-1.6\cdot1.5=$ <b class="dep">1.1</b></p>
+    </div>
+    <div class="col card ok frag">
+      <h3>Residuos</h3>
+      <p>Predicción: 1.1, 2.7, 4.3, 5.9</p>
+      <p>$r$: −0.1, 0.3, −0.3, 0.1 (suman 0 ✔)</p>
+      <p>RSS $=0.01+0.09+0.09+0.01=$ <b class="dep">0.20</b></p>
+      <p class="soft" style="font-size:22px">Es el óptimo del demo siguiente.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- tiempo: 6 min -->
 <section class="slide" id="s-ls">
   <h2>Muévelo: los cuadrados de verdad</h2>
   <div class="row">
@@ -168,7 +246,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 7 min -->
+<!-- tiempo: 6 min -->
 <section class="slide">
   <div class="kicker">Ejemplo resuelto · RSS a mano</div>
   <h2>¿Qué $k$ explica mejor estos 4 datos?</h2>
@@ -183,6 +261,21 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </table>
   <p class="frag">Gana $k=0.25$: su RSS es 14 veces menor.</p>
 </section>
+
+<!-- tiempo: 5 min -->
+<section class="slide" id="s-rk">
+  <h2>Muévelo: la RSS como función del parámetro</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.1;align-items:center"><canvas id="cv-rk" width="1000" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$k$ <input id="rk-k" type="range" min="0.1" max="0.4" step="0.005" value="0.3"><b id="rk-kv"></b></div>
+      <p style="font-size:24px">RSS = <b class="dep" id="rk-r"></b></p>
+      <p style="font-size:22px">Izquierda: datos y modelo $10e^{-kt}$<br>Derecha: curva RSS($k$)</p>
+      <p class="frag" style="font-size:22px">Mínimo: $k=0.251$, RSS = <b class="ok">0.069</b></p>
+    </div>
+  </div>
+</section>
+
 
 <!-- tiempo: 5 min -->
 <section class="slide">
@@ -223,31 +316,152 @@ ee = np.sqrt(np.diag(cov))     <span class="c"># error estándar</span></pre>
   </div>
 </section>
 
-<!-- tiempo: 7 min -->
+<!-- tiempo: 6 min -->
 <section class="slide">
-  <h2>Tu turno</h2>
-  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
-    <li>Con los 4 datos del ejemplo, ¿RSS con $k=0.20$? <span class="reveal" data-a="1.275 (peor que 0.25)">ver</span></li>
-    <li>Puntos (0, 1), (1, 3), (2, 4), (3, 6): ¿RSS de la recta $y=1+1.5x$? <span class="reveal" data-a="0² + 0.5² + 0² + 0.5² = 0.5">ver</span></li>
-    <li>Con $k_a=1.59$, $k_e=0.083$ h⁻¹, ¿en qué tiempo es el pico? <span class="reveal" data-a="t_max = ln(1.59/0.083)/(1.59−0.083) = 1.96 h">ver</span></li>
-    <li>¿Formular, identificar o validar? «Predigo 6 sujetos nuevos con los parámetros de otros 6». <span class="reveal" data-a="Validar">ver</span></li>
+  <div class="kicker">2.3 · Método de residuos («peeling»)</div>
+  <h2>Quitando la cola se despeja la absorción</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$C=B\,e^{-k_et}-B\,e^{-k_at}$; con $t$ grande queda solo $Be^{-k_et}$.</p>
+      <p class="frag"><b>1.</b> Ajusta la recta de la cola en $\ln C$ → $B$, $k_e$.</p>
+      <p class="frag"><b>2.</b> En los primeros puntos: $R=Be^{-k_et}-C=Be^{-k_at}$.</p>
+      <p class="frag"><b>3.</b> Pendiente de $\ln R$ → $k_a$.</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Ejemplo: $B=10$, $k_e=0.1$</h3>
+      <table style="font-size:23px"><tr><th>$t$</th><th>$C$</th><th>cola</th><th>$R$</th></tr>
+        <tr><td>0.5</td><td>3.447</td><td>9.512</td><td>6.065</td></tr><tr><td>1</td><td>5.369</td><td>9.048</td><td>3.679</td></tr></table>
+      <p style="font-size:24px">$k_a=\ln(6.065/3.679)/0.5=$ <b class="dep">1.00 h⁻¹</b></p>
+      <p class="soft" style="font-size:21px">Buenos valores iniciales $p_0$ para <code>curve_fit</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">2.3 · ¿Es bueno el ajuste?</div>
+  <h2>Tres preguntas antes de creerle a un ajuste</h2>
+  <div class="row">
+    <div class="col card ind"><h3>1. ¿Cuánto se equivoca?</h3>
+      <p>$\text{RMSE}=\sqrt{\text{RSS}/N}$, en unidades de $y$</p>
+      <p class="soft" style="font-size:22px">Ej.: RSS 0.069, $N=4$ → 0.13 mg/L</p></div>
+    <div class="col card ok"><h3>2. ¿Los residuos son azar?</h3>
+      <p>Deben alternar signo, sin patrón.</p>
+      <p class="soft" style="font-size:22px">Racha de + y luego de −: falta estructura.</p></div>
+    <div class="col card dep"><h3>3. ¿Qué tan preciso?</h3>
+      <p>CV $=100\,EE/\hat\theta$</p>
+      <p class="soft" style="font-size:22px">CV &gt; 50 %: los datos no informan ese parámetro.</p></div>
+  </div>
+  <p class="frag">Y la prueba de fuego: <b class="ok">predecir datos que no se usaron</b> (validación).</p>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">2.3 · Simulación · derivación de la dosis</div>
+  <h2>En estado estable, lo que entra por intervalo es lo que se elimina</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">Eliminado en un intervalo $\tau$: $\int CL\,C\,dt=CL\cdot C_{prom}\cdot\tau$</p>
+      <p class="frag">Entra: $D$ (biodisponibilidad 1)</p>
+      <p class="frag big">$$D=C_{prom}\,k_e\,V\,\tau$$</p>
+    </div>
+    <div class="col card ok frag">
+      <h3>$k_e=0.08$ h⁻¹, $V=0.5$ L/kg, $\tau=12$ h</h3>
+      <p>Meta 10 mg/L: $D=10\cdot0.08\cdot0.5\cdot12=$ <b class="dep">4.8 mg/kg</b></p>
+      <p>Para 70 kg: <b class="dep">336 mg</b> cada 12 h</p>
+      <p class="soft" style="font-size:22px">No depende de $k_a$: la absorción mueve el pico, no el promedio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide">
+  <div class="kicker">Caso clínico · actividad en parejas · 5 min</div>
+  <h2>Don Ramón fuma: ajusta su teofilina</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">80 kg, $V=0.5$ L/kg, $k_e=0.08$ h⁻¹; meta $C_{prom}=12$ mg/L; ventana 10–20.</p>
+      <ol style="font-size:23px"><li>Dosis cada 12 h (no fumador).</li><li>Fumador: $k_e=0.12$. Con la misma dosis, ¿$C_{prom}$?</li><li>¿Subes la dosis o acortas a cada 8 h? Usa $C_{max}=\dfrac{D/V}{1-e^{-k_e\tau}}$.</li></ol>
+    </div>
+    <div class="col card acc">
+      <h3>Respuestas</h3>
+      <p style="font-size:23px">1: <span class="reveal" data-a="5.76 mg/kg ≈ 461 mg c/12 h">ver</span></p>
+      <p style="font-size:23px">2: <span class="reveal" data-a="12·0.08/0.12 = 8 mg/L: subterapéutico">ver</span></p>
+      <p style="font-size:23px">3: <span class="reveal" data-a="8.64 mg/kg c/12 h: Cmax 22.6 (tóxico); 5.76 mg/kg c/8 h: 18.7/7.1 → mejor acortar">ver</span></p>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <h2>Tu turno <span class="soft" style="font-size:28px">· comprobación rápida</span></h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px;margin:0">
+    <li>¿«Predigo 6 sujetos nuevos con los parámetros de otros 6» es identificar o validar? <span class="reveal" data-a="Validar">ver</span></li>
+    <li>Una recta de mínimos cuadrados, ¿por qué punto pasa siempre? <span class="reveal" data-a="(x̄, ȳ)">ver</span></li>
   </ol>
 </section>
 
-<!-- tiempo: 1 min -->
+<!-- tiempo: 3 min -->
 <section class="slide">
-  <h2>En el cuadernillo</h2>
+  <div class="kicker">Profundiza</div>
+  <h2>Lee la fuente: modelos y proceso de modelado</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Cobelli y Carson (2019), cap. 3</h3>
+      <ul style="font-size:24px"><li>§3.2 ¿Qué es un modelo? · §3.3 Propósito</li><li>§3.4 El proceso · §3.5 Formulación</li></ul>
+      <p class="soft" style="font-size:21px">Cap. 6 (identificación) para la próxima semana.</p></div>
+    <div class="col card vio" style="border-color:#B392F0"><h3>Para pensar</h3>
+      <p style="font-size:25px">Un modelo con 10 parámetros ajusta mejor a 11 datos que uno con 3. ¿Por qué podría ser peor para dosificar?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>En el cuadernillo: problemas 1–14</h2>
   <div class="row">
     <div class="col card dep"><ul>
-      <li>Diagrama compartimental de la teofilina + 4 hipótesis</li><li>RSS a mano con 4 puntos y dos modelos</li><li>Recta de mínimos cuadrados con fórmula</li><li>$k_e$ y $t_{1/2}$ con la cola en $\ln$</li><li>Clasificar pasos del proceso de modelado</li></ul></div>
+      <li>1–2: proceso de modelado, diagrama e hipótesis</li><li>3–6: RSS, recta por fórmula y RMSE</li><li>7–10: cola en $\ln$, Bateman, EE y residuos</li><li>11–14: dosis, fumador, peeling y ecuaciones normales</li></ul></div>
     <div class="col card"><p style="font-size:26px">Recta: $b=\dfrac{\sum(x-\bar x)(y-\bar y)}{\sum(x-\bar x)^2}$, $\;a=\bar y-b\,\bar x$.</p></div>
   </div>
 </section>
 
-<!-- ===================== TALLER: P5 ===================== -->
-<!-- tiempo: 5 min -->
+<!-- tiempo: 10 min -->
 <section class="slide">
-  <div class="kicker">Taller · Práctica 5 · 2 h 30</div>
+  <div class="kicker">Briefing de la Práctica 5 · quiz previo</div>
+  <h2>Antes del taller: cinco preguntas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6">
+      <ol style="font-size:23px;line-height:1.5;padding-left:34px;margin:0">
+        <li><code>curve_fit</code> minimiza: (a) la suma de residuos (b) la RSS <span class="reveal" data-a="(b)">ver</span></li>
+        <li>El error estándar sale de: (a) <code>p</code> (b) la diagonal de <code>cov</code> <span class="reveal" data-a="(b) √diag(cov)">ver</span></li>
+        <li>Si $k_a=k_e$, Bateman: (a) funciona (b) divide entre cero <span class="reveal" data-a="(b)">ver</span></li>
+        <li>Validar es medir el error en: (a) los datos del ajuste (b) sujetos nuevos <span class="reveal" data-a="(b)">ver</span></li>
+        <li>En Theoph, la dosis viene en: (a) mg (b) mg/kg <span class="reveal" data-a="(b)">ver</span></li>
+      </ol>
+    </div>
+    <div class="col card ok"><h3>En la práctica</h3>
+      <ul style="font-size:22px"><li>Núcleo: juego de ajuste, 12 sujetos con <code>curve_fit</code> y validación 6 + 6</li><li>Extensión: reto del fumador y reporte</li><li>Infografía: tarea</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Modelo = representación de un sistema <b>para un propósito</b>.</li>
+    <li class="frag">Plantear: diagrama + hipótesis explícitas → ecuaciones.</li>
+    <li class="frag">Ciclo: propósito → formular → identificar → validar → usar.</li>
+    <li class="frag">Identificar = minimizar RSS (a mano, linealizando o con <code>curve_fit</code>).</li>
+    <li class="frag">Validar = predecir datos que <b>no</b> se usaron.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> el estrés de la cirugía. Modelo de Bergman con cortisol, sensibilidad y validación.</p></div>
+</section>
+
+<!-- ===================== PRÁCTICA (120 min) ===================== -->
+<!-- tiempo: 5 min · práctica -->
+<section class="slide">
+  <div class="kicker">Práctica 5 · 2 h</div>
   <h2>P5 · Identificación y validación de un modelo fisiológico metabólico</h2>
   <h3 style="margin-top:-12px">Modelo de esta versión: teofilina oral con datos reales (Theoph)</h3>
   <div class="row">
@@ -258,7 +472,7 @@ ee = np.sqrt(np.diag(cov))     <span class="c"># error estándar</span></pre>
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min · práctica -->
 <section class="slide">
   <div class="kicker">P5 · Concepto: los datos Theoph</div>
   <h2>Un archivo, 12 sujetos, 132 filas</h2>
@@ -281,7 +495,7 @@ D = s1.Dose.iloc[0]          <span class="c"># 4.02 mg/kg</span></pre>
   </div>
 </section>
 
-<!-- tiempo: 12 min -->
+<!-- tiempo: 12 min · práctica -->
 <section class="slide" id="s-fit">
   <h2>Muévelo: ajusta a mano contra <code>curve_fit</code></h2>
   <div class="row">
@@ -297,7 +511,7 @@ D = s1.Dose.iloc[0]          <span class="c"># 4.02 mg/kg</span></pre>
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min · práctica -->
 <section class="slide">
   <div class="kicker">P5 · Concepto: validar es predecir lo que no viste</div>
   <h2>Ajusta con 6 sujetos y predice los otros 6</h2>
@@ -315,7 +529,7 @@ D = s1.Dose.iloc[0]          <span class="c"># 4.02 mg/kg</span></pre>
   </div>
 </section>
 
-<!-- tiempo: 10 min -->
+<!-- tiempo: 10 min · práctica -->
 <section class="slide">
   <div class="kicker">P5 · Código base en Colab</div>
   <h2>Ajuste por sujeto, ajuste conjunto y validación</h2>
@@ -334,21 +548,22 @@ print(p, rmse(ent), rmse(val))</pre>
   </div>
 </section>
 
-<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<!-- tiempo: 68 min · práctica (lectura; el resto es trabajo en equipo) -->
 <section class="slide">
   <div class="kicker">P5 · Pasos</div>
   <h2>Qué hacer y cuánto tiempo</h2>
   <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
-    <li><b>Quiz + caso (15 min)</b>: definición, hipótesis, RSS.</li>
-    <li><b>Formular (15 min)</b>: diagrama, hipótesis y ecuaciones en el cuaderno.</li>
-    <li><b>Juego de ajuste (25 min)</b>: RSS mínima a mano; tabla del equipo.</li>
+    <li><b>Formular (10 min)</b>: diagrama, hipótesis y ecuaciones en el cuaderno.</li>
+    <li><b>Juego de ajuste (20 min)</b>: RSS mínima a mano; tabla del equipo.</li>
     <li><b>curve_fit (35 min)</b>: 12 sujetos con parámetros ± EE.</li>
     <li><b>Validar (30 min)</b>: 6 + 6, RMSE y residuos.</li>
-    <li><b>Reto (30 min)</b>: dosis para un fumador.</li>
+    <li><b>Revisión (15 min)</b>: compara con los resultados esperados.</li>
+    <li><b>Cierre (10 min)</b>: ¿qué es un buen modelo?</li>
   </ol>
+  <div class="card dep" style="margin-top:12px;padding:12px 20px"><p style="font-size:23px"><b>Extensión (trabajo independiente):</b> reto del fumador, reporte e infografía.</p></div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min · práctica -->
 <section class="slide">
   <div class="kicker">P5 · Resultados esperados</div>
   <h2>Así deben salir tus números</h2>
@@ -367,23 +582,23 @@ print(p, rmse(ent), rmse(val))</pre>
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min · práctica -->
 <section class="slide">
-  <div class="kicker">P5 · Errores comunes, reto y entregable</div>
+  <div class="kicker">P5 · Errores comunes · extensión: reto y entregable</div>
   <h2>Antes de entregar, revisa esto</h2>
   <div class="row">
     <div class="col card acc"><h3>Errores comunes</h3>
       <ul style="font-size:23px"><li>Valor inicial malo: <code>curve_fit</code> no converge</li><li>$k_a=k_e$: división entre cero</li><li>Usar la dosis de otro sujeto</li><li>Validar con los mismos datos del ajuste</li><li>Olvidar que $V$ está en L/kg</li></ul></div>
-    <div class="col card ok"><h3>Reto: el fumador</h3>
+    <div class="col card ok"><h3>Reto · extensión: el fumador</h3>
       <p style="font-size:23px">Meta $C_{ss,prom}=10$ mg/L cada 12 h, 79.6 kg. No fumador: <b>4.56 mg/kg</b> (363 mg). Fumador ($k_e\times1.5$): <span class="reveal" data-a="6.84 mg/kg ≈ 545 mg">¿cuánto?</span></p>
       <h3>Entregable</h3>
       <p style="font-size:23px">Parámetros ± EE, RMSE de validación, figura de residuos y dosis justificada.</p></div>
   </div>
 </section>
 
-<!-- tiempo: 30 min (cierre del taller) -->
+<!-- tiempo: 5 min · práctica (cierre) -->
 <section class="slide">
-  <div class="kicker">Cierre del taller · 30 min</div>
+  <div class="kicker">Cierre · 5 min · la infografía es tarea</div>
   <h2>Mesa redonda: ¿qué es un buen modelo?</h2>
   <div class="row">
     <div class="col">
@@ -396,19 +611,6 @@ print(p, rmse(ent), rmse(val))</pre>
       <p style="font-size:25px">«El ciclo del modelado con la teofilina»: propósito, diagrama, ajuste, validación y dosis, en una página.</p>
       <p class="soft" style="font-size:22px">Se evalúa con lista de cotejo.</p></div>
   </div>
-</section>
-
-<!-- tiempo: 2 min -->
-<section class="slide">
-  <h2>Para llevar</h2>
-  <ul>
-    <li class="frag">Modelo = representación de un sistema <b>para un propósito</b>.</li>
-    <li class="frag">Plantear: diagrama + hipótesis explícitas → ecuaciones.</li>
-    <li class="frag">Ciclo: propósito → formular → identificar → validar → usar.</li>
-    <li class="frag">Identificar = minimizar RSS (a mano, linealizando o con <code>curve_fit</code>).</li>
-    <li class="frag">Validar = predecir datos que <b>no</b> se usaron.</li>
-  </ul>
-  <div class="card dep frag"><p><b>Próxima semana:</b> el estrés de la cirugía. Modelo de Bergman con cortisol, sensibilidad y validación.</p></div>
 </section>
 
 </div>
@@ -458,6 +660,25 @@ function btns(id,cb){const b=[...$(id).children];b.forEach(e=>e.addEventListener
   }
   btns('ft-b',d=>{k=+d.s;draw();});['ft-ka','ft-ke','ft-v'].forEach(i=>$(i).addEventListener('input',draw));
   $('ft-go').addEventListener('click',()=>{const p=S[k].p;$('ft-ka').value=p[0];$('ft-ke').value=p[1];$('ft-v').value=p[2];draw();});draw();
+})();
+// --- RSS como función de k
+(function(){
+  const cv=$('cv-rk'),g=cv.getContext('2d'),W=cv.width,H=cv.height,T=[0,1,2,3],Yd=[10.2,7.9,6.1,4.6];
+  const rss=k=>T.reduce((s,t,i)=>s+Math.pow(Yd[i]-10*Math.exp(-k*t),2),0);
+  const L={x:70,y:30,w:380,h:400},R={x:580,y:30,w:380,h:400};
+  function draw(){
+    const k=+$('rk-k').value,r=rss(k);$('rk-kv').textContent=k.toFixed(3)+' /h';$('rk-r').textContent=r.toFixed(3);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    frame(g,L.x,L.y,L.w,L.h,'t (h)','C (mg/L)');frame(g,R.x,R.y,R.w,R.h,'k','RSS');
+    const X1=t=>L.x+t/3.2*L.w,Y1=c=>L.y+L.h-c/11*L.h;
+    const P=[];for(let i=0;i<=64;i++){const t=i/20;P.push([X1(t),Y1(10*Math.exp(-k*t))]);}line(g,P,C.dep,3);
+    T.forEach((t,i)=>{const m=10*Math.exp(-k*t);g.strokeStyle=C.acc;g.lineWidth=2;g.beginPath();g.moveTo(X1(t),Y1(Yd[i]));g.lineTo(X1(t),Y1(m));g.stroke();g.fillStyle=C.ind;g.beginPath();g.arc(X1(t),Y1(Yd[i]),8,0,7);g.fill();});
+    const X2=q=>R.x+(q-0.1)/0.3*R.w,Y2=v=>R.y+R.h-Math.min(v,6)/6*R.h;
+    const Q=[];for(let q=0.1;q<=0.4001;q+=0.0025)Q.push([X2(q),Y2(rss(q))]);line(g,Q,C.vio,3);
+    g.fillStyle=C.txt;g.beginPath();g.arc(X2(k),Y2(r),9,0,7);g.fill();
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';[0.1,0.2,0.3,0.4].forEach(q=>g.fillText(q,X2(q)-10,R.y+R.h+20));[0,1,2,3].forEach(t=>g.fillText(t,X1(t)-4,L.y+L.h+20));
+  }
+  $('rk-k').addEventListener('input',draw);draw();
 })();
 </script>
 </body>

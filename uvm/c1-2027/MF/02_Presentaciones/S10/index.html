@@ -20,7 +20,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <body data-chip="Modelado fisiológico · Semana 10">
 <div id="stage">
 
-<!-- ===================== CLASE (60 min) ===================== -->
+<!-- ===================== CLASE (120 min) ===================== -->
 <!-- tiempo: 1 min -->
 <section class="slide title-slide">
   <div class="kicker">Semana 10 · Unidad 3</div>
@@ -33,9 +33,9 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
       <ul><li>Respuesta a una perturbación</li><li>Dos variables: correlación cruzada</li><li>Parámetros lineales y no lineales</li><li>Recta a mano y ajuste no lineal</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
       <ul><li><b>P15</b> (adelantada) Estimación lineal y no lineal</li><li>Etanol: Widmark contra Michaelis–Menten</li><li>Exposición: perturbación contra dos variables</li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>Recta por mínimos cuadrados a mano</li><li>Linealizar Michaelis–Menten</li><li>Retrocalcular la alcoholemia</li></ul></div>
@@ -172,12 +172,74 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 
 <!-- tiempo: 6 min -->
 <section class="slide">
+  <div class="kicker">5.2.2 Regresión lineal · derivación (1/2)</div>
+  <h2>Derivar la RSS e igualar a cero da la recta</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">$\text{RSS}(a,b)=\sum\big(y_i-a-bx_i\big)^2$. Buscamos su mínimo:</p>
+      <p class="frag" style="font-size:24px">$$\frac{\partial\text{RSS}}{\partial a}=-2\sum(y_i-a-bx_i)=0\;\Rightarrow\;a=\bar y-b\bar x$$</p>
+      <p class="frag" style="font-size:24px">$$\frac{\partial\text{RSS}}{\partial b}=-2\sum x_i(y_i-a-bx_i)=0$$</p>
+      <p class="frag" style="font-size:24px">Sustituyendo $a$ y centrando las variables queda $b=S_{xy}/S_{xx}$.</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Tres lecturas</h3>
+      <ul style="font-size:24px"><li>La recta pasa siempre por $(\bar x,\bar y)$</li><li>Los residuos suman cero: $\sum e_i=0$</li><li>Y no se correlacionan con $x$: $\sum x_ie_i=0$</li></ul>
+      <p class="src">Son las mismas ecuaciones normales del cosinor (S8), con dos columnas en vez de tres.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">5.2.2 Regresión lineal · derivación (2/2)</div>
+  <h2>De dónde sale el error estándar de la pendiente</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">Escribimos $b$ como una suma ponderada de los datos:</p>
+      <p class="frag" style="font-size:24px">$$b=\sum w_iy_i,\qquad w_i=\frac{x_i-\bar x}{S_{xx}}$$</p>
+      <p class="frag" style="font-size:24px">Si cada $y_i$ tiene varianza $\sigma^2$ y son independientes:</p>
+      <p class="frag" style="font-size:24px">$$\operatorname{var}(b)=\sigma^2\sum w_i^2=\frac{\sigma^2}{S_{xx}}$$</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Qué implica</h3>
+      <ul style="font-size:24px"><li>$\sigma$ se estima con $s^2=\text{RSS}/(n-2)$ (dos parámetros gastados)</li><li>Puntos <b>más separados</b> → $S_{xx}$ grande → pendiente más precisa</li><li>Por eso un diseño con los $x$ en los extremos estima mejor la pendiente (CC §8.9)</li></ul>
+      <p style="font-size:23px">IC: $b\pm t_{0.975,n-2}\,\text{EE}(b)$, no $1.96$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
   <div class="kicker">Ejemplo resuelto · la recta de Widmark a mano</div>
   <h2>Alcoholemia cada hora en la fase de eliminación</h2>
   <table style="font-size:24px"><tr><th>$t$ (h)</th><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>$C$ (g/L)</th><td>0.85</td><td>0.70</td><td>0.54</td><td>0.40</td></tr></table>
   <div class="row">
     <div class="col"><p class="frag"><b>1.</b> $\bar t=2.5$, $\bar C=0.6225$</p><p class="frag"><b>2.</b> $S_{xx}=5$, $S_{xy}=-0.755$</p><p class="frag"><b>3.</b> $b=-0.755/5=-0.151$ → <b class="dep">β = 0.151 g/L por h</b></p></div>
     <div class="col"><p class="frag"><b>4.</b> $a=0.6225+0.151(2.5)=$ <b class="dep">1.00 g/L</b></p><p class="frag"><b>5.</b> Llega a 0 en $1.00/0.151=$ <b class="ok">6.6 h</b></p><p class="src frag">Widmark (1932): $C=\dfrac{A}{rW}-\beta t$. β típica ≈ 0.15 g/L/h (Jones, 2010, <i>Forensic Sci Int</i> 200:1). Datos <span class="ilus">ilustrativos</span></p></div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2 · el intervalo de la misma recta</div>
+  <h2>¿Con cuánta certeza sabemos que β = 0.151?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> Residuos: $+0.001,\;+0.002,\;-0.007,\;+0.004$</p>
+      <p class="frag"><b>2.</b> $\text{RSS}=7.0\times10^{-5}$; $s=\sqrt{\text{RSS}/2}=$ <b class="dep">0.0059 g/L</b></p>
+      <p class="frag"><b>3.</b> $\text{EE}(b)=s/\sqrt{S_{xx}}=0.0059/\sqrt5=$ <b class="dep">0.0026</b></p>
+      <p class="frag"><b>4.</b> $t_{0.975,2}=4.303$: IC $=0.151\pm0.011=$ <b class="ok">0.140–0.162</b></p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Y en el juzgado</h3>
+      <p style="font-size:24px">Muestra de 0.45 g/L tres horas después:</p>
+      <p style="font-size:24px">$C=0.45+3\beta$</p>
+      <table style="font-size:23px"><tr><th>β</th><th>$C$ a las 22:00</th></tr>
+        <tr><td>0.140</td><td>0.87 g/L</td></tr>
+        <tr><td>0.151</td><td>0.90 g/L</td></tr>
+        <tr><td>0.162</td><td>0.94 g/L</td></tr></table>
+      <p style="font-size:23px">Todo el intervalo queda <b class="acc">arriba de 0.8</b>: la conclusión aguanta.</p>
+    </div>
   </div>
 </section>
 
@@ -211,6 +273,49 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">5.2.2 · derivación · por qué LB sesga</div>
+  <h2>Al invertir, el ruido se infla donde $v$ es chica</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">Si $v$ tiene error $\delta v$, el error de $1/v$ se propaga con la derivada:</p>
+      <p class="frag" style="font-size:25px">$$\delta\!\left(\frac1v\right)=\left|\frac{d}{dv}\frac1v\right|\delta v=\frac{\delta v}{v^2}$$</p>
+      <p class="frag" style="font-size:24px">Con $\delta v=0.008$ g/L/h constante:</p>
+      <table style="font-size:23px"><tr><th>$v$</th><th>$1/v$</th><th>error de $1/v$</th></tr>
+        <tr class="frag"><td>0.16</td><td>6.25</td><td>0.31</td></tr>
+        <tr class="frag"><td>0.067</td><td>15.0</td><td class="acc">1.8</td></tr>
+        <tr class="frag"><td>0.02</td><td>50.0</td><td class="acc">20</td></tr></table>
+    </div>
+    <div class="col card acc frag">
+      <h3>Consecuencia</h3>
+      <p style="font-size:25px">Los puntos de velocidad baja <b>dominan</b> la recta de Lineweaver–Burk, aunque sean los peor medidos.</p>
+      <p style="font-size:25px">Mínimos cuadrados supone error <b>igual</b> en todos los puntos; tras invertir ya no lo es.</p>
+      <p style="font-size:24px">Arreglo: pesos $w_i=v_i^4$, o mejor, ajustar sin linealizar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">5.2.2 · regresión no lineal · cómo itera</div>
+  <h2>Gauss-Newton: linealizar el modelo, no los datos</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:24px">Cerca de una estimación $p_k$, el modelo se aproxima por su tangente:</p>
+      <p class="frag" style="font-size:24px">$$\hat y(p)\approx\hat y(p_k)+J\,\Delta p,\qquad J_{ij}=\frac{\partial \hat y_i}{\partial p_j}$$</p>
+      <p class="frag" style="font-size:24px">Eso ya es un problema lineal en $\Delta p$:</p>
+      <p class="frag" style="font-size:24px">$$\Delta p=(J^{\!\top}J)^{-1}J^{\!\top}\big(y-\hat y(p_k)\big)$$</p>
+      <p class="frag" style="font-size:23px">Se repite hasta que $\Delta p$ es despreciable. La covarianza final sale de $s^2(J^{\!\top}J)^{-1}$: es la que devuelve <code>curve_fit</code>.</p>
+    </div>
+    <div class="col card ok frag">
+      <h3>Qué puede salir mal</h3>
+      <ul style="font-size:24px"><li>Mal $p_0$ → mínimo local o divergencia</li><li>$J^{\!\top}J$ casi singular → parámetros no identificables (S17)</li><li>Parámetros de escalas muy distintas: conviene normalizarlos</li></ul>
+      <p style="font-size:23px">Por eso usamos Lineweaver–Burk solo para dar el $p_0$.</p>
+    </div>
+  </div>
+</section>
+
 <!-- tiempo: 7 min -->
 <section class="slide" id="s-lb">
   <h2>Muévelo: Lineweaver–Burk contra ajuste no lineal</h2>
@@ -225,31 +330,110 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 9 min -->
+<section class="slide" id="s-gn">
+  <h2>Muévelo: el valle de la RSS y el punto de partida</h2>
+  <div class="row">
+    <div class="col card" style="flex:2.2;align-items:center"><canvas id="cv-gn" width="1000" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl sm">$V_{max}^{0}$ <input id="gn-v" type="range" min="0.12" max="0.34" step="0.01" value="0.30"><b id="gn-vv"></b></div>
+      <div class="ctrl sm">$K_m^{0}$ <input id="gn-k" type="range" min="0.02" max="0.30" step="0.01" value="0.26"><b id="gn-kv"></b></div>
+      <div class="btns"><span class="btn" id="gn-go">iterar Gauss-Newton</span><span class="btn" id="gn-rs">reiniciar</span></div>
+      <p style="font-size:22px">Iteración <b class="ind" id="gn-it"></b><br>$(V_{max},K_m)$ <b class="dep" id="gn-p"></b><br>RSS <b class="ok" id="gn-r"></b></p>
+      <p class="src">Color: $\log$ RSS. ✕ verdad (0.20, 0.10); ✕ rojo: Lineweaver–Burk.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 7 min -->
+<section class="slide">
+  <div class="kicker">Caso clínico · en parejas (7 min)</div>
+  <h2>El mismo número, tres intervalos</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:23px"><tr><th>Perito</th><th>β estimada</th><th>IC 95 %</th><th>$C$ a las 22:00</th></tr>
+        <tr><td>A (4 muestras)</td><td>0.151</td><td>0.140–0.162</td><td class="frag acc">0.87–0.94</td></tr>
+        <tr><td>B (2 muestras)</td><td>0.150</td><td>0.09–0.21</td><td class="frag dep">0.72–1.08</td></tr>
+        <tr><td>C (valor de tablas)</td><td>0.15</td><td>sin IC</td><td class="frag">0.90</td></tr></table>
+      <p class="src">Muestra de 0.45 g/L a la 01:00; límite 0.8 g/L. Valores <span class="ilus">ilustrativos</span></p>
+    </div>
+    <div class="col card ind">
+      <h3>Cada pareja decide</h3>
+      <ol style="font-size:24px;padding-left:28px;margin:0"><li>¿Cuál de los tres peritajes sostiene la acusación?</li><li>¿Por qué el perito C es el más peligroso de los tres?</li></ol>
+      <p class="frag" style="font-size:24px">Solo <b>A</b>: todo su intervalo pasa de 0.8. B no concluye. C da un número sin incertidumbre: parece seguro y no lo es.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>Qué leer esta semana</h2>
+  <div class="row">
+    <div class="col card dep">
+      <h3>Cobelli y Carson (2019), cap. 8</h3>
+      <ul style="font-size:24px"><li><b>§8.2</b> Parámetros lineales y no lineales</li><li><b>§8.3</b> Residuos, RSS y RSS ponderada (pesos y error en los datos)</li><li><b>§8.4.2–8.4.3</b> Prueba sobre los residuos y un ejemplo completo</li><li><b>§8.5.1</b> Regresión no lineal escalar</li></ul>
+      <p class="src">Y §4.6.2 para la respuesta al broncodilatador.</p>
+    </div>
+    <div class="col card ok">
+      <h3>Pregunta de reflexión</h3>
+      <p style="font-size:25px">El texto insiste en <b>mirar los residuos</b>, no solo la RSS.</p>
+      <p style="font-size:25px">Si los residuos del ajuste de Widmark fueran todos positivos al inicio y negativos al final, ¿qué te estarían diciendo del modelo?</p>
+      <p class="src">Pista: la fase de absorción no es una recta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min -->
 <section class="slide">
   <h2>Tu turno</h2>
-  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
+  <ol style="font-size:30px;line-height:1.9;padding-left:40px;margin:0">
     <li>¿Lineal en sus parámetros? $y=a+bt^2$; $y=Ae^{-kt}$. <span class="reveal" data-a="Sí; no (k)">ver</span></li>
     <li>Widmark con β = 0.15 g/L/h: 0.50 g/L a la 01:00. ¿Y a las 22:00? <span class="reveal" data-a="0.50 + 3(0.15) = 0.95 g/L">ver</span></li>
-    <li>$r_{xy}$ máxima en $k=2$ muestras, cada 10 min. ¿Retardo? <span class="reveal" data-a="20 min">ver</span></li>
-    <li>LB con ordenada 4 h·L/g y pendiente 0.6 h. ¿$V_{max}$ y $K_m$? <span class="reveal" data-a="0.25 g/L/h; 0.15 g/L">ver</span></li>
   </ol>
+  <p class="src" style="margin-top:24px">Dos de comprobación; el resto se trabaja en el cuadernillo.</p>
 </section>
 
 <!-- tiempo: 2 min -->
 <section class="slide">
-  <h2>En el cuadernillo</h2>
+  <h2>En el cuadernillo: problemas 1–14</h2>
   <div class="row">
     <div class="col card dep"><ul>
-      <li>Clasificar modelos: parámetros lineales o no</li><li>Recta a mano: $b$, $a$, EE e IC</li><li>Lineweaver–Burk a mano</li><li>Retardo con correlación cruzada</li><li>Retrocalcular una alcoholemia</li></ul></div>
-    <div class="col card ind"><p style="font-size:26px"><b>Antes del taller:</b> repasa <code>curve_fit</code> con <code>solve_ivp</code> dentro (S6).</p></div>
+      <li>1–3 Parámetros lineales o no lineales</li><li>4–7 Recta a mano: $b$, $a$, RSS, EE e IC</li><li>8–10 Lineweaver–Burk y propagación del error</li><li>11–12 Correlación cruzada y retardo</li><li>13–14 Retrocálculo de la alcoholemia con su IC</li></ul></div>
+    <div class="col card ind"><p style="font-size:26px"><b>Antes del taller:</b> repasa <code>curve_fit</code> con <code>solve_ivp</code> dentro (S6).</p>
+      <p style="font-size:25px">Actividad: tabla método → estimación ± IC.</p></div>
   </div>
 </section>
 
-<!-- ===================== TALLER: P15 ===================== -->
-<!-- tiempo: 5 min -->
+<!-- tiempo: 4 min -->
 <section class="slide">
-  <div class="kicker">Taller · Práctica 15 (adelantada) · 2 h 30</div>
+  <div class="kicker">Briefing de la práctica · P15</div>
+  <h2>Qué vas a hacer en el taller y con qué</h2>
+  <div class="row">
+    <div class="col card ind"><h3>El encargo</h3>
+      <ul style="font-size:24px"><li>Estimar la eliminación del etanol por <b>tres caminos</b></li><li>Reportar cada estimación con su IC 95 %</li><li>Retrocalcular la alcoholemia de don Ramón y decidir</li></ul></div>
+    <div class="col card dep"><h3>Lo que debes traer listo</h3>
+      <ul style="font-size:24px"><li><code>stats.linregress</code> y <code>curve_fit</code> a la mano</li><li>Claro qué tramo es absorción y cuál eliminación</li><li>Tu predicción escrita del POE</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide">
+  <div class="kicker">Quiz previo del taller · respuestas ocultas</div>
+  <h2>Cinco preguntas antes de entrar</h2>
+  <ol style="font-size:25px;line-height:1.6;padding-left:40px;margin:0">
+    <li>La recta de Widmark se ajusta: (a) con todos los puntos, (b) solo con la fase de eliminación, (c) solo con los últimos dos. <span class="reveal" data-a="(b): incluir la absorción curva la recta y sesga β">ver</span></li>
+    <li>Para el IC con $n=9$ se usa: (a) 1.96, (b) $t_{0.975,7}=2.36$, (c) 3. <span class="reveal" data-a="(b): t de Student con n − 2 grados de libertad">ver</span></li>
+    <li>En Lineweaver–Burk, los puntos problemáticos son los de: (a) $v$ grande, (b) $v$ chica, (c) ninguno. <span class="reveal" data-a="(b): el error se infla como δv/v²">ver</span></li>
+    <li>Al integrar Michaelis–Menten sin <code>max(C,0)</code>: (a) no pasa nada, (b) el integrador se atora, (c) va más rápido. <span class="reveal" data-a="(b): C negativa hace negativo el denominador y el paso se vuelve inestable">ver</span></li>
+    <li>El $p_0$ del ajuste no lineal se saca de: (a) un número al azar, (b) la linealización, (c) el resultado final. <span class="reveal" data-a="(b): LB sirve justo para eso">ver</span></li>
+  </ol>
+</section>
+
+<!-- ===================== TALLER: P15 · 120 min ===================== -->
+<!-- tiempo: 5 min (práctica) -->
+<section class="slide">
+  <div class="kicker">Taller · Práctica 15 (adelantada) · 2 h</div>
   <h2>P15 · Estimación de parámetros lineales y no lineales en modelos metabólicos</h2>
   <h3 style="margin-top:-12px">Modelo de esta versión: etanol, recta de Widmark contra Michaelis–Menten</h3>
   <div class="row">
@@ -260,7 +444,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 6 min -->
+<!-- tiempo: 10 min (práctica) -->
 <section class="slide">
   <div class="kicker">P15 · Concepto: el modelo del etanol</div>
   <h2>Absorción de 1er orden, eliminación saturable</h2>
@@ -278,7 +462,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 12 min -->
+<!-- tiempo: 15 min (práctica) -->
 <section class="slide" id="s-alc">
   <h2>Muévelo: alcoholímetro con los dos modelos</h2>
   <div class="row">
@@ -293,7 +477,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min (práctica) -->
 <section class="slide">
   <div class="kicker">P15 · Concepto: los datos <span class="ilus">datos ilustrativos</span></div>
   <h2>Nueve muestras de sangre después de beber</h2>
@@ -307,7 +491,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 10 min -->
+<!-- tiempo: 10 min (práctica) -->
 <section class="slide">
   <div class="kicker">P15 · Código base en Colab</div>
   <h2>Tres ajustes al mismo dato</h2>
@@ -333,20 +517,31 @@ ee = np.sqrt(np.diag(cov)); tc = stats.t.ppf(0.975, len(ts)-2)</pre>
   </div>
 </section>
 
-<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<!-- tiempo: 40 min (práctica) -->
 <section class="slide">
-  <div class="kicker">P15 · Pasos</div>
+  <div class="kicker">P15 · Pasos · núcleo de 2 h</div>
   <h2>Qué hacer y cuánto tiempo</h2>
-  <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
-    <li><b>Quiz + caso (15 min)</b>: lineal contra no lineal, recta a mano.</li>
-    <li><b>POE (20 min)</b>: alcoholímetro; ¿mitad o lo mismo cada hora?</li>
-    <li><b>Widmark y LB (35 min)</b>: β ± IC; $V_{max}$, $K_m$ linealizados.</li>
-    <li><b>No lineal (35 min)</b>: <code>curve_fit</code> ± IC y residuos.</li>
-    <li><b>Reto (45 min)</b>: retrocálculo con los tres métodos y decisión.</li>
-  </ol>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:24px;line-height:1.35;padding-left:34px;margin:0">
+        <li><b>Conceptos (20 min)</b>: el modelo del etanol y los 3 métodos.</li>
+        <li><b>POE (15 min)</b>: alcoholímetro; ¿mitad o lo mismo cada hora?</li>
+        <li><b>Datos y código (10 min)</b>: las 9 muestras y los tramos.</li>
+        <li><b>Núcleo A (25 min)</b>: Widmark con IC y Lineweaver–Burk.</li>
+        <li><b>Núcleo B (25 min)</b>: <code>curve_fit</code> ± IC y residuos.</li>
+        <li><b>Verificación (15 min)</b>: contra la tabla esperada.</li>
+        <li><b>Relámpago (10 min)</b>: una decisión por equipo.</li>
+      </ol>
+    </div>
+    <div class="col card acc">
+      <h3>Extensión (trabajo independiente)</h3>
+      <ul style="font-size:24px"><li>Gráfica comparativa de los tres ajustes</li><li>Retrocálculo completo con los tres métodos y su IC</li><li>Reto extra (muestra de 0.30 g/L) y el reporte</li></ul>
+      <p style="font-size:23px">≈ 1 h fuera de clase.</p>
+    </div>
+  </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 15 min (práctica) -->
 <section class="slide">
   <div class="kicker">P15 · Resultados esperados <span class="ilus">datos ilustrativos</span></div>
   <h2>Así deben salir tus números</h2>
@@ -368,7 +563,7 @@ ee = np.sqrt(np.diag(cov)); tc = stats.t.ppf(0.975, len(ts)-2)</pre>
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 10 min (práctica) -->
 <section class="slide">
   <div class="kicker">P15 · Errores comunes, reto y entregable</div>
   <h2>Antes de entregar, revisa esto</h2>
@@ -382,15 +577,15 @@ ee = np.sqrt(np.diag(cov)); tc = stats.t.ppf(0.975, len(ts)-2)</pre>
   </div>
 </section>
 
-<!-- tiempo: 30 min (cierre del taller) -->
+<!-- tiempo: 10 min (práctica) -->
 <section class="slide">
-  <div class="kicker">Cierre del taller · 30 min</div>
-  <h2>Exposición: perturbación contra dos variables</h2>
+  <div class="kicker">Cierre del taller · 10 min</div>
+  <h2>Relámpago y qué queda de tarea</h2>
   <div class="row">
-    <div class="col card dep"><h3>Exposición (20 min)</h3>
-      <p style="font-size:25px">Cada equipo, 3 min: un ejemplo clínico de «una variable ante perturbación» y uno de «dos variables causales», con la herramienta que usaría.</p></div>
-    <div class="col card ind"><h3>Discusión (10 min)</h3>
-      <ul style="font-size:24px"><li>¿Por qué el juez debería ver el IC y no solo el número?</li><li>¿Cuándo basta la recta de Widmark?</li></ul></div>
+    <div class="col card dep"><h3>En clase (10 min)</h3>
+      <ul style="font-size:24px"><li>Cada equipo, 1 min: su decisión sobre don Ramón y con qué IC</li><li>¿Por qué el juez debería ver el intervalo y no solo el número?</li></ul></div>
+    <div class="col card acc"><h3>Extensión (trabajo independiente)</h3>
+      <ul style="font-size:24px"><li>Un ejemplo clínico propio de «perturbación» y otro de «dos variables causales», con su herramienta</li><li>Reporte: tabla método → estimación ± IC y la gráfica de los tres ajustes</li></ul></div>
   </div>
 </section>
 
@@ -437,6 +632,68 @@ function gauss(r){return (r()+r()+r()+r()+r()+r()-3)/Math.sqrt(0.5);}
     R.forEach(([k,v])=>{g.fillStyle=k===pk[0]?C.ok:C.vio;const hh=v*hb;g.fillRect(XK(k)-12,hh>0?yb-hh:yb,24,Math.abs(hh));});
   }
   ['xc-d','xc-t','xc-n'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Valle de la RSS y Gauss-Newton
+(function(){
+  const cv=$('cv-gn'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const S=[0.03,0.05,0.08,0.12,0.2,0.3,0.5,0.8],Vt=0.2,Kt=0.1;
+  const mm=(s,V,K)=>V*s/(K+s);
+  const r0=rng(9),D=S.map(s=>mm(s,Vt,Kt)+0.006*gauss(r0));
+  const rss=(V,K)=>S.reduce((a,s,i)=>a+(D[i]-mm(s,V,K))**2,0);
+  // Lineweaver-Burk como punto de referencia
+  const xi=S.map(s=>1/s),yi=D.map(v=>1/v),n=S.length;
+  const mx=xi.reduce((a,b)=>a+b)/n,my=yi.reduce((a,b)=>a+b)/n;
+  let sxx=0,sxy=0;xi.forEach((v,i)=>{sxx+=(v-mx)**2;sxy+=(v-mx)*(yi[i]-my);});
+  const bl=sxy/sxx,al=my-bl*mx,Vlb=1/al,Klb=bl/al;
+  const V0=[0.12,0.34],K0=[0.02,0.30];
+  let path=[];
+  function reset(){path=[[+$('gn-v').value,+$('gn-k').value]];draw();}
+  function step(){
+    let [V,K]=path[path.length-1];
+    let a=[[0,0],[0,0]],b=[0,0];
+    S.forEach((s,i)=>{const r=D[i]-mm(s,V,K),j1=s/(K+s),j2=-V*s/(K+s)**2;
+      a[0][0]+=j1*j1;a[0][1]+=j1*j2;a[1][1]+=j2*j2;b[0]+=j1*r;b[1]+=j2*r;});
+    a[1][0]=a[0][1];a[0][0]*=1.001;a[1][1]*=1.001;
+    const det=a[0][0]*a[1][1]-a[0][1]*a[1][0];if(Math.abs(det)<1e-14)return;
+    const d0=(b[0]*a[1][1]-b[1]*a[0][1])/det,d1=(a[0][0]*b[1]-a[1][0]*b[0])/det;
+    V=Math.min(V0[1],Math.max(V0[0],V+d0));K=Math.min(K0[1],Math.max(K0[0],K+d1));
+    path.push([V,K]);draw();
+  }
+  function draw(){
+    const p=path[path.length-1];
+    $('gn-vv').textContent=(+$('gn-v').value).toFixed(2);$('gn-kv').textContent=(+$('gn-k').value).toFixed(2);
+    $('gn-it').textContent=(path.length-1);
+    $('gn-p').textContent=p[0].toFixed(3)+' , '+p[1].toFixed(3);
+    $('gn-r').textContent=rss(p[0],p[1]).toExponential(2);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    const x0=110,y0=30,w=760,h=420,NX=76,NY=42;
+    const X=v=>x0+(v-V0[0])/(V0[1]-V0[0])*w,Y=k=>y0+h-(k-K0[0])/(K0[1]-K0[0])*h;
+    let lo=1e9,hi=-1e9,M=[];
+    for(let i=0;i<NX;i++){M.push([]);for(let j=0;j<NY;j++){
+      const V=V0[0]+(i+0.5)/NX*(V0[1]-V0[0]),K=K0[0]+(j+0.5)/NY*(K0[1]-K0[0]);
+      const z=Math.log10(rss(V,K)+1e-9);M[i].push(z);lo=Math.min(lo,z);hi=Math.max(hi,z);}}
+    for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){
+      const u=(M[i][j]-lo)/(hi-lo),c1=[12,30,60],c2=[255,209,102];
+      g.fillStyle='rgb('+c1.map((v,q)=>Math.round(v+(c2[q]-v)*Math.pow(u,0.55))).join(',')+')';
+      g.fillRect(x0+i/NX*w,y0+h-(j+1)/NY*h,w/NX+1,h/NY+1);}
+    g.strokeStyle=C.soft;g.lineWidth=2;g.strokeRect(x0,y0,w,h);
+    g.fillStyle=C.soft;g.font='21px Inter,sans-serif';
+    [0.15,0.2,0.25,0.3].forEach(v=>g.fillText(v.toFixed(2),X(v)-18,y0+h+28));
+    [0.05,0.1,0.15,0.2,0.25].forEach(k=>g.fillText(k.toFixed(2),x0-70,Y(k)+7));
+    g.fillText('V_max (g/L/h)',x0+w-170,y0+h+56);g.fillText('K_m (g/L)',x0-96,y0-8);
+    const cruz=(V,K,c,t)=>{g.strokeStyle=c;g.lineWidth=3;g.beginPath();
+      g.moveTo(X(V)-9,Y(K)-9);g.lineTo(X(V)+9,Y(K)+9);g.moveTo(X(V)+9,Y(K)-9);g.lineTo(X(V)-9,Y(K)+9);g.stroke();
+      g.fillStyle=c;g.fillText(t,X(V)+14,Y(K)-10);};
+    cruz(Vt,Kt,C.ok,'verdad');
+    if(Vlb>V0[0]&&Vlb<V0[1]&&Klb>K0[0]&&Klb<K0[1])cruz(Vlb,Klb,C.acc,'LB');
+    g.strokeStyle=C.ind;g.lineWidth=3;g.beginPath();
+    path.forEach((q,i)=>{const px=X(q[0]),py=Y(q[1]);i?g.lineTo(px,py):g.moveTo(px,py);});g.stroke();
+    path.forEach((q,i)=>{g.fillStyle=i===path.length-1?C.vio:C.ind;g.beginPath();g.arc(X(q[0]),Y(q[1]),i===path.length-1?8:5,0,7);g.fill();});
+  }
+  ['gn-v','gn-k'].forEach(i=>$(i).addEventListener('input',reset));
+  $('gn-go').addEventListener('click',step);$('gn-rs').addEventListener('click',reset);
+  reset();
 })();
 
 // --- Lineweaver–Burk contra no lineal

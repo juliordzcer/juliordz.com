@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 17 · Alineación y reconstrucción 3D</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.mat{font-family:ui-monospace,monospace;font-size:22px;white-space:pre;color:#FFD166}
+ol.mc{font-size:24px;line-height:1.45;padding-left:36px;display:flex;flex-direction:column;gap:10px}
+ol.mc .op{color:#9aa0b4;font-size:21px}
+.prof{border-left:6px solid #B392F0}
+.cuad{font-size:21px;color:#9aa0b4;margin-top:8px}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 17">
+<div id="stage">
+
+<!-- tiempo: 4 min · portada -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 17 · Unidad 4</div>
+  <h1>Alinear, unir y<br>reconstruir en <span class="ind">3D</span></h1>
+  <div class="line"></div>
+  <h3>4.5 Alineación y unión de imágenes · 4.6 Estimación de movimiento · 4.7 Reconstrucción 3D</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Puntos clave ORB y emparejamiento</li><li>Homografía y RANSAC</li><li>Modelos de movimiento</li><li>De cortes a volumen: marching cubes</li><li>Caso: crecimiento de un nódulo · quiz de P16</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P16</b> parte 1: alineación y 3D</li><li>Mosaico de campos de microscopio</li><li>Volumen de nódulos (NoduleMNIST3D)</li><li>3D Slicer → STL → Tinkercad</li><li>Pipeline: <code>mosaico()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Homografía de 4 correspondencias</li><li>Iteraciones de RANSAC</li><li>Volumen en mm³ desde vóxeles</li><li>Diámetro equivalente y crecimiento</li><li>14 problemas (Básico → Reto)</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 3 min · gancho -->
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>Una laminilla no cabe en un campo; un pulmón no cabe en un corte</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Patología digital</h3>
+      <p class="mini">Con objetivo 40× un campo ve ~0.3 mm. Una laminilla de 15 × 15 mm necesita <b class="dep">miles de campos</b> unidos sin costuras: <i>whole slide imaging</i>.</p></div>
+    <div class="col card ok"><h3>Tomografía</h3>
+      <p class="mini">Una TC de tórax son ~300 cortes. El cirujano quiere <b class="dep">un modelo 3D</b> del tumor y sus vasos, y a veces imprimirlo para planear la cirugía.</p></div>
+  </div>
+  <p class="frag">Hoy: ¿cómo sabe la computadora que dos imágenes muestran <b>el mismo lugar</b>? ¿Y cómo pasa de cortes 2D a una superficie 3D?</p>
+</section>
+
+<!-- tiempo: 45 min · 4.5 alineación y 4.6 estimación de movimiento -->
+<!-- 4 Puntos clave -->
+<section class="slide">
+  <div class="kicker">4.5 Alineación · Szeliski §7.1</div>
+  <h2>Primero, encontrar los mismos puntos en las dos imágenes</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini">
+        <li><b>Detector</b>: esquinas que se pueden reconocer (FAST en ORB).</li>
+        <li class="frag"><b>Descriptor</b>: huella del vecindario. ORB: <b>256 bits</b> de comparaciones de brillo, invariante a giro.</li>
+        <li class="frag"><b>Distancia de Hamming</b>: cuántos bits difieren. <code>10110010</code> vs <code>10011010</code> → <b class="dep">2</b>.</li>
+        <li class="frag"><b>Prueba de razón de Lowe</b>: acepta el mejor vecino solo si $d_1 &lt; 0.75\, d_2$.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.75;justify-content:center"><h3>Ejemplo</h3>
+      <p class="mini">$d_1 = 30,\ d_2 = 50$: razón 0.60 → <b class="ok">se queda</b></p>
+      <p class="mini">$d_1 = 40,\ d_2 = 48$: razón 0.83 → <b class="acc">ambigua, se tira</b></p>
+      <p class="mini soft">En tejido repetitivo (glándulas, células) hay muchas parejas ambiguas.</p></div>
+  </div>
+</section>
+
+<!-- 5 Modelos de movimiento -->
+<section class="slide">
+  <div class="kicker">4.5 / 4.6 Modelos paramétricos · Szeliski §2.1, §8.1</div>
+  <h2>¿Cuánto se puede deformar una imagen para empatar con otra?</h2>
+  <table class="mini">
+    <tr><th>Modelo</th><th>Matriz</th><th>Grados de libertad</th><th>Parejas mínimas</th><th>Conserva</th></tr>
+    <tr><td>Traslación</td><td>$[I\,|\,t]$</td><td>2</td><td>1</td><td>todo menos posición</td></tr>
+    <tr class="frag"><td>Euclidiana (rígida)</td><td>$[R\,|\,t]$</td><td>3</td><td>2</td><td>distancias</td></tr>
+    <tr class="frag"><td>Similitud</td><td>$[sR\,|\,t]$</td><td>4</td><td>2</td><td>ángulos</td></tr>
+    <tr class="frag"><td>Afín</td><td>$2\times3$</td><td>6</td><td>3</td><td>paralelismo</td></tr>
+    <tr class="frag"><td><b class="dep">Homografía</b></td><td>$3\times3$, $h_{33}=1$</td><td><b>8</b></td><td><b>4</b></td><td>solo rectas</td></tr>
+  </table>
+  <p class="frag mini">Una laminilla plana fotografiada desde cualquier ángulo se relaciona con una <b>homografía</b>: $\;s\,[x', y', 1]^T = H\,[x, y, 1]^T$.</p>
+</section>
+
+<!-- 6 Demo homografía -->
+<section class="slide" id="s-h">
+  <div class="kicker">Demo · 4.5</div>
+  <h2>Tócalo: mueve las 4 esquinas y mira la homografía</h2>
+  <div class="row">
+    <div class="col" style="flex:1.45"><canvas id="cv-h" width="760" height="560"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <p class="mini">Haz clic cerca de una esquina y luego en su nuevo lugar (o arrástrala).</p>
+      <div class="mat" id="h-mat"></div>
+      <p class="mini">Modelo: <b id="h-tipo" class="dep"></b></p>
+      <div style="display:flex;gap:10px"><button class="btn" id="h-afin">Afín</button><button class="btn" id="h-pers">Perspectiva</button><button class="btn" id="h-reset">Reiniciar</button></div>
+      <p class="mini soft">Fíjate en $h_{31}, h_{32}$: si son 0 la transformación es afín y las paralelas siguen paralelas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Ejemplo homografía -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · 4.5</div>
+  <h2>Homografía con 4 correspondencias: 8 ecuaciones, 8 incógnitas</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Cada pareja $(x,y)\to(x',y')$ da dos ecuaciones lineales:</p>
+      <p class="mini">$h_{11}x + h_{12}y + h_{13} - h_{31}x x' - h_{32} y x' = x'$<br>$h_{21}x + h_{22}y + h_{23} - h_{31}x y' - h_{32} y y' = y'$</p>
+      <p class="mini frag">Cuadrado unitario → $(2,1), (4,1), (4,3), (2,3)$:</p>
+      <p class="mini frag">$(0,0)\to(2,1)$: $h_{13}=2,\ h_{23}=1$</p>
+      <p class="mini frag">$(1,0)\to(4,1)$: $h_{11}=2,\ h_{21}=0$ · $(0,1)\to(2,3)$: $h_{12}=0,\ h_{22}=2$; $h_{31}=h_{32}=0$</p>
+    </div>
+    <div class="col card dep frag" style="flex:.7;justify-content:center">
+      <p>$$H=\begin{bmatrix}2&0&2\\0&2&1\\0&0&1\end{bmatrix}$$</p>
+      <p class="mini">Escala 2 + traslación (2, 1). Comprueba: $(1,1)\to(4,3)$ ✓</p>
+      <p class="mini soft">En P16 el caso general lo resuelve <code>np.linalg.solve</code> y lo comparas con <code>cv2.getPerspectiveTransform</code>.</p></div>
+  </div>
+</section>
+
+<!-- 7b Aplicar H -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2 · aplicar una homografía con perspectiva</div>
+  <h2>Multiplica… y no olvides dividir entre $w$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">$H$ de la P16 (4 esquinas a mano):</p>
+      <p>$$H=\begin{bmatrix}0.8934&amp;-0.0553&amp;10\\-0.1172&amp;0.7832&amp;20\\-0.001722&amp;-0.001062&amp;1\end{bmatrix}$$</p>
+      <p class="frag mini">Coordenadas homogéneas: $(50,50)\to(50,50,1)$.</p>
+    </div>
+    <div class="col card" style="flex:0 0 560px">
+      <p class="frag mini">$x'_h=0.8934(50)-0.0553(50)+10=51.90$</p>
+      <p class="frag mini">$y'_h=-0.1172(50)+0.7832(50)+20=53.30$</p>
+      <p class="frag mini">$w=-0.001722(50)-0.001062(50)+1=0.8608$</p>
+      <p class="frag mini">$(x',y')=(51.90,\,53.30)/0.8608=$ <span class="dep">(60.30, 61.92)</span></p>
+      <p class="frag mini acc">Sin dividir entre $w$: error de ~9 px. Es el error n.º 1 del examen.</p>
+      <p class="cuad">En el cuadernillo: problemas 3–5.</p></div>
+  </div>
+</section>
+
+<!-- 8 RANSAC -->
+<section class="slide">
+  <div class="kicker">4.5 RANSAC · Szeliski §8.1.4</div>
+  <h2>RANSAC: que voten los modelos hechos con muestras mínimas</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="mini" style="padding-left:30px;display:flex;flex-direction:column;gap:10px">
+        <li>Toma al azar $s$ parejas (4 para una homografía).</li>
+        <li class="frag">Ajusta el modelo solo con ellas.</li>
+        <li class="frag">Cuenta <b class="ok">inliers</b>: parejas con error &lt; umbral (p. ej. 3 px).</li>
+        <li class="frag">Repite $N$ veces y quédate con el que tiene más inliers; reajusta con todos ellos.</li>
+      </ol>
+      <p class="frag">$$N = \frac{\log(1-p)}{\log(1-w^s)}$$</p>
+    </div>
+    <div class="col card dep frag" style="flex:.75;justify-content:center"><h3>¿Cuántas iteraciones?</h3>
+      <p class="mini">$p = 0.99$, $s = 4$, inliers $w = 0.5$:</p>
+      <p class="mini">$N = \dfrac{\log 0.01}{\log(1-0.0625)} = 71.4$ → <b class="dep">72</b></p>
+      <p class="mini">Con $w = 0.7$: <b>17</b> · con $w = 0.3$: <b class="acc">567</b></p></div>
+  </div>
+</section>
+
+<!-- 8b Derivación N -->
+<section class="slide">
+  <div class="kicker">4.5 De dónde sale el número de iteraciones de RANSAC · derivación</div>
+  <h2>Probabilidad de que <b>ninguna</b> muestra sea limpia</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="mini" style="padding-left:28px;display:flex;flex-direction:column;gap:12px">
+        <li class="frag">Una pareja es inlier con probabilidad $w$.</li>
+        <li class="frag">Muestra de $s$ parejas toda limpia: $w^s$ (independientes).</li>
+        <li class="frag">Muestra con al menos un atípico: $1-w^s$.</li>
+        <li class="frag">$N$ muestras, todas sucias: $(1-w^s)^N$. Queremos que eso sea $\le 1-p$.</li>
+        <li class="frag">Logaritmo (negativo en ambos lados): $N\ge\dfrac{\log(1-p)}{\log(1-w^s)}$</li></ol>
+    </div>
+    <div class="col card" style="flex:0 0 520px"><h3>Comprobación numérica</h3>
+      <p class="frag mini">$w=0.5$, $s=4$: $w^s=0.0625$; $1-w^s=0.9375$</p>
+      <p class="frag mini">$0.9375^{72}=0.0096\le0.01$ ✔ ($0.9375^{71}&gt;0.01$)</p>
+      <p class="frag mini">Afín ($s=3$) con el mismo $w$: $N=34.5$ → <span class="dep">35</span></p>
+      <p class="frag mini">Modelo con más parámetros → más iteraciones: por eso se usa el más simple que alcance.</p>
+      <p class="cuad">En el cuadernillo: problemas 6–7.</p></div>
+  </div>
+</section>
+
+<!-- 9 Demo RANSAC -->
+<section class="slide" id="s-rs">
+  <div class="kicker">Demo · 4.5</div>
+  <h2>Muévelo: mínimos cuadrados contra RANSAC con parejas malas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.5"><canvas id="cv-rs" width="800" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">atípicos <input id="rs-o" type="range" min="0" max="60" value="30"><b id="rs-ov"></b></div>
+      <div class="ctrl">umbral <input id="rs-t" type="range" min="1" max="40" value="10"><b id="rs-tv"></b></div>
+      <button class="btn" id="rs-new">Nuevos datos</button>
+      <p class="mini"><span class="acc">—</span> mínimos cuadrados: pendiente <b id="rs-ls"></b></p>
+      <p class="mini"><span class="ok">—</span> RANSAC: pendiente <b id="rs-r"></b><br>inliers <b id="rs-in"></b></p>
+      <p class="mini soft">Pendiente verdadera: 0.50</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Mosaico y fase -->
+<section class="slide">
+  <div class="kicker">4.5 Unión · 4.6 Estimación de movimiento · Szeliski §8.2, §9.1.2</div>
+  <h2>Unir campos y medir cuánto se movió la platina</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Mosaico</h3>
+      <ul class="mini"><li>Elige un campo de referencia.</li><li>Lleva los demás con su $H$ (<code>warpPerspective</code>).</li><li>Funde: promedio con pesos donde se traslapan.</li>
+        <li class="frag">P16: 3 campos de 300 px → mosaico de <b>478×475</b>, error <b class="dep">3.9 grises</b>.</li></ul></div>
+    <div class="col card ok"><h3>Correlación de fase</h3>
+      <p class="mini">Si solo hay traslación: $\;\mathcal F^{-1}\!\left\{\dfrac{F_1F_2^*}{|F_1F_2^*|}\right\}$ es un <b>pico</b> en $(\Delta x,\Delta y)$.</p>
+      <p class="mini frag">Verdad $(12.4,\,-7.6)$ → estimado <b class="dep">$(12.22,\,-7.76)$</b>: subpíxel, sin puntos clave.</p></div>
+  </div>
+</section>
+
+<!-- 10b Derivación fase + demo -->
+<section class="slide">
+  <div class="kicker">4.6 Estimación de movimiento · por qué funciona la correlación de fase</div>
+  <h2>Un desplazamiento en el espacio es una fase en frecuencia</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag mini">Teorema del desplazamiento: si $f_2(x)=f_1(x-\Delta)$, entonces $F_2(k)=F_1(k)\,e^{-i2\pi k\Delta/N}$.</p>
+      <p class="frag mini">Espectro cruzado normalizado: $\dfrac{F_2F_1^*}{|F_2F_1^*|}=e^{-i2\pi k\Delta/N}$ (la magnitud se cancela).</p>
+      <p class="frag mini">Su transformada inversa es un <b>impulso</b> en $x=\Delta$.</p>
+      <p class="frag mini">Ejemplo: $f_1=(1,2,3,4,0,0,0,0)$, $f_2$ = recorrida 2 → pico <span class="dep">1.0 en $x=2$</span>, ceros en lo demás.</p>
+    </div>
+    <div class="col card" style="flex:0 0 640px;gap:8px">
+      <canvas id="ph-c" width="600" height="300"></canvas>
+      <div class="ctrl">desplazamiento <input id="ph-d" type="range" min="-20" max="20" value="7"><b id="ph-dv"></b></div>
+      <div class="ctrl">ruido <input id="ph-n" type="range" min="0" max="100" value="20"><b id="ph-nv"></b></div>
+      <p class="mini">Pico estimado en: <b id="ph-e" class="dep"></b></p></div>
+  </div>
+</section>
+
+<!-- 11 Resultados ORB P16 -->
+<section class="slide">
+  <div class="kicker">4.5 En números · P16 parte 1</div>
+  <h2>Pocas parejas malas bastan para arruinar mínimos cuadrados</h2>
+  <table class="mini">
+    <tr><th>Campo → A</th><th>Método</th><th>Parejas</th><th>Inliers</th><th>Error en esquinas</th></tr>
+    <tr><td>B (giro 3°)</td><td>RANSAC</td><td>197</td><td class="ok">191</td><td class="ok">0.91 px</td></tr>
+    <tr class="frag"><td>B (giro 3°)</td><td>mínimos cuadrados</td><td>197</td><td>todas</td><td class="acc">219 px</td></tr>
+    <tr class="frag"><td>C (giro −2°)</td><td>RANSAC</td><td>139</td><td class="ok">138</td><td class="ok">1.51 px</td></tr>
+    <tr class="frag"><td>C (giro −2°)</td><td>mínimos cuadrados</td><td>139</td><td>todas</td><td class="dep">3.36 px</td></tr>
+  </table>
+  <p class="frag mini">Con B solo 6 de 197 parejas (3 %) estaban mal, pero estaban <b>muy</b> mal: el cuadrado del error les da todo el peso.</p>
+</section>
+
+<!-- tiempo: 33 min · 4.7 reconstrucción 3D -->
+<!-- 12 De cortes a volumen -->
+<section class="slide">
+  <div class="kicker">4.7 Reconstrucción 3D · Szeliski §13.5</div>
+  <h2>De cortes a volumen: el vóxel tiene tamaño</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini">
+        <li>Una TC es una pila de cortes: arreglo $(z, y, x)$ en <b>unidades Hounsfield</b>.</li>
+        <li class="frag">Vóxel = $\Delta x \times \Delta y \times \Delta z$ (DICOM: <code>PixelSpacing</code>, <code>SliceThickness</code>). Casi nunca es cúbico: 0.7 × 0.7 × 2.5 mm.</li>
+        <li class="frag">Segmentar = una máscara 3D: umbral en HU + componente conexa.</li>
+        <li class="frag">Volumen $= n_\text{vóxeles}\cdot \Delta x\,\Delta y\,\Delta z$.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <table class="mini"><tr><th>Tejido</th><th>HU</th></tr>
+        <tr><td>Aire</td><td>−1000</td></tr><tr><td>Pulmón</td><td>−900 a −500</td></tr><tr><td>Grasa</td><td>−100</td></tr>
+        <tr><td>Agua</td><td>0</td></tr><tr><td>Tejido blando, nódulo</td><td>20 a 80</td></tr><tr><td>Hueso</td><td>400 a 1000+</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Demo cortes -->
+<section class="slide" id="s-vol">
+  <div class="kicker">Demo · 4.7</div>
+  <h2>Muévelo: corte, umbral y tamaño del vóxel cambian el volumen</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><canvas id="cv-vol" width="680" height="520"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">corte $z$ <input id="v-z" type="range" min="0" max="31" value="16"><b id="v-zv"></b></div>
+      <div class="ctrl">umbral <input id="v-t" type="range" min="10" max="90" value="50"><b id="v-tv"></b></div>
+      <div class="ctrl">$\Delta z$ <input id="v-dz" type="range" min="5" max="30" value="10"><b id="v-dzv"></b></div>
+      <p class="mini">Vóxeles del nódulo: <b id="v-n" class="dep"></b></p>
+      <p class="mini">Volumen: <b id="v-mm" class="dep"></b> · $d_{eq}$: <b id="v-d" class="ok"></b></p>
+      <p class="mini soft">$\Delta x = \Delta y = 1$ mm. El contorno amarillo es el corte de la superficie (marching squares).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Marching cubes -->
+<section class="slide">
+  <div class="kicker">4.7 Marching cubes</div>
+  <h2>Marching cubes convierte la máscara en triángulos</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini">
+        <li>Recorre cada cubo de 8 vóxeles vecinos.</li>
+        <li class="frag">Cada esquina está dentro (≥ 0.5) o fuera: $2^8 = 256$ casos → 15 patrones de triángulos.</li>
+        <li class="frag">Interpola dónde cruza 0.5 en cada arista: superficie suave.</li>
+        <li class="frag">Salida: <b>vértices</b> y <b>caras</b> → archivo <b>STL</b> (84 + 50 bytes por triángulo).</li>
+        <li class="frag">Volumen de la malla (divergencia): $V=\tfrac16\left|\sum_f a\cdot(b\times c)\right|$.</li>
+      </ul>
+    </div>
+    <div class="col card dep frag" style="flex:.8;justify-content:center"><h3>Ejemplo resuelto</h3>
+      <p class="mini">Nódulo de 505 vóxeles de 1 mm³:</p>
+      <p class="mini">$V$ = <b class="dep">505 mm³</b> (malla: 491.5)</p>
+      <p class="mini">$d_{eq}=\sqrt[3]{6V/\pi} =$ <b class="dep">9.88 mm</b></p>
+      <p class="mini">Con vóxel 0.7 × 0.7 × 1.25: $V$ = <b>309.3 mm³</b></p></div>
+  </div>
+</section>
+
+<!-- 14b Marching squares a mano -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · marching squares (la versión 2D)</div>
+  <h2>Dónde cruza la superficie: interpolación lineal en cada arista</h2>
+  <div class="row">
+    <div class="col card" style="flex:0 0 460px;align-items:center">
+      <svg viewBox="0 0 400 360" width="400" height="360"><g font-size="22" fill="#e9ebf2">
+        <rect x="80" y="60" width="240" height="240" fill="#1c1f2b" stroke="#9aa0b4" stroke-width="2"/>
+        <circle cx="80" cy="60" r="10" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="20" y="50">0.2</text>
+        <circle cx="320" cy="60" r="10" fill="#FFD166"/><text x="335" y="50">0.8</text>
+        <circle cx="320" cy="300" r="10" fill="#FFD166"/><text x="335" y="330">0.9</text>
+        <circle cx="80" cy="300" r="10" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="20" y="330">0.3</text>
+        <line x1="200" y1="60" x2="160" y2="300" stroke="#EF476F" stroke-width="5" class="frag"/>
+        <text x="200" y="40" fill="#EF476F" text-anchor="middle" font-size="18">x = 0.5</text><text x="160" y="345" fill="#EF476F" text-anchor="middle" font-size="18">x = 0.333</text></g></svg></div>
+    <div class="col">
+      <ol class="mini" style="padding-left:28px;display:flex;flex-direction:column;gap:12px">
+        <li>Nivel 0.5: dentro = amarillo (≥ 0.5), fuera = azul.</li>
+        <li class="frag">Arista superior: $t=\dfrac{0.5-0.2}{0.8-0.2}=0.5$ → cruza en $x=0.5$.</li>
+        <li class="frag">Arista inferior: $t=\dfrac{0.5-0.3}{0.9-0.3}=0.333$.</li>
+        <li class="frag">Segmento de $(0.5,0)$ a $(0.333,1)$: el contorno no pasa por el centro, sino donde «toca» 0.5.</li>
+        <li class="frag">En 3D: 8 esquinas, 256 casos, y triángulos en vez de segmentos.</li></ol>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Volumen clínico -->
+<section class="slide">
+  <div class="kicker">4.7 Del volumen a la decisión</div>
+  <h2>El volumen del nódulo es una señal, no un diagnóstico</h2>
+  <div class="row">
+    <div class="col card"><h3>310 nódulos de NoduleMNIST3D</h3>
+      <table class="mini"><tr><th></th><th>benignos (246)</th><th>malignos (64)</th></tr>
+        <tr><td>Volumen mediano</td><td>83.5 mm³</td><td class="acc">757.5 mm³</td></tr>
+        <tr><td>Diámetro eq.</td><td>5.4 mm</td><td class="acc">11.3 mm</td></tr></table>
+      <p class="mini" style="margin-top:10px">AUC usando <b>solo</b> el volumen: <b class="dep">0.775</b></p></div>
+    <div class="col">
+      <ul class="mini">
+        <li class="frag">Las guías de tamizaje (Lung-RADS) usan tamaño y <b>crecimiento</b> entre estudios.</li>
+        <li class="frag">El crecimiento exige <b>alinear</b> las dos TC: registro 3D.</li>
+        <li class="frag soft">Supuesto: vóxel de 1 mm (MedMNIST no guarda el espaciado).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min · caso clínico y actividad -->
+<!-- 15b Caso clínico -->
+<section class="slide">
+  <div class="kicker">Caso clínico · ¿creció el nódulo? · mini-actividad en parejas (7 min)</div>
+  <h2>Tiempo de duplicación: el número que decide la biopsia</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$$\text{TD}=\frac{\Delta t\,\ln 2}{\ln(V_2/V_1)}$$</p>
+      <ul class="mini" style="gap:8px"><li class="frag">TD &lt; 400 días: sospechoso de malignidad; &gt; 600: indolente (referencia de tamizaje).</li>
+        <li class="frag">Ej.: diámetro 5 → 6 mm en 90 días: $V_2/V_1=1.2^3=1.728$ → TD = <span class="dep">114 días</span>.</li>
+        <li class="frag acc">Un 10 % de error de volumen cambia mucho el TD: hay que medir en mm³, no en vóxeles.</li></ul>
+    </div>
+    <div class="col card dep"><span class="tag dep">En parejas</span>
+      <p class="mini">TC 1: 505 vóxeles de 0.7 × 0.7 × 1.25 mm. TC 2 (otro tomógrafo, 182 días después): 420 vóxeles de 0.8 × 0.8 × 1.25 mm.</p>
+      <ol class="mini" style="padding-left:26px"><li>¿Creció o se encogió?</li><li>Volúmenes y TD.</li><li>¿Qué habría concluido alguien que solo cuenta vóxeles?</li></ol>
+      <p class="mini"><span class="reveal" data-a="309.3 → 336.0 mm³ (+8.6 %); TD ≈ 1524 días (indolente). Contando vóxeles parecería que se encogió 17 %.">ver</span></p>
+      <p class="cuad">En el cuadernillo: problemas 9–12 y 14.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Profundiza -->
+<!-- 15c Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §8.1 «Pairwise alignment» y §8.2 «Image stitching»</div>
+  <h2>Del registro por pares al mosaico de toda la laminilla</h2>
+  <div class="row">
+    <div class="col card prof">
+      <ul class="mini" style="gap:10px"><li>§8.1.1: alineación 2D por mínimos cuadrados (lineal para afín, iterativa para homografía).</li>
+        <li>§8.1.3: estimadores robustos y RANSAC (y PROSAC, que ordena por calidad).</li>
+        <li>§8.2: mosaicos, ajuste global de muchas imágenes y fusión de costuras.</li>
+        <li>§9.2.3 (aplicación): registro de imágenes médicas.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Para reflexionar</span>
+      <p class="mini">Al unir 20 campos uno tras otro, los pequeños errores de cada homografía se acumulan (deriva), como en el seguimiento de S16. Szeliski propone un ajuste global. ¿Por qué ayuda que el último campo vuelva a traslaparse con el primero?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · tu turno -->
+<!-- 16 Tu turno -->
+<section class="slide">
+  <h2>Tu turno · comprobación rápida</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Una laminilla solo se desplazó (sin giro). ¿Qué modelo y cuántas parejas mínimas? <span class="reveal" data-a="Traslación: 1 pareja (o correlación de fase, sin puntos clave)">ver</span></li>
+    <li>Si duplicas el tamaño del vóxel en $z$ y cuentas los mismos vóxeles, ¿qué pasa con el volumen? <span class="reveal" data-a="Se duplica">ver</span></li>
+  </ol>
+  <p class="cuad">Los ejercicios están en el cuadernillo (14 problemas, de Básico a Reto).</p>
+</section>
+
+<!-- tiempo: 13 min · briefing, quiz y cierre -->
+<!-- 16a Briefing -->
+<section class="slide">
+  <div class="kicker">Briefing P16 parte 1 · lo que harán en el taller</div>
+  <h2>Un mosaico, un volumen y un modelo imprimible en 2 h</h2>
+  <svg viewBox="0 0 1420 190" width="1420" height="190"><g font-size="21" text-anchor="middle" fill="#e9ebf2">
+    <rect x="10" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="135" y="88">ORB + RANSAC</text><text x="135" y="118" font-size="17" fill="#9aa0b4">3 campos → mosaico</text>
+    <rect x="300" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="425" y="88">Correlación de fase</text><text x="425" y="118" font-size="17" fill="#9aa0b4">3 desplazamientos</text>
+    <rect x="590" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="715" y="88">Nódulo 3D</text><text x="715" y="118" font-size="17" fill="#9aa0b4">volumen y d_eq</text>
+    <rect x="880" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="1005" y="88">3D Slicer</text><text x="1005" y="118" font-size="17" fill="#9aa0b4">CTChest → STL</text>
+    <rect x="1170" y="40" width="240" height="110" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1290" y="88">mosaico()</text><text x="1290" y="118" font-size="17" fill="#9aa0b4">al pipeline</text>
+    <g stroke="#9aa0b4" stroke-width="3"><line x1="260" y1="95" x2="300" y2="95"/><line x1="550" y1="95" x2="590" y2="95"/><line x1="840" y1="95" x2="880" y2="95"/><line x1="1130" y1="95" x2="1170" y2="95"/></g></g></svg>
+  <ul class="mini"><li>Verifiquen que 3D Slicer abra en su equipo y descarguen CTChest (Sample Data) antes del taller.</li>
+    <li>AUC de los 310 nódulos, Tinkercad, reto y reporte: trabajo independiente.</li></ul>
+</section>
+
+<!-- 16b Quiz -->
+<section class="slide">
+  <div class="kicker">Quiz previo P16 parte 1 · opción múltiple</div>
+  <h2>Cinco preguntas antes del taller</h2>
+  <ol class="mc">
+    <li>Una homografía necesita como mínimo… <span class="op">(a) 2 · (b) 3 · (c) 4 parejas</span> <span class="reveal" data-a="(c)">ver</span></li>
+    <li>El grosor del corte en DICOM está en… <span class="op">(a) PixelSpacing · (b) SliceThickness · (c) Rows</span> <span class="reveal" data-a="(b); PixelSpacing da x, y">ver</span></li>
+    <li>RANSAC, con las parejas malas… <span class="op">(a) las promedia · (b) las deja fuera del modelo ganador · (c) las corrige</span> <span class="reveal" data-a="(b)">ver</span></li>
+    <li>Un rango de HU razonable para pulmón es… <span class="op">(a) −1000 a −400 · (b) 0 a 80 · (c) 400 a 1000</span> <span class="reveal" data-a="(a)">ver</span></li>
+    <li>3D Slicer exporta el STL para Tinkercad en… <span class="op">(a) metros · (b) milímetros · (c) vóxeles</span> <span class="reveal" data-a="(b)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 17 Cuadernillo -->
+<section class="slide">
+  <div class="kicker">En el cuadernillo · 4.5–4.7</div>
+  <h2>Lo que vas a resolver esta semana</h2>
+  <div class="row">
+    <div class="col card dep"><ul class="mini">
+      <li>Hamming y prueba de razón</li><li>Homografía de 4 correspondencias</li>
+      <li>Aplicar una homografía (división entre $w$)</li><li>Iteraciones de RANSAC</li>
+      <li>Volumen en mm³ desde vóxeles y diámetro equivalente</li></ul></div>
+    <div class="col card"><h3>Pregunta de cierre</h3>
+      <p class="mini">¿Por qué no basta contar vóxeles para comparar el volumen de un nódulo entre dos tomógrafos distintos?</p></div>
+  </div>
+</section>
+
+<!-- 18 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Alinear = puntos clave + emparejar + <b>modelo</b> + RANSAC.</li>
+    <li class="frag">Homografía: 8 grados de libertad, <b>4 parejas</b>; conserva rectas.</li>
+    <li class="frag">RANSAC aguanta atípicos; mínimos cuadrados, no.</li>
+    <li class="frag">Volumen = vóxeles × <b class="dep">tamaño del vóxel</b>; marching cubes → STL.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:18px"><p><b>Próxima semana:</b> aumento de datos, cámara estenopeica, PnP y el pipeline final de <code>vpc_torax.py</code>. Trae un tablero de ajedrez impreso (9×6 esquinas internas).</p></div>
+</section>
+
+<!-- Taller: 2 h (práctica) -->
+<!-- tiempo: 20 min · práctica · paso 1 (ORB y homografías) -->
+<!-- P16a-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Taller · P16 parte 1 · 2 h</div>
+  <h2>P16 · Reconstrucción 3D, aumento de datos y visión 3D (parte 1)</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Integrar técnicas de reconstrucción 3D, aumento de datos y análisis de perspectiva sobre imágenes biomédicas para construir un pipeline de visión tridimensional con criterio técnico y orientación clínica.</p>
+      <h3 style="margin-top:10px">Material</h3>
+      <p class="mini">Colab · <code>P16a_alineacion_3d.ipynb</code> · 3D Slicer (instalado) · Tinkercad (navegador).</p></div>
+    <div class="col card"><h3>Investigación previa</h3>
+      <ul class="mini" style="gap:8px"><li>¿Qué es DICOM y por qué se usa?</li><li>¿Cómo se genera un volumen 3D desde cortes 2D?</li>
+        <li>¿Qué es una homografía?</li><li>¿Qué es el problema de los n puntos?</li><li>Video «Reconstrucción 3D de una tomografía con 3D Slicer, parte 2» (21 min)</li></ul></div>
+  </div>
+</section>
+
+
+<!-- tiempo: 40 min · práctica · paso 5 (pulmón STL y 3D Slicer) -->
+<!-- P16a-c 3D Slicer -->
+<section class="slide">
+  <div class="kicker">Taller · concepto previo · 3D Slicer</div>
+  <h2>3D Slicer en 7 pasos: de CTChest a un STL</h2>
+  <div class="row">
+    <div class="col"><svg viewBox="0 0 600 440" width="600" height="440">
+      <g font-size="20" fill="#e9ebf2" text-anchor="middle">
+        <rect x="10" y="10" width="285" height="200" rx="10" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="152" y="115">axial</text>
+        <rect x="305" y="10" width="285" height="200" rx="10" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="447" y="115">3D</text>
+        <rect x="10" y="220" width="285" height="200" rx="10" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="152" y="325">coronal</text>
+        <rect x="305" y="220" width="285" height="200" rx="10" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="447" y="325">sagital</text>
+        <ellipse cx="420" cy="115" rx="38" ry="60" fill="#B392F0" opacity=".7"/><ellipse cx="478" cy="115" rx="34" ry="56" fill="#B392F0" opacity=".7"/>
+      </g></svg></div>
+    <div class="col">
+      <ol class="mini" style="padding-left:30px;display:flex;flex-direction:column;gap:6px">
+        <li><i>Download Sample Data</i> → <b>CTChest</b></li>
+        <li>Ventana de pulmón: W 1500, L −600</li>
+        <li><i>Segment Editor</i> → <b>Add</b> → <b>Threshold</b> −1000 a −400</li>
+        <li><b>Islands</b> → mayor isla (corta el aire exterior)</li>
+        <li><b>Smoothing</b> mediana 3 mm → <b>Show 3D</b></li>
+        <li><i>Segment Statistics</i>: volumen (cm³)</li>
+        <li><i>Export to files</i> → STL en mm → Tinkercad</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · práctica · paso 2 (mosaico y homografía a mano) -->
+<!-- P16a-d Código base 1 -->
+<section class="slide">
+  <div class="kicker">Taller · código base · bloque 1</div>
+  <h2>ORB, emparejar, homografía con RANSAC y mosaico</h2>
+<pre class="code">orb = cv2.ORB_create(nfeatures=2000)
+k1, d1 = orb.detectAndCompute(gris_B, None); k2, d2 = orb.detectAndCompute(gris_A, None)
+bf = cv2.BFMatcher(cv2.NORM_HAMMING)
+m = [a for a, b in bf.knnMatch(d1, d2, k=2) if a.distance &lt; 0.75 * b.distance]   <span class="cm"># Lowe</span>
+src = np.float32([k1[x.queryIdx].pt for x in m]); dst = np.float32([k2[x.trainIdx].pt for x in m])
+H, inl = cv2.findHomography(src, dst, cv2.RANSAC, 3.0)        <span class="cm"># B → A, umbral 3 px</span>
+B_en_A = cv2.warpPerspective(campo_B, T @ H, tam)              <span class="cm"># T: traslación al lienzo</span>
+
+(dx, dy), pico = cv2.phaseCorrelate(gA, gA_movida, hanning)    <span class="cm"># 4.6: solo traslación</span></pre>
+</section>
+
+<!-- tiempo: 25 min · práctica · paso 4 (nódulo 3D) -->
+<!-- P16a-e Código base 2 -->
+<section class="slide">
+  <div class="kicker">Taller · código base · bloque 3</div>
+  <h2>Máscara 3D, marching cubes, volumen y STL</h2>
+<pre class="code">nod = medmnist.NoduleMNIST3D(split='test', download=True, size=28)
+m = nod.imgs[i] / 255 &gt; 0.5                      <span class="cm"># umbral</span>
+m &amp;= bola_radio_8                                 <span class="cm"># ROI alrededor del centro marcado</span>
+lab, n = ndi.label(m); m = lab == lab[14, 14, 14]   <span class="cm"># componente que toca el centro</span>
+
+VOX = (1.0, 1.0, 1.0)                              <span class="cm"># mm: ¡supuesto! en DICOM viene en el encabezado</span>
+v, f, _, _ = measure.marching_cubes(np.pad(m, 1).astype(float), 0.5, spacing=VOX)
+volumen = m.sum() * np.prod(VOX)                   <span class="cm"># mm³</span>
+d_eq = (6 * volumen / np.pi) ** (1 / 3)
+guardar_stl('nodulo.stl', v, f)                    <span class="cm"># 80 B + n + 50 B por triángulo</span></pre>
+</section>
+
+<!-- tiempo: 10 min · práctica · paso 3 (correlación de fase) -->
+<!-- P16a-f Pasos -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento: núcleo de 120 min en el taller</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Campos A, B, C; ORB + razón de Lowe; homografía RANSAC y mínimos cuadrados</td><td>20 min</td></tr>
+    <tr><td>2</td><td>Mosaico de 3 campos; homografía a mano de 4 puntos</td><td>15 min</td></tr>
+    <tr><td>3</td><td>Correlación de fase con 3 desplazamientos conocidos</td><td>10 min</td></tr>
+    <tr><td>4</td><td>NoduleMNIST3D: 3 planos, máscara, marching cubes, volumen y $d_{eq}$</td><td>25 min</td></tr>
+    <tr><td>5</td><td>Pulmón de OrganMNIST3D → STL; 3D Slicer: CTChest → pulmón → STL</td><td>40 min</td></tr>
+    <tr><td>6</td><td>Cierre: <code>mosaico()</code> en <code>vpc_torax.py</code></td><td>10 min</td></tr>
+    <tr><td colspan="2"><b class="vio">Extensión (trabajo independiente):</b> AUC del volumen en los 310 nódulos, ver el STL en Tinkercad, reto (giro 15° y escala 1.2) y reporte</td><td>—</td></tr>
+  </table>
+</section>
+
+<!-- P16a-g Resultados -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>Alineación</h3>
+      <table class="mini"><tr><td>B → A: parejas / inliers</td><td class="dep">197 / 191</td></tr>
+        <tr><td>Error esquinas RANSAC</td><td class="dep">0.91 px</td></tr>
+        <tr><td>Mosaico</td><td class="dep">478×475, 82.8 % cubierto</td></tr>
+        <tr><td>Homografía a mano: (50, 50) →</td><td class="dep">(60.30, 61.91)</td></tr>
+        <tr><td>Fase: (−30, 18.5) →</td><td class="dep">(−30.01, 18.19)</td></tr></table></div>
+    <div class="col card"><h3>3D (vóxel 1 mm)</h3>
+      <table class="mini"><tr><td>Nódulo 10 (maligno)</td><td class="dep">505 mm³ · 9.88 mm</td></tr>
+        <tr><td>Malla</td><td class="dep">1 140 triángulos · 491.5 mm³</td></tr>
+        <tr><td>Medianas ben. / mal.</td><td class="dep">83.5 / 757.5 mm³</td></tr>
+        <tr><td>AUC del volumen</td><td class="dep">0.775</td></tr>
+        <tr><td><code>pulmon.stl</code></td><td class="dep">12 636 triángulos · 631 884 B</td></tr></table></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · práctica · paso 6 (cierre) -->
+<!-- P16a-h Cierre -->
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Homografía al revés (A → B en vez de B → A).</li>
+        <li>RGB contra BGR al convertir a gris.</li>
+        <li>Olvidar <code>spacing</code>: volumen en vóxeles, no en mm³.</li>
+        <li>Umbral que se «escapa» por la tráquea en Slicer.</li>
+        <li>STL en metros: en Tinkercad sale microscópico.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">Agrega un campo con giro de 15° y escala 1.2. ¿ORB lo encuentra? ¿Y con 30 % más brillo?</p>
+      <span class="tag ok" style="margin-top:12px">Entregable</span>
+      <p class="mini">Tabla de homografías · mosaico · tabla de fase · volumen de 3 nódulos · STL + capturas de Slicer y Tinkercad · <code>mosaico()</code>.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+
+// --- Homografía con 4 esquinas
+(function(){
+  const cv=$('cv-h'),g=cv.getContext('2d');
+  const S0=[[0,0],[1,0],[1,1],[0,1]],O=[230,130],L=300;
+  const ini=()=>[[230,130],[530,130],[530,430],[230,430]];
+  let D=ini(),sel=-1,drag=false;
+  function solve(A,b){const n=b.length;A=A.map((r,i)=>[...r,b[i]]);
+    for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];
+      for(let r=0;r<n;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let k=c;k<=n;k++)A[r][k]-=f*A[c][k];}}
+    return A.map((r,i)=>r[n]/r[i]);}
+  function H(){const src=S0.map(p=>[O[0]+L*p[0],O[1]+L*p[1]]);const A=[],b=[];
+    src.forEach(([x,y],i)=>{const [u,v]=D[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);});
+    const h=solve(A,b);return [[h[0],h[1],h[2]],[h[3],h[4],h[5]],[h[6],h[7],1]];}
+  const ap=(h,x,y)=>{const w=h[2][0]*x+h[2][1]*y+1;return[(h[0][0]*x+h[0][1]*y+h[0][2])/w,(h[1][0]*x+h[1][1]*y+h[1][2])/w];};
+  function draw(){
+    const h=H();g.fillStyle=C.bg;g.fillRect(0,0,cv.width,cv.height);
+    g.strokeStyle='#3a3f52';g.lineWidth=1;for(let k=0;k<=6;k++){const t=O[0]+k*L/6,s=O[1]+k*L/6;g.beginPath();g.moveTo(t,O[1]);g.lineTo(t,O[1]+L);g.stroke();g.beginPath();g.moveTo(O[0],s);g.lineTo(O[0]+L,s);g.stroke();}
+    g.strokeStyle=C.ind;g.lineWidth=2.5;
+    for(let k=0;k<=6;k++){for(const dir of [0,1]){g.beginPath();for(let j=0;j<=30;j++){const a=k/6,b=j/30;const x=O[0]+L*(dir?a:b),y=O[1]+L*(dir?b:a);const [u,v]=ap(h,x,y);j?g.lineTo(u,v):g.moveTo(u,v);}g.stroke();}}
+    const c=ap(h,O[0]+L/2,O[1]+L/2);g.fillStyle=C.acc;g.beginPath();g.arc(c[0],c[1],8,0,7);g.fill();
+    D.forEach(([x,y],i)=>{g.fillStyle=i===sel?C.ok:C.dep;g.beginPath();g.arc(x,y,13,0,7);g.fill();});
+    g.fillStyle=C.soft;g.font='19px Inter,sans-serif';g.fillText('gris: original · azul: imagen transformada · rojo: centro',14,545);
+    const f=v=>(v>=0?' ':'')+v.toFixed(Math.abs(v)<0.01&&v!==0?5:3);
+    $('h-mat').textContent=h.map(r=>'['+r.map(f).join(' ')+' ]').join('\n');
+    const af=Math.abs(h[2][0])<1e-6&&Math.abs(h[2][1])<1e-6;$('h-tipo').textContent=af?'afín (h31 = h32 = 0)':'homografía proyectiva';
+  }
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];};
+  cv.addEventListener('mousedown',e=>{const [x,y]=pos(e);let best=-1,bd=1e9;D.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i;}});
+    if(bd<40){sel=best;drag=true;}else if(sel>=0){D[sel]=[x,y];}else{D[best]=[x,y];}draw();});
+  cv.addEventListener('mousemove',e=>{if(drag&&sel>=0){D[sel]=pos(e);draw();}});
+  addEventListener('mouseup',()=>{drag=false;});
+  $('h-afin').onclick=()=>{D=[[260,160],[560,110],[540,410],[240,460]];sel=-1;draw();};
+  $('h-pers').onclick=()=>{D=[[280,160],[480,150],[600,450],[160,460]];sel=-1;draw();};
+  $('h-reset').onclick=()=>{D=ini();sel=-1;draw();};
+  draw();
+})();
+
+// --- RANSAC contra mínimos cuadrados (recta)
+(function(){
+  const cv=$('cv-rs'),g=cv.getContext('2d'),W=cv.width,Hh=cv.height;let seed=3,P=[];
+  const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const gauss=()=>{let s=0;for(let i=0;i<6;i++)s+=rnd();return s-3;};
+  function datos(){P=[];const fo=$('rs-o').value/100,n=60;
+    for(let i=0;i<n;i++){const x=rnd()*100;if(i<n*fo)P.push([x,rnd()*100]);else P.push([x,20+0.5*x+gauss()*2]);}}
+  function ls(pts){let sx=0,sy=0,sxx=0,sxy=0;const n=pts.length;pts.forEach(([x,y])=>{sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;});const m=(n*sxy-sx*sy)/(n*sxx-sx*sx);return[m,(sy-m*sx)/n];}
+  function draw(){
+    const T=$('rs-t').value/4;$('rs-ov').textContent=$('rs-o').value+' %';$('rs-tv').textContent=T.toFixed(1);
+    const [m1,b1]=ls(P);let best=null,bi=[];let s2=11;
+    const r2=()=>{s2=(s2*16807)%2147483647;return s2/2147483647;};
+    for(let it=0;it<200;it++){const a=P[Math.floor(r2()*P.length)],b=P[Math.floor(r2()*P.length)];if(a===b||Math.abs(a[0]-b[0])<1)continue;
+      const m=(b[1]-a[1])/(b[0]-a[0]),c=a[1]-m*a[0];const inl=P.filter(([x,y])=>Math.abs(y-(m*x+c))/Math.sqrt(1+m*m)<T);if(inl.length>bi.length){bi=inl;best=[m,c];}}
+    const [m2,b2]=bi.length>=2?ls(bi):best;
+    $('rs-ls').textContent=m1.toFixed(2);$('rs-r').textContent=m2.toFixed(2);$('rs-in').textContent=bi.length+' de '+P.length;
+    const X=x=>40+x*7.2,Y=y=>Hh-40-y*(Hh-80)/100;
+    g.fillStyle=C.bg;g.fillRect(0,0,W,Hh);g.strokeStyle=C.line;g.strokeRect(40,40,720,Hh-80);
+    P.forEach(p=>{const ins=bi.includes(p);g.fillStyle=ins?C.ok:C.soft;g.beginPath();g.arc(X(p[0]),Y(p[1]),ins?6:5,0,7);g.fill();});
+    const line=(m,b,col,dash)=>{g.strokeStyle=col;g.lineWidth=4;g.setLineDash(dash);g.beginPath();g.moveTo(X(0),Y(b));g.lineTo(X(100),Y(m*100+b));g.stroke();g.setLineDash([]);};
+    line(m1,b1,C.acc,[]);line(m2,b2,C.ok,[12,8]);
+  }
+  $('rs-o').addEventListener('input',()=>{datos();draw();});$('rs-t').addEventListener('input',draw);
+  $('rs-new').onclick=()=>{seed+=101;datos();draw();};datos();draw();
+})();
+
+// --- Cortes a volumen
+(function(){
+  const cv=$('cv-vol'),g=cv.getContext('2d'),N=32,S=14;
+  const V=new Float32Array(N*N*N);let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  for(let z=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const dx=(x-15.5)/7,dy=(y-16)/5.5,dz=(z-16)/6;let v=Math.exp(-(dx*dx+dy*dy+dz*dz)*1.2)*0.9;
+    const pared=Math.max(0,(x-26)/4);v+=Math.min(0.85,pared);v+=0.06*(rnd()-0.5);V[(z*N+y)*N+x]=v;}
+  function draw(){
+    const z=+$('v-z').value,T=$('v-t').value/100,dz=$('v-dz').value/10;
+    $('v-zv').textContent=z;$('v-tv').textContent=T.toFixed(2);$('v-dzv').textContent=dz.toFixed(1)+' mm';
+    const m=new Uint8Array(N*N*N);for(let i=0;i<m.length;i++)m[i]=V[i]>T?1:0;
+    const lab=new Int32Array(N*N*N),st=[16*N*N+16*N+15];let n=0;
+    if(m[st[0]]){lab[st[0]]=1;while(st.length){const i=st.pop();n++;const x=i%N,y=((i/N)|0)%N,zz=(i/(N*N))|0;
+      for(const [a,b,c] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const X=x+a,Y=y+b,Z=zz+c;if(X<0||Y<0||Z<0||X>=N||Y>=N||Z>=N)continue;const j=(Z*N+Y)*N+X;if(m[j]&&!lab[j]){lab[j]=1;st.push(j);}}}}
+    const vol=n*dz;$('v-n').textContent=n;$('v-mm').textContent=vol.toFixed(0)+' mm³';$('v-d').textContent=(Math.cbrt(6*vol/Math.PI)).toFixed(2)+' mm';
+    g.fillStyle=C.bg;g.fillRect(0,0,cv.width,cv.height);const ox=20,oy=36;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(z*N+y)*N+x;const val=Math.max(0,Math.min(255,V[i]*255));g.fillStyle=lab[i]?`rgb(${val*0.4},${val*0.9},${val})`:`rgb(${val},${val},${val})`;g.fillRect(ox+x*S,oy+y*S,S,S);}
+    g.strokeStyle=C.dep;g.lineWidth=3;
+    const val=(x,y)=>V[(z*N+Math.min(N-1,y))*N+Math.min(N-1,x)];
+    for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){
+      const a=val(x,y),b=val(x+1,y),c=val(x+1,y+1),d=val(x,y+1);const pts=[];
+      const e=(p,q,x0,y0,x1,y1)=>{if((p>T)!==(q>T)){const t=(T-p)/(q-p);pts.push([x0+t*(x1-x0),y0+t*(y1-y0)]);}};
+      e(a,b,x,y,x+1,y);e(b,c,x+1,y,x+1,y+1);e(c,d,x+1,y+1,x,y+1);e(d,a,x,y+1,x,y);
+      for(let k=0;k+1<pts.length;k+=2){g.beginPath();g.moveTo(ox+(pts[k][0]+.5)*S,oy+(pts[k][1]+.5)*S);g.lineTo(ox+(pts[k+1][0]+.5)*S,oy+(pts[k+1][1]+.5)*S);g.stroke();}}
+    g.fillStyle=C.soft;g.font='19px Inter,sans-serif';g.fillText('corte axial z = '+z+' · azul: componente del nódulo',ox,24);
+    const xs=ox+N*S+20;g.fillText('pila',xs+20,60);
+    for(let k=0;k<N;k+=2){g.fillStyle=k===z||k===z-1?C.dep:'#3a3f52';g.fillRect(xs,80+k*12,90,10);}
+  }
+  ['v-z','v-t','v-dz'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+
+// --- Demo correlación de fase 1D
+(function(){const N=128,cv=$('ph-c'),g=cv.getContext('2d');let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const f1=[];for(let i=0;i<N;i++)f1.push(Math.exp(-(((i-40)/6)**2))+0.6*Math.exp(-(((i-70)/10)**2))+0.3*Math.sin(i/5)*(i>20&&i<100));
+  function dft(re,im){const R=[],I=[];for(let k=0;k<N;k++){let a=0,b=0;for(let n=0;n<N;n++){const t=-2*Math.PI*k*n/N;a+=re[n]*Math.cos(t)-im[n]*Math.sin(t);b+=re[n]*Math.sin(t)+im[n]*Math.cos(t);}R.push(a);I.push(b);}return[R,I];}
+  function draw(){const d=+$('ph-d').value,ns=+$('ph-n').value/100;$('ph-dv').textContent=d+' px';$('ph-nv').textContent=ns.toFixed(2);sd=11;
+    const f2=f1.map((_,i)=>f1[((i-d)%N+N)%N]+ns*(r()-0.5));
+    const [A,B]=dft(f1,new Array(N).fill(0)),[C2,D]=dft(f2,new Array(N).fill(0));
+    const re=[],im=[];for(let k=0;k<N;k++){const x=C2[k]*A[k]+D[k]*B[k],y=D[k]*A[k]-C2[k]*B[k],m=Math.hypot(x,y)||1;re.push(x/m);im.push(-y/m);}
+    const [P]=dft(re,im);const p=P.map(v=>v/N);let bi=0;p.forEach((v,i)=>{if(v>p[bi])bi=i;});const est=bi>N/2?bi-N:bi;
+    g.fillStyle=C.bg;g.fillRect(0,0,600,300);g.lineWidth=2;
+    [[f1,C.ind],[f2,C.dep]].forEach(([f,c])=>{g.strokeStyle=c;g.beginPath();f.forEach((v,i)=>{const x=10+i*580/N,y=130-v*80;i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();});
+    g.strokeStyle=C.ok;g.beginPath();for(let j=0;j<N;j++){const i=(j+N/2)%N,x=10+j*580/N,y=290-Math.max(-0.1,p[i])*120;j?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+    g.fillStyle=C.soft;g.font='15px Inter,sans-serif';g.fillText('azul: f₁ · amarillo: f₂ (desplazada + ruido)',14,20);g.fillText('verde: transformada inversa del espectro cruzado normalizado (centro = 0)',14,170);
+    $('ph-e').textContent=est+' px (altura '+p[bi].toFixed(2)+')';}
+  ['ph-d','ph-n'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+</script>
+</body>
+</html>

@@ -33,9 +33,9 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
-      <ul><li>Negativo, logaritmo, gamma</li><li>Ventana y nivel en TC</li><li>Histograma y ecualización</li><li>Promedio, resta, AND</li><li>Briefing y quiz de P3</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Negativo, logaritmo, gamma</li><li>Ventana y nivel en TC</li><li>Histograma y ecualización</li><li>Promedio, resta (angiografía), AND</li><li>Briefing y quiz de P3</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
       <ul><li><b>P3</b> Transformaciones e histogramas</li><li>Curva + imagen + histograma</li><li>Ventana/nivel en HU, CLAHE</li><li>Promedio de N imágenes, máscara</li><li>Pipeline: <code>mejorar_contraste()</code></li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>Negativo y gamma en matriz 4×4</li><li>Ventana/nivel a mano</li><li>Ecualizar un histograma de 8 niveles</li><li>Ruido al promediar</li></ul></div>
@@ -55,7 +55,7 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
   <p class="frag">Nadie cambió el paciente ni el equipo: solo una <b>función</b> que convierte cada valor en un gris. ¿Cuál?</p>
 </section>
 
-<!-- tiempo: 18 min -->
+<!-- tiempo: 32 min -->
 <!-- 4 Operación de punto -->
 <section class="slide">
   <div class="kicker">2.1 Transformaciones de intensidad</div>
@@ -142,6 +142,26 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
   </div>
 </section>
 
+<!-- 8b Derivación ventana -->
+<section class="slide">
+  <div class="kicker">2.1 · Derivación</div>
+  <h2>La fórmula de ventana/nivel es solo la recta que pasa por dos puntos</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:27px;line-height:1.7;padding-left:36px">
+        <li class="frag">Queremos $L-\tfrac W2\mapsto0$ y $L+\tfrac W2\mapsto255$.</li>
+        <li class="frag">Pendiente: $m=\dfrac{255-0}{(L+W/2)-(L-W/2)}=\dfrac{255}{W}$.</li>
+        <li class="frag">Recta: $s=m\,[HU-(L-W/2)]$.</li>
+        <li class="frag">Fuera del intervalo: <code>np.clip(s, 0, 255)</code>.</li></ol>
+    </div>
+    <div class="col card"><h3>Qué significa la pendiente</h3>
+      <p class="mini frag">$255/W$ = grises por cada HU.</p>
+      <p class="mini frag">$W=400$: 0.64 gris/HU · $W=80$: <span class="dep">3.19 gris/HU</span>.</p>
+      <p class="mini frag">Una lesión 20 HU distinta: 12.75 contra 63.75 grises.</p>
+      <p class="mini frag soft">El ojo distingue ~10–20 grises de diferencia en una zona uniforme.</p></div>
+  </div>
+</section>
+
 <!-- 9 Demo ventana -->
 <section class="slide" id="s-wl">
   <h2>Ajusta ventana y nivel como en un visor clínico</h2>
@@ -176,10 +196,24 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
       <p class="frag mini">Con $W=400$ la diferencia sería solo $255\cdot20/400=12.75$ grises: casi invisible.</p>
     </div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> negativo y gamma de una matriz 4×4; ventana/nivel de 5 tejidos.</p></div>
 </section>
 
-<!-- tiempo: 14 min -->
+<!-- 10b Parejas W/L -->
+<section class="slide">
+  <div class="kicker">En parejas · 6 min</div>
+  <h2>Eres el residente de guardia: elige la ventana</h2>
+  <table class="mini">
+    <tr><th>Sospecha</th><th>Tejido y HU</th><th>Ventana (W / L)</th></tr>
+    <tr><td>Hemorragia cerebral aguda</td><td>sangre 60–80 vs cerebro 30–40</td><td><span class="reveal" data-a="Cerebro: W 80 / L 40 — estrecha para separar 30 HU">ver</span></td></tr>
+    <tr><td>Neumotórax</td><td>aire −1000 vs pulmón −850</td><td><span class="reveal" data-a="Pulmón: W 1500 / L −600">ver</span></td></tr>
+    <tr><td>Fractura de vértebra</td><td>hueso 400–1000</td><td><span class="reveal" data-a="Hueso: W 1800 / L 400">ver</span></td></tr>
+    <tr><td>Absceso hepático</td><td>líquido 0–20 vs hígado 60</td><td><span class="reveal" data-a="Abdomen: W 400 / L 40 (o W 150 / L 60, hígado)">ver</span></td></tr>
+  </table>
+  <p class="mini">Justifica con la pendiente $255/W$: ¿cuántos grises separan los dos tejidos en tu ventana?</p>
+  <div class="card dep"><p class="mini"><b>En el cuadernillo:</b> problemas 1–7 y 16 (negativo, log, gamma, tramos, ventana/nivel, pendiente).</p></div>
+</section>
+
+<!-- tiempo: 28 min -->
 <!-- 11 Histograma -->
 <section class="slide">
   <div class="kicker">2.2 Histogramas</div>
@@ -214,6 +248,25 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
   </div>
 </section>
 
+<!-- 12b Derivación ecualización -->
+<section class="slide">
+  <div class="kicker">2.2 · Derivación</div>
+  <h2>¿Por qué la CDF aplana el histograma?</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:26px;line-height:1.65;padding-left:36px">
+        <li class="frag">Caso continuo: $s=T(r)=(L-1)\int_0^r p_r(w)\,dw$, creciente.</li>
+        <li class="frag">Los píxeles en $[r,r+dr]$ caen en $[s,s+ds]$: $p_s\,ds=p_r\,dr$.</li>
+        <li class="frag">Derivando $T$: $\dfrac{ds}{dr}=(L-1)\,p_r(r)$.</li>
+        <li class="frag">Entonces $p_s=p_r\dfrac{dr}{ds}=\dfrac{p_r}{(L-1)p_r}=$ <span class="dep">$\dfrac{1}{L-1}$</span>: uniforme.</li></ol>
+    </div>
+    <div class="col card"><h3>Intuición</h3>
+      <p class="mini frag">Donde $p_r$ es alto, la pendiente $ds/dr$ es alta: <b>abre</b> los grises más poblados.</p>
+      <p class="mini frag">Donde casi no hay píxeles, la curva es plana: esos grises se <b>juntan</b>.</p>
+      <p class="mini frag acc">En discreto los niveles solo se juntan, nunca se parten: no sale plano.</p></div>
+  </div>
+</section>
+
 <!-- 13 Ejemplo resuelto ecualización -->
 <section class="slide">
   <div class="kicker">Ejemplo resuelto</div>
@@ -240,7 +293,7 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
   </div>
 </section>
 
-<!-- tiempo: 12 min -->
+<!-- tiempo: 33 min -->
 <!-- 15 Aritmética -->
 <section class="slide">
   <div class="kicker">2.3 Operaciones aritméticas y lógicas</div>
@@ -252,6 +305,26 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
       <p class="mini">Angiografía por sustracción: imagen con contraste − imagen sin contraste = solo los vasos.</p><p class="soft mini">También: detectar cambios entre dos estudios.</p></div>
     <div class="col card vio"><span class="tag vio">Multiplicar</span>
       <p class="mini">Por una máscara de 0 y 1: conserva solo la región de interés.</p><p class="soft mini">Corregir sombreado: dividir entre la imagen del campo vacío.</p></div>
+  </div>
+</section>
+
+<!-- 15b Derivación σ/√N -->
+<section class="slide">
+  <div class="kicker">2.3 · Derivación</div>
+  <h2>De dónde sale el $\sqrt N$</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:27px;line-height:1.7;padding-left:36px">
+        <li class="frag">Cada toma: $g_i=f+\eta_i$, ruido con media 0 y varianza $\sigma^2$.</li>
+        <li class="frag">Promedio: $\bar g=f+\frac1N\sum\eta_i$. La señal $f$ no cambia.</li>
+        <li class="frag">Ruidos independientes: varianzas se suman, $\text{Var}(\sum\eta_i)=N\sigma^2$.</li>
+        <li class="frag">Dividir entre $N$ divide la varianza entre $N^2$: $\dfrac{N\sigma^2}{N^2}=\dfrac{\sigma^2}{N}$.</li>
+        <li class="frag">Desviación: <span class="dep">$\sigma/\sqrt N$</span>.</li></ol>
+    </div>
+    <div class="col card"><h3>Costo</h3>
+      <p class="mini frag">Bajar el ruido 10× pide 100 tomas.</p>
+      <p class="mini frag acc">Si el paciente se mueve entre tomas, el promedio difumina.</p>
+      <p class="mini frag soft">Es lo que hace el PPG de S3 al promediar píxeles en vez de tomas.</p></div>
   </div>
 </section>
 
@@ -286,23 +359,111 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
       <p class="mini">Y <code>np.uint8(50) − np.uint8(100)</code> = <span class="acc">206</span>.</p>
       <p class="mini ok">Convierte antes: <code>img.astype(float)</code> o usa <code>cv2.add</code>, que satura en 255.</p></div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> ecualiza un histograma de 8 niveles; ¿cuántas tomas para bajar el ruido de 20 a 2?</p></div>
+</section>
+
+<!-- 17b Caso DSA -->
+<section class="slide">
+  <div class="kicker">Caso clínico · angiografía por sustracción digital</div>
+  <h2>Restar logaritmos deja solo el medio de contraste</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Máscara (sin contraste): $I_m=I_0e^{-\mu_t x_t}$ (hueso + tejido).</li>
+        <li class="frag">Con yodo en el vaso: $I_c=I_0e^{-\mu_t x_t-\mu_y x_y}$.</li>
+        <li class="frag">$\ln I_m-\ln I_c=$ <span class="dep">$\mu_y x_y$</span>: el hueso desaparece.</li>
+        <li class="frag">Restar sin log deja $I_m(1-e^{-\mu_y x_y})$: el vaso cambia según el hueso encima.</li>
+        <li class="frag acc">Si el paciente se mueve: bordes fantasma.</li></ul>
+    </div>
+    <div class="col card"><h3>Números</h3>
+      <p class="mini frag">$I_m=150$ (sobre hueso) y $I_m=600$ (sin hueso); vaso con $\mu_y x_y=0.3$.</p>
+      <p class="mini frag">Resta lineal: $150(1-e^{-0.3})=$ <span class="dep">38.9</span> y $600(\dots)=$ <span class="dep">155.5</span></p>
+      <p class="mini frag">Resta de logaritmos: <span class="ok">0.30 en ambos</span>. Mismo vaso, mismo gris.</p></div>
+  </div>
+</section>
+
+<!-- 17c Demo DSA -->
+<section class="slide" id="s-dsa">
+  <h2>Pruébalo: máscara, contraste y sustracción</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 520px"><canvas id="cv-dsa" width="500" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-ds="m">máscara</button><button class="btn" data-ds="c">con contraste</button><button class="btn on" data-ds="l">resta log</button><button class="btn" data-ds="s">resta lineal</button></div>
+      <div class="ctrl">Movimiento <input id="ds-mv" type="range" min="0" max="8" value="0"><b id="ds-mvv"></b></div>
+      <p class="mini">Vaso sobre hueso / sobre tejido: <b id="ds-r" class="dep"></b></p>
+      <p class="mini soft">Mueve al paciente 2–3 píxeles: ¿qué aparece en la resta?</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17d Ejemplo 2 flat-field -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2</div>
+  <h2>Corregir la iluminación desigual de un microscopio</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Campo oscuro $D=10$. Campo vacío $F$: 200 al centro, 105 en la orilla. El mismo eritrocito da $g=120$ al centro y $g=65$ en la orilla.</p>
+      <ul><li class="frag" style="list-style:none">$$\hat f=\frac{g-D}{F-D}\cdot k$$</li>
+        <li class="frag">Centro: $\dfrac{110}{190}=0.579$ · orilla: $\dfrac{55}{95}=0.579$</li>
+        <li class="frag">Con $k=200$: ambos <span class="dep">115.8</span>. Antes: 120 vs 65.</li></ul>
+    </div>
+    <div class="col card"><h3>Por qué funciona</h3>
+      <p class="mini frag">$g=D+i(x,y)\,r(x,y)$ y $F=D+i(x,y)$: al dividir se cancela la iluminación $i$ (S1: $f=i\,r$).</p>
+      <p class="mini frag">Resta para quitar el «piso» del sensor; división para quitar el sombreado.</p>
+      <p class="mini frag acc">Sin corrección, un umbral global cuenta mal las células de la orilla.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 8–15 (ecualización, uint8, promedio, máscaras, DSA, flat-field).</p></div>
 </section>
 
 <!-- tiempo: 6 min -->
+<!-- 18a Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza · Gonzalez y Woods, 4a ed.</div>
+  <h2>Cap. 3: transformaciones de intensidad e histograma</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">§3.2 · pp. 122–131</span>
+      <p class="mini"><b>Some basic intensity transformation functions</b>: negativo, log, potencia (gamma) y por tramos, con el ejemplo de la corrección gamma de monitores y el bit-plane slicing.</p>
+      <p class="mini dep frag">¿Por qué una TC se guarda en 12 bits si la pantalla muestra 8? ¿Qué se pierde al exportarla a JPEG?</p></div>
+    <div class="col card vio"><span class="tag vio">§3.3 · pp. 133–149</span>
+      <p class="mini"><b>Histogram processing</b>: la demostración de la ecualización, la especificación de histograma y el procesamiento local.</p>
+      <p class="mini dep frag">¿Cuándo preferirías <i>especificar</i> un histograma en vez de ecualizar? Piensa en dos escáneres distintos.</p></div>
+  </div>
+</section>
+
 <!-- 18 Tu turno -->
 <section class="slide">
-  <h2>Tu turno</h2>
-  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
-    <li>Gamma 0.4 de $r=100$ (8 bits). <span class="reveal" data-a="175.4">ver</span></li>
-    <li>Ventana W = 1500, L = −600. ¿Gris de −800 HU? <span class="reveal" data-a="93.5 → 94">ver</span></li>
-    <li>Ventana W = 80, L = 40. ¿Gris de 30 HU? <span class="reveal" data-a="95.6 → 96">ver</span></li>
-    <li>$\sigma=20$. ¿Ruido al promediar 16 tomas? ¿Cuántas para $\sigma=2$? <span class="reveal" data-a="5; 100 tomas">ver</span></li>
-    <li>Ecualiza: $n=[0,0,5,20,25,10,4,0]$ (64 px, 8 niveles). <span class="reveal" data-a="s = [0,0,1,3,5,7,7,7]">ver</span></li>
+  <h2>Comprueba en 2 minutos</h2>
+  <ol style="font-size:32px;line-height:1.9;padding-left:40px">
+    <li>Gamma 0.4 de $r=100$ (8 bits): ¿aclara u oscurece? <span class="reveal" data-a="Aclara: 175.4">ver</span></li>
+    <li>$\sigma=20$. ¿Ruido al promediar 16 tomas? <span class="reveal" data-a="5">ver</span></li>
   </ol>
 </section>
 
-<!-- tiempo: 3 min -->
+<!-- tiempo: 12 min -->
+<!-- 18b Briefing P3 -->
+<section class="slide">
+  <div class="kicker">Briefing · P3 en el taller</div>
+  <h2>Hoy en el taller: curva, imagen e histograma</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Núcleo · 2 h</span>
+      <ul class="mini" style="gap:8px"><li>4 transformaciones con figura de 3 paneles</li><li>Ecualización global contra CLAHE</li><li>Ventana/nivel en <code>CT_small.dcm</code></li><li>Promedio de N tomas vs $\sigma/\sqrt N$</li><li><code>mejorar_contraste()</code> en el Drive</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Extensión · independiente</span>
+      <ul class="mini" style="gap:8px"><li>Máscara de pulmón (Montgomery) con AND</li><li>Reto y reporte</li><li>Cuadro comparativo del syllabus</li></ul></div>
+  </div>
+</section>
+
+<!-- 18c Quiz P3 -->
+<section class="slide">
+  <div class="kicker">Quiz previo · P3</div>
+  <h2>Cinco preguntas antes del taller</h2>
+  <ol style="font-size:26px;line-height:1.6;padding-left:36px">
+    <li><code>exposure.adjust_gamma(img, 0.5)</code>: (a) aclara (b) oscurece (c) invierte <span class="reveal" data-a="(a) aclara">ver</span></li>
+    <li>Ventana W 400, L 40. Un píxel de 240 HU queda en: (a) 0 (b) 127 (c) 255 <span class="reveal" data-a="(c) 255 (borde superior)">ver</span></li>
+    <li><code>exposure.equalize_hist</code> devuelve: (a) uint8 0–255 (b) float 0–1 (c) el histograma <span class="reveal" data-a="(b) float 0–1">ver</span></li>
+    <li><code>imshow(s, cmap='gray')</code> sin <code>vmin/vmax</code>: (a) reescala solo (b) satura (c) da error <span class="reveal" data-a="(a) reescala y esconde tu transformación">ver</span></li>
+    <li><code>np.uint8(200) + np.uint8(100)</code>: (a) 300 (b) 255 (c) 44 <span class="reveal" data-a="(c) 44">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
 <!-- 19 Cierre -->
 <section class="slide">
   <h2>Para llevar</h2>
@@ -311,14 +472,15 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
     <li class="frag">Ventana/nivel = estiramiento de $[L-W/2,\,L+W/2]$ a $[0,255]$.</li>
     <li class="frag">Ecualizar = usar la CDF como curva; CLAHE lo hace por zonas.</li>
     <li class="frag">Promediar N reduce el ruido a $\sigma/\sqrt N$; cuidado con <code>uint8</code>.</li>
+    <li class="frag">DSA resta logaritmos; flat-field divide entre el campo vacío.</li>
   </ul>
   <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P3. <b>Próxima semana:</b> la ventana se mueve: convolución y filtros de suavizado.</p></div>
 </section>
 
-<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- tiempo: 120 min (práctica) -->
 <!-- P3-a Objetivo -->
 <section class="slide">
-  <div class="kicker">Laboratorio · P3 · 3 h</div>
+  <div class="kicker">Laboratorio · P3 · 2 h</div>
   <h2>P3 · Transformaciones de intensidad e histogramas</h2>
   <div class="row">
     <div class="col card ind"><h3>Objetivo</h3>
@@ -399,15 +561,15 @@ print('media en pulmón:', img[mask].mean(), ' fuera:', img[~mask].mean())</pre>
 <!-- P3-e Pasos -->
 <section class="slide">
   <div class="kicker">Laboratorio · pasos</div>
-  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <h2>Procedimiento: núcleo de 120 min en el taller</h2>
   <table class="mini">
     <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
-    <tr><td>1</td><td>Cuatro transformaciones sobre la radiografía con figura de 3 paneles</td><td>35 min</td></tr>
+    <tr><td>1</td><td>Cuatro transformaciones sobre la radiografía con figura de 3 paneles</td><td>30 min</td></tr>
     <tr><td>2</td><td>Ecualización global contra CLAHE (3 <i>clip limits</i>, 2 tamaños de mosaico)</td><td>25 min</td></tr>
     <tr><td>3</td><td>Ventana/nivel en <code>CT_small.dcm</code>: pulmón, tejido blando y hueso</td><td>25 min</td></tr>
-    <tr><td>4</td><td>Promedio de N = 1, 4, 16, 64 tomas: tabla de ruido medido contra $\sigma/\sqrt N$</td><td>25 min</td></tr>
-    <tr><td>5</td><td>Máscara de pulmón (Montgomery): AND con zona oscura, media dentro y fuera</td><td>30 min</td></tr>
-    <tr><td>6</td><td>Tabla «para ver X uso T con parámetros…» + <code>mejorar_contraste()</code></td><td>40 min</td></tr>
+    <tr><td>4</td><td>Promedio de N = 1, 4, 16, 64 tomas: tabla de ruido medido contra $\sigma/\sqrt N$</td><td>20 min</td></tr>
+    <tr><td>5</td><td>Tabla «para ver X uso T con parámetros…» + <code>mejorar_contraste()</code></td><td>20 min</td></tr>
+    <tr><td colspan="2" class="dep"><b>Extensión (trabajo independiente):</b> máscara de pulmón (Montgomery) con AND, reto y reporte</td><td>—</td></tr>
   </table>
 </section>
 
@@ -436,7 +598,7 @@ print('media en pulmón:', img[mask].mean(), ' fuera:', img[~mask].mean())</pre>
         <li><code>equalize_hist</code> devuelve float 0–1, no 0–255.</li>
         <li>Ventana/nivel sobre el valor crudo, no en HU.</li>
         <li>Máscara de otro tamaño que la imagen.</li></ul></div>
-    <div class="col card dep"><span class="tag dep">Reto</span>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
       <p class="mini">Encuentra la ventana más estrecha en la que todavía distingues pulmón de grasa en <code>CT_small</code>, y explica qué perdiste.</p>
       <span class="tag ok" style="margin-top:14px">Entregable</span>
       <p class="mini">4 figuras de 3 paneles · tabla de parámetros con justificación · tabla de ruido vs N · <code>mejorar_contraste(img, metodo)</code>.</p></div>
@@ -534,6 +696,20 @@ for(let r=0;r<M;r++)for(let c=0;c<M;c++){const x=(c+.5)/M*2-1,y=1-(r+.5)/M*2;let
     g.fillStyle=C.dep;g.beginPath();g.arc(30+Math.log2(n)/6*540,190-sd/40*160,8,0,7);g.fill();
     g.fillStyle=C.soft;g.font='16px Inter,sans-serif';[1,2,4,8,16,32,64].forEach((x,k)=>g.fillText(x,26+k*90,212));g.fillText('σ',8,30);}
   $('av-n').addEventListener('input',draw);draw();})();
+// Angiografía por sustracción
+(function(){
+  const N=125,cv=$('cv-dsa'),g=cv.getContext('2d');let mode='l';
+  const mu=(x,y)=>{let t=0.6+0.15*Math.sin(x/9)*Math.cos(y/13);if(Math.abs(x-45)<10||Math.abs(y-80)<8)t+=1.4;return t;};
+  const ves=(x,y)=>{const d1=Math.abs(y-(20+0.8*x)),d2=Math.abs(x-(90-0.3*y)),d3=Math.abs(y-(110-0.5*x));return (d1<2.5||d2<2||(d3<2&&x>40))?0.3:0;};
+  function draw(){const mv=+$('ds-mv').value;$('ds-mvv').textContent=mv+' px';const O=new Float32Array(N*N);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const Im=1000*Math.exp(-mu(x-mv,y)),Ic=1000*Math.exp(-mu(x,y)-ves(x,y));let v;
+      if(mode==='m')v=Im/700;else if(mode==='c')v=Ic/700;else if(mode==='l')v=0.5+(Math.log(Im)-Math.log(Ic))*1.4;else v=0.5+(Im-Ic)/250;O[y*N+x]=v;}
+    const s=500/N;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const q=Math.max(0,Math.min(255,O[y*N+x]*255))|0;g.fillStyle=`rgb(${q},${q},${q})`;g.fillRect(x*s,y*s,s+.5,s+.5);}
+    const a=1000*Math.exp(-mu(45,56)),b=1000*Math.exp(-mu(20,36));
+    $('ds-r').textContent=mode==='s'?(a*(1-Math.exp(-0.3))).toFixed(0)+' / '+(b*(1-Math.exp(-0.3))).toFixed(0)+' (distinto)':(mode==='l'?'0.30 / 0.30 (igual)':'—');}
+  document.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{mode=b.dataset.ds;document.querySelectorAll('[data-ds]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('ds-mv').addEventListener('input',draw);draw();
+})();
 </script>
 </body>
 </html>

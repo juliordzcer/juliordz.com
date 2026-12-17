@@ -36,9 +36,9 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
-      <ul><li>Vecinos de un píxel y de un vóxel</li><li>Adyacencia y conectividad</li><li>Regiones y contornos</li><li>Distancias $D_e$, $D_4$, $D_8$</li><li>Briefing y quiz de P2</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Vecinos de un píxel y de un vóxel</li><li>Adyacencia y conectividad</li><li>Regiones y contornos</li><li>Perímetro, Euler y distancias</li><li>Caso Ki-67 · quiz de P2</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
       <ul><li><b>P2</b> Vecindad, conectividad y regiones</li><li>Binarizar núcleos y etiquetar 4/8</li><li>Transformada de distancia</li><li>Conteo en ImageJ.JS</li><li>Pipeline: <code>etiquetar()</code></li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>Contar objetos 4/8 en 8×8</li><li>Distancias a mano</li><li>Contornos y perímetro</li><li>Transformada de distancia</li></ul></div>
@@ -61,7 +61,7 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
   </div>
 </section>
 
-<!-- tiempo: 10 min -->
+<!-- tiempo: 14 min -->
 <!-- 4 Vecindad teoría -->
 <section class="slide">
   <div class="kicker">1.4 Vecindad de píxeles y vóxeles</div>
@@ -110,10 +110,10 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
       <p class="frag">En mm: $\sqrt{2.1^2+2.8^2+10^2}=$ <span class="dep">10.6 mm</span></p>
     </div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> lista $N_4$, $N_D$, $N_8$ de píxeles en el centro, borde y esquina.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1 y 10 (vecinos en centro, borde y esquina; distancia en mm).</p></div>
 </section>
 
-<!-- tiempo: 12 min -->
+<!-- tiempo: 30 min -->
 <!-- 7 Adyacencia -->
 <section class="slide">
   <div class="kicker">1.5 Conectividad de píxeles</div>
@@ -131,6 +131,24 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
         <g id="adj-ex"></g>
       </svg>
       <p class="mini soft">Con 4-adyacencia son <span class="ind">2 objetos</span>; con 8, <span class="ok">1 objeto</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7b m-adyacencia -->
+<section class="slide">
+  <div class="kicker">1.5 Conectividad de píxeles</div>
+  <h2>La m-adyacencia quita los caminos dobles de la 8</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 auto;align-items:center"><h3 class="ok">8-adyacencia</h3>
+      <div class="mg" style="grid-template-columns:repeat(3,64px)"><div class="o" style="width:64px;height:64px">a</div><div class="o" style="width:64px;height:64px">b</div><div style="width:64px;height:64px"></div><div style="width:64px;height:64px"></div><div class="o" style="width:64px;height:64px">c</div><div style="width:64px;height:64px"></div><div style="width:64px;height:64px"></div><div style="width:64px;height:64px"></div><div class="o" style="width:64px;height:64px">d</div></div>
+      <p class="mini soft">a→c: dos caminos</p></div>
+    <div class="col">
+      <ul><li class="frag">Con 8: de <b>a</b> a <b>c</b> hay dos caminos: a→c y a→b→c.</li>
+        <li class="frag">Dos caminos = ambigüedad al <b>seguir un contorno</b> o medir longitud.</li>
+        <li class="frag"><b>m-adyacencia</b>: diagonal solo si los dos 4-vecinos comunes son fondo.</li>
+        <li class="frag">Aquí: a–c no son m-adyacentes (b es común); c–d sí.</li>
+        <li class="frag ok">Resultado: un único camino a→b→c→d.</li></ul>
     </div>
   </div>
 </section>
@@ -189,7 +207,55 @@ print(L4.max(), L8.max())</pre>
   </div>
 </section>
 
-<!-- tiempo: 8 min -->
+<!-- 10b Caso Ki-67 -->
+<section class="slide">
+  <div class="kicker">Caso clínico</div>
+  <h2>Cáncer de mama: la conectividad puede cambiar el subtipo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Índice Ki-67 = núcleos en división / núcleos totales.</li>
+        <li class="frag">Corte frecuente: <b>20 %</b> separa luminal A (menos agresivo) de luminal B.</li>
+        <li class="frag">El patólogo cuenta cientos de núcleos; el software, miles.</li>
+        <li class="frag acc">Núcleos pegados en diagonal: ¿uno o dos?</li></ul>
+    </div>
+    <div class="col card">
+      <h3>Mismo campo, dos conteos (ilustrativo)</h3>
+      <table class="mini"><tr><th></th><th>positivos</th><th>total</th><th>Ki-67</th></tr>
+        <tr class="frag"><td>8-vec</td><td>38</td><td>200</td><td class="dep">19.0 %</td></tr>
+        <tr class="frag"><td>4-vec</td><td>46</td><td>215</td><td class="dep">21.4 %</td></tr></table>
+      <p class="mini frag acc">Uno dice luminal A y el otro luminal B.</p>
+      <p class="mini soft frag">Por eso se reporta la conectividad y se valida contra conteo manual.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10c Parejas -->
+<section class="slide">
+  <div class="kicker">En parejas · 6 min</div>
+  <h2>Diseña una trampa para tu compañero</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:28px;line-height:1.7;padding-left:36px">
+        <li>En una cuadrícula 6×6 dibuja una máscara que dé <b>3 objetos con 8</b> y <b>6 con 4</b>.</li>
+        <li>Intercambien hojas y cuenten sin ver la respuesta.</li>
+        <li>¿Cuántas regiones de fondo hay con 4? ¿Y con 8?</li>
+      </ol>
+      <p class="mini soft">Pista: cada par que solo se toca en diagonal resta 1 al pasar de 4 a 8.</p>
+    </div>
+    <div class="col card" style="align-items:center"><h3>Una solución</h3>
+      <div class="mg frag" style="grid-template-columns:repeat(6,40px)">
+        <div class="o"></div><div></div><div></div><div></div><div class="o"></div><div></div>
+        <div></div><div class="o"></div><div></div><div class="o"></div><div></div><div></div>
+        <div></div><div></div><div></div><div></div><div></div><div></div>
+        <div class="o"></div><div class="o"></div><div></div><div></div><div></div><div></div>
+        <div></div><div></div><div class="o"></div><div></div><div></div><div></div>
+        <div></div><div></div><div></div><div></div><div></div><div></div></div>
+      <p class="mini frag">4-vec: <span class="dep">6</span> · 8-vec: <span class="dep">3</span></p></div>
+  </div>
+  <div class="card dep"><p class="mini"><b>En el cuadernillo:</b> problemas 7, 8 y 12 (contar 4/8, paradoja, por qué 8 ≤ 4).</p></div>
+</section>
+
+<!-- tiempo: 18 min -->
 <!-- 11 Regiones y contornos -->
 <section class="slide">
   <div class="kicker">1.6 Regiones y contornos</div>
@@ -208,10 +274,64 @@ print(L4.max(), L8.max())</pre>
       <p class="frag">Cuadro de $n\times n$: $n^2-(n-2)^2=$ <span class="dep">$4n-4$</span>.</p>
     </div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> cuenta objetos 4/8 en una cuadrícula y marca el contorno interno de cada región.</p></div>
 </section>
 
-<!-- tiempo: 12 min -->
+<!-- 11b Perímetro y Euler -->
+<section class="slide">
+  <div class="kicker">1.6 Regiones y contornos</div>
+  <h2>Contar píxeles del contorno no es medir el perímetro</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Recorre el contorno de centro a centro: paso recto = 1, diagonal = $\sqrt2$.</li>
+        <li class="frag" style="list-style:none">$$P\approx n_\text{rectos}+\sqrt2\,n_\text{diag}$$</li>
+        <li class="frag">Cuadro 5×5: 16 pasos rectos → $P=16$ (lado de centro a centro = 4).</li>
+        <li class="frag">Contar píxeles del contorno trata la diagonal como 1: <span class="acc">subestima</span>.</li></ul>
+    </div>
+    <div class="col card">
+      <h3>Número de Euler</h3>
+      <p class="frag">$$E=C-H$$ objetos menos agujeros.</p>
+      <p class="mini frag">Letra «B»: $1-2=$ <span class="dep">−1</span>; «O»: 0; «i»: 2.</p>
+      <p class="mini frag">Célula con 2 vacuolas: $E=-1$. Sirve para detectar núcleos con huecos de la máscara.</p>
+      <p class="soft mini frag">Ojo: los agujeros se cuentan con la conectividad <b>complementaria</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11c Demo círculo digital -->
+<section class="slide" id="s-disk">
+  <h2>Un círculo de píxeles: área bien, perímetro difícil</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 560px"><canvas id="cv-disk" width="540" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">Radio $r$ <input id="dk-r" type="range" min="2" max="20" value="8"><b id="dk-rv"></b></div>
+      <div style="display:flex;gap:12px"><button class="btn on" id="dk-4">contorno con $N_4$</button><button class="btn" id="dk-8">contorno con $N_8$</button></div>
+      <p class="mini">Área: <b id="dk-a" class="dep"></b> px vs $\pi r^2$ = <b id="dk-ar" class="ind"></b></p>
+      <p class="mini">Píxeles del contorno: <b id="dk-c" class="dep"></b></p>
+      <p class="mini">Cadena $n_r+\sqrt2 n_d$: <b id="dk-p" class="dep"></b> vs $2\pi r$ = <b id="dk-pr" class="ind"></b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 11d Calibración -->
+<section class="slide">
+  <div class="kicker">1.6 → 1.7 · Del píxel al micrómetro</div>
+  <h2>En el microscopio, el tamaño del píxel lo fija el objetivo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Píxel del sensor $s$ (µm) entre el aumento $M$:</li>
+        <li class="frag" style="list-style:none">$$\Delta=\frac{s}{M}\ \ \text{µm/píxel}$$</li>
+        <li class="frag">Se verifica con un <b>micrómetro objetivo</b> (regla de 10 µm por división).</li>
+        <li class="frag">Área: $\text{µm}^2=\text{píxeles}\times\Delta^2$.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo</h3>
+      <p class="mini frag">Cámara de 6.5 µm, objetivo 40×: $\Delta=$ <span class="dep">0.1625 µm/px</span></p>
+      <p class="mini frag">Eritrocito de 7.5 µm: $7.5/0.1625\approx$ <span class="dep">46 px</span> de diámetro.</p>
+      <p class="mini frag">Con 100× (aceite): 0.065 µm/px → 115 px.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 6, 11, 15 y 16 (contorno, distancia en µm, calibración, Euler).</p></div>
+</section>
+
+<!-- tiempo: 28 min -->
 <!-- 12 Distancias -->
 <section class="slide">
   <div class="kicker">1.7 Medición de distancia</div>
@@ -223,6 +343,25 @@ print(L4.max(), L8.max())</pre>
   </div>
   <div class="card frag"><p><b>Ejemplo:</b> $p=(2,3)$, $q=(6,8)$ → $\Delta x=4$, $\Delta y=5$:
     $D_e=\sqrt{41}=$ <span class="dep">6.40</span>, $D_4=$ <span class="dep">9</span>, $D_8=$ <span class="dep">5</span>. Siempre $D_8\le D_e\le D_4$.</p></div>
+</section>
+
+<!-- 12b Por qué D8 ≤ De ≤ D4 -->
+<section class="slide">
+  <div class="kicker">1.7 · Derivación</div>
+  <h2>Por qué siempre $D_8\le D_e\le D_4$</h2>
+  <div class="row">
+    <div class="col">
+      <p>Sean $a=|\Delta x|\ge0$, $b=|\Delta y|\ge0$.</p>
+      <ol style="font-size:28px;line-height:1.7;padding-left:36px">
+        <li class="frag">$(a+b)^2=a^2+b^2+2ab\ \ge\ a^2+b^2$ ⟹ $D_4\ge D_e$.</li>
+        <li class="frag">$\max(a,b)^2\le a^2+b^2$ ⟹ $D_8\le D_e$.</li>
+        <li class="frag">Igualdad: si $a=0$ o $b=0$ (en línea recta).</li></ol>
+    </div>
+    <div class="col card"><h3>¿Cuántos píxeles a distancia ≤ r?</h3>
+      <p class="mini frag">$D_8$: un cuadrado de lado $2r+1$ → $(2r+1)^2$.</p>
+      <p class="mini frag">$D_4$: rombo; fila $k$ tiene $2(r-|k|)+1$ → $2r^2+2r+1$.</p>
+      <p class="mini frag">$r=2$: <span class="dep">25</span> y <span class="dep">13</span>; $r=3$: 49 y 25.</p></div>
+  </div>
 </section>
 
 <!-- 13 Demo distancias -->
@@ -253,23 +392,84 @@ print(L4.max(), L8.max())</pre>
         <li class="frag">En S15 servirá para separar células pegadas.</li></ul>
     </div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> 3 pares de puntos con $D_e$, $D_4$, $D_8$ y una transformada de distancia a mano.</p></div>
 </section>
 
-<!-- tiempo: 6 min -->
+<!-- 14b Ejemplo 2: dos pasadas -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2</div>
+  <h2>La transformada de distancia se calcula en dos pasadas</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Fila con fondo en los extremos: <code>0 1 1 1 1 1 0</code> ($D_4$).</p>
+      <ol style="font-size:26px;line-height:1.7;padding-left:36px">
+        <li class="frag">Ida (→): $d_i=d_{i-1}+1$ si es objeto:<br><code class="ind">0 1 2 3 4 5 0</code></li>
+        <li class="frag">Vuelta (←): $d_i=\min(d_i,\,d_{i+1}+1)$:<br><code class="dep">0 1 2 3 2 1 0</code></li>
+        <li class="frag">En 2D: ida mira arriba e izquierda; vuelta, abajo y derecha.</li>
+        <li class="frag">Para $D_8$ también se miran las diagonales.</li></ol>
+    </div>
+    <div class="col card" style="align-items:center"><h3>Cuadro 5×5 con $D_4$</h3>
+      <div class="mg frag" style="grid-template-columns:repeat(5,44px)">
+        <div class="o">1</div><div class="o">1</div><div class="o">1</div><div class="o">1</div><div class="o">1</div>
+        <div class="o">1</div><div class="o">2</div><div class="o">2</div><div class="o">2</div><div class="o">1</div>
+        <div class="o">1</div><div class="o">2</div><div class="o" style="background:#FFD166">3</div><div class="o">2</div><div class="o">1</div>
+        <div class="o">1</div><div class="o">2</div><div class="o">2</div><div class="o">2</div><div class="o">1</div>
+        <div class="o">1</div><div class="o">1</div><div class="o">1</div><div class="o">1</div><div class="o">1</div></div>
+      <p class="mini soft frag">El máximo (3) es el centro: base del watershed de S15.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 2–5, 9, 13 y 14 (distancias, conteos y transformadas).</p></div>
+</section>
+
+<!-- tiempo: 8 min -->
+<!-- 15a Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza · Gonzalez y Woods, 4a ed.</div>
+  <h2>§2.5 Algunas relaciones básicas entre píxeles</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">pp. 79–82</span>
+      <p class="mini"><b>Adjacency, connectivity, regions and boundaries</b>: definiciones de 4-, 8- y m-adyacencia; por qué el borde de una región depende de la adyacencia elegida.</p>
+      <p class="mini dep frag">¿Por qué el libro dice que el contorno <i>interno</i> no es un camino cerrado con 4-adyacencia en algunas formas?</p></div>
+    <div class="col card vio"><span class="tag vio">pp. 82–83</span>
+      <p class="mini"><b>Distance measures</b>: las tres condiciones de una métrica y por qué $D_4$ y $D_8$ no dependen de los valores de los píxeles, pero $D_m$ sí.</p>
+      <p class="mini dep frag">¿Qué distancia usarías para medir el camino de un vaso tortuoso? ¿Por qué?</p></div>
+  </div>
+</section>
+
 <!-- 15 Tu turno -->
 <section class="slide">
-  <h2>Tu turno</h2>
-  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+  <h2>Comprueba en 2 minutos</h2>
+  <ol style="font-size:32px;line-height:1.9;padding-left:40px">
     <li>$p=(0,0)$, $q=(3,4)$: $D_e$, $D_4$, $D_8$. <span class="reveal" data-a="5, 7, 4">ver</span></li>
-    <li>$p=(1,7)$, $q=(4,1)$: $D_e$, $D_4$, $D_8$. <span class="reveal" data-a="6.71, 9, 6">ver</span></li>
-    <li>¿Cuántos píxeles cumplen $D_4\le3$ alrededor de un punto? <span class="reveal" data-a="25">ver</span></li>
-    <li>Contorno interno ($N_4$) de un cuadro de 6×6. <span class="reveal" data-a="20 píxeles">ver</span></li>
     <li>Dos núcleos se tocan solo en diagonal. ¿Cuántos cuenta <code>connectivity=1</code>? <span class="reveal" data-a="2 objetos">ver</span></li>
   </ol>
 </section>
 
-<!-- tiempo: 4 min -->
+<!-- tiempo: 12 min -->
+<!-- 15b Briefing P2 -->
+<section class="slide">
+  <div class="kicker">Briefing · P2 en el taller</div>
+  <h2>Hoy en el taller: contar núcleos de verdad</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Núcleo · 2 h</span>
+      <ul class="mini" style="gap:8px"><li>Verificar el 8×8 del inicio con <code>label</code></li><li>Binarizar <code>human_mitosis</code> y etiquetar 4/8</li><li>3 casos donde 4 y 8 difieren</li><li>Contornos y transformada de distancia</li><li><code>etiquetar()</code> en el Drive</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Extensión · independiente</span>
+      <ul class="mini" style="gap:8px"><li>Mismo conteo en ImageJ.JS y BBBC039</li><li>Reto: filtrar objetos &lt; 20 px</li><li>Reporte con la tabla de conteos</li></ul></div>
+  </div>
+</section>
+
+<!-- 15c Quiz P2 -->
+<section class="slide">
+  <div class="kicker">Quiz previo · P2</div>
+  <h2>Cinco preguntas antes del taller</h2>
+  <ol style="font-size:26px;line-height:1.6;padding-left:36px">
+    <li><code>mask = img &gt; 50</code> produce: (a) uint8 (b) booleanos (c) etiquetas <span class="reveal" data-a="(b) booleanos True/False">ver</span></li>
+    <li><code>label(mask, connectivity=2)</code> usa: (a) $N_4$ (b) $N_8$ (c) $N_D$ <span class="reveal" data-a="(b) N8">ver</span></li>
+    <li><code>L.max()</code> de una imagen etiquetada da: (a) el objeto mayor (b) el número de objetos (c) el área <span class="reveal" data-a="(b) número de objetos (fondo = 0)">ver</span></li>
+    <li>Si los núcleos salen como fondo, hay que: (a) subir el umbral (b) invertir con <code>~mask</code> (c) usar 8-vec <span class="reveal" data-a="(b) invertir la máscara">ver</span></li>
+    <li><code>distance_transform_cdt(..., metric='chessboard')</code> calcula: (a) $D_4$ (b) $D_8$ (c) $D_e$ <span class="reveal" data-a="(b) D8">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
 <!-- 16 Cierre -->
 <section class="slide">
   <h2>Para llevar</h2>
@@ -277,15 +477,16 @@ print(L4.max(), L8.max())</pre>
     <li class="frag">$N_4$ (lados), $N_D$ (esquinas), $N_8$ (todos); en 3D: 6, 18, 26.</li>
     <li class="frag">El conteo de objetos <b>depende</b> de la conectividad.</li>
     <li class="frag">Objeto con 8 y fondo con 4 evita la paradoja.</li>
-    <li class="frag">$D_8\le D_e\le D_4$; mide en mm con <code>PixelSpacing</code>.</li>
+    <li class="frag">$D_8\le D_e\le D_4$; mide en mm o µm con la calibración.</li>
+    <li class="frag">Perímetro: $n_r+\sqrt2\,n_d$; Euler $E=C-H$.</li>
   </ul>
   <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P2. <b>Próxima semana:</b> color RGB y video: medirás tu pulso con la cámara del celular.</p></div>
 </section>
 
-<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- tiempo: 120 min (práctica) -->
 <!-- P2-a Objetivo -->
 <section class="slide">
-  <div class="kicker">Laboratorio · P2 · 3 h</div>
+  <div class="kicker">Laboratorio · P2 · 2 h</div>
   <h2>P2 · Vecindad, conectividad y análisis de regiones</h2>
   <div class="row">
     <div class="col card ind"><h3>Objetivo</h3>
@@ -343,15 +544,15 @@ cont = measure.find_contours(mask, 0.5)                   <span class="cm"># con
 <!-- P2-d Pasos -->
 <section class="slide">
   <div class="kicker">Laboratorio · pasos</div>
-  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <h2>Procedimiento: núcleo de 120 min en el taller</h2>
   <table class="mini">
     <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
     <tr><td>1</td><td>Cuadrícula 8×8 del inicio como arreglo: verifica 10 y 5 con <code>label</code></td><td>15 min</td></tr>
-    <tr><td>2</td><td>Histograma de <code>human_mitosis</code>, elige $t$, binariza y etiqueta 4/8</td><td>35 min</td></tr>
+    <tr><td>2</td><td>Histograma de <code>human_mitosis</code>, elige $t$, binariza y etiqueta 4/8</td><td>30 min</td></tr>
     <tr><td>3</td><td>Busca 3 casos donde 4 y 8 difieren; recórtalos y explícalos</td><td>25 min</td></tr>
     <tr><td>4</td><td>Contornos y transformada de distancia ($D_e$, $D_4$, $D_8$) como mapa de calor</td><td>30 min</td></tr>
-    <tr><td>5</td><td>Mismo conteo en ImageJ.JS y en una imagen de BBBC039 con su referencia</td><td>35 min</td></tr>
-    <tr><td>6</td><td>Tabla, conclusiones y <code>etiquetar(mascara, conectividad)</code> en el Drive</td><td>40 min</td></tr>
+    <tr><td>5</td><td>Tabla de conteos y <code>etiquetar(mascara, conectividad)</code> en el Drive</td><td>20 min</td></tr>
+    <tr><td colspan="2" class="dep"><b>Extensión (trabajo independiente):</b> ImageJ.JS y BBBC039 con su referencia, reto y reporte</td><td>—</td></tr>
   </table>
 </section>
 
@@ -381,7 +582,7 @@ cont = measure.find_contours(mask, 0.5)                   <span class="cm"># con
         <li>Olvidar <code>bg_label=0</code>: el fondo sale coloreado.</li>
         <li>Comparar con ImageJ usando otro umbral.</li>
         <li>Contar puntos de 1–2 píxeles como núcleos.</li></ul></div>
-    <div class="col card dep"><span class="tag dep">Reto</span>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
       <p class="mini">Descarta objetos de menos de 20 píxeles (<code>np.bincount</code>) y di cuánto se acercan 4-vec y 8-vec a la referencia de BBBC039.</p>
       <span class="tag ok" style="margin-top:14px">Entregable</span>
       <p class="mini">Tabla de conteos (4-vec, 8-vec, ImageJ.JS, referencia) + 3 recortes explicados + mapa de distancia + <code>etiquetar()</code>.</p></div>
@@ -461,6 +662,24 @@ grid($('hook'),HG);
   const T8=[[0,0,0,0,0,0,0,0,0],[0,0,1,1,1,1,1,1,0],[0,1,1,2,2,2,2,1,0],[0,1,2,2,3,2,2,1,0],[0,1,2,2,2,2,1,1,0],[0,1,1,1,1,1,1,0,0],[0,0,0,0,0,0,0,0,0]];
   [[T4,'dt4',C.vio],[T8,'dt8',C.ok]].forEach(([T,id,col])=>{const el=$(id);T.forEach((row,r)=>row.forEach((v,c)=>{const d=document.createElement('div');
     if(v){d.className='o';d.textContent=v;d.style.background=col;d.style.opacity=.35+v*.2;d.style.color='#14161f';}if(id==='dt4'&&r===3&&c===3||id==='dt8'&&r===3&&c===3)d.classList.add('h');el.appendChild(d);}));});})();
+// Círculo digital
+(function(){
+  const cv=$('cv-disk'),g=cv.getContext('2d');let mode=4;
+  function draw(){const r=+$('dk-r').value,N=2*r+5,s=540/N,c0=(N-1)/2;$('dk-rv').textContent=r;
+    const In=(y,x)=>y>=0&&x>=0&&y<N&&x<N&&((y-c0)**2+(x-c0)**2<=r*r);
+    const nb=mode===4?N4:N8;let A=0,Cn=0;g.fillStyle=C.bg;g.fillRect(0,0,540,540);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!In(y,x)){g.fillStyle=C.panel;g.fillRect(x*s+1,y*s+1,s-2,s-2);continue;}A++;
+      const ed=nb.some(([dy,dx])=>!In(y+dy,x+dx));if(ed)Cn++;g.fillStyle=ed?C.dep:'#c9d3ea';g.fillRect(x*s+1,y*s+1,s-2,s-2);}
+    // cadena: contorno 8-conectado (prueba con N4), recorrido de Moore
+    const B=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(In(y,x)&&N4.some(([dy,dx])=>!In(y+dy,x+dx)))B.push([y,x]);
+    B.sort((a,b)=>Math.atan2(a[0]-c0,a[1]-c0)-Math.atan2(b[0]-c0,b[1]-c0));let P=0;
+    for(let i=0;i<B.length;i++){const a=B[i],b=B[(i+1)%B.length];P+=Math.hypot(a[0]-b[0],a[1]-b[1]);}
+    $('dk-a').textContent=A;$('dk-ar').textContent=(Math.PI*r*r).toFixed(1);$('dk-c').textContent=Cn;
+    $('dk-p').textContent=P.toFixed(1);$('dk-pr').textContent=(2*Math.PI*r).toFixed(1);}
+  $('dk-r').addEventListener('input',draw);
+  $('dk-4').onclick=()=>{mode=4;$('dk-4').classList.add('on');$('dk-8').classList.remove('on');draw();};
+  $('dk-8').onclick=()=>{mode=8;$('dk-8').classList.add('on');$('dk-4').classList.remove('on');draw();};draw();
+})();
 </script>
 </body>
 </html>

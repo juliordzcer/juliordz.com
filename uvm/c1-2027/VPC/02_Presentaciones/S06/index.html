@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 6 · Ajuste, sobreajuste y desajuste</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:16px 22px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:6px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.eq td,.eq th{text-align:center;padding:8px 10px}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 6">
+<div id="stage">
+
+<!-- tiempo: 3 min · apertura -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 6 · Unidad 2</div>
+  <h1>Ajustar sin <span class="dep">memorizar</span></h1>
+  <div class="line"></div>
+  <h3>2.9 Ajuste y optimización · 2.10 Sobreajuste · 2.11 Desajuste</h3>
+</section>
+
+<!-- 2 Esta semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Mínimos cuadrados</li><li>Descenso de gradiente</li><li>Sobreajuste y desajuste</li><li>Sesgo-varianza y validación</li><li>Regularización y fugas</li><li>Briefing y quiz de P8</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P8</b> Transformaciones paramétricas y ajuste de modelos</li><li>Registro afín con ECC</li><li>Polinomios de grado 1–15</li><li>Curvas de aprendizaje</li><li>Pipeline: <code>alinear()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Recta por mínimos cuadrados</li><li>Pasos de gradiente a mano</li><li>Elegir grado por validación</li><li>Leer ángulo y escala de $M$</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · gancho -->
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>100 % en el laboratorio, 60 % en el hospital: ¿qué pasó?</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Un equipo entrena un detector de neumonía con 200 radiografías.</li>
+        <li class="frag">En sus datos acierta <span class="ok">todas</span>.</li>
+        <li class="frag">En otro hospital acierta <span class="acc">6 de cada 10</span>.</li>
+        <li class="frag">El modelo aprendió <b>esas</b> 200 imágenes (marcas del equipo, letras, ruido), no la neumonía.</li></ul>
+    </div>
+    <div class="col card"><h3>Pregunta</h3>
+      <p>¿Cómo te das cuenta <b>antes</b> de llevarlo al hospital?</p>
+      <p class="frag mini dep">Respuesta de hoy: separa datos que el modelo nunca ve (validación) y elige la complejidad con ellos.</p>
+      <p class="frag mini soft">Zech et al. (2018): un modelo de tórax aprendió a reconocer el hospital por las etiquetas de la placa.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 45 min · 2.9 -->
+<!-- 4 Ajustar = minimizar -->
+<section class="slide">
+  <div class="kicker">2.9 Ajuste y optimización</div>
+  <h2>Ajustar un modelo es elegir parámetros que minimizan un error</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\theta^*=\arg\min_\theta\;\frac1n\sum_{i=1}^{n}\big(f_\theta(x_i)-y_i\big)^2$$</p>
+      <ul><li>$f_\theta$: el modelo (recta, polinomio, transformación afín, red).</li>
+        <li class="frag">$\theta$: sus parámetros ($w,b$; los 6 de $M$; millones de pesos).</li>
+        <li class="frag">El promedio de cuadrados es el <span class="dep">ECM</span> (error cuadrático medio).</li></ul>
+    </div>
+    <div class="col card"><h3>Mismo problema, tres caras</h3>
+      <p class="mini"><b class="ind">Recta</b> por puntos medidos (calibrar un equipo).</p>
+      <p class="mini"><b class="vio">Afín</b> que alinea dos radiografías (P8, Szeliski §8.1).</p>
+      <p class="mini"><b class="ok">Red neuronal</b> que clasifica (S11): mismo ECM o entropía cruzada.</p></div>
+  </div>
+</section>
+
+<!-- 5 Mínimos cuadrados -->
+<section class="slide">
+  <div class="kicker">2.9 Mínimos cuadrados</div>
+  <h2>Para una recta hay fórmula cerrada</h2>
+  <div class="row">
+    <div class="col">
+      <p>Modelo $\hat y=wx+b$. Derivas el ECM, igualas a cero:</p>
+      <p class="big">$$w=\frac{n\sum xy-\sum x\sum y}{n\sum x^2-\left(\sum x\right)^2}$$</p>
+      <p class="big">$$b=\bar y-w\,\bar x$$</p>
+    </div>
+    <div class="col card"><h3>En forma matricial</h3>
+      <p class="mini">Apila filas $[x_i\;\;1]$ en $A$:</p>
+      <p>$$A^\top A\,\theta=A^\top y\quad\Rightarrow\quad\theta=(A^\top A)^{-1}A^\top y$$</p>
+      <p class="frag mini">Sirve igual para polinomios (columnas $x^2, x^3,\dots$) y para la afín de 6 parámetros.</p>
+      <p class="frag mini soft">Szeliski §8.1 y apéndice A.2.</p></div>
+  </div>
+</section>
+
+<!-- 5b Derivación ecuaciones normales -->
+<section class="slide">
+  <div class="kicker">2.9 De dónde sale la fórmula</div>
+  <h2>Derivar el error e igualar a cero: dos ecuaciones, dos incógnitas</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">$E(w,b)=\frac1n\sum_i(wx_i+b-y_i)^2$: un «tazón» (parábola en 2D).</li>
+        <li class="frag">$\dfrac{\partial E}{\partial b}=\frac2n\sum(wx_i+b-y_i)=0$ → $b=\bar y-w\bar x$</li>
+        <li class="frag">$\dfrac{\partial E}{\partial w}=\frac2n\sum(wx_i+b-y_i)\,x_i=0$ → $w\sum x_i^2+b\sum x_i=\sum x_iy_i$</li>
+        <li class="frag">Sustituye $b$ y despeja: $w=\dfrac{n\sum xy-\sum x\sum y}{n\sum x^2-(\sum x)^2}$ ✓</li>
+        <li class="frag">Las dos ecuaciones juntas son $A^\top A\,\theta=A^\top y$: las <b>ecuaciones normales</b>.</li></ul>
+    </div>
+    <div class="col card"><h3>Lectura geométrica</h3>
+      <p class="mini">$A\theta$ recorre un plano; la mejor predicción es la <b>proyección</b> de $y$ sobre ese plano.</p>
+      <p class="mini">Por eso el residuo es perpendicular a las columnas: $A^\top(A\theta-y)=0$.</p>
+      <p class="mini soft frag">Consecuencia: con término $b$, los residuos suman 0.</p></div>
+  </div>
+</section>
+
+<!-- 6 Ejemplo resuelto recta -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Brillo de un fantoma contra tiempo de exposición</h2>
+  <div class="row">
+    <div class="col">
+      <table class="eq mini"><tr><th>$x$ (ms)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>$y$</th><td>2.1</td><td>3.9</td><td>6.2</td><td>7.8</td><td>10.1</td></tr></table>
+      <ul><li class="frag">$\sum x=15$, $\sum y=30.1$, $\sum xy=110.2$, $\sum x^2=55$</li>
+        <li class="frag">$w=\dfrac{5(110.2)-15(30.1)}{5(55)-15^2}=\dfrac{99.5}{50}=$ <span class="dep">1.99</span></li>
+        <li class="frag">$b=6.02-1.99(3)=$ <span class="dep">0.05</span></li>
+        <li class="frag">ECM $=$ <span class="dep">0.0214</span>; predicción en 6 ms: <span class="dep">11.99</span></li></ul>
+    </div>
+    <div class="col card"><h3>Residuos $\hat y-y$</h3>
+      <p class="frag">−0.06, 0.13, −0.18, 0.21, −0.10</p>
+      <p class="frag mini">Suman 0: con término $b$ siempre pasa. Si los residuos tienen forma (curva), el modelo es <span class="acc">demasiado simple</span>.</p></div>
+  </div>
+</section>
+
+<!-- 7 Demo recta -->
+<section class="slide" id="s-ls">
+  <h2>Mueve la recta tú: ¿le ganas a mínimos cuadrados?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 640px"><canvas id="ls-cv" width="620" height="520" style="cursor:crosshair"></canvas>
+      <p class="mini soft">Clic: agrega un punto. Las barras rojas son los residuos.</p></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$w$ <input id="ls-w" type="range" min="-1" max="4" step="0.01" value="1"><b id="ls-wv"></b></div>
+      <div class="ctrl">$b$ <input id="ls-b" type="range" min="-4" max="6" step="0.01" value="2"><b id="ls-bv"></b></div>
+      <p>Tu ECM: <b id="ls-e" class="dep"></b></p>
+      <p>Mínimo posible: <b id="ls-o" class="ok"></b></p>
+      <div style="display:flex;gap:10px"><button class="btn" id="ls-fit">mínimos cuadrados</button><button class="btn" id="ls-out">agregar dato atípico</button><button class="btn" id="ls-rst">reiniciar</button></div>
+      <p class="mini soft">Un dato atípico jala mucho la recta: el error se eleva al cuadrado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7b Ejemplo parábola (nuevo) -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · polinomio por mínimos cuadrados</div>
+  <h2>Una parábola es «lineal» en sus parámetros</h2>
+  <div class="row">
+    <div class="col">
+      <table class="eq mini"><tr><th>$x$</th><td>−1</td><td>0</td><td>1</td><td>2</td></tr><tr><th>$y$</th><td>2.2</td><td>0.9</td><td>2.1</td><td>4.9</td></tr></table>
+      <ul><li class="frag">Columnas de $A$: $[1,\;x,\;x^2]$ → $\hat y=\theta_0+\theta_1x+\theta_2x^2$</li>
+        <li class="frag">$A^\top A=\begin{bmatrix}4&2&6\\2&6&8\\6&8&18\end{bmatrix}$, $A^\top y=\begin{bmatrix}10.1\\9.7\\23.9\end{bmatrix}$</li>
+        <li class="frag">Resolver: $\theta=$ <span class="dep">[1.035, −0.095, 1.025]</span></li>
+        <li class="frag">Predicciones 2.155, 1.035, 1.965, 4.945 → ECM <span class="dep">0.0101</span></li></ul>
+    </div>
+    <div class="col card dep"><h3>La misma receta sirve para</h3>
+      <p class="mini">Polinomios de cualquier grado (la P8 llega a 15).</p>
+      <p class="mini">La afín de 6 parámetros con $n$ pares de puntos (S5).</p>
+      <p class="mini acc frag">Con grado alto, $A^\top A$ queda casi singular: normaliza $x$ a $[-1,1]$ o regulariza.</p></div>
+  </div>
+</section>
+
+<!-- 7c Robustez -->
+<section class="slide">
+  <div class="kicker">2.9 Datos atípicos</div>
+  <h2>Un solo dato malo puede duplicar la pendiente</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Fantoma: $w=1.99$, $b=0.05$.</li>
+        <li class="frag">Cambia el último $y$ de 10.1 a 20 (error de captura): $w=$ <span class="acc">3.97</span>, $b=-3.91$.</li>
+        <li class="frag">El cuadrado hace que el residuo grande domine la suma.</li>
+        <li class="frag">Pendiente robusta (Theil-Sen, mediana de las 10 pendientes por pares): <span class="ok">2.18</span>.</li>
+        <li class="frag">RANSAC: ajusta con subconjuntos al azar y se queda con el que más puntos explica (S17).</li></ul>
+    </div>
+    <div class="col card"><h3>Elige la pérdida</h3>
+      <table class="mini"><tr><td>ECM (L2)</td><td>suave, fórmula cerrada, sensible a atípicos</td></tr><tr><td>MAE (L1)</td><td>robusta, sin fórmula cerrada</td></tr><tr><td>Huber</td><td>L2 cerca, L1 lejos</td></tr></table>
+      <p class="mini soft">Szeliski §8.1.4 (mínimos cuadrados robustos y RANSAC).</p></div>
+  </div>
+</section>
+
+<!-- 8 Descenso de gradiente -->
+<section class="slide">
+  <div class="kicker">2.9 Optimización</div>
+  <h2>Cuando no hay fórmula: bajar la colina paso a paso</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\theta\leftarrow\theta-\eta\,\nabla E(\theta)$$</p>
+      <p>Para la recta: $\dfrac{\partial E}{\partial w}=\dfrac2n\sum(\hat y_i-y_i)\,x_i$, $\;\dfrac{\partial E}{\partial b}=\dfrac2n\sum(\hat y_i-y_i)$</p>
+      <ul><li class="frag">$\eta$: tasa de aprendizaje (tamaño del paso).</li>
+        <li class="frag">$\eta$ chica: lento. $\eta$ grande: <span class="acc">diverge</span>.</li></ul>
+    </div>
+    <div class="col card"><h3>¿Por qué si ya hay fórmula?</h3>
+      <p class="mini">Porque ECC (registro, P8) y las redes (S11) <b>no</b> tienen fórmula cerrada: solo se optimizan así.</p>
+      <p class="frag mini dep">Lo de hoy es la retropropagación de S11 con 2 parámetros.</p></div>
+  </div>
+</section>
+
+<!-- 9 Demo GD -->
+<section class="slide" id="s-gd">
+  <h2>Descenso de gradiente sobre el mapa del error</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 600px"><canvas id="gd-cv" width="580" height="540"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$\eta$ <input id="gd-eta" type="range" min="0.005" max="0.095" step="0.005" value="0.05"><b id="gd-etav"></b></div>
+      <div style="display:flex;gap:10px"><button class="btn" id="gd-1">1 paso</button><button class="btn" id="gd-10">10 pasos</button><button class="btn" id="gd-r">reiniciar</button></div>
+      <p>Paso <b id="gd-k" class="ind">0</b>: $w=$ <b id="gd-w" class="dep"></b>, $b=$ <b id="gd-b" class="dep"></b></p>
+      <p>ECM: <b id="gd-e" class="dep"></b></p>
+      <p id="gd-msg" class="mini soft">Datos del fantoma. Óptimo: $w=1.99$, $b=0.05$.</p>
+      <p class="mini soft">Prueba $\eta=0.09$: con estos datos el límite es $\eta&lt;0.0845$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Ejemplo GD -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Un paso de gradiente desde $w=b=0$ con $\eta=0.05$</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Con $w=b=0$: $\hat y_i=0$, residuo $=-y_i$; ECM $=$ <span class="dep">44.18</span></li>
+        <li class="frag">$\partial E/\partial w=\frac25(-110.2)=$ <span class="dep">−44.08</span></li>
+        <li class="frag">$\partial E/\partial b=\frac25(-30.1)=$ <span class="dep">−12.04</span></li>
+        <li class="frag">$w=0-0.05(-44.08)=$ <span class="dep">2.204</span>, $\;b=$ <span class="dep">0.602</span></li>
+        <li class="frag">ECM nuevo: <span class="dep">1.539</span> (de 44.18 a 1.54 en un paso)</li></ul>
+    </div>
+    <div class="col card"><h3>Lectura</h3>
+      <p class="frag mini">El gradiente apunta hacia donde el error <b>sube</b>; por eso se resta.</p>
+      <p class="frag mini">$w$ se pasó (2.204 &gt; 1.99): en el siguiente paso regresa.</p>
+      <p class="frag mini acc">Si $\eta$ supera $2/\lambda_{\max}$ de la hessiana (aquí 0.0845), cada paso se pasa más: diverge.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–5 (recta por mínimos cuadrados y pasos de gradiente a mano).</p></div>
+</section>
+
+<!-- 10b Profundiza 1 -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §8.1.1 Alineación 2D por mínimos cuadrados</div>
+  <h2>Registrar imágenes es resolver un sistema sobredeterminado</h2>
+  <div class="row">
+    <div class="col card ind">
+      <p class="mini">Szeliski: dado un conjunto de correspondencias, la afín se estima minimizando la suma de residuos al cuadrado; como el modelo es lineal en sus parámetros, se resuelve con las ecuaciones normales (o con QR/SVD, más estables). Para modelos no lineales usa Gauss-Newton: linealizar e iterar.</p>
+      <p class="mini soft">Lee §8.1.1 y el apéndice A.2 (mínimos cuadrados lineales).</p></div>
+    <div class="col card dep"><span class="tag dep">Reflexión</span>
+      <p class="mini">ECC (la P8) no usa puntos sino todos los píxeles, e itera. ¿Por qué no puede resolverse en un solo paso como la recta?</p>
+      <p class="mini frag soft">Pista: la intensidad depende de $M$ de forma no lineal (interpolar en posiciones que cambian).</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 38 min · 2.10 y 2.11 -->
+<!-- 11 Sobreajuste y desajuste -->
+<section class="slide">
+  <div class="kicker">2.10 Sobreajuste · 2.11 Desajuste</div>
+  <h2>Dos maneras de fallar: muy simple o muy flexible</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Desajuste (underfitting)</span>
+      <ul class="mini"><li>Modelo demasiado simple.</li><li>Error de entrenamiento <b>alto</b>.</li><li>Validación igual de alta.</li><li>Sesgo alto.</li><li>Remedio: modelo más rico, mejores características.</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Buen ajuste</span>
+      <ul class="mini"><li>Captura la forma, no el ruido.</li><li>Entrenamiento bajo.</li><li>Validación casi igual.</li><li>Brecha pequeña.</li></ul></div>
+    <div class="col card acc"><span class="tag acc">Sobreajuste (overfitting)</span>
+      <ul class="mini"><li>Modelo demasiado flexible.</li><li>Entrenamiento <b>casi 0</b>.</li><li>Validación muy alta.</li><li>Varianza alta.</li><li>Remedio: más datos, aumento, regularizar, simplificar.</li></ul></div>
+  </div>
+</section>
+
+<!-- 12 Demo grado -->
+<section class="slide" id="s-pol">
+  <h2>Perfil de una radiografía: sube el grado del polinomio</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 680px;gap:8px"><canvas id="pol-cv" width="660" height="430"></canvas>
+      <div class="ctrl">grado <input id="pol-g" type="range" min="1" max="15" value="1"><b id="pol-gv"></b></div></div>
+    <div class="col card" style="gap:8px">
+      <canvas id="pol-img" width="140" height="140" style="width:140px;height:140px;flex:none"></canvas>
+      <p class="mini">Filas 56–71, ruido 0.03. <b>32</b> puntos de entrenamiento (blancos), <b>96</b> de validación (grises).</p>
+      <p class="mini">ECM entr.: <b id="pol-tr" class="ind"></b><br>ECM valid.: <b id="pol-va" class="dep"></b></p>
+      <p id="pol-msg" class="mini"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 12b Demo sesgo-varianza (nueva) -->
+<section class="slide" id="s-bv">
+  <div class="kicker">Demo · sesgo y varianza con 20 conjuntos de datos</div>
+  <h2>Vuelve a muestrear: ¿cuánto cambia el ajuste?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 700px"><canvas id="bv-cv" width="680" height="430"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">grado <input id="bv-g" type="range" min="0" max="9" value="3"><b id="bv-gv"></b></div>
+      <div class="ctrl">puntos <input id="bv-n" type="range" min="10" max="60" value="12"><b id="bv-nv"></b></div>
+      <button class="btn" id="bv-r">nuevos datos</button>
+      <p class="mini">Sesgo² ≈ <b id="bv-b" class="ind"></b> · Varianza ≈ <b id="bv-v" class="acc"></b></p>
+      <p class="mini soft">Verde: curva real. Grises: 20 ajustes con datos distintos. Amarillo: su promedio.</p></div>
+  </div>
+</section>
+
+<!-- 13 Curva de validación -->
+<section class="slide">
+  <div class="kicker">2.11 Validación</div>
+  <h2>La curva de validación elige el grado por ti</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 720px"><canvas id="cv-cur" width="700" height="440"></canvas></div>
+    <div class="col">
+      <table class="mini"><tr><th>grado</th><th>entr. ×10⁻³</th><th>valid. ×10⁻³</th></tr>
+        <tr><td>1</td><td>26.58</td><td>21.07</td></tr><tr><td>2</td><td>5.25</td><td>16.70</td></tr>
+        <tr class="ok"><td>4</td><td>2.59</td><td class="ok">2.77</td></tr><tr><td>10</td><td>1.13</td><td>144.98</td></tr>
+        <tr><td>15</td><td>0.30</td><td class="acc">44 645</td></tr></table>
+      <p class="frag mini">Entrenamiento <b>siempre</b> baja con el grado; validación baja y luego se dispara.</p>
+      <p class="frag mini dep">Se elige el mínimo de validación: grado 4.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Sesgo varianza -->
+<section class="slide">
+  <div class="kicker">2.10–2.11 Sesgo y varianza</div>
+  <h2>El error esperado se reparte en tres partes</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$\mathbb E\big[(y-\hat f)^2\big]=\text{sesgo}^2+\text{varianza}+\sigma^2_{\text{ruido}}$$</p>
+      <ul><li class="frag"><b>Sesgo</b>: cuánto se equivoca en promedio (modelo rígido).</li>
+        <li class="frag"><b>Varianza</b>: cuánto cambia si cambias los datos de entrenamiento.</li>
+        <li class="frag"><b>Ruido</b>: piso que ningún modelo baja (aquí $0.03^2=0.9\times10^{-3}$).</li></ul>
+    </div>
+    <div class="col card"><svg viewBox="0 0 560 360" width="560" height="360">
+      <g font-size="20" fill="#e9ebf2">
+        <line x1="50" y1="320" x2="540" y2="320" stroke="#9aa0b4" stroke-width="2"/><line x1="50" y1="320" x2="50" y2="20" stroke="#9aa0b4" stroke-width="2"/>
+        <path d="M60 60 Q200 250 520 300" stroke="#4CC9F0" stroke-width="4" fill="none"/><text x="70" y="50" fill="#4CC9F0">sesgo²</text>
+        <path d="M60 305 Q330 290 520 70" stroke="#EF476F" stroke-width="4" fill="none"/><text x="440" y="60" fill="#EF476F">varianza</text>
+        <path d="M60 80 Q270 330 520 90" stroke="#FFD166" stroke-width="5" fill="none"/><text x="210" y="190" fill="#FFD166">total</text>
+        <line x1="270" y1="30" x2="270" y2="320" stroke="#06D6A0" stroke-dasharray="7 6" stroke-width="2"/><text x="280" y="44" fill="#06D6A0" font-size="18">punto dulce</text>
+        <text x="300" y="348" text-anchor="middle" fill="#9aa0b4">complejidad del modelo →</text></g></svg></div>
+  </div>
+</section>
+
+<!-- 15 Validación cruzada y remedios -->
+<section class="slide">
+  <div class="kicker">2.11 Validación</div>
+  <h2>Tres conjuntos y una regla: la prueba se toca una vez</h2>
+  <div class="row">
+    <div class="col">
+      <svg viewBox="0 0 700 250" width="700" height="250"><g font-size="20" text-anchor="middle" fill="#14161f">
+        <rect x="10" y="20" width="420" height="56" rx="10" fill="#4CC9F0"/><text x="220" y="56">entrenamiento (70 %)</text>
+        <rect x="440" y="20" width="120" height="56" rx="10" fill="#FFD166"/><text x="500" y="56">valid.</text>
+        <rect x="570" y="20" width="120" height="56" rx="10" fill="#EF476F"/><text x="630" y="56">prueba</text>
+        <g fill="#e9ebf2" font-size="18"><text x="220" y="108">ajusta θ</text><text x="500" y="108">elige grado, k, C</text><text x="630" y="108">reporta al final</text></g>
+        <g font-size="16"><rect x="10" y="140" width="84" height="40" fill="#FFD166"/><rect x="94" y="140" width="336" height="40" fill="#4CC9F0"/>
+        <rect x="10" y="190" width="84" height="40" fill="#4CC9F0"/><rect x="94" y="190" width="84" height="40" fill="#FFD166"/><rect x="178" y="190" width="252" height="40" fill="#4CC9F0"/></g>
+        <text x="570" y="190" fill="#e9ebf2" font-size="19">k-fold: cada parte valida una vez;</text><text x="570" y="216" fill="#e9ebf2" font-size="19">se promedia el error</text></g></svg>
+    </div>
+    <div class="col card"><h3>Remedios contra el sobreajuste</h3>
+      <ul class="mini"><li>Más datos o <b>aumento de datos</b> (P8, S18).</li><li>Regularizar: castigar pesos grandes, $E+\lambda\lVert w\rVert^2$.</li><li>Modelo más simple, menos parámetros.</li><li>Parar antes (<i>early stopping</i>, S12).</li></ul></div>
+  </div>
+</section>
+
+<!-- 15b Regularización -->
+<section class="slide">
+  <div class="kicker">2.10 Regularización</div>
+  <h2>Castigar pesos grandes cambia la fórmula en un solo término</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Ridge: $E(\theta)=\lVert A\theta-y\rVert^2+\lambda\lVert\theta\rVert^2$</li>
+        <li class="frag">Derivar e igualar a cero: $(A^\top A+\lambda I)\,\theta=A^\top y$</li>
+        <li class="frag">Un parámetro, sin $b$: $w=\dfrac{\sum xy}{\sum x^2+\lambda}$</li>
+        <li class="frag">$(1,1.2),(2,1.9),(3,3.2)$: $\sum xy=14.6$, $\sum x^2=14$</li>
+        <li class="frag">$\lambda=0$: <span class="dep">1.043</span> · $\lambda=2$: <span class="dep">0.913</span> · $\lambda=14$: <span class="dep">0.521</span></li></ul>
+    </div>
+    <div class="col card"><h3>Lectura</h3>
+      <p class="mini">$\lambda$ encoge los pesos hacia 0: menos varianza, más sesgo.</p>
+      <p class="mini">$\lambda$ se elige con validación, igual que el grado.</p>
+      <p class="mini soft frag">En redes (S11): <i>weight decay</i>, dropout y paro temprano juegan el mismo papel.</p></div>
+  </div>
+</section>
+
+<!-- 15c Fuga por paciente -->
+<section class="slide">
+  <div class="kicker">2.11 Validar bien en medicina</div>
+  <h2>Divide por paciente, no por imagen</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Un paciente con 5 radiografías: si 3 van a entrenamiento y 2 a prueba, el modelo «reconoce» al paciente.</li>
+        <li class="frag">La validación sale optimista: mide memoria, no generalización.</li>
+        <li class="frag">Regla: todas las imágenes de un paciente en el <b>mismo</b> conjunto (<code>GroupKFold</code>).</li>
+        <li class="frag">Mejor aún: prueba en <b>otro hospital</b> (validación externa).</li></ul>
+    </div>
+    <div class="col card acc"><h3>Otras fugas comunes</h3>
+      <ul class="mini"><li>Normalizar con estadísticas de todo el conjunto (S3).</li><li>Aumentar datos antes de partir.</li><li>Elegir hiperparámetros mirando la prueba.</li><li>Duplicados casi idénticos entre conjuntos.</li></ul></div>
+  </div>
+</section>
+
+<!-- 15d Profundiza 2 -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §4.1.2 Sobreajuste y desajuste</div>
+  <h2>Ajustar exacto datos con ruido no tiene sentido</h2>
+  <div class="row">
+    <div class="col card ind">
+      <p class="mini">Szeliski retoma el ejemplo de Bishop: polinomios de orden 0 a 9 sobre muestras ruidosas de un seno. Los de orden bajo quedan planos (desajuste); el de orden 9 pasa por todos los puntos con oscilaciones falsas (sobreajuste). Con regularización $\lambda$ el orden 9 se porta bien; con $\lambda$ demasiado grande vuelve a desajustar.</p>
+      <p class="mini soft">Lee §4.1.1 (regularización) y §4.1.2.</p></div>
+    <div class="col card dep"><span class="tag dep">Reflexión</span>
+      <p class="mini">Una CNN tiene millones de parámetros y PneumoniaMNIST 4708 imágenes. ¿Por qué no sobreajusta sin remedio? ¿Qué «regularización» usaremos en S11–S12?</p>
+      <p class="mini frag soft">Pista: convolución (pesos compartidos), aumento de datos, dropout, paro temprano.</p></div>
+  </div>
+</section>
+
+<!-- 16 Ejemplo resuelto: curva de aprendizaje -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Curvas de aprendizaje: ¿qué le pasa a cada modelo con más datos?</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 760px"><canvas id="lc-cv" width="740" height="420"></canvas></div>
+    <div class="col">
+      <p class="frag mini"><b class="ind">Grado 1</b>: entr. y valid. juntas en ~21×10⁻³: <b>desajuste</b>; más datos no ayudan.</p>
+      <p class="frag mini"><b class="ok">Grado 4</b>: juntas en ~2.5×10⁻³: buen ajuste.</p>
+      <p class="frag mini"><b class="acc">Grado 15</b>: con 20 puntos, valid. 979×10⁻³ contra 0.25 de entr.; con 102 puntos baja a 1.7: <b>más datos curan el sobreajuste</b>.</p>
+    </div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 6, 9 y 11 (elegir grado, 5 pliegues, curvas de aprendizaje).</p></div>
+</section>
+
+<!-- tiempo: 10 min · caso clínico y actividad en parejas -->
+<!-- 16b Caso clínico -->
+<section class="slide">
+  <div class="kicker">Caso clínico · Roberts et al. (2021), <i>Nature Machine Intelligence</i></div>
+  <h2>Cientos de modelos de COVID-19 con imágenes, ninguno listo para la clínica</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Revisaron 2212 estudios de 2020; 62 pasaron el filtro de calidad para análisis detallado.</li>
+        <li class="frag">Conclusión: <b>ninguno</b> de los modelos tenía uso clínico potencial.</li>
+        <li class="frag">Fallas típicas: conjuntos «Frankenstein» (mismas imágenes repetidas), niños como controles sanos, sin validación externa.</li>
+        <li class="frag">Muchos reportaban exactitudes de 95–99 %: sobreajuste y fuga, no diagnóstico.</li></ul>
+    </div>
+    <div class="col card acc"><h3>Lo que hoy aprendiste, aplicado</h3>
+      <p class="mini">Validación separada y por paciente · curva de validación · validación externa · cuidar fugas.</p>
+      <p class="mini soft">Pregunta de revisor: ¿el error de validación se parece al de entrenamiento y al de otro hospital?</p></div>
+  </div>
+</section>
+
+<!-- 16c Actividad en parejas -->
+<section class="slide">
+  <div class="kicker">Actividad en parejas · 7 min</div>
+  <h2>Diagnostiquen cada modelo y propongan un remedio</h2>
+  <table class="mini">
+    <tr><th>Modelo</th><th>Error entr.</th><th>Error valid.</th><th>Diagnóstico y remedio</th></tr>
+    <tr><td>A · regresión lineal sobre píxeles</td><td>24 %</td><td>25 %</td><td><span class="reveal" data-a="desajuste: modelo más rico o mejores características">?</span></td></tr>
+    <tr><td>B · CNN grande con 300 imágenes</td><td>0.5 %</td><td>21 %</td><td><span class="reveal" data-a="sobreajuste: más datos o aumento, regularizar, simplificar">?</span></td></tr>
+    <tr><td>C · valid. 3 %, pero otro hospital 19 %</td><td>2 %</td><td>3 %</td><td><span class="reveal" data-a="fuga o cambio de dominio: partir por paciente, validación externa, armonizar">?</span></td></tr>
+  </table>
+</section>
+
+<!-- tiempo: 5 min · tu turno -->
+<!-- 17 Tu turno -->
+<section class="slide">
+  <h2>Tu turno <span class="soft" style="font-size:30px">· comprobación rápida</span></h2>
+  <ol style="font-size:32px;line-height:1.9;padding-left:40px">
+    <li>Si subes el grado del polinomio, ¿el error de <b>entrenamiento</b> puede subir? <span class="reveal" data-a="No: un grado mayor contiene al menor; a lo más queda igual">ver</span></li>
+    <li>Aumentar $\lambda$ en ridge, ¿sube el sesgo o la varianza? <span class="reveal" data-a="Sube el sesgo y baja la varianza">ver</span></li>
+  </ol>
+  <div class="card dep"><p class="mini"><b>En el cuadernillo:</b> problemas 1–5 y 13–14 (mínimos cuadrados, gradiente, parábola, atípicos) y 6–12 y 15–16 (validación, regularización, registro).</p></div>
+</section>
+
+<!-- tiempo: 12 min · briefing y quiz de P8 -->
+<!-- 17b Briefing -->
+<section class="slide">
+  <div class="kicker">Briefing del taller · 2 h</div>
+  <h2>En el taller: alinear radiografías y elegir la complejidad</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Transformar y registrar · 50 min</span>
+      <ul class="mini"><li>Rotar, trasladar, escalar, voltear</li><li>¿Cuáles son clínicamente válidas?</li><li>ECC: recuperar una $M$ conocida</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Ajustar · 55 min</span>
+      <ul class="mini"><li>Recta: fórmula contra gradiente</li><li>Grado 1–15 y curva de validación</li><li>Curvas de aprendizaje</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Pipeline + extensión</span>
+      <ul class="mini"><li><code>alinear()</code> (15 min)</li><li>En casa: aumento de datos, reto, reporte</li></ul></div>
+  </div>
+</section>
+
+<!-- 17c Quiz previo -->
+<section class="slide">
+  <h2>Quiz previo <span class="soft" style="font-size:30px">· 5 % de la práctica</span></h2>
+  <ol style="font-size:26px;line-height:1.55;padding-left:40px">
+    <li>El grado del polinomio se elige con: a) entrenamiento · b) validación · c) prueba <span class="reveal" data-a="b) validación">ver</span></li>
+    <li>Error de entrenamiento casi 0 y validación alto indica: a) desajuste · b) sobreajuste <span class="reveal" data-a="b) sobreajuste">ver</span></li>
+    <li>Si $\eta$ es demasiado grande, el descenso de gradiente: a) converge más rápido · b) diverge <span class="reveal" data-a="b) diverge (cada paso se pasa más)">ver</span></li>
+    <li>Voltear izquierda-derecha una radiografía de tórax como aumento: a) siempre válido · b) cuestionable (el corazón cambia de lado) <span class="reveal" data-a="b) cuestionable: dextrocardia artificial">ver</span></li>
+    <li>ECC estima: a) un umbral · b) la matriz $M$ que alinea dos imágenes <span class="reveal" data-a="b) la transformación (afín, euclidiana, traslación)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 3 min · cierre -->
+<!-- 18 Para llevar -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Ajustar = minimizar un error; recta: fórmula cerrada $A^\top A\theta=A^\top y$.</li>
+    <li class="frag">Sin fórmula: descenso de gradiente con $\eta$ menor que el límite.</li>
+    <li class="frag">Entrenamiento siempre baja con la complejidad; validación tiene un mínimo.</li>
+    <li class="frag">Elige con validación, reporta con prueba; más datos curan la varianza.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P8. <b>Próxima semana:</b> repaso y examen 1 (U1–U2). Después, S8: el primer clasificador.</p></div>
+</section>
+
+<!-- Taller: 2 h -->
+<!-- tiempo: 120 min · práctica P8 -->
+<!-- P8-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Taller · P8 · 2 h</div>
+  <h2>P8 · Transformaciones paramétricas y ajuste de modelos</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Aplicar transformaciones paramétricas y técnicas de ajuste de modelos sobre imágenes biomédicas, identificando sobreajuste y desajuste, con pensamiento crítico orientado a la validación clínica.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · <code>P08_parametricas_ajuste.ipynb</code> · PneumoniaMNIST 128 px (MedMNIST, CC BY 4.0) · Drive del equipo.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:8px"><li><code>cv2.getRotationMatrix2D</code>, <code>cv2.warpAffine</code>, <code>cv2.resize</code>, <code>cv2.flip</code></li>
+        <li><code>cv2.findTransformECC(ref, mov, M, MOTION_AFFINE, …)</code></li>
+        <li><code>PolynomialFeatures(g)</code> + <code>LinearRegression()</code></li>
+        <li><code>learning_curve(modelo, X, y, cv=KFold(5, shuffle=True))</code></li></ul>
+      <p class="mini soft">Investigación previa: afín, entrenamiento/validación/prueba, sobreajuste, aumento de datos.</p></div>
+  </div>
+</section>
+
+<!-- P8-b Concepto: registro -->
+<section class="slide">
+  <div class="kicker">Taller · concepto previo</div>
+  <h2>Registrar: encontrar la $M$ que pone una imagen sobre otra</h2>
+  <div class="row">
+    <div class="col">
+      <svg viewBox="0 0 720 330" width="720" height="330"><g font-size="20" fill="#e9ebf2" text-anchor="middle">
+        <rect x="20" y="30" width="170" height="170" rx="10" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="105" y="225">ref</text>
+        <rect x="270" y="30" width="170" height="170" rx="10" fill="#1c1f2b" stroke="#FFD166" stroke-width="3" transform="rotate(10 355 115)"/><text x="355" y="235">mov</text>
+        <path d="M450 115 L520 115" stroke="#06D6A0" stroke-width="4" marker-end="url(#ar)"/>
+        <rect x="530" y="30" width="170" height="170" rx="10" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="615" y="225">mov alineada</text>
+        <text x="360" y="285" fill="#9aa0b4">ECC ajusta M para maximizar la correlación con ref</text>
+        <text x="360" y="315" fill="#9aa0b4" font-size="18">se aplica con flags = INTER_LINEAR + WARP_INVERSE_MAP</text></g>
+        <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#06D6A0"/></marker></defs></svg>
+    </div>
+    <div class="col card"><h3>Leer $M$</h3>
+      <p class="mini">$M=\begin{bmatrix}s\cos\theta&s\sin\theta&t_x\\-s\sin\theta&s\cos\theta&t_y\end{bmatrix}$</p>
+      <p class="mini">Escala $s=\sqrt{\det M_{2\times2}}$, ángulo $\theta=\operatorname{atan2}(M_{01},M_{00})$.</p>
+      <p class="mini">Calidad: NCC (correlación normalizada) entre ref y alineada, de −1 a 1.</p>
+      <p class="mini acc">Más parámetros (afín: 6) no siempre alinean mejor entre pacientes distintos.</p></div>
+  </div>
+</section>
+
+<!-- P8-c Demo registro a mano -->
+<section class="slide" id="s-reg">
+  <h2>Alinéala a mano y mira subir la correlación</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 520px"><canvas id="rg-cv" width="500" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:12px">
+      <div class="ctrl">ángulo <input id="rg-a" type="range" min="-15" max="15" step="0.5" value="0"><b id="rg-av"></b></div>
+      <div class="ctrl">escala <input id="rg-s" type="range" min="0.85" max="1.15" step="0.001" value="1"><b id="rg-sv"></b></div>
+      <div class="ctrl">$t_x$ <input id="rg-x" type="range" min="-8" max="8" step="0.1" value="0"><b id="rg-xv"></b></div>
+      <div class="ctrl">$t_y$ <input id="rg-y" type="range" min="-8" max="8" step="0.1" value="0"><b id="rg-yv"></b></div>
+      <p>NCC: <b id="rg-ncc" class="dep"></b></p>
+      <div style="display:flex;gap:10px"><button class="btn" id="rg-sol">solución</button><button class="btn" id="rg-r">reiniciar</button></div>
+      <p class="mini soft">Magenta = referencia, verde = móvil (rotada 8°, ×1.06, desplazada). Donde coinciden se ve gris.</p>
+    </div>
+  </div>
+</section>
+
+<!-- P8-d Aumento válido -->
+<section class="slide">
+  <div class="kicker">Taller · concepto previo</div>
+  <h2>No toda transformación es un aumento válido</h2>
+  <table class="mini">
+    <tr><th>Transformación</th><th>Tórax AP/PA</th><th>Fondo de ojo</th><th>Histología</th></tr>
+    <tr><td>Rotación ±10°</td><td class="ok">sí (postura)</td><td class="ok">sí</td><td class="ok">sí</td></tr>
+    <tr><td>Rotación 90° / 180°</td><td class="acc">no</td><td class="dep">con cuidado</td><td class="ok">sí (sin orientación)</td></tr>
+    <tr><td>Volteo horizontal</td><td class="acc">no (corazón a la derecha)</td><td class="dep">ojo izq. ↔ der.</td><td class="ok">sí</td></tr>
+    <tr><td>Escala 0.9–1.1</td><td class="ok">sí</td><td class="ok">sí</td><td class="dep">cambia el tamaño celular</td></tr>
+    <tr><td>Brillo/contraste ±10 %</td><td class="ok">sí (exposición)</td><td class="ok">sí</td><td class="ok">sí (tinción)</td></tr>
+  </table>
+  <p class="frag mini dep">Regla: solo lo que un equipo o un técnico real podría producir sin cambiar el diagnóstico.</p>
+</section>
+
+<!-- P8-e Código base 1 -->
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>Transformar y registrar con OpenCV</h2>
+<pre class="code">M = cv2.getRotationMatrix2D((w/2, h/2), 8, 1.06); M[:, 2] += [5, -4]
+mov = cv2.warpAffine(ref, M, (w, h), borderMode=cv2.BORDER_REFLECT)
+
+def registrar_ecc(mov, ref, modo=cv2.MOTION_AFFINE):
+    Wm = np.eye(2, 3, dtype=np.float32)
+    crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6)
+    cc, Wm = cv2.findTransformECC(ref, mov, Wm, modo, crit, None, 5)
+    al = cv2.warpAffine(mov, Wm, (w, h),
+                        flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP)
+    return al, Wm, cc
+
+al, M_est, cc = registrar_ecc(mov, ref)
+escala = np.sqrt(np.linalg.det(M_est[:, :2]))
+angulo = np.degrees(np.arctan2(M_est[0, 1], M_est[0, 0]))   <span class="cm"># ≈ 8°</span></pre>
+</section>
+
+<!-- P8-f Código base 2 -->
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>Grado del polinomio y curvas de aprendizaje</h2>
+<pre class="code">perfil = X[1][56:72].mean(0) / 255                  <span class="cm"># 128 valores</span>
+xp = np.linspace(-1, 1, 128)                         <span class="cm"># x normalizada</span>
+yp = perfil + np.random.default_rng(0).normal(0, 0.03, 128)
+x_tr, x_va, y_tr, y_va = train_test_split(xp, yp, train_size=0.25, random_state=0)
+
+def poli(g): return make_pipeline(PolynomialFeatures(g), LinearRegression())
+for g in range(1, 16):
+    m = poli(g).fit(x_tr[:, None], y_tr)
+    E_tr.append(np.mean((m.predict(x_tr[:, None]) - y_tr) ** 2))
+    E_va.append(np.mean((m.predict(x_va[:, None]) - y_va) ** 2))
+
+tam, s_tr, s_va = learning_curve(poli(15), xp[:, None], yp,
+    cv=KFold(5, shuffle=True, random_state=0), shuffle=True, random_state=0,
+    train_sizes=np.linspace(0.2, 1, 6), scoring='neg_mean_squared_error')</pre>
+</section>
+
+<!-- P8-g Pasos -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento del núcleo (120 min)</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Hipótesis; rotar, trasladar, escalar, voltear; tabla de validez clínica</td><td>25 min</td></tr>
+    <tr><td>2</td><td>Registro ECC de una transformación conocida; tres modos entre dos pacientes</td><td>25 min</td></tr>
+    <tr><td>3</td><td>Recta: fórmula cerrada contra descenso de gradiente</td><td>10 min</td></tr>
+    <tr><td>4</td><td>Polinomios de grado 1–15: curva de validación y mejor grado</td><td>25 min</td></tr>
+    <tr><td>5</td><td><code>learning_curve</code> de los modelos simple, adecuado y complejo</td><td>20 min</td></tr>
+    <tr><td>6</td><td><code>alinear()</code> en <code>vpc_torax.py</code></td><td>15 min</td></tr>
+  </table>
+  <div class="card dep"><p class="mini"><b>Extensión (trabajo independiente):</b> aumento de datos (8 versiones válidas, sección 4), reto (sección 6), cuestionario y reporte.</p></div>
+</section>
+
+<!-- P8-h Resultados esperados -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>Registro (radiografía 0 de prueba)</h3>
+      <table class="mini"><tr><td>Ángulo / escala recuperados</td><td class="dep">8.01° / 1.060</td></tr><tr><td>Error máx. en $M$</td><td class="dep">0.04 px</td></tr>
+        <tr><td>NCC antes → después</td><td class="dep">0.737 → 0.943</td></tr>
+        <tr><td>Paciente 2: trasl. / eucl. / afín</td><td class="dep">0.676 / 0.673 / <span class="acc">0.222</span></td></tr>
+        <tr><td>Paciente 6: sin / afín</td><td class="dep">0.663 → 0.791</td></tr></table></div>
+    <div class="col card"><h3>Ajuste</h3>
+      <table class="mini"><tr><td>Recta: cerrada = gradiente</td><td class="dep">$w$ 1.99, $b$ 0.05</td></tr>
+        <tr><td>Mejor grado (validación)</td><td class="dep">4 · 2.77×10⁻³</td></tr>
+        <tr><td>Grado 15: entr. / valid.</td><td class="dep">0.30 / 44 645 ×10⁻³</td></tr>
+        <tr><td>Curva aprend. grado 1 (n = 102)</td><td class="dep">21.7 / 21.3 ×10⁻³</td></tr>
+        <tr><td>Curva aprend. grado 15 (n = 20 → 102)</td><td class="dep">valid. 979 → 1.7 ×10⁻³</td></tr></table></div>
+  </div>
+</section>
+
+<!-- P8-i Errores, reto, entregable -->
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>ECC con imágenes <code>uint8</code> o de distinto tamaño: usa <code>float32</code>.</li>
+        <li>Olvidar <code>WARP_INVERSE_MAP</code>: la imagen se va al otro lado.</li>
+        <li>$x$ sin normalizar en grado 15: números de $10^{30}$.</li>
+        <li><code>learning_curve</code> sin <code>shuffle=True</code>: subconjuntos solo de un lado.</li>
+        <li>Elegir el grado con prueba en vez de validación.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">Deshaz 4 de tus aumentos con <code>alinear()</code> y compara ángulo y escala recuperados con los que usaste. ¿Qué modo usarías entre estudios del mismo paciente?</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Notebook ejecutado · tabla de transformaciones · curva de validación · 3 curvas de aprendizaje · 8 aumentos justificados · cuestionario de cierre.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+const DATA={"y": [0.4898, 0.473, 0.4886, 0.4639, 0.4344, 0.454, 0.4769, 0.4608, 0.4049, 0.3787, 0.3923, 0.4081, 0.3317, 0.3785, 0.3423, 0.3545, 0.3614, 0.3631, 0.3758, 0.3994, 0.3665, 0.4101, 0.3408, 0.3662, 0.3788, 0.3538, 0.327, 0.3226, 0.339, 0.3618, 0.3312, 0.3567, 0.3479, 0.3701, 0.3643, 0.3808, 0.3669, 0.3983, 0.4365, 0.4725, 0.4201, 0.5645, 0.609, 0.6389, 0.6498, 0.6386, 0.6923, 0.7037, 0.7004, 0.6772, 0.6369, 0.5763, 0.6126, 0.643, 0.6113, 0.692, 0.7367, 0.7677, 0.7294, 0.7478, 0.7538, 0.7294, 0.8174, 0.7515, 0.7716, 0.7569, 0.8247, 0.8149, 0.782, 0.7037, 0.7658, 0.782, 0.7902, 0.7381, 0.8091, 0.7099, 0.7338, 0.7913, 0.7664, 0.8133, 0.7539, 0.7092, 0.6948, 0.6651, 0.6492, 0.6966, 0.7005, 0.7317, 0.668, 0.733, 0.6598, 0.7019, 0.626, 0.6115, 0.6359, 0.6604, 0.6458, 0.6373, 0.6205, 0.6246, 0.6891, 0.7052, 0.6659, 0.6342, 0.684, 0.6162, 0.62, 0.6355, 0.5288, 0.5974, 0.546, 0.543, 0.5102, 0.4877, 0.4755, 0.4059, 0.4446, 0.4117, 0.4109, 0.4237, 0.4209, 0.4216, 0.3996, 0.357, 0.4035, 0.3877, 0.3634, 0.4244], "tr": [9, 12, 20, 21, 25, 36, 37, 39, 44, 46, 47, 58, 64, 65, 67, 70, 72, 77, 80, 81, 83, 87, 88, 102, 103, 112, 113, 114, 115, 117, 120, 123]};
+const IMGB='c5urr6aptcO0npmUkYuOmJ2iprC4vMPJz9XV1tjcyrSkpaisqKGzu7KpoJCBi4CHh4OCe3aDo9HLw7OemZOWj3iEiJSkqLC5yNDO18eomJSYlpqdn6q8y9TUysbQxbOroJ6fn52sysnApouTk5eQjo6Llbm9x9q78MawnpyHfHl+hIF7fImYpb3N3NzN2dHJyLukp6qqqbXI1cywoqGjlYiHjJSpvcbDo5CNmZKRkpKeuse9tbfL2Oi0mZV2cXh3hoiHgHt2dIWOsLnS2cbDwb68v8e4rKi3wMzQwLCmoJWFjZGhr7SnnJmMiZaWn6Cqr7O/v7+/xM+1o5R/dXt8eo2Oi4mCgHh+i5Kgr7fDycO/wLzBtLq7wcvKwL23saykk6SirK+flpyVj5CWl5mZopyeqMPCqpWBf4GDfn17fYWNj5WRiYaAfYCEgX18iZepucG8uri0trK2wL+1ub23o52flpqkqJ+glpGLmqCfn5WYo6GPm62omYJ+foB9foCIi5GZmJGOhICDhoaCjZyknpuYnqy3srGsrrzAt7i4s5+Oj5ekoZ2bnZ2XkJ6np52XlomCkJGtrquaiIGAgoKFjJOWlpGSjoiAhYaCjJyuqpWKi4iFjZ+loqWmop+RoqWWkJCSn6CYpq6pn6O1u7qsqZeEiJOYobqspI6JhIiHiYiXl5iSlJKPhYiLi56puJOTlo+Jh42ep6isrq2tlZuckYmEjJ2Yp767tK2jtbS0rqeQgnqCnMHUw7KZjoyLioiHopualJWUlZSVmaKtuLCcpJqQj5OVprWztrvAxa6bk4uLhYqap7zFyLmlpKylpZJ6cWdldZOwycfHv6eUjouPj7Gbn5SUkpiampmvuc3XyrWai5mZmKWosLG/xce7sqiYkI6es7i7vLSynpeWlZOAdGxjX2Vvf5KrycCztauSkZa/qJuWm5qcm6Gpy8/Y1b2li3h7hIiTlpyeo7e2s7+7srCptrzByL64qp2Tk5KJe3FpW1piaHmAkaOWocC6s5uPyr6al5ydoLG7usnR06uQg3R5c3+HhomNkJ2stLzFt6qusLe7wcXCvauglJKUjXlxZV9lXmRtdH+Fe4CKtMC9nbnFsZuZpbu+wMOutaiWiH90aWxreYSJi4yWprO8xL2vs7C7vry+u7WnopWYmY9/dWlnW1BZXWVxcnN5fIKqyMKvtMGqoMHGzrKWiYeHgHVlVlZZU1puhImLkZ6nsLW2sLSyu8O/sLe8r6mkrrCmj413dXFyb2ReYGJob3N2hcjOq6ypwtTN0Z6Sh4V+d2dfXF5jYGBjaJeei5Omrrmuo6SdmZ6npafEwbypprCypZOUh4d8dG9pbHBweHRvdIjE5qKmqtDf67SRjIR6enh2cXJgYWZgZGKiq6WcpLXGvKCUlpidpKW2yce+saivppmEenRwcGFtYGp4hISMnKiwwtSlpbPI0uLGs6unnJKMeHNxa2Z0bmtkmaKinKe+x8KwpKCipLq+vsC/waKgn52Thn10dHVkbFZRZ210iJ+susHJpKK91N/ZzL6wopmIf3RsZ1xbV1tUT4iXm5iasbi+uLCsr7C7ucHAv7WkmZibjoF6d3R1bmtlWGtvcHB7kaa0u7fIx9nWx7a3nYt/dm5hZV5ja1haT1ODj5STkqi3wbatqLO2wL/BvsG7pZ6amJSGe315eGxocl1paG1vgISJkJTUzcm3nY6Dh4Z8f3NzZGNkWVpbT1VRgJSVjpWlu8G2sbO5v8a/vr29sKWbnKWclId+fIR1cHVgYl5tfnx5cnBt4ryejYF2dHFsb3V2amBeWmFZVURMVIuamJKWoa64rrS6wcXOxL+1t7StoaSwsayXjISFipCLbWRtYWVkamxqbdyoinpvbWdrZmtmbWVlZWJrc3FdXHilpqeYm664t6akpKepsa+ruMjCsLC2uLKuo52UjpCOkYB1dW1taGljZGm7m5GJiIJ8f3l2eXJyZmZmX2hqXFV7pK6zqKqxwsatoZ6lqa+vtsjGw7mss7Ktoo+PiYmIhIaIeXlzdH9/gHRtwK2fl5GNiIqLi4RwbGVmaGxxbmVhjqGvsrSzvsfCubawsrW8xcjQ0Mq3rqutq6qPkIiKjYaThWlaWWByfnt3d62onZOUj397cmliWFNPT1xaXFJMWIKXo7C0sbTHur3Cw763w8jMyce9r6SlpKGjkJCSkpWOloBxZWBWYlxjcIm3pIp+eHNsa2teWVVZVVBtZV5jWF+CpKWorbCyt7i3vcLIu8XDx8O/uLGqqKiim4+Nj5OdmJGOjG5VWWVkZWRuf3l4dGtsbnJpZ2NfX2VdZW5raWddhamnpKetrrS3ur/BxbnAvcLDwrqvrKyppZyPkZagqJ+cgoB1V1JjYWZydHRpZWhubXZnY2ZoXVtZYVhgX2hoXYujpqyno6ixsrTExszDxcC9u7i2r7Cxu7ivo6atsa+trYx7emdNUV1kY2puZmleXF9eZ3d1gXt2cnRuYVpocWaUsK2tpZmrtra4tb6+uLitpqy5vbawsr+2s6eor7Cztq2clYl8YF1raGhifn59eHh2enyAfHh+cm1ubm9hZGtkkaitrKqhp7/RvrK0tLSzsamzxcK8ur/BuLSsr7Oztrq0p5mSi4NyeHt6aJWRk4yIhYJ2cGljXFtaWllebGpmZY6jqayqoKvD1MvBubm+ubzFx8fCt7e3tqyim5ujoqKfn56WjIqLhoF7fHuZmoh8cGpgV1RMTU5QVExSUVtUZXGKnqWln5+rzdTR0cfEwsfOz87Ry62rqKiqnp+jo6minaCah29hXFteaX18e3RtaWdfWE1QSEZGSURGSkpPU1t+iZ2lopidn7fHysrGzcTJy8rIx76wqKCgoJmboaKmpZ+dk4pxXFxeYlhYWG1rZmhiXFZQTEdERUY/SUhFSFdfhJKbmZOQk6Cxu8vKytHJzcvLxcLBt6iknJmSl5ylqamnmZCPf2dgYVpZWV5na2ZnYVxWUU5NXVVTXltrXlpudZSbo56cmZijrLTDysjS1NPQzMbBubWyrKqgl5yhp7Csn5iNkJB1V1FSUVhbZWtudnh4cHFnZWFoXldZcnh8jJGko62iqaegnq+zubq7w8O/vru4urm3tbG5sKiutrnAvrivoJ2YiXVSRlVNTHd3e3h5fX56dm9pZmlsiZWVf4SZpaihn7CwnKS1v7a2ub2/urayusPFubWzvrOqqq+1vry7tqmttLCggWBTQklsdn2EenFlVVVVUFBXUmZyZHFzjaGhnqe0s6iqvMO/tb2/wLq6tcPOzMC/u72ysKqnt8S9ta+wrqyxq6SPaWFldGhXTExLSE1ISk5RYFxtYml1iqWrm5WeoaanqcDEzM7EycvHxsvS2czAvbSupaCenq2qoZ+fmJedoK6onoZoaktNTE5NSkpGTVFNVU9ZVlZkd5aajYWPnJefnqa1xcbLy8rIyMzOzdbUuritraSenqWvp6WipJ+VkpeXlpCHbnBIRkZGTE1JSUZJSkdJXGFgV19xgH19gYuSl5ykr7vA0MrQ0svOy8vMxLy2rKugmZ+ip6WdoaKgmJORkpCTkHVJVVFZV1VbWWRmY11hYnVnWl9RW3V/hIKIlZWepaqywMzM0tHMzcbKx763sKmjmp2bpquqmZ2ioJWbk5qSj4yHY1tXWmNjanZ3bWZqa2hyaWNmWmZ/jY6TmJ+fpKKvr6/Cyc7PyMfCv7q7t7OtsKehoaanq6OjoZ+Wk5yVjYmDfXJvbnV5eHh1Zmdqcn12cXFeV1ZlhpKQmZmeoZyfrrKvsrW7t7m5tLm+vLmwrbewqrCvr7GxsKmjm5iVi4uIhnxubW1gUUhLTUVGUVxmZV9nX2FgbYibmq2nppiZqb3EtrS3ubWzuLi9xMi5sbC5sbOyr621t7a1ubSspJuTjYeAb1hSQ0VISkZMUllfYGNfX2FeZmFrdX+Lj5Sdn6zBxsXDxcvJxMS/zNTJybOutrm5uravsbe3s7K2r62vqqejnItKQkFEREBPUFZUWUlEQUdfU1ZLWXB2fY2Ok5akx83Fxr7Avr7BzNLbycm4s6+nqaqrpqaxr7e1tKyop62sp6KWRz9KSkJERUlGOkBBNjlEUFBTRlB3cXiJipKRnLC+xsbCw8PDyczQ1dPFurKtppyfrKqgo6KeqKirnJOTmKCfoFJTTk5OU01WUE5QT0tIR0lFPkNQbWdvgIaKkpigsLfCyMnBxszJzcvIwLivqZ+Zn5+krKOklZihoaCTj4qLhn1bVVtiZGVhZmBfXGhgZmRoXl5XWGlsfYyRjYuXoaWqt8rM0tHOysfHvb6xq6CUmpeXoaSfppmWnpWdnpiTiYN7g4SLj42Nh4mDgH59eHZ+e3ZycGZkbX2NlYqMk5+goqazv8K/wL+/wL+4sKudlZWWk56mqZ+WlpqQkpGRkIyBcY2SlpWPjI+IhoSLfH2IkI2SjYyPioiPlZaFiJWtqqOnr7m9vLu6vsTBuK+rqaWlo6Khn6egmZSYkZCOjYaGhHSZlpSWlpWTlJeUjoyPjo6OioKEiomDg4+KjpSvrb2vrbi/vb29vsLTz7anpaqop6Wnrq62tLGrqaaZl4+JfXx7nZudm52bm5uWlpeWlZeVkpKOi4mKiIibmJyhtLzEwLi/xMzJyMzV0827p52qqKarpKKrta6lpqaloZaSlIl9faCio6GjoqKenJ+gl5memZickY+SkYiLm52apLe/wsXDvLzAwcXQ0ODLwq6gnY+Wm5uhoqyam5aenZqSiYiFfXuxsLKvsbavsKutp6GeoKCanpWZmZmPkJacmpyltb/CvLrByMrJzdPUx7umnZyQjYyPkI6WiISDhIOFgHRxb2xuuLa1tri7uLa3uLy4t7auqqCcnaOgl5icmJegpLC7vL+9vcLKyMzNy7mzoZeak4yHiYySlZWWlJOUmZqRiYaAeLW1tra1uLm0ubu6u7u6uba2tre7tq+xrZ6ipbKwq6u5usLM0czKxr60tKSZnJqUlZeam52lppyenaCjp6Kgl4yzsrS0t7e2trOytrW5ury4tba5uLK1ubmoqaSxtrKsqayxu7++vcTGv7OjnKKinJycoqCiqKemoaOjp66sq6iVsq+xsrKys66zsbGyrrSwtLm/wMHCv8DBq6mvvcq5rK6ts7+9vb/CycW3qKautKijpKqopqapraemp6ursK6kk7O1tbS1tbW1t7O1tLW2trK4t7S4tbSwuLezvMbFxb28wsDKy8nLz9bWvqmvuby3vb29uLWxsbOzra2tsLGsppa5uru5trm8u7q7vL27vLu5u7m5t7Cysbi0tsDQ2c/JwMDCzczN1tvV1sartsPAv7y6wLzCvsDDxsbBvsK+urWru7u8vb69vr++vr+8vr68vb64vbazsLWztLS6w83OxsW/w9HP0dba4tTIt7e1sLq6vMDBw8THxMjIycTDxL+6sw==';
+const RX=(()=>{const s=atob(IMGB),a=new Float32Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)/255;return a;})();
+function axes(g,W,H,m){g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);}
+function solve(A,b){const n=b.length;A=A.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];
+    for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<=n;k++)A[r][k]-=f*A[c][k];}}
+  return A.map((r,i)=>r[n]/r[i]);}
+// Demo recta
+(function(){const cv=$('ls-cv'),g=cv.getContext('2d'),W=620,H=520,m={l:50,r:20,t:20,b:40};
+  const P0=[[1,2.1],[2,3.9],[3,6.2],[4,7.8],[5,10.1]];let P=P0.map(p=>p.slice());
+  const X=x=>m.l+x/7*(W-m.l-m.r),Y=y=>H-m.b-(y+2)/16*(H-m.t-m.b),iX=px=>(px-m.l)/(W-m.l-m.r)*7,iY=py=>(H-m.b-py)/(H-m.t-m.b)*16-2;
+  function fit(){const n=P.length;let sx=0,sy=0,sxy=0,sxx=0;P.forEach(([x,y])=>{sx+=x;sy+=y;sxy+=x*y;sxx+=x*x;});const w=(n*sxy-sx*sy)/(n*sxx-sx*sx);return[w,sy/n-w*sx/n];}
+  const ecm=(w,b)=>P.reduce((s,[x,y])=>s+(w*x+b-y)**2,0)/P.length;
+  function draw(){const w=+$('ls-w').value,b=+$('ls-b').value;$('ls-wv').textContent=w.toFixed(2);$('ls-bv').textContent=b.toFixed(2);
+    axes(g,W,H,m);g.fillStyle=C.soft;g.font='16px Inter,sans-serif';for(let x=0;x<=7;x++)g.fillText(x,X(x)-4,H-16);for(let y=0;y<=14;y+=2)g.fillText(y,18,Y(y)+5);
+    const[wo,bo]=fit();g.strokeStyle=C.ok;g.setLineDash([8,6]);g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(bo));g.lineTo(X(7),Y(wo*7+bo));g.stroke();g.setLineDash([]);
+    g.strokeStyle=C.acc;g.lineWidth=3;P.forEach(([x,y])=>{g.beginPath();g.moveTo(X(x),Y(y));g.lineTo(X(x),Y(w*x+b));g.stroke();});
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();g.moveTo(X(0),Y(b));g.lineTo(X(7),Y(w*7+b));g.stroke();
+    g.fillStyle=C.ind;P.forEach(([x,y])=>{g.beginPath();g.arc(X(x),Y(y),8,0,7);g.fill();});
+    $('ls-e').textContent=ecm(w,b).toFixed(3);$('ls-o').textContent=ecm(wo,bo).toFixed(3)+'  (w '+wo.toFixed(2)+', b '+bo.toFixed(2)+')';}
+  cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=iX((e.clientX-r.left)*W/r.width),y=iY((e.clientY-r.top)*H/r.height);if(x>0&&x<7&&y>-2&&y<14){P.push([x,y]);draw();}});
+  $('ls-fit').onclick=()=>{const[w,b]=fit();$('ls-w').value=w;$('ls-b').value=b;draw();};
+  $('ls-out').onclick=()=>{P.push([6,2]);draw();};
+  $('ls-rst').onclick=()=>{P=P0.map(p=>p.slice());$('ls-w').value=1;$('ls-b').value=2;draw();};
+  ['ls-w','ls-b'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+// Demo GD
+(function(){const cv=$('gd-cv'),g=cv.getContext('2d'),W=580,H=540,xs=[1,2,3,4,5],ys=[2.1,3.9,6.2,7.8,10.1];
+  const E=(w,b)=>xs.reduce((s,x,i)=>s+(w*x+b-ys[i])**2,0)/5;const w0=-0.5,w1=4,b0=-4,b1=6;
+  const PX=w=>(w-w0)/(w1-w0)*W,PY=b=>H-(b-b0)/(b1-b0)*H;
+  const bg=document.createElement('canvas');bg.width=W;bg.height=H;const gb=bg.getContext('2d'),id=gb.createImageData(W,H);
+  for(let py=0;py<H;py++)for(let px=0;px<W;px++){const w=w0+px/W*(w1-w0),b=b0+(H-py)/H*(b1-b0),e=Math.log10(E(w,b)+1e-3),t=Math.max(0,Math.min(1,(e+1.7)/4)),k=4*(py*W+px);
+    const band=(Math.floor(e*4)%2===0)?1:0.88;id.data[k]=(28+t*60)*band;id.data[k+1]=(31+(1-t)*90)*band;id.data[k+2]=(43+(1-t)*120)*band;id.data[k+3]=255;}
+  gb.putImageData(id,0,0);let path=[[0,0]];
+  function draw(){const eta=+$('gd-eta').value;$('gd-etav').textContent=eta.toFixed(3);g.drawImage(bg,0,0);
+    g.fillStyle=C.txt;g.font='16px Inter,sans-serif';g.fillText('w →',W-40,H-10);g.fillText('b ↑',8,20);
+    g.fillStyle=C.ok;g.beginPath();g.arc(PX(1.99),PY(0.05),8,0,7);g.fill();
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();path.forEach(([w,b],i)=>{const x=Math.max(-50,Math.min(W+50,PX(w))),y=Math.max(-50,Math.min(H+50,PY(b)));i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();
+    g.fillStyle=C.dep;path.forEach(([w,b])=>{g.beginPath();g.arc(PX(w),PY(b),4,0,7);g.fill();});
+    const[w,b]=path[path.length-1],e=E(w,b);$('gd-k').textContent=path.length-1;$('gd-w').textContent=Math.abs(w)>1e4?w.toExponential(2):w.toFixed(3);$('gd-b').textContent=Math.abs(b)>1e4?b.toExponential(2):b.toFixed(3);
+    $('gd-e').textContent=e>1e4?e.toExponential(2):e.toFixed(4);$('gd-msg').textContent=e>50&&path.length>3?'¡Diverge! η es demasiado grande.':'Datos del fantoma. Óptimo: w = 1.99, b = 0.05 (punto verde).';}
+  function step(n){const eta=+$('gd-eta').value;for(let k=0;k<n;k++){let[w,b]=path[path.length-1];let gw=0,gbb=0;xs.forEach((x,i)=>{const r=w*x+b-ys[i];gw+=2/5*r*x;gbb+=2/5*r;});path.push([w-eta*gw,b-eta*gbb]);}draw();}
+  $('gd-1').onclick=()=>step(1);$('gd-10').onclick=()=>step(10);$('gd-r').onclick=()=>{path=[[0,0]];draw();};
+  $('gd-eta').addEventListener('input',()=>{path=[[0,0]];draw();});draw();})();
+// Polinomio
+const XP=Array.from({length:128},(_,i)=>-1+2*i/127),TR=new Set(DATA.tr);
+const ETR=[26.58,5.25,3.76,2.59,2.34,2.23,1.45,1.45,1.31,1.13,0.59,0.55,0.47,0.30,0.30],EVA=[21.07,16.70,8.50,2.77,4.10,3.14,37.96,41.15,4.49,144.98,2286.48,600.56,1102.54,46092.02,44645.09];
+function leg(x,n){const p=[1,x];for(let k=2;k<=n;k++)p.push(((2*k-1)*x*p[k-1]-(k-1)*p[k-2])/k);return p.slice(0,n+1);}
+function polyfit(g){const A=Array.from({length:g+1},()=>new Array(g+1).fill(0)),b=new Array(g+1).fill(0);
+  DATA.tr.forEach(i=>{const p=leg(XP[i],g);for(let r=0;r<=g;r++){b[r]+=p[r]*DATA.y[i];for(let c=0;c<=g;c++)A[r][c]+=p[r]*p[c];}});const c=solve(A,b);return x=>leg(x,g).reduce((s,v,k)=>s+v*c[k],0);}
+(function(){const cv=$('pol-cv'),g=cv.getContext('2d'),W=660,H=430,m={l:46,r:16,t:16,b:34};
+  const X=x=>m.l+(x+1)/2*(W-m.l-m.r),Y=y=>H-m.b-(y+0.2)/1.4*(H-m.t-m.b);
+  const im=$('pol-img'),gi=im.getContext('2d'),t=document.createElement('canvas');t.width=t.height=64;const tg=t.getContext('2d'),id=tg.createImageData(64,64);
+  for(let i=0;i<4096;i++){const v=RX[i]*255,k=4*i;id.data[k]=id.data[k+1]=id.data[k+2]=v;id.data[k+3]=255;}tg.putImageData(id,0,0);gi.imageSmoothingEnabled=false;gi.drawImage(t,0,0,140,140);
+  gi.strokeStyle=C.dep;gi.lineWidth=2;gi.strokeRect(0,56/128*140,140,16/128*140);
+  function draw(){const d=+$('pol-g').value;$('pol-gv').textContent=d;const f=polyfit(d);axes(g,W,H,m);
+    g.fillStyle=C.soft;g.font='15px Inter,sans-serif';[0,0.5,1].forEach(v=>g.fillText(v,12,Y(v)+5));g.fillText('x (normalizada) →',W-150,H-8);
+    XP.forEach((x,i)=>{if(!TR.has(i)){g.fillStyle='#5b6075';g.beginPath();g.arc(X(x),Y(DATA.y[i]),3.5,0,7);g.fill();}});
+    g.strokeStyle=d<=2?C.ind:d<=6?C.ok:C.acc;g.lineWidth=4;g.beginPath();let first=true;for(let k=0;k<=600;k++){const x=-1+2*k/600,y=Math.max(-0.3,Math.min(1.3,f(x)));first?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));first=false;}g.stroke();
+    DATA.tr.forEach(i=>{g.fillStyle=C.txt;g.beginPath();g.arc(X(XP[i]),Y(DATA.y[i]),5,0,7);g.fill();});
+    $('pol-tr').textContent=ETR[d-1].toFixed(2)+' ×10⁻³';$('pol-va').textContent=EVA[d-1].toLocaleString('es-MX')+' ×10⁻³';
+    $('pol-msg').innerHTML=d<=2?'<span class="ind">Desajuste: no alcanza la forma.</span>':d<=6?'<span class="ok">Buen ajuste: sigue la forma, no el ruido.</span>':'<span class="acc">Sobreajuste: persigue el ruido y se dispara entre puntos.</span>';}
+  $('pol-g').addEventListener('input',draw);draw();})();
+// Curva de validación (estática)
+(function(){const cv=$('cv-cur'),g=cv.getContext('2d'),W=700,H=440,m={l:60,r:20,t:20,b:40};axes(g,W,H,m);
+  const X=d=>m.l+(d-1)/14*(W-m.l-m.r),Y=e=>H-m.b-(Math.log10(e)+0.7)/5.5*(H-m.t-m.b);
+  g.fillStyle=C.soft;g.font='15px Inter,sans-serif';for(let d=1;d<=15;d+=2)g.fillText(d,X(d)-4,H-14);[0.3,1,10,100,1000,10000].forEach(v=>g.fillText(v,8,Y(v)+5));g.fillText('grado →',W-80,H-14);g.fillText('ECM ×10⁻³ (log)',m.l+6,m.t+16);
+  [[ETR,C.ind,'entrenamiento'],[EVA,C.dep,'validación']].forEach(([E,c,t],j)=>{g.strokeStyle=c;g.lineWidth=3;g.beginPath();E.forEach((e,i)=>i?g.lineTo(X(i+1),Y(e)):g.moveTo(X(1),Y(e)));g.stroke();g.fillStyle=c;E.forEach((e,i)=>{g.beginPath();g.arc(X(i+1),Y(e),5,0,7);g.fill();});g.fillText(t,W-200,m.t+30+22*j);});
+  g.strokeStyle=C.ok;g.setLineDash([6,6]);g.beginPath();g.moveTo(X(4),m.t);g.lineTo(X(4),H-m.b);g.stroke();g.setLineDash([]);})();
+// Curvas de aprendizaje (estáticas, de P8)
+(function(){const cv=$('lc-cv'),g=cv.getContext('2d'),W=740,H=420,m={l:56,r:16,t:30,b:40};axes(g,W,H,m);
+  const n=[20,36,53,69,85,102],L={1:[[19.47,21.73,21.69,21.81,22.19,21.67],[25.57,23.38,21.94,21.66,21.34,21.33]],4:[[1.85,2.3,2.28,2.49,2.49,2.52],[3.44,3.09,2.57,2.52,2.5,2.56]],15:[[0.25,0.73,0.98,1.05,1.13,1.19],[979.06,10.62,1.48,2.0,1.95,1.7]]};
+  const X=v=>m.l+(v-20)/82*(W-m.l-m.r),Y=e=>H-m.b-(Math.log10(e)+0.7)/3.8*(H-m.t-m.b);
+  g.fillStyle=C.soft;g.font='15px Inter,sans-serif';n.forEach(v=>g.fillText(v,X(v)-8,H-14));[0.3,1,10,100,1000].forEach(v=>g.fillText(v,10,Y(v)+5));g.fillText('n de entrenamiento →',W-170,H-14);g.fillText('ECM ×10⁻³ (log) · línea: entr. · guiones: valid.',m.l+6,20);
+  [[1,C.ind],[4,C.ok],[15,C.acc]].forEach(([d,c])=>{[0,1].forEach(j=>{g.strokeStyle=c;g.lineWidth=3;g.setLineDash(j?[8,6]:[]);g.beginPath();L[d][j].forEach((e,i)=>i?g.lineTo(X(n[i]),Y(e)):g.moveTo(X(n[0]),Y(e)));g.stroke();});g.setLineDash([]);g.fillStyle=c;g.fillText('grado '+d,X(102)-70,Y(L[d][1][5])-10);});})();
+// Registro a mano
+(function(){const cv=$('rg-cv'),g=cv.getContext('2d'),N=64;
+  function warp(src,ang,s,tx,ty){const out=new Float32Array(N*N),a=ang*Math.PI/180,ca=Math.cos(a)*s,sa=Math.sin(a)*s,cx=N/2,cy=N/2;
+    const M=[[ca,sa,(1-ca)*cx-sa*cy+tx],[-sa,ca,sa*cx+(1-ca)*cy+ty]],det=M[0][0]*M[1][1]-M[0][1]*M[1][0];
+    const I=[[M[1][1]/det,-M[0][1]/det],[-M[1][0]/det,M[0][0]/det]];
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x-M[0][2],dy=y-M[1][2];let u=I[0][0]*dx+I[0][1]*dy,v=I[1][0]*dx+I[1][1]*dy;
+      u=Math.max(0,Math.min(N-1.001,u));v=Math.max(0,Math.min(N-1.001,v));const u0=Math.floor(u),v0=Math.floor(v),fu=u-u0,fv=v-v0;
+      out[y*N+x]=(1-fu)*(1-fv)*src[v0*N+u0]+fu*(1-fv)*src[v0*N+u0+1]+(1-fu)*fv*src[(v0+1)*N+u0]+fu*fv*src[(v0+1)*N+u0+1];}return out;}
+  const MOV=warp(RX,8,1.06,2.5,-2);
+  function ncc(a,b){let ma=0,mb=0,n=0;for(let y=5;y<N-5;y++)for(let x=5;x<N-5;x++){ma+=a[y*N+x];mb+=b[y*N+x];n++;}ma/=n;mb/=n;let sab=0,saa=0,sbb=0;
+    for(let y=5;y<N-5;y++)for(let x=5;x<N-5;x++){const p=a[y*N+x]-ma,q=b[y*N+x]-mb;sab+=p*q;saa+=p*p;sbb+=q*q;}return sab/Math.sqrt(saa*sbb);}
+  function draw(){const a=+$('rg-a').value,s=+$('rg-s').value,tx=+$('rg-x').value,ty=+$('rg-y').value;
+    $('rg-av').textContent=a.toFixed(1)+'°';$('rg-sv').textContent=s.toFixed(3);$('rg-xv').textContent=tx;$('rg-yv').textContent=ty;
+    const al=warp(MOV,a,s,tx,ty);$('rg-ncc').textContent=ncc(RX,al).toFixed(3);
+    const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d'),id=tg.createImageData(N,N);
+    for(let i=0;i<N*N;i++){const k=4*i;id.data[k]=RX[i]*255;id.data[k+1]=al[i]*255;id.data[k+2]=RX[i]*255;id.data[k+3]=255;}
+    tg.putImageData(id,0,0);g.imageSmoothingEnabled=false;g.drawImage(t,0,0,500,500);}
+  $('rg-sol').onclick=()=>{$('rg-a').value=-8;$('rg-s').value=0.943;$('rg-x').value=-2.6;$('rg-y').value=1.5;draw();};
+  $('rg-r').onclick=()=>{['rg-a','rg-x','rg-y'].forEach(i=>$(i).value=0);$('rg-s').value=1;draw();};
+  ['rg-a','rg-s','rg-x','rg-y'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Demo sesgo-varianza (nueva)
+(function(){const cv=$('bv-cv'),g=cv.getContext('2d');let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const G=()=>{let u=R()||1e-9,v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  const F=x=>0.8*Math.sin(Math.PI*x);const NG=101,XS=[...Array(NG)].map((_,i)=>-1+2*i/(NG-1));
+  function fit(xs,ys,d){const m=d+1,A=[...Array(m)].map(()=>new Array(m+1).fill(0));
+    xs.forEach((x,i)=>{const p=[...Array(m)].map((_,k)=>x**k);for(let r=0;r<m;r++){for(let c=0;c<m;c++)A[r][c]+=p[r]*p[c];A[r][m]+=p[r]*ys[i];}});
+    for(let r=0;r<m;r++)A[r][r]+=1e-6;
+    for(let c=0;c<m;c++){let piv=c;for(let r=c+1;r<m;r++)if(Math.abs(A[r][c])>Math.abs(A[piv][c]))piv=r;[A[c],A[piv]]=[A[piv],A[c]];
+      for(let r=0;r<m;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let k=c;k<=m;k++)A[r][k]-=f*A[c][k];}}
+    const th=A.map((row,r)=>row[m]/row[r]);return x=>th.reduce((s,t,k)=>s+t*x**k,0);}
+  function draw(){const d=+$('bv-g').value,n=+$('bv-n').value;$('bv-gv').textContent=d;$('bv-nv').textContent=n;
+    const curves=[];let pts=null;for(let t=0;t<20;t++){const xs=[],ys=[];for(let i=0;i<n;i++){const x=-1+2*R();xs.push(x);ys.push(F(x)+0.25*G());}
+      if(!pts)pts=[xs,ys];const f=fit(xs,ys,d);curves.push(XS.map(x=>f(x)));}
+    const mean=XS.map((_,i)=>curves.reduce((s,c)=>s+c[i],0)/20);let b2=0,va=0;
+    XS.forEach((x,i)=>{b2+=(mean[i]-F(x))**2;va+=curves.reduce((s,c)=>s+(c[i]-mean[i])**2,0)/20;});b2/=NG;va/=NG;
+    g.fillStyle=C.panel;g.fillRect(0,0,680,430);const X=x=>40+(x+1)/2*610,Y=y=>215-y*120;
+    g.save();g.beginPath();g.rect(30,10,630,410);g.clip();
+    g.strokeStyle=C.line;g.beginPath();g.moveTo(30,Y(0));g.lineTo(660,Y(0));g.stroke();
+    curves.forEach(c=>{g.strokeStyle='#9aa0b455';g.lineWidth=1.5;g.beginPath();c.forEach((y,i)=>i?g.lineTo(X(XS[i]),Y(y)):g.moveTo(X(XS[i]),Y(y)));g.stroke();});
+    g.strokeStyle=C.ok;g.lineWidth=3;g.beginPath();XS.forEach((x,i)=>i?g.lineTo(X(x),Y(F(x))):g.moveTo(X(x),Y(F(x))));g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();mean.forEach((y,i)=>i?g.lineTo(X(XS[i]),Y(y)):g.moveTo(X(XS[i]),Y(y)));g.stroke();
+    g.fillStyle=C.ind;pts[0].forEach((x,i)=>{g.beginPath();g.arc(X(x),Y(pts[1][i]),4,0,7);g.fill();});g.restore();
+    $('bv-b').textContent=b2.toFixed(4);$('bv-v').textContent=va>99?'> 99':va.toFixed(4);}
+  ['bv-g','bv-n'].forEach(i=>$(i).addEventListener('input',draw));$('bv-r').onclick=draw;draw();})();
+</script>
+</body>
+</html>

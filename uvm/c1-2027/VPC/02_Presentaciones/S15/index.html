@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 15 · Segmentación, rostros y video</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:18px 24px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:7px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.fig{max-width:100%;max-height:440px;border-radius:12px;background:#fff}
+ol.mc{font-size:24px;line-height:1.45;padding-left:36px;display:flex;flex-direction:column;gap:10px}
+ol.mc .op{color:#9aa0b4;font-size:21px}
+.prof{border-left:6px solid #B392F0}
+.cuad{font-size:21px;color:#9aa0b4;margin-top:8px}
+table.ii td{width:46px;height:40px;text-align:center;border:1px solid #2a2e3d;font-size:22px}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 15">
+<div id="stage">
+
+<!-- tiempo: 6 min · apertura y gancho -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 15 · Unidad 4</div>
+  <h1>La forma <span class="dep">exacta</span>:<br>segmentar, reconocer rostros y ver video</h1>
+  <div class="line"></div>
+  <h3>4.1.3 Rostros · 4.1.4 Objetos · 4.2 Segmentación semántica y por instancias · 4.3 Análisis de video</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Rostros: detectar, verificar, ética, deepfakes</li><li>Objetos: instancia contra categoría</li><li>U-Net, Dice e IoU</li><li>Instancias: watershed y YOLO-seg</li><li>Video · briefing y quiz de P14-2</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P14</b> Detección, localización y segmentación · <b>parte 2</b></li><li>U-Net en colonoscopía (sintética o Kvasir-SEG)</li><li>Watershed para contar células</li><li>Pipeline: <code>segmentar()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Dice e IoU de dos máscaras</li><li>Conversión Dice ↔ IoU</li><li>Caja contra máscara</li><li>Tasas de error en verificación facial</li><li>14 problemas (Básico → Reto)</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Gancho -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>Un pólipo de 9 mm y uno de 11 mm no se tratan igual</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>En colonoscopía, el tamaño del pólipo (umbral de 10 mm) cambia la vigilancia y el riesgo.</li>
+        <li class="frag">La caja de la S14 dice <b>dónde</b>, pero su área no es la del pólipo.</li>
+        <li class="frag">Un círculo dentro de su caja ocupa $\pi/4=78.5\,\%$: la caja sobreestima <span class="dep">27 %</span>.</li>
+        <li class="frag">En P14-2 la caja de la U-Net sobreestima <span class="dep">38 %</span> el área en promedio.</li>
+        <li class="frag">Para medir, hay que etiquetar <b>cada píxel</b>: segmentación.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 440px;align-items:center">
+      <svg viewBox="0 0 380 330" width="380" height="330"><rect x="10" y="10" width="360" height="310" rx="14" fill="#7a3b3b"/>
+        <path d="M120 110 C150 60 250 70 270 120 C300 180 260 250 190 245 C120 240 90 170 120 110 Z" fill="#c9605c" stroke="#06D6A0" stroke-width="4"/>
+        <rect x="100" y="76" width="180" height="172" fill="none" stroke="#FFD166" stroke-width="4" stroke-dasharray="10 6"/>
+        <text x="190" y="300" text-anchor="middle" font-size="19" fill="#e9ebf2">verde: máscara · amarillo: caja</text></svg></div>
+  </div>
+</section>
+
+<!-- tiempo: 22 min · 4.1.3 -->
+<!-- 4 Rostros: pipeline -->
+<section class="slide">
+  <div class="kicker">4.1.3 Reconocimiento de rostros · Szeliski §6.3.1 y §6.2.4</div>
+  <h2>Detectar, alinear, describir, comparar</h2>
+  <svg viewBox="0 0 1420 220" width="1420" height="220">
+    <g font-size="22" text-anchor="middle" fill="#e9ebf2">
+      <rect x="10" y="40" width="300" height="120" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="160" y="92">1 · Detectar</text><text x="160" y="124" font-size="17" fill="#9aa0b4">Viola-Jones, CNN</text>
+      <rect x="370" y="40" width="300" height="120" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="520" y="92">2 · Alinear</text><text x="520" y="124" font-size="17" fill="#9aa0b4">ojos y boca en su lugar</text>
+      <rect x="730" y="40" width="300" height="120" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="880" y="92">3 · Embedding</text><text x="880" y="124" font-size="17" fill="#9aa0b4">CNN → vector de 128–512</text>
+      <rect x="1090" y="40" width="320" height="120" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1250" y="92">4 · Comparar</text><text x="1250" y="124" font-size="17" fill="#9aa0b4">distancia &lt; umbral → misma persona</text>
+      <g stroke="#9aa0b4" stroke-width="3"><line x1="310" y1="100" x2="370" y2="100"/><line x1="670" y1="100" x2="730" y2="100"/><line x1="1030" y1="100" x2="1090" y2="100"/></g>
+    </g>
+  </svg>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Viola-Jones (2001)</span><p class="mini">Rasgos Haar (rectángulos claros/oscuros) calculados con la <b>imagen integral</b> en 4 sumas; cascada que descarta rápido lo que no es rostro.</p></div>
+    <div class="col card dep"><span class="tag dep">Verificación vs identificación</span><p class="mini"><b>1:1</b>: ¿eres quien dices? (desbloquear). <b>1:N</b>: ¿quién eres? (buscar en una base): el error crece con N.</p></div>
+  </div>
+</section>
+
+<!-- 4b Imagen integral -->
+<section class="slide">
+  <div class="kicker">4.1.3 Viola-Jones por dentro · la imagen integral</div>
+  <h2>Cualquier suma rectangular con 4 lecturas</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$$S(x,y)=\sum_{x'\le x,\;y'\le y} I(x',y')$$</p>
+      <p class="frag mini">Se llena en una pasada: $S(x,y)=I(x,y)+S(x-1,y)+S(x,y-1)-S(x-1,y-1)$.</p>
+      <p class="frag mini">Suma del rectángulo con esquinas $(x_0,y_0)$–$(x_1,y_1)$: $$S_{11}-S_{01}-S_{10}+S_{00}$$ (lo de arriba y lo de la izquierda se restó dos veces: se suma una).</p>
+      <p class="frag mini">Rasgo Haar de 2 rectángulos = suma derecha − suma izquierda: <b>6–8 lecturas</b>, sin importar el tamaño.</p>
+    </div>
+    <div class="col card" style="flex:0 0 600px"><h3>Ejemplo resuelto 1</h3>
+      <div class="row" style="gap:20px">
+        <div><p class="mini soft">$I$</p><table class="ii"><tr><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><td>5</td><td>6</td><td>7</td><td>8</td></tr><tr><td>2</td><td>2</td><td>2</td><td>2</td></tr><tr><td>9</td><td>1</td><td>9</td><td>1</td></tr></table></div>
+        <div class="frag"><p class="mini soft">$S$</p><table class="ii"><tr><td>1</td><td>3</td><td>6</td><td>10</td></tr><tr><td>6</td><td style="color:#FFD166">14</td><td>24</td><td style="color:#FFD166">36</td></tr><tr><td>8</td><td>18</td><td>30</td><td>44</td></tr><tr><td>17</td><td>28</td><td>49</td><td>64</td></tr></table></div></div>
+      <p class="frag mini">Centro 2 × 2 (filas y columnas 1–2): $30-6-8+1=$ <span class="dep">17</span> ✔ $(6+7+2+2)$</p>
+      <p class="frag mini">Haar en filas 0–1: izq. $=14$, der. $=36-14=22$ → rasgo <span class="dep">8</span></p></div>
+  </div>
+</section>
+
+<!-- 5 Demo verificación y sesgo -->
+<section class="slide" id="s-fr">
+  <h2>Muévelo: un umbral, dos grupos, dos tasas de error</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 680px"><canvas id="fr-c" width="660" height="440"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">umbral de distancia <input id="fr-t" type="range" min="20" max="140" value="80"><b id="fr-tv"></b></div>
+      <div class="ctrl">sesgo del grupo B <input id="fr-b" type="range" min="0" max="40" value="20"><b id="fr-bv"></b></div>
+      <table class="mini"><tr><th></th><th>FMR</th><th>FNMR</th></tr>
+        <tr><td class="ind">Grupo A</td><td id="fr-fa"></td><td id="fr-na"></td></tr>
+        <tr><td class="vio">Grupo B</td><td id="fr-fb"></td><td id="fr-nb"></td></tr></table>
+      <p class="mini">FMR: impostor aceptado. FNMR: persona real rechazada.</p>
+      <p class="mini soft">Si el modelo se entrenó con pocos rostros del grupo B, sus distancias se «encogen»: mismo umbral, más falsos aceptados.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5b Embeddings y distancia -->
+<section class="slide">
+  <div class="kicker">4.1.3 Comparar embeddings · distancia y coseno</div>
+  <h2>Con vectores normalizados, coseno y distancia dicen lo mismo</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag mini">La CNN se entrena (pérdida triplete o ArcFace) para que la misma persona quede cerca y otras lejos.</p>
+      <p class="frag">$$\lVert a-b\rVert^2=\lVert a\rVert^2+\lVert b\rVert^2-2\,a\cdot b$$</p>
+      <p class="frag">$$\lVert a\rVert=\lVert b\rVert=1\;\Rightarrow\;d=\sqrt{2-2\cos\theta}$$</p>
+      <p class="frag mini">Umbrales en coseno o en distancia son equivalentes: elegir uno fija el balance FMR–FNMR.</p>
+    </div>
+    <div class="col card" style="flex:0 0 560px"><h3>Ejemplo resuelto 2 (3-D de juguete)</h3>
+      <p class="mini">$a=(0.6,0.8,0)$, $b=(0.8,0.6,0)$, $c=(0,0.6,0.8)$; umbral $d<0.6$</p>
+      <p class="frag mini">$a\cdot b=0.96$ → $d=\sqrt{0.08}=$ <span class="dep">0.283</span>: misma persona</p>
+      <p class="frag mini">$a\cdot c=0.48$ → $d=\sqrt{1.04}=$ <span class="dep">1.020</span>: otra persona</p>
+      <p class="frag mini soft">Reales: 128–512 dimensiones; la cuenta es igual.</p></div>
+  </div>
+</section>
+
+<!-- 6 Ética y deepfakes -->
+<section class="slide">
+  <div class="kicker">4.1.3 Ética, sesgo y deepfakes · Rathgeb et al. (2022)</div>
+  <h2>Un rostro es un dato biométrico sensible</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Sesgo</span>
+      <p class="mini">«Gender Shades» (Buolamwini y Gebru, 2018): clasificadores comerciales con 0.8 % de error en hombres de piel clara y hasta 34.7 % en mujeres de piel oscura.</p></div>
+    <div class="col card vio"><span class="tag vio">Deepfakes</span>
+      <p class="mini">Intercambio de rostros con redes generativas. Una pista para detectarlos: el <b>pulso</b> que se ve en la piel (rPPG, Rathgeb cap. 12) falta o es incoherente.</p></div>
+    <div class="col card ok"><span class="tag ok">En salud</span>
+      <p class="mini">Consentimiento informado, difuminar rostros en fotos clínicas, no guardar biometría sin base legal (en México, dato personal sensible).</p></div>
+  </div>
+  <p class="frag mini">En P14-2 la demo usa una foto pública de la NASA. <b>No</b> captures rostros de compañeros sin consentimiento.</p>
+</section>
+
+<!-- tiempo: 6 min · 4.1.4 -->
+<!-- 7 Objetos -->
+<section class="slide">
+  <div class="kicker">4.1.4 Reconocimiento de objetos · Szeliski §6.1 y §6.3.3</div>
+  <h2>¿«Unas tijeras» o «estas tijeras»?</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Categoría</span>
+      <p class="mini">Cualquier objeto de una clase: tijeras, pinzas, bisturí. CNN entrenada con muchos ejemplos (S12–S14).</p>
+      <p class="soft mini">Ej.: contar instrumental quirúrgico en una charola.</p></div>
+    <div class="col card vio"><span class="tag vio">Instancia</span>
+      <p class="mini">Un objeto concreto: este frasco, este marcador. Puntos clave (ORB/SIFT) + correspondencias + RANSAC (S17).</p>
+      <p class="soft mini">Ej.: reconocer el marcador de una herramienta en cirugía guiada.</p></div>
+    <div class="col card ok"><span class="tag ok">Búsqueda por similitud</span>
+      <p class="mini">Embeddings como en rostros: «muéstrame casos parecidos a esta lesión» (Szeliski §6.2.3).</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 40 min · 4.2 -->
+<!-- 8 Segmentación -->
+<section class="slide">
+  <div class="kicker">4.2 Segmentación · Szeliski §6.4</div>
+  <h2>Semántica, por instancias y panóptica</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li><b>Semántica</b>: una clase por píxel («célula» / «fondo»). Dos células que se tocan son una mancha.</li>
+        <li class="frag"><b>Por instancias</b>: una máscara por objeto (célula 1, célula 2…): permite contar.</li>
+        <li class="frag"><b>Panóptica</b>: las dos a la vez (objetos contables + regiones como «mucosa»).</li>
+        <li class="frag">Clásica (AYPDI): umbral, crecimiento de regiones, watershed. Aprendida: U-Net, Mask R-CNN, YOLO-seg, SAM.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 520px">
+      <svg viewBox="0 0 480 300" width="480" height="300"><g>
+        <rect x="10" y="10" width="220" height="220" rx="10" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+        <rect x="250" y="10" width="220" height="220" rx="10" fill="#1c1f2b" stroke="#2a2e3d" stroke-width="2"/>
+        <g fill="#4CC9F0"><circle cx="90" cy="100" r="45"/><circle cx="150" cy="140" r="45"/></g>
+        <circle cx="330" cy="100" r="45" fill="#EF476F"/><circle cx="390" cy="140" r="45" fill="#FFD166" opacity=".9"/>
+        <text x="120" y="265" text-anchor="middle" font-size="20" fill="#e9ebf2">semántica: 1 mancha</text>
+        <text x="360" y="265" text-anchor="middle" font-size="20" fill="#e9ebf2">instancias: 2 células</text></g></svg></div>
+  </div>
+</section>
+
+<!-- 9 U-Net -->
+<section class="slide">
+  <div class="kicker">4.2 U-Net · Ronneberger et al. (2015) · Szeliski §6.4.1</div>
+  <h2>U-Net: bajar para entender, subir para ubicar</h2>
+  <svg viewBox="0 0 1420 400" width="1420" height="400">
+    <g font-size="20" text-anchor="middle" fill="#e9ebf2">
+      <rect x="40" y="30" width="150" height="70" rx="10" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="115" y="62">2 conv · 16</text><text x="115" y="88" font-size="16" fill="#9aa0b4">64 × 64</text>
+      <rect x="260" y="150" width="150" height="70" rx="10" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="335" y="182">2 conv · 32</text><text x="335" y="208" font-size="16" fill="#9aa0b4">32 × 32</text>
+      <rect x="560" y="280" width="300" height="70" rx="10" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="710" y="312">cuello: 2 conv · 64</text><text x="710" y="338" font-size="16" fill="#9aa0b4">16 × 16</text>
+      <rect x="1010" y="150" width="150" height="70" rx="10" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1085" y="182">2 conv · 32</text><text x="1085" y="208" font-size="16" fill="#9aa0b4">32 × 32</text>
+      <rect x="1230" y="30" width="150" height="70" rx="10" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1305" y="62">2 conv · 16</text><text x="1305" y="88" font-size="16" fill="#9aa0b4">64 × 64</text>
+      <g stroke="#EF476F" stroke-width="3" fill="none"><path d="M115 100 L260 185"/><path d="M335 220 L560 315"/></g>
+      <g stroke="#06D6A0" stroke-width="3" fill="none"><path d="M860 315 L1010 185"/><path d="M1085 150 L1230 65"/></g>
+      <g stroke="#FFD166" stroke-width="3" stroke-dasharray="10 6" fill="none"><path d="M190 65 L1230 65"/><path d="M410 185 L1010 185"/></g>
+      <text x="710" y="55" fill="#FFD166">conexión de salto: concatena el mapa fino del codificador</text>
+      <text x="230" y="270" fill="#EF476F" font-size="18">MaxPool 2</text><text x="1170" y="270" fill="#06D6A0" font-size="18">Conv2DTranspose 2</text>
+      <text x="1305" y="135" font-size="18" fill="#9aa0b4">conv 1×1 + sigmoide → máscara</text>
+      <text x="710" y="390" font-size="18" fill="#9aa0b4">P14-2: 117 041 parámetros · sin saltos el decodificador sabe «qué» pero adivina «dónde» está el borde fino</text>
+    </g>
+  </svg>
+</section>
+
+<!-- 9b U-Net: tamaños y parámetros -->
+<section class="slide">
+  <div class="kicker">4.2 U-Net · seguir tamaños y contar parámetros</div>
+  <h2>Cada MaxPool divide entre 2; cada salto debe coincidir en tamaño</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini" style="gap:10px"><li class="frag">Conv $3\times3$ con <code>padding='same'</code>: conserva $H\times W$.</li>
+        <li class="frag">MaxPool 2: $64\to32\to16$. Conv2DTranspose 2 (paso 2): $16\to32\to64$.</li>
+        <li class="frag">Concatenar $u_2$ (32 canales) con $e_2$ (32): 64 canales de entrada al bloque.</li>
+        <li class="frag">Parámetros de una conv: $(k^2C_{\text{ent}}+1)\,C_{\text{sal}}$ (ya lo sabes de S12).</li>
+        <li class="frag">Sin <code>'same'</code>, 64 → 62 → 60: el salto ya no cabe (U-Net original recortaba).</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 560px"><h3>Ejemplo: segundo bloque del codificador</h3>
+      <p class="mini">Entrada $32\times32\times16$, dos Conv2D(32, 3 × 3)</p>
+      <p class="frag mini">1.ª: $(9\cdot16+1)\cdot32=$ <span class="dep">4640</span></p>
+      <p class="frag mini">2.ª: $(9\cdot32+1)\cdot32=$ <span class="dep">9248</span></p>
+      <p class="frag mini">Bloque: <span class="dep">13 888</span> parámetros · salida $32\times32\times32$</p>
+      <p class="cuad">En el cuadernillo: problema 11 (el modelo completo: 117 041).</p></div>
+  </div>
+</section>
+
+<!-- 10 Dice e IoU -->
+<section class="slide">
+  <div class="kicker">4.2 Métricas de segmentación</div>
+  <h2>Dice e IoU comparan la máscara predicha con la real</h2>
+  <div class="row">
+    <div class="col">
+      <p>$$\text{Dice}=\frac{2|A\cap B|}{|A|+|B|}\qquad \text{IoU}=\frac{|A\cap B|}{|A\cup B|}$$</p>
+      <p class="frag">$$\text{IoU}=\frac{\text{Dice}}{2-\text{Dice}}\qquad \text{Dice}=\frac{2\,\text{IoU}}{1+\text{IoU}}$$</p>
+      <p class="frag mini">Dice = F1 sobre píxeles. Pérdida para entrenar: $1-\text{Dice}$ (+ entropía cruzada).</p>
+    </div>
+    <div class="col card" style="flex:0 0 540px"><h3>Ejemplo resuelto</h3>
+      <p class="mini">Real: 100 píxeles; predicha: 80; comunes: 70.</p>
+      <p class="frag mini">Dice $=2(70)/(100+80)=$ <span class="dep">0.778</span></p>
+      <p class="frag mini">IoU $=70/(100+80-70)=70/110=$ <span class="dep">0.636</span></p>
+      <p class="frag mini">Comprobación: $0.778/(2-0.778)=0.636$ ✔</p>
+      <p class="frag mini acc">Exactitud por píxel: si el pólipo es 8 % de la imagen, decir «todo fondo» da 92 % y Dice 0.</p></div>
+  </div>
+</section>
+
+<!-- 10b Derivación Dice-IoU y Dice suave -->
+<section class="slide">
+  <div class="kicker">4.2 De dónde sale la conversión y por qué la pérdida usa probabilidades</div>
+  <h2>Dice ↔ IoU en tres renglones; Dice «suave» para entrenar</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag mini">Sea $I=|A\cap B|$ y $S=|A|+|B|$. Entonces $|A\cup B|=S-I$.</p>
+      <p class="frag mini">$\text{Dice}=2I/S\Rightarrow I=\text{Dice}\,S/2$</p>
+      <p class="frag mini">$\text{IoU}=\dfrac{I}{S-I}=\dfrac{\text{Dice}\,S/2}{S-\text{Dice}\,S/2}=\dfrac{\text{Dice}}{2-\text{Dice}}$ ✔</p>
+      <p class="frag mini">Dice en términos de VP/FP/FN: $\dfrac{2VP}{2VP+FP+FN}$ = F1 por píxel.</p>
+    </div>
+    <div class="col card" style="flex:0 0 580px"><h3>Dice suave (derivable)</h3>
+      <p class="mini">$$D_s=\frac{2\sum y_i p_i}{\sum y_i+\sum p_i}$$</p>
+      <p class="frag mini">$y=(1,1,0,0)$, $p=(0.9,0.6,0.2,0.1)$: $D_s=\dfrac{2(1.5)}{2+1.8}=$ <span class="dep">0.789</span></p>
+      <p class="frag mini">Con umbral 0.5 la máscara es $(1,1,0,0)$ → Dice duro $=1$.</p>
+      <p class="frag mini">El suave sigue «empujando» a 0.6 → 1 y a 0.2 → 0: tiene gradiente; el duro no.</p></div>
+  </div>
+</section>
+
+<!-- 10c Hausdorff -->
+<section class="slide">
+  <div class="kicker">4.2 Más allá de Dice · distancia de Hausdorff</div>
+  <h2>Dice mide el traslape; Hausdorff, el peor error de borde</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$$d_H(A,B)=\max\Big\{\max_{a\in A}\min_{b\in B}\lVert a-b\rVert,\;\max_{b\in B}\min_{a\in A}\lVert a-b\rVert\Big\}$$</p>
+      <ul class="mini" style="gap:10px"><li class="frag">Para cada punto del contorno, ¿qué tan lejos está el otro contorno? Se toma el peor.</li>
+        <li class="frag">Una «espina» de 3 píxeles casi no mueve el Dice, pero dispara $d_H$.</li>
+        <li class="frag">HD95 (percentil 95) ignora el 5 % de puntos más raros: estándar en radioterapia.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 540px"><h3>Ejemplo</h3>
+      <p class="mini">Contorno real $A=\{(0,0),(10,0),(10,10)\}$; predicho $B=\{(0,1),(10,0),(14,10)\}$</p>
+      <p class="frag mini">$A\to B$: 1, 0, 4 → máx. 4</p>
+      <p class="frag mini">$B\to A$: 1, 0, 4 → máx. 4</p>
+      <p class="frag mini">$d_H=$ <span class="dep">4 px</span>: con 0.5 mm/px, 2 mm de margen en el peor punto.</p></div>
+  </div>
+</section>
+
+<!-- 11 Demo Dice -->
+<section class="slide" id="s-dc">
+  <h2>Muévelo: el umbral convierte probabilidad en máscara</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 410px;gap:8px;align-items:center"><canvas id="dc-p" width="400" height="400"></canvas><p class="mini soft">probabilidad de la U-Net</p></div>
+    <div class="col" style="flex:0 0 410px;gap:8px;align-items:center"><canvas id="dc-m" width="400" height="400"></canvas><p class="mini"><span class="ok">■ VP</span> <span class="acc">■ FP</span> <span class="dep">■ FN</span></p></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">umbral <input id="dc-t" type="range" min="5" max="95" value="50"><b id="dc-tv"></b></div>
+      <div class="ctrl">corrimiento <input id="dc-s" type="range" min="0" max="12" value="2"><b id="dc-sv"></b></div>
+      <p>Dice <b id="dc-d" class="dep"></b></p><p>IoU <b id="dc-i" class="ind"></b></p>
+      <p class="mini">Exactitud por píxel <b id="dc-a"></b></p>
+      <p class="mini soft">La exactitud casi no se mueve; el Dice sí.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Instancias -->
+<section class="slide">
+  <div class="kicker">4.2 Segmentación por instancias</div>
+  <h2>Separar lo que se toca: watershed o una red por instancias</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clásico: watershed</span>
+      <ol class="mini" style="padding-left:26px"><li>Máscara semántica (umbral de saturación).</li><li>Transformada de distancia: más alta en el centro de cada célula.</li><li>Picos = marcadores (una semilla por célula).</li><li>Inundar desde los marcadores dentro de la máscara.</li></ol>
+      <p class="soft mini">Falla con células alargadas o muy encimadas.</p></div>
+    <div class="col card ok"><span class="tag ok">Aprendido</span>
+      <p class="mini"><b>Mask R-CNN</b> y <b>YOLOv8-seg</b>: detectan cajas y dentro de cada una predicen la máscara.</p>
+      <p class="mini">Cellpose y StarDist: diseñados para núcleos y células.</p>
+      <p class="frag mini dep">P14-2: en 30 frotis sintéticos el conteo por manchas falla por 5.6 células en promedio; watershed por 0.03.</p></div>
+  </div>
+</section>
+
+<!-- 12b Transformada de distancia a mano -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · transformada de distancia (city-block)</div>
+  <h2>Una mancha, dos picos: dos semillas</h2>
+  <div class="row">
+    <div class="col card" style="flex:0 0 700px;align-items:center"><table class="ii" style="font-size:19px"><tr><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td></tr><tr><td style="color:#EF476F">·</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td style="color:#EF476F">·</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td style="color:#EF476F">·</td></tr><tr><td style="color:#EF476F">·</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>1</td><td style="color:#EF476F">·</td></tr><tr><td style="color:#EF476F">·</td><td>1</td><td>2</td><td style="color:#FFD166;font-weight:700">3</td><td style="color:#FFD166;font-weight:700">3</td><td style="color:#FFD166;font-weight:700">3</td><td>2</td><td style="color:#FFD166;font-weight:700">3</td><td style="color:#FFD166;font-weight:700">3</td><td style="color:#FFD166;font-weight:700">3</td><td>2</td><td>1</td><td style="color:#EF476F">·</td></tr><tr><td style="color:#EF476F">·</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>1</td><td style="color:#EF476F">·</td></tr><tr><td style="color:#EF476F">·</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td style="color:#EF476F">·</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td style="color:#EF476F">·</td></tr><tr><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td><td style="color:#EF476F">·</td></tr></table>
+      <p class="mini soft">Cada píxel = pasos (arriba/abajo/izq./der.) hasta el fondo</p></div>
+    <div class="col">
+      <ol class="mini" style="padding-left:28px;display:flex;flex-direction:column;gap:10px">
+        <li class="frag">Dos células de 5 × 5 unidas por un «cuello» de 3 px: componentes conexas = <span class="acc">1</span>.</li>
+        <li class="frag">Borde → 1, siguiente anillo → 2, centro → <span class="dep">3</span>.</li>
+        <li class="frag">En el cuello el valor baja a 2: es un «valle» entre dos mesetas de 3.</li>
+        <li class="frag">Picos (máximos locales) = 2 semillas → watershed separa <span class="ok">2</span> células por el cuello.</li></ol>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Demo watershed -->
+<section class="slide" id="s-ws">
+  <h2>Muévelo: semillas de watershed sobre células que se tocan</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 410px;gap:8px;align-items:center"><canvas id="ws-a" width="400" height="400"></canvas><p class="mini soft">transformada de distancia + semillas</p></div>
+    <div class="col" style="flex:0 0 410px;gap:8px;align-items:center"><canvas id="ws-b" width="400" height="400"></canvas><p class="mini soft">instancias</p></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">distancia mín. <input id="ws-d" type="range" min="2" max="20" value="7"><b id="ws-dv"></b></div>
+      <button class="btn" id="ws-n">nuevo frotis</button>
+      <p>Células reales: <b id="ws-r" class="ok"></b></p>
+      <p>Manchas conexas: <b id="ws-c" class="acc"></b></p>
+      <p>Instancias watershed: <b id="ws-w" class="dep"></b></p>
+      <p class="mini soft">Muy chica: sobresegmenta. Muy grande: une células.</p>
+      <p class="cuad">En el cuadernillo: problemas 1–8 y 12.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min · caso clínico y actividad -->
+<!-- 13b Caso clínico -->
+<section class="slide">
+  <div class="kicker">Caso clínico · pólipo colorrectal y el umbral de 10 mm</div>
+  <h2>Medir con caja o con máscara cambia la decisión</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini" style="gap:10px"><li>Un pólipo ≥ 10 mm se considera avanzado: vigilancia más cercana (guías de colonoscopía).</li>
+        <li class="frag">Diámetro equivalente: $d=2\sqrt{A/\pi}$ con $A$ en mm².</li>
+        <li class="frag">En P14-2 la caja sobreestima el área ×1.38 (media).</li>
+        <li class="frag">Tamaño de píxel conocido: 0.12 mm (calibrado con la pinza abierta).</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 600px"><h3>Pólipo A: máscara de 6600 px</h3>
+      <p class="frag mini">$A=6600\cdot0.12^2=95.04$ mm² → $d=$ <span class="dep">11.0 mm</span> (≥ 10)</p>
+      <p class="frag mini">Con la caja: $95.04\cdot1.38=131.2$ mm² → $d=12.9$ mm. Misma decisión.</p>
+      <div class="card dep frag" style="padding:14px 18px;margin-top:8px"><span class="tag dep">En parejas · 6 min</span>
+        <p class="mini">Pólipo B: máscara de 5200 px. Calculen $d$ con máscara y con caja. ¿Cambia la decisión? ¿Cuál firmarían?</p>
+        <p class="mini"><span class="reveal" data-a="máscara 74.9 mm² → 9.76 mm (< 10); caja 103.3 mm² → 11.47 mm (≥ 10): la caja cambia la decisión">ver</span></p></div></div>
+  </div>
+</section>
+
+<!-- tiempo: 13 min · 4.3 -->
+<!-- 14 Video -->
+<section class="slide">
+  <div class="kicker">4.3 Análisis de video · Szeliski §6.5</div>
+  <h2>Un video es una pila de imágenes con tiempo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>30 cuadros/s → cada cuadro tiene 33 ms para procesarse en tiempo real.</li>
+        <li class="frag"><b>Por cuadro</b>: detectar o segmentar cada imagen (YOLO en endoscopía en vivo).</li>
+        <li class="frag"><b>Entre cuadros</b>: diferencia de cuadros, flujo óptico, seguimiento (S16).</li>
+        <li class="frag"><b>Seguimiento por detección</b>: asociar las cajas de $t$ con las de $t+1$ por IoU.</li>
+        <li class="frag">Señales en el tiempo: pulso por color de la piel (rPPG), ángulo de una articulación (P15).</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 480px;align-items:center">
+      <svg viewBox="0 0 440 300" width="440" height="300"><g fill="#1c1f2b" stroke-width="3">
+        <rect x="40" y="20" width="240" height="160" stroke="#2a2e3d"/><rect x="80" y="60" width="240" height="160" stroke="#4CC9F0"/><rect x="120" y="100" width="240" height="160" stroke="#FFD166"/></g>
+        <rect x="170" y="150" width="60" height="60" fill="none" stroke="#06D6A0" stroke-width="3"/><rect x="200" y="160" width="60" height="60" fill="none" stroke="#06D6A0" stroke-width="3" stroke-dasharray="6 4"/>
+        <text x="300" y="290" font-size="18" fill="#9aa0b4" text-anchor="middle">t, t+1, t+2: misma célula, IoU 0.5</text></svg></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> Dice e IoU de dos máscaras, conversión Dice ↔ IoU, área de caja contra máscara y FMR/FNMR de un verificador.</p></div>
+</section>
+
+<!-- 14b Demo seguimiento por detección -->
+<section class="slide" id="s-trk">
+  <h2>Muévelo: asociar cajas entre cuadros por IoU</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 640px"><canvas id="tk-c" width="620" height="420"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">cuadro <input id="tk-f" type="range" min="0" max="40" value="40"><b id="tk-fv"></b></div>
+      <div class="ctrl">velocidad <input id="tk-v" type="range" min="2" max="40" value="8"><b id="tk-vv"></b></div>
+      <div class="ctrl">IoU mín. <input id="tk-t" type="range" min="5" max="90" step="5" value="30"><b id="tk-tv"></b></div>
+      <p>Células reales: <b class="ok">3</b> · IDs creados: <b id="tk-n" class="dep"></b></p>
+      <p class="mini">Si se mueven rápido, la caja de $t$ y la de $t+1$ ya no se traslapan: el tracker «pierde» la célula y crea un ID nuevo.</p>
+      <p class="mini soft">Solución en S16: predecir el movimiento (flujo óptico) antes de asociar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · Profundiza -->
+<!-- 14c Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza · Szeliski (2022) §6.4 «Semantic segmentation» y §6.4.2 «Instance segmentation»</div>
+  <h2>De FCN a U-Net, Mask R-CNN y la segmentación panóptica</h2>
+  <div class="row">
+    <div class="col card prof">
+      <ul class="mini" style="gap:10px"><li>§6.4: redes totalmente convolucionales (FCN), codificador–decodificador y saltos; U-Net como caso médico.</li>
+        <li>§6.4.2: Mask R-CNN = detector de dos etapas + rama de máscara por caja.</li>
+        <li>§6.4.3: panóptica (cosas contables + regiones).</li>
+        <li>Rathgeb et al. (2022), cap. 1: panorama de manipulación facial y su detección.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Para reflexionar</span>
+      <p class="mini">Szeliski describe la segmentación por instancias como «detectar y luego segmentar dentro de la caja». ¿Qué pasa con dos células encimadas si la caja de una contiene a la otra? ¿Por qué watershed o Cellpose atacan el problema desde la forma y no desde la caja?</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min · tu turno -->
+<!-- 15 Tu turno -->
+<section class="slide">
+  <h2>Tu turno · comprobación rápida</h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
+    <li>Si la máscara predicha es idéntica a la real, ¿Dice e IoU? ¿Y si no se tocan? <span class="reveal" data-a="1 y 1; 0 y 0">ver</span></li>
+    <li>¿Contar núcleos que se tocan pide segmentación semántica o por instancias? <span class="reveal" data-a="Por instancias: la semántica los une en una mancha">ver</span></li>
+  </ol>
+  <p class="cuad">Los ejercicios de práctica están en el cuadernillo (14 problemas, de Básico a Reto).</p>
+</section>
+
+<!-- tiempo: 13 min · briefing, quiz y cierre -->
+<!-- 16a Briefing -->
+<section class="slide">
+  <div class="kicker">Briefing P14 parte 2 · lo que harán en el taller</div>
+  <h2>De la imagen a una máscara con Dice y a un conteo de células</h2>
+  <svg viewBox="0 0 1420 190" width="1420" height="190"><g font-size="21" text-anchor="middle" fill="#e9ebf2">
+    <rect x="10" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="135" y="88">dice() · iou_m()</text><text x="135" y="118" font-size="17" fill="#9aa0b4">a mano y en NumPy</text>
+    <rect x="300" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="425" y="88">Otsu + apertura</text><text x="425" y="118" font-size="17" fill="#9aa0b4">línea base clásica</text>
+    <rect x="590" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="715" y="88">U-Net</text><text x="715" y="118" font-size="17" fill="#9aa0b4">15 épocas, ~35 s</text>
+    <rect x="880" y="40" width="250" height="110" rx="14" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="1005" y="88">watershed</text><text x="1005" y="118" font-size="17" fill="#9aa0b4">conteo de células</text>
+    <rect x="1170" y="40" width="240" height="110" rx="14" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1290" y="88">segmentar()</text><text x="1290" y="118" font-size="17" fill="#9aa0b4">al pipeline</text>
+    <g stroke="#9aa0b4" stroke-width="3"><line x1="260" y1="95" x2="300" y2="95"/><line x1="550" y1="95" x2="590" y2="95"/><line x1="840" y1="95" x2="880" y2="95"/><line x1="1130" y1="95" x2="1170" y2="95"/></g></g></svg>
+  <ul class="mini"><li>Lleven resueltos los problemas 1–3 del cuadernillo (Dice e IoU a mano).</li>
+    <li>U-Net sin saltos, tabla comparativa, reto y reporte: trabajo independiente.</li></ul>
+</section>
+
+<!-- 16 Quiz -->
+<section class="slide">
+  <div class="kicker">Quiz previo P14-2 · opción múltiple</div>
+  <h2>Cinco preguntas antes del taller</h2>
+  <ol class="mc">
+    <li>La segmentación por instancias, a diferencia de la semántica… <span class="op">(a) usa menos datos · (b) separa cada objeto y permite contar · (c) no usa redes</span> <span class="reveal" data-a="(b)">ver</span></li>
+    <li>Un pólipo ocupa 8 % de la imagen; el modelo dice «todo fondo». Su exactitud por píxel es… <span class="op">(a) 0.08 · (b) 0.50 · (c) 0.92</span> <span class="reveal" data-a="(c), con Dice 0">ver</span></li>
+    <li>Las conexiones de salto de la U-Net sirven para… <span class="op">(a) recuperar el detalle fino de los bordes · (b) reducir parámetros · (c) evitar el sobreajuste</span> <span class="reveal" data-a="(a)">ver</span></li>
+    <li>Si Dice = 0.8, el IoU es… <span class="op">(a) 0.8 · (b) 0.667 · (c) 0.889</span> <span class="reveal" data-a="(b): 0.8/(2−0.8)">ver</span></li>
+    <li>Para la demo de rostros en clase lo correcto es… <span class="op">(a) fotografiar a compañeros · (b) usar una foto pública o la propia, sin guardar nada · (c) guardar los embeddings para la siguiente clase</span> <span class="reveal" data-a="(b)">ver</span></li>
+  </ol>
+</section>
+
+<!-- 17 Cierre -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Rostros: detectar → alinear → embedding → umbral; los errores no son iguales para todos los grupos.</li>
+    <li class="frag">Semántica = clase por píxel; instancias = además separa objetos.</li>
+    <li class="frag">U-Net: codificador + decodificador + saltos; se evalúa con Dice e IoU, no con exactitud.</li>
+    <li class="frag">Video: procesar cada cuadro y asociar en el tiempo.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P14 parte 2. <b>Próxima semana:</b> movimiento y seguimiento en video con tu celular (P15).</p></div>
+</section>
+
+<!-- Taller: 2 h (práctica) -->
+<!-- tiempo: 20 min · práctica · paso 1 (Dice, IoU y Otsu) -->
+<!-- P14b-a Objetivo -->
+<section class="slide">
+  <div class="kicker">Taller · P14 parte 2 · 2 h</div>
+  <h2>P14 · Detección, localización y segmentación · parte 2: segmentación</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Aplicar segmentación semántica (y por instancias) sobre imágenes biomédicas, interpretar sus resultados en términos de precisión y utilidad clínica, y compararla con la detección.</p>
+      <h3 style="margin-top:10px">Material</h3>
+      <p class="mini">Colab · <code>P14b_segmentacion_unet.ipynb</code> · colonoscopía sintética 64 × 64 (1200 / 200 / 200) u opcional Kvasir-SEG · <code>yolov8n-seg.pt</code>.</p></div>
+    <div class="col card"><h3>Funciones que usarás</h3>
+      <ul class="mini" style="gap:6px;font-size:21px"><li><code>layers.Conv2DTranspose</code>, <code>Concatenate</code></li>
+        <li>tus funciones <code>dice()</code> e <code>iou_m()</code></li>
+        <li><code>filters.threshold_otsu</code>, <code>ndi.binary_opening</code></li>
+        <li><code>ndi.distance_transform_edt</code>, <code>feature.peak_local_max</code>, <code>segmentation.watershed</code></li>
+        <li><code>cv2.CascadeClassifier</code>, <code>YOLO('yolov8n-seg.pt')</code></li></ul></div>
+  </div>
+</section>
+
+<!-- P14b-b Datos -->
+<section class="slide">
+  <div class="kicker">Taller · concepto previo</div>
+  <h2>¿Por qué datos sintéticos? Máscara exacta y sin cuenta</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini"><li>Kvasir-SEG (Simula): 1000 pólipos reales con máscara, uso académico; a veces la descarga falla o es lenta en Colab.</li>
+        <li>El generador del notebook imita lo difícil: <b>viñeteado</b>, <b>pliegues</b>, <b>reflejos</b>, textura y un pólipo apenas más rojo que la mucosa.</li>
+        <li>La máscara es exacta: el Dice mide al modelo, no al anotador.</li>
+        <li>Con <code>USAR_KVASIR = True</code> el resto del notebook no cambia.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 640px"><h3>Pérdida de la U-Net</h3>
+<pre class="code" style="font-size:17px">def perdida_dice(y, p):
+    inter = tf.reduce_sum(y * p, axis=(1, 2, 3))
+    return 1 - (2 * inter + 1) / (
+        tf.reduce_sum(y, axis=(1, 2, 3))
+        + tf.reduce_sum(p, axis=(1, 2, 3)) + 1)
+
+perdida = BCE(y, p) + perdida_dice(y, p)</pre>
+      <p class="mini soft">El +1 evita dividir entre cero si no hay pólipo.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 35 min · práctica · paso 2 (U-Net) -->
+<!-- P14b-c Código base -->
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>Una U-Net de dos niveles en Keras</h2>
+<pre class="code">def bloque(x, f):
+    x = layers.Conv2D(f, 3, padding='same', activation='relu')(x)
+    return layers.Conv2D(f, 3, padding='same', activation='relu')(x)
+
+ent = keras.Input((64, 64, 3))
+e1 = bloque(ent, 16);  p1 = layers.MaxPooling2D(2)(e1)            <span class="cm"># 64 → 32</span>
+e2 = bloque(p1, 32);   p2 = layers.MaxPooling2D(2)(e2)            <span class="cm"># 32 → 16</span>
+b  = bloque(p2, 64)                                               <span class="cm"># cuello</span>
+u2 = layers.Conv2DTranspose(32, 2, strides=2, padding='same')(b)
+d2 = bloque(layers.Concatenate()([u2, e2]), 32)                   <span class="cm"># salto</span>
+u1 = layers.Conv2DTranspose(16, 2, strides=2, padding='same')(d2)
+d1 = bloque(layers.Concatenate()([u1, e1]), 16)                   <span class="cm"># salto</span>
+unet = keras.Model(ent, layers.Conv2D(1, 1, activation='sigmoid')(d1))
+unet.compile(optimizer=keras.optimizers.Adam(2e-3), loss=perdida)
+unet.fit(X['train'], Y['train'], validation_data=(X['val'], Y['val']), epochs=15, batch_size=32)</pre>
+</section>
+
+<!-- tiempo: 15 min · práctica · paso 3 (casos de falla) -->
+<!-- P14b-d Pasos -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento: núcleo de 120 min en el taller</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>1</td><td>Datos; <code>dice()</code> e <code>iou_m()</code>; línea base Otsu + morfología</td><td>20 min</td></tr>
+    <tr><td>2</td><td>Completar la U-Net, entrenar 15 épocas, Dice e IoU en prueba</td><td>35 min</td></tr>
+    <tr><td>3</td><td>3 casos de falla explicados</td><td>15 min</td></tr>
+    <tr><td>4</td><td>Conteo semántica vs watershed; caja vs máscara</td><td>25 min</td></tr>
+    <tr><td>5</td><td>Rostros e instancias (demo, con ética); <code>segmentar()</code></td><td>15 min</td></tr>
+    <tr><td>6</td><td>Cierre: figuras de 2–3 equipos</td><td>10 min</td></tr>
+    <tr><td colspan="2"><b class="vio">Extensión (trabajo independiente):</b> U-Net sin saltos, tabla comparativa del practicario, reto (diámetro equivalente), KWL y reporte</td><td>—</td></tr>
+  </table>
+</section>
+
+<!-- tiempo: 25 min · práctica · paso 4 (conteo y caja vs máscara) -->
+<!-- P14b-e Resultados -->
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados (semilla 0; ±0.02 según la máquina)</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>Segmentación en prueba (200 imágenes)</h3>
+      <table class="mini"><tr><th>Método</th><th>Dice</th><th>IoU</th></tr>
+        <tr><td>Otsu sobre R−G + apertura</td><td>0.512 ± 0.32</td><td>0.418</td></tr>
+        <tr><td><b>U-Net</b> (15 épocas, 33 s)</td><td class="dep">0.921 ± 0.07</td><td class="dep">0.860</td></tr>
+        <tr><td>U-Net sin saltos (105 521 parám.)</td><td>0.927</td><td>—</td></tr></table>
+      <p class="mini">El pólipo ocupa 7.9 % de la imagen. Peores casos: Dice 0.42, 0.52 y 0.53 (pólipo pequeño o pliegue rojizo). Sin saltos no pierde aquí: los pólipos sintéticos son lisos y de 64 × 64.</p></div>
+    <div class="col card"><h3>Bloque 3</h3>
+      <table class="mini"><tr><th>Medida</th><th>Valor</th></tr>
+        <tr><td>Células por frotis (30 frotis)</td><td>18.5</td></tr>
+        <tr><td>Error medio: manchas conexas</td><td class="acc">5.6</td></tr>
+        <tr><td>Error medio: watershed</td><td class="ok">0.03</td></tr>
+        <tr><td>Área caja / máscara (U-Net)</td><td>1.38 (mediana 1.33)</td></tr>
+        <tr><td>Rostros · instancias en la foto</td><td>1 · persona 0.81</td></tr></table>
+      <p class="mini">Ejemplo a mano: Dice 0.889, IoU 0.8.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 15 min · práctica · paso 5 (rostros, instancias y segmentar) -->
+<!-- P14b-f Figura -->
+<section class="slide">
+  <div class="kicker">Taller · figura de referencia</div>
+  <h2>U-Net contra Otsu, instancias y modelos preentrenados</h2>
+  <img class="fig" src="../../04_Manual_Practicas/img/p14b_segmentacion.png" alt="Resultados de P14b" style="max-height:420px">
+  <p class="mini soft">Arriba: contornos real (verde) y U-Net (amarillo), con el Dice de cada método. Abajo: semántica contra watershed, Viola-Jones y YOLOv8n-seg.</p>
+</section>
+
+<!-- P14b-g Tabla comparativa -->
+<section class="slide">
+  <div class="kicker">Taller · tabla comparativa del practicario (extensión, para el reporte)</div>
+  <h2>¿Cuándo basta detectar y cuándo hay que segmentar?</h2>
+  <table class="mini">
+    <tr><th>Criterio</th><th>Detección (P14-1)</th><th>Segmentación (P14-2)</th></tr>
+    <tr><td>Pregunta</td><td>¿qué hay y dónde?</td><td>¿qué hay, dónde y con qué forma?</td></tr>
+    <tr><td>Anotación</td><td>cajas: segundos por objeto</td><td>máscara: minutos por objeto</td></tr>
+    <tr><td>Métrica</td><td>IoU de cajas, mAP</td><td>Dice, IoU de máscaras</td></tr>
+    <tr><td>Área / volumen</td><td class="acc">sobreestima (38 % aquí)</td><td class="ok">correcta</td></tr>
+    <tr><td>Velocidad</td><td>tiempo real (YOLO)</td><td>más lenta, depende del tamaño</td></tr>
+    <tr><td>Uso clínico</td><td>contar leucocitos, alertar un pólipo en vivo</td><td>medir un tumor, planear radioterapia</td></tr>
+  </table>
+</section>
+
+<!-- tiempo: 10 min · práctica · paso 6 (cierre) -->
+<!-- P14b-h Cierre -->
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Calcular Dice con probabilidades sin umbralizar.</li>
+        <li>Máscara (N, 64, 64) sin el canal final.</li>
+        <li>Concatenar mapas de distinto tamaño (falta <code>padding='same'</code>).</li>
+        <li>Reportar exactitud por píxel.</li>
+        <li>Guardar fotos de rostros de compañeros.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">Diámetro equivalente $d=2\sqrt{A/\pi}$ con la U-Net contra el real: error medio en píxeles.</p>
+      <span class="tag ok" style="margin-top:10px">Entregable (parte 2)</span>
+      <p class="mini">Dice/IoU a mano · tabla clásico vs U-Net vs sin saltos · 3 fallas · conteo · figura de 3 columnas y tabla · conclusión · <code>segmentar()</code>.</p>
+      <span class="tag ind" style="margin-top:10px">Cuestionario de cierre</span>
+      <p class="mini">Qué aporta la máscara · semántica vs instancias · transferencia en P14 · cuándo basta detectar.</p></div>
+  </div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=31;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const Phi=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=0.3989423*Math.exp(-x*x/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p;};
+
+// Demo verificación facial
+(function(){const cv=$('fr-c'),g=cv.getContext('2d');
+  function draw(){const t=+$('fr-t').value,b=+$('fr-b').value;$('fr-tv').textContent=t;$('fr-bv').textContent=b;
+    const G=[{gen:50,imp:115,sd:14,col:C.ind,y:200},{gen:50+b*0.3,imp:115-b,sd:14,col:C.vio,y:420}];
+    g.fillStyle=C.panel;g.fillRect(0,0,660,440);const X=d=>30+d/180*610;
+    G.forEach((q,k)=>{const y0=q.y,H=170;g.strokeStyle=C.line;g.beginPath();g.moveTo(20,y0);g.lineTo(650,y0);g.stroke();
+      [[q.gen,C.ok,'mismo'],[q.imp,C.acc,'impostor']].forEach(([m,col,l])=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();for(let d=0;d<=180;d+=1){const v=Math.exp(-((d-m)**2)/(2*q.sd*q.sd));d?g.lineTo(X(d),y0-v*H*0.8):g.moveTo(X(d),y0-v*H*0.8);}g.stroke();
+        g.fillStyle=col;g.font='15px Inter,sans-serif';g.fillText(l,X(m)-20,y0-H*0.8-6);});
+      g.fillStyle=q.col;g.font='17px Inter,sans-serif';g.fillText(k?'Grupo B':'Grupo A',26,y0-150);});
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();g.moveTo(X(t),20);g.lineTo(X(t),425);g.stroke();g.fillStyle=C.soft;g.font='15px Inter,sans-serif';g.fillText('distancia entre embeddings → (acepta a la izquierda del umbral)',150,438);
+    const pct=v=>(100*v).toFixed(v<0.01?2:1)+' %';
+    $('fr-fa').textContent=pct(Phi((t-G[0].imp)/G[0].sd));$('fr-na').textContent=pct(1-Phi((t-G[0].gen)/G[0].sd));
+    $('fr-fb').textContent=pct(Phi((t-G[1].imp)/G[1].sd));$('fr-nb').textContent=pct(1-Phi((t-G[1].gen)/G[1].sd));}
+  ['fr-t','fr-b'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Demo Dice
+(function(){const N=88,cp=$('dc-p'),cm=$('dc-m');const GT=new Uint8Array(N*N),PR=new Float32Array(N*N);
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=(c-44)/N,y=(r-44)/N,a=Math.atan2(y,x),rad=.2*(1+.12*Math.cos(3*a)+.08*Math.cos(5*a+1));GT[r*N+c]=Math.hypot(x,y)<rad?1:0;}
+  function draw(){const t=+$('dc-t').value/100,s=+$('dc-s').value;$('dc-tv').textContent=t.toFixed(2);$('dc-sv').textContent=s+' px';
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=(c-44-s)/N,y=(r-44)/N,d=Math.hypot(x,y),a=Math.atan2(y,x),rad=.19*(1+.1*Math.cos(3*a));PR[r*N+c]=1/(1+Math.exp((d-rad)/0.025))*(0.9+0.1*Math.sin(c*.7)*Math.cos(r*.5));}
+    const ip=cp.getContext('2d').createImageData(N,N),im=cm.getContext('2d').createImageData(N,N);let tp=0,fp=0,fn=0,tn=0;
+    for(let i=0;i<N*N;i++){const p=PR[i],m=p>=t,g=GT[i];const v=Math.round(p*255);ip.data.set([v,Math.round(v*.6),255-v,255],4*i);
+      let col=[28,31,43];if(m&&g){tp++;col=[6,214,160];}else if(m){fp++;col=[239,71,111];}else if(g){fn++;col=[255,209,102];}else tn++;im.data.set([...col,255],4*i);}
+    [[cp,ip],[cm,im]].forEach(([c,d])=>{const t2=document.createElement('canvas');t2.width=t2.height=N;t2.getContext('2d').putImageData(d,0,0);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t2,0,0,400,400);});
+    const g=cm.getContext('2d');g.strokeStyle='#fff';g.lineWidth=1;
+    $('dc-d').textContent=(2*tp/(2*tp+fp+fn)).toFixed(3);$('dc-i').textContent=(tp/(tp+fp+fn)).toFixed(3);$('dc-a').textContent=((tp+tn)/(N*N)).toFixed(3);}
+  ['dc-t','dc-s'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+
+// Demo watershed (semillas + asignación por inundación ordenada)
+(function(){const N=90,A=$('ws-a'),B=$('ws-b');let M,D,K;
+  function nuevo(){M=new Uint8Array(N*N);const c=[];K=16+Math.floor(rnd()*6);let tries=0;
+    while(c.length<K&&tries++<2000){const p=[8+rnd()*(N-16),8+rnd()*(N-16)];if(c.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>10))c.push([...p,6.5+rnd()*2]);}K=c.length;
+    for(let r=0;r<N;r++)for(let x=0;x<N;x++)if(c.some(q=>Math.hypot(x-q[0],r-q[1])<q[2]))M[r*N+x]=1;
+    D=new Float32Array(N*N);const pts=[];for(let i=0;i<N*N;i++)if(!M[i])pts.push([i%N,Math.floor(i/N)]);
+    for(let i=0;i<N*N;i++)if(M[i]){const x=i%N,y=Math.floor(i/N);let m=1e9;for(const[a,b]of pts){const d=(a-x)**2+(b-y)**2;if(d<m)m=d;}D[i]=Math.sqrt(m);}
+    draw();}
+  function etiquetas(L0){const L=new Int32Array(N*N).fill(0);let n=0;const st=[];for(let i=0;i<N*N;i++)if(M[i]&&!L[i]){n++;st.push(i);L[i]=n;while(st.length){const j=st.pop(),x=j%N,y=Math.floor(j/N);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const a=x+dx,b=y+dy,k=b*N+a;if(a>=0&&a<N&&b>=0&&b<N&&M[k]&&!L[k]){L[k]=n;st.push(k);}});}}return[L,n];}
+  function draw(){const md=+$('ws-d').value;$('ws-dv').textContent=md;
+    const cand=[];for(let i=0;i<N*N;i++)if(M[i])cand.push(i);cand.sort((a,b)=>D[b]-D[a]);const S=[];
+    for(const i of cand){const x=i%N,y=Math.floor(i/N);if(D[i]<2)break;let lm=true;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=x+dx,b=y+dy;if(a>=0&&a<N&&b>=0&&b<N&&D[b*N+a]>D[i])lm=false;}if(!lm)continue;if(S.every(j=>Math.hypot(j%N-x,Math.floor(j/N)-y)>=md))S.push(i);}
+    const L=new Int32Array(N*N).fill(-1);S.forEach((s,k)=>L[s]=k);
+    const order=cand.slice();let changed=true;let guard=0;
+    while(changed&&guard++<200){changed=false;for(const i of order){if(L[i]>=0)continue;const x=i%N,y=Math.floor(i/N);let best=-1,bd=-1;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const a=x+dx,b=y+dy,k=b*N+a;if(a>=0&&a<N&&b>=0&&b<N&&L[k]>=0&&D[k]>bd){bd=D[k];best=L[k];}});if(best>=0){L[i]=best;changed=true;}}}
+    const[,ncc]=etiquetas();
+    const ia=A.getContext('2d').createImageData(N,N),ib=B.getContext('2d').createImageData(N,N);let mx=0;for(const v of D)mx=Math.max(mx,v);
+    const pal=k=>{const h=(k*137.5)%360,f=n=>{const kk=(n+h/30)%12;return Math.round(255*(0.6-0.35*Math.max(-1,Math.min(kk-3,9-kk,1))));};return[f(0),f(8),f(4)];};
+    for(let i=0;i<N*N;i++){const v=Math.round(Math.sqrt(D[i]/mx)*255);ia.data.set([v,v,v,255],4*i);ib.data.set(M[i]?(L[i]>=0?[...pal(L[i]),255]:[200,200,200,255]):[28,31,43,255],4*i);}
+    [[A,ia],[B,ib]].forEach(([c,d])=>{const t=document.createElement('canvas');t.width=t.height=N;t.getContext('2d').putImageData(d,0,0);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,0,0,400,400);});
+    const ga=A.getContext('2d');ga.fillStyle=C.acc;S.forEach(s=>{ga.beginPath();ga.arc((s%N+.5)*400/N,(Math.floor(s/N)+.5)*400/N,5,0,7);ga.fill();});
+    $('ws-r').textContent=K;$('ws-c').textContent=ncc;$('ws-w').textContent=S.length;}
+  $('ws-d').addEventListener('input',draw);$('ws-n').onclick=nuevo;seed=31;nuevo();})();
+
+// Demo seguimiento por detección (asociación voraz por IoU)
+(function(){const cv=$('tk-c'),g=cv.getContext('2d'),W=60;const col=[C.ok,C.ind,C.dep,C.vio,C.acc,'#ff9f1c','#9aa0b4','#e9ebf2'];
+  const iouB=(a,b)=>{const ix=Math.max(0,Math.min(a[0]+W,b[0]+W)-Math.max(a[0],b[0])),iy=Math.max(0,Math.min(a[1]+W,b[1]+W)-Math.max(a[1],b[1])),i=ix*iy;return i/(2*W*W-i);};
+  function pos(k,t,v){const s=v/8;return [[40+t*5.5*s,60+t*2*s],[40+t*4*s,330-t*3*s],[520-t*3*s,180+Math.sin(t/4)*40*s]][k].map((x,j)=>{const L=j?360:560;x=((x%(2*L))+2*L)%(2*L);return x>L?2*L-x:x;});}
+  function draw(){const F=+$('tk-f').value,v=+$('tk-v').value,th=+$('tk-t').value/100;$('tk-fv').textContent=F;$('tk-vv').textContent=v+' px';$('tk-tv').textContent=th.toFixed(2);
+    let tr=[],nid=0,trail={};
+    for(let t=0;t<=F;t++){const det=[0,1,2].map(k=>pos(k,t,v));const used=new Set(),nt=[];
+      tr.forEach(o=>{let b=-1,bi=-1;det.forEach((d,j)=>{if(used.has(j))return;const u=iouB(o.b,d);if(u>=th&&u>bi){bi=u;b=j;}});if(b>=0){used.add(b);nt.push({id:o.id,b:det[b]});}});
+      det.forEach((d,j)=>{if(!used.has(j))nt.push({id:nid++,b:d});});tr=nt;tr.forEach(o=>{(trail[o.id]=trail[o.id]||[]).push([o.b[0]+W/2,o.b[1]+W/2]);});}
+    g.fillStyle='#d9c6c4';g.fillRect(0,0,620,420);
+    Object.entries(trail).forEach(([id,p])=>{g.strokeStyle=col[id%8];g.lineWidth=2;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();});
+    tr.forEach(o=>{g.fillStyle='#7b5cc4';g.beginPath();g.arc(o.b[0]+W/2,o.b[1]+W/2,24,0,7);g.fill();g.strokeStyle=col[o.id%8];g.lineWidth=4;g.strokeRect(o.b[0],o.b[1],W,W);g.fillStyle='#14161f';g.font='bold 18px Inter,sans-serif';g.fillText('ID '+o.id,o.b[0],o.b[1]-6);});
+    $('tk-n').textContent=nid;}
+  ['tk-f','tk-v','tk-t'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+</script>
+</body>
+</html>

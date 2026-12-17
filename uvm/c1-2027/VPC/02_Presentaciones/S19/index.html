@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 19 · Repaso del tercer parcial</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.ok{border-color:#06D6A0;background:#06D6A0;color:#14161f} .btn.no{border-color:#EF476F;background:#EF476F;color:#14161f}
+ol.ex{font-size:25px;line-height:1.6;padding-left:38px;margin:0;display:flex;flex-direction:column;gap:12px}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 19">
+<div id="stage">
+
+<!-- tiempo: 4 min -->
+<!-- 1 Portada -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 19 · Repaso del tercer parcial</div>
+  <h1>Ver objetos en el<br><span class="ind">espacio</span> y el <span class="dep">tiempo</span></h1>
+  <div class="line"></div>
+  <h3>Unidad 4 · 4.1 Reconocimiento · 4.2 Segmentación · 4.3–4.4 Video y seguimiento · 4.5–4.7 Alineación y 3D · 4.8–4.9 Aumento de datos y mundo 3D</h3>
+</section>
+
+<!-- 2 La semana -->
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
+      <ul><li>Mapa de temas de la U4</li><li>Fórmulas que debes dominar</li><li>Juego: ¿qué técnica usarías?</li><li>10 ejercicios tipo examen</li></ul></div>
+    <div class="col card acc"><span class="tag acc">Examen · 3 h</span>
+      <ul><li>Teórico escrito (1 h)</li><li>Desempeño en Colab (2 h)</li><li>Tercer parcial</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Guía de repaso U4</li><li>Problemas de S14 a S18</li><li>Sirve para estudiar, no se consulta</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 Formato -->
+<section class="slide">
+  <h2>Cómo es el examen</h2>
+  <div class="row">
+    <div class="col card"><h3>Teórico · 1 h</h3>
+      <ul class="mini" style="gap:10px"><li>A mano: IoU, NMS, precisión-recall, Dice, flujo óptico, Lucas-Kanade 2×2, ángulo de tres puntos, homografía, RANSAC, volumen, proyección con $K$, profundidad estéreo.</li>
+        <li>Concepto: detectar vs seguir, por qué RANSAC, qué aumento es válido, ética de rostros.</li>
+        <li>Calculadora sí; celular no.</li></ul></div>
+    <div class="col card"><h3>Desempeño · 2 h en Colab</h3>
+      <ul class="mini" style="gap:10px"><li>Detectar o segmentar y reportar mAP o Dice.</li>
+        <li>Seguir un marcador en un video y graficar un ángulo.</li>
+        <li>Alinear dos imágenes o medir un volumen en mm³.</li>
+        <li>Puedes usar tus notebooks de P14–P16 y <code>vpc_torax.py</code>.</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<!-- 4 Mapa -->
+<section class="slide">
+  <div class="kicker">Mapa de temas</div>
+  <h2>Cinco semanas, una pregunta: ¿dónde está y cómo se mueve?</h2>
+  <svg viewBox="0 0 1420 500" width="1420" height="500">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa0b4"/></marker></defs>
+    <g font-size="24" text-anchor="middle" fill="#e9ebf2">
+      <g class="frag"><rect x="10" y="40" width="250" height="200" rx="16" fill="#1c1f2b" stroke="#EF476F" stroke-width="3"/><text x="135" y="85" fill="#EF476F">S14 · detectar</text>
+        <text x="135" y="125" font-size="20">caja, IoU, NMS</text><text x="135" y="155" font-size="20">precisión-recall, mAP</text><text x="135" y="185" font-size="20">YOLO · P14 parte 1</text></g>
+      <g class="frag"><rect x="295" y="40" width="250" height="200" rx="16" fill="#1c1f2b" stroke="#FFD166" stroke-width="3"/><text x="420" y="85" fill="#FFD166">S15 · segmentar</text>
+        <text x="420" y="125" font-size="20">U-Net, Dice, IoU</text><text x="420" y="155" font-size="20">watershed, rostros</text><text x="420" y="185" font-size="20">ética · P14 parte 2</text></g>
+      <g class="frag"><rect x="580" y="40" width="250" height="200" rx="16" fill="#1c1f2b" stroke="#4CC9F0" stroke-width="3"/><text x="705" y="85" fill="#4CC9F0">S16 · seguir</text>
+        <text x="705" y="125" font-size="20">MOG2, flujo óptico</text><text x="705" y="155" font-size="20">LK, CSRT/KCF</text><text x="705" y="185" font-size="20">ángulo, ROM · P15</text></g>
+      <g class="frag"><rect x="865" y="40" width="250" height="200" rx="16" fill="#1c1f2b" stroke="#B392F0" stroke-width="3"/><text x="990" y="85" fill="#B392F0">S17 · alinear y 3D</text>
+        <text x="990" y="125" font-size="20">ORB, homografía</text><text x="990" y="155" font-size="20">RANSAC, mosaico</text><text x="990" y="185" font-size="20">marching cubes · P16</text></g>
+      <g class="frag"><rect x="1150" y="40" width="260" height="200" rx="16" fill="#1c1f2b" stroke="#06D6A0" stroke-width="3"/><text x="1280" y="85" fill="#06D6A0">S18 · cámara</text>
+        <text x="1280" y="125" font-size="20">aumento de datos</text><text x="1280" y="155" font-size="20">K, PnP, estéreo</text><text x="1280" y="185" font-size="20">pipeline final · P16</text></g>
+      <g class="frag"><path d="M135 250 V320 H1280 V250" stroke="#9aa0b4" stroke-width="3" fill="none"/>
+        <rect x="380" y="350" width="660" height="110" rx="16" fill="#1c1f2b" stroke="#e9ebf2" stroke-width="2"/>
+        <text x="710" y="395">Hilo: radiografía → normalizar → CNN →</text><text x="710" y="432">región de interés → confianza (<tspan fill="#FFD166">vpc_torax.py</tspan>)</text></g>
+    </g>
+  </svg>
+</section>
+
+<!-- 5 Fórmulas -->
+<section class="slide">
+  <div class="kicker">Lo que debes saber de memoria</div>
+  <h2>Doce fórmulas del parcial</h2>
+  <div class="row">
+    <div class="col card"><ul class="mini" style="gap:12px">
+      <li>$\text{IoU} = |A\cap B| / |A\cup B|$</li>
+      <li>$\text{Dice} = 2|A\cap B|/(|A|+|B|) = 2\,\text{IoU}/(1+\text{IoU})$</li>
+      <li>$P = VP/(VP+FP)$, $\;R = VP/(VP+FN)$</li>
+      <li>$I_x u + I_y v + I_t = 0$</li>
+      <li>LK: $A^TA\,[u,v]^T = -[\sum I_xI_t, \sum I_yI_t]^T$</li>
+      <li>$\theta = \arccos\frac{(A-B)\cdot(C-B)}{\lVert A-B\rVert\lVert C-B\rVert}$</li></ul></div>
+    <div class="col card"><ul class="mini" style="gap:12px">
+      <li>$s\,[x',y',1]^T = H\,[x,y,1]^T$ (8 g. l., 4 parejas)</li>
+      <li>$N = \log(1-p)/\log(1-w^s)$</li>
+      <li>$V = n\,\Delta x\Delta y\Delta z$, $\;d_{eq} = \sqrt[3]{6V/\pi}$</li>
+      <li>$u = f_x X/Z + c_x$, $\;v = f_y Y/Z + c_y$</li>
+      <li>$Z = fB/d$, $\;\Delta Z \approx Z^2\,\Delta d/(fB)$</li>
+      <li>$f_x = f_{mm}\cdot \text{ancho}_{px}/\text{sensor}_{mm}$</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 10 min -->
+<!-- 6 Demo IoU / Dice -->
+<section class="slide" id="s-iou">
+  <div class="kicker">Demo de repaso · 4.1 y 4.2</div>
+  <h2>Muévelo: IoU y Dice no castigan igual</h2>
+  <div class="row">
+    <div class="col" style="flex:1.3"><svg id="sv-iou" viewBox="0 0 700 500" width="700" height="500"></svg></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">desplazamiento <input id="i-dx" type="range" min="0" max="200" value="40"><b id="i-dxv"></b></div>
+      <div class="ctrl">tamaño pred. <input id="i-s" type="range" min="50" max="150" value="100"><b id="i-sv"></b></div>
+      <p>IoU: <b id="i-iou" class="ind"></b></p>
+      <p>Dice: <b id="i-dice" class="dep"></b></p>
+      <p class="mini" id="i-ok"></p>
+      <p class="mini soft">Verdad: cuadro de 200 px. Detección correcta si IoU ≥ 0.5 (mAP@0.5).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Juego -->
+<section class="slide" id="s-juego">
+  <div class="kicker">Juego · ¿qué técnica usarías?</div>
+  <h2>Elige la técnica para cada caso clínico</h2>
+  <div id="juego" style="display:flex;flex-direction:column;gap:16px"></div>
+  <p class="mini">Aciertos: <b id="j-pts" class="ok">0</b> de 5</p>
+</section>
+
+<!-- tiempo: 25 min -->
+<!-- 8 Ejercicios S14-S15 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · 4.1–4.2</div>
+  <h2>Detección y segmentación</h2>
+  <ol class="ex">
+    <li>Cajas $[x_1,y_1,x_2,y_2]$: (10, 10, 50, 50) y (30, 30, 70, 70). ¿IoU? <span class="reveal" data-a="400/2800 = 0.143">ver</span></li>
+    <li>NMS (cajas de la S14): A 0.9 (10, 10, 110, 110), B 0.8 (20, 15, 120, 115), C 0.75 (200, 200, 280, 290), D 0.6 (15, 30, 105, 125). ¿Qué queda con umbral 0.5 y con 0.7? <span class="reveal" data-a="IoU A–B 0.747, A–D 0.634: {A, C} con 0.5; {A, C, D} con 0.7">ver</span></li>
+    <li>8 detecciones ordenadas: VP, VP, FP, VP, FP, VP, FP, FP; hay 5 objetos. ¿Precisión y recall finales? <span class="reveal" data-a="P = 4/8 = 0.5 · R = 4/5 = 0.8 · AP = 0.683, igual que en la S14: los FP después del último VP no cambian el AP">ver</span></li>
+    <li>Máscaras: $|A|=200$, $|B|=180$, $|A\cap B|=150$. ¿Dice e IoU? <span class="reveal" data-a="Dice 0.789 · IoU 0.652">ver</span></li>
+  </ol>
+</section>
+
+<!-- 9 Ejercicios S16 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · 4.3–4.4</div>
+  <h2>Movimiento y seguimiento</h2>
+  <ol class="ex" start="5">
+    <li>$\sum I_x^2=20$, $\sum I_xI_y=4$, $\sum I_y^2=10$, $\sum I_xI_t=-22$, $\sum I_yI_t=-9$. ¿$(u,v)$? <span class="reveal" data-a="(1.0, 0.5) px/frame">ver</span></li>
+    <li>Hombro (100, 50), codo (160, 100), muñeca (230, 60). ¿Ángulo del codo? <span class="reveal" data-a="110.4°">ver</span></li>
+    <li>MOG2: $\mu=100$, $\sigma=10$, <code>varThreshold</code> 16. ¿145 es fondo? <span class="reveal" data-a="No: d² = 20.25 > 16, primer plano">ver</span></li>
+  </ol>
+</section>
+
+<!-- 10 Ejercicios S17-S18 -->
+<section class="slide">
+  <div class="kicker">Ejercicios tipo examen · 4.5–4.9</div>
+  <h2>Alineación, 3D y cámara</h2>
+  <ol class="ex" start="8">
+    <li>Cuadrado unitario → (2,1), (4,1), (4,3), (2,3). ¿$H$? <span class="reveal" data-a="[[2,0,2],[0,2,1],[0,0,1]]">ver</span></li>
+    <li>RANSAC de homografía, 50 % de inliers, $p=0.99$. ¿Iteraciones? <span class="reveal" data-a="71.4 → 72">ver</span></li>
+    <li>Nódulo de 505 vóxeles de 0.7 × 0.7 × 1.25 mm. ¿Volumen? <span class="reveal" data-a="309.3 mm³">ver</span></li>
+    <li>$f_x=f_y=800$, $c=(320, 240)$. ¿Dónde cae (50, 25, 1000) mm? <span class="reveal" data-a="(360, 260) px">ver</span></li>
+    <li>Estéreo: $f=800$ px, $B=60$ mm, disparidad 16 px. ¿$Z$? ¿Y con 15 px? <span class="reveal" data-a="3 000 mm y 3 200 mm: 1 px = 20 cm">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 8 min -->
+<!-- 11 Conceptos -->
+<section class="slide">
+  <div class="kicker">Preguntas de concepto</div>
+  <h2>Lo que se responde con una frase bien pensada</h2>
+  <ol class="ex">
+    <li>¿Por qué un tracker que dice «lo perdí» es mejor que uno que deriva? <span class="reveal" data-a="Porque el error se detecta y se corrige; la deriva da números falsos con confianza">ver</span></li>
+    <li>¿Por qué no se voltea una radiografía de tórax como aumento? <span class="reveal" data-a="Crea dextrocardia: una anatomía que no existe en los datos reales">ver</span></li>
+    <li>¿Por qué RANSAC y no mínimos cuadrados para la homografía? <span class="reveal" data-a="Unas pocas parejas muy malas dominan el error cuadrático; RANSAC las excluye">ver</span></li>
+    <li>¿Qué condición ética exige una demo de reconocimiento de rostros? <span class="reveal" data-a="Consentimiento, solo el propio rostro, no guardar imágenes; sesgo y deepfakes">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
+<!-- 12 Errores -->
+<section class="slide">
+  <h2>Errores que más puntos cuestan</h2>
+  <div class="row">
+    <div class="col card acc"><ul class="mini" style="gap:12px">
+      <li>IoU con $[x, y, w, h]$ como si fuera $[x_1, y_1, x_2, y_2]$.</li><li>Dice e IoU intercambiados.</li>
+      <li>BGR contra RGB; rojo en HSV solo en H ≈ 0.</li><li>Olvidar dividir entre $w$ al aplicar una homografía.</li></ul></div>
+    <div class="col card acc"><ul class="mini" style="gap:12px">
+      <li>Volumen en vóxeles, no en mm³.</li><li>Elegir el aumento con el conjunto de prueba.</li>
+      <li>$Z$ y $X$ en unidades distintas al proyectar.</li><li>Grad-CAM leído como «la lesión está aquí» y no como «aquí miró la red».</li></ul></div>
+  </div>
+</section>
+
+<!-- 13 Checklist -->
+<section class="slide">
+  <h2>Antes del examen de desempeño, comprueba que sabes…</h2>
+  <ul class="mini" style="gap:12px">
+    <li class="frag">Ajustar YOLO preentrenado (el de COCO no ve células: 0 detecciones) y calcular IoU, precisión y recall contra cajas verdaderas.</li>
+    <li class="frag">Calcular Dice e IoU de una máscara predicha.</li>
+    <li class="frag">Leer un video, aplicar MOG2 + apertura y seguir puntos con <code>calcOpticalFlowPyrLK</code>.</li>
+    <li class="frag">ORB + <code>findHomography</code> con RANSAC y <code>warpPerspective</code>.</li>
+    <li class="frag"><code>marching_cubes</code> con <code>spacing</code> y volumen en mm³; <code>calibrateCamera</code> y <code>solvePnP</code>.</li>
+  </ul>
+  <div class="card dep frag"><p class="mini"><b>Próxima semana:</b> repaso general del semestre y examen final (integra las cuatro unidades).</p></div>
+</section>
+
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+// --- IoU / Dice
+(function(){
+  const sv=$('sv-iou');
+  function draw(){
+    const dx=+$('i-dx').value,s=+$('i-s').value/100,G=200,P=G*s;
+    $('i-dxv').textContent=dx+' px';$('i-sv').textContent=Math.round(s*100)+' %';
+    const g=[150,150,150+G,150+G],p=[150+dx,150+dx*0.5,150+dx+P,150+dx*0.5+P];
+    const iw=Math.max(0,Math.min(g[2],p[2])-Math.max(g[0],p[0])),ih=Math.max(0,Math.min(g[3],p[3])-Math.max(g[1],p[1])),I=iw*ih,U=G*G+P*P-I;
+    const iou=I/U,dice=2*I/(G*G+P*P);
+    $('i-iou').textContent=iou.toFixed(3);$('i-dice').textContent=dice.toFixed(3);
+    $('i-ok').innerHTML=iou>=0.5?'<span class="ok">Cuenta como verdadero positivo</span>':'<span class="acc">Falso positivo (y la verdad queda como falso negativo)</span>';
+    sv.innerHTML=`<rect width="700" height="500" rx="14" fill="#1c1f2b"/>
+      <rect x="${g[0]}" y="${g[1]}" width="${G}" height="${G}" fill="#06D6A033" stroke="#06D6A0" stroke-width="4"/>
+      <rect x="${p[0]}" y="${p[1]}" width="${P}" height="${P}" fill="#4CC9F033" stroke="#4CC9F0" stroke-width="4" stroke-dasharray="10 6"/>
+      ${I>0?`<rect x="${Math.max(g[0],p[0])}" y="${Math.max(g[1],p[1])}" width="${iw}" height="${ih}" fill="#FFD16666"/>`:''}
+      <text x="20" y="40" fill="#06D6A0" font-size="22">verdad</text><text x="20" y="70" fill="#4CC9F0" font-size="22">predicción</text><text x="20" y="100" fill="#FFD166" font-size="22">intersección</text>`;
+  }
+  ['i-dx','i-s'].forEach(i=>$(i).addEventListener('input',draw));draw();
+})();
+// --- Juego
+(function(){
+  const Q=[['Contar eritrocitos y leucocitos en un frotis, con su caja','detección (YOLO)',['detección (YOLO)','correlación de fase','marching cubes']],
+    ['Medir el área de un pólipo en endoscopía','segmentación (U-Net, Dice)',['segmentación (U-Net, Dice)','KCF','PnP']],
+    ['Rango de movimiento de la rodilla en un video','seguimiento + ángulo',['seguimiento + ángulo','aumento de datos','homografía']],
+    ['Unir 20 campos de una laminilla','ORB + RANSAC + homografía',['ORB + RANSAC + homografía','MOG2','Grad-CAM']],
+    ['Imprimir el modelo de un tumor para planear la cirugía','marching cubes → STL',['marching cubes → STL','NMS','flujo óptico']]];
+  let pts=0;const box=$('juego');
+  Q.forEach(([caso,ok,ops],k)=>{const d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:14px;font-size:24px';
+    const sh=[...ops].sort((a,b)=>((a.length*7+k)%5)-((b.length*7+k)%5));
+    d.innerHTML=`<span style="flex:1">${k+1}. ${caso}</span>`+sh.map(o=>`<button class="btn" data-o="${o}">${o}</button>`).join('');
+    d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.querySelectorAll('button').forEach(o=>o.classList.remove('ok','no'));
+      const bien=b.dataset.o===ok;b.classList.add(bien?'ok':'no');d.dataset.bien=bien?1:0;
+      pts=[...box.children].filter(x=>x.dataset.bien==='1').length;$('j-pts').textContent=pts;});
+    box.appendChild(d);});
+})();
+</script>
+</body>
+</html>

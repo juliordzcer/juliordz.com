@@ -33,9 +33,9 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
-      <ul><li>RGB = tres matrices</li><li>De color a gris</li><li>Herramientas y aplicaciones</li><li>Video: fps como muestreo</li><li>Briefing y quiz de P15</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Laboratorio · 3 h</span>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>RGB = tres matrices</li><li>De color a gris</li><li>Herramientas y aplicaciones</li><li>Bayer, oxímetro y video</li><li>Briefing y quiz de P15</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Laboratorio · 2 h</span>
       <ul><li><b>P15</b> Análisis de video (adelantada)</li><li>Video del dedo con flash</li><li>Canal rojo por cuadro → BPM</li><li>Diferencia de cuadros</li><li>Pipeline: <code>senal_por_cuadro()</code></li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>RGB → gris a mano</li><li>fps mínimos (Nyquist)</li><li>Peso de un video sin comprimir</li><li>BPM a partir de picos</li></ul></div>
@@ -67,7 +67,7 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
   </div>
 </section>
 
-<!-- tiempo: 18 min -->
+<!-- tiempo: 33 min -->
 <!-- 4 RGB teoría -->
 <section class="slide">
   <div class="kicker">1.8 Modelos de color</div>
@@ -90,6 +90,62 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
           <text x="400" y="320" fill="#9aa0b4">× 3</text>
         </g>
       </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 4b Bayer -->
+<section class="slide">
+  <div class="kicker">1.8 Modelos de color · de dónde salen los 3 números</div>
+  <h2>El sensor mide un solo color por píxel; los otros dos se adivinan</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Mosaico de <b>Bayer</b>: 50 % verde, 25 % rojo, 25 % azul.</li>
+        <li class="frag">¿Por qué doble verde? El ojo es más sensible al verde: ahí está el detalle.</li>
+        <li class="frag"><b>Demosaicing</b>: cada canal faltante = promedio de los vecinos que sí lo midieron.</li>
+        <li class="frag">Una cámara de 12 Mpx mide 12 M valores y entrega 36 M.</li>
+        <li class="frag acc">Bordes finos → colores falsos (artefactos de demosaicing).</li></ul>
+    </div>
+    <div class="col card" style="align-items:center">
+      <svg viewBox="0 0 400 400" width="400" height="400" id="sv-bayer"></svg>
+      <p class="mini soft">Patrón RGGB repetido cada 2×2</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4c Ejemplo demosaicing -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 1</div>
+  <h2>Reconstruye el color de un píxel del mosaico</h2>
+  <div class="row">
+    <div class="col card" style="flex:0 0 420px;align-items:center">
+      <table class="mini" style="text-align:center">
+        <tr><td class="ind">B 60</td><td class="ok">G 120</td><td class="ind">B 70</td></tr>
+        <tr><td class="ok">G 130</td><td class="acc"><b>R 180</b></td><td class="ok">G 110</td></tr>
+        <tr><td class="ind">B 50</td><td class="ok">G 140</td><td class="ind">B 80</td></tr></table>
+      <p class="mini soft">El píxel central solo midió rojo.</p>
+    </div>
+    <div class="col">
+      <ul><li class="frag">R: lo midió → <span class="dep">180</span></li>
+        <li class="frag">G: promedio de los 4 vecinos de lado: $(120+130+110+140)/4=$ <span class="dep">125</span></li>
+        <li class="frag">B: promedio de las 4 diagonales: $(60+70+50+80)/4=$ <span class="dep">65</span></li>
+        <li class="frag">Píxel: $(180,125,65)$ → gris $Y=$ <span class="dep">134.6</span></li>
+        <li class="frag soft">Es interpolación bilineal: la «vecindad» de S2 en acción.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4d Demo Bayer -->
+<section class="slide" id="s-bayer">
+  <h2>Compáralo: original, mosaico y reconstrucción</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 520px"><canvas id="cv-by" width="500" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:18px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn on" data-bm="o">Original</button><button class="btn" data-bm="m">Mosaico</button><button class="btn" data-bm="r">Reconstruida</button></div>
+      <div class="ctrl">Grosor de línea <input id="by-w" type="range" min="1" max="6" value="1"><b id="by-wv"></b></div>
+      <p class="mini">Valores medidos: <b id="by-n" class="ind"></b></p>
+      <p class="mini">Error medio |rec − orig|: <b id="by-e" class="dep"></b></p>
+      <p class="mini soft">Mira las líneas de 1 píxel: aparecen colores que no existen.</p>
     </div>
   </div>
 </section>
@@ -125,6 +181,26 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
       <p class="mini">Contraste eritrocito/fondo en este canal: <b id="sm-c" class="ok"></b></p>
       <p class="mini soft frag">Los eritrocitos absorben el verde: en <b>G</b> se ven oscuros sobre fondo claro. El núcleo del leucocito resalta en <b>R</b> y <b>G</b>.</p>
     </div>
+  </div>
+</section>
+
+<!-- 6b Derivación luminancia -->
+<section class="slide">
+  <div class="kicker">1.8 · De dónde salen 0.299, 0.587 y 0.114</div>
+  <h2>Los pesos imitan la sensibilidad del ojo y suman 1</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:27px;line-height:1.7;padding-left:36px">
+        <li class="frag">Buscamos $Y=w_R R+w_G G+w_B B$ (combinación lineal).</li>
+        <li class="frag">Blanco debe seguir blanco: $(255,255,255)\to255$ ⟹ $w_R+w_G+w_B=1$.</li>
+        <li class="frag">Los pesos siguen cuánto brillo aporta cada primario al ojo: $G&gt;R&gt;B$.</li>
+        <li class="frag">Medidos con colorimetría (1953, TV NTSC): $0.299,\ 0.587,\ 0.114$.</li>
+      </ol>
+    </div>
+    <div class="col card"><h3>Consecuencias</h3>
+      <p class="mini frag">El promedio $(R+G+B)/3$ también suma 1, pero ignora el ojo.</p>
+      <p class="mini frag">HDTV (BT.709): $0.2126,\ 0.7152,\ 0.0722$ — otros primarios, otros pesos.</p>
+      <p class="mini frag">Para análisis, a veces conviene <b>un solo canal</b> (el verde) en vez de $Y$.</p></div>
   </div>
 </section>
 
@@ -165,10 +241,10 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
       <p class="mini"><b class="vio">HSV</b>: tono, saturación, brillo.</p><p class="mini"><b class="ind">YCbCr</b>: brillo + 2 de color (JPEG, video).</p><p class="mini"><b class="ok">Lab</b>: distancia ≈ diferencia que ve el ojo.</p>
       <p class="mini soft">Hoy solo RGB; los demás en la unidad 4.</p></div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> RGB → gris de 4 píxeles a mano y peso de 3 imágenes a color.</p></div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–6 y 15 (colores, gris, OpenCV, peso, demosaicing, canal verde).</p></div>
 </section>
 
-<!-- tiempo: 6 min -->
+<!-- tiempo: 14 min -->
 <!-- 9 Herramientas -->
 <section class="slide">
   <div class="kicker">1.9 Aplicaciones y herramientas</div>
@@ -193,10 +269,43 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
     <div class="col card vio"><span class="tag vio">Hematología</span><p class="mini">La tinción colorea núcleos de violeta: se cuentan leucocitos y parásitos.</p></div>
     <div class="col card ind"><span class="tag ind">Video</span><p class="mini">Pulso por cámara, endoscopía, seguimiento de células en el tiempo.</p></div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> por qué el canal verde separa mejor los eritrocitos del fondo en un frotis.</p></div>
 </section>
 
-<!-- tiempo: 19 min -->
+<!-- 10b Caso oxímetro -->
+<section class="slide">
+  <div class="kicker">Caso clínico · el oxímetro de pulso</div>
+  <h2>Dos colores de luz y una razón dan la saturación de oxígeno</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Hemoglobina oxigenada y sin oxígeno absorben distinto a 660 nm (rojo) y 940 nm (IR).</li>
+        <li class="frag">Cada latido agrega sangre: componente pulsátil <b>AC</b> sobre un fondo <b>DC</b>.</li>
+        <li class="frag" style="list-style:none">$$R=\frac{AC_{660}/DC_{660}}{AC_{940}/DC_{940}}$$</li>
+        <li class="frag">Calibración empírica típica: $\text{SpO}_2\approx110-25R$ (%).</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo</h3>
+      <p class="mini frag">Rojo: AC 0.8, DC 100 → 0.0080</p>
+      <p class="mini frag">IR: AC 1.6, DC 120 → 0.0133</p>
+      <p class="mini frag">$R=0.0080/0.0133=0.60$ → SpO₂ ≈ <span class="dep">95 %</span></p>
+      <p class="mini frag acc">En piel oscura algunos oxímetros sobreestiman la SpO₂: sesgo documentado en 2020–2022.</p></div>
+  </div>
+</section>
+
+<!-- 10c Parejas -->
+<section class="slide">
+  <div class="kicker">En parejas · 6 min</div>
+  <h2>¿Quién necesita oxígeno?</h2>
+  <table class="mini">
+    <tr><th>Paciente</th><th>AC/DC rojo</th><th>AC/DC IR</th><th>$R$</th><th>SpO₂</th><th>¿Oxígeno? (&lt; 90 %)</th></tr>
+    <tr><td>A</td><td>0.006</td><td>0.012</td><td colspan="3"><span class="reveal" data-a="R = 0.50 → 97.5 % · no">ver</span></td></tr>
+    <tr><td>B</td><td>0.009</td><td>0.010</td><td colspan="3"><span class="reveal" data-a="R = 0.90 → 87.5 % · sí">ver</span></td></tr>
+    <tr><td>C</td><td>0.012</td><td>0.010</td><td colspan="3"><span class="reveal" data-a="R = 1.20 → 80 % · sí, urgente">ver</span></td></tr>
+  </table>
+  <p class="mini">Después: ¿por qué el celular (cámara RGB, sin IR) <b>no</b> puede medir SpO₂ confiable pero sí el pulso?
+    <span class="reveal" data-a="Sin 940 nm no hay segundo color de referencia; el pulso solo necesita el ritmo de la señal">ver</span></p>
+  <div class="card dep"><p class="mini"><b>En el cuadernillo:</b> problema 11 (SpO₂ con la razón de razones).</p></div>
+</section>
+
+<!-- tiempo: 40 min -->
 <!-- 11 Video -->
 <section class="slide">
   <div class="kicker">Puente · la imagen en el tiempo</div>
@@ -240,6 +349,26 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
   </div>
 </section>
 
+<!-- 12b Derivación alias -->
+<section class="slide">
+  <div class="kicker">Puente · derivación</div>
+  <h2>¿A qué frecuencia «aparece» el alias?</h2>
+  <div class="row">
+    <div class="col">
+      <ol style="font-size:27px;line-height:1.7;padding-left:36px">
+        <li class="frag">Muestras en $t=n/f_s$: $\ \cos(2\pi f\,n/f_s)$.</li>
+        <li class="frag">Sumar $k f_s$ a $f$ suma $2\pi k n$ a la fase: <b>las mismas muestras</b>.</li>
+        <li class="frag">Las frecuencias $f$ y $f-kf_s$ son indistinguibles.</li>
+        <li class="frag">Se ve la más cercana a 0: $f_a=|f-k f_s|$, con $k=\text{round}(f/f_s)$.</li></ol>
+    </div>
+    <div class="col card"><h3>Ejemplos</h3>
+      <p class="mini frag">2 Hz a 2.5 fps: $k=1$ → $f_a=0.5$ Hz = 30 BPM</p>
+      <p class="mini frag">1.2 Hz (72 BPM) a 1 fps: $k=1$ → 0.2 Hz = <span class="dep">12 BPM</span></p>
+      <p class="mini frag">1.2 Hz a 5 fps: $k=0$ → 1.2 Hz, <span class="ok">sin alias</span></p>
+      <p class="soft mini frag">Las ruedas que «giran al revés» en video son lo mismo.</p></div>
+  </div>
+</section>
+
 <!-- 13 Demo PPG -->
 <section class="slide" id="s-ppg">
   <h2>Muévelo: el pulso visto a distintos fps</h2>
@@ -269,7 +398,44 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
     <div class="col card"><h3>Fórmula</h3><p class="big">$$\text{bytes}=M\,N\,3\cdot\text{fps}\cdot T$$</p>
       <p class="mini soft">La compresión aprovecha que un cuadro se parece al anterior (S17).</p></div>
   </div>
-  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> fps mínimos para varios ritmos, peso de 3 videos y un caso de aliasing.</p></div>
+</section>
+
+<!-- 14b Física del PPG -->
+<section class="slide">
+  <div class="kicker">Puente · por qué funciona</div>
+  <h2>La señal del dedo es 1 % de latido y 99 % de fondo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li class="frag">Beer-Lambert (S1): $I=I_0e^{-\mu x}$; el latido aumenta el espesor de sangre $x$.</li>
+        <li class="frag">Cambio pequeño: $\Delta I/I\approx-\mu\,\Delta x$ → caída de ~1–2 %.</li>
+        <li class="frag">Sobre R ≈ 200, el latido mueve <b>2–4 niveles</b>: por eso se promedia todo el cuadro.</li>
+        <li class="frag">Promediar $N$ píxeles reduce el ruido $\sqrt N$ veces: 2 Mpx → ~1400×.</li></ul>
+    </div>
+    <div class="col card"><h3>¿Por qué el rojo?</h3>
+      <p class="mini frag">La hemoglobina absorbe mucho el verde y el azul: casi no atraviesan el dedo.</p>
+      <p class="mini frag">El rojo sí pasa → hay señal medible del otro lado.</p>
+      <p class="mini frag">Sin contacto (cámara a la cara) se usa el <b>verde</b>: luz reflejada en la piel.</p></div>
+  </div>
+</section>
+
+<!-- 14c Diferencia de cuadros -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 2 · movimiento</div>
+  <h2>Restar cuadros consecutivos revela lo que se movió</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$D(x,y)=|f_t(x,y)-f_{t-1}(x,y)|&gt;T$$</p>
+      <ul class="mini"><li class="frag">$f_{t-1}=[10,\,10,\,200,\,200,\,10]$</li>
+        <li class="frag">$f_t\ \ \ \,=[10,\,10,\,10,\,200,\,200]$</li>
+        <li class="frag">$|f_t-f_{t-1}|=[0,\,0,\,190,\,0,\,190]$</li>
+        <li class="frag">Con $T=50$: <span class="dep">2 píxeles</span> cambiaron: la célula avanzó 1 px.</li></ul>
+    </div>
+    <div class="col card"><h3>Usos y cuidado</h3>
+      <p class="mini frag">Endoscopía: detectar movimiento del tejido o de la cámara.</p>
+      <p class="mini frag">Microscopía en el tiempo: células que migran.</p>
+      <p class="mini frag acc">En <code>uint8</code>, 10 − 200 da 66 (desborde): convierte a <code>int16</code> antes de restar.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 7–10, 12–14 y 16 (fps, alias, peso de video, BPM, diferencia de cuadros, promediado).</p></div>
 </section>
 
 <!-- 15 Del video al pulso -->
@@ -289,20 +455,58 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
     $\text{BPM}=60\cdot\dfrac{24-1}{19.65-0.42}=$ <span class="dep">71.8</span></p></div>
 </section>
 
-<!-- tiempo: 6 min -->
+<!-- tiempo: 8 min -->
+<!-- 16a Profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza · Gonzalez y Woods, 4a ed.</div>
+  <h2>Cap. 6: fundamentos y modelos de color</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">§6.1 · pp. 400–405</span>
+      <p class="mini"><b>Color fundamentals</b>: los tres tipos de conos, su sensibilidad y por qué tres primarios bastan para imitar casi cualquier color.</p>
+      <p class="mini dep frag">Si casi no hay conos para el azul, ¿por qué el peso de B en $Y$ es tan chico? ¿Tiene sentido?</p></div>
+    <div class="col card vio"><span class="tag vio">§6.2 · pp. 405–409</span>
+      <p class="mini"><b>Color models · RGB</b>: el cubo de color, profundidad de 24 bits y los «colores seguros».</p>
+      <p class="mini dep frag">¿Dónde está el gris dentro del cubo RGB? ¿Qué ecuación lo describe?</p></div>
+  </div>
+  <p class="soft mini">Apoyo: Szeliski, <i>Computer Vision</i> (2a ed.), §2.3 (sensores y Bayer); G&W §1.3 pp. 23–39 (aplicaciones).</p>
+</section>
+
 <!-- 16 Tu turno -->
 <section class="slide">
-  <h2>Tu turno</h2>
-  <ol style="font-size:30px;line-height:1.8;padding-left:40px">
-    <li>Gris por luminancia de $(50,200,100)$. <span class="reveal" data-a="143.75 → 144">ver</span></li>
-    <li>fps mínimos (Nyquist) para un pulso de 150 BPM. <span class="reveal" data-a="Más de 5 fps (2.5 Hz × 2)">ver</span></li>
-    <li>Video $1280\times720$, 30 fps, 10 s, sin comprimir. <span class="reveal" data-a="829 440 000 B ≈ 791 MiB">ver</span></li>
-    <li>18 picos entre 1.0 s y 15.45 s. ¿BPM? <span class="reveal" data-a="60·17/14.45 = 70.6 BPM">ver</span></li>
+  <h2>Comprueba en 2 minutos</h2>
+  <ol style="font-size:32px;line-height:1.9;padding-left:40px">
     <li>En OpenCV, ¿qué índice es el canal rojo? <span class="reveal" data-a="2 (orden BGR)">ver</span></li>
+    <li>Un pulso de 90 BPM grabado a 2 fps, ¿se ve bien? <span class="reveal" data-a="No: 1.5 Hz necesita > 3 fps; alias en 0.5 Hz = 30 BPM">ver</span></li>
   </ol>
 </section>
 
-<!-- tiempo: 3 min -->
+<!-- tiempo: 12 min -->
+<!-- 16b Briefing P15 -->
+<section class="slide">
+  <div class="kicker">Briefing · P15 en el taller</div>
+  <h2>Hoy en el taller: tu pulso desde un video</h2>
+  <div class="row">
+    <div class="col card ok"><span class="tag ok">Núcleo · 2 h</span>
+      <ul class="mini" style="gap:8px"><li>Probar el código con la señal sintética (72 BPM)</li><li>Grabar reposo y ejercicio; pulso manual</li><li>Señal de R, G y B por cuadro</li><li>Picos, BPM y submuestreo a 15, 5, 2 fps</li><li><code>senal_por_cuadro()</code> en el Drive</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Extensión · independiente</span>
+      <ul class="mini" style="gap:8px"><li>Peso real vs sin comprimir de tus videos</li><li>Diferencia de cuadros en endoscopía</li><li>Reto y reporte</li><li>Tríptico del syllabus</li></ul></div>
+  </div>
+</section>
+
+<!-- 16c Quiz P15 -->
+<section class="slide">
+  <div class="kicker">Quiz previo · P15</div>
+  <h2>Cinco preguntas antes del taller</h2>
+  <ol style="font-size:26px;line-height:1.6;padding-left:36px">
+    <li><code>cap.read()</code> de OpenCV devuelve el cuadro en orden: (a) RGB (b) BGR (c) HSV <span class="reveal" data-a="(b) BGR">ver</span></li>
+    <li>Video de 20 s a 30 fps. Cuadros: (a) 50 (b) 600 (c) 1.5 <span class="reveal" data-a="(b) 600">ver</span></li>
+    <li><code>find_peaks(y, distance=int(fps*0.33))</code> impide: (a) más de ~180 BPM (b) menos de 60 BPM (c) ruido <span class="reveal" data-a="(a) picos a menos de 0.33 s → máx. ≈ 180 BPM">ver</span></li>
+    <li>25 picos entre 0.5 s y 20.5 s dan: (a) 75 BPM (b) 72 BPM (c) 60 BPM <span class="reveal" data-a="(b) 60·24/20 = 72 BPM">ver</span></li>
+    <li>Si el canal rojo está saturado en 255: (a) señal perfecta (b) no hay señal (c) más BPM <span class="reveal" data-a="(b) no hay variación que medir">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 5 min -->
 <!-- 17 Cierre -->
 <section class="slide">
   <h2>Para llevar</h2>
@@ -310,15 +514,16 @@ table.mini{font-size:24px} table.mini td,table.mini th{padding:8px 12px}
     <li class="frag">Color = 3 matrices; en OpenCV el orden es BGR.</li>
     <li class="frag">Gris: $Y=0.299R+0.587G+0.114B$; el verde pesa más.</li>
     <li class="frag">Cada canal resalta cosas distintas: eritrocitos y vasos en el verde.</li>
-    <li class="frag">fps = muestreo en el tiempo: $f_s>2f_{max}$ o aparece aliasing.</li>
+    <li class="frag">fps = muestreo en el tiempo: $f_s>2f_{max}$ o aparece $f_a=|f-kf_s|$.</li>
+    <li class="frag">El sensor mide 1 color por píxel (Bayer); el oxímetro usa la razón de 2 colores.</li>
   </ul>
   <div class="card dep frag" style="margin-top:20px"><p><b>Ahora:</b> P15 con tu celular. <b>Próxima semana:</b> transformaciones de intensidad e histogramas.</p></div>
 </section>
 
-<!-- Laboratorio: 3 h (fuera de la hora de clase) -->
+<!-- tiempo: 120 min (práctica) -->
 <!-- P15-a Objetivo -->
 <section class="slide">
-  <div class="kicker">Laboratorio · P15 · 3 h</div>
+  <div class="kicker">Laboratorio · P15 · 2 h</div>
   <h2>P15 · Análisis de video e imágenes en secuencia</h2>
   <div class="row">
     <div class="col card ind"><h3>Objetivo</h3>
@@ -377,16 +582,15 @@ t = np.arange(len(y)) / fps; plt.plot(t, y); plt.plot(t[p], y[p], 'o'); plt.show
 <!-- P15-d Pasos -->
 <section class="slide">
   <div class="kicker">Laboratorio · pasos</div>
-  <h2>Procedimiento (140 min + 40 min de cierre)</h2>
+  <h2>Procedimiento: núcleo de 120 min en el taller</h2>
   <table class="mini">
     <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
     <tr><td>1</td><td>Prueba el código con la señal sintética (72 BPM) antes de tu video</td><td>15 min</td></tr>
     <tr><td>2</td><td>Graba 2 videos (reposo y tras 30 sentadillas) y cuenta el pulso a mano</td><td>20 min</td></tr>
-    <tr><td>3</td><td>fps, resolución, cuadros y peso de cada video; compáralo con el cálculo sin comprimir</td><td>20 min</td></tr>
-    <tr><td>4</td><td>Señal de R, G y B por cuadro: ¿qué canal tiene el pulso más claro?</td><td>35 min</td></tr>
-    <tr><td>5</td><td>Picos y BPM; submuestrea a 15, 5 y 2 fps (<code>s[::k]</code>) y mira cuándo falla</td><td>30 min</td></tr>
-    <tr><td>6</td><td>Diferencia de cuadros en el video de endoscopía: dónde hay movimiento</td><td>20 min</td></tr>
-    <tr><td>7</td><td>Conclusiones + <code>senal_por_cuadro()</code> en el Drive</td><td>40 min</td></tr>
+    <tr><td>3</td><td>Señal de R, G y B por cuadro: ¿qué canal tiene el pulso más claro?</td><td>30 min</td></tr>
+    <tr><td>4</td><td>Picos y BPM; submuestrea a 15, 5 y 2 fps (<code>s[::k]</code>) y mira cuándo falla</td><td>35 min</td></tr>
+    <tr><td>5</td><td>Tabla BPM video vs manual + <code>senal_por_cuadro()</code> en el Drive</td><td>20 min</td></tr>
+    <tr><td colspan="2" class="dep"><b>Extensión (trabajo independiente):</b> peso real vs sin comprimir, diferencia de cuadros en endoscopía, reto y reporte</td><td>—</td></tr>
   </table>
 </section>
 
@@ -420,7 +624,7 @@ s = 200 + 1.5*np.sin(2*np.pi*1.2*t) \
         <li>Sin <code>distance</code> en <code>find_peaks</code>: cuenta picos del ruido.</li>
         <li>Dedo que se mueve: saltos enormes en la señal.</li>
         <li>Videos .mov de iPhone: conviértelos o súbelos como .mp4.</li></ul></div>
-    <div class="col card dep"><span class="tag dep">Reto</span>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
       <p class="mini">Mide el BPM con la FFT de la señal (pico entre 0.7 y 3 Hz) y compáralo con el conteo de picos.</p>
       <span class="tag ok" style="margin-top:14px">Entregable</span>
       <p class="mini">Señal PPG con picos marcados · tabla BPM (video vs manual, reposo y ejercicio) · tabla de fps vs BPM · <code>senal_por_cuadro()</code>.</p></div>
@@ -496,6 +700,32 @@ const ppg=ph=>{ph-=Math.floor(ph);return Math.exp(-1*((ph-.18)/.08)**2)+.35*Math
     g.fillStyle=C.acc;g.fillText('señal real',m,30);g.fillStyle=C.dep;g.fillText('muestras (cuadros)',m+130,30);g.fillStyle=C.ok;g.fillText('▼ picos detectados',m+330,30);}
   ['pp-b','pp-f'].forEach(i=>$(i).addEventListener('input',draw));
   (function loop(){t0++;if(document.querySelector('#s-ppg.on'))draw();requestAnimationFrame(loop);})();draw();})();
+// Mosaico de Bayer (SVG)
+(function(){let h='';const col={R:'#EF476F',G:'#06D6A0',B:'#4CC9F0'};
+  for(let r=0;r<6;r++)for(let c=0;c<6;c++){const k=(r%2===0)?(c%2===0?'R':'G'):(c%2===0?'G':'B');
+    h+=`<rect x="${10+c*63}" y="${10+r*63}" width="60" height="60" rx="6" fill="${col[k]}" opacity=".8"/><text x="${40+c*63}" y="${49+r*63}" font-size="24" text-anchor="middle" fill="#14161f" font-weight="700">${k}</text>`;}
+  $('sv-bayer').innerHTML=h;})();
+// Demo Bayer: original, mosaico, reconstruida
+(function(){
+  const N=50,cv=$('cv-by'),g=cv.getContext('2d');let mode='o';
+  function scene(w){const I=[];for(let y=0;y<N;y++){I.push([]);for(let x=0;x<N;x++){let p=[235,200,205];
+      const d=Math.hypot(x-17,y-17);if(d<11)p=[200,90,100];if(Math.hypot(x-34,y-32)<9)p=[120,60,150];
+      if(x>=40&&x<40+w)p=[30,30,30];if(y>=44&&y<44+w)p=[30,30,30];if((x+y)%Math.max(2,2*w)<w&&x<12&&y>36)p=[250,250,250];I[y].push(p);}}return I;}
+  const ch=(y,x)=>(y%2===0)?(x%2===0?0:1):(x%2===0?1:2);
+  function draw(){const w=+$('by-w').value;$('by-wv').textContent=w+' px';const I=scene(w),O=[];let err=0;
+    const M=(y,x)=>{y=Math.max(0,Math.min(N-1,y));x=Math.max(0,Math.min(N-1,x));return I[y][x][ch(y,x)];};
+    for(let y=0;y<N;y++){O.push([]);for(let x=0;x<N;x++){const k=ch(y,x);let p=[0,0,0];
+      if(mode==='o')p=I[y][x];else if(mode==='m'){p[k]=I[y][x][k];}
+      else{for(let c=0;c<3;c++){if(c===k){p[c]=I[y][x][c];continue;}let s=0,n=0;
+          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=N||xx>=N)continue;if(ch(yy,xx)===c){s+=I[yy][xx][c];n++;}}p[c]=n?s/n:0;}
+        err+=Math.abs(p[0]-I[y][x][0])+Math.abs(p[1]-I[y][x][1])+Math.abs(p[2]-I[y][x][2]);}
+      O[y].push(p);}}
+    const s=500/N;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=O[y][x];g.fillStyle=`rgb(${p[0]|0},${p[1]|0},${p[2]|0})`;g.fillRect(x*s,y*s,s,s);}
+    $('by-n').textContent=(mode==='o'?3*N*N:N*N)+' de '+3*N*N;
+    $('by-e').textContent=mode==='r'?(err/(3*N*N)).toFixed(1)+' niveles':'—';}
+  document.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{mode=b.dataset.bm;document.querySelectorAll('[data-bm]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('by-w').addEventListener('input',draw);draw();
+})();
 </script>
 </body>
 </html>

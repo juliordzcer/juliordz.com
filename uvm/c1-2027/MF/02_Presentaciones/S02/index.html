@@ -19,7 +19,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <body data-chip="Modelado fisiológico · Semana 2">
 <div id="stage">
 
-<!-- ===================== CLASE (60 min) ===================== -->
+<!-- ===================== CLASE (120 min) ===================== -->
 <!-- tiempo: 1 min -->
 <section class="slide title-slide">
   <div class="kicker">Semana 2 · Unidad 1</div>
@@ -32,16 +32,16 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 <section class="slide">
   <h2>Esta semana</h2>
   <div class="row">
-    <div class="col card ind"><span class="tag ind">Clase · 1 h</span>
-      <ul><li>Qué es un sistema de 1er orden LTI</li><li>Resolverlo integrando</li><li>Constante de tiempo, $t_{1/2}$, $t_{95}$</li><li>Impulso, escalón, exponencial, seno</li></ul></div>
-    <div class="col card ok"><span class="tag ok">Taller · 3 h</span>
-      <ul><li><b>P2</b> Glucosa e insulina: IVGTT con dos 1er orden en cascada</li><li>Diagnóstico de 3 pacientes</li><li>Exposición: dinámica de 1er orden</li></ul></div>
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>1er orden LTI y linealización</li><li>Separar variables y factor integrante</li><li>$\tau$, $t_{1/2}$, $t_{95}$ y superposición</li><li>Impulso, escalón, comida, seno</li><li>Quiz de la P2</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Práctica · 2 h</span>
+      <ul><li><b>P2</b> Glucosa e insulina: IVGTT con dos 1er orden en cascada</li><li>Diagnóstico de 3 pacientes</li><li>Extensión: ruido, reto y exposición</li></ul></div>
     <div class="col card dep"><span class="tag dep">Cuadernillo</span>
       <ul><li>$G(t)$ para impulso y escalón</li><li>$\tau$, $t_{1/2}$ y $t_{95}$</li><li>$K_G$ a partir de dos muestras</li></ul></div>
   </div>
 </section>
 
-<!-- tiempo: 3 min -->
+<!-- tiempo: 4 min -->
 <section class="slide">
   <div class="kicker">Caso de la semana</div>
   <h2>Don Ramón llega con glucosa de 250 mg/dL</h2>
@@ -96,6 +96,42 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
 
 <!-- tiempo: 5 min -->
 <section class="slide">
+  <div class="kicker">1.2.1 · Linealización</div>
+  <h2>Cerca de un punto, lo no lineal se vuelve 1er orden LTI</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">Enzima saturable: $\dot C=f(C)=-\dfrac{V_mC}{K_m+C}$</p>
+      <p class="frag">Taylor en $C^*$: $f(C)\approx f(C^*)+f'(C^*)\,(C-C^*)$</p>
+      <p class="frag">$f'(C)=-\dfrac{V_mK_m}{(K_m+C)^2}$ → con $\delta=C-C^*$: $\;\dot\delta\approx-a^*\,\delta$</p>
+      <p class="frag big">$$a^*=\frac{V_mK_m}{(K_m+C^*)^2}$$</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Con $V_m=10$ mg/(L·h), $K_m=20$ mg/L</h3>
+      <p>Si $C\ll K_m$: $a=V_m/K_m=$ <b class="dep">0.5 h⁻¹</b> ($\tau$ = 2 h)</p>
+      <p>En $C^*=20$: $a^*=\dfrac{200}{40^2}=$ <b class="dep">0.125 h⁻¹</b> ($\tau$ = 8 h)</p>
+      <p class="soft" style="font-size:22px">Misma enzima, reloj 4 veces más lento cerca de la saturación.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide" id="s-lin">
+  <h2>Muévelo: ¿cuándo basta el modelo lineal?<span class="ilus">valores ilustrativos</span></h2>
+  <div class="row">
+    <div class="col card" style="flex:2.1;align-items:center"><canvas id="cv-lin" width="1000" height="500"></canvas></div>
+    <div class="col card" style="justify-content:center;gap:16px">
+      <div class="ctrl">$C_0$ <input id="lin-c" type="range" min="2" max="100" step="2" value="10"><b id="lin-cv"></b></div>
+      <div class="ctrl">$K_m$ <input id="lin-k" type="range" min="5" max="60" step="5" value="20"><b id="lin-kv"></b></div>
+      <p style="font-size:23px"><span class="dep">—</span> Michaelis–Menten<br><span class="ind">—</span> lineal $a=V_m/K_m$</p>
+      <p style="font-size:23px">Error máx. <b class="acc" id="lin-e"></b><br>$C_0/K_m$ = <b class="vio" id="lin-r"></b></p>
+      <p class="soft" style="font-size:20px">$V_m$ = 10 mg/(L·h) · 12 h</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- tiempo: 6 min -->
+<section class="slide">
   <div class="kicker">1.2.2 Solución por integración</div>
   <h2>Separamos variables e integramos</h2>
   <div class="row">
@@ -114,7 +150,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 4 min -->
+<!-- tiempo: 5 min -->
 <section class="slide">
   <div class="kicker">1.2.2 Constante de tiempo</div>
   <h2>Con $\tau=1/a$ se lee el reloj del sistema</h2>
@@ -135,7 +171,26 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">1.2.2 · Factor integrante</div>
+  <h2>Para cualquier entrada: multiplica por $e^{at}$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag"><b>1.</b> $\dot x+a\,x=b\,u(t)$</p>
+      <p class="frag"><b>2.</b> Multiplico por $e^{at}$: $\;\dfrac{d}{dt}\big(x\,e^{at}\big)=b\,u(t)\,e^{at}$</p>
+      <p class="frag"><b>3.</b> Integro de 0 a $t$: $\;x\,e^{at}-x_0=\displaystyle\int_0^t b\,u(s)\,e^{as}ds$</p>
+      <p class="frag big">$$x(t)=\underbrace{x_0e^{-at}}_{\text{libre}}+\underbrace{\int_0^t e^{-a(t-s)}\,b\,u(s)\,ds}_{\text{forzada}}$$</p>
+    </div>
+    <div class="col card ind frag">
+      <h3>Léelo así</h3>
+      <ul style="font-size:24px"><li>Lo que entró en $s$ se «olvida» como $e^{-a(t-s)}$</li><li>La salida suma toda la historia: <b>convolución</b></li><li>Escalón $u=U$: $\int_0^t e^{-a(t-s)}bU\,ds=\tfrac{bU}{a}(1-e^{-at})$ ✔</li></ul>
+    </div>
+  </div>
+</section>
+
+
+<!-- tiempo: 4 min -->
 <section class="slide">
   <div class="kicker">1.2.3 Soluciones de sistemas de 1er orden</div>
   <h2>Impulso y escalón: las dos respuestas básicas</h2>
@@ -152,7 +207,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   <p class="frag">En ambos casos, <b class="dep">la forma la pone $\tau$</b>; la entrada pone la altura.</p>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 4 min -->
 <section class="slide">
   <div class="kicker">1.2.4 Casos generales</div>
   <h2>Comida y ritmo diario: entradas que cambian</h2>
@@ -170,6 +225,45 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   <p class="frag">Lineal ⇒ <b class="ok">superposición</b>: bolo + infusión = suma de las dos respuestas.</p>
 </section>
 
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">1.2.4 · Derivación · pico de la comida</div>
+  <h2>El pico ocurre cuando la entrada iguala a la salida</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">Con $u=Ae^{-\alpha t}$ en la fórmula forzada: $x=\dfrac{A}{a-\alpha}\big(e^{-\alpha t}-e^{-at}\big)$</p>
+      <p class="frag">Pico: $\dot x=0\Rightarrow\alpha e^{-\alpha t^*}=a\,e^{-at^*}$</p>
+      <p class="frag">$e^{(a-\alpha)t^*}=a/\alpha$ ⟹</p>
+      <p class="frag big">$$t^*=\frac{\ln(a/\alpha)}{a-\alpha}$$</p>
+    </div>
+    <div class="col card vio frag" style="border-color:#B392F0">
+      <h3>Lectura</h3>
+      <ul style="font-size:24px"><li>Si $\dot x=0$: $a\,x=u$ → en el pico, <b>lo que entra = lo que se elimina</b></li><li>Absorción rápida ($\alpha$ grande) → pico temprano y alto</li><li>Es la ecuación de Bateman de la S5</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">1.2.4 · Derivación · entrada senoidal</div>
+  <h2>Un 1er orden atenúa y retrasa un ritmo</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">Propongo $x_{ss}=P\sin\omega t+Q\cos\omega t$ en $\dot x+ax=A\sin\omega t$</p>
+      <p class="frag">Igualo senos: $aP-\omega Q=A$; cosenos: $\omega P+aQ=0$</p>
+      <p class="frag">$P=\dfrac{aA}{a^2+\omega^2}$, $Q=\dfrac{-\omega A}{a^2+\omega^2}$</p>
+      <p class="frag big">$$x_{ss}=\frac{A}{\sqrt{a^2+\omega^2}}\sin(\omega t-\varphi)$$</p>
+      <p class="frag">con $\tan\varphi=\omega/a$.</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Dos límites</h3>
+      <ul style="font-size:24px"><li>$\omega\ll a$ (rápido): sigue al ritmo, ganancia $A/a$</li><li>$\omega\gg a$ (lento): amplitud $\approx A/\omega$, retraso → ¼ de periodo</li></ul>
+      <p class="soft" style="font-size:22px">Retraso en tiempo: $\varphi/\omega$.</p>
+    </div>
+  </div>
+</section>
+
+
 <!-- tiempo: 8 min -->
 <section class="slide" id="s-gen">
   <h2>Muévelo: la misma $\tau$ con cuatro entradas</h2>
@@ -185,7 +279,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 6 min -->
 <section class="slide">
   <div class="kicker">Ejemplo resuelto 1 · IVGTT</div>
   <h2>¿Cuánto tarda un sano en limpiar el bolo?</h2>
@@ -219,35 +313,154 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 6 min -->
+<!-- tiempo: 5 min -->
 <section class="slide">
-  <h2>Tu turno</h2>
-  <ol style="font-size:28px;line-height:1.75;padding-left:40px;margin:0">
-    <li>Prediabético con $K_G=0.012$ min⁻¹: ¿$\tau$, $t_{1/2}$ y $t_{95}$? <span class="reveal" data-a="83.3 min; 57.8 min; 249.6 min">ver</span></li>
-    <li>Con $G_b=90$ y exceso inicial 200, ¿$G(60)$ en ese paciente? <span class="reveal" data-a="187.4 mg/dL">ver</span></li>
-    <li>Muestras: $G(10)=267.4$ y $G(40)=213.8$ mg/dL, $G_b=90$. ¿$K_G$? <span class="reveal" data-a="ln(177.4/123.8)/30 = 0.012 min⁻¹ = 1.2 %/min">ver</span></li>
-    <li>Escalón con $x_{ss}=100$: ¿en cuántos $\tau$ llega a 95 mg/dL? <span class="reveal" data-a="≈ 3 τ (ln 20 = 2.996)">ver</span></li>
+  <div class="kicker">Ejemplo resuelto 3 · superposición</div>
+  <h2>Bolo de glucosa más infusión: se suman las respuestas</h2>
+  <p class="soft">$G_b=90$, bolo que sube 200 mg/dL, infusión $bU=2$ mg/dL/min, $a=0.02$ min⁻¹.</p>
+  <div class="row">
+    <div class="col">
+      <p class="frag">Bolo solo: $200\,e^{-0.02t}$ · Infusión sola: $100(1-e^{-0.02t})$</p>
+      <p class="frag">Suma: $G=90+100+(200-100)\,e^{-0.02t}=190+100\,e^{-0.02t}$</p>
+      <p class="frag">Comprueba con «final + (inicial − final)»: final 190, inicial 290 ✔</p>
+    </div>
+    <div class="col">
+      <p class="frag">$G(50)=190+100e^{-1}=$ <b class="dep">226.8 mg/dL</b></p>
+      <p class="frag">$G(100)=190+100e^{-2}=$ <b class="dep">203.5 mg/dL</b></p>
+      <p class="frag ok">Superponer solo vale porque el modelo es lineal.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto 4 · ritmo circadiano</div>
+  <h2>Un ritmo de 24 h a través de dos sistemas distintos</h2>
+  <p class="soft">$\omega=2\pi/24=0.262$ h⁻¹. Ganancia relativa a la estática: $a/\sqrt{a^2+\omega^2}$.</p>
+  <div class="row">
+    <div class="col card ok"><h3>Rápido: $\tau=2$ h ($a=0.5$)</h3>
+      <p class="frag">Ganancia $0.5/\sqrt{0.25+0.0685}=$ <b class="dep">0.886</b></p>
+      <p class="frag">Retraso $\arctan(0.524)/0.262=$ <b class="dep">1.84 h</b></p></div>
+    <div class="col card acc"><h3>Lento: $\tau=10$ h ($a=0.1$)</h3>
+      <p class="frag">Ganancia $0.1/\sqrt{0.01+0.0685}=$ <b class="dep">0.357</b></p>
+      <p class="frag">Retraso $\arctan(2.62)/0.262=$ <b class="dep">4.61 h</b></p></div>
+  </div>
+  <p class="frag">El sistema lento ve solo un tercio del ritmo y llega casi 5 h tarde.</p>
+</section>
+<!-- tiempo: 5 min -->
+<section class="slide">
+  <div class="kicker">1.2.3 · Estimar $\tau$ de los datos</div>
+  <h2>Una exponencial se vuelve recta con $\ln$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$G-G_b=\Delta G_0\,e^{-K_G t}$ ⟹ $\ln(G-G_b)=\ln\Delta G_0-K_G\,t$</p>
+      <p class="frag">Recta en $t$ con <b class="dep">pendiente $-K_G$</b>.</p>
+      <p class="frag">Con dos muestras: $K_G=\dfrac{\ln\big[(G_1-G_b)/(G_2-G_b)\big]}{t_2-t_1}$</p>
+      <p class="frag">Con muchas: ajusta una recta (<code>np.polyfit</code>).</p>
+    </div>
+    <div class="col card dep frag">
+      <h3>Ejemplo · prediabetes</h3>
+      <p style="font-size:26px">$G(10)=267.4$, $G(40)=213.8$, $G_b=90$</p>
+      <p style="font-size:26px">$K_G=\dfrac{\ln(177.4/123.8)}{30}=\dfrac{0.360}{30}=$ <b class="dep">0.012</b> min⁻¹</p>
+      <p style="font-size:26px">$K_G$ = <b class="dep">1.2 %/min</b> → $\tau$ = 83 min</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 8 min -->
+<section class="slide">
+  <div class="kicker">Caso clínico · actividad en parejas · 5 min</div>
+  <h2>IVGTT de don Ramón: ¿estrés o diabetes?</h2>
+  <div class="row">
+    <div class="col">
+      <table style="font-size:25px"><tr><th>$t$ (min)</th><th>10</th><th>20</th><th>40</th><th>60</th></tr>
+        <tr><td>$G$ (mg/dL)</td><td>272.8</td><td>257.1</td><td>229.5</td><td>206.5</td></tr></table>
+      <p style="font-size:24px">$G_b=90$ mg/dL. Sano ≈ 2 %/min · prediabetes ≈ 1.2 · DM2 &lt; 1.</p>
+      <ol style="font-size:24px"><li>Calcula $K_G$ con $t=10$ y $t=40$.</li><li>Compruébalo con $t=20$ y $t=60$.</li><li>¿$t_{1/2}$? ¿Diagnóstico?</li></ol>
+    </div>
+    <div class="col card acc">
+      <h3>Respuestas</h3>
+      <p style="font-size:24px">$K_G$: <span class="reveal" data-a="ln(182.8/139.5)/30 = 0.0090 min⁻¹">ver</span></p>
+      <p style="font-size:24px">Con 20 y 60: <span class="reveal" data-a="ln(167.1/116.5)/40 = 0.0090: es exponencial">ver</span></p>
+      <p style="font-size:24px">Conclusión: <span class="reveal" data-a="t½ = 77 min; 0.9 %/min < 1: compatible con DM2">ver</span></p>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <h2>Tu turno <span class="soft" style="font-size:28px">· comprobación rápida</span></h2>
+  <ol style="font-size:30px;line-height:1.8;padding-left:40px;margin:0">
+    <li>Si $\tau=20$ min, ¿qué fracción del exceso queda a los 60 min? <span class="reveal" data-a="e⁻³ ≈ 5 %">ver</span></li>
+    <li>¿Puedes sumar las respuestas de dos entradas en Michaelis–Menten con $C\approx K_m$? <span class="reveal" data-a="No: no es lineal; solo si C ≪ Km">ver</span></li>
   </ol>
+</section>
+
+<!-- tiempo: 3 min -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>Lee la fuente: el sistema de 1er orden</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Cobelli y Carson (2019), §2.3.1–2.3.4</h3>
+      <ul style="font-size:24px"><li>§2.3.2 Comportamiento dinámico: impulso, escalón, seno</li><li>§2.3.3 Solución clásica · §2.3.4 Caso general</li></ul>
+      <p class="soft" style="font-size:21px">Khoo, cap. 4: análisis en el tiempo de sistemas lineales.</p></div>
+    <div class="col card vio" style="border-color:#B392F0"><h3>Para pensar</h3>
+      <p style="font-size:25px">La IVGTT supone $K_G$ constante. Si la insulina sube y acelera la limpieza, ¿la curva de $\ln(G-G_b)$ seguiría siendo recta?</p></div>
+  </div>
 </section>
 
 <!-- tiempo: 2 min -->
 <section class="slide">
-  <h2>En el cuadernillo</h2>
+  <h2>En el cuadernillo: problemas 1–14</h2>
   <div class="row">
     <div class="col card dep"><ul>
-      <li>Clasificar modelos: ¿1er orden? ¿lineal? ¿invariante?</li>
-      <li>Resolver $G(t)$ para impulso y escalón</li>
-      <li>$\tau$, $t_{1/2}$, $t_{95}$ de 3 pacientes</li>
-      <li>$K_G$ con dos muestras (logaritmo)</li>
-      <li>Pico de una comida y retraso de un seno</li></ul></div>
+      <li>1–4: clasificar, $\tau$, $t_{1/2}$, $t_{95}$</li>
+      <li>5–8: $G(t)$ para impulso y escalón; $K_G$ con dos muestras</li>
+      <li>9–12: comida, seno, superposición y cascada</li>
+      <li>13–14: linealización y factor integrante</li></ul></div>
     <div class="col card"><p style="font-size:26px">Todo a mano, con calculadora. Revisa tus resultados contra la simulación de la práctica.</p></div>
   </div>
 </section>
 
-<!-- ===================== TALLER: P2 (2 h 30 + 30 min de cierre) ===================== -->
-<!-- tiempo: 5 min -->
+<!-- tiempo: 10 min -->
 <section class="slide">
-  <div class="kicker">Taller · Práctica 2 · 2 h 30</div>
+  <div class="kicker">Briefing de la Práctica 2 · quiz previo</div>
+  <h2>Antes del taller: cinco preguntas</h2>
+  <div class="row">
+    <div class="col" style="flex:1.6">
+      <ol style="font-size:23px;line-height:1.5;padding-left:34px;margin:0">
+        <li>Para estimar $K_G$ se grafica: (a) $\ln G$ (b) $\ln(G-G_b)$ (c) $G-G_b$ <span class="reveal" data-a="(b)">ver</span></li>
+        <li>$K_G=0.02$ min⁻¹ equivale a: (a) 0.02 %/min (b) 2 %/min (c) 20 %/min <span class="reveal" data-a="(b)">ver</span></li>
+        <li>En la cascada, la entrada de la insulina es: (a) el bolo (b) $G-G_b$ (c) $I_b$ <span class="reveal" data-a="(b)">ver</span></li>
+        <li>Con $K_G$ menor, $t_{95}$: (a) baja (b) igual (c) sube <span class="reveal" data-a="(c)">ver</span></li>
+        <li>Muestras cerca de la basal sirven para el ajuste: (a) mejor (b) peor, por el ruido <span class="reveal" data-a="(b)">ver</span></li>
+      </ol>
+    </div>
+    <div class="col card ok"><h3>En la práctica</h3>
+      <ul style="font-size:22px"><li>Núcleo: cascada con Euler, $K_G$ y diagnóstico</li><li>Extensión: ruido de ±3 mg/dL, reto y reporte</li><li>Exposición: se prepara fuera del taller</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">1er orden LTI: $\dot x=-a x+b u$, una sola constante de tiempo $\tau=1/a$.</li>
+    <li class="frag">Se resuelve separando variables: final + (inicial − final)$e^{-t/\tau}$.</li>
+    <li class="frag">En $3\tau$ llega al 95 %; $t_{1/2}=0.693\,\tau$.</li>
+    <li class="frag">Impulso decae, escalón sube, comida hace pico, seno se retrasa.</li>
+    <li class="frag">Factor integrante: libre + forzada (convolución); lineal ⇒ superposición.</li>
+    <li class="frag">$K_G$ = pendiente de $\ln(G-G_b)$: diagnóstico con un número.</li>
+  </ul>
+  <div class="card dep frag"><p><b>Próxima semana:</b> la insulina regresa a la glucosa: <b>retroalimentación</b>, diagramas de bloques y la respiración de Cheyne–Stokes.</p></div>
+</section>
+
+<!-- ===================== PRÁCTICA (120 min) ===================== -->
+<!-- tiempo: 5 min · práctica -->
+<section class="slide">
+  <div class="kicker">Práctica 2 · 2 h</div>
   <h2>P2 · Simulación y análisis de modelos dinámicos de glucosa e insulina</h2>
   <h3 style="margin-top:-12px">Modelo de esta versión: IVGTT con dos sistemas de 1er orden en cascada</h3>
   <div class="row">
@@ -259,7 +472,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min · práctica -->
 <section class="slide">
   <div class="kicker">P2 · Concepto: sistemas en cascada</div>
   <h2>La glucosa es la entrada de la insulina</h2>
@@ -281,7 +494,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 10 min -->
+<!-- tiempo: 10 min · práctica -->
 <section class="slide" id="s-ivg">
   <h2>Muévelo: IVGTT de tres pacientes<span class="ilus">valores ilustrativos</span></h2>
   <div class="row">
@@ -295,27 +508,7 @@ pre.code .c{color:#9aa0b4}pre.code .k{color:#B392F0}
   </div>
 </section>
 
-<!-- tiempo: 5 min -->
-<section class="slide">
-  <div class="kicker">P2 · Concepto: estimar $K_G$ con logaritmos</div>
-  <h2>Una exponencial se vuelve recta con $\ln$</h2>
-  <div class="row">
-    <div class="col">
-      <p class="frag">$G-G_b=\Delta G_0\,e^{-K_G t}$ ⟹ $\ln(G-G_b)=\ln\Delta G_0-K_G\,t$</p>
-      <p class="frag">Recta en $t$ con <b class="dep">pendiente $-K_G$</b>.</p>
-      <p class="frag">Con dos muestras: $K_G=\dfrac{\ln\big[(G_1-G_b)/(G_2-G_b)\big]}{t_2-t_1}$</p>
-      <p class="frag">Con muchas: ajusta una recta (<code>np.polyfit</code>).</p>
-    </div>
-    <div class="col card dep frag">
-      <h3>Ejemplo · prediabetes</h3>
-      <p style="font-size:26px">$G(10)=267.4$, $G(40)=213.8$, $G_b=90$</p>
-      <p style="font-size:26px">$K_G=\dfrac{\ln(177.4/123.8)}{30}=\dfrac{0.360}{30}=$ <b class="dep">0.012</b> min⁻¹</p>
-      <p style="font-size:26px">$K_G$ = <b class="dep">1.2 %/min</b> → $\tau$ = 83 min</p>
-    </div>
-  </div>
-</section>
-
-<!-- tiempo: 10 min -->
+<!-- tiempo: 10 min · práctica -->
 <section class="slide">
   <div class="kicker">P2 · Código base en Colab</div>
   <h2>Euler para dos estados y ajuste de $K_G$</h2>
@@ -336,21 +529,22 @@ h = 0.1; t = np.arange(0, 240+h, h)
   </div>
 </section>
 
-<!-- tiempo: 5 min (lectura; el resto es trabajo en equipo) -->
+<!-- tiempo: 75 min · práctica (lectura; el resto es trabajo en equipo) -->
 <section class="slide">
   <div class="kicker">P2 · Pasos</div>
   <h2>Qué hacer y cuánto tiempo</h2>
   <ol style="font-size:27px;line-height:1.55;padding-left:40px;margin:0">
-    <li><b>Quiz + caso (15 min)</b>: 5 preguntas de la clase.</li>
-    <li><b>POE (20 min)</b>: bolo contra comida en el simulador.</li>
-    <li><b>Solución a mano (30 min)</b>: $G(t)$ de impulso y escalón sobre la simulación.</li>
-    <li><b>Cascada (40 min)</b>: Euler para $G$ e $I$; pico de insulina.</li>
-    <li><b>Reto (45 min)</b>: $K_G$ con <code>polyfit</code>, tabla y diagnóstico de A, B, C.</li>
+    <li><b>POE (15 min)</b>: bolo contra comida en el simulador.</li>
+    <li><b>Solución a mano (20 min)</b>: $G(t)$ de impulso y escalón sobre la simulación.</li>
+    <li><b>Cascada (35 min)</b>: Euler para $G$ e $I$; pico de insulina.</li>
+    <li><b>$K_G$ (30 min)</b>: <code>polyfit</code> y tabla de A, B, C.</li>
+    <li><b>Diagnóstico (10 min)</b>: justifica sano / prediabetes / DM2.</li>
+    <li><b>Revisión y cierre (10 min)</b>: compara con los resultados esperados.</li>
   </ol>
-  <p class="soft frag">Lo que falte del reto se termina como trabajo independiente.</p>
+  <div class="card dep" style="margin-top:12px;padding:12px 20px"><p style="font-size:23px"><b>Extensión (trabajo independiente):</b> ajuste con ruido (5.3), reto, reporte y exposición.</p></div>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min · práctica -->
 <section class="slide">
   <div class="kicker">P2 · Resultados esperados<span class="ilus">valores ilustrativos</span></div>
   <h2>Así debe salir tu tabla</h2>
@@ -364,27 +558,27 @@ h = 0.1; t = np.arange(0, 240+h, h)
   <p class="soft" style="font-size:22px">$G_b$=90 mg/dL, $I_b$=10 μU/mL, $n$=0.1 min⁻¹. $G$ en mg/dL, $I$ en μU/mL.</p>
 </section>
 
-<!-- tiempo: 5 min -->
+<!-- tiempo: 5 min · práctica -->
 <section class="slide">
-  <div class="kicker">P2 · Errores comunes, reto y entregable</div>
+  <div class="kicker">P2 · Errores comunes · extensión: reto y entregable</div>
   <h2>Antes de entregar, revisa esto</h2>
   <div class="row">
     <div class="col card acc"><h3>Errores comunes</h3>
       <ul style="font-size:24px"><li>Usar $\ln G$ en vez de $\ln(G-G_b)$</li><li>Ajustar con datos cerca de la basal (ruido)</li><li>Confundir %/min con min⁻¹ (×100)</li><li>Actualizar $I$ con la $G$ ya avanzada</li><li>Olvidar el $\max(\cdot,0)$ del estímulo</li></ul></div>
-    <div class="col card ok"><h3>Reto</h3>
+    <div class="col card ok"><h3>Reto · extensión</h3>
       <p style="font-size:24px">¿Quién tarda más en volver a la basal? Calcula $K_G$ con ruido de ±3 mg/dL: ¿cambia el diagnóstico?</p>
       <h3>Entregable</h3>
       <p style="font-size:24px">Tabla $K_G$, $\tau$, $t_{1/2}$, $t_{95}$ por paciente + gráfica $G$ e $I$ + diagnóstico justificado.</p></div>
   </div>
 </section>
 
-<!-- tiempo: 30 min (cierre del taller) -->
+<!-- tiempo: 5 min · práctica (cierre) -->
 <section class="slide">
-  <div class="kicker">Cierre del taller · 30 min</div>
+  <div class="kicker">Cierre · 5 min · la exposición es extensión</div>
   <h2>Exposición: el comportamiento dinámico de 1er orden</h2>
   <div class="row">
     <div class="col">
-      <ul><li>Cada equipo, <b>3 minutos</b>, una sola figura.</li>
+      <ul><li>Se prepara fuera del taller; <b>3 minutos</b> por equipo, una figura.</li>
         <li>Tema por sorteo: impulso, escalón, comida o seno.</li>
         <li>Explica: forma de la curva, papel de $\tau$, ejemplo clínico.</li>
         <li>Cierra con el diagnóstico de un paciente de la práctica.</li></ul>
@@ -392,19 +586,6 @@ h = 0.1; t = np.arange(0, 240+h, h)
     <div class="col card dep"><h3>Se evalúa (lista de cotejo)</h3>
       <ul style="font-size:25px"><li>Ecuación y solución correctas</li><li>Figura legible con unidades</li><li>Interpretación clínica</li><li>Tiempo respetado</li></ul></div>
   </div>
-</section>
-
-<!-- tiempo: 2 min -->
-<section class="slide">
-  <h2>Para llevar</h2>
-  <ul>
-    <li class="frag">1er orden LTI: $\dot x=-a x+b u$, una sola constante de tiempo $\tau=1/a$.</li>
-    <li class="frag">Se resuelve separando variables: final + (inicial − final)$e^{-t/\tau}$.</li>
-    <li class="frag">En $3\tau$ llega al 95 %; $t_{1/2}=0.693\,\tau$.</li>
-    <li class="frag">Impulso decae, escalón sube, comida hace pico, seno se retrasa.</li>
-    <li class="frag">$K_G$ = pendiente de $\ln(G-G_b)$: diagnóstico con un número.</li>
-  </ul>
-  <div class="card dep frag"><p><b>Próxima semana:</b> la insulina regresa a la glucosa: <b>retroalimentación</b>, diagramas de bloques y la respiración de Cheyne–Stokes.</p></div>
 </section>
 
 </div>
@@ -481,6 +662,23 @@ function btns(id,cb){const b=[...$(id).children];b.forEach(e=>e.addEventListener
   btns('ivg-b',d=>{const p=P[+d.p];$('ivg-k').value=p[0];$('ivg-g').value=p[1];sim();draw();});
   ['ivg-k','ivg-g'].forEach(i=>$(i).addEventListener('input',()=>{sim();draw();}));sim();cur=30;draw();
   let last=0;(function loop(ts){if($('s-ivg').classList.contains('on')&&ts-last>40){cur=(cur+1)%TF;draw();last=ts;}requestAnimationFrame(loop);})(0);
+})();
+// --- Linealización de Michaelis–Menten
+(function(){
+  const cv=$('cv-lin'),g=cv.getContext('2d'),W=cv.width,H=cv.height,Vm=10,TF=12;
+  const x0=90,y0=30,w=W-130,h=H-100;
+  function draw(){
+    const C0=+$('lin-c').value,Km=+$('lin-k').value,a=Vm/Km;
+    $('lin-cv').textContent=C0+' mg/L';$('lin-kv').textContent=Km+' mg/L';$('lin-r').textContent=(C0/Km).toFixed(2);
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);frame(g,x0,y0,w,h,'t (h)','C (mg/L)');
+    const X=t=>x0+t/TF*w,Y=c=>y0+h-c/C0*h;
+    g.fillStyle=C.soft;g.font='17px Inter,sans-serif';[0,3,6,9,12].forEach(t=>g.fillText(t,X(t)-6,y0+h+22));[0,0.5,1].forEach(f=>g.fillText((f*C0).toFixed(0),x0-44,Y(f*C0)+6));
+    let c=C0,P=[[X(0),Y(C0)]],L=[[X(0),Y(C0)]],err=0;const dt=0.005;
+    for(let i=1;i<=TF/dt;i++){c+=dt*(-Vm*c/(Km+c));const t=i*dt,cl=C0*Math.exp(-a*t);err=Math.max(err,Math.abs(c-cl));if(i%20==0){P.push([X(t),Y(c)]);L.push([X(t),Y(cl)]);}}
+    line(g,P,C.dep,4);line(g,L,C.ind,3);
+    $('lin-e').textContent=err.toFixed(1)+' mg/L ('+(100*err/C0).toFixed(0)+' % de C₀)';
+  }
+  ['lin-c','lin-k'].forEach(i=>$(i).addEventListener('input',draw));draw();
 })();
 </script>
 </body>

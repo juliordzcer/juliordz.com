@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 9 · Logística, SVM y árboles</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:16px 22px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:6px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.eq td,.eq th{text-align:center;padding:8px 10px}
+canvas.fix{flex:none}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 9">
+<div id="stage">
+
+<!-- tiempo: 2 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 9 · Unidad 3</div>
+  <h1>Fronteras, márgenes y <span class="dep">preguntas</span></h1>
+  <div class="line"></div>
+  <h3>3.1.3 Regresión logística · 3.1.4 SVM · 3.1.5 Árboles y bosques</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Sigmoide y log-loss</li><li>Margen y vectores de soporte</li><li>Kernel RBF: C y γ</li><li>Gini, profundidad, bosques</li><li>Caso clínico; briefing y quiz de P10</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P10</b> SVM y árboles de decisión</li><li>Mismas características de P9</li><li>Rejilla de C y γ</li><li>Leer un árbol con <code>plot_tree</code></li><li>Tabla de 6 modelos</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Sigmoide y decisión</li><li>Log-loss de una predicción</li><li>Gini de un nodo y de un corte</li><li>Margen de un SVM 2D</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 6 min -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>«¿Por qué dice que es neumonía?», pregunta la neumóloga</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>KNN: «porque se parece a otras 19». Poco convincente.</li>
+        <li class="frag">Regresión logística: «la textura pesa +3.1». Algo mejor.</li>
+        <li class="frag">Árbol: «homogeneidad baja <b>y</b> patrón LBP 5 alto → neumonía». Se lee como una guía clínica.</li>
+        <li class="frag">SVM RBF: la más exacta en validación… y la más difícil de explicar.</li></ul>
+    </div>
+    <div class="col card"><h3>Hoy</h3>
+      <p>Tres familias de fronteras y el precio de cada una: <b>exactitud</b>, <b>tiempo</b> e <b>interpretabilidad</b>.</p>
+      <p class="frag mini soft">Szeliski §5.1.3–5.1.5; Davies cap. 13–14.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 30 min · 3.1.3 regresión logística -->
+<section class="slide">
+  <div class="kicker">3.1.3 Regresión logística</div>
+  <h2>Una recta que entrega probabilidades</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$P(y=1\mid x)=\sigma(w^\top x+b)$$</p><p>$$\sigma(z)=\frac{1}{1+e^{-z}}$$</p>
+      <ul><li class="frag">$\sigma(0)=0.5$: la frontera es el hiperplano $w^\top x+b=0$.</li>
+        <li class="frag">$w_j&gt;0$: la característica $j$ empuja hacia neumonía.</li>
+        <li class="frag">Decides con un umbral $u$ (0.5 por defecto; clínica: ajústalo).</li></ul>
+    </div>
+    <div class="col card"><h3>Se entrena minimizando la log-loss</h3>
+      <p>$$L=-\frac1n\sum\big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\big]$$</p>
+      <p class="frag mini">Castiga fuerte estar <b>seguro y equivocado</b>: $-\ln 0.1=2.30$ contra $-\ln 0.9=0.105$.</p>
+      <p class="frag mini dep">Sin fórmula cerrada: descenso de gradiente, como en S6. Es una neurona (S11).</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.1.3 Derivación</div>
+  <h2>¿De dónde sale la sigmoide? De pedir que los momios sean lineales</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Una recta $z=w^\top x+b$ va de $-\infty$ a $\infty$; una probabilidad no. Se modela el <b>logaritmo de los momios</b>:</p>
+      <p class="frag">$$\ln\frac{p}{1-p}=z$$</p>
+      <p class="frag mini">Exponencia: $\frac{p}{1-p}=e^{z}\;\Rightarrow\;p=e^{z}-p\,e^{z}$</p>
+      <p class="frag">$$p\,(1+e^{z})=e^{z}\;\Rightarrow\;p=\frac{1}{1+e^{-z}}=\sigma(z)$$</p>
+    </div>
+    <div class="col card"><h3>Lectura clínica de un peso</h3>
+      <p class="mini frag">Si $x_j$ sube 1 (una desviación estándar, porque está estandarizada), $z$ sube $w_j$ y los momios se multiplican por $e^{w_j}$.</p>
+      <p class="mini frag">$w_j=\ln4=1.386$: los momios de neumonía se <b>cuadruplican</b>.</p>
+      <p class="mini frag">Ejemplo: momios 4 → $p=\sigma(\ln 4)=0.8$.</p>
+      <p class="mini frag soft">Es la misma razón de momios que se reporta en epidemiología.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-sig">
+  <h2>Ajusta $w$ y $b$: la log-loss te dice qué tan bien</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 760px"><canvas id="sg-cv" class="fix" width="740" height="470"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">$w$ <input id="sg-w" type="range" min="0" max="30" step="0.5" value="8"><b id="sg-wv"></b></div>
+      <div class="ctrl">$b$ <input id="sg-b" type="range" min="-20" max="0" step="0.25" value="-4"><b id="sg-bv"></b></div>
+      <div class="ctrl">umbral <input id="sg-u" type="range" min="0.05" max="0.95" step="0.05" value="0.5"><b id="sg-uv"></b></div>
+      <p>log-loss: <b id="sg-l" class="dep"></b></p>
+      <p>sens.: <b id="sg-se" class="ok"></b> · espec.: <b id="sg-sp" class="ind"></b></p>
+      <p class="mini soft">Característica: energía GLCM (escala 0–1). Arriba neumonía, abajo normal.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Probabilidad, decisión y costo de una predicción</h2>
+  <div class="row">
+    <div class="col">
+      <p>Modelo $w=3$, $b=-1.5$, característica $x=0.8$:</p>
+      <ul class="mini"><li class="frag">$z=3(0.8)-1.5=0.9$</li>
+        <li class="frag">$p=\sigma(0.9)=1/(1+e^{-0.9})=$ <span class="dep">0.711</span> → neumonía con $u=0.5$</li>
+        <li class="frag">¿Dónde está la frontera? $3x-1.5=0$ → $x=$ <span class="dep">0.5</span></li>
+        <li class="frag">Si era neumonía: log-loss $=-\ln 0.711=0.341$</li>
+        <li class="frag">Si era normal: $-\ln(1-0.711)=1.241$</li></ul>
+    </div>
+    <div class="col card"><h3>Valores útiles</h3>
+      <table class="mini"><tr><th>$z$</th><th>$\sigma(z)$</th></tr><tr><td>−1</td><td>0.269</td></tr><tr><td>0</td><td>0.5</td></tr><tr><td>2</td><td>0.881</td></tr></table>
+      <p class="frag mini">Simetría: $\sigma(-z)=1-\sigma(z)$.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.1.3 Derivación del gradiente</div>
+  <h2>El gradiente de la log-loss es sorprendentemente simple: $(p-y)\,x$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Para un ejemplo: $\ell=-[y\ln p+(1-y)\ln(1-p)]$, con $p=\sigma(z)$, $z=wx+b$.</p>
+      <p class="frag mini">1. Derivada de la sigmoide: $\sigma'(z)=\sigma(z)\,(1-\sigma(z))=p(1-p)$</p>
+      <p class="frag mini">2. $\dfrac{\partial\ell}{\partial p}=-\dfrac{y}{p}+\dfrac{1-y}{1-p}=\dfrac{p-y}{p(1-p)}$</p>
+      <p class="frag mini">3. Regla de la cadena: $\dfrac{\partial\ell}{\partial z}=\dfrac{p-y}{p(1-p)}\cdot p(1-p)=\textcolor{#FFD166}{p-y}$</p>
+      <p class="frag mini">4. $\dfrac{\partial\ell}{\partial w}=(p-y)\,x$, $\;\dfrac{\partial\ell}{\partial b}=p-y$</p>
+    </div>
+    <div class="col card"><h3>Descenso de gradiente (S6)</h3>
+      <p class="frag">$$w\leftarrow w-\eta\,\frac1n\sum_i(p_i-y_i)\,x_i$$</p>
+      <p class="mini frag">El error $p-y$ es la «culpa»: si predijo 0.9 y era 0, empuja fuerte; si acertó, casi no mueve.</p>
+      <p class="mini frag">La log-loss es convexa: un solo mínimo, el descenso siempre llega.</p>
+      <p class="mini frag dep">En S11 esta misma cuenta, capa por capa, se llama retropropagación.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-gd">
+  <h2>Entrena la regresión logística paso a paso</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 640px;gap:10px"><canvas id="gd-cv" class="fix" width="620" height="300"></canvas><canvas id="gd-l" class="fix" width="620" height="200"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div class="ctrl">$\eta$ <input id="gd-e" type="range" min="0" max="4" step="1" value="2"><b id="gd-ev"></b></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="gd-1">1 paso</button><button class="btn" id="gd-10">10 pasos</button><button class="btn" id="gd-0">reiniciar</button></div>
+      <p>$w$ = <b id="gd-w" class="dep"></b> · $b$ = <b id="gd-b" class="dep"></b></p>
+      <p>log-loss: <b id="gd-L" class="ok"></b> · paso <b id="gd-n"></b></p>
+      <p class="mini soft">40 radiografías (energía GLCM). Con $\eta$ muy grande la pérdida oscila; con $\eta$ muy chica casi no avanza.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · nuevo</div>
+  <h2>Un paso de descenso de gradiente con 3 radiografías</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Datos $(x,y)$: (0.2, 0), (0.6, 1), (0.8, 1). Inicio $w=b=0$, $\eta=2$.</p>
+      <p class="frag mini">1. $p_i=\sigma(0)=0.5$ para los tres; $L=\ln2=0.693$.</p>
+      <p class="frag mini">2. $p-y$: 0.5, −0.5, −0.5.</p>
+      <p class="frag mini">3. $g_w=\frac13(0.5\cdot0.2-0.5\cdot0.6-0.5\cdot0.8)=\textcolor{#FFD166}{-0.200}$</p>
+      <p class="frag mini">4. $g_b=\frac13(0.5-0.5-0.5)=\textcolor{#FFD166}{-0.167}$</p>
+    </div>
+    <div class="col card"><h3>Actualiza</h3>
+      <p class="frag mini">$w=0-2(-0.200)=0.400$; $b=0-2(-0.167)=0.333$</p>
+      <p class="frag mini">Nuevas $p$: 0.602, 0.640, 0.658</p>
+      <p class="frag">$$L:\;0.693\;\rightarrow\;\textcolor{#06D6A0}{0.596}$$</p>
+      <p class="frag mini">Bajó. Pero la radiografía normal (0.2) subió a 0.602: falta seguir iterando.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–5 (sigmoide, frontera, momios, log-loss, un paso de gradiente).</p></div>
+</section>
+
+<!-- tiempo: 26 min · 3.1.4 SVM -->
+<section class="slide">
+  <div class="kicker">3.1.4 Máquina de soporte vectorial</div>
+  <h2>De todas las rectas que separan, la del margen más ancho</h2>
+  <div class="row">
+    <div class="col">
+      <svg viewBox="0 0 620 400" width="620" height="400"><g>
+        <rect width="620" height="400" rx="14" fill="#1c1f2b"/>
+        <line x1="60" y1="380" x2="520" y2="20" stroke="#FFD166" stroke-width="4"/>
+        <line x1="0" y1="320" x2="420" y2="-10" stroke="#9aa0b4" stroke-width="2" stroke-dasharray="8 6"/>
+        <line x1="160" y1="410" x2="620" y2="50" stroke="#9aa0b4" stroke-width="2" stroke-dasharray="8 6"/>
+        <g fill="#4CC9F0"><circle cx="90" cy="120" r="9"/><circle cx="150" cy="80" r="9"/><circle cx="60" cy="200" r="9"/><circle cx="190" cy="170" r="9"/><circle cx="230" cy="70" r="9"/></g>
+        <g fill="#EF476F"><circle cx="420" cy="300" r="9"/><circle cx="500" cy="230" r="9"/><circle cx="380" cy="360" r="9"/><circle cx="540" cy="330" r="9"/><circle cx="330" cy="270" r="9"/></g>
+        <circle cx="190" cy="170" r="16" fill="none" stroke="#06D6A0" stroke-width="3"/><circle cx="330" cy="270" r="16" fill="none" stroke="#06D6A0" stroke-width="3"/>
+        <text x="380" y="40" font-size="20" fill="#FFD166">w·x + b = 0</text><text x="20" y="390" font-size="19" fill="#06D6A0">○ vectores de soporte</text></g></svg>
+    </div>
+    <div class="col card">
+      <p>Margen $=\dfrac{2}{\lVert w\rVert}$. Se minimiza</p>
+      <p>$$\tfrac12\lVert w\rVert^2+C\sum_i\xi_i$$</p>
+      <ul class="mini"><li class="frag">$\xi_i$: cuánto se mete el punto $i$ en el margen.</li>
+        <li class="frag">$C$ grande: no tolera errores, margen estrecho → sobreajuste.</li>
+        <li class="frag">Solo importan los <b>vectores de soporte</b>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.1.4 Derivación</div>
+  <h2>¿Por qué el margen vale $2/\lVert w\rVert$?</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Distancia de un punto $x_0$ al hiperplano $w^\top x+b=0$:</p>
+      <p class="frag">$$d=\frac{|w^\top x_0+b|}{\lVert w\rVert}$$</p>
+      <p class="frag mini">La escala de $(w,b)$ es libre: se fija para que los puntos más cercanos cumplan $|w^\top x+b|=1$.</p>
+      <p class="frag mini">Cada lado queda a $1/\lVert w\rVert$: margen total $=2/\lVert w\rVert$.</p>
+      <p class="frag mini">Maximizar el margen = <b>minimizar</b> $\tfrac12\lVert w\rVert^2$ con $y_i(w^\top x_i+b)\ge1$.</p>
+    </div>
+    <div class="col card"><h3>Margen suave = pérdida bisagra</h3>
+      <p class="frag">$$\xi_i=\max\big(0,\;1-y_i f(x_i)\big)$$</p>
+      <table class="mini frag"><tr><th>$y\,f(x)$</th><th>situación</th><th>$\xi$</th></tr>
+        <tr><td>≥ 1</td><td>bien y fuera del margen</td><td class="ok">0</td></tr>
+        <tr><td>0 a 1</td><td>bien, dentro del margen</td><td class="dep">0 a 1</td></tr>
+        <tr><td>&lt; 0</td><td>mal clasificado</td><td class="acc">&gt; 1</td></tr></table>
+      <p class="mini frag">A diferencia de la log-loss, los puntos bien lejos no cuentan: solo los de soporte.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.1.4 Kernel</div>
+  <h2>El truco del kernel: fronteras curvas sin calcular coordenadas nuevas</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$f(x)=\sum_{i\in SV}\alpha_i y_i\,K(x_i,x)+b$$</p>
+      <p class="big">$$K(x,x')=e^{-\gamma\lVert x-x'\rVert^2}\;(\text{RBF})$$</p>
+    </div>
+    <div class="col card"><h3>Qué mueve cada perilla</h3>
+      <ul class="mini"><li><b>$\gamma$ chica</b>: cada vector influye lejos → frontera suave (casi lineal).</li>
+        <li class="frag"><b>$\gamma$ grande</b>: influencia local → islas alrededor de cada punto (sobreajuste).</li>
+        <li class="frag"><b>$C$</b>: cuánto castiga errores de entrenamiento.</li>
+        <li class="frag dep">Se eligen juntas con una rejilla y el conjunto de validación (P10).</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-svm">
+  <h2>SVM RBF: mueve C y γ y mira la frontera</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 560px"><canvas id="sv-cv" class="fix" width="540" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$\gamma$ <input id="sv-g" type="range" min="0" max="4" value="1"><b id="sv-gv"></b></div>
+      <div class="ctrl">$C$ <input id="sv-c" type="range" min="0" max="3" value="1"><b id="sv-cv"></b></div>
+      <p>Vectores de soporte: <b id="sv-n" class="ok"></b> de 100</p>
+      <p>Exactitud entrenamiento: <b id="sv-tr" class="ind"></b></p>
+      <p>Exactitud validación (300 nuevos): <b id="sv-va" class="dep"></b></p>
+      <p class="mini soft">Datos «lunas» con ruido. Modelos entrenados con scikit-learn. Busca la combinación con mejor validación: γ 0.5, C 10 → 0.917.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Margen y kernel con números</h2>
+  <div class="row">
+    <div class="col">
+      <p>SVM lineal con $w=(3,4)$, $b=-5$:</p>
+      <ul class="mini"><li class="frag">$\lVert w\rVert=5$ → margen $=2/5=$ <span class="dep">0.4</span></li>
+        <li class="frag">Punto $(2,1)$: $f=3(2)+4(1)-5=5$ → clase +</li>
+        <li class="frag">Distancia a la frontera: $|f|/\lVert w\rVert=$ <span class="dep">1.0</span></li>
+        <li class="frag">Punto $(1,0.5)$: $f=0$ → justo en la frontera</li></ul>
+    </div>
+    <div class="col card"><h3>RBF con $\lVert x-x'\rVert^2=2$</h3>
+      <p class="frag">$\gamma=0.5$: $K=e^{-1}=$ <span class="dep">0.368</span></p>
+      <p class="frag">$\gamma=5$: $K=e^{-10}=$ <span class="dep">0.000045</span></p>
+      <p class="frag mini">Con $\gamma=5$ ese vecino ya no «se ve»: cada punto decide solo cerca de sí.</p>
+      <p class="frag mini">Bisagra de $(1,0.6)$ con $y=+1$: $f=0.4$ → $\xi=$ <span class="dep">0.6</span> (dentro del margen).</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 6–9 (margen, distancia, bisagra y kernel RBF).</p></div>
+</section>
+
+<!-- tiempo: 24 min · 3.1.5 árboles y bosques -->
+<section class="slide">
+  <div class="kicker">3.1.5 Árboles de decisión</div>
+  <h2>Un árbol hace la pregunta que más limpia los grupos</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$G=1-\sum_c p_c^2$$</p>
+      <ul class="mini"><li>$G=0$: nodo puro. Dos clases 50/50: $G=0.5$.</li>
+        <li class="frag">Para cada característica y umbral, calcula el Gini ponderado de los hijos: $\frac{n_I}{n}G_I+\frac{n_D}{n}G_D$.</li>
+        <li class="frag">Elige el corte que más lo baja. Repite en cada hijo.</li>
+        <li class="frag acc">Sin límite de profundidad, cada hoja termina con una imagen: 100 % en entrenamiento.</li></ul>
+    </div>
+    <div class="col card"><h3>Raíz del árbol de la P10</h3>
+      <p class="mini"><code>glcm_homogeneidad ≤ −0.467</code></p>
+      <p class="mini">Raíz [1214 normal, 3494 neum.]: $G=0.383$</p>
+      <p class="mini">Izq. [1099, 475]: $G=0.421$ · Der. [115, 3019]: $G=0.071$</p>
+      <p class="frag mini dep">Ponderado: 0.188 → ganancia 0.195.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-gini">
+  <h2>Busca el mejor corte: mueve el umbral</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 640px"><canvas id="gi-cv" class="fix" width="620" height="500"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div style="display:flex;gap:10px"><button class="btn on" id="gi-x1">corte en $x_1$</button><button class="btn" id="gi-x2">corte en $x_2$</button></div>
+      <div class="ctrl">umbral <input id="gi-t" type="range" min="0" max="10" step="0.1" value="5"><b id="gi-tv"></b></div>
+      <p class="mini">Izquierda/abajo: <b id="gi-l"></b></p>
+      <p class="mini">Derecha/arriba: <b id="gi-r"></b></p>
+      <p>Gini ponderado: <b id="gi-w" class="dep"></b></p>
+      <canvas id="gi-cur" class="fix" width="520" height="150"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Gini de dos cortes posibles con 50 y 50</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Corte A</span>
+      <p class="mini">Izq. [40, 10], der. [10, 40]</p>
+      <p class="frag mini">$G_I=1-0.8^2-0.2^2=0.32$; $G_D=0.32$</p>
+      <p class="frag mini">Ponderado $=0.32$; ganancia $0.5-0.32=$ <span class="dep">0.18</span></p></div>
+    <div class="col card ok"><span class="tag ok">Corte B</span>
+      <p class="mini">Izq. [30, 0], der. [20, 50]</p>
+      <p class="frag mini">$G_I=0$; $G_D=1-(2/7)^2-(5/7)^2=0.408$</p>
+      <p class="frag mini">Ponderado $=0.7(0.408)=$ <span class="dep">0.286</span> → <b>gana B</b></p></div>
+  </div>
+  <p class="frag mini">Un hijo puro vale mucho aunque el otro quede mezclado.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.1.5 Bosques aleatorios</div>
+  <h2>Muchos árboles distintos votan mejor que uno profundo</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Cada árbol: una muestra con reemplazo (<i>bootstrap</i>) y, en cada nodo, solo $\sqrt d$ características al azar.</li>
+        <li class="frag">Árboles profundos (varianza alta) pero <b>distintos</b>: al promediar, la varianza baja.</li>
+        <li class="frag">Importancia: cuánto baja el Gini cada característica, sumado en el bosque.</li></ul>
+    </div>
+    <div class="col card"><h3>P10 en validación</h3>
+      <table class="mini"><tr><th>modelo</th><th>entr.</th><th>val.</th></tr>
+        <tr><td>árbol prof. 3</td><td>0.898</td><td>0.884</td></tr><tr><td>árbol sin límite</td><td class="acc">1.000</td><td>0.905</td></tr>
+        <tr><td>bosque 300</td><td>1.000</td><td class="ok">0.937</td></tr></table>
+      <p class="frag mini">Ganas exactitud, pierdes la explicación de una sola ruta.</p></div>
+  </div>
+  </section>
+
+<section class="slide">
+  <div class="kicker">3.1.5 Derivación · por qué promediar ayuda</div>
+  <h2>Promediar árboles baja la varianza, hasta un piso</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">$B$ árboles con varianza $\sigma^2$ cada uno y correlación $\rho$ entre pares:</p>
+      <p class="frag">$$\operatorname{Var}\Big(\frac1B\sum_b T_b\Big)=\rho\,\sigma^2+\frac{1-\rho}{B}\,\sigma^2$$</p>
+      <p class="frag mini">Con $\sigma^2=1$, $\rho=0.3$:</p>
+      <table class="mini frag"><tr><th>$B$</th><td>1</td><td>10</td><td>300</td></tr><tr><th>Var</th><td>1.000</td><td>0.370</td><td class="ok">0.302</td></tr></table>
+    </div>
+    <div class="col card"><h3>Lo que hace el bosque</h3>
+      <ul class="mini"><li class="frag">Más árboles: baja el segundo término (por eso 300).</li>
+        <li class="frag"><i>Bootstrap</i> y $\sqrt d$ características al azar: bajan $\rho$, el piso.</li>
+        <li class="frag">Árboles idénticos ($\rho=1$): promediar no sirve.</li></ul></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 10–14 (Gini, cortes, entropía, varianza del bosque).</p></div>
+</section>
+
+<!-- tiempo: 10 min · caso clínico y actividad en parejas -->
+<section class="slide">
+  <div class="kicker">Caso clínico</div>
+  <h2>Un algoritmo que el médico puede auditar: la raíz del árbol de la P10</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Regla: <code>glcm_homogeneidad ≤ −0.467</code> → normal; si no → neumonía. Entrenamiento: 1214 normales, 3494 neumonías.</p>
+      <table class="eq mini"><tr><th></th><th>rama «sí» (normal)</th><th>rama «no» (neum.)</th></tr>
+        <tr><th>normal</th><td class="ok">1099</td><td class="acc">115</td></tr><tr><th>neumonía</th><td class="acc">475</td><td class="ok">3019</td></tr></table>
+      <p class="mini frag">Sensibilidad $3019/3494=$ <span class="dep">0.864</span> · especificidad $1099/1214=$ <span class="dep">0.905</span> · exactitud 0.875.</p>
+    </div>
+    <div class="col card"><h3>Una sola pregunta ya hace mucho</h3>
+      <p class="mini frag">Un corte (un «sí/no» sobre la textura) llega a 0.875; el bosque de 300 árboles, 0.937 en validación.</p>
+      <p class="mini frag">La regulación de dispositivos médicos con IA pide explicar <b>cómo</b> decide: un árbol corto se documenta en una hoja.</p>
+      <p class="mini frag acc">Pero 475 neumonías caen en la rama «normal»: ¿aceptarías ese costo por la transparencia?</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En parejas · 7 min</div>
+  <h2>Escriban la guía clínica de un árbol de profundidad 2</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Datos</span>
+      <ul class="mini"><li>Raíz: homogeneidad ≤ −0.467 (rama «sí»: [1099, 475]).</li>
+        <li>En la rama «sí», segundo corte: LBP 5 ≤ 0.8 → [1050, 160]; si no → [49, 315].</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Hagan</span>
+      <ol class="mini"><li>Dibujen el árbol y escriban sus reglas en lenguaje médico.</li>
+        <li>Gini de la hoja [1050, 160]. <span class="reveal" data-a="1 − 0.868² − 0.132² = 0.229">ver</span></li>
+        <li>Si la hoja [49, 315] predice neumonía, ¿nueva sensibilidad de entrenamiento? <span class="reveal" data-a="(3019 + 315)/3494 = 0.954">ver</span></li></ol>
+      <p class="mini soft">Cifras del segundo corte: ilustrativas.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>Discriminativos: modelan la frontera, no los datos</h2>
+  <div class="row">
+    <div class="col card vio"><span class="tag vio">Lee</span>
+      <ul class="mini"><li><b>Szeliski §5.1.3–5.1.5</b> (pp. 198–205): logística, SVM (fig. 5.11–5.12) y bosques (fig. 5.13).</li>
+        <li class="frag"><b>Davies §13.9</b>: la máquina de soporte vectorial.</li>
+        <li class="frag">Szeliski contrasta modelos <b>generativos</b> (Bayes de S8) y <b>discriminativos</b> (los de hoy).</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reflexiona</span>
+      <p class="mini frag">La logística da probabilidades; el SVM, solo un lado y una distancia. Si el médico pide «¿qué tan seguro estás?», ¿cuál le contestas mejor y por qué?</p>
+      <p class="mini frag soft">Pista: busca «Platt scaling» y el aviso de <code>SVC(probability=True)</code>.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · comprobación rápida -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.9;padding-left:40px">
+    <li>Entrenamiento 1.000, validación 0.742 con $\gamma=0.1$ en la P10. ¿Diagnóstico? <span class="reveal" data-a="sobreajuste: γ demasiado grande, cada imagen es una isla (todo se predice neumonía)">ver</span></li>
+    <li>Si todos los árboles del bosque fueran idénticos, ¿cuánto bajaría la varianza? <span class="reveal" data-a="nada: con ρ = 1 la varianza sigue siendo σ²">ver</span></li>
+  </ol>
+  <p class="mini soft" style="margin-top:20px">Los problemas para practicar están en el cuadernillo (1–14).</p>
+</section>
+
+<!-- tiempo: 12 min · briefing y quiz P10 -->
+<section class="slide">
+  <div class="kicker">Briefing P10</div>
+  <h2>Lo que harás en el taller y por qué</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Objetivo</span>
+      <p class="mini">Con las <b>mismas</b> 176 características y partición de la P9, entrenar SVM (lineal y RBF con rejilla C×γ), árboles y un bosque; comparar 6 modelos en exactitud, AUC, tiempo e interpretabilidad.</p>
+      <span class="tag ok" style="margin-top:10px">Núcleo en el taller (2 h)</span>
+      <p class="mini">SVM → rejilla → árboles y lectura → bosque → tabla de 6 modelos → pipeline.</p></div>
+    <div class="col card dep"><span class="tag dep">Investigación previa e hipótesis</span>
+      <ul class="mini"><li>¿Qué es un hiperplano? ¿Un kernel? ¿Un ensamble?</li><li>¿Quién gana en exactitud y quién en interpretabilidad?</li></ul>
+      <span class="tag vio" style="margin-top:10px">Trabajo independiente</span>
+      <p class="mini">Reto del árbol de profundidad 2, cuestionario y reporte.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Quiz previo · P10</div>
+  <h2>Cinco preguntas antes de abrir Colab</h2>
+  <ol class="mini" style="line-height:1.55;padding-left:36px">
+    <li>$\sigma(0)$ vale… a) 0 b) 0.5 c) 1 <span class="reveal" data-a="b) 0.5: es la frontera">ver</span></li>
+    <li>En un SVM, aumentar $C$… a) ensancha el margen b) tolera menos errores y estrecha el margen c) no cambia nada <span class="reveal" data-a="b)">ver</span></li>
+    <li>$\gamma$ muy grande en RBF produce… a) frontera casi lineal b) islas alrededor de cada punto (sobreajuste) c) desajuste <span class="reveal" data-a="b)">ver</span></li>
+    <li>Gini de un nodo con [50, 50]: a) 0 b) 0.25 c) 0.5 <span class="reveal" data-a="c) 1 − 0.25 − 0.25">ver</span></li>
+    <li>Un bosque aleatorio reduce sobre todo… a) el sesgo b) la varianza c) el tiempo de entrenamiento <span class="reveal" data-a="b) la varianza, al promediar árboles distintos">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">Logística: sigmoide de una recta; se entrena con log-loss; da probabilidades.</li>
+    <li class="frag">SVM: margen máximo; RBF con $\gamma$ y $C$ elegidos por validación.</li>
+    <li class="frag">Árbol: preguntas que bajan el Gini; legible pero sobreajusta si crece sin límite.</li>
+    <li class="frag">Bosque: muchos árboles distintos; más exacto, menos explicable.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Taller:</b> P10 (2 h). <b>Próxima semana:</b> ¿y si no hay etiquetas? k-medias y PCA.</p></div>
+</section>
+
+<!-- Taller: 2 h -->
+<!-- tiempo: 10 min · práctica: objetivo y arranque -->
+<section class="slide">
+  <div class="kicker">Taller · P10 · 2 h</div>
+  <h2>P10 · SVM y árboles de decisión aplicados a imágenes biomédicas</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Implementar y comparar máquinas de soporte vectorial y árboles de decisión para clasificar imágenes biomédicas, evaluando desempeño e interpretabilidad con criterio técnico.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · <code>P10_svm_arboles.ipynb</code> · <code>caracteristicas_pneumonia64.npz</code> de la P9 (si no está, se recalcula igual).</p></div>
+    <div class="col card"><h3>Antes de empezar</h3>
+      <ul class="mini"><li>Investigación previa, briefing y quiz: ya en clase.</li><li>Abre el notebook y ejecuta la preparación.</li><li>Ten a la mano tu hipótesis escrita.</li><li>Las secciones marcadas «Extensión» son trabajo independiente.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · concepto previo</div>
+  <h2>Leer un nodo de <code>plot_tree</code></h2>
+  <div class="row">
+    <div class="col">
+      <svg viewBox="0 0 640 330" width="640" height="330"><g font-size="21" fill="#14161f" text-anchor="middle">
+        <rect x="170" y="10" width="300" height="130" rx="10" fill="#7fbfef"/>
+        <text x="320" y="42">glcm_homogeneidad ≤ −0.467</text><text x="320" y="70">gini = 0.383</text><text x="320" y="98">samples = 4708</text><text x="320" y="126">value = [1214, 3494]</text>
+        <rect x="10" y="200" width="270" height="110" rx="10" fill="#f0b68c"/><text x="145" y="235">gini = 0.421</text><text x="145" y="263">[1099, 475]</text><text x="145" y="291">class = normal</text>
+        <rect x="360" y="200" width="270" height="110" rx="10" fill="#3d9ee8"/><text x="495" y="235">gini = 0.071</text><text x="495" y="263">[115, 3019]</text><text x="495" y="291">class = neumonía</text>
+        <g stroke="#e9ebf2" stroke-width="3"><line x1="260" y1="140" x2="160" y2="198"/><line x1="380" y1="140" x2="480" y2="198"/></g>
+        <text x="190" y="175" fill="#06D6A0">sí</text><text x="450" y="175" fill="#EF476F">no</text></g></svg>
+    </div>
+    <div class="col card"><ul class="mini"><li>Umbral en <b>desviaciones estándar</b>: las características están estandarizadas (0 = media de entrenamiento).</li>
+      <li>Rama izquierda = la condición se cumple.</li><li>Color: clase mayoritaria; intensidad: pureza.</li>
+      <li>«Homogeneidad baja» → textura irregular → más neumonía.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>Rejilla con validación, árbol y bosque</h2>
+<pre class="code" style="font-size:19px">Cs, gammas = [0.1, 1, 10, 100], [0.001, 0.01, 0.1]
+for i, g in enumerate(gammas):
+    for j, C in enumerate(Cs):
+        m = SVC(kernel='rbf', C=C, gamma=g).fit(Z['train'], Y['train'])
+        rejilla[i, j] = accuracy_score(Y['val'], m.predict(Z['val']))     <span class="cm"># validación, no prueba</span>
+
+for prof in (3, 5, None):
+    res_arb[prof] = evaluar(DecisionTreeClassifier(max_depth=prof, random_state=0), f'Árbol prof={prof}')
+plot_tree(arbol3, feature_names=NOMBRES, class_names=['normal', 'neumonía'], filled=True)
+
+bosque = RandomForestClassifier(n_estimators=300, random_state=0, n_jobs=-1)
+res_rf = evaluar(bosque, 'Bosque 300 árboles')
+imp = np.argsort(-bosque.feature_importances_)[:10]</pre>
+</section>
+
+<!-- tiempo: 110 min · práctica: pasos 1–6 -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento: núcleo de 2 h en el taller</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>0</td><td>Arranque: preparación y características de P9</td><td>10 min</td></tr>
+    <tr><td>1</td><td>Balance de clases y línea base «todo neumonía»</td><td>10 min</td></tr>
+    <tr><td>2</td><td>SVM lineal y RBF con C = 1: métricas y tiempo</td><td>20 min</td></tr>
+    <tr><td>3</td><td>Rejilla de C y γ (12 modelos) en validación; mejor SVM</td><td>25 min</td></tr>
+    <tr><td>4</td><td>Árbol prof. 3, 5 y sin límite; leer el de prof. 3</td><td>25 min</td></tr>
+    <tr><td>5</td><td>Bosque de 300 árboles e importancias; tabla de 6 modelos</td><td>20 min</td></tr>
+    <tr><td>6</td><td><code>clasificar_clasico()</code> al pipeline y puesta en común</td><td>10 min</td></tr>
+    <tr class="soft"><td>E</td><td><b>Extensión (trabajo independiente):</b> figura y conclusión del reporte, reto del árbol de prof. 2, cuestionario</td><td>—</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados</div>
+  <h2>Misma partición que P9: la comparación es directa</h2>
+  <div class="row">
+    <div class="col">
+      <table class="mini"><tr><th>modelo</th><th>val.</th><th>sens. val.</th><th>prueba</th><th>sens. pr.</th><th>espec. pr.</th><th>AUC pr.</th></tr>
+        <tr><td>KNN k = 19</td><td>0.908</td><td>0.889</td><td>0.832</td><td>0.903</td><td class="ok">0.714</td><td>0.913</td></tr>
+        <tr><td>Naive Bayes</td><td>0.905</td><td>0.902</td><td>0.829</td><td>0.905</td><td>0.701</td><td>0.844</td></tr>
+        <tr><td>Reg. logística</td><td>0.948</td><td>0.959</td><td class="ok">0.840</td><td>0.977</td><td>0.611</td><td>0.939</td></tr>
+        <tr><td>SVM RBF C 10, γ 0.001</td><td class="ok">0.960</td><td>0.967</td><td>0.837</td><td class="ok">0.987</td><td>0.585</td><td class="ok">0.946</td></tr>
+        <tr><td>Árbol sin límite</td><td>0.905</td><td>0.925</td><td>0.811</td><td>0.928</td><td>0.615</td><td>0.772</td></tr>
+        <tr><td>Bosque 300</td><td>0.937</td><td>0.967</td><td>0.825</td><td>0.974</td><td>0.577</td><td>0.943</td></tr></table>
+    </div>
+    <div class="col card" style="flex:0 0 380px"><h3>Rejilla (val.)</h3>
+      <p class="mini">γ 0.001: 0.927 · 0.943 · <b class="ok">0.960</b> · 0.954</p>
+      <p class="mini">γ 0.01: 0.918 · 0.941 · 0.939 · 0.939</p>
+      <p class="mini">γ 0.1: <span class="acc">0.742</span> en las cuatro C</p>
+      <p class="mini soft">Tiempos de entrenamiento: KNN ≈ 0 s, NB 0.01 s, SVM ≈ 0.3–2 s, bosque ≈ 1 s (CPU; varían).</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Recalcular características con otro código: ya no es comparable con P9.</li>
+        <li>Elegir C y γ con prueba.</li><li>Leer el umbral del árbol como gris crudo (está estandarizado).</li>
+        <li><code>SVC(probability=True)</code>: lento y obsoleto; usa <code>decision_function</code> para el AUC.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">Árbol de profundidad 2 con 3 características (las más importantes del bosque). Escribe sus reglas como las leería un médico. ¿Cuánta exactitud de validación pierdes?</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Notebook ejecutado · rejilla C×γ · árbol leído · tabla de 6 modelos con interpretabilidad · conclusión · cuestionario.</p></div>
+  </div>
+</section>
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function axes(g,W,H,m){g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);}
+function pos(cv,e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];}
+
+const SV={"X": [[-0.529, 1.285], [1.821, -0.466], [0.431, -0.516], [-0.627, -0.451], [0.371, -1.302], [1.819, 0.735], [0.078, 0.184], [0.51, -1.664], [-0.597, 0.278], [1.371, 0.224], [-0.879, 0.653], [1.695, -0.912], [1.128, -1.653], [0.818, 1.643], [-0.037, 0.54], [-0.978, 1.51], [-0.225, 1.703], [-0.221, 1.009], [-0.832, 0.932], [0.748, 0.55], [-1.238, 0.726], [-0.042, -0.719], [0.208, 0.889], [0.231, -1.166], [-1.307, -0.607], [-1.407, -1.037], [0.119, 0.142], [1.896, -0.427], [1.601, -0.095], [1.109, -0.566], [-0.03, -0.635], [0.627, -2.143], [1.539, -0.406], [-0.091, -0.938], [-0.487, 0.573], [-0.76, 1.311], [-0.424, 1.309], [-0.36, 0.031], [-0.852, -0.06], [0.593, -1.448], [1.15, -0.464], [0.159, -1.055], [-1.553, -0.309], [-1.771, -0.156], [0.593, 0.253], [0.486, 1.96], [0.199, 2.277], [-0.98, 0.848], [-1.72, -0.113], [0.309, -0.127], [1.02, -0.4], [-0.995, -0.786], [0.249, 0.37], [-1.144, 0.763], [-0.202, 0.098], [-0.344, -0.115], [0.031, 1.279], [-0.814, 0.039], [-0.313, 1.854], [-0.685, 0.565], [0.154, 0.891], [-0.984, 1.295], [-0.331, -0.553], [-0.421, -1.031], [0.241, -1.744], [0.671, -1.012], [-0.732, 1.242], [1.225, -1.455], [0.275, 0.59], [1.895, -1.574], [-0.287, 1.053], [-1.636, 1.144], [-1.56, -0.265], [1.717, -0.179], [1.856, 0.397], [-0.164, -1.538], [-0.173, 1.504], [1.397, 0.39], [0.156, -1.146], [0.888, -1.22], [-0.72, 1.723], [-1.198, 1.4], [0.891, -0.738], [-1.552, 0.469], [-1.612, -1.161], [-0.536, -0.205], [-0.342, -0.503], [0.263, 0.09], [1.334, -0.73], [0.008, -0.587], [1.317, -1.108], [-1.491, 0.683], [-0.224, 0.945], [0.988, -1.759], [0.756, 0.627], [1.352, 0.609], [-0.318, -1.494], [0.51, -1.099], [-2.052, 0.33], [-2.027, -0.076]], "y": [0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0], "M": {"0.1_0.1": {"sv": [0, 2, 6, 13, 14, 16, 17, 18, 19, 20, 22, 24, 25, 26, 36, 40, 42, 43, 44, 45, 46, 47, 48, 49, 52, 53, 54, 56, 57, 60, 68, 70, 72, 76, 83, 84, 87, 91, 92, 94, 98, 99, 1, 3, 4, 5, 8, 9, 10, 21, 23, 27, 28, 29, 30, 32, 33, 34, 37, 38, 39, 41, 50, 51, 55, 59, 62, 63, 64, 65, 73, 74, 75, 77, 78, 79, 82, 85, 86, 88, 89, 95, 96, 97], "a": [-0.1, -0.1, -0.1, -0.1, -0.1, -0.0559, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.0559, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1], "b": -0.07, "tr": 0.85, "va": 0.833}, "0.1_1": {"sv": [2, 6, 13, 14, 19, 22, 24, 25, 26, 40, 42, 43, 44, 48, 49, 52, 54, 57, 60, 68, 72, 84, 87, 94, 3, 5, 8, 9, 10, 21, 28, 30, 33, 34, 37, 38, 50, 51, 55, 59, 62, 63, 74, 77, 85, 86, 89, 95, 96], "a": [-1.0, -1.0, -0.9258, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -0.5778, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.2059, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.2977], "b": -0.1417, "tr": 0.85, "va": 0.847}, "0.1_10": {"sv": [2, 6, 14, 19, 20, 24, 25, 26, 40, 42, 44, 49, 52, 54, 57, 68, 72, 84, 87, 94, 3, 5, 8, 9, 10, 21, 30, 34, 37, 38, 50, 51, 55, 59, 62, 74, 77, 85, 86, 89, 95], "a": [-10.0, -10.0, -10.0, -10.0, -2.2229, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -8.9381, -6.7408, -10.0, -10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 4.257, 10.0, 10.0, 10.0, 10.0, 2.7007, 10.0, 10.0, 10.0, 10.0, 0.9441, 10.0, 10.0, 10.0, 10.0, 10.0], "b": 0.0468, "tr": 0.89, "va": 0.853}, "0.1_100": {"sv": [2, 6, 13, 20, 24, 25, 26, 40, 44, 47, 49, 52, 53, 54, 57, 87, 3, 8, 9, 10, 34, 37, 38, 50, 51, 55, 59, 82, 85, 89, 95], "a": [-100.0, -100.0, -3.9483, -71.8881, -100.0, -93.0801, -100.0, -100.0, -100.0, -34.0553, -100.0, -58.8087, -100.0, -100.0, -100.0, -100.0, 21.95, 100.0, 68.0138, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 71.8167, 100.0, 100.0, 100.0], "b": -0.8554, "tr": 0.93, "va": 0.903}, "0.5_0.1": {"sv": [2, 6, 13, 14, 15, 17, 19, 20, 22, 24, 25, 26, 40, 42, 43, 44, 45, 46, 47, 48, 49, 52, 53, 54, 57, 58, 60, 68, 71, 72, 80, 81, 83, 84, 87, 91, 92, 94, 98, 99, 1, 3, 5, 8, 9, 10, 11, 12, 21, 27, 28, 29, 30, 31, 32, 33, 34, 37, 38, 41, 50, 51, 55, 59, 62, 63, 64, 69, 73, 74, 75, 77, 82, 85, 86, 89, 93, 95, 96], "a": [-0.1, -0.1, -0.1, -0.1, -0.1, -0.0215, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.0338, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.0988, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.0565, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1], "b": -0.0328, "tr": 0.89, "va": 0.853}, "0.5_1": {"sv": [2, 6, 13, 18, 19, 20, 24, 25, 26, 40, 42, 44, 46, 47, 49, 52, 53, 54, 57, 72, 84, 87, 94, 3, 5, 8, 9, 10, 29, 31, 34, 37, 38, 50, 51, 55, 59, 69, 77, 82, 85, 86, 89, 95], "a": [-1.0, -1.0, -0.2348, -0.4792, -1.0, -0.6778, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -0.3407, -1.0, -1.0, -0.4123, -1.0, -1.0, -1.0, -0.6061, -0.2787, -1.0, -0.529, 1.0, 0.2867, 1.0, 1.0, 1.0, 1.0, 0.4955, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.317, 1.0, 0.5714, 1.0, 0.8882, 1.0, 1.0], "b": -0.1269, "tr": 0.93, "va": 0.893}, "0.5_10": {"sv": [2, 6, 13, 14, 18, 24, 25, 40, 47, 49, 53, 54, 57, 8, 10, 29, 34, 37, 50, 51, 55, 59, 82, 89, 95], "a": [-10.0, -10.0, -1.2428, -3.3444, -10.0, -10.0, -2.0844, -10.0, -10.0, -7.6435, -2.1295, -10.0, -10.0, 10.0, 10.0, 2.2722, 10.0, 10.0, 10.0, 10.0, 2.6275, 10.0, 7.3434, 8.4091, 5.7926], "b": -0.414, "tr": 0.95, "va": 0.917}, "0.5_100": {"sv": [2, 14, 18, 25, 40, 47, 54, 57, 10, 29, 34, 37, 38, 50, 51, 55, 82, 89, 95], "a": [-100.0, -25.5419, -80.3634, -1.2234, -100.0, -17.8792, -100.0, -100.0, 100.0, 27.7866, 77.7009, 100.0, 6.9972, 100.0, 4.9386, 13.7665, 25.4671, 61.6463, 6.7045], "b": -0.8023, "tr": 0.96, "va": 0.9}, "2_0.1": {"sv": [2, 6, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 25, 26, 35, 40, 42, 43, 44, 45, 46, 47, 48, 49, 52, 53, 54, 56, 57, 58, 60, 61, 66, 68, 70, 71, 72, 76, 80, 81, 83, 84, 87, 91, 92, 94, 98, 99, 1, 3, 4, 5, 7, 8, 9, 10, 11, 12, 21, 27, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 41, 50, 51, 55, 59, 62, 63, 64, 65, 67, 69, 73, 74, 75, 77, 78, 79, 82, 85, 86, 88, 89, 90, 93, 95, 96, 97], "a": [-0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.0834, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, 0.1, 0.1, 0.0318, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.0516, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1], "b": -0.0168, "tr": 0.93, "va": 0.897}, "2_1": {"sv": [2, 6, 13, 14, 18, 24, 25, 40, 46, 47, 49, 53, 54, 57, 58, 71, 72, 80, 83, 84, 92, 94, 98, 99, 5, 8, 9, 10, 12, 27, 29, 30, 31, 34, 37, 38, 50, 51, 55, 59, 64, 69, 82, 89, 95, 96, 97], "a": [-1.0, -0.1526, -0.7261, -0.8355, -1.0, -1.0, -0.9453, -1.0, -0.6998, -1.0, -1.0, -0.7446, -1.0, -1.0, -0.199, -0.1812, -0.1599, -0.283, -0.0079, -0.0295, -0.6807, -0.9995, -0.581, -0.2217, 0.3572, 0.1739, 0.2656, 1.0, 0.2285, 0.7454, 0.2967, 0.3674, 0.7917, 1.0, 1.0, 1.0, 1.0, 1.0, 0.5114, 1.0, 0.0797, 0.8474, 1.0, 1.0, 1.0, 0.6273, 0.1551], "b": -0.0185, "tr": 0.95, "va": 0.917}, "2_10": {"sv": [2, 13, 18, 24, 25, 40, 46, 47, 54, 57, 58, 92, 94, 98, 1, 5, 10, 11, 31, 32, 34, 37, 38, 50, 51, 64, 69, 75, 82, 89, 95, 97], "a": [-7.721, -0.6735, -0.5875, -2.7467, -1.174, -10.0, -0.74, -9.0561, -10.0, -10.0, -0.0587, -1.8852, -0.995, -0.6569, 1.2847, 0.347, 10.0, 0.0904, 0.8246, 0.501, 2.7486, 10.0, 5.784, 10.0, 3.1431, 0.2034, 0.8853, 0.0597, 3.8758, 4.959, 1.1744, 0.4137], "b": -0.0518, "tr": 0.98, "va": 0.893}, "2_100": {"sv": [2, 13, 18, 24, 40, 46, 47, 54, 57, 92, 94, 98, 5, 8, 10, 29, 31, 32, 37, 38, 41, 50, 69, 88, 89, 95, 96], "a": [-12.8479, -0.6522, -5.7257, -5.1932, -100.0, -0.6999, -23.1786, -30.2437, -100.0, -1.3486, -0.6345, -0.484, 0.325, 6.0895, 38.9805, 41.5524, 0.9655, 15.5231, 38.2418, 76.5942, 1.5171, 54.2969, 0.6335, 1.303, 4.0693, 0.8426, 0.074], "b": -0.1125, "tr": 0.98, "va": 0.883}, "10_0.1": {"sv": [0, 2, 6, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 25, 26, 35, 36, 40, 42, 43, 44, 45, 46, 47, 48, 49, 52, 53, 54, 56, 57, 58, 60, 61, 66, 68, 70, 71, 72, 76, 80, 81, 83, 84, 87, 91, 92, 94, 98, 99, 1, 3, 4, 5, 7, 8, 9, 10, 11, 12, 21, 23, 27, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 41, 50, 51, 55, 59, 62, 63, 64, 65, 67, 69, 73, 74, 75, 77, 78, 79, 82, 85, 86, 88, 89, 90, 93, 95, 96, 97], "a": [-0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1], "b": -0.0003, "tr": 0.98, "va": 0.91}, "10_1": {"sv": [0, 2, 13, 14, 15, 16, 18, 22, 24, 25, 26, 35, 36, 40, 44, 45, 46, 47, 48, 49, 52, 53, 54, 56, 57, 58, 68, 71, 72, 76, 80, 81, 83, 84, 91, 92, 94, 98, 99, 3, 4, 5, 7, 8, 9, 10, 11, 12, 27, 28, 29, 31, 32, 33, 34, 37, 38, 39, 41, 50, 51, 55, 62, 63, 64, 65, 67, 69, 74, 75, 78, 79, 82, 88, 89, 90, 93, 95, 96, 97], "a": [-0.5264, -1.0, -0.9239, -0.68, -0.2804, -0.0141, -0.9066, -0.5768, -1.0, -0.594, -0.2985, -0.1182, -0.008, -1.0, -0.6838, -0.7599, -0.8848, -0.3678, -0.3025, -0.6626, -0.1396, -0.7861, -1.0, -0.5873, -1.0, -0.757, -0.2299, -0.9128, -0.6128, -0.4352, -0.6865, -0.6995, -0.7277, -0.6701, -0.2484, -0.7368, -0.8675, -0.8156, -0.6913, 0.5905, 0.21, 0.6967, 0.2325, 0.5451, 0.639, 1.0, 0.7277, 0.0559, 0.7174, 0.5428, 0.669, 0.8849, 0.4895, 0.1494, 0.8782, 1.0, 1.0, 0.356, 0.4522, 1.0, 1.0, 0.5182, 0.2637, 0.7586, 0.6934, 0.4908, 0.5563, 0.9689, 0.6533, 0.3699, 0.203, 0.3794, 0.4421, 0.438, 0.9627, 0.5027, 0.6851, 0.7605, 0.5816, 0.1273], "b": 0.0171, "tr": 0.98, "va": 0.9}, "10_10": {"sv": [0, 2, 13, 14, 15, 16, 18, 22, 24, 25, 35, 40, 44, 45, 46, 47, 48, 49, 52, 53, 54, 56, 57, 58, 68, 71, 72, 76, 80, 81, 83, 84, 91, 92, 94, 98, 99, 4, 5, 7, 8, 9, 10, 11, 12, 27, 28, 29, 31, 32, 33, 34, 37, 38, 39, 41, 50, 51, 62, 63, 64, 65, 67, 69, 74, 75, 78, 79, 86, 88, 89, 90, 93, 95, 96, 97], "a": [-0.5777, -1.2397, -0.9348, -0.3834, -0.3158, -0.0215, -0.791, -0.5977, -1.2369, -0.6007, -0.0618, -10.0, -0.7147, -0.7688, -0.895, -1.3411, -0.3191, -0.6213, -0.1672, -0.7462, -3.971, -0.6035, -10.0, -0.763, -0.3283, -0.9237, -0.5986, -0.4307, -0.6921, -0.6749, -0.7501, -0.6761, -0.2346, -0.6972, -0.8628, -0.8246, -0.6964, 0.2103, 0.6864, 0.2273, 2.0883, 0.6799, 2.4026, 0.6857, 0.0221, 0.44, 0.3424, 6.2044, 0.8733, 1.6353, 0.1282, 0.1503, 3.7671, 9.2876, 0.3526, 0.4866, 4.577, 1.3245, 0.1662, 0.7513, 0.6859, 0.5548, 0.5903, 0.957, 0.6516, 0.3661, 0.1749, 0.3648, 0.3161, 0.4302, 0.9602, 0.4133, 0.6932, 0.7405, 0.5742, 0.0997], "b": 0.0292, "tr": 1.0, "va": 0.847}, "10_100": {"sv": [0, 2, 13, 14, 15, 16, 18, 22, 24, 25, 35, 40, 44, 45, 46, 47, 48, 49, 52, 53, 54, 56, 57, 58, 68, 71, 72, 76, 80, 81, 83, 84, 91, 92, 94, 98, 99, 4, 5, 7, 8, 9, 10, 11, 27, 28, 29, 31, 32, 33, 37, 38, 39, 41, 50, 51, 62, 63, 64, 65, 67, 69, 74, 75, 78, 79, 86, 88, 89, 90, 93, 95, 96, 97], "a": [-0.5827, -1.3063, -0.942, -0.3765, -0.3158, -0.0242, -0.7766, -0.6037, -1.2521, -0.6007, -0.0659, -15.7997, -0.7242, -0.7742, -0.9015, -1.3591, -0.3169, -0.6179, -0.1638, -0.7399, -4.0576, -0.6108, -13.2806, -0.7662, -0.3355, -0.9295, -0.6109, -0.4317, -0.697, -0.6814, -0.7528, -0.683, -0.2406, -0.6858, -0.8675, -0.8309, -0.7022, 0.1634, 0.6803, 0.2288, 2.8302, 0.7079, 2.4003, 0.662, 0.2577, 0.2108, 9.7473, 0.8662, 2.3897, 0.1277, 3.7898, 12.0902, 0.3521, 0.4489, 6.7376, 1.3129, 0.2372, 0.744, 0.6836, 0.4152, 0.6113, 0.9504, 0.6509, 0.3635, 0.202, 0.3775, 0.2276, 0.4135, 0.9679, 0.3474, 0.6977, 0.7282, 0.5698, 0.2161], "b": 0.0364, "tr": 1.0, "va": 0.84}, "50_0.1": {"sv": [0, 2, 6, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 25, 26, 35, 36, 40, 42, 43, 44, 45, 46, 47, 48, 49, 52, 53, 54, 56, 57, 58, 60, 61, 66, 68, 70, 71, 72, 76, 80, 81, 83, 84, 87, 91, 92, 94, 98, 99, 1, 3, 4, 5, 7, 8, 9, 10, 11, 12, 21, 23, 27, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 41, 50, 51, 55, 59, 62, 63, 64, 65, 67, 69, 73, 74, 75, 77, 78, 79, 82, 85, 86, 88, 89, 90, 93, 95, 96, 97], "a": [-0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1], "b": 0.0001, "tr": 1.0, "va": 0.87}, "50_1": {"sv": [0, 2, 6, 13, 14, 15, 16, 18, 19, 20, 22, 24, 25, 35, 36, 40, 42, 43, 44, 45, 46, 47, 48, 49, 52, 53, 54, 56, 57, 58, 60, 61, 66, 68, 70, 71, 72, 76, 80, 81, 83, 84, 87, 91, 92, 94, 98, 99, 1, 3, 4, 5, 7, 8, 9, 10, 11, 12, 21, 23, 27, 28, 29, 31, 32, 33, 34, 37, 38, 39, 41, 50, 51, 55, 59, 62, 63, 64, 65, 67, 69, 73, 74, 75, 77, 78, 79, 82, 85, 86, 88, 89, 90, 93, 95, 96, 97], "a": [-0.535, -1.0, -0.8914, -1.0, -1.0, -0.9007, -0.7358, -0.8617, -0.5901, -0.7076, -0.5434, -1.0, -0.9845, -0.5005, -0.7157, -1.0, -0.7484, -0.5291, -1.0, -1.0, -1.0, -0.8299, -0.5554, -0.9681, -0.8998, -0.4754, -1.0, -1.0, -1.0, -0.8787, -0.5649, -0.8349, -0.5579, -0.947, -0.697, -1.0, -0.2823, -0.9361, -1.0, -0.9474, -0.9607, -0.9847, -0.8355, -0.9313, -0.7204, -0.6029, -1.0, -1.0, 0.5347, 0.9206, 0.8281, 0.9568, 0.8804, 0.9482, 0.7918, 0.9838, 0.9597, 0.7067, 0.6168, 0.3981, 0.5783, 0.7093, 1.0, 0.96, 0.9355, 0.8926, 0.8511, 0.9813, 1.0, 0.8727, 0.6178, 1.0, 0.9616, 0.5754, 0.7293, 0.5269, 0.9573, 0.9424, 0.8033, 0.895, 0.9597, 0.6808, 0.9571, 0.752, 0.6939, 0.226, 0.9498, 0.9366, 0.8541, 0.4809, 0.9429, 0.7285, 0.9578, 0.807, 0.9015, 0.7521, 0.7575], "b": 0.0401, "tr": 1.0, "va": 0.8}, "50_10": {"sv": [0, 2, 6, 13, 14, 15, 16, 18, 19, 20, 22, 24, 25, 35, 36, 40, 42, 43, 44, 45, 46, 47, 48, 49, 52, 53, 54, 56, 57, 58, 60, 61, 66, 68, 70, 71, 72, 76, 80, 81, 83, 84, 87, 91, 92, 94, 98, 99, 1, 3, 4, 5, 7, 8, 9, 10, 11, 12, 21, 23, 27, 28, 29, 31, 32, 33, 34, 37, 38, 39, 41, 50, 51, 55, 59, 62, 63, 64, 65, 67, 69, 73, 74, 75, 77, 78, 79, 82, 85, 86, 88, 89, 90, 93, 95, 96, 97], "a": [-0.5288, -1.0296, -0.8786, -1.0297, -1.0188, -0.8914, -0.7286, -0.8531, -0.583, -0.6998, -0.5361, -1.0309, -0.9753, -0.4945, -0.7095, -2.7763, -0.7413, -0.5217, -1.0252, -1.0297, -1.0295, -0.8232, -0.5514, -0.9577, -0.8904, -0.4712, -1.2822, -1.0203, -2.3611, -0.8704, -0.5612, -0.8268, -0.5532, -0.9375, -0.69, -1.0299, -0.2792, -0.9261, -1.0262, -0.9379, -0.9508, -0.975, -0.8271, -0.9225, -0.7129, -0.5979, -1.0294, -1.0108, 0.5392, 0.9308, 0.8369, 0.9669, 0.89, 0.9652, 0.8006, 0.9927, 0.9696, 0.7139, 0.6234, 0.4036, 0.585, 0.7166, 2.1871, 0.9701, 0.9461, 0.9021, 0.8599, 1.0582, 2.318, 0.882, 0.6245, 1.5642, 0.9716, 0.5699, 0.7376, 0.534, 0.9674, 0.9526, 0.8121, 0.9048, 0.9706, 0.6878, 0.9671, 0.7603, 0.7012, 0.2269, 0.9599, 0.9228, 0.8621, 0.4849, 0.9382, 0.736, 0.9677, 0.8154, 0.911, 0.7601, 0.7654], "b": 0.0298, "tr": 1.0, "va": 0.81}, "50_100": {"sv": [0, 2, 6, 13, 14, 15, 16, 18, 19, 20, 22, 24, 25, 35, 36, 40, 42, 43, 44, 45, 46, 47, 48, 49, 52, 53, 54, 56, 57, 58, 60, 61, 66, 68, 70, 71, 72, 76, 80, 81, 83, 84, 87, 91, 92, 94, 98, 99, 1, 3, 4, 5, 7, 8, 9, 10, 11, 12, 21, 23, 27, 28, 29, 31, 32, 33, 34, 37, 38, 39, 41, 50, 51, 55, 59, 62, 63, 64, 65, 67, 69, 73, 74, 75, 77, 78, 79, 82, 85, 86, 88, 89, 90, 93, 95, 96, 97], "a": [-0.5288, -1.0296, -0.8786, -1.0297, -1.0188, -0.8914, -0.7286, -0.8531, -0.583, -0.6998, -0.5361, -1.0309, -0.9753, -0.4945, -0.7095, -2.7763, -0.7413, -0.5217, -1.0252, -1.0297, -1.0295, -0.8232, -0.5514, -0.9577, -0.8904, -0.4712, -1.2822, -1.0203, -2.3611, -0.8704, -0.5612, -0.8268, -0.5532, -0.9375, -0.69, -1.0299, -0.2792, -0.9261, -1.0262, -0.9379, -0.9508, -0.975, -0.8271, -0.9225, -0.7129, -0.5979, -1.0294, -1.0108, 0.5392, 0.9308, 0.8369, 0.9669, 0.89, 0.9652, 0.8006, 0.9927, 0.9696, 0.7139, 0.6234, 0.4036, 0.585, 0.7166, 2.1871, 0.9701, 0.9461, 0.9021, 0.8599, 1.0582, 2.318, 0.882, 0.6245, 1.5642, 0.9716, 0.5699, 0.7376, 0.534, 0.9674, 0.9526, 0.8121, 0.9048, 0.9706, 0.6878, 0.9671, 0.7603, 0.7012, 0.2269, 0.9599, 0.9228, 0.8621, 0.4849, 0.9382, 0.736, 0.9677, 0.8154, 0.911, 0.7601, 0.7654], "b": 0.0298, "tr": 1.0, "va": 0.81}}};
+// Sigmoide
+(function(){const cv=$('sg-cv'),g=cv.getContext('2d'),W=740,H=470,m={l:50,r:20,t:20,b:40};seed=21;
+  const D=[];for(let i=0;i<20;i++)D.push([Math.min(.95,Math.max(.05,0.35+0.11*gauss())),0]);for(let i=0;i<20;i++)D.push([Math.min(.95,Math.max(.05,0.62+0.12*gauss())),1]);
+  const X=x=>m.l+x*(W-m.l-m.r),Y=p=>H-m.b-p*(H-m.t-m.b);
+  function draw(){const w=+$('sg-w').value,b=+$('sg-b').value,u=+$('sg-u').value;$('sg-wv').textContent=w;$('sg-bv').textContent=b;$('sg-uv').textContent=u.toFixed(2);
+    axes(g,W,H,m);const s=x=>1/(1+Math.exp(-(w*x+b)));g.strokeStyle=C.soft;g.setLineDash([6,6]);g.beginPath();g.moveTo(m.l,Y(u));g.lineTo(W-m.r,Y(u));g.stroke();g.setLineDash([]);
+    g.strokeStyle=C.dep;g.lineWidth=4;g.beginPath();for(let k=0;k<=300;k++){const x=k/300;k?g.lineTo(X(x),Y(s(x))):g.moveTo(X(x),Y(s(x)));}g.stroke();
+    let L=0,tp=0,fn=0,tn=0,fp=0;D.forEach(([x,y])=>{const p=Math.min(1-1e-9,Math.max(1e-9,s(x)));L-=y?Math.log(p):Math.log(1-p);const pr=p>=u;if(y){pr?tp++:fn++;}else{pr?fp++:tn++;}
+      g.fillStyle=y?C.acc:C.ind;g.beginPath();g.arc(X(x),Y(y?0.97:0.03),7,0,7);g.fill();});
+    g.fillStyle=C.soft;g.font='15px Inter,sans-serif';[0,0.5,1].forEach(v=>g.fillText(v,16,Y(v)+5));g.fillText('energía GLCM →',W-140,H-12);
+    $('sg-l').textContent=(L/D.length).toFixed(3);$('sg-se').textContent=(tp/(tp+fn)).toFixed(2);$('sg-sp').textContent=(tn/(tn+fp)).toFixed(2);}
+  ['sg-w','sg-b','sg-u'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+// SVM RBF
+(function(){const cv=$('sv-cv'),g=cv.getContext('2d'),W=540,Gs=[0.1,0.5,2,10,50],Cs=[0.1,1,10,100];
+  const X=v=>(v+2.6)/5.2*W,Y=v=>W-(v+2.6)/5.2*W;
+  function draw(){const ga=Gs[+$('sv-g').value],Cc=Cs[+$('sv-c').value],M=SV.M[ga+'_'+Cc];$('sv-gv').textContent=ga;$('sv-cv').textContent=Cc;
+    const id=g.createImageData(W,W),st=4;
+    for(let py=0;py<W;py+=st)for(let px=0;px<W;px+=st){const x=px/W*5.2-2.6,y=(W-py)/W*5.2-2.6;let f=M.b;M.sv.forEach((i,k)=>{const p=SV.X[i];f+=M.a[k]*Math.exp(-ga*((p[0]-x)**2+(p[1]-y)**2));});
+      const c=f>0?[110,40,60]:[30,80,110],e=Math.abs(f)<0.06?[255,209,102]:c;for(let dy=0;dy<st;dy++)for(let dx=0;dx<st;dx++){const k=4*((py+dy)*W+px+dx);id.data[k]=e[0];id.data[k+1]=e[1];id.data[k+2]=e[2];id.data[k+3]=255;}}
+    g.putImageData(id,0,0);const S=new Set(M.sv);
+    SV.X.forEach((p,i)=>{g.fillStyle=SV.y[i]?C.acc:C.ind;g.beginPath();g.arc(X(p[0]),Y(p[1]),5,0,7);g.fill();if(S.has(i)){g.strokeStyle=C.ok;g.lineWidth=2;g.beginPath();g.arc(X(p[0]),Y(p[1]),9,0,7);g.stroke();}});
+    $('sv-n').textContent=M.sv.length;$('sv-tr').textContent=M.tr.toFixed(3);$('sv-va').textContent=M.va.toFixed(3);}
+  ['sv-g','sv-c'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+// Gini
+(function(){const cv=$('gi-cv'),g=cv.getContext('2d'),W=620,H=500,cu=$('gi-cur'),gc=cu.getContext('2d');let ax=0;seed=13;
+  const D=[];for(let i=0;i<25;i++)D.push([2.5+1.3*gauss(),3+1.6*gauss(),0]);for(let i=0;i<25;i++)D.push([6.5+1.4*gauss(),5.5+1.8*gauss(),1]);
+  D.forEach(p=>{p[0]=Math.max(.2,Math.min(9.8,p[0]));p[1]=Math.max(.2,Math.min(9.8,p[1]));});
+  const G=a=>{const n=a[0]+a[1];return n?1-(a[0]/n)**2-(a[1]/n)**2:0;};
+  function split(t){const L=[0,0],R=[0,0];D.forEach(p=>{(p[ax]<=t?L:R)[p[2]]++;});const n=D.length;return[L,R,((L[0]+L[1])*G(L)+(R[0]+R[1])*G(R))/n];}
+  function draw(){const t=+$('gi-t').value;$('gi-tv').textContent=t.toFixed(1);g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const X=v=>v/10*W,Y=v=>H-v/10*H;g.fillStyle='rgba(255,209,102,0.08)';ax?g.fillRect(0,Y(t),W,H-Y(t)):g.fillRect(0,0,X(t),H);
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();ax?(g.moveTo(0,Y(t)),g.lineTo(W,Y(t))):(g.moveTo(X(t),0),g.lineTo(X(t),H));g.stroke();
+    D.forEach(p=>{g.fillStyle=p[2]?C.acc:C.ind;g.beginPath();g.arc(X(p[0]),Y(p[1]),7,0,7);g.fill();});
+    g.fillStyle=C.soft;g.font='16px Inter,sans-serif';g.fillText('x₁ →',W-40,H-8);g.fillText('x₂ ↑',6,18);
+    const[L,R,w]=split(t);$('gi-l').textContent=`[${L[0]} normal, ${L[1]} neum.] G = ${G(L).toFixed(3)}`;$('gi-r').textContent=`[${R[0]}, ${R[1]}] G = ${G(R).toFixed(3)}`;$('gi-w').textContent=w.toFixed(3)+' (sin cortar: 0.500)';
+    gc.fillStyle=C.panel;gc.fillRect(0,0,520,150);gc.strokeStyle=C.vio;gc.lineWidth=2;gc.beginPath();for(let k=0;k<=100;k++){const v=split(k/10)[2],y=140-v/0.5*125;k?gc.lineTo(10+k*5,y):gc.moveTo(10,y);}gc.stroke();
+    gc.fillStyle=C.dep;gc.beginPath();gc.arc(10+t*50,140-w/0.5*125,6,0,7);gc.fill();gc.fillStyle=C.soft;gc.fillText('Gini ponderado vs umbral',300,20);}
+  $('gi-x1').onclick=()=>{ax=0;$('gi-x1').classList.add('on');$('gi-x2').classList.remove('on');draw();};
+  $('gi-x2').onclick=()=>{ax=1;$('gi-x2').classList.add('on');$('gi-x1').classList.remove('on');draw();};
+  $('gi-t').addEventListener('input',draw);draw();})();
+// Descenso de gradiente logística
+(function(){const cv=$('gd-cv'),g=cv.getContext('2d'),cl=$('gd-l'),gl=cl.getContext('2d'),ETA=[0.1,0.5,2,8,40];
+  seed=21;const D=[];for(let i=0;i<20;i++)D.push([Math.min(.98,Math.max(.02,0.35+0.12*gauss())),0]);for(let i=0;i<20;i++)D.push([Math.min(.98,Math.max(.02,0.62+0.12*gauss())),1]);
+  let w=0,b=0,n=0,hist=[];const sg=z=>1/(1+Math.exp(-z));
+  const loss=()=>-D.reduce((a,[x,y])=>{const p=Math.min(1-1e-9,Math.max(1e-9,sg(w*x+b)));return a+y*Math.log(p)+(1-y)*Math.log(1-p);},0)/D.length;
+  function step(){const e=ETA[+$('gd-e').value];let gw=0,gb=0;D.forEach(([x,y])=>{const r=sg(w*x+b)-y;gw+=r*x;gb+=r;});w-=e*gw/D.length;b-=e*gb/D.length;n++;hist.push(loss());}
+  function reset(){w=0;b=0;n=0;hist=[loss()];}
+  function draw(){$('gd-ev').textContent=ETA[+$('gd-e').value];const W=620,H=300;g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    const X=x=>40+x*(W-60),Y=p=>H-30-p*(H-60);g.strokeStyle=C.line;g.strokeRect(40,30,W-60,H-60);
+    g.setLineDash([5,5]);g.strokeStyle=C.soft;g.beginPath();g.moveTo(40,Y(.5));g.lineTo(W-20,Y(.5));g.stroke();g.setLineDash([]);
+    D.forEach(([x,y])=>{g.fillStyle=y?C.acc:C.ind;g.beginPath();g.arc(X(x),Y(y),6,0,7);g.fill();});
+    g.strokeStyle=C.dep;g.lineWidth=3;g.beginPath();for(let k=0;k<=200;k++){const x=k/200;k?g.lineTo(X(x),Y(sg(w*x+b))):g.moveTo(X(x),Y(sg(w*x+b)));}g.stroke();g.lineWidth=1;
+    g.fillStyle=C.soft;g.font='15px Inter,sans-serif';g.fillText('energía GLCM',W-130,H-8);g.fillText('p(neumonía)',46,22);
+    gl.fillStyle=C.panel;gl.fillRect(0,0,620,200);gl.strokeStyle=C.line;gl.strokeRect(40,15,560,160);const mx=Math.max(0.8,...hist);
+    gl.strokeStyle=C.ok;gl.lineWidth=2.5;gl.beginPath();hist.forEach((v,k)=>{const x=40+k/Math.max(10,hist.length-1)*560,y=175-Math.min(v,mx)/mx*160;k?gl.lineTo(x,y):gl.moveTo(x,y);});gl.stroke();
+    gl.fillStyle=C.soft;gl.font='14px Inter,sans-serif';gl.fillText('log-loss vs paso',46,32);
+    $('gd-w').textContent=w.toFixed(2);$('gd-b').textContent=b.toFixed(2);$('gd-L').textContent=loss().toFixed(3);$('gd-n').textContent=n;}
+  $('gd-1').onclick=()=>{step();draw();};$('gd-10').onclick=()=>{for(let k=0;k<10;k++)step();draw();};$('gd-0').onclick=()=>{reset();draw();};
+  $('gd-e').addEventListener('input',()=>{reset();draw();});reset();draw();})();
+</script>
+</body>
+</html>

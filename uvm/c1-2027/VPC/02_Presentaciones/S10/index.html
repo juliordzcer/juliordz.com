@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VPC · Semana 10 · k-medias y PCA</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../00_General/plantilla/deck.css">
+<style>
+.mini{font-size:24px}
+pre.code{background:#1c1f2b;border:2px solid #2a2e3d;border-radius:14px;padding:16px 22px;margin:0;font-size:21px;line-height:1.42;color:#e9ebf2;white-space:pre;overflow:hidden}
+pre.code .cm{color:#9aa0b4}
+table.mini{font-size:23px} table.mini td,table.mini th{padding:6px 12px}
+.btn{font:inherit;font-size:21px;padding:7px 14px;border-radius:12px;border:2px solid #4CC9F0;background:#1c1f2b;color:#e9ebf2;cursor:pointer}
+.btn.on{background:#4CC9F0;color:#14161f}
+.eq td,.eq th{text-align:center;padding:8px 10px}
+canvas.fix{flex:none}
+</style>
+</head>
+<body data-chip="Visión por computadora · Semana 10">
+<div id="stage">
+
+<!-- tiempo: 2 min -->
+<section class="slide title-slide">
+  <div class="kicker">Semana 10 · Unidad 3</div>
+  <h1>Encontrar grupos que <span class="dep">nadie</span> nombró</h1>
+  <div class="line"></div>
+  <h3>3.2 No supervisado · 3.2.1–3.2.2 Agrupación, k-medias, GMM · 3.2.3 PCA · 3.2.4 ICA · 3.2.5 Variedades · 3.2.6 Semisupervisado</h3>
+</section>
+
+<section class="slide">
+  <h2>Esta semana</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Clase · 2 h</span>
+      <ul><li>Agrupar sin etiquetas</li><li>k-medias y mezcla gaussiana</li><li>PCA y varianza explicada</li><li>ICA, t-SNE, semisupervisado</li><li>Caso clínico; quiz de P11</li></ul></div>
+    <div class="col card ok"><span class="tag ok">Taller · 2 h</span>
+      <ul><li><b>P11</b> k-medias y PCA</li><li>BloodMNIST: 8 tipos de célula</li><li>Codo, eigen-células, t-SNE</li><li>Contingencia, ARI, 10 % de etiquetas</li><li>Pipeline: <code>reducir()</code></li></ul></div>
+    <div class="col card dep"><span class="tag dep">Cuadernillo</span>
+      <ul><li>Una iteración de k-medias a mano</li><li>Varianza explicada de 2 componentes</li><li>Responsabilidad en una GMM</li><li>% correcto y ARI</li></ul></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min -->
+<section class="slide">
+  <div class="kicker">Para empezar</div>
+  <h2>12 000 células y ningún hematólogo libre</h2>
+  <div class="row">
+    <div class="col">
+      <ul><li>Un analizador toma miles de imágenes de frotis por día.</li>
+        <li class="frag">Etiquetar cada una cuesta minutos de un especialista.</li>
+        <li class="frag">¿Puede la máquina <b>ordenarlas por parecido</b> primero, para que el experto solo nombre los grupos?</li>
+        <li class="frag">Eso es aprendizaje <span class="dep">no supervisado</span>.</li></ul>
+    </div>
+    <div class="col card"><h3>BloodMNIST (P11)</h3>
+      <p class="mini">28×28 RGB = <b>2352</b> números por célula; 8 tipos: basófilo, eosinófilo, eritroblasto, granulocito inmaduro, linfocito, monocito, neutrófilo, plaqueta.</p>
+      <p class="frag mini soft">Szeliski §5.2; Davies cap. 14.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 12 min · 3.2.1 agrupación -->
+<section class="slide">
+  <div class="kicker">3.2 Aprendizaje no supervisado · 3.2.1 Agrupación</div>
+  <h2>Sin etiquetas, el algoritmo solo tiene distancias</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Agrupar</span><p class="mini">Juntar lo parecido: k-medias, GMM, jerárquico, DBSCAN.</p><p class="soft mini">Fenotipos de pacientes, tipos celulares.</p></div>
+    <div class="col card vio"><span class="tag vio">Reducir</span><p class="mini">Describir con menos números: PCA, ICA, t-SNE, UMAP.</p><p class="soft mini">Visualizar, comprimir, quitar ruido.</p></div>
+    <div class="col card ok"><span class="tag ok">Semisupervisar</span><p class="mini">Pocas etiquetas + muchos datos sin etiqueta.</p><p class="soft mini">Etiquetar es lo caro en medicina.</p></div>
+  </div>
+  <p class="frag acc mini">Un grupo no trae nombre ni garantía clínica: alguien debe interpretarlo y validarlo.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.2.1 Agrupación jerárquica · ejemplo resuelto nuevo</div>
+  <h2>Sin dar $k$: unir siempre los dos grupos más cercanos</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Brillo medio de 5 células: <b>1, 2, 6, 8, 15</b>. Enlace simple: distancia entre grupos = la del par más cercano.</p>
+      <table class="mini"><tr><th>paso</th><th>une</th><th>distancia</th></tr>
+        <tr class="frag"><td>1</td><td>{1} + {2}</td><td>1</td></tr>
+        <tr class="frag"><td>2</td><td>{6} + {8}</td><td>2</td></tr>
+        <tr class="frag"><td>3</td><td>{1, 2} + {6, 8}</td><td>4 (6 − 2)</td></tr>
+        <tr class="frag"><td>4</td><td>{1, 2, 6, 8} + {15}</td><td class="dep">7 (15 − 8)</td></tr></table>
+    </div>
+    <div class="col card"><h3>Dendrograma</h3>
+      <svg viewBox="0 0 440 250" width="440" height="250"><g stroke="#e9ebf2" stroke-width="3" fill="none">
+        <path d="M40 230 V200 H100 V230"/><path d="M180 230 V180 H260 V230"/><path d="M70 200 V130 H220 V180"/><path d="M145 130 V60 H380 V230"/></g>
+        <g fill="#9aa0b4" font-size="18" text-anchor="middle"><text x="40" y="248">1</text><text x="100" y="248">2</text><text x="180" y="248">6</text><text x="260" y="248">8</text><text x="380" y="248">15</text></g>
+        <line x1="10" y1="95" x2="430" y2="95" stroke="#FFD166" stroke-dasharray="6 5" stroke-width="2"/><text x="425" y="88" fill="#FFD166" font-size="16" text-anchor="end">corte → 2 grupos</text></svg>
+      <p class="mini frag">Cortar a la altura 5 deja {1, 2, 6, 8} y {15}: el «15» es atípico.</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 22 min · 3.2.2 k-medias -->
+<section class="slide">
+  <div class="kicker">3.2.2 k-medias</div>
+  <h2>k-medias: asignar al centro más cercano y mover el centro</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="mini" style="line-height:1.8"><li>Elige $k$ centroides iniciales $\mu_1\dots\mu_k$.</li>
+        <li class="frag"><b>Asigna</b>: $c(i)=\arg\min_j\lVert x_i-\mu_j\rVert^2$.</li>
+        <li class="frag"><b>Mueve</b>: $\mu_j=$ media de los puntos del grupo $j$.</li>
+        <li class="frag">Repite hasta que nada cambie.</li></ol>
+      <p class="frag">Minimiza la <b>inercia</b> $J=\sum_i\lVert x_i-\mu_{c(i)}\rVert^2$; cada paso la baja o la deja igual.</p>
+    </div>
+    <div class="col card"><h3>Limitaciones</h3>
+      <ul class="mini"><li>Hay que dar $k$ (método del codo).</li><li>Depende del inicio: <code>n_init=10</code>, k-means++.</li><li>Supone grupos redondos y de tamaño parecido.</li><li>Sensible a la escala y a los atípicos.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.2.2 Derivación</div>
+  <h2>¿Por qué el centro se mueve a la media? Porque la media minimiza $J$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Fija la asignación. La parte de $J$ del grupo $j$ es $J_j(\mu)=\sum_{i\in j}\lVert x_i-\mu\rVert^2$.</p>
+      <p class="frag mini">Deriva e iguala a cero:</p>
+      <p class="frag">$$\frac{\partial J_j}{\partial\mu}=-2\sum_{i\in j}(x_i-\mu)=0$$</p>
+      <p class="frag">$$\Rightarrow\;\mu=\frac{1}{n_j}\sum_{i\in j}x_i$$</p>
+    </div>
+    <div class="col card"><h3>Por qué siempre converge</h3>
+      <ul class="mini"><li class="frag"><b>Asignar</b> al centro más cercano no puede subir $J$ (cada término baja o queda igual).</li>
+        <li class="frag"><b>Mover</b> a la media es el mínimo exacto con esa asignación: tampoco sube $J$.</li>
+        <li class="frag">Hay un número finito de asignaciones → se detiene.</li>
+        <li class="frag acc">Pero en un mínimo <b>local</b>: por eso varios inicios (<code>n_init</code>).</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-km">
+  <h2>k-medias paso a paso</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 620px"><canvas id="km-cv" class="fix" width="600" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">$k$ <input id="km-k" type="range" min="2" max="6" value="3"><b id="km-kv"></b></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="km-a">asignar</button><button class="btn" id="km-m">mover centros</button><button class="btn" id="km-r">nuevo inicio</button></div>
+      <p>Iteración: <b id="km-it" class="ind"></b></p>
+      <p>Inercia $J$: <b id="km-j" class="dep"></b></p>
+      <p class="mini soft">Tres grupos reales. Prueba varios inicios con $k=3$: a veces queda atorado en un mínimo local. Con $k=5$ parte grupos reales.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>k-medias a mano con 7 puntos y $k=2$</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Puntos: (1, 1), (1.5, 2), (3, 4), (5, 7), (3.5, 5), (4.5, 5), (3.5, 4.5). Inicio: $\mu_1=(1,1)$, $\mu_2=(5,7)$.</p>
+      <ul class="mini"><li class="frag">Asignar: (3, 4) está a $\sqrt{13}=3.61$ de $\mu_1$ y a $\sqrt{13}=3.61$ de $\mu_2$ → empate, va a $\mu_1$ (el primero).</li>
+        <li class="frag">Grupos: {1, 2, 3} y {4, 5, 6, 7}</li>
+        <li class="frag">Mover: $\mu_1=(1.833, 2.333)$, $\mu_2=(4.125, 5.375)$; $J=12.21$</li>
+        <li class="frag">Iteración 2: (3, 4) pasa al grupo 2 → $\mu_1=(1.25, 1.5)$, $\mu_2=(3.9, 5.1)$; $J=$ <span class="dep">8.525</span></li>
+        <li class="frag">Iteración 3: nada cambia → convergió.</li></ul>
+    </div>
+    <div class="col card" style="flex:0 0 420px"><h3>¿Y cuántos grupos?</h3>
+      <p class="mini">Inercia en BloodMNIST (P11, 50 comp.):</p>
+      <table class="mini"><tr><th>k</th><th>J (miles)</th></tr><tr><td>1</td><td>161.6</td></tr><tr><td>2</td><td>123.3</td></tr><tr><td>3</td><td>108.7</td></tr><tr><td>4</td><td>101.9</td></tr><tr><td>8</td><td>91.1</td></tr></table>
+      <p class="frag mini">El codo está en 3–4: no en 8. La «forma» de los datos no coincide con los 8 tipos.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.2.2 Evaluar sin etiquetas · ejemplo resuelto nuevo</div>
+  <h2>La silueta dice si un punto quedó en el grupo correcto</h2>
+  <div class="row">
+    <div class="col">
+      <p class="frag">$$s=\frac{b-a}{\max(a,b)}$$</p>
+      <ul class="mini"><li>$a$: distancia media a los de <b>su</b> grupo.</li><li>$b$: distancia media al grupo vecino más cercano.</li>
+        <li class="frag">$s\approx1$ bien; $s\approx0$ en la frontera; <span class="acc">$s&lt;0$ mal asignado</span>.</li></ul>
+    </div>
+    <div class="col card"><h3>Grupos {1, 2, 6} y {8, 15}</h3>
+      <p class="mini frag">Punto 6: $a=\frac{5+4}{2}=4.5$; $b=\frac{2+9}{2}=5.5$ → $s=$ <span class="dep">0.182</span></p>
+      <p class="mini frag">Punto 8: $a=7$; $b=\frac{7+6+2}{3}=5$ → $s=\frac{5-7}{7}=$ <span class="acc">−0.286</span></p>
+      <p class="mini frag">El 8 está más cerca del otro grupo: la partición es mala. Con {1, 2}, {6, 8}, {15} todas las siluetas son ≥ 0.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 1–6 (jerárquico, iteraciones de k-medias, inercia y silueta).</p></div>
+</section>
+
+<!-- tiempo: 16 min · 3.2.2 mezcla gaussiana y EM -->
+<section class="slide">
+  <div class="kicker">3.2.2 Mezcla gaussiana</div>
+  <h2>GMM: cada punto pertenece un poco a cada grupo</h2>
+  <div class="row">
+    <div class="col">
+      <p class="big">$$p(x)=\sum_{j=1}^{k}\pi_j\,\mathcal N(x;\mu_j,\Sigma_j)$$</p>
+      <ul class="mini"><li class="frag"><b>Responsabilidad</b>: $r_{ij}=\dfrac{\pi_j\mathcal N(x_i;\mu_j,\Sigma_j)}{\sum_l\pi_l\mathcal N(x_i;\mu_l,\Sigma_l)}$</li>
+        <li class="frag">Se ajusta con EM: E calcula $r_{ij}$; M recalcula $\pi,\mu,\Sigma$.</li>
+        <li class="frag">k-medias = GMM con varianzas iguales y asignación dura.</li></ul>
+    </div>
+    <div class="col card"><h3>Ejemplo 1D</h3>
+      <p class="mini">Dos gaussianas $\mathcal N(0,1)$ y $\mathcal N(4,1)$, $\pi=0.5$ cada una.</p>
+      <table class="mini"><tr><th>$x$</th><th>$r_{\text{grupo }1}$</th></tr><tr><td>1</td><td class="frag">0.982</td></tr><tr><td>2</td><td class="frag">0.500</td></tr><tr><td>3</td><td class="frag">0.018</td></tr></table>
+      <p class="frag mini">Permite grupos alargados (Σ completa) y da incertidumbre.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.2.2 Algoritmo EM</div>
+  <h2>La responsabilidad es la regla de Bayes de S8, con el grupo como clase</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini"><b class="ind">Paso E</b>: ¿qué tan probable es que $x_i$ venga del grupo $j$?</p>
+      <p class="frag mini">$$r_{ij}=P(j\mid x_i)=\frac{\pi_j\,\mathcal N(x_i;\mu_j,\sigma_j)}{\sum_l\pi_l\,\mathcal N(x_i;\mu_l,\sigma_l)}$$</p>
+      <p class="mini frag"><b class="ok">Paso M</b>: medias ponderadas con $N_j=\sum_i r_{ij}$:</p>
+      <p class="frag mini">$$\pi_j=\frac{N_j}{n},\quad\mu_j=\frac{\sum_i r_{ij}x_i}{N_j},\quad\sigma_j^2=\frac{\sum_i r_{ij}(x_i-\mu_j)^2}{N_j}$$</p>
+    </div>
+    <div class="col card"><h3>Con $\pi=(0.8,\;0.2)$</h3>
+      <p class="mini">Mismas gaussianas $\mathcal N(0,1)$ y $\mathcal N(4,1)$:</p>
+      <table class="mini"><tr><th>$x$</th><th>$\pi$ iguales</th><th>$\pi=(0.8,0.2)$</th></tr><tr><td>1</td><td>0.982</td><td class="frag">0.995</td></tr><tr><td>2</td><td>0.500</td><td class="frag dep">0.800</td></tr><tr><td>3</td><td>0.018</td><td class="frag">0.068</td></tr></table>
+      <p class="mini frag">El grupo grande «jala» los puntos dudosos, como la prevalencia en Bayes.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s-em">
+  <h2>EM paso a paso: dos tipos de célula mezclados</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 760px"><canvas id="em-cv" class="fix" width="740" height="480"></canvas></div>
+    <div class="col card" style="gap:12px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="em-e">paso E</button><button class="btn" id="em-m">paso M</button><button class="btn" id="em-r">otro inicio</button></div>
+      <p class="mini">$\mu$ = <b id="em-mu" class="dep"></b></p>
+      <p class="mini">$\sigma$ = <b id="em-sd" class="ind"></b> · $\pi$ = <b id="em-pi" class="vio"></b></p>
+      <p>log-verosimilitud: <b id="em-ll" class="ok"></b></p>
+      <p class="mini soft">Tamaño celular (µm) de 150 linfocitos y 90 neutrófilos. Color de cada punto = responsabilidad. Alterna E y M: la log-verosimilitud nunca baja.</p>
+    </div>
+  </div>
+</section>
+
+<!-- tiempo: 24 min · 3.2.3 PCA -->
+<section class="slide">
+  <div class="kicker">3.2.3 Análisis de componentes principales</div>
+  <h2>PCA: rotar los ejes hacia donde los datos varían más</h2>
+  <div class="row">
+    <div class="col">
+      <ol class="mini" style="line-height:1.7"><li>Centra: $\tilde X=X-\bar x$.</li>
+        <li class="frag">Covarianza: $S=\frac1n\tilde X^\top\tilde X$.</li>
+        <li class="frag">Eigenvectores $v_j$ (direcciones) y eigenvalores $\lambda_j$ (varianza en cada una).</li>
+        <li class="frag">Proyecta en los $m$ primeros: $z=V_m^\top(x-\bar x)$.</li>
+        <li class="frag">Varianza explicada: $\lambda_j/\sum\lambda$.</li></ol>
+    </div>
+    <div class="col card"><h3>Para qué sirve</h3>
+      <ul class="mini"><li>Ver 2352 dimensiones en 2.</li><li>Comprimir antes de un clasificador (más rápido, menos sobreajuste).</li><li>Quitar ruido: reconstruir con pocas componentes.</li><li>«Eigen-caras», «eigen-células».</li></ul>
+      <p class="frag mini acc">Es lineal: no separa grupos que se enrollan entre sí.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.2.3 Derivación</div>
+  <h2>La dirección de máxima varianza es un eigenvector</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Proyectar datos centrados en un vector unitario $v$: $z_i=v^\top\tilde x_i$. Su varianza:</p>
+      <p class="frag">$$\operatorname{Var}(z)=\frac1n\sum_i(v^\top\tilde x_i)^2=v^\top S\,v$$</p>
+      <p class="frag mini">Maximiza con $\lVert v\rVert=1$ (multiplicador de Lagrange $\lambda$):</p>
+      <p class="frag">$$\nabla_v\big[v^\top Sv-\lambda(v^\top v-1)\big]=0\;\Rightarrow\;Sv=\lambda v$$</p>
+    </div>
+    <div class="col card"><h3>Lectura</h3>
+      <ul class="mini"><li class="frag">$v$ es eigenvector de $S$ y la varianza vale $v^\top Sv=\lambda$.</li>
+        <li class="frag">La mejor: el eigenvalor <b>más grande</b> (PC1); la siguiente, ortogonal (PC2)…</li>
+        <li class="frag">Error de reconstrucción con $m$ componentes = suma de los $\lambda$ que tiras.</li>
+        <li class="frag soft">Szeliski §5.2.3, ec. (5.40)–(5.43): eigenfaces.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s-pca">
+  <h2>Gira y estira la nube: PCA encuentra los ejes solo</h2>
+  <div class="row">
+    <div class="col" style="flex:0 0 580px"><canvas id="pc-cv" class="fix" width="560" height="540"></canvas></div>
+    <div class="col card" style="gap:14px">
+      <div class="ctrl">ángulo <input id="pc-a" type="range" min="0" max="180" value="35"><b id="pc-av"></b></div>
+      <div class="ctrl">alargamiento <input id="pc-r" type="range" min="1" max="6" step="0.1" value="3"><b id="pc-rv"></b></div>
+      <div style="display:flex;gap:10px"><button class="btn" id="pc-p">proyectar en PC1</button></div>
+      <p>Varianza PC1: <b id="pc-v1" class="dep"></b> · PC2: <b id="pc-v2" class="ind"></b></p>
+      <p class="mini soft">Flechas: eigenvectores de la covarianza, largo $\propto\sqrt\lambda$. Proyectar = quedarse solo con PC1 (2 → 1 dimensión).</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto</div>
+  <h2>Varianza explicada de una covarianza 2×2</h2>
+  <div class="row">
+    <div class="col">
+      <p>$S=\begin{bmatrix}4&2\\2&3\end{bmatrix}$</p>
+      <ul class="mini"><li class="frag">$\det(S-\lambda I)=\lambda^2-7\lambda+8=0$</li>
+        <li class="frag">$\lambda=\frac{7\pm\sqrt{17}}{2}$ → <span class="dep">5.562</span> y <span class="dep">1.438</span></li>
+        <li class="frag">PC1 explica $5.562/7=$ <span class="dep">79.5 %</span></li>
+        <li class="frag">Dirección: $v_1\approx(0.788,\;0.615)$</li></ul>
+    </div>
+    <div class="col card"><h3>¿Cuántas componentes?</h3>
+      <p class="mini">Eigenvalores 5, 3, 1, 0.5, 0.5 (total 10):</p>
+      <p class="frag mini">Acumulada: 50 %, 80 %, <b>90 %</b>, 95 %, 100 % → 3 componentes para el 90 %.</p>
+      <p class="frag mini">BloodMNIST: PC1 26.5 %, PC2 9.1 %; <b>93</b> de 2352 para el 90 %; 50 componentes retienen 83.4 %.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ejemplo resuelto · nuevo</div>
+  <h2>PCA completo de 4 puntos: centrar, covarianza, proyectar, reconstruir</h2>
+  <div class="row">
+    <div class="col">
+      <p class="mini">Puntos (1, 2), (3, 3), (4, 5), (6, 6).</p>
+      <p class="frag mini">1. Media $\bar x=(3.5,\;4)$.</p>
+      <p class="frag mini">2. $S=\frac14\tilde X^\top\tilde X=\begin{bmatrix}3.25&2.75\\2.75&2.50\end{bmatrix}$</p>
+      <p class="frag mini">3. $\lambda=5.650$ y $0.0995$ → PC1 explica <span class="dep">98.3 %</span>.</p>
+      <p class="frag mini">4. $v_1=(0.753,\;0.658)$.</p>
+    </div>
+    <div class="col card"><h3>Proyectar y volver</h3>
+      <p class="frag mini">$z=v_1^\top(x-\bar x)$: −3.199, −1.034, 1.034, 3.199</p>
+      <p class="frag mini">Reconstruir (1, 2): $\bar x+z\,v_1=$ <span class="dep">(1.090, 1.897)</span></p>
+      <p class="frag mini">Error cuadrático medio de reconstrucción $=\lambda_2=0.0995$.</p>
+      <p class="frag mini">De 2 números a 1 perdiendo 1.7 % de la varianza: así comprime la P11 2352 → 93.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 7–11 (responsabilidades, eigenvalores, varianza acumulada, proyección).</p></div>
+</section>
+
+<!-- tiempo: 10 min · 3.2.4–3.2.6 ICA, variedades y semisupervisado -->
+<section class="slide">
+  <div class="kicker">3.2.3–3.2.5 PCA, ICA y variedades</div>
+  <h2>BloodMNIST en 2D: lineal contra no lineal</h2>
+  <img src="../../04_Manual_Practicas/img/p11_mapa.png" alt="PCA y t-SNE de BloodMNIST" style="width:1480px;display:block;margin:0 auto">
+  <div class="row" style="margin-top:8px">
+    <p class="mini"><b class="vio">ICA</b> (3.2.4): componentes <i>independientes</i>, no de máxima varianza (separar fuentes: EEG, tinciones). <b class="ok">t-SNE / UMAP</b> (3.2.5): conservan vecindades; separan mejor, pero no proyectan células nuevas y las distancias entre grupos no significan nada.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3.2.6 Semisupervisado · evaluar grupos</div>
+  <h2>¿Coinciden los grupos con los tipos reales?</h2>
+  <div class="row">
+    <div class="col card"><h3>Medir contra etiquetas (solo para evaluar)</h3>
+      <p class="mini"><b>Contingencia</b> (clase × grupo) → <b>% correcto</b> con emparejamiento húngaro; <b>ARI</b>: 0 = azar, 1 = idéntico.</p>
+      <table class="mini"><tr><th>P11</th><th>ARI</th><th>% correcto</th></tr><tr><td>k-medias k = 8</td><td>0.350</td><td>52.8 %</td></tr><tr><td>GMM 8 (diag)</td><td>0.334</td><td>49.8 %</td></tr></table></div>
+    <div class="col card"><h3>Con 10 % de etiquetas (415 células)</h3>
+      <table class="mini"><tr><th>método</th><th>exactitud prueba</th></tr><tr><td>LR con 10 %</td><td>0.651</td></tr><tr><td><i>Label spreading</i> 10 %</td><td>0.659</td></tr><tr><td>LR con 100 %</td><td>0.738</td></tr></table>
+      <p class="frag mini">Propagar etiquetas ayuda poco si los grupos no están separados en el espacio de píxeles: la suposición de «grupos = clases» falla.</p></div>
+  </div>
+  <div class="card dep frag"><p class="mini"><b>En el cuadernillo:</b> problemas 12–14 (% correcto, ARI y semisupervisado).</p></div>
+</section>
+
+<!-- tiempo: 10 min · caso clínico y actividad en parejas -->
+<section class="slide">
+  <div class="kicker">Caso clínico</div>
+  <h2>La célula que no se parece a ningún grupo puede ser la importante</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="mini"><li>En un frotis de leucemia aguda aparecen <b>blastos</b>: células inmaduras que no están entre los 8 tipos normales.</li>
+        <li class="frag">Un clasificador supervisado los mete a la fuerza en alguna clase.</li>
+        <li class="frag">k-medias da una alarma natural: la <b>distancia al centro más cercano</b>.</li>
+        <li class="frag">Si $\min_j\lVert x-\mu_j\rVert$ supera el percentil 99 del entrenamiento → «revisar por un hematólogo».</li></ul>
+    </div>
+    <div class="col card"><h3>Detección de anomalías</h3>
+      <p class="mini frag">No necesita ejemplos de la enfermedad (raros y caros): solo de lo normal.</p>
+      <p class="mini frag">Con PCA: error de reconstrucción alto = «no se parece a lo que vi».</p>
+      <p class="mini frag acc">Riesgo: una tinción distinta o una foto borrosa también son «raras». La alarma pide revisión, no diagnóstico.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">En parejas · 7 min</div>
+  <h2>Pongan nombre a los grupos de k-medias</h2>
+  <div class="row">
+    <div class="col">
+      <table class="eq mini" style="font-size:26px"><tr><th></th><th>grupo 0</th><th>grupo 1</th><th>grupo 2</th></tr>
+        <tr><th>eosinófilo</th><td>12</td><td>30</td><td>3</td></tr><tr><th>neutrófilo</th><td>40</td><td>8</td><td>2</td></tr><tr><th>plaqueta</th><td>1</td><td>2</td><td>47</td></tr></table>
+      <p class="mini soft">145 células; las etiquetas solo se usan para evaluar.</p>
+    </div>
+    <div class="col card dep"><span class="tag dep">Hagan</span>
+      <ol class="mini"><li>Emparejen cada grupo con una clase. <span class="reveal" data-a="0 → neutrófilo, 1 → eosinófilo, 2 → plaqueta">ver</span></li>
+        <li>% correcto. <span class="reveal" data-a="(40 + 30 + 47)/145 = 80.7 %">ver</span></li>
+        <li>¿Qué dos tipos se confunden y por qué, visualmente? <span class="reveal" data-a="eosinófilo y neutrófilo: ambos granulocitos, núcleo lobulado y tamaño parecido (ARI de la tabla 0.539)">ver</span></li></ol></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · profundiza -->
+<section class="slide">
+  <div class="kicker">Profundiza</div>
+  <h2>De las eigen-caras a las eigen-células</h2>
+  <div class="row">
+    <div class="col card vio"><span class="tag vio">Lee</span>
+      <ul class="mini"><li><b>Szeliski §5.2.2–5.2.5</b> (pp. 206–213): k-medias, GMM, PCA (fig. 5.18, eigenfaces) y variedades.</li>
+        <li class="frag"><b>Davies §14.2</b> (mezclas gaussianas y EM) y <b>§14.5</b> (PCA).</li>
+        <li class="frag">Turk y Pentland (1991): reconocimiento con eigenfaces.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reflexiona</span>
+      <p class="mini frag">PCA encuentra lo que más <b>varía</b>, no lo que más <b>distingue</b>. En BloodMNIST, ¿qué podría variar mucho sin decir nada del tipo de célula? (iluminación, tinción, posición…)</p>
+      <p class="mini frag soft">Pista: compara con el discriminante de Fisher (Szeliski fig. 5.10).</p></div>
+  </div>
+</section>
+
+<!-- tiempo: 4 min · comprobación rápida -->
+<section class="slide">
+  <h2>Tu turno</h2>
+  <ol style="font-size:30px;line-height:1.9;padding-left:40px">
+    <li>¿Puede subir la inercia $J$ después de un paso de «mover centros»? <span class="reveal" data-a="no: la media es el mínimo exacto de J con esa asignación">ver</span></li>
+    <li>¿Por qué no usarías t-SNE para reducir una célula nueva antes de clasificarla? <span class="reveal" data-a="t-SNE no aprende una función de proyección: no sabe dónde poner un punto nuevo (PCA sí)">ver</span></li>
+  </ol>
+  <p class="mini soft" style="margin-top:20px">Los problemas para practicar están en el cuadernillo (1–14).</p>
+</section>
+
+<!-- tiempo: 10 min · briefing y quiz P11 -->
+<section class="slide">
+  <div class="kicker">Briefing P11</div>
+  <h2>Lo que harás en el taller y por qué</h2>
+  <div class="row">
+    <div class="col card ind"><span class="tag ind">Objetivo</span>
+      <p class="mini">Agrupar 4000 células de BloodMNIST sin etiquetas (k-medias, GMM), reducir 2352 dimensiones con PCA y medir contra las etiquetas reales cuánto coincide lo que la máquina encontró.</p>
+      <span class="tag ok" style="margin-top:10px">Núcleo en el taller (2 h)</span>
+      <p class="mini">k-medias y codo → PCA y eigen-células → mapa 2D → contingencia y ARI → pipeline.</p></div>
+    <div class="col card dep"><span class="tag dep">Investigación previa e hipótesis</span>
+      <ul class="mini"><li>Supervisado vs no supervisado; varianza y reducción.</li><li>¿Cuántos grupos naturales esperas? ¿Cuál tipo se separará mejor?</li></ul>
+      <span class="tag vio" style="margin-top:10px">Trabajo independiente</span>
+      <p class="mini">ICA, semisupervisado, reto con t-SNE, cuestionario y reporte.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Quiz previo · P11</div>
+  <h2>Cinco preguntas antes de abrir Colab</h2>
+  <ol class="mini" style="line-height:1.55;padding-left:36px">
+    <li>En k-medias, el paso «mover» pone cada centro en… a) el punto más cercano b) la media de su grupo c) la mediana global <span class="reveal" data-a="b)">ver</span></li>
+    <li>El método del codo sirve para elegir… a) $k$ b) la tasa de aprendizaje c) el umbral <span class="reveal" data-a="a)">ver</span></li>
+    <li>Eigenvalores 6, 3, 1: varianza explicada por PC1… a) 50 % b) 60 % c) 90 % <span class="reveal" data-a="b) 6/10">ver</span></li>
+    <li>Una imagen RGB de 28×28 tiene… a) 784 b) 2352 c) 28 dimensiones <span class="reveal" data-a="b) 28·28·3">ver</span></li>
+    <li>Un ARI de 0 significa… a) grupos idénticos a las clases b) coincidencia al azar c) error de código <span class="reveal" data-a="b)">ver</span></li>
+  </ol>
+</section>
+
+<!-- tiempo: 2 min -->
+<section class="slide">
+  <h2>Para llevar</h2>
+  <ul>
+    <li class="frag">k-medias: asignar y mover hasta converger; elige $k$ con el codo y varios inicios.</li>
+    <li class="frag">GMM: asignación suave con responsabilidades.</li>
+    <li class="frag">PCA: ejes de máxima varianza; mira la varianza acumulada.</li>
+    <li class="frag">Los grupos no son diagnósticos: evalúa con ARI y valida con expertos.</li>
+  </ul>
+  <div class="card dep frag" style="margin-top:20px"><p><b>Taller:</b> P11 (2 h). <b>Próxima semana:</b> redes neuronales: el modelo aprende sus propias características.</p></div>
+</section>
+
+<!-- Taller: 2 h -->
+<!-- tiempo: 10 min · práctica: objetivo y arranque -->
+<section class="slide">
+  <div class="kicker">Taller · P11 · 2 h</div>
+  <h2>P11 · Aprendizaje no supervisado: k-medias y PCA</h2>
+  <div class="row">
+    <div class="col card ind"><h3>Competencia</h3>
+      <p class="mini">Aplicar algoritmos de aprendizaje no supervisado para agrupar y reducir la dimensión de imágenes biomédicas, interpretando los patrones sin etiquetas previas con criterio clínico.</p>
+      <h3 style="margin-top:12px">Material</h3>
+      <p class="mini">Colab · <code>P11_kmedias_pca.ipynb</code> · BloodMNIST 28 px (MedMNIST, CC BY 4.0): 4000 de entrenamiento + 3421 de prueba.</p></div>
+    <div class="col card"><h3>Antes de empezar</h3>
+      <ul class="mini"><li>Investigación previa, briefing y quiz: ya en clase.</li><li>Abre el notebook y ejecuta la preparación.</li><li>Ten a la mano tu hipótesis escrita.</li><li>Las secciones marcadas «Extensión» son trabajo independiente.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · concepto previo</div>
+  <h2>De la tabla de contingencia al % correcto</h2>
+  <div class="row">
+    <div class="col">
+      <table class="eq mini"><tr><th></th><th>grupo 0</th><th>grupo 1</th><th>grupo 2</th></tr>
+        <tr><th>clase A</th><td class="ok">40</td><td>5</td><td>5</td></tr><tr><th>clase B</th><td>10</td><td>5</td><td class="ok">35</td></tr><tr><th>clase C</th><td>0</td><td class="ok">45</td><td>5</td></tr></table>
+      <p class="frag mini">Mejor emparejamiento: 0→A, 2→B, 1→C: $(40+35+45)/150=$ <span class="dep">80 %</span></p>
+    </div>
+    <div class="col card"><ul class="mini"><li>Los números de grupo son arbitrarios: no compares «grupo 0 = clase 0».</li>
+      <li><code>linear_sum_assignment(-C)</code> busca el emparejamiento que maximiza la diagonal.</li>
+      <li>ARI corrige por azar: con muchos grupos el % correcto engaña.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · código base</div>
+  <h2>PCA, k-medias, codo y evaluación</h2>
+<pre class="code" style="font-size:19px">Xc = IMG.reshape(len(IMG), -1) / 255.0                   <span class="cm"># 4000 × 2352</span>
+pca50 = PCA(50, random_state=0).fit(Xc); P = pca50.transform(Xc)
+inercias = [KMeans(k, n_init=10, random_state=0).fit(P).inertia_ for k in range(1, 11)]
+
+pca = PCA(300, random_state=0).fit(Xc)
+acum = np.cumsum(pca.explained_variance_ratio_); n90 = np.searchsorted(acum, 0.90) + 1
+
+def pct_correcto(y, g):
+    C = confusion_matrix(y, g); r, c = linear_sum_assignment(-C)
+    return C[r, c].sum() / len(y)
+km8 = KMeans(8, n_init=10, random_state=0).fit(P)
+print(adjusted_rand_score(y, km8.labels_), pct_correcto(y, km8.labels_))
+T = TSNE(2, random_state=0, init='pca', perplexity=30).fit_transform(P[:2000])</pre>
+</section>
+
+<!-- tiempo: 110 min · práctica: pasos 1–6 -->
+<section class="slide">
+  <div class="kicker">Taller · pasos</div>
+  <h2>Procedimiento: núcleo de 2 h en el taller</h2>
+  <table class="mini">
+    <tr><th>#</th><th>Paso</th><th>Tiempo</th></tr>
+    <tr><td>0</td><td>Arranque: preparación y datos</td><td>10 min</td></tr>
+    <tr><td>1</td><td>Mirar 30 células al azar, hipótesis de grupos</td><td>10 min</td></tr>
+    <tr><td>2</td><td>k-medias: k = 1…10 y codo; imágenes por grupo con el k elegido</td><td>30 min</td></tr>
+    <tr><td>3</td><td>PCA: varianza acumulada, eigen-células, reconstrucción con 2, 10, 93 y 300</td><td>25 min</td></tr>
+    <tr><td>4</td><td>Mapa 2D por grupos y por etiqueta real; t-SNE</td><td>15 min</td></tr>
+    <tr><td>5</td><td>Contingencia, % correcto, ARI y GMM</td><td>20 min</td></tr>
+    <tr><td>6</td><td><code>reducir()</code> al pipeline y puesta en común</td><td>10 min</td></tr>
+    <tr class="soft"><td>E</td><td><b>Extensión (trabajo independiente):</b> ICA, semisupervisado con 10 %, reto t-SNE vs PCA, tabla comparativa, cuestionario</td><td>—</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · resultados esperados</div>
+  <h2>Con estos números sabes que vas bien</h2>
+  <div class="row">
+    <div class="col card"><h3>PCA y k-medias</h3>
+      <table class="mini"><tr><td>Por clase (4000)</td><td class="dep">285, 729, 363, 678, 284, 332, 779, 550</td></tr>
+        <tr><td>Varianza PC1 / PC2</td><td class="dep">26.5 % / 9.1 %</td></tr><tr><td>Componentes 90 % / 95 %</td><td class="dep">93 / 170</td></tr>
+        <tr><td>k-medias a mano</td><td class="dep">(1.833, 2.333), (4.125, 5.375)</td></tr>
+        <tr><td>Inercia k = 1 / 4 / 8</td><td class="dep">161 629 / 101 931 / 91 109</td></tr></table></div>
+    <div class="col card"><h3>Contra etiquetas</h3>
+      <table class="mini"><tr><th></th><th>ARI</th><th>% correcto</th></tr>
+        <tr><td>k = 2</td><td>0.141</td><td>32.7 %</td></tr><tr><td>k = 3</td><td>0.205</td><td>41.6 %</td></tr><tr><td>k = 4</td><td>0.230</td><td>41.5 %</td></tr>
+        <tr><td>k = 8</td><td>0.350</td><td>52.8 %</td></tr><tr><td>GMM 8</td><td>0.334</td><td>49.8 %</td></tr></table>
+      <p class="mini soft">t-SNE de 2000 células: ~4 s en CPU. Las plaquetas forman el grupo más limpio.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Taller · cierre</div>
+  <h2>Errores comunes, reto y entregable</h2>
+  <div class="row">
+    <div class="col card acc"><span class="tag acc">Errores comunes</span>
+      <ul class="mini" style="gap:8px"><li>Usar las etiquetas para agrupar (solo se usan para evaluar).</li>
+        <li>Comparar grupo $j$ con clase $j$ sin emparejar.</li><li><code>PCA()</code> completo sobre 2352 dimensiones: lento; usa <code>PCA(300)</code>.</li>
+        <li>Mostrar eigen-células sin normalizar a [0, 1].</li><li>Usar t-SNE como preprocesamiento de un clasificador.</li></ul></div>
+    <div class="col card dep"><span class="tag dep">Reto · extensión</span>
+      <p class="mini">k-medias con k = 8 sobre t-SNE y sobre 10 componentes de PCA: ¿cuál da mayor ARI? ¿Por qué no usarías t-SNE con células nuevas?</p>
+      <span class="tag ok" style="margin-top:14px">Entregable</span>
+      <p class="mini">Notebook ejecutado · codo · grupos con interpretación · varianza acumulada · mapa 2D · contingencia con % correcto y ARI · tabla supervisado vs no supervisado · cuestionario.</p></div>
+  </div>
+</section>
+</div>
+<script src="../../../00_General/plantilla/deck.js"></script>
+<script>
+const C={bg:'#14161f',panel:'#1c1f2b',line:'#2a2e3d',soft:'#9aa0b4',dep:'#FFD166',ind:'#4CC9F0',acc:'#EF476F',ok:'#06D6A0',vio:'#B392F0',txt:'#e9ebf2'};
+const $=id=>document.getElementById(id);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function axes(g,W,H,m){g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.strokeStyle=C.line;g.lineWidth=1;g.strokeRect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);}
+function pos(cv,e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];}
+
+// k-medias
+(function(){const cv=$('km-cv'),g=cv.getContext('2d'),W=600,H=540;seed=31;const P=[];
+  [[-1.5,-1,0.6],[1.4,-0.8,0.7],[0,1.5,0.6]].forEach(([cx,cy,s])=>{for(let i=0;i<40;i++)P.push([cx+s*gauss(),cy+s*gauss()]);});
+  let M=[],A=[],it=0;const X=v=>(v+3.5)/7*W,Y=v=>H-(v+3)/6*H,col=[C.ind,C.acc,C.ok,C.vio,C.dep,'#f78c6b'];
+  function init(){const k=+$('km-k').value;M=[];for(let j=0;j<k;j++){const p=P[Math.floor(rnd()*P.length)];M.push([p[0],p[1]]);}A=P.map(()=>-1);it=0;}
+  function assign(){A=P.map(p=>{let b=0,d=1e9;M.forEach((m,j)=>{const e=(p[0]-m[0])**2+(p[1]-m[1])**2;if(e<d){d=e;b=j;}});return b;});it++;}
+  function move(){M=M.map((m,j)=>{const q=P.filter((_,i)=>A[i]===j);return q.length?[q.reduce((s,p)=>s+p[0],0)/q.length,q.reduce((s,p)=>s+p[1],0)/q.length]:m;});}
+  function draw(){$('km-kv').textContent=M.length;g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+    P.forEach((p,i)=>{g.fillStyle=A[i]<0?C.soft:col[A[i]];g.beginPath();g.arc(X(p[0]),Y(p[1]),6,0,7);g.fill();});
+    M.forEach((m,j)=>{g.fillStyle=col[j];g.strokeStyle=C.txt;g.lineWidth=3;g.beginPath();g.rect(X(m[0])-11,Y(m[1])-11,22,22);g.fill();g.stroke();});
+    $('km-it').textContent=it;$('km-j').textContent=A[0]<0?'—':P.reduce((s,p,i)=>s+(p[0]-M[A[i]][0])**2+(p[1]-M[A[i]][1])**2,0).toFixed(1);}
+  $('km-a').onclick=()=>{assign();draw();};$('km-m').onclick=()=>{if(A[0]<0)assign();move();draw();};
+  $('km-r').onclick=()=>{init();draw();};$('km-k').addEventListener('input',()=>{init();draw();});init();draw();})();
+// PCA
+(function(){const cv=$('pc-cv'),g=cv.getContext('2d'),W=560,H=540;let proj=false;seed=41;const Z=[];for(let i=0;i<150;i++)Z.push([gauss(),gauss()]);
+  function draw(){const a=+$('pc-a').value*Math.PI/180,r=+$('pc-r').value;$('pc-av').textContent=$('pc-a').value+'°';$('pc-rv').textContent=r.toFixed(1);
+    const P=Z.map(([u,v])=>[r*0.6*u*Math.cos(a)-0.6*v*Math.sin(a),r*0.6*u*Math.sin(a)+0.6*v*Math.cos(a)]);
+    const mx=P.reduce((s,p)=>s+p[0],0)/P.length,my=P.reduce((s,p)=>s+p[1],0)/P.length;let sxx=0,syy=0,sxy=0;P.forEach(([x,y])=>{sxx+=(x-mx)**2;syy+=(y-my)**2;sxy+=(x-mx)*(y-my);});sxx/=P.length;syy/=P.length;sxy/=P.length;
+    const tr=sxx+syy,dt=sxx*syy-sxy*sxy,l1=tr/2+Math.sqrt(tr*tr/4-dt),l2=tr/2-Math.sqrt(tr*tr/4-dt);let v=[sxy,l1-sxx];if(Math.abs(sxy)<1e-9)v=sxx>=syy?[1,0]:[0,1];const n=Math.hypot(...v);v=[v[0]/n,v[1]/n];
+    const X=x=>W/2+x*60,Y=y=>H/2-y*60;g.fillStyle=C.panel;g.fillRect(0,0,W,H);g.strokeStyle=C.line;g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();
+    P.forEach(([x,y])=>{let px=x,py=y;if(proj){const t=(x-mx)*v[0]+(y-my)*v[1];px=mx+t*v[0];py=my+t*v[1];g.strokeStyle='rgba(154,160,180,0.3)';g.beginPath();g.moveTo(X(x),Y(y));g.lineTo(X(px),Y(py));g.stroke();}
+      g.fillStyle=C.ind;g.beginPath();g.arc(X(px),Y(py),4.5,0,7);g.fill();});
+    [[v,Math.sqrt(l1),C.dep],[[-v[1],v[0]],Math.sqrt(l2),C.ok]].forEach(([d,s,c])=>{g.strokeStyle=c;g.lineWidth=5;g.beginPath();g.moveTo(X(mx),Y(my));g.lineTo(X(mx+2*s*d[0]),Y(my+2*s*d[1]));g.stroke();});
+    $('pc-v1').textContent=(100*l1/tr).toFixed(1)+' %';$('pc-v2').textContent=(100*l2/tr).toFixed(1)+' %';}
+  $('pc-p').onclick=()=>{proj=!proj;$('pc-p').classList.toggle('on',proj);draw();};['pc-a','pc-r'].forEach(i=>$(i).addEventListener('input',draw));draw();})();
+// EM 1D
+(function(){const cv=$('em-cv'),g=cv.getContext('2d'),W=740,H=480,x0=3,x1=18;seed=31;const D=[],J=[];
+  for(let i=0;i<150;i++)D.push(8+gauss());for(let i=0;i<90;i++)D.push(12+1.5*gauss());D.forEach(()=>J.push(rnd()));
+  let mu,sd,pi,R,it=0;const N=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+  function init(){mu=[x0+3+rnd()*4,x0+6+rnd()*8];sd=[2,2];pi=[0.5,0.5];R=D.map(()=>0.5);it=0;}
+  function E(){R=D.map(x=>{const a=pi[0]*N(x,mu[0],sd[0]),b=pi[1]*N(x,mu[1],sd[1]);return b/(a+b);});}
+  function M(){const n1=R.reduce((a,r)=>a+r,0),n0=D.length-n1;
+    mu=[D.reduce((a,x,i)=>a+(1-R[i])*x,0)/n0,D.reduce((a,x,i)=>a+R[i]*x,0)/n1];
+    sd=[Math.sqrt(D.reduce((a,x,i)=>a+(1-R[i])*(x-mu[0])**2,0)/n0)||0.3,Math.sqrt(D.reduce((a,x,i)=>a+R[i]*(x-mu[1])**2,0)/n1)||0.3].map(v=>Math.max(0.3,v));
+    pi=[n0/D.length,n1/D.length];it++;}
+  const ll=()=>D.reduce((a,x)=>a+Math.log(pi[0]*N(x,mu[0],sd[0])+pi[1]*N(x,mu[1],sd[1])),0);
+  function draw(){g.fillStyle=C.panel;g.fillRect(0,0,W,H);const X=x=>40+(x-x0)/(x1-x0)*(W-60),Y=y=>H-110-y/0.25*(H-150);
+    g.strokeStyle=C.line;g.strokeRect(40,20,W-60,H-130);
+    [[0,C.ind],[1,C.acc]].forEach(([j,c])=>{g.strokeStyle=c;g.lineWidth=3;g.beginPath();for(let k=0;k<=300;k++){const x=x0+k/300*(x1-x0),y=pi[j]*N(x,mu[j],sd[j]);k?g.lineTo(X(x),Math.max(20,Y(y))):g.moveTo(X(x),Math.max(20,Y(y)));}g.stroke();});
+    g.strokeStyle=C.dep;g.lineWidth=2;g.setLineDash([6,5]);g.beginPath();for(let k=0;k<=300;k++){const x=x0+k/300*(x1-x0),y=pi[0]*N(x,mu[0],sd[0])+pi[1]*N(x,mu[1],sd[1]);k?g.lineTo(X(x),Math.max(20,Y(y))):g.moveTo(X(x),Math.max(20,Y(y)));}g.stroke();g.setLineDash([]);
+    D.forEach((x,i)=>{const r=R[i];g.fillStyle=`rgb(${Math.round(76+(239-76)*r)},${Math.round(201+(71-201)*r)},${Math.round(240+(111-240)*r)})`;g.beginPath();g.arc(X(x),H-95+J[i]*70,4,0,7);g.fill();});
+    g.fillStyle=C.soft;g.font='15px Inter,sans-serif';for(let v=4;v<=18;v+=2)g.fillText(v,X(v)-8,H-6);g.fillText('tamaño (µm) · iteración M: '+it,48,40);
+    $('em-mu').textContent=mu.map(v=>v.toFixed(2)).join(' , ');$('em-sd').textContent=sd.map(v=>v.toFixed(2)).join(' , ');$('em-pi').textContent=pi.map(v=>v.toFixed(2)).join(' , ');$('em-ll').textContent=ll().toFixed(1);}
+  $('em-e').onclick=()=>{E();draw();};$('em-m').onclick=()=>{M();draw();};$('em-r').onclick=()=>{init();draw();};init();draw();})();
+</script>
+</body>
+</html>

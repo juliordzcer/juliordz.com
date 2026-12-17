@@ -92,7 +92,7 @@ const secPred = (P.predicciones||[]).length ? seccion('Tus predicciones','acc') 
 const cred = el('div',{class:'creditos'});
 cred.innerHTML = `Simulador: <a href="https://www.falstad.com/circuit/" target="_blank" rel="noopener">CircuitJS1</a> de Paul Falstad e Iain Sharp,
  software libre bajo <a href="circuitjs/COPYING.txt" target="_blank">GPL-2.0</a> (<a href="https://github.com/pfalstad/circuitjs1" target="_blank" rel="noopener">código fuente</a>; versión 5.0.6ts sin modificar en <code>circuitjs/</code>).
- Prácticas y panel: J. Rodríguez · UVM · Electrónica Análoga y Digital · C1-2027.`;
+ Prácticas y panel: J. Rodríguez · juliordz.com · Electrónica Análoga y Digital · C1-2027.`;
 panel.append(cred);
 
 /* ---------- velo de predicción ---------- */

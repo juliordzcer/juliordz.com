@@ -128,13 +128,14 @@
   <h2>Muévelo: llenar el tanque a través de una resistencia</h2>
   <div class="row">
     <div class="col" style="flex:1.8"><canvas id="cv-rc" width="940" height="480"></canvas></div>
-    <div class="col card" style="justify-content:center;gap:16px">
-      <div class="ctrl">$R$ <input id="rc-r" type="range" min="0" max="6" value="3"><b id="rc-rv"></b></div>
-      <div class="ctrl">$C$ <input id="rc-c" type="range" min="0" max="4" value="3"><b id="rc-cv"></b></div>
-      <div class="ctrl">$t$ <input id="rc-t" type="range" min="0" max="100" value="20"><b id="rc-tv"></b></div>
-      <p style="font-size:24px">$\tau=RC$ = <b id="rc-tau" class="vio"></b></p>
-      <p style="font-size:24px">$v_C$ = <b id="rc-v" class="dep"></b> · $i$ = <b id="rc-i" class="ind"></b></p>
-      <p style="font-size:24px">$w$ = <b id="rc-w" class="ok"></b></p>
+    <div class="col card" style="justify-content:center;gap:14px">
+      <div class="ctrl">$R$ <input id="rc-r" type="range" min="0" max="4" value="2"><b id="rc-rv"></b></div>
+      <div class="ctrl">$C$ <input id="rc-c" type="range" min="0" max="3" value="2"><b id="rc-cv"></b></div>
+      <div class="ctrl">$t$ <input id="rc-t" type="range" min="0" max="100" value="30"><b id="rc-tv"></b></div>
+      <p style="font-size:24px;margin:8px 0 0">$\tau=RC$ = <b id="rc-tau" class="vio"></b></p>
+      <p style="font-size:24px;margin:0">$v_C$ = <b id="rc-v" class="dep"></b></p>
+      <p style="font-size:24px;margin:0">$i$ = <b id="rc-i" class="ind"></b></p>
+      <p style="font-size:24px;margin:0">$w$ = <b id="rc-w" class="ok"></b></p>
     </div>
   </div>
 </section>
@@ -613,27 +614,28 @@ function fT(s){return s>=1?fx(s,2)+' s':s>=1e-3?fx(s*1e3,2)+' ms':fx(s*1e6,1)+' 
 
 // --- Carga RC
 (function(){
-  const cv=$('cv-rc'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=60,Vs=5;
-  const RS=[1e3,4.7e3,10e3,47e3,100e3,220e3,470e3],CS=[1e-6,10e-6,47e-6,100e-6,220e-6];
+  const cv=$('cv-rc'),g=cv.getContext('2d'),W=cv.width,H=cv.height,m=60,Vs=5,T=10;
+  const RS=[10e3,22e3,47e3,100e3,220e3],CS=[10e-6,22e-6,47e-6,100e-6];
   function upd(){
-    const R=RS[$('rc-r').value],Cc=CS[$('rc-c').value],tau=R*Cc,T=8*tau,t=$('rc-t').value/100*T;
-    $('rc-rv').textContent=R>=1e3?R/1e3+' kΩ':R+' Ω';$('rc-cv').textContent=Cc*1e6+' µF';$('rc-tv').textContent=fT(t);
+    const R=RS[$('rc-r').value],Cc=CS[$('rc-c').value],tau=R*Cc,t=$('rc-t').value/100*T;
+    $('rc-rv').textContent=R/1e3+' kΩ';$('rc-cv').textContent=Cc*1e6+' µF';$('rc-tv').textContent=fT(t);
     $('rc-tau').textContent=fT(tau);
     const v=Vs*(1-Math.exp(-t/tau)),i=Vs/R*Math.exp(-t/tau);
     $('rc-v').textContent=fx(v)+' V';$('rc-i').textContent=i>=1e-3?fx(i*1e3,2)+' mA':fx(i*1e6,1)+' µA';
     const w=0.5*Cc*v*v;$('rc-w').textContent=w>=1e-3?fx(w*1e3,2)+' mJ':fx(w*1e6,1)+' µJ';
-    const X=x=>m+x/T*(W-m-20),Y=y=>H-m-y/Vs*(H-m-30);
+    const X=x=>m+x/T*(W-m-44),Y=y=>H-m-y/Vs*(H-m-30);
     g.fillStyle='#1c1f2b';g.fillRect(0,0,W,H);
-    g.strokeStyle=C.line;g.lineWidth=1;for(let k=0;k<=8;k++){g.beginPath();g.moveTo(X(k*tau),Y(0));g.lineTo(X(k*tau),Y(Vs));g.stroke();}
-    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';for(let k=0;k<=8;k++)g.fillText(k+'τ',X(k*tau)-8,Y(0)+24);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let k=0;k<=T;k++){g.beginPath();g.moveTo(X(k),Y(0));g.lineTo(X(k),Y(Vs));g.stroke();}
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';for(let k=0;k<=T;k+=2)g.fillText(k+' s',X(k)-10,Y(0)+24);
     [0,1,2,3,4,5].forEach(k=>g.fillText(k+' V',X(0)-48,Y(k)+6));
-    g.strokeStyle=C.ind;g.lineWidth=3;g.beginPath();for(let p=0;p<=300;p++){const x=p/300*T,y=Vs*Math.exp(-x/tau);p?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();
-    g.strokeStyle=C.dep;g.lineWidth=5;g.beginPath();for(let p=0;p<=300;p++){const x=p/300*T,y=Vs*(1-Math.exp(-x/tau));p?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();
-    g.setLineDash([6,6]);g.strokeStyle=C.vio;g.beginPath();g.moveTo(X(tau),Y(0));g.lineTo(X(tau),Y(Vs*0.632));g.lineTo(X(0),Y(Vs*0.632));g.stroke();g.setLineDash([]);
-    g.fillStyle=C.vio;g.fillText('63.2 %',X(0)+8,Y(Vs*0.632)-8);
+    g.strokeStyle=C.ind;g.lineWidth=3;g.beginPath();for(let p=0;p<=400;p++){const x=p/400*T,y=Vs*Math.exp(-x/tau);p?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();
+    g.strokeStyle=C.dep;g.lineWidth=5;g.beginPath();for(let p=0;p<=400;p++){const x=p/400*T,y=Vs*(1-Math.exp(-x/tau));p?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}g.stroke();
+    if(tau<=T){g.setLineDash([6,6]);g.strokeStyle=C.vio;g.lineWidth=2;g.beginPath();g.moveTo(X(tau),Y(0));g.lineTo(X(tau),Y(Vs*0.632));g.lineTo(X(0),Y(Vs*0.632));g.stroke();g.setLineDash([]);
+      g.fillStyle=C.vio;g.fillText('τ',X(tau)+6,Y(0)-8);g.fillText('63.2 %',X(0)+8,Y(Vs*0.632)-8);}
+    if(5*tau<=T){g.fillStyle=C.ok;g.fillText('5τ ≈ lleno',X(5*tau)-40,Y(Vs)-8);g.strokeStyle=C.ok;g.setLineDash([3,5]);g.beginPath();g.moveTo(X(5*tau),Y(0));g.lineTo(X(5*tau),Y(Vs));g.stroke();g.setLineDash([]);}
     g.strokeStyle=C.txt;g.lineWidth=2;g.beginPath();g.moveTo(X(t),Y(0));g.lineTo(X(t),Y(Vs));g.stroke();
     g.fillStyle=C.dep;g.beginPath();g.arc(X(t),Y(v),9,0,7);g.fill();
-    g.fillStyle=C.dep;g.fillText('vC',X(T)-40,Y(Vs*(1-Math.exp(-8)))-10);g.fillStyle=C.ind;g.fillText('i·R (corriente)',X(0.6*tau),Y(Vs*Math.exp(-0.6))-14);
+    g.fillStyle=C.dep;g.fillText('vC',X(T)-30,Y(Vs*(1-Math.exp(-T/tau)))+28);g.fillStyle=C.ind;g.fillText('i·R',X(T)-34,Y(Vs*Math.exp(-T/tau))-12);
   }
   ['rc-r','rc-c','rc-t'].forEach(i=>$(i).addEventListener('input',upd));upd();
 })();
@@ -673,25 +675,29 @@ function fT(s){return s>=1?fx(s,2)+' s':s>=1e-3?fx(s*1e3,2)+' ms':fx(s*1e6,1)+' 
   function vcoil(t){ // voltaje en el nodo inferior de la bobina respecto a tierra (lo que ve la punta)
     if(t<T0)return 0.2;
     const dt=t-T0,Rs=Rss[$('kk-r').value];
-    if(!diode){const pk=150;return V+pk*Math.exp(-dt/20e-6)*Math.cos(dt*2*Math.PI/60e-6)*1;}
-    const tau=L/(Rb+Rs);return V+0.7*Math.exp(-dt/tau)+I0*Rs*Math.exp(-dt/tau);
+    if(!diode)return Math.max(-0.7,V+150*Math.exp(-dt/40e-6)*Math.cos(dt*2*Math.PI/120e-6)); // resonancia con la capacitancia parásita; el diodo interno del transistor recorta a −0.7 V
+    const tau=L/(Rb+Rs),i=I0*Math.exp(-dt/tau);return V+0.039*Math.log(1+i/1e-9)+i*Rs;
   }
   function draw(frac){
     const Rs=Rss[$('kk-r').value];$('kk-rv').textContent=Rs+' Ω';
-    const Vmax=diode?20:170;
-    const X=t=>m+t/T*(W-m-20),Y=v=>H-m-(v+10)/(Vmax+10)*(H-m-30);
+    const Vmax=diode?Math.max(20,Math.ceil((V+0.7+I0*Rs+3)/5)*5):170;
+    const lo=diode?-2:-10,X=t=>m+t/T*(W-m-50),Y=v=>H-m-(v-lo)/(Vmax-lo)*(H-m-30);
     g.fillStyle='#1c1f2b';g.fillRect(0,0,W,H);
-    g.strokeStyle=C.line;g.lineWidth=1;for(let k=0;k<=6;k++){g.beginPath();g.moveTo(X(k*1e-3),Y(-10));g.lineTo(X(k*1e-3),Y(Vmax));g.stroke();}
-    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';for(let k=0;k<=6;k++)g.fillText(k+' ms',X(k*1e-3)-14,Y(-10)+24);
+    g.strokeStyle=C.line;g.lineWidth=1;for(let k=0;k<=6;k++){g.beginPath();g.moveTo(X(k*1e-3),Y(lo));g.lineTo(X(k*1e-3),Y(Vmax));g.stroke();}
+    g.fillStyle=C.soft;g.font='18px Inter,sans-serif';for(let k=0;k<=6;k++)g.fillText(k+' ms',X(k*1e-3)-14,Y(lo)+24);
     const st=diode?5:40;for(let v=0;v<=Vmax;v+=st)g.fillText(v+' V',X(0)-58,Y(v)+6);
     g.strokeStyle=C.soft;g.setLineDash([6,6]);g.beginPath();g.moveTo(X(0),Y(12));g.lineTo(X(T),Y(12));g.stroke();g.setLineDash([]);
     g.strokeStyle=diode?C.ok:C.acc;g.lineWidth=3;g.beginPath();
-    const N=1500,lim=Math.floor(N*frac);
-    for(let p=0;p<=lim;p++){const t=p/N*T,v=Math.min(Vmax,vcoil(t));p?g.lineTo(X(t),Y(v)):g.moveTo(X(t),Y(v));}g.stroke();
-    g.fillStyle=C.txt;g.fillText(diode?'con diodo'+(Rs?' + '+Rs+' Ω':''):'sin diodo (recortado por la escala)',X(1.3e-3),Y(Vmax)+24);
-    g.fillText('abre ↓',X(T0)-30,Y(-10)-8);
+    const tt=[];for(let p=0;p<=1500;p++)tt.push(p/1500*T);for(let p=0;p<=400;p++)tt.push(T0+p*1e-6);tt.sort((x,y)=>x-y);
+    const tl=frac*T;let first=true;for(const t of tt){if(t>tl)break;const v=Math.min(Vmax,vcoil(t));first?g.moveTo(X(t),Y(v)):g.lineTo(X(t),Y(v));first=false;}g.stroke();
+    const ic=t=>t<T0?I0:diode?I0*Math.exp(-(t-T0)/(L/(Rb+Rs))):I0*Math.max(0,Math.exp(-(t-T0)/40e-6)*Math.cos((t-T0)*2*Math.PI/120e-6*0.25));
+    const Ys=Math.min(Vmax*0.75,diode?Vmax*0.75:60)/I0;g.strokeStyle=C.ind;g.lineWidth=2;g.setLineDash([8,5]);g.beginPath();first=true;
+    for(const t of tt){if(t>tl)break;const yy=Y(ic(t)*Ys);first?g.moveTo(X(t),yy):g.lineTo(X(t),yy);first=false;}g.stroke();g.setLineDash([]);
+    g.fillStyle=C.ind;g.fillText('i bobina (30 mA → 0)',X(T)-190,Y(I0*Ys)-10);
+    g.fillStyle=C.txt;g.fillText(diode?'con diodo'+(Rs?' + '+Rs+' Ω':''):'sin diodo: pico de ~160 V que dura microsegundos',X(1.3e-3),Y(Vmax)+24);
+    g.fillText('↑ abre',X(T0)-24,Y(lo)+48);
     const pk=diode?V+0.7+I0*Rs:150;
-    $('kk-pk').textContent=diode?fx(pk,1)+' V · τ = '+fx(L/(Rb+Rs)*1e3,2)+' ms':'≈ 150 V (sin límite ideal)';
+    $('kk-pk').textContent=diode?fx(pk,1)+' V · τ = '+fx(L/(Rb+Rs)*1e3,2)+' ms':'≈ 160 V (lo limita la ruptura del transistor)';
   }
   function play(){t0=performance.now();cancelAnimationFrame(anim);
     (function step(){const f=Math.min(1,(performance.now()-t0)/1200);draw(f);if(f<1)anim=requestAnimationFrame(step);})();}
